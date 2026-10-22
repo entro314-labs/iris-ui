@@ -1,0 +1,6200 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "arcade",
+  "homepage": "{{BASE_URL}}",
+  "items": [
+    {
+      "name": "foundation",
+      "type": "registry:style",
+      "title": "Arcade foundation",
+      "description": "Arcade design tokens (colour, surface, ink, line, radius, shadow, spacing, type) for light and dark, motion variables, keyboard focus rules and the Inter, Geist and JetBrains Mono fonts. Install once, then import components/arcade/styles/foundation.css from your global stylesheet.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/styles/foundation.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/tokens.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/extras.css",
+          "type": "registry:file"
+        }
+      ],
+      "meta": {
+        "kind": "foundation",
+        "origin": "arcade"
+      }
+    },
+    {
+      "name": "tailwind-theme",
+      "type": "registry:style",
+      "title": "Arcade Tailwind theme",
+      "description": "The Tailwind v4 theme the beautiful-ui components are styled with: token utilities (bg-surface, text-ink-2, shadow-card…), the dark variant on data-theme, base rules and shared keyframes. Requires Tailwind v4; import components/arcade/styles/theme.css after tailwindcss.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [
+        "foundation"
+      ],
+      "files": [
+        {
+          "path": "src/styles/theme.css",
+          "type": "registry:file"
+        }
+      ],
+      "meta": {
+        "kind": "foundation",
+        "origin": "arcade"
+      }
+    },
+    {
+      "name": "motion-tokens",
+      "type": "registry:item",
+      "title": "Motion tokens",
+      "description": "The shared motion presets (durations, easings, springs, staggers) Arcade components import. Installed automatically with any item that uses them.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [
+        "foundation"
+      ],
+      "files": [
+        {
+          "path": "src/registry/motion-tokens.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/motion-tokens.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "foundation",
+        "origin": "arc-library"
+      }
+    },
+    {
+      "name": "arc-button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A clear, responsive action with quiet secondary states.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ArcButton",
+        "tags": [
+          "action",
+          "control"
+        ]
+      }
+    },
+    {
+      "name": "action-button",
+      "type": "registry:ui",
+      "title": "Action button",
+      "description": "A compact button for frequent toolbar actions.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/action-button/action-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/action-button/action-button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ActionButton",
+        "tags": [
+          "action",
+          "toolbar"
+        ]
+      }
+    },
+    {
+      "name": "split-button",
+      "type": "registry:ui",
+      "title": "Split button",
+      "description": "A primary action with a menu of nearby alternatives.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/split-button/split-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/split-button/split-button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "SplitButton",
+        "tags": [
+          "action",
+          "menu"
+        ]
+      }
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button group",
+      "description": "Related actions joined into one surface with hairline dividers: a hover highlight glides between segments, the pressed one answers in place, and an attached menu can close the row.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/button-group/button-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button-group/button-group.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ButtonGroup",
+        "tags": [
+          "action",
+          "group",
+          "toolbar",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "floating-button-group",
+      "type": "registry:ui",
+      "title": "Floating button group",
+      "description": "Separate soft buttons in a quiet tray, with one shared highlight that morphs from button to button as you move, and a pressed state that settles in place.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/floating-button-group/floating-button-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/floating-button-group/floating-button-group.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/tooltip/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/tooltip/tooltip.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "FloatingButtonGroup",
+        "tags": [
+          "action",
+          "group",
+          "toolbar",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "expanding-button-group",
+      "type": "registry:ui",
+      "title": "Expanding button group",
+      "description": "Icon buttons in a compact group: the one you point at or focus grows to reveal its label while its neighbours slide aside, and an action confirms in place.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/expanding-button-group/expanding-button-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/expanding-button-group/expanding-button-group.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ExpandingButtonGroup",
+        "tags": [
+          "action",
+          "group",
+          "toolbar",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A focused list of actions anchored to a trigger.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/dropdown-menu/dropdown-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/dropdown-menu/dropdown-menu.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "DropdownMenu",
+        "tags": [
+          "menu",
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "Secondary actions kept close to the selected object.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/context-menu/context-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/context-menu/context-menu.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ContextMenu",
+        "tags": [
+          "menu",
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy button",
+      "description": "Copy a value with immediate confirmation.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/copy-button/copy-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-copy-feedback.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "CopyButton",
+        "tags": [
+          "action",
+          "utility"
+        ]
+      }
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A temporary side surface for focused work.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/drawer/drawer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/drawer/drawer.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Drawer",
+        "tags": [
+          "overlay",
+          "surface"
+        ]
+      }
+    },
+    {
+      "name": "theme-switch",
+      "type": "registry:ui",
+      "title": "Theme switcher",
+      "description": "Four smooth ways to move between light and dark appearance.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ThemeSwitch",
+        "tags": [
+          "theme",
+          "appearance",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "theme-switch-eclipse",
+      "type": "registry:ui",
+      "title": "Eclipse",
+      "description": "The next appearance crosses the page like an eclipse.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "tags": [
+          "theme",
+          "appearance",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "theme-switch-split",
+      "type": "registry:ui",
+      "title": "Split",
+      "description": "The next appearance opens from a slim center seam.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "tags": [
+          "theme",
+          "appearance",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "theme-switch-rise",
+      "type": "registry:ui",
+      "title": "Rise",
+      "description": "The next appearance rises into place.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/theme-switch/theme-switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "tags": [
+          "theme",
+          "appearance",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A compact identity marker for people and accounts.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "Avatar",
+        "tags": [
+          "identity",
+          "people"
+        ]
+      }
+    },
+    {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar group",
+      "description": "Show a team or set of contributors in a small space.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "avatar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/avatar-group/avatar-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar-group/avatar-group.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "AvatarGroup",
+        "tags": [
+          "identity",
+          "people"
+        ]
+      }
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A single line field with clear labels and useful states.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/input/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Input",
+        "tags": [
+          "field",
+          "form"
+        ]
+      }
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multiline field for notes, descriptions, and longer text.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/textarea/textarea.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/textarea/textarea.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Textarea",
+        "tags": [
+          "field",
+          "form"
+        ]
+      }
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A compact choice field with a keyboard friendly menu.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/select/select.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/select/select.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Select",
+        "tags": [
+          "field",
+          "form"
+        ]
+      }
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Search and select from a list without leaving the field.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/combobox/combobox.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/combobox/combobox.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Combobox",
+        "tags": [
+          "field",
+          "search"
+        ]
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A binary choice with a precise, legible state.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/checkbox/checkbox.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/checkbox/checkbox.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Checkbox",
+        "tags": [
+          "field",
+          "form"
+        ]
+      }
+    },
+    {
+      "name": "arc-switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A tactile toggle for settings that take effect immediately.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/switch/switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ArcSwitch",
+        "tags": [
+          "toggle",
+          "settings"
+        ]
+      }
+    },
+    {
+      "name": "multi-select",
+      "type": "registry:ui",
+      "title": "Multi-select",
+      "description": "Select several values while keeping the field readable.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/multi-select/multi-select.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/multi-select/multi-select.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "MultiSelect",
+        "tags": [
+          "field",
+          "choice"
+        ]
+      }
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number field",
+      "description": "Enter a bounded number with clear increment controls.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/number-field/number-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/number-field/number-field.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "NumberField",
+        "tags": [
+          "field",
+          "numeric"
+        ]
+      }
+    },
+    {
+      "name": "password-field",
+      "type": "registry:ui",
+      "title": "Password field",
+      "description": "Capture sensitive text with a visible reveal control.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/password-field/password-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/password-field/password-field.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "PasswordField",
+        "tags": [
+          "field",
+          "security"
+        ]
+      }
+    },
+    {
+      "name": "search-field",
+      "type": "registry:ui",
+      "title": "Search field",
+      "description": "A recognizable search entry point with clear affordances.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/search-field/search-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/search-field/search-field.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "SearchField",
+        "tags": [
+          "field",
+          "search"
+        ]
+      }
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag input",
+      "description": "Turn short text values into removable tags.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/tag-input/tag-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/tag-input/tag-input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "TagInput",
+        "tags": [
+          "field",
+          "tags"
+        ]
+      }
+    },
+    {
+      "name": "file-dropzone",
+      "type": "registry:ui",
+      "title": "File dropzone",
+      "description": "A generous target for dropping one or more files.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/file-dropzone/file-dropzone.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/file-dropzone/file-dropzone.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "FileDropzone",
+        "tags": [
+          "field",
+          "files"
+        ]
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Choose one option from a visible set.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/radio-group/radio-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/radio-group/radio-group.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "RadioGroup",
+        "tags": [
+          "field",
+          "choice"
+        ]
+      }
+    },
+    {
+      "name": "arc-segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "Switch between a small set of related views.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ArcSegmentedControl",
+        "tags": [
+          "control",
+          "choice"
+        ]
+      }
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Browse dates in a clear, compact month view.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/calendar/calendar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-today.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/calendar/calendar.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Calendar",
+        "tags": [
+          "date",
+          "field"
+        ]
+      }
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "Choose a date without losing context.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "calendar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/date-picker/date-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/date-picker/date-picker.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/calendar/calendar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-today.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/calendar/calendar.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "DatePicker",
+        "tags": [
+          "date",
+          "field"
+        ]
+      }
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time picker",
+      "description": "Choose a time with sensible keyboard behavior.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/time-picker/time-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/time-picker/time-picker.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "TimePicker",
+        "tags": [
+          "time",
+          "field"
+        ]
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Progressively reveal supporting information in place.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/accordion/accordion.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/accordion/accordion.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Accordion",
+        "tags": [
+          "disclosure",
+          "layout"
+        ]
+      }
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A focused surface for decisions that need attention.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/dialog/dialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/dialog/dialog.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Dialog",
+        "tags": [
+          "modal",
+          "overlay"
+        ]
+      }
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small anchored surface for contextual information.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/popover/popover.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/popover/popover.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Popover",
+        "tags": [
+          "overlay",
+          "menu"
+        ]
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Short supporting text for unfamiliar controls.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/tooltip/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/tooltip/tooltip.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Tooltip",
+        "tags": [
+          "hint",
+          "overlay"
+        ]
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switch between related content in the same context.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/tabs/tabs.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/tabs/tabs.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Tabs",
+        "tags": [
+          "navigation",
+          "layout"
+        ]
+      }
+    },
+    {
+      "name": "expandable-card",
+      "type": "registry:ui",
+      "title": "Expandable card",
+      "description": "Give a dense card more room when requested.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/expandable-card/expandable-card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/expandable-card/expandable-card.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "ExpandableCard",
+        "tags": [
+          "disclosure",
+          "layout"
+        ]
+      }
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Show where a page sits in a hierarchy.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/breadcrumb/breadcrumb.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/breadcrumb/breadcrumb.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "Breadcrumb",
+        "tags": [
+          "navigation",
+          "wayfinding"
+        ]
+      }
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A persistent message that helps people recover or continue.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/alert/alert.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/alert/alert.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "Alert",
+        "tags": [
+          "status",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Brief confirmation for a completed background action.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/toast/toast.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/toast/toast.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "Toast",
+        "tags": [
+          "status",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A simple, accessible way to capture a numeric opinion.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/rating/rating.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/rating/rating.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Rating",
+        "tags": [
+          "input",
+          "feedback"
+        ]
+      }
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Show how much of a known task is complete.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/progress/progress.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/progress/progress.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "Progress",
+        "tags": [
+          "status",
+          "loading"
+        ]
+      }
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Reserve space while content is still loading.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/skeleton/skeleton.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/skeleton/skeleton.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "Skeleton",
+        "tags": [
+          "loading",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label for status, category, or metadata.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/badge/badge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/badge/badge.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "Badge",
+        "tags": [
+          "label",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A contained group of related content and actions.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/card/card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/card/card.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "Card",
+        "tags": [
+          "surface",
+          "layout"
+        ]
+      }
+    },
+    {
+      "name": "metric-card",
+      "type": "registry:ui",
+      "title": "Metric card",
+      "description": "A compact summary for a number that needs context.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "animated-counter"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/metric-card/metric-card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/metric-card/metric-card.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "MetricCard",
+        "tags": [
+          "data",
+          "summary"
+        ]
+      }
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "A useful next step when there is nothing to show yet.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/empty-state/empty-state.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/empty-state/empty-state.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "EmptyState",
+        "tags": [
+          "data",
+          "guidance"
+        ]
+      }
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:ui",
+      "title": "Tree view",
+      "description": "Navigate nested folders and structured content.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/tree-view/tree-view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/tree-view/tree-view.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "TreeView",
+        "tags": [
+          "data",
+          "navigation"
+        ]
+      }
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Move through a long collection with clear bounds.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/pagination/pagination.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/pagination/pagination.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "Pagination",
+        "tags": [
+          "data",
+          "navigation"
+        ]
+      }
+    },
+    {
+      "name": "filter-toolbar",
+      "type": "registry:ui",
+      "title": "Filter toolbar",
+      "description": "Keep collection filters close and easy to reset.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/filter-toolbar/filter-toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/filter-toolbar/filter-toolbar.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "FilterToolbar",
+        "tags": [
+          "data",
+          "filter"
+        ]
+      }
+    },
+    {
+      "name": "sortable-data-table",
+      "type": "registry:ui",
+      "title": "Sortable data table",
+      "description": "Compare structured records with sortable columns.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sortable-data-table/sortable-data-table.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/sortable-data-table/sortable-data-table.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "SortableDataTable",
+        "tags": [
+          "data",
+          "table"
+        ]
+      }
+    },
+    {
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Sparkline",
+      "description": "Show a compact trend beside a value.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sparkline/sparkline.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/sparkline/sparkline.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "Sparkline",
+        "tags": [
+          "data",
+          "chart"
+        ]
+      }
+    },
+    {
+      "name": "gauge",
+      "type": "registry:ui",
+      "title": "Gauge",
+      "description": "Show a value against a known range.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/gauge/gauge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/gauge/gauge.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "Gauge",
+        "tags": [
+          "data",
+          "chart"
+        ]
+      }
+    },
+    {
+      "name": "animated-counter",
+      "type": "registry:ui",
+      "title": "Animated counter",
+      "description": "Give changing totals a clear sense of movement.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "AnimatedCounter",
+        "tags": [
+          "data",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "arc-code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "Present code with legible hierarchy and copy access.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "copy-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/code-block/code-block.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/code-block/code-block.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-copy-feedback.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "ArcCodeBlock",
+        "tags": [
+          "content",
+          "developer"
+        ]
+      }
+    },
+    {
+      "name": "reorderable-list",
+      "type": "registry:ui",
+      "title": "Reorderable list",
+      "description": "Organize items with direct drag and drop.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/reorderable-list/reorderable-list.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/reorderable-list/reorderable-list.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "ReorderableList",
+        "tags": [
+          "data",
+          "interaction"
+        ]
+      }
+    },
+    {
+      "name": "text-reveal",
+      "type": "registry:ui",
+      "title": "Text reveal",
+      "description": "Reveal a short piece of content with restrained motion.",
+      "categories": [
+        "text"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/text-reveal/text-reveal.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/text-reveal/text-reveal.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Text & motion",
+        "export": "TextReveal",
+        "tags": [
+          "text",
+          "motion",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "in-view-title",
+      "type": "registry:ui",
+      "title": "In-view title",
+      "description": "Bring a section title in as it scrolls into view.",
+      "categories": [
+        "text"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/in-view-title/in-view-title.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/in-view-title/in-view-title.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Text & motion",
+        "export": "InViewTitle",
+        "tags": [
+          "text",
+          "motion",
+          "heading"
+        ]
+      }
+    },
+    {
+      "name": "text-morph",
+      "type": "registry:ui",
+      "title": "Text morph",
+      "description": "Morph a label into its next state, letter by letter.",
+      "categories": [
+        "text"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/text-morph/text-morph.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/text-morph/text-morph.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Text & motion",
+        "export": "TextMorph",
+        "tags": [
+          "text",
+          "motion",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "text-shimmer",
+      "type": "registry:ui",
+      "title": "Text shimmer",
+      "description": "Show ongoing work with a calm light across the words.",
+      "categories": [
+        "text"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/text-shimmer/text-shimmer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/text-shimmer/text-shimmer.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Text & motion",
+        "export": "TextShimmer",
+        "tags": [
+          "text",
+          "motion",
+          "loading"
+        ]
+      }
+    },
+    {
+      "name": "hold-to-confirm",
+      "type": "registry:ui",
+      "title": "Hold to confirm",
+      "description": "Confirm a destructive action by holding, not tapping.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/hold-to-confirm/hold-to-confirm.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/hold-to-confirm/hold-to-confirm.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "HoldToConfirm",
+        "tags": [
+          "hold",
+          "long press",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe actions",
+      "description": "Reveal row actions with a swipe, or from the same actions in a menu.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/swipe-actions/swipe-actions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/swipe-actions/swipe-actions.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "SwipeActions",
+        "tags": [
+          "swipe",
+          "gesture",
+          "list"
+        ]
+      }
+    },
+    {
+      "name": "reactions",
+      "type": "registry:ui",
+      "title": "Reactions",
+      "description": "Acknowledge a post in one tap, with counts that roll.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/reactions/reactions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/reactions/reactions.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "Reactions",
+        "tags": [
+          "reactions",
+          "social",
+          "comments"
+        ]
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Pick a value or a range on a track that follows your finger.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/slider/slider.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/slider/slider.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "Slider",
+        "tags": [
+          "slider",
+          "range",
+          "input"
+        ]
+      }
+    },
+    {
+      "name": "elastic-slider",
+      "type": "registry:ui",
+      "title": "Elastic slider",
+      "description": "A slider that stretches like rubber past its ends, with a swaying value tag and detents the thumb clicks into.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/elastic-slider/elastic-slider.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/elastic-slider/elastic-slider.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ElasticSlider",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "title": "Inline edit",
+      "description": "Rename in place: the text becomes a field without moving.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/inline-edit/inline-edit.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/inline-edit/inline-edit.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "InlineEdit",
+        "tags": [
+          "inline edit",
+          "rename",
+          "click to edit"
+        ]
+      }
+    },
+    {
+      "name": "expanding-search",
+      "type": "registry:ui",
+      "title": "Expanding search",
+      "description": "An icon that morphs into a search field with results beneath it.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/expanding-search/expanding-search.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/expanding-search/expanding-search.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ExpandingSearch",
+        "tags": [
+          "search",
+          "field",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "chip-group",
+      "type": "registry:ui",
+      "title": "Chip group",
+      "description": "Filter by a few facets with chips that morph as you pick them.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/chip-group/chip-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/chip-group/chip-group.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ChipGroup",
+        "tags": [
+          "chips",
+          "filter",
+          "toggle"
+        ]
+      }
+    },
+    {
+      "name": "password-strength",
+      "type": "registry:ui",
+      "title": "Password strength",
+      "description": "Show how strong a new password is while it is typed.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/password-strength/password-strength.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/password-strength/password-strength.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "PasswordStrength",
+        "tags": [
+          "password",
+          "strength meter",
+          "validation"
+        ]
+      }
+    },
+    {
+      "name": "bottom-sheet",
+      "type": "registry:ui",
+      "title": "Bottom sheet",
+      "description": "A sheet that rests at a peek or full height and follows your finger.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/bottom-sheet/bottom-sheet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/bottom-sheet/bottom-sheet.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "BottomSheet",
+        "tags": [
+          "overlay",
+          "gesture",
+          "motion"
+        ]
+      }
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "Preview a person or link on hover or focus without leaving the page.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/hover-card/hover-card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/hover-card/hover-card.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "HoverCard",
+        "tags": [
+          "preview",
+          "people",
+          "popover"
+        ]
+      }
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "Resizable panels",
+      "description": "Trade space between panes by dragging the divider between them.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/resizable-panels/resizable-panels.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/resizable-panels/resizable-panels.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "ResizablePanels",
+        "tags": [
+          "split view",
+          "resizable",
+          "panes"
+        ]
+      }
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:ui",
+      "title": "Toast stack",
+      "description": "Stack short results at the edge until you reach for them.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/toast-stack/toast-stack.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/toast-stack/toast-stack.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "ToastStack",
+        "tags": [
+          "toast",
+          "notification",
+          "sonner"
+        ]
+      }
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:ui",
+      "title": "Usage meter",
+      "description": "Show what fills an allowance and how close it is to the limit.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/usage-meter/usage-meter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/usage-meter/usage-meter.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "UsageMeter",
+        "tags": [
+          "meter",
+          "usage",
+          "storage"
+        ]
+      }
+    },
+    {
+      "name": "onboarding-checklist",
+      "type": "registry:ui",
+      "title": "Onboarding checklist",
+      "description": "Guide a new workspace through setup, one step at a time.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/onboarding-checklist/onboarding-checklist.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/onboarding-checklist/onboarding-checklist.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "OnboardingChecklist",
+        "tags": [
+          "onboarding",
+          "checklist",
+          "getting started"
+        ]
+      }
+    },
+    {
+      "name": "image-compare",
+      "type": "registry:ui",
+      "title": "Image compare",
+      "description": "Drag a divider across two images to see what changed.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/image-compare/image-compare.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/image-compare/image-compare.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "ImageCompare",
+        "tags": [
+          "before after",
+          "comparison",
+          "image"
+        ]
+      }
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Browse a row of slides by dragging, flicking, or arrowing through them.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/carousel/carousel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/carousel/carousel.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "Carousel",
+        "tags": [
+          "carousel",
+          "slider",
+          "gallery"
+        ]
+      }
+    },
+    {
+      "name": "card-stack",
+      "type": "registry:ui",
+      "title": "Card stack",
+      "description": "Review a deck one card at a time, with a throw and an undo.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/card-stack/card-stack.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/card-stack/card-stack.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "CardStack",
+        "tags": [
+          "gesture",
+          "motion",
+          "triage"
+        ]
+      }
+    },
+    {
+      "name": "bar-chart",
+      "type": "registry:ui",
+      "title": "Bar chart",
+      "description": "Compare one measure across days and scrub any bar for its value.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/bar-chart/bar-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/bar-chart/bar-chart.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "BarChart",
+        "tags": [
+          "chart",
+          "bar",
+          "data"
+        ]
+      }
+    },
+    {
+      "name": "activity-heatmap",
+      "type": "registry:ui",
+      "title": "Activity heatmap",
+      "description": "See a year of activity at a glance, one square per day.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/activity-heatmap/activity-heatmap.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/activity-heatmap/activity-heatmap.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "ActivityHeatmap",
+        "tags": [
+          "data",
+          "chart",
+          "calendar"
+        ]
+      }
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Follow what happened, newest first, grouped by day.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/timeline/timeline.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/timeline/timeline.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "Timeline",
+        "tags": [
+          "data",
+          "feed",
+          "activity"
+        ]
+      }
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:ui",
+      "title": "User menu",
+      "description": "Your account, settings, theme, and sign out behind the avatar. Opens as a bottom sheet on phones.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/user-menu/user-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/user-menu/user-menu.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "UserMenu",
+        "tags": [
+          "motion",
+          "product"
+        ]
+      }
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Show where a person is in a multi-step flow and what is done.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/stepper/stepper.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/stepper/stepper.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "Stepper",
+        "tags": [
+          "motion",
+          "product"
+        ]
+      }
+    },
+    {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature pad",
+      "description": "Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/signature-pad/signature-pad.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/signature-pad/signature-pad.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "SignaturePad",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "icon-morph",
+      "type": "registry:ui",
+      "title": "Icon morph",
+      "description": "Icons that morph between states: menu to close, play to pause, copy to check, and more.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/icon-morph/icon-morph.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "IconMorph",
+        "tags": [
+          "actions",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "Date range picker",
+      "description": "A range picker that grows from its trigger into two months with presets and a stretching range highlight.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/date-range-picker/date-range-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-today.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/date-range-picker/date-range-picker.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "DateRangePicker",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color picker",
+      "description": "A swatch that grows into a picker with format morphing, eyedropper, saved swatches, and contrast readout.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "text-morph"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/color-picker/color-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/color-picker/color-picker.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/text-morph/text-morph.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/text-morph/text-morph.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ColorPicker",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "morph-select",
+      "type": "registry:ui",
+      "title": "Morph select",
+      "description": "A select whose trigger grows into the list, with a gliding highlight and type-ahead.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/morph-select/morph-select.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/morph-select/morph-select.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "MorphSelect",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "line-chart",
+      "type": "registry:ui",
+      "title": "Line chart",
+      "description": "A multi-series line chart with a gliding crosshair, legend toggles, and paths that morph between ranges.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/line-chart/line-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/line-chart/line-chart.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "LineChart",
+        "tags": [
+          "data",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "donut-chart",
+      "type": "registry:ui",
+      "title": "Donut chart",
+      "description": "A donut whose arcs morph between datasets, with the active value rolling into the center.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/donut-chart/donut-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/donut-chart/donut-chart.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "DonutChart",
+        "tags": [
+          "data",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "streamgraph",
+      "type": "registry:ui",
+      "title": "Streamgraph",
+      "description": "Layered streams on a wiggle baseline that morph between ranges, with a layer you can isolate and read week by week.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/streamgraph/streamgraph.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/streamgraph/streamgraph.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "Streamgraph",
+        "tags": [
+          "data",
+          "chart",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "brush-chart",
+      "type": "registry:ui",
+      "title": "Brush chart",
+      "description": "A dense time series with an overview strip: drag a window to zoom, resize it by its handles, and read events in place.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/brush-chart/brush-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/brush-chart/brush-chart.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "BrushChart",
+        "tags": [
+          "data",
+          "chart",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "ridgeline",
+      "type": "registry:ui",
+      "title": "Ridgeline",
+      "description": "Overlapping distributions, one ridge per group: hover to lift a ridge and read its quartiles, switch datasets and every curve morphs.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/ridgeline/ridgeline.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/ridgeline/ridgeline.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "Ridgeline",
+        "tags": [
+          "data",
+          "chart",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "treemap",
+      "type": "registry:ui",
+      "title": "Treemap",
+      "description": "A squarified treemap: click to drill and the tiles grow to fill the view, with a breadcrumb back and metrics that morph every tile.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/treemap/treemap.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/treemap/treemap.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "Treemap",
+        "tags": [
+          "data",
+          "chart",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "waffle-chart",
+      "type": "registry:ui",
+      "title": "Waffle chart",
+      "description": "A ten by ten unit chart where every cell is one percent, and cells fly to their new group when the data changes.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/waffle-chart/waffle-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/waffle-chart/waffle-chart.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "WaffleChart",
+        "tags": [
+          "data",
+          "chart",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "slope-chart",
+      "type": "registry:ui",
+      "title": "Slope chart",
+      "description": "Before and after on two axes: lines draw in, rank moves sit beside each value, and switching datasets slides every line to its new slope.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/slope-chart/slope-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/slope-chart/slope-chart.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Charts",
+        "export": "SlopeChart",
+        "tags": [
+          "data",
+          "chart",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "countdown",
+      "type": "registry:ui",
+      "title": "Countdown",
+      "description": "A launch countdown with rolling digits that morphs into a live state at zero.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/countdown/countdown.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/countdown/countdown.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "Countdown",
+        "tags": [
+          "feedback",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "cookie-consent",
+      "type": "registry:ui",
+      "title": "Cookie consent",
+      "description": "A consent bar that morphs into preferences and folds into a reopen button.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button",
+        "arc-switch"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/cookie-consent/cookie-consent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/cookie-consent/cookie-consent.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "CookieConsent",
+        "tags": [
+          "feedback",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "announcement-bar",
+      "type": "registry:ui",
+      "title": "Announcement bar",
+      "description": "A top banner that rotates messages, counts down, and collapses smoothly when dismissed.",
+      "categories": [
+        "feedback"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/announcement-bar/announcement-bar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/announcement-bar/announcement-bar.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "AnnouncementBar",
+        "tags": [
+          "feedback",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "json-viewer",
+      "type": "registry:ui",
+      "title": "JSON viewer",
+      "description": "A collapsible JSON tree with search, paging for long arrays, and copy value or path.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/json-viewer/json-viewer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/json-viewer/json-viewer.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "JsonViewer",
+        "tags": [
+          "data",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "scrub-input",
+      "type": "registry:ui",
+      "title": "Scrub input",
+      "description": "A Figma-style number field: drag the label to scrub, or type values, units, and arithmetic.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/scrub-input/scrub-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/scrub-input/scrub-input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ScrubInput",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "Phone input",
+      "description": "A phone field with a country picker, formatting as you type, and E.164 output.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/phone-input/phone-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/phone-input/phone-input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "PhoneInput",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "money-input",
+      "type": "registry:ui",
+      "title": "Money input",
+      "description": "A currency field with live grouping, stable width, rolling digits, and minor-unit output.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/money-input/money-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/money-input/money-input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "MoneyInput",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "shortcut-recorder",
+      "type": "registry:ui",
+      "title": "Shortcut recorder",
+      "description": "Record key combinations into key caps, with conflict warnings, Kbd, and a searchable cheatsheet.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/shortcut-recorder/shortcut-recorder.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/shortcut-recorder/shortcut-recorder.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "ShortcutRecorder",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "confirm-morph",
+      "type": "registry:ui",
+      "title": "Confirm morph",
+      "description": "A destructive button that morphs into an inline confirmation, a spinner, and a result with undo.",
+      "categories": [
+        "actions"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/confirm-morph/confirm-morph.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/confirm-morph/confirm-morph.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Actions",
+        "export": "ConfirmMorph",
+        "tags": [
+          "actions",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "mention-input",
+      "type": "registry:ui",
+      "title": "Mention input",
+      "description": "A textarea with @people and #channel mentions that act as single tokens, with suggestions at the caret.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/mention-input/mention-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/mention-input/mention-input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "MentionInput",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "chat-thread",
+      "type": "registry:ui",
+      "title": "Chat thread",
+      "description": "A chat thread with grouped messages, reactions, read receipts, typing, and a composer with attachments.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/chat-thread/chat-thread.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/chat-thread/chat-thread.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "ChatThread",
+        "tags": [
+          "data",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich text editor",
+      "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, and HTML and markdown output.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/rich-text-editor/rich-text-editor.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/rich-text-editor/rich-text-editor.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "RichTextEditor",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "billing-toggle",
+      "type": "registry:ui",
+      "title": "Billing toggle",
+      "description": "A monthly and yearly switch with a savings badge and prices that roll to the new amount.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "animated-counter"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/billing-toggle/billing-toggle.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/billing-toggle/billing-toggle.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "BillingToggle",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A native scroll container with thin overlay scrollbars and edge fades that appear only when content overflows.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/scroll-area/scroll-area.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/scroll-area/scroll-area.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "ScrollArea",
+        "tags": [
+          "disclosure",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "radio-cards",
+      "type": "registry:ui",
+      "title": "Radio cards",
+      "description": "Selectable option cards with a sliding selection ring, price and description slots, and radio keyboard behavior.",
+      "categories": [
+        "inputs"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/radio-cards/radio-cards.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/radio-cards/radio-cards.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "RadioCards",
+        "tags": [
+          "inputs",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "comment-thread",
+      "type": "registry:ui",
+      "title": "Comment thread",
+      "description": "Threaded comments with replies, reactions, mentions, inline edit, and resolve.",
+      "categories": [
+        "data"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/comment-thread/comment-thread.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/comment-thread/comment-thread.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Data display",
+        "export": "CommentThread",
+        "tags": [
+          "data",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "slot-text",
+      "type": "registry:ui",
+      "title": "Slot text",
+      "description": "Text and numbers that spin into their new value on staggered slot machine reels.",
+      "categories": [
+        "special"
+      ],
+      "registryDependencies": [
+        "foundation"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/slot-text/slot-text.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/slot-text/slot-text.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Text & motion",
+        "export": "SlotText",
+        "tags": [
+          "special",
+          "text",
+          "numbers",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "expandable-text",
+      "type": "registry:ui",
+      "title": "Expandable text",
+      "description": "Long text clamped to a few lines with a soft fade that glides open with Read more and closes with Show less, shown only when the text overflows.",
+      "categories": [
+        "disclosure"
+      ],
+      "registryDependencies": [
+        "foundation"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/expandable-text/expandable-text.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/expandable-text/expandable-text.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "ExpandableText",
+        "tags": [
+          "disclosure",
+          "text",
+          "motion",
+          "new"
+        ]
+      }
+    },
+    {
+      "name": "signup-form",
+      "type": "registry:block",
+      "title": "Sign up form",
+      "description": "An account creation flow with field validation, password strength, and a clear completion state.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button",
+        "checkbox",
+        "input",
+        "password-field"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/signup-form/signup-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/signup-form/signup-form.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/password-field/password-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/password-field/password-field.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/checkbox/checkbox.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/checkbox/checkbox.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "SignupForm"
+      }
+    },
+    {
+      "name": "logo-marquee",
+      "type": "registry:block",
+      "title": "Logo marquee",
+      "description": "A quiet, continuously moving row of brand marks with a pause control.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/logo-marquee/logo-marquee.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/logo-marquee/logo-marquee.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "LogoMarquee"
+      }
+    },
+    {
+      "name": "plan-comparison",
+      "type": "registry:block",
+      "title": "Plan comparison",
+      "description": "Compare meaningful differences between plans and billing periods.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button",
+        "arc-segmented-control",
+        "arc-switch"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/plan-comparison/plan-comparison.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/plan-comparison/plan-comparison.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "PlanComparison"
+      }
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:block",
+      "title": "Command palette",
+      "description": "A complete keyboard driven action surface with search, grouped results, and shortcuts.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/command-palette/command-palette.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/command-palette/command-palette.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Overlays & disclosure",
+        "export": "CommandPalette"
+      }
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:block",
+      "title": "Notification center",
+      "description": "A home for updates with read state, grouped information, and animated disclosure.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "avatar"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/notification-center/notification-center.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/notification-center/notification-center.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Feedback",
+        "export": "NotificationCenter"
+      }
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:block",
+      "title": "File upload",
+      "description": "A complete file selection flow with constraints, progress, and error feedback.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/file-upload/file-upload.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/file-upload/file-upload.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "FileUpload"
+      }
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:block",
+      "title": "OTP input",
+      "description": "A six digit verification flow with paste support and keyboard navigation.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/otp-input/otp-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/otp-input/otp-input.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Inputs",
+        "export": "OtpInput"
+      }
+    },
+    {
+      "name": "changelog-feed",
+      "type": "registry:block",
+      "title": "Changelog feed",
+      "description": "Release notes you can filter, open in place, and scroll through month by month.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "copy-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/changelog-feed/changelog-feed.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/changelog-feed/changelog-feed.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-copy-feedback.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "ChangelogFeed"
+      }
+    },
+    {
+      "name": "sign-in",
+      "type": "registry:block",
+      "title": "Sign in",
+      "description": "A sign in card that morphs from email to a six digit code to your account.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "avatar",
+        "arc-button",
+        "input",
+        "otp-input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/sign-in/sign-in.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/sign-in/sign-in.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/otp-input/otp-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/otp-input/otp-input.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "SignIn"
+      }
+    },
+    {
+      "name": "page-header",
+      "type": "registry:block",
+      "title": "Page header",
+      "description": "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "animated-counter",
+        "avatar",
+        "avatar-group",
+        "badge",
+        "arc-button",
+        "progress"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/page-header/page-header.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/page-header/page-header.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/progress/progress.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/progress/progress.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/badge/badge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/badge/badge.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar-group/avatar-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar-group/avatar-group.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "PageHeader"
+      }
+    },
+    {
+      "name": "empty-states",
+      "type": "registry:block",
+      "title": "Empty states",
+      "description": "Four empty states in one illustration whose shapes morph between scenes as you switch tabs.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/empty-states/empty-states.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/empty-states/empty-states.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/empty-states/empty-states-art.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "EmptyStates"
+      }
+    },
+    {
+      "name": "login-centered",
+      "type": "registry:block",
+      "title": "Centered login",
+      "description": "A passkey-first login card on a quiet ring backdrop that morphs through email and code.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button",
+        "input",
+        "otp-input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/login-centered/login-centered.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/login-centered/login-centered.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/otp-input/otp-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/otp-input/otp-input.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "LoginCentered"
+      }
+    },
+    {
+      "name": "site-header",
+      "type": "registry:block",
+      "title": "Site header",
+      "description": "A sticky website header that turns solid on scroll, with a gliding active link, mega menu panels, and a mobile sheet.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-segmented-control"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/site-header/site-header.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/site-header/site-header.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "SiteHeader"
+      }
+    },
+    {
+      "name": "site-footer",
+      "type": "registry:block",
+      "title": "Site footer",
+      "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading Arc mark.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button",
+        "arc-segmented-control"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/site-footer/site-footer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/site-footer/site-footer.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "SiteFooter"
+      }
+    },
+    {
+      "name": "hero-section",
+      "type": "registry:block",
+      "title": "Hero section",
+      "description": "Three full screen SaaS heroes: a live dashboard rising from the bottom edge over a drifting mesh, a workflow graph that routes sample events node by node, and editorial type over a mesh gradient.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "avatar",
+        "arc-button",
+        "copy-button",
+        "line-chart",
+        "arc-segmented-control",
+        "sparkline"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/hero-section/hero-section.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-section.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-content.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-motion.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-copy-feedback.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-mesh.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-mesh.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-cadence.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-cadence.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-relay.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-relay.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-lumen.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-lumen.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/hero-section/hero-lumen-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/line-chart/line-chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/line-chart/line-chart.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/sparkline/sparkline.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/sparkline/sparkline.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "HeroSection"
+      }
+    },
+    {
+      "name": "faq-section",
+      "type": "registry:block",
+      "title": "FAQ section",
+      "description": "FAQs as an accordion, a topic rail, or a searchable list that highlights matches.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "search-field",
+        "arc-segmented-control"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/faq-section/faq-section.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/faq-section/faq-section.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/search-field/search-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/search-field/search-field.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "FaqSection"
+      }
+    },
+    {
+      "name": "contact-section",
+      "type": "registry:block",
+      "title": "Contact section",
+      "description": "A validated contact form that morphs into a confirmation, support channels, and office cards with local times.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "avatar",
+        "arc-button",
+        "copy-button",
+        "input",
+        "arc-segmented-control",
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/contact-section/contact-section.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/contact-section/contact-section.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/textarea/textarea.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/textarea/textarea.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/input/input.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/copy-button/copy-button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/use-copy-feedback.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/avatar/avatar.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/arc-provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "ContactSection"
+      }
+    },
+    {
+      "name": "blog-grid",
+      "type": "registry:block",
+      "title": "Blog grid",
+      "description": "A blog index with a featured post, category filter, post cards, pagination and an in-place reader.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/blog-grid/blog-grid.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/blog-grid/blog-grid-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/blog-grid/blog-grid.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "BlogGrid"
+      }
+    },
+    {
+      "name": "comparison-table",
+      "type": "registry:block",
+      "title": "Comparison table",
+      "description": "An us versus them table with a sticky header, a highlighted column, and a stacked phone view.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/comparison-table/comparison-table.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/comparison-table/comparison-table-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/comparison-table/comparison-table.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "ComparisonTable"
+      }
+    },
+    {
+      "name": "stats-band",
+      "type": "registry:block",
+      "title": "Stats band",
+      "description": "Headline numbers that count up in view, each with a tiny visual that proves it and a context line on hover, plain or in a hairline grid.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-segmented-control"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/stats-band/stats-band.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/stats-band/stats-band-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/stats-band/stats-band.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/stats-band/stats-band-world.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "StatsBand"
+      }
+    },
+    {
+      "name": "cta-section",
+      "type": "registry:block",
+      "title": "CTA section",
+      "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, or a dismissible banner.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "arc-button",
+        "arc-segmented-control"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/cta-section/cta-section.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/cta-section/cta-section-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/blocks/cta-section/cta-section.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/button/button.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "CtaSection"
+      }
+    },
+    {
+      "name": "newsletter-signup",
+      "type": "registry:block",
+      "title": "Newsletter signup",
+      "description": "An email signup framed by a stack of past issues; subscribing drops the next issue, addressed to you, onto the front.",
+      "categories": [
+        "blocks"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "motion-tokens",
+        "animated-counter",
+        "arc-segmented-control",
+        "arc-switch"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/newsletter-signup/newsletter-signup.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/newsletter-signup/newsletter-signup-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/registry/blocks/newsletter-signup/newsletter-signup.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/switch/switch.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.module.css",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/animated-counter/animated-counter.module.css",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "block",
+        "origin": "arc-library",
+        "group": "Blocks",
+        "export": "NewsletterSignup"
+      }
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "beautiful-ui's pill button — the core action style of Arcade's AI-interface surfaces, with six variants and three compact sizes.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/Button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Actions",
+        "export": "Button"
+      }
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "A small monospace token for code values such as field names, IDs and flags, set inline in text.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/Chip.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Data display",
+        "export": "Chip"
+      }
+    },
+    {
+      "name": "entity-chip",
+      "type": "registry:ui",
+      "title": "Entity chip",
+      "description": "An inline reference to a supplier, person or record: a coloured monogram disc plus the name in a soft pill.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/EntityChip.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Data display",
+        "export": "EntityChip"
+      }
+    },
+    {
+      "name": "progress-ring",
+      "type": "registry:ui",
+      "title": "Progress ring",
+      "description": "A small circular progress ring with content in its center, used as a task badge.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/ProgressRing.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Feedback",
+        "export": "ProgressRing"
+      }
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "A compact pill of equal-width segments with a sliding thumb, for switching between a few views or ranges.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/SegmentedControl.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Inputs",
+        "export": "SegmentedControl"
+      }
+    },
+    {
+      "name": "shimmer",
+      "type": "registry:ui",
+      "title": "Shimmer",
+      "description": "beautiful-ui's shimmering label — a soft gradient that sweeps across inline text to signal the agent is processing.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/Shimmer.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Text & motion",
+        "export": "Shimmer"
+      }
+    },
+    {
+      "name": "status-pill",
+      "type": "registry:ui",
+      "title": "Status pill",
+      "description": "A small rounded pill with an optional leading dot that labels the state of a run, deployment, or record.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/StatusPill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Feedback",
+        "export": "StatusPill"
+      }
+    },
+    {
+      "name": "stream-text",
+      "type": "registry:ui",
+      "title": "Stream text",
+      "description": "beautiful-ui's streaming text primitive: reveals characters quickly like a token stream, resolves the leading edge out of a soft blur, and keeps a caret that blinks once the text settles.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/StreamText.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Text & motion",
+        "export": "StreamText"
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A small on/off toggle with an ink track and a sliding white thumb, for settings that apply immediately.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/Switch.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Inputs",
+        "export": "Switch"
+      }
+    },
+    {
+      "name": "text-row",
+      "type": "registry:ui",
+      "title": "Text row",
+      "description": "A label-left, value-right row with an optional quiet meta value, the basic building block of summary cards.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/TextRow.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Feedback",
+        "export": "TextRow"
+      }
+    },
+    {
+      "name": "value-pill",
+      "type": "registry:ui",
+      "title": "Value pill",
+      "description": "A soft inline pill that sets off a plain value (a date, amount, name or count) inside running text.",
+      "categories": [
+        "atoms"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/atoms/ValuePill.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "Data display",
+        "export": "ValuePill"
+      }
+    },
+    {
+      "name": "agent-screen",
+      "type": "registry:component",
+      "title": "Agent screen",
+      "description": "Watch an agent's screen — open, teach a task, record.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/AgentScreen.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/Button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "AgentScreen"
+      }
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:component",
+      "title": "Approval card",
+      "description": "Human-in-the-loop questions the agent asks before acting.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/ApprovalCard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/Button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/primitives/GlideMenu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "ApprovalCard"
+      }
+    },
+    {
+      "name": "chat-composer",
+      "type": "registry:component",
+      "title": "Chat",
+      "description": "Tabbed chat panel with reasoning replies and a composer.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/ChatComposer.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "ChatComposer"
+      }
+    },
+    {
+      "name": "code-block",
+      "type": "registry:component",
+      "title": "Code block",
+      "description": "A line-numbered listing and a unified diff.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/CodeBlock.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "CodeBlock"
+      }
+    },
+    {
+      "name": "context-cards",
+      "type": "registry:component",
+      "title": "Context cards",
+      "description": "Retrieved knowledge chunks with their sources.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/ContextCards.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "ContextCards"
+      }
+    },
+    {
+      "name": "diff-table",
+      "type": "registry:component",
+      "title": "Diff table",
+      "description": "AI-proposed edits sweeping through tabular data.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/DiffTable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/Button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "DiffTable"
+      }
+    },
+    {
+      "name": "filter-table",
+      "type": "registry:component",
+      "title": "Filter table",
+      "description": "Status chips that reorganize live data.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/FilterTable.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "FilterTable"
+      }
+    },
+    {
+      "name": "fine-tune-card",
+      "type": "registry:component",
+      "title": "Fine-tune card",
+      "description": "The agent adjusts design properties in an inspector.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/FineTuneCard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/primitives/GlideMenu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "FineTuneCard"
+      }
+    },
+    {
+      "name": "flowchart",
+      "type": "registry:component",
+      "title": "Flowchart",
+      "description": "Workflow trigger and condition steps on a dotted canvas.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/Flowchart.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "Flowchart"
+      }
+    },
+    {
+      "name": "glide-menu",
+      "type": "registry:component",
+      "title": "Glide menu",
+      "description": "A wrapper that draws one shared hover highlight and glides it between the interactive rows inside it.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/GlideMenu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "GlideMenu"
+      }
+    },
+    {
+      "name": "insight-cards",
+      "type": "registry:component",
+      "title": "Insight cards",
+      "description": "Paged agent insights with scrub-ready live charts.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/InsightCards.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "InsightCards"
+      }
+    },
+    {
+      "name": "loading-state",
+      "type": "registry:component",
+      "title": "Loading state",
+      "description": "Pixel-grid loader with shimmer and elapsed time.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/LoadingState.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "LoadingState"
+      }
+    },
+    {
+      "name": "prompt-bar",
+      "type": "registry:component",
+      "title": "Prompt bar",
+      "description": "Composer with @ sources, / commands, model picker, and dictation.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/PromptBar.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "PromptBar"
+      }
+    },
+    {
+      "name": "recommendation-card",
+      "type": "registry:component",
+      "title": "Recommendation card",
+      "description": "Agent suggestion with a confidence meter and actions.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/RecommendationCard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/Button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/EntityChip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/ValuePill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "RecommendationCard"
+      }
+    },
+    {
+      "name": "records-table",
+      "type": "registry:component",
+      "title": "Records table",
+      "description": "CRM-style grid with tags, sorting, and relationship status.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/RecordsTable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/primitives/GlideMenu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "RecordsTable"
+      }
+    },
+    {
+      "name": "search-list",
+      "type": "registry:component",
+      "title": "Search",
+      "description": "Command search with live filtering and an empty state.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/SearchList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/primitives/GlideMenu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "SearchList"
+      }
+    },
+    {
+      "name": "selection-actions",
+      "type": "registry:component",
+      "title": "Selection actions",
+      "description": "Highlight a passage and hand it to the agent to rewrite.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/SelectionActions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/Button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/Shimmer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atoms/StreamText.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "SelectionActions"
+      }
+    },
+    {
+      "name": "sidebar-nav",
+      "type": "registry:component",
+      "title": "Sidebar nav",
+      "description": "Collapsible workspace and chat navigation with gliding hover states.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/SidebarNav.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/primitives/GlideMenu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "SidebarNav"
+      }
+    },
+    {
+      "name": "streaming-text",
+      "type": "registry:component",
+      "title": "Streaming text",
+      "description": "Streamed answer with inline sources, actions, and follow-ups.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/StreamingText.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "StreamingText"
+      }
+    },
+    {
+      "name": "task-rows",
+      "type": "registry:component",
+      "title": "Task rows",
+      "description": "Live agent task status — running, failed, completed.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/TaskRows.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "TaskRows"
+      }
+    },
+    {
+      "name": "thinking-state",
+      "type": "registry:component",
+      "title": "Thinking",
+      "description": "Expandable traces — steps, reasoning, search, coding.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/ThinkingState.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "ThinkingState"
+      }
+    },
+    {
+      "name": "tool-chips",
+      "type": "registry:component",
+      "title": "Tool chips",
+      "description": "Code edits and tool calls as compact chips.",
+      "categories": [
+        "ai-interface"
+      ],
+      "registryDependencies": [
+        "foundation",
+        "tailwind-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/ToolChips.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "kind": "component",
+        "origin": "beautiful-ui",
+        "group": "AI interface",
+        "export": "ToolChips"
+      }
+    }
+  ]
+}

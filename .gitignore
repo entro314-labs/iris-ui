@@ -2,8 +2,13 @@
 node_modules/
 .nope/
 .next/
-out/project/components/bundle.*
-out/project/components/index.d.ts
-out/project/components/lib/
-arcade/dist/
-arcade/tokens.local.css
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.env*.local
+# generated
+dist/
+public/r/
+design-system/components/bundle.*
+design-system/components/index.d.ts
+design-system/components/lib/

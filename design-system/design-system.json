@@ -1,0 +1,37 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-22T12:51:35Z"
+ },
+ "title": "Arcade",
+ "namespace": "Arcade",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "19.3.1",
+   "global": "React",
+   "file": "components/lib/react.production.min.js"
+  },
+  {
+   "name": "react-dom",
+   "version": "19.3.1",
+   "global": "ReactDOM",
+   "file": "components/lib/react-dom.production.min.js"
+  }
+ ],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-10-22T12:51:35Z",
+  "via": "GitHub · slev12397/beautiful-ui@44a274e + kuratlielia/arc-library@d2db2a9",
+  "note": "Created Arcade: beautiful-ui tokens as the base, arc-library aliased onto them; 172 live components and blocks, 2 landing pages, cover."
+ }
+}
