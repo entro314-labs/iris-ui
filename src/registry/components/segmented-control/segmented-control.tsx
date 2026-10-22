@@ -102,7 +102,7 @@ export default function SegmentedControl({
   // stacking context so the gliding highlight passes under every label, not over earlier ones.
   return (
     <div
-      className={cn("inline-flex max-w-full min-w-0 shrink rounded-control border border-line bg-hover", className)}
+      className={cn("inline-flex max-w-full min-w-0 shrink rounded-button border border-line bg-hover", className)}
       role="group"
       aria-label={label}
     >
@@ -116,7 +116,7 @@ export default function SegmentedControl({
             <button
               key={option.value}
               id={`${id}-${option.value}`}
-              className="relative min-h-control-sm flex-none cursor-pointer rounded-[calc(var(--radius-control)_-_4px)] border-0 bg-transparent px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none max-[380px]:px-2.5"
+              className="relative min-h-control-sm flex-none cursor-pointer rounded-button border-0 bg-transparent px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none max-[380px]:px-2.5"
               type="button"
               data-value={option.value}
               aria-pressed={value === option.value}

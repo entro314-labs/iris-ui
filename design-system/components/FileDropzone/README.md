@@ -45,4 +45,4 @@ h(FileDropzone, {
 - The whole target is one button that opens the file picker; rows support arrow-key focus movement, and status changes are announced in a polite live region. Paste is accepted while the zone is hovered or focused.
 - Retry buttons only appear when `onUpload` is set and the row is `retryable`. Removing a row aborts its upload signal. Thumbnails for added images are object URLs, revoked on removal.
 - The dashed edge is an SVG stroke fitted to the perimeter; dragging adds a pointer-following glow. Reduced motion removes the shake, glow travel and row entrances.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--red`, `--green`, `--radius-surface`, `--radius-panel`. Rows hide the type icon below 300px of list width and Retry keeps only its icon below 440px.
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--red`, `--green`, `--radius-surface`, `--radius-panel`, `--radius-button`. Rows hide the type icon below 300px of list width and Retry keeps only its icon below 440px.

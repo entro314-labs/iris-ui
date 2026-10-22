@@ -61,7 +61,7 @@ export interface CarouselProps {
 
 /** Play and the arrows. Only the press scales, on a faster curve than the release. */
 const control =
-  "grid size-control-sm flex-none cursor-pointer place-items-center rounded-full border border-line bg-surface p-0 text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:not-aria-disabled:bg-hover active:not-aria-disabled:[transform:scale(.97)] active:not-aria-disabled:[transition:transform_100ms_var(--ease-standard)] aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50 motion-reduce:transition-none motion-reduce:[transform:none] motion-reduce:active:not-aria-disabled:transition-none motion-reduce:active:not-aria-disabled:[transform:none]";
+  "grid size-control-sm flex-none cursor-pointer place-items-center rounded-button border border-line bg-surface p-0 text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:not-aria-disabled:bg-hover active:not-aria-disabled:[transform:scale(.97)] active:not-aria-disabled:[transition:transform_100ms_var(--ease-standard)] aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50 motion-reduce:transition-none motion-reduce:[transform:none] motion-reduce:active:not-aria-disabled:transition-none motion-reduce:active:not-aria-disabled:[transform:none]";
 
 type Drag = {
   pointer: number;
@@ -660,7 +660,7 @@ function Dot({
       ref={tabRef}
       type="button"
       role="tab"
-      className="group/tab grid h-control-sm flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent px-[5px] [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:-4px] @max-[340px]:px-1"
+      className="group/tab grid h-control-sm flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-[5px] [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:-4px] @max-[340px]:px-1"
       aria-selected={selected}
       aria-controls={controls}
       aria-label={label}
@@ -669,7 +669,7 @@ function Dot({
     >
       {/* Resting dots use the strong border color; the fill fades in as the pill forms, and the drain covers it from the right while rotation runs. */}
       <motion.span
-        className="relative block size-1.5 overflow-hidden rounded-full bg-line-strong transition-[background-color] duration-fast ease-standard group-hover/tab:bg-ink-3 motion-reduce:transition-none"
+        className="relative block size-1.5 overflow-hidden rounded-button bg-line-strong transition-[background-color] duration-fast ease-standard group-hover/tab:bg-ink-3 motion-reduce:transition-none"
         style={{ width }}
         aria-hidden="true"
       >

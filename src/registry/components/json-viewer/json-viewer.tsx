@@ -223,18 +223,18 @@ function Highlight({ text, needle, current }: { text: string; needle: string; cu
 type CopyState = "idle" | "done" | "error";
 /** Row and path-bar copy buttons. The settled glyph keeps its colour on hover; a failed one gives way to the hover ink. */
 const actionClass =
-  "relative inline-grid size-[26px] cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] motion-reduce:transition-none";
+  "relative inline-grid size-[26px] cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] motion-reduce:transition-none";
 const actionTone: Record<CopyState, string> = { idle: "", done: "text-green hover:text-green", error: "text-red" };
 /** Toolbar buttons: expand and collapse all, and the match steppers inside the search field. */
 const toolClass =
   "inline-grid flex-none cursor-pointer place-items-center border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color,opacity] duration-fast ease-standard disabled:cursor-default disabled:opacity-40 hover:not-disabled:text-ink active:not-disabled:text-ink motion-reduce:transition-none";
 const toolbarTool = cn(
   toolClass,
-  "size-[34px] rounded-[14px] hover:not-disabled:bg-hover active:not-disabled:bg-hover",
+  "size-[34px] rounded-button hover:not-disabled:bg-hover active:not-disabled:bg-hover",
 );
 const searchTool = cn(
   toolClass,
-  "size-[26px] rounded-[9px] hover:not-disabled:bg-surface active:not-disabled:bg-surface",
+  "size-[26px] rounded-button hover:not-disabled:bg-surface active:not-disabled:bg-surface",
 );
 /** Icon-only copy action. The glyph swaps in place, so the button never changes width. */
 function CopyButton({
@@ -976,7 +976,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
             <CopyButton
               key={activeRow.id}
               focusable
-              className="size-[30px] rounded-[10px]"
+              className="size-[30px]"
               label="Copy path"
               icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
               reduced={reduced}

@@ -552,7 +552,7 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
         />
         <button
           type="button"
-          className="grid size-[34px] flex-none cursor-pointer place-items-center rounded-[calc(var(--radius-control)-5px)] border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_100ms_var(--ease-standard)] aria-pressed:text-ink motion-reduce:transition-none motion-reduce:active:[transform:none]"
+          className="grid size-[34px] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_100ms_var(--ease-standard)] aria-pressed:text-ink motion-reduce:transition-none motion-reduce:active:[transform:none]"
           onClick={toggleReveal}
           aria-label={messages.showPassword}
           aria-pressed={revealed}

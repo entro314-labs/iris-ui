@@ -583,7 +583,7 @@ export function Treemap({
                   {index < trail.length - 1 ? (
                     <button
                       type="button"
-                      className="-mx-0.5 my-0 min-h-8 cursor-pointer rounded-[10px] border-0 bg-transparent px-[6px] py-0 text-sm leading-body whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none"
+                      className="-mx-1 my-0 min-h-8 cursor-pointer rounded-button border-0 bg-transparent px-2 py-0 text-sm leading-body whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none"
                       onClick={() => {
                         zoomTo(node.id);
                         setActive(null);

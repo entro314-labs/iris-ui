@@ -257,7 +257,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           {selectedOption && !disabled && (
             <motion.button
               type="button"
-              className="grid size-[22px] flex-[0_0_auto] place-items-center rounded-control border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:[--focus-outline-offset:1px] motion-reduce:transition-none"
+              className="grid size-[22px] flex-[0_0_auto] place-items-center rounded-button border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:[--focus-outline-offset:1px] motion-reduce:transition-none"
               aria-label="Clear selection"
               onMouseDown={(event) => event.preventDefault()}
               onClick={clear}

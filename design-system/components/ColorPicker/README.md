@@ -49,5 +49,5 @@ h(ColorPicker, {
 - The panel is a labelled dialog; the field is a 2D slider plus hue and opacity sliders; swatches are a listbox with roving focus. The contrast ratio and grade are spelled out for screen readers.
 - The eyedropper button only renders where `window.EyeDropper` exists (Chromium desktop).
 - Reduced motion swaps the clip-path grow for a fade and drops thumb springs and the format morph.
-- Theme: the trigger and panel use `surface`, `line` (`line-strong` on hover and with `prefers-contrast: more`) and `rounded-panel`; the contrast grade uses `green`, `orange` and `red`; an invalid typed value turns the field border `red`.
+- Theme: the trigger and panel use `surface`, `line` (`line-strong` on hover and with `prefers-contrast: more`) and `rounded-panel` (the trigger and its buttons use `rounded-button`); the contrast grade uses `green`, `orange` and `red`; an invalid typed value turns the field border `red`.
 - The panel opens over the trigger and grows from its top left corner, so leave room below and to the right.

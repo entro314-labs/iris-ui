@@ -109,10 +109,22 @@ const faceVariants: Variants = {
     },
   }),
 };
+/* Reduced motion only fades. Its states also pin y and filter at rest: the server renders without knowing the setting, so a
+   shown face must carry the same styles in both branches to hydrate cleanly. */
 const fadeVariants: Variants = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: motionTokens.duration.standard, ease: standard } },
-  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } },
+  hidden: { opacity: 0, y: "0%", filter: "blur(0px)" },
+  shown: {
+    opacity: 1,
+    y: "0%",
+    filter: "blur(0px)",
+    transition: { duration: motionTokens.duration.standard, ease: standard },
+  },
+  gone: {
+    opacity: 0,
+    y: "0%",
+    filter: "blur(0px)",
+    transition: { duration: motionTokens.duration.instant, ease: standard },
+  },
 };
 
 function parts(ms: number) {
@@ -523,7 +535,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
                 <>
                   <button
                     type="button"
-                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                     aria-label="Previous announcement"
                     aria-controls={`${uid}-slides`}
                     onClick={() => go(-1)}
@@ -533,7 +545,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
                   {rotating ? (
                     <button
                       type="button"
-                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                       aria-label={userPaused ? "Resume announcements" : "Pause announcements"}
                       aria-pressed={userPaused}
                       onClick={() => setUserPaused((paused) => !paused)}
@@ -565,7 +577,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
                   ) : null}
                   <button
                     type="button"
-                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                     aria-label="Next announcement"
                     aria-controls={`${uid}-slides`}
                     onClick={() => go(1)}
@@ -577,7 +589,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
               {dismissible ? (
                 <button
                   type="button"
-                  className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                  className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                   aria-label="Dismiss"
                   onClick={dismiss}
                 >

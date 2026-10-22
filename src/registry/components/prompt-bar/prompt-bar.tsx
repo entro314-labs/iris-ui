@@ -593,9 +593,7 @@ export default function PromptBar({
                     type="button"
                     aria-label={`Remove ${file}`}
                     onClick={() => setAttachments((current) => current.filter((_, j) => j !== i))}
-                    className={`-my-1 flex size-6 items-center justify-center text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink ${
-                      pill ? "rounded-full" : "rounded-[5px]"
-                    }`}
+                    className="-my-1 flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink"
                   >
                     <Icon size={10} strokeWidth={2.5}>
                       <path d="M18 6L6 18M6 6l12 12" />
@@ -621,9 +619,7 @@ export default function PromptBar({
                 setPlusOpen((current) => !current);
                 inputRef.current?.focus();
               }}
-              className={`flex size-7 shrink-0 items-center justify-center justify-self-start text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] ${
-                pill ? "rounded-full" : "rounded-[8px]"
-              } ${plusOpen ? "bg-hover text-ink" : ""} ${wide ? "col-start-1 row-start-2" : "col-start-1 row-start-1"}`}
+              className={`flex size-7 shrink-0 items-center justify-center justify-self-start text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] rounded-button ${plusOpen ? "bg-hover text-ink" : ""} ${wide ? "col-start-1 row-start-2" : "col-start-1 row-start-1"}`}
             >
               <Icon size={16} strokeWidth={2}>
                 <path d="M12 5v14M5 12h14" />
@@ -680,9 +676,7 @@ export default function PromptBar({
                 setPlusOpen(false);
                 setModelOpen((current) => !current);
               }}
-              className={`flex h-7 shrink-0 items-center gap-1 px-1.5 text-[12px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${
-                pill ? "rounded-full" : "rounded-[8px]"
-              } ${wide ? "col-start-2 row-start-2 justify-self-start" : "col-start-3 row-start-1"}`}
+              className={`flex h-7 shrink-0 items-center gap-1 px-1.5 text-[12px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink rounded-button ${wide ? "col-start-2 row-start-2 justify-self-start" : "col-start-3 row-start-1"}`}
             >
               {model.name}
               <span className="text-ink-3">
@@ -698,9 +692,7 @@ export default function PromptBar({
               aria-label={listening ? "Stop dictation" : "Start dictation"}
               aria-pressed={listening}
               onClick={() => setListening((current) => !current)}
-              className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] ${
-                pill ? "rounded-full" : "rounded-[8px]"
-              } ${listening ? "bg-accent-tint text-accent-ink" : "text-ink-3 hover:bg-hover hover:text-ink"} ${wide ? "col-start-4 row-start-2" : "col-start-4 row-start-1"}`}
+              className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] rounded-button ${listening ? "bg-accent-tint text-accent-ink" : "text-ink-3 hover:bg-hover hover:text-ink"} ${wide ? "col-start-4 row-start-2" : "col-start-4 row-start-1"}`}
             >
               {listening ? (
                 <span className="flex h-3.5 items-center gap-[2.5px]">
@@ -722,15 +714,13 @@ export default function PromptBar({
               )}
             </button>
 
-            {/* send — tactile square (round in the pill variant) */}
+            {/* send — tactile circle */}
             <button
               type="button"
               aria-label="Send"
               disabled={!canSend}
               onClick={send}
-              className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] ${
-                pill ? "rounded-full" : "rounded-[8px]"
-              } ${wide ? "col-start-5 row-start-2" : "col-start-5 row-start-1"}`}
+              className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] rounded-button ${wide ? "col-start-5 row-start-2" : "col-start-5 row-start-1"}`}
               style={{
                 background: canSend ? "var(--ink)" : "var(--line-strong)",
                 color: canSend ? "var(--surface)" : "var(--ink-2)",

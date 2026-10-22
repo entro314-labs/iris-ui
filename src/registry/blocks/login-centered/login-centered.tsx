@@ -59,7 +59,7 @@ const headingClass =
   "mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance @max-[400px]/login-centered:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2";
 const addressClass = "text-ink [overflow-wrap:anywhere]";
 const textButtonClass =
-  "relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-full px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none";
+  "relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-button px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none";
 
 const RESEND_SECONDS = 30;
 /** The official four-colour Google "G"; Apple and GitHub ship monochrome marks, drawn in currentColor. */
@@ -607,7 +607,7 @@ export function LoginCentered({
           </span>
           <button
             type="button"
-            className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-full px-3 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2"
+            className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-button px-3 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2"
             aria-label={signingUp ? "Sign in" : "Sign up"}
             onClick={switchMode}
           >
@@ -941,7 +941,7 @@ export function LoginCentered({
           </AnimatePresence>
         </span>
         <nav
-          className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-full [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none"
+          className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-button [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none"
           aria-label="Legal"
         >
           <a href={termsHref} onClick={openLegal(termsHref, "Terms")}>

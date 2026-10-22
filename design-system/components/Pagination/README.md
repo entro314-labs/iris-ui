@@ -31,4 +31,4 @@ h(Pagination, { page, pageCount: 21, onPageChange: setPage, label: "Matching fir
 - Renders `nav` with plain buttons; the current page has `aria-current="page"`, arrows are labelled "Previous page" / "Next page" and disable at the ends.
 - Shows at most five numbers, centred on the current page where possible; there are no first/last or ellipsis buttons, so pair it with a "Showing 101–120 of 412 firms" line for large sets.
 - Reduced motion turns off the sliding numbers and the gliding marker.
-- Uses the theme's `surface`, `line`, `shadow-resting`, `rounded-control` and `size-control-sm`.
+- Uses the theme's `surface`, `line`, `shadow-resting`, `rounded-button` and `size-control-sm`.

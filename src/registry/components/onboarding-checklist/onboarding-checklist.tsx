@@ -557,7 +557,7 @@ function StepItem({ step, baseId, done, expanded, pending, error, reduced, onTog
                   {step.actionLabel ? (
                     <button
                       type="button"
-                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-control border-0 bg-ink py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-page [-webkit-tap-highlight-color:transparent] transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
+                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-button border-0 bg-ink py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-page [-webkit-tap-highlight-color:transparent] transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
                       data-primary=""
                       data-state={actionState}
                       aria-disabled={actionState !== "idle" || undefined}
@@ -770,7 +770,7 @@ export function OnboardingChecklist({
         </div>
         <button
           type="button"
-          className="inline-flex min-h-control-sm cursor-pointer items-center justify-center gap-1 rounded-control border-0 bg-transparent py-0 pr-2 pl-3 text-(length:--text-sm) font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none @max-[380px]:w-control-sm @max-[380px]:p-0"
+          className="inline-flex min-h-control-sm cursor-pointer items-center justify-center gap-1 rounded-button border-0 bg-transparent py-0 pr-2.5 pl-3.5 text-(length:--text-sm) font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none @max-[380px]:w-control-sm @max-[380px]:p-0"
           aria-expanded={!state.hidden}
           aria-controls={bodyId}
           onClick={toggleHidden}

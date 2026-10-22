@@ -36,4 +36,4 @@ function FileSearch() {
 
 - The clear button ("Clear search") has a reserved slot so the field never changes width, and clearing moves focus back to the input.
 - Reduced motion swaps the button's scale and blur for a plain fade.
-- Reads `--surface`, `--line-strong`, `--ink`, `--ink-3`, `--hover`, `--radius-control`.
+- Reads `--surface`, `--line-strong`, `--ink`, `--ink-3`, `--hover`, `--radius-control`, `--radius-button`.

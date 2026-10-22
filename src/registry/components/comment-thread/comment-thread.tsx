@@ -177,10 +177,10 @@ const physical = (visualDuration: number, bounce: number): Transition => {
 const HEIGHT = physical(0.42, 0);
 /** Quiet text actions under a comment; they come forward on hover or keyboard focus. */
 const actionClass =
-  "inline-flex h-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-2 text-(length:--text-xs) font-medium text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink motion-reduce:transition-none";
+  "inline-flex h-7 cursor-pointer items-center justify-center rounded-button border-0 bg-transparent px-2 text-(length:--text-xs) font-medium text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink motion-reduce:transition-none";
 const iconActionClass = cn(actionClass, "w-7 p-0");
 const pillButtonClass =
-  "inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:[transform:scale(.97)] motion-reduce:transition-none";
+  "inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:[transform:scale(.97)] motion-reduce:transition-none";
 /** Overlapping avatars, each cut out of the surface by a ring. */
 const stackClass = "inline-flex flex-none pl-1 [&>*]:-ml-[5px] [&>*]:shadow-[0_0_0_2px_var(--surface)]";
 const DEFAULT_REACTIONS = ["👍", "❤️", "🎉", "👀", "🚀", "✅"];
@@ -436,7 +436,7 @@ function Composer({
   }, [people, query]);
   const open = !!query && suggestions.length > 0;
   const composerButton = cn(
-    "h-[38px] cursor-pointer rounded-full border-0 px-3.5 font-medium [transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none",
+    "h-[38px] cursor-pointer rounded-button border-0 px-3.5 font-medium [transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none",
     compact && "h-8 text-(length:--text-xs)",
   );
 
@@ -832,7 +832,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                                       type="button"
                                       layout={!reduced}
                                       className={cn(
-                                        "inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-full border pr-[9px] pl-[7px] text-(length:--text-xs) font-medium transition-[background-color,border-color,color] duration-fast ease-standard hover:border-line-strong active:[transform:scale(.94)] motion-reduce:transition-none",
+                                        "inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) font-medium transition-[background-color,border-color,color] duration-fast ease-standard hover:border-line-strong active:[transform:scale(.94)] motion-reduce:transition-none",
                                         pressed
                                           ? "border-[color-mix(in_oklab,var(--accent)_45%,var(--line))] bg-accent-tint text-ink"
                                           : "border-line bg-surface text-ink-2",
@@ -922,7 +922,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                                     key={emoji}
                                     type="button"
                                     className={cn(
-                                      "grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-(length:--text-base) leading-none [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.88)] motion-reduce:transition-none",
+                                      "grid size-7 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(length:--text-base) leading-none [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.88)] motion-reduce:transition-none",
                                       !!comment.reactions
                                         ?.find((reaction) => reaction.emoji === emoji)
                                         ?.users.includes(currentUser.id) && "bg-accent-tint",
@@ -1034,7 +1034,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
             {replies.length > 0 && (
               <button
                 type="button"
-                className="mt-0.5 -ml-1.5 inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent pr-2 pl-1.5 text-(length:--text-xs) font-medium text-ink-2 transition-[background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
+                className="mt-0.5 -ml-1.5 inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-button border-0 bg-transparent pr-2 pl-1.5 text-(length:--text-xs) font-medium text-ink-2 transition-[background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
                 aria-expanded={!collapsed}
                 onClick={() =>
                   setUi((current) => ({ ...current, collapsed: { ...current.collapsed, [comment.id]: !collapsed } }))

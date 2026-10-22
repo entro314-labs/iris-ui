@@ -43,4 +43,4 @@ h(PasswordStrength, {
 
 - The meter exposes a 0–4 value and a text label; the rules list and any error are linked to the input. A live status region announces strength and rules met. The reveal button reports its pressed state.
 - Reduced motion (checked after hydration) removes the shake, segment wave and rolling counters.
-- The meter tone follows the level: `red` (too short, weak), `orange` (fair), `green` (good, strong). The field uses the theme's `surface`, `line-strong` and `rounded-control`; `className` goes to the input.
+- The meter tone follows the level: `red` (too short, weak), `orange` (fair), `green` (good, strong). The field uses the theme's `surface`, `line-strong` and `rounded-control`, and its reveal button `rounded-button`; `className` goes to the input.

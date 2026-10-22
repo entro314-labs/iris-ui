@@ -330,7 +330,7 @@ export function MultiSelect({
             <motion.button
               type="button"
               aria-label="Clear selections"
-              className="absolute top-0 right-9 bottom-0 my-auto grid size-[22px] place-items-center rounded-full border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink motion-reduce:transition-none"
+              className="absolute top-0 right-9 bottom-0 my-auto grid size-[22px] place-items-center rounded-button border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink motion-reduce:transition-none"
               onClick={clear}
               initial={
                 reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }

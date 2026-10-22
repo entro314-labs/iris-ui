@@ -70,7 +70,7 @@ function normalize(value: ComparisonValue | undefined) {
   return { value, note: undefined };
 }
 const ctaClass =
-  "inline-flex h-control-sm max-w-[calc(100%-var(--space-2))] cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-ink px-4 text-sm/[inherit] font-medium whitespace-nowrap text-page no-underline [-webkit-tap-highlight-color:transparent]";
+  "inline-flex h-control-sm max-w-[calc(100%-var(--space-2))] cursor-pointer items-center justify-center overflow-hidden rounded-button border-0 bg-ink px-4 text-sm/[inherit] font-medium whitespace-nowrap text-page no-underline [-webkit-tap-highlight-color:transparent]";
 const keyOf = (value: ComparisonValue | undefined) => {
   const item = normalize(value);
   return `${item.value}`;
@@ -270,7 +270,7 @@ export function ComparisonTable({
                 <button
                   key={column.id}
                   type="button"
-                  className="relative isolate h-9 flex-none cursor-pointer rounded-full border-0 bg-transparent px-4 text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-pressed:text-ink"
+                  className="relative isolate h-9 flex-none cursor-pointer rounded-button border-0 bg-transparent px-4 text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-pressed:text-ink"
                   aria-pressed={column.id === compareWith}
                   onClick={() => setCompareWith(column.id)}
                 >

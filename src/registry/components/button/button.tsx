@@ -34,6 +34,13 @@ const sizes: Record<ButtonSize, string> = {
   md: "min-h-control-md",
   lg: "min-h-control-lg px-5",
 };
+/** An icon-only button is as wide as it is tall, so the pill becomes a circle. */
+const circles: Record<ButtonSize, string> = {
+  xs: "w-7 px-0",
+  sm: "w-control-sm px-0",
+  md: "w-control-md px-0",
+  lg: "w-control-lg px-0",
+};
 
 export interface ButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -170,6 +177,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const key = labelKey(children);
+  const iconOnly = key !== "" && !/\S/.test(key.replace(/<[^>]*>/g, ""));
   const width = useMorphWidth(contentRef, key, reduceMotion);
   const setRefs = useCallback(
     (node: HTMLButtonElement | null) => {
@@ -190,11 +198,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // Press scale is driven by Motion (whileTap) alone, so transform never gets a CSS transition. Anchors of floating layers
   // never scale: Radix opens on pointerdown and would measure a shrunken trigger.
   const classes = cn(
-    "relative inline-flex items-center justify-center gap-2 rounded-control border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
+    "relative inline-flex items-center justify-center gap-2 rounded-button border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
     "transition-[color,background-color,border-color,opacity,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
     "disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [&:is([aria-haspopup]:not([aria-haspopup=false]),[data-state],[role=combobox])]:transform-none!",
     variants[variant],
     sizes[size],
+    iconOnly && circles[size],
     className,
   );
 
@@ -239,7 +248,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       >
         <span ref={contentRef} className="inline-flex flex-none items-center">
           <AnimatePresence mode="popLayout" initial={false}>
-            <LabelPhase key={key} icon={!/\S/.test(key.replace(/<[^>]*>/g, ""))} reduced={reduceMotion}>
+            <LabelPhase key={key} icon={iconOnly} reduced={reduceMotion}>
               {children}
             </LabelPhase>
           </AnimatePresence>

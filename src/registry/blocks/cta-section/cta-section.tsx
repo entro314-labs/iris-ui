@@ -66,7 +66,7 @@ function Action({
     return (
       <a
         className={cn(
-          "group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-control border border-transparent px-5 text-sm/[inherit] font-medium no-underline",
+          "group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-button border border-transparent px-5 text-sm/[inherit] font-medium no-underline",
           "[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]",
           size === "sm" && "h-control-sm px-3.5",
           variant === "primary" ? "bg-ink text-page" : "border-line bg-surface text-ink",
@@ -297,7 +297,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
                     {onDismiss !== undefined && (
                       <button
                         type="button"
-                        className="grid size-control-sm cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]"
+                        className="grid size-control-sm cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]"
                         aria-label="Dismiss"
                         onClick={() => setOpen(false)}
                       >

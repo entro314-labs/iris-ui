@@ -198,7 +198,7 @@ const freshGlow =
 const crumbItem =
   "inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-ink-3 [&>svg]:flex-none [&>svg]:text-line-strong";
 const crumb =
-  "m-0 cursor-pointer rounded-[8px] border-0 bg-transparent px-0.5 py-1 text-ink-3 transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none";
+  "m-0 cursor-pointer rounded-button border-0 bg-transparent px-0.5 py-1 text-ink-3 transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none";
 const menuRadius = "rounded-[calc(var(--radius-panel)-6px)]";
 
 /** Panels slide a few pixels in the direction of the tab that was chosen. */
@@ -434,7 +434,7 @@ function IssuesPanel({
                     ref={(node) => register(issue.id, node)}
                     type="button"
                     className={cn(
-                      "relative -ml-[7px] grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5",
+                      "relative -ml-[7px] grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5",
                       isClosing && "cursor-default text-green hover:bg-transparent hover:text-green",
                     )}
                     aria-label={`Mark ${issue.id} done`}
@@ -854,7 +854,7 @@ export function PageHeader() {
               </motion.nav>
               <motion.button
                 type="button"
-                className="-ml-2 inline-flex max-w-[calc(100%+8px)] min-w-0 cursor-pointer items-center gap-2.5 justify-self-start rounded-[8px] border-0 bg-transparent px-2 py-[5px] text-left text-ink transition-[background-color] duration-fast ease-standard [grid-area:1/1] hover:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] motion-reduce:transition-none"
+                className="-ml-2 inline-flex max-w-[calc(100%+8px)] min-w-0 cursor-pointer items-center gap-2.5 justify-self-start rounded-button border-0 bg-transparent px-2 py-[5px] text-left text-ink transition-[background-color] duration-fast ease-standard [grid-area:1/1] hover:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] motion-reduce:transition-none"
                 inert={!condensed}
                 aria-label="Public launch, back to top"
                 onClick={backToTop}
@@ -1017,7 +1017,7 @@ export function PageHeader() {
                     <TabsPrimitive.Trigger
                       key={item.value}
                       value={item.value}
-                      className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-[8px] before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-[state=active]:text-ink motion-reduce:transition-none motion-reduce:before:transition-none"
+                      className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-button before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-[state=active]:text-ink motion-reduce:transition-none motion-reduce:before:transition-none"
                     >
                       <span className="relative">{item.label}</span>
                       {/* The shared counter renders at display size by default; here it takes the tab's type. */}

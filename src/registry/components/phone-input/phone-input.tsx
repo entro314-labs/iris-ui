@@ -916,7 +916,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
               <button
                 ref={triggerRef}
                 type="button"
-                className="box-border flex items-center text-sm/[inherit] font-medium whitespace-nowrap absolute inset-y-[3px] right-auto left-[3px] m-0 h-auto w-[calc(100%_-_6px)] cursor-pointer touch-manipulation rounded-[calc(var(--radius-control)_-_4px)] border-0 bg-transparent pr-[33px] pl-[9px] text-left text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:not-group-data-open/field:not-group-data-disabled/field:bg-hover focus-visible:bg-hover active:enabled:bg-hover disabled:cursor-not-allowed"
+                className="box-border flex items-center text-sm/[inherit] font-medium whitespace-nowrap absolute inset-y-[3px] right-auto left-[3px] m-0 h-auto w-[calc(100%_-_6px)] cursor-pointer touch-manipulation rounded-button border-0 bg-transparent pr-[33px] pl-[9px] text-left text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:not-group-data-open/field:not-group-data-disabled/field:bg-hover focus-visible:bg-hover active:enabled:bg-hover disabled:cursor-not-allowed"
                 disabled={disabled}
                 inert={open || undefined}
                 tabIndex={open ? -1 : 0}
@@ -995,7 +995,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                     <motion.button
                       key="clear"
                       type="button"
-                      className="grid size-6 flex-none cursor-pointer place-items-center rounded-full border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]"
+                      className="grid size-6 flex-none cursor-pointer place-items-center rounded-button border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]"
                       aria-label="Clear search"
                       onPointerDown={(event) => event.preventDefault()}
                       onClick={() => {
@@ -1014,7 +1014,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                 {/* Sits over the shared chevron, so the chevron closes the list. */}
                 <button
                   type="button"
-                  className="size-9 flex-none cursor-pointer rounded-full border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]"
+                  className="size-9 flex-none cursor-pointer rounded-button border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]"
                   aria-label="Close country list"
                   onClick={() => close("trigger")}
                 />

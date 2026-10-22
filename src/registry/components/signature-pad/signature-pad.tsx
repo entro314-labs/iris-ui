@@ -819,7 +819,7 @@ export function SignaturePad({
           <button
             key={kind}
             type="button"
-            className="grid h-control-sm min-w-[76px] cursor-pointer rounded-control border border-line bg-surface px-3 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-97 disabled:cursor-default disabled:text-ink-3"
+            className="grid h-control-sm min-w-[76px] cursor-pointer rounded-button border border-line bg-surface px-3 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-97 disabled:cursor-default disabled:text-ink-3"
             onClick={() => save(kind)}
             disabled={empty}
             aria-label={`Download ${kind.toUpperCase()}`}
@@ -877,7 +877,7 @@ function IconButton({
   return (
     <button
       type="button"
-      className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-94 disabled:cursor-default disabled:text-ink-3 disabled:opacity-45 aria-pressed:bg-hover aria-pressed:text-ink"
+      className="grid size-9 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-94 disabled:cursor-default disabled:text-ink-3 disabled:opacity-45 aria-pressed:bg-hover aria-pressed:text-ink"
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -938,7 +938,7 @@ function Choice<T extends string>({
           aria-label={name(option)}
           title={name(option)}
           tabIndex={option === value ? 0 : -1}
-          className="relative grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink"
+          className="relative grid size-9 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink"
           onClick={() => onChange(option)}
         >
           {option === value && (

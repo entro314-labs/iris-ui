@@ -38,4 +38,4 @@ function NoteTags() {
 - Enter or comma adds; blur also commits the draft. Duplicates (case-insensitive) are ignored and the existing tag pulses.
 - Backspace at the start picks the last tag, the next Backspace removes it; ArrowLeft/Right move the pick, Escape clears it. Each remove button is labelled "Remove <tag>". Changes are announced in a polite live region.
 - The shell grows with wrapped rows on a spring. The text input needs about 100px on the last row, otherwise it wraps to a new line.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--accent-tint`, `--focus-ring`, `--radius-control`.
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--accent-tint`, `--focus-ring`, `--radius-control`, `--radius-button`.

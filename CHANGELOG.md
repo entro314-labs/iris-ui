@@ -12,10 +12,20 @@
 ### Changed
 
 - Every component and block is styled with Tailwind v4 utilities on the Iris UI tokens; there are no CSS modules left.
-- One component per job: `Button`, `Switch`, `SegmentedControl` and `CodeBlock` each have a single implementation. `Button` uses the rounded control style and gains the `accent`, `success` and `quiet` variants and the `xs` size. `CodeBlock` takes `code`, `lines` or `diff`.
+- One component per job: `Button`, `Switch`, `SegmentedControl` and `CodeBlock` each have a single implementation. `Button` gains the `accent`, `success` and `quiet` variants and the `xs` size. `CodeBlock` takes `code`, `lines` or `diff`.
 - The chat panel component is `ChatPanel` (was `ChatComposer`); the link and image provider is `IrisProvider`.
 - Demo content across all components comes from our products (MyRoomie, CapyDB, notdocs, ErmisAI, Anasa, OpsisID, Entrolytics and others).
 - `SidebarNav` uses lucide icons instead of a commercial icon set; `AgentScreen` and `LoadingState` no longer load media from outside hosts by default.
+- Everything pressable is pill-shaped: buttons, calls to action, tabs, segmented controls, toggle and filter chips, pagination and icon buttons (icon-only buttons are circles; `Button` sizes itself square when its only child is an icon). The shape comes from one new token, `radius-button` (`rounded-button`); fields, menus, cards and panels keep their radii.
+- Placeholder pictures in the demos switch to dark tones in dark mode.
+
+### Fixed
+
+- `MoneyInput` starts on the first of `currencies` when no `currency` or `defaultCurrency` is given (it showed USD).
+- `Slider`'s rolling readout no longer produces duplicate React keys for labels such as "30 requests / 10 s".
+- `ColorPicker`'s contrast readout truncates instead of rounding, so it never shows 4.50 beside a grade that 4.499 earned.
+- `StreamingText` keys its sources by domain and name, so two sources from one domain no longer collide.
+- `AnnouncementBar` and `FaqSection` hydrate without mismatches when the visitor prefers reduced motion.
 
 ### Removed
 

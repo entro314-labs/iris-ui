@@ -488,7 +488,7 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                     data-retry=""
                     className={cn(
                       rowButton,
-                      "flex h-[30px] items-center gap-[5px] rounded-full border border-line bg-surface pr-3 pl-2.5 text-xs/[inherit] font-medium tracking-body whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover @max-[440px]/dropzone-list:w-[30px] @max-[440px]/dropzone-list:justify-center @max-[440px]/dropzone-list:p-0",
+                      "flex h-[30px] items-center gap-[5px] rounded-button border border-line bg-surface pr-3 pl-2.5 text-xs/[inherit] font-medium tracking-body whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover @max-[440px]/dropzone-list:w-[30px] @max-[440px]/dropzone-list:justify-center @max-[440px]/dropzone-list:p-0",
                     )}
                     onClick={onRetry}
                     aria-label={`Retry ${item.name}`}
@@ -507,7 +507,7 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
             data-remove=""
             className={cn(
               rowButton,
-              "grid size-8 place-items-center rounded-full border-0 bg-transparent text-ink-2 hover:bg-hover hover:text-ink",
+              "grid size-8 place-items-center rounded-button border-0 bg-transparent text-ink-2 hover:bg-hover hover:text-ink",
             )}
             onClick={onRemove}
             aria-label={`Remove ${item.name}`}

@@ -186,15 +186,15 @@ const surfaceClass =
 const surfaceHover =
   "peer-enabled/trigger:peer-hover/trigger:bg-[color-mix(in_oklab,var(--ink)_3%,var(--surface))] peer-enabled/trigger:peer-hover/trigger:after:border-line-strong";
 const presetClass =
-  "relative flex h-8 flex-none items-center rounded-[12px] border-0 bg-transparent px-3 text-left whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink not-aria-pressed:hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] aria-pressed:font-medium aria-pressed:text-ink group-data-compact/panel:px-[11px] motion-reduce:duration-0";
+  "relative flex h-8 flex-none items-center rounded-button border-0 bg-transparent px-3 text-left whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink not-aria-pressed:hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] aria-pressed:font-medium aria-pressed:text-ink group-data-compact/panel:px-[11px] motion-reduce:duration-0";
 const navButtonClass =
-  "absolute top-0 z-2 grid size-8 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink enabled:hover:bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] enabled:hover:text-ink enabled:active:[transform:scale(.92)] disabled:cursor-default disabled:opacity-35 motion-reduce:duration-0";
+  "absolute top-0 z-2 grid size-8 place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink enabled:hover:bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] enabled:hover:text-ink enabled:active:[transform:scale(.92)] disabled:cursor-default disabled:opacity-35 motion-reduce:duration-0";
 const dayClass =
   "group/day relative z-1 grid size-full place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink tabular-nums [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard data-edge:font-medium data-edge:text-on-accent data-edge:delay-[40ms] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 data-today:after:absolute data-today:after:bottom-[5px] data-today:after:left-1/2 data-today:after:-ml-0.5 data-today:after:size-1 data-today:after:rounded-[50%] data-today:after:bg-accent data-today:after:content-[''] data-today:data-edge:after:bg-on-accent motion-reduce:duration-0";
 const dayFaceClass =
   "relative grid size-[calc(100%-6px)] place-items-center rounded-[50%] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] group-[:active:enabled]/day:[transform:scale(.9)] group-[:focus-visible:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] group-[:hover:enabled:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] motion-reduce:duration-0";
 const actionClass =
-  "inline-flex h-control-sm items-center justify-center rounded-control border-0 px-3.5 font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0";
+  "inline-flex h-control-sm items-center justify-center rounded-button border-0 px-3.5 font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0";
 const weekGrid = "grid grid-cols-[repeat(7,var(--cell))]";
 
 /** Words roll one by one: a later date rises from below, an earlier one drops from above; words that stay the same hold still. */
@@ -1000,7 +1000,7 @@ export function DateRangePicker({
                   onKeyDown={onRailKey}
                 >
                   <motion.span
-                    className="pointer-events-none absolute top-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                    className="pointer-events-none absolute top-0 left-0 rounded-button bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                     style={{ x: gx, y: gy, width: gw, height: gh, opacity: go }}
                     aria-hidden="true"
                   />

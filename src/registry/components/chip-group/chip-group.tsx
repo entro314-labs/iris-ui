@@ -48,12 +48,12 @@ export interface ChipGroupProps {
 
 /* The button is only the hit area and the layout box. What you see is the surface, which trails the box on a spring while the width morphs. */
 const chipClass =
-  "group/chip relative inline-flex max-w-full rounded-full p-0 text-sm leading-5 font-medium tracking-body text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-pressed:text-ink motion-reduce:transition-none";
+  "group/chip relative inline-flex max-w-full rounded-button p-0 text-sm leading-5 font-medium tracking-body text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-pressed:text-ink motion-reduce:transition-none";
 /* Press answers on the body with the individual scale property, so it never fights the layout transform on the button. */
 const bodyClass =
   "relative isolate inline-flex h-control-sm min-w-0 items-center px-3.5 transition-[scale] duration-spring ease-spring group-active/chip:scale-[.97] group-active/chip:duration-instant group-active/chip:ease-standard motion-reduce:transition-none motion-reduce:group-active/chip:scale-none";
 const surfaceClass =
-  "absolute top-0 bottom-0 left-0 -z-1 rounded-full border border-line bg-surface [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard)] group-hover/chip:border-line-strong motion-reduce:transition-none";
+  "absolute top-0 bottom-0 left-0 -z-1 rounded-button border border-line bg-surface [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard)] group-hover/chip:border-line-strong motion-reduce:transition-none";
 /* Selected reads as a quiet tint of the accent (neutral by default) plus the check, never colour alone. */
 const surfaceSelected =
   "border-[color-mix(in_oklab,var(--accent)_42%,var(--line))] bg-[color-mix(in_oklab,var(--accent)_11%,var(--surface))] group-hover/chip:border-[color-mix(in_oklab,var(--accent)_60%,var(--line))] group-hover/chip:bg-[color-mix(in_oklab,var(--accent)_16%,var(--surface))]";

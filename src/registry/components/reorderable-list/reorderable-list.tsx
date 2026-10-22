@@ -148,7 +148,7 @@ function Row({
       <button
         ref={handleRef}
         type="button"
-        className="grid size-10 flex-none cursor-grab touch-none place-items-center rounded-[calc(var(--radius-control)_-_7px)] border-0 bg-hover text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:text-ink active:cursor-grabbing group-data-lifted/row:cursor-grabbing group-data-lifted/row:bg-line group-data-lifted/row:text-ink motion-reduce:transition-none"
+        className="grid size-10 flex-none cursor-grab touch-none place-items-center rounded-button border-0 bg-hover text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:text-ink active:cursor-grabbing group-data-lifted/row:cursor-grabbing group-data-lifted/row:bg-line group-data-lifted/row:text-ink motion-reduce:transition-none"
         aria-label={`Reorder ${item.title}. Position ${index + 1} of ${count}. Use arrow keys.`}
         onPointerDown={(event) => {
           if (event.button === 0) setPressed(true);

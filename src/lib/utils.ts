@@ -6,7 +6,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ["chip", "control", "card", "panel", "window", "surface"],
+      radius: ["chip", "control", "button", "card", "panel", "window", "surface"],
       shadow: ["hairline", "btn", "inset-field", "card", "raised", "overlay", "resting", "floating", "thumb"],
       leading: ["body", "display"],
       tracking: ["body", "display"],

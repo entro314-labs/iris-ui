@@ -45,4 +45,4 @@ h(Combobox, {
 - ARIA combobox pattern: `role="combobox"`, `aria-expanded`, `aria-activedescendant`; ArrowUp/Down move through enabled options, Enter chooses, Escape closes.
 - The menu opens on focus or click; a pointer down outside closes it. While searching, the chosen label stays as placeholder copy.
 - The list renders inline (absolutely positioned, not portalled), so give the parent room or `overflow: visible`. Its height caps at `min(300px, 40vh)`.
-- Reduced motion replaces the springs with instant fades. Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--focus-ring`, `--shadow-floating`, `--radius-panel`.
+- Reduced motion replaces the springs with instant fades. Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--focus-ring`, `--shadow-floating`, `--radius-panel`, `--radius-button`.

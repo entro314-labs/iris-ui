@@ -136,7 +136,7 @@ export default function ChatPanel({
               type="button"
               aria-pressed={tab === item}
               onClick={() => setTab(item)}
-              className={`rounded-[6px] px-2 py-[3px] text-[13px] text-ink transition-[background-color,opacity] duration-100 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
+              className={`rounded-button px-2 py-[3px] text-[13px] text-ink transition-[background-color,opacity] duration-100 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
             >
               {item}
             </button>
@@ -159,7 +159,7 @@ export default function ChatPanel({
               key={i}
               type="button"
               aria-label="Action"
-              className="flex size-6 items-center justify-center rounded-[6px] text-ink-3
+              className="flex size-6 items-center justify-center rounded-button text-ink-3
                 transition-colors duration-100 hover:bg-hover hover:text-ink-2"
             >
               <svg
@@ -234,7 +234,7 @@ export default function ChatPanel({
               aria-label="Send"
               disabled={!canSend}
               onClick={send}
-              className="flex size-7 items-center justify-center rounded-[8px]
+              className="flex size-7 items-center justify-center rounded-button
                 transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.96]"
               style={{
                 background: canSend ? "var(--ink)" : "var(--line-strong)",

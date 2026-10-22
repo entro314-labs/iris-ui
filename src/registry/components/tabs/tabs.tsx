@@ -144,7 +144,7 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
   return (
     <div
       ref={shell}
-      className="relative isolate inline-flex max-w-full min-w-0 items-center rounded-control border border-line bg-hover"
+      className="relative isolate inline-flex max-w-full min-w-0 items-center rounded-button border border-line bg-hover"
       data-overflow={edges.overflow}
       data-left={edges.left}
       data-right={edges.right}
@@ -152,7 +152,7 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
       {edges.overflow && (
         <button
           type="button"
-          className={cn(scrollButton, "left-0 rounded-l-control")}
+          className={cn(scrollButton, "left-0 rounded-l-button")}
           aria-label="Scroll tabs left"
           disabled={!edges.left}
           onClick={() => scrollTabs(-1)}
@@ -181,7 +181,7 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
       {edges.overflow && (
         <button
           type="button"
-          className={cn(scrollButton, "right-0 rounded-r-control")}
+          className={cn(scrollButton, "right-0 rounded-r-button")}
           aria-label="Scroll tabs right"
           disabled={!edges.right}
           onClick={() => scrollTabs(1)}
@@ -208,7 +208,7 @@ export function TabsTrigger({
       value={value}
       data-value={value}
       className={cn(
-        "relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-[calc(var(--radius-control)_-_3px)] border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none",
+        "relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none",
         className,
       )}
     >

@@ -29,9 +29,9 @@ export interface SplitButtonProps {
    measures it on pointerdown to place the menu. */
 const groupClass = {
   primary:
-    "inline-flex items-stretch rounded-control border border-ink bg-ink [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:[transform:scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:[transform:none]",
+    "inline-flex items-stretch rounded-button border border-ink bg-ink [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:[transform:scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:[transform:none]",
   secondary:
-    "inline-flex items-stretch rounded-full border border-line bg-surface [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:[transform:scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:[transform:none]",
+    "inline-flex items-stretch rounded-button border border-line bg-surface [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:[transform:scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:[transform:none]",
 };
 /* Both halves share the fill and press colours; an open menu keeps its half pressed. */
 const halfClass = {
@@ -42,14 +42,14 @@ const halfClass = {
 };
 const primaryClass = {
   primary:
-    "relative inline-grid min-h-control-md place-items-center rounded-l-[calc(var(--radius-control)-1px)] px-4 text-sm leading-[inherit] font-medium",
+    "relative inline-grid min-h-control-md place-items-center rounded-l-button px-4 text-sm leading-[inherit] font-medium",
   secondary:
-    "relative inline-grid min-h-control-sm min-w-[142px] place-items-center rounded-l-full px-3 text-xs leading-[inherit] font-medium",
+    "relative inline-grid min-h-control-sm min-w-[142px] place-items-center rounded-l-button px-3 text-xs leading-[inherit] font-medium",
 };
 const triggerClass = {
   primary:
-    "group/trig grid min-h-control-md w-[38px] place-items-center rounded-r-[calc(var(--radius-control)-1px)] border-l border-l-[color-mix(in_oklab,var(--page)_18%,var(--ink))]",
-  secondary: "group/trig grid min-h-control-sm w-8 place-items-center rounded-r-full border-l border-l-line-soft",
+    "group/trig grid min-h-control-md w-[38px] place-items-center rounded-r-button border-l border-l-[color-mix(in_oklab,var(--page)_18%,var(--ink))]",
+  secondary: "group/trig grid min-h-control-sm w-8 place-items-center rounded-r-button border-l border-l-line-soft",
 };
 /* The menu grows from the trigger edge: offset toward the trigger, scale from the Radix origin, fade quickly; it leaves faster
    than it arrives. Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is instead

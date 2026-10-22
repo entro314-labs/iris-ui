@@ -116,11 +116,16 @@ function partsOf(text: string): Part[] {
   const first = chars.findIndex(isDigit);
   const last = chars.length - 1 - [...chars].reverse().findIndex(isDigit);
   let place = chars.filter(isDigit).length;
+  // Text between two digit places ("30 requests / 10 s") can repeat a character; its offset in that run keeps keys unique.
+  let run = 0;
   return chars.map((char, index): Part => {
     if (first < 0 || index < first) return { key: `p${index}${char}`, text: char };
     if (index > last) return { key: `s${chars.length - index}${char}`, text: char };
-    if (isDigit(char)) return { key: `d${--place}`, digit: Number(char) };
-    return { key: `g${place}${char}`, text: char };
+    if (isDigit(char)) {
+      run = 0;
+      return { key: `d${--place}`, digit: Number(char) };
+    }
+    return { key: `g${place}.${run++}${char}`, text: char };
   });
 }
 

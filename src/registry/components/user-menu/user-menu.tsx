@@ -127,7 +127,7 @@ const rowMotion: Variants = {
 /* The trigger anchors the menu, so it answers hover and press with colour, never with scale. Its surface colour feeds the
    presence dot's cut-outs, so the dot always matches what it sits on. */
 const triggerClass =
-  "group/trig relative m-0 inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent p-1 font-body text-sm leading-[inherit] tracking-body text-ink [-webkit-tap-highlight-color:transparent] [--presence-surface:var(--user-menu-surface,var(--surface))] transition-[background-color] duration-fast ease-standard hover:bg-hover hover:[--presence-surface:var(--hover)] active:bg-[color-mix(in_oklab,var(--hover),var(--ink)_8%)] active:[--presence-surface:color-mix(in_oklab,var(--hover),var(--ink)_8%)] data-name:pr-2.5 data-[state=open]:not-active:bg-hover data-[state=open]:not-active:[--presence-surface:var(--hover)] max-sm:data-name:pr-1 motion-reduce:transition-none";
+  "group/trig relative m-0 inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent p-1 font-body text-sm leading-[inherit] tracking-body text-ink [-webkit-tap-highlight-color:transparent] [--presence-surface:var(--user-menu-surface,var(--surface))] transition-[background-color] duration-fast ease-standard hover:bg-hover hover:[--presence-surface:var(--hover)] active:bg-[color-mix(in_oklab,var(--hover),var(--ink)_8%)] active:[--presence-surface:color-mix(in_oklab,var(--hover),var(--ink)_8%)] data-name:pr-2.5 data-[state=open]:not-active:bg-hover data-[state=open]:not-active:[--presence-surface:var(--hover)] max-sm:data-name:pr-1 motion-reduce:transition-none";
 /* One mark, three shapes: solid for available, a bar for busy, a ring for away. Colour and shape change together, so status
    never rests on colour alone. The hole and the bar are cut in the surface colour the dot sits on (--presence-surface). */
 const dotClass =
@@ -285,14 +285,14 @@ function Segmented<T extends string>({
         {label}
       </span>
       <div
-        className="relative isolate inline-grid h-[26px] flex-none auto-cols-(--segment) grid-flow-col rounded-[7px] bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] p-0.5 [--segment:28px] group-aria-[modal=true]/panel:h-[34px] group-aria-[modal=true]/panel:[--segment:40px]"
+        className="relative isolate inline-grid h-[26px] flex-none auto-cols-(--segment) grid-flow-col rounded-button bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] p-0.5 [--segment:28px] group-aria-[modal=true]/panel:h-[34px] group-aria-[modal=true]/panel:[--segment:40px]"
         role="group"
         aria-label={label}
         style={{ "--index": index, "--count": options.length } as CSSProperties}
       >
         {/* The thumb slides under the icons; the group owns the stacking context. */}
         <span
-          className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) rounded-[5px] bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transform:translateX(calc(var(--index)*100%))] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none"
+          className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) rounded-button bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transform:translateX(calc(var(--index)*100%))] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none"
           aria-hidden="true"
         />
         {options.map((option) => (
@@ -304,7 +304,7 @@ function Segmented<T extends string>({
             aria-checked={option.value === value}
             aria-label={option.label}
             title={option.label}
-            className="m-0 grid cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent p-0 text-ink-3 outline-none [-webkit-tap-highlight-color:transparent] [--dot-size:9px] [--presence-surface:var(--surface)] transition-[color] duration-fast ease-standard hover:text-ink-2 aria-checked:text-ink motion-reduce:transition-none"
+            className="m-0 grid cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 outline-none [-webkit-tap-highlight-color:transparent] [--dot-size:9px] [--presence-surface:var(--surface)] transition-[color] duration-fast ease-standard hover:text-ink-2 aria-checked:text-ink motion-reduce:transition-none"
             onClick={() => onChange(option.value)}
           >
             {option.icon}

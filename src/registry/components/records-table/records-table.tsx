@@ -1166,7 +1166,7 @@ export default function RecordsTable({
                         current ? null : { x: Math.min(rect.left, window.innerWidth - 276), y: rect.bottom + 6 },
                       );
                     }}
-                    className="flex size-7 items-center justify-center rounded-[7px] text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
+                    className="flex size-7 items-center justify-center rounded-button text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
                   >
                     <Icon size={15} strokeWidth={2}>
                       <path d="M12 5v14M5 12h14" />
@@ -1190,7 +1190,7 @@ export default function RecordsTable({
                             },
                       );
                     }}
-                    className="flex size-7 items-center justify-center rounded-[7px] text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+                    className="flex size-7 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                       <circle cx="5" cy="12" r="1.6" />
@@ -1368,7 +1368,7 @@ export default function RecordsTable({
               aria-haspopup="menu"
               aria-expanded={configMenu === "type"}
               onClick={() => setConfigMenu((current) => (current === "type" ? null : "type"))}
-              className="flex items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
+              className="flex items-center gap-1.5 rounded-button px-2 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
               <span className="text-ink-2">
                 <Icon size={14}>{TYPE_GLYPHS[meta.type] ?? TYPE_GLYPHS.Text}</Icon>
@@ -1401,7 +1401,7 @@ export default function RecordsTable({
               aria-haspopup="menu"
               aria-expanded={configMenu === "tool"}
               onClick={() => setConfigMenu((current) => (current === "tool" ? null : "tool"))}
-              className="flex items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
+              className="flex items-center gap-1.5 rounded-button px-2 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
               <span className={meta.toolKind === "model" ? "text-accent" : "text-ink-2"}>
                 {meta.toolKind === "model" ? (
@@ -1449,7 +1449,7 @@ export default function RecordsTable({
                 aria-label="About grounding"
                 aria-expanded={groundingHelpOpen}
                 onClick={() => setGroundingHelpOpen((open) => !open)}
-                className="flex size-6 items-center justify-center rounded-[6px] text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+                className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
               >
                 <Icon size={13}>
                   <g>
@@ -1471,7 +1471,7 @@ export default function RecordsTable({
               aria-haspopup="menu"
               aria-expanded={configMenu === "inputs"}
               onClick={() => setConfigMenu((current) => (current === "inputs" ? null : "inputs"))}
-              className="flex max-w-[220px] items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-[13px] text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
+              className="flex max-w-[220px] items-center gap-1.5 rounded-button px-2 py-1 text-[13px] text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
             >
               {selectedInputs.length ? (
                 <span className="flex min-w-0 items-center gap-1">
@@ -1548,7 +1548,7 @@ export default function RecordsTable({
               setCalc({ col: prop.col, resolved: 0 });
               setProp(null);
             }}
-            className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-[9px] text-[12.5px] font-medium text-ink shadow-btn transition-[background-color,transform] duration-150 hover:bg-hover active:scale-[0.98] disabled:opacity-60"
+            className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-button text-[12.5px] font-medium text-ink shadow-btn transition-[background-color,transform] duration-150 hover:bg-hover active:scale-[0.98] disabled:opacity-60"
           >
             <Icon size={14} strokeWidth={1.9}>
               <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />

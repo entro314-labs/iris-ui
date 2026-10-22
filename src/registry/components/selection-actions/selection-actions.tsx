@@ -97,7 +97,7 @@ const icons = {
 /* the single "keep" affirm — solid ink with a hairline (not the atom's filled
  * highlight) shadow, so it stays a local one-off rather than a Button variant */
 const primary =
-  "inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-ink px-2.5 text-[12.5px] font-normal text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]";
+  "inline-flex h-7 shrink-0 items-center gap-1 rounded-button bg-ink px-2.5 text-[12.5px] font-normal text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]";
 
 const DEFAULT_ACTIONS: SelectionActionSet = {
   primary: [
@@ -306,7 +306,7 @@ export default function SelectionActions({
           <div
             ref={barRef}
             className={cn(
-              "flex h-9 w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 overflow-hidden rounded-full bg-surface p-1 font-sans font-normal text-ink shadow-overlay",
+              "flex h-9 w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 overflow-hidden rounded-button bg-surface p-1 font-sans font-normal text-ink shadow-overlay",
               visible && "animate-selection-actions-bar-in",
             )}
             style={{
@@ -346,7 +346,7 @@ export default function SelectionActions({
                     type="button"
                     aria-label="Try again"
                     onClick={() => run(action)}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink-2 active:scale-[0.96]"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink-2 active:scale-[0.96]"
                   >
                     {icons.retry}
                   </button>
@@ -447,7 +447,7 @@ export default function SelectionActions({
                       aria-label={expanded ? "Show fewer actions" : "Show more actions"}
                       aria-expanded={expanded}
                       onClick={() => setExpanded((value) => !value)}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink transition-[background-color,transform] duration-200 hover:bg-hover active:scale-[0.96]"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-button text-ink transition-[background-color,transform] duration-200 hover:bg-hover active:scale-[0.96]"
                     >
                       <span
                         className="flex transition-transform duration-400"
@@ -474,7 +474,7 @@ export default function SelectionActions({
                       type="button"
                       aria-label="Send edit instruction"
                       onClick={() => run(prompt.trim())}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-surface transition-[opacity,transform] duration-200 active:scale-[0.94]"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-button bg-ink text-surface transition-[opacity,transform] duration-200 active:scale-[0.94]"
                     >
                       {icons.send}
                     </button>

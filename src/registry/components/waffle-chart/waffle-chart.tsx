@@ -499,7 +499,7 @@ export function WaffleChart({
                 <button
                   type="button"
                   className={cn(
-                    "grid min-h-9 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-[12px] border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:[transform:scale(.98)] motion-reduce:transition-none",
+                    "grid min-h-9 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-button border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:[transform:scale(.98)] motion-reduce:transition-none",
                     active === item.key || pinned === item.key ? "text-ink" : "text-ink-2",
                     active === item.key && "bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]",
                     active !== null && active !== item.key && "opacity-50",

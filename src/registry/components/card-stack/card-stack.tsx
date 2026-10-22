@@ -47,7 +47,7 @@ export interface CardStackProps<T> {
 const stageFocus =
   "group-focus-visible/stage:[outline:2px_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] group-focus-visible/stage:outline-offset-3";
 const control =
-  "inline-flex min-h-control-md cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface px-4 text-sm leading-body font-medium whitespace-nowrap text-ink transition-[background-color,border-color,color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-aria-disabled:bg-hover active:not-aria-disabled:bg-hover aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 motion-reduce:transition-none [&_svg]:flex-none";
+  "inline-flex min-h-control-md cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-4 text-sm leading-body font-medium whitespace-nowrap text-ink transition-[background-color,border-color,color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-aria-disabled:bg-hover active:not-aria-disabled:bg-hover aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 motion-reduce:transition-none [&_svg]:flex-none";
 /** The approving action follows the selected accent. On the narrowest screens Undo keeps its icon and its accessible name, so all three controls stay on one row. */
 const tones = {
   primary:

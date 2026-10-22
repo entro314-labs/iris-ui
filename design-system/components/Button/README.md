@@ -31,7 +31,7 @@ function DeleteBar({ deleting, onDelete }) {
 | `size`     | `"xs" \| "sm" \| "md" \| "lg"`                                                        | `"md"`      | Height 28 / 32 / 36 / 40px; `xs` also uses smaller type.                                                                                                                                               |
 | `loading`  | `boolean`                                                                             | `false`     | Shows a spinner over the label, sets `aria-busy`, and swallows clicks while keeping focus.                                                                                                             |
 | `disabled` | `boolean`                                                                             | –           | Native disabled. Outlined variants keep their shape and fade only the label.                                                                                                                           |
-| `children` | `ReactNode`                                                                           | –           | Label text and/or inline SVG icons. An icon-only child is treated as an icon for the morph.                                                                                                            |
+| `children` | `ReactNode`                                                                           | –           | Label text and/or inline SVG icons. An icon-only child is treated as an icon for the morph, and the button becomes a circle as wide as its height. Give it an `aria-label`.                            |
 | `...props` | `ButtonHTMLAttributes`                                                                | –           | Any native button attribute (`type`, `onClick`, `aria-*`). The ref is forwarded to the `<button>`.                                                                                                     |
 
 ## Notes
@@ -39,4 +39,4 @@ function DeleteBar({ deleting, onDelete }) {
 - Loading uses `aria-disabled` rather than `disabled`, so a keyboard user keeps focus through an async action; it also announces as busy.
 - Icon-only buttons need an `aria-label`. Set `type="button"` inside forms.
 - Press scale is driven by Motion and is skipped for reduced motion, while loading or disabled, and for buttons that anchor a popup (`aria-haspopup`, `data-state`, `role="combobox"`), so menus never measure a shrunken trigger.
-- Reads `--ink`, `--page`, `--surface`, `--hover`, `--line`, `--accent`, `--green`, `--red`, `--radius-control` and the control heights.
+- Reads `--ink`, `--page`, `--surface`, `--hover`, `--line`, `--accent`, `--green`, `--red`, `--radius-button` and the control heights.

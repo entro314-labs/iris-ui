@@ -49,4 +49,4 @@ h(PhoneInput, {
 - The number input is `type="tel"` with `autocomplete="tel"`; errors link via `aria-describedby` and appear with `role="alert"` after blur. Country changes and valid numbers are announced politely.
 - Countries show emoji flags, which render with the platform's emoji font.
 - Reduced motion snaps the picker to size and turns the slides into short fades.
-- Styled with the theme's `surface`, `line-strong`, `ink`, `red` (error), `green` (valid tick) and `rounded-control`; the open list uses `shadow-floating`.
+- Styled with the theme's `surface`, `line-strong`, `ink`, `red` (error), `green` (valid tick), `rounded-control` (field) and `rounded-button` (country and clear buttons); the open list uses `shadow-floating`.

@@ -32,7 +32,7 @@ const triggerClass =
 const popoverClass =
   "absolute top-[calc(100%+8px)] left-0 z-20 w-[min(320px,calc(100vw-32px))] origin-[22px_-8px] overflow-hidden rounded-panel border border-line bg-surface p-4 shadow-floating will-change-[transform,opacity] max-[361px]:right-0 max-[361px]:w-auto max-[361px]:p-3";
 const footerButton =
-  "rounded-control bg-transparent px-2 py-1 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] enabled:hover:bg-hover enabled:hover:text-ink enabled:active:ease-standard enabled:active:[transform:scale(.97)] enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:enabled:active:[transform:none]";
+  "rounded-button bg-transparent px-2.5 py-1 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] enabled:hover:bg-hover enabled:hover:text-ink enabled:active:ease-standard enabled:active:[transform:scale(.97)] enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:enabled:active:[transform:none]";
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 const { spring, duration, ease, blur } = motionTokens;

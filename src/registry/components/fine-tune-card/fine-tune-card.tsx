@@ -258,10 +258,10 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
       <div className="flex flex-col gap-2 border-b border-line p-3">
         <p className="text-[12.5px] font-medium text-ink">{text.layout}</p>
         {/* segmented control: gray track, raised white thumb */}
-        <div className="relative grid grid-cols-3 rounded-control bg-field p-0.5">
+        <div className="relative grid grid-cols-3 rounded-button bg-field p-0.5">
           <span
             aria-hidden
-            className="absolute inset-y-0.5 rounded-[6px] bg-surface shadow-btn transition-transform duration-300"
+            className="absolute inset-y-0.5 rounded-button bg-surface shadow-btn transition-transform duration-300"
             style={{
               width: "calc((100% - 4px) / 3)",
               left: 2,
@@ -276,7 +276,7 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
               aria-label={`${s} layout`}
               aria-pressed={i === seg}
               onClick={() => selectSeg(i)}
-              className={`relative z-10 flex h-6 items-center justify-center transition-colors duration-200
+              className={`relative z-10 flex h-6 items-center justify-center rounded-button transition-colors duration-200
                 ${i === seg ? "text-accent" : "text-ink-3"}`}
             >
               <SegmentIcon kind={s} />

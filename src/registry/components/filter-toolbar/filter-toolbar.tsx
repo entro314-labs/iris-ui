@@ -685,7 +685,7 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
         ref={trigger}
         type="button"
         className={cn(
-          "peer relative z-1 inline-flex min-h-control-sm cursor-pointer items-center rounded-control border border-transparent bg-transparent px-3 text-(length:--text-sm) leading-body font-medium tracking-body whitespace-nowrap text-ink [-webkit-tap-highlight-color:transparent]",
+          "peer relative z-1 inline-flex min-h-control-sm cursor-pointer items-center rounded-button border border-transparent bg-transparent px-3 text-(length:--text-sm) leading-body font-medium tracking-body whitespace-nowrap text-ink [-webkit-tap-highlight-color:transparent]",
           open && "pointer-events-none",
         )}
         data-filter-trigger=""
@@ -714,7 +714,11 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
         className={cn(
           "absolute top-0 z-0 box-border overflow-clip border border-line [transition:background-color_var(--duration-fast)_var(--ease-standard),border-radius_var(--duration-spring)_var(--ease-spring),box-shadow_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none",
           up && "top-auto bottom-0",
-          open ? "rounded-panel bg-surface shadow-floating" : "rounded-control bg-surface",
+          // Closed, the pill radius is clamped to half the trigger height, so it springs to the panel radius instead of
+          // staying round until the last frame (9999px interpolates through values that all still read as a pill).
+          open
+            ? "rounded-panel bg-surface shadow-floating"
+            : "rounded-[min(var(--radius-button),calc(var(--spacing-control-sm)/2))] bg-surface",
           closed &&
             "peer-hover:bg-hover peer-hover:shadow-resting peer-active:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)]",
         )}
@@ -742,7 +746,7 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
                   <motion.button
                     key="back"
                     type="button"
-                    className="-ml-1.5 grid size-7 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
+                    className="-ml-1.5 grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
                     aria-label="Back to fields"
                     onClick={(event) => goBack(event.detail === 0)}
                     initial={
@@ -918,7 +922,7 @@ export function FilterToolbar({
                   <button
                     type="button"
                     className={cn(
-                      "grid size-6 flex-[0_0_24px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 hover:bg-line hover:text-ink motion-safe:active:[transform:scale(.96)]",
+                      "grid size-6 flex-[0_0_24px] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 hover:bg-line hover:text-ink motion-safe:active:[transform:scale(.96)]",
                       pressTransition,
                     )}
                     data-chip-remove={filter.id}
@@ -964,7 +968,7 @@ export function FilterToolbar({
             <motion.span key="clear" className={slotClass} {...slot(12)}>
               <button
                 className={cn(
-                  "min-h-control-sm cursor-pointer rounded-control border-0 bg-transparent px-3 text-(length:--text-sm) leading-body tracking-body whitespace-nowrap text-ink-3 hover:bg-hover hover:text-ink motion-safe:active:[transform:scale(.97)]",
+                  "min-h-control-sm cursor-pointer rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) leading-body tracking-body whitespace-nowrap text-ink-3 hover:bg-hover hover:text-ink motion-safe:active:[transform:scale(.97)]",
                   pressTransition,
                 )}
                 type="button"

@@ -513,7 +513,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       closeMenu();
     };
     const cls = cn(
-      "inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-transparent px-3.5 text-sm/[inherit] font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent] transition-[transform,background-color,opacity] duration-fast ease-standard active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-none",
+      "inline-flex h-9 cursor-pointer items-center justify-center rounded-button border border-transparent px-3.5 text-sm/[inherit] font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent] transition-[transform,background-color,opacity] duration-fast ease-standard active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-none",
       kind === "secondary"
         ? "bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
         : "bg-ink text-page hover:opacity-90",
@@ -581,7 +581,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
               <ul
                 className={cn(
                   "flex items-center gap-0.5",
-                  centered && "rounded-full border border-line bg-hover p-[3px]",
+                  centered && "rounded-button border border-line bg-hover p-[3px]",
                 )}
               >
                 {items.map((item) => {
@@ -591,8 +591,8 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                   const panelId = `${id}-panel`;
                   const common = {
                     className: cn(
-                      "relative isolate inline-flex h-9 cursor-pointer items-center gap-1 rounded-[12px] px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 no-underline [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none",
-                      centered && "h-8 rounded-full px-3.5",
+                      "relative isolate inline-flex h-9 cursor-pointer items-center gap-1 rounded-button px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 no-underline [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none",
+                      centered && "h-8 px-3.5",
                       (isCurrent || isOpen) && "text-ink",
                     ),
                     "data-nav-item": "",
@@ -688,7 +688,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
             <button
               ref={menuButtonRef}
               type="button"
-              className="relative hidden size-10 cursor-pointer place-items-center rounded-[12px] bg-transparent text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard active:bg-hover @max-[760px]/site-header:grid"
+              className="relative hidden size-10 cursor-pointer place-items-center rounded-button bg-transparent text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard active:bg-hover @max-[760px]/site-header:grid"
               aria-expanded={menuOpen}
               aria-controls={`${id}-sheet`}
               aria-label={menuOpen ? "Close menu" : "Open menu"}

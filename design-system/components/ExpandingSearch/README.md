@@ -48,4 +48,4 @@ h(ExpandingSearch, {
 - The field is a combobox over a grouped listbox; result counts and empty states are announced politely. The collapsed field is inert.
 - Reduced motion replaces the width spring and gliding highlight with fades.
 - The results panel sizes to the space available, so give it room below the header.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--focus-ring`, `--shadow-floating`, `--radius-control`, `--radius-panel`.
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--focus-ring`, `--shadow-floating`, `--radius-control`, `--radius-panel`, `--radius-button`.

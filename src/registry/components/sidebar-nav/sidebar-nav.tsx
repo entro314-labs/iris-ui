@@ -299,7 +299,7 @@ export default function SidebarNav({
               }
               setWorkspaceOpen((open) => !open);
             }}
-            className="absolute left-2 top-1 flex h-8 w-[164px] items-center rounded-[8px] px-2 text-left transition-[background-color,transform] duration-100 hover:bg-hover-2 active:scale-[0.99] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none"
+            className="absolute left-2 top-1 flex h-8 w-[164px] items-center rounded-button px-2.5 text-left transition-[background-color,transform] duration-100 hover:bg-hover-2 active:scale-[0.99] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none"
           >
             <span className={cn("flex size-5 shrink-0 items-center justify-center text-ink", HIDE_COLLAPSED)}>
               <Newspaper size={18} />
@@ -321,7 +321,7 @@ export default function SidebarNav({
             tabIndex={collapsed ? -1 : 0}
             onClick={collapse}
             className={cn(
-              "absolute right-2 top-1 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color] hover:bg-hover-2 hover:text-ink",
+              "absolute right-2 top-1 flex size-8 items-center justify-center rounded-button text-ink-3 transition-[opacity,background-color,color] hover:bg-hover-2 hover:text-ink",
               HIDE_COLLAPSED,
             )}
           >
@@ -333,7 +333,7 @@ export default function SidebarNav({
             aria-hidden={!collapsed}
             tabIndex={collapsed ? 0 : -1}
             onClick={() => setCollapsed(false)}
-            className="pointer-events-none absolute left-2 top-0.5 flex size-9 items-center justify-center rounded-[8px] text-ink-3 opacity-0 transition-[opacity,background-color,color] duration-(--sidebar-copy-duration) ease-out hover:bg-hover-2 hover:text-ink group-data-[sidebar-collapsed=true]/sidebar:pointer-events-auto group-data-[sidebar-collapsed=true]/sidebar:opacity-100"
+            className="pointer-events-none absolute left-2 top-0.5 flex size-9 items-center justify-center rounded-button text-ink-3 opacity-0 transition-[opacity,background-color,color] duration-(--sidebar-copy-duration) ease-out hover:bg-hover-2 hover:text-ink group-data-[sidebar-collapsed=true]/sidebar:pointer-events-auto group-data-[sidebar-collapsed=true]/sidebar:opacity-100"
           >
             <PanelLeft size={18} className="rotate-180" />
           </button>
@@ -380,7 +380,7 @@ export default function SidebarNav({
               aria-label="Search chats"
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen(true)}
-              className={`absolute right-0 top-0 z-10 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
+              className={`absolute right-0 top-0 z-10 flex size-8 items-center justify-center rounded-button text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
               style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms` }}
             >
               <Search size={16} />
@@ -418,7 +418,7 @@ export default function SidebarNav({
                   setSearchOpen(false);
                   setQuery("");
                 }}
-                className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
+                className="flex size-8 shrink-0 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
               >
                 <X size={16} />
               </button>
@@ -467,7 +467,7 @@ export default function SidebarNav({
           <button
             type="button"
             onClick={onFooterClick ?? onNewChat}
-            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-control bg-hover-2 text-[12.5px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-line-strong active:scale-[0.98]"
+            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-button bg-hover-2 text-[12.5px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-line-strong active:scale-[0.98]"
           >
             {footerIcon}
             {footerLabel}

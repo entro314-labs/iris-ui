@@ -501,8 +501,8 @@ function StepButton({
     <button
       type="button"
       className={cn(
-        // Radius steps in by the shell's inset, so the pressed fill sits concentric with the shell.
-        "grid size-(--nf-step) flex-[0_0_var(--nf-step)] cursor-pointer touch-manipulation place-items-center rounded-[calc(var(--radius-control)-var(--nf-inset)-1px)] border-0 bg-transparent p-0 text-ink-2 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-standard)_var(--ease-standard)] motion-reduce:[transition:opacity_var(--duration-instant)_linear,border-color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear]",
+        // A pressable step is a circle inside the field's shell; the shell keeps the control radius.
+        "grid size-(--nf-step) flex-[0_0_var(--nf-step)] cursor-pointer touch-manipulation place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-standard)_var(--ease-standard)] motion-reduce:[transition:opacity_var(--duration-instant)_linear,border-color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear]",
         enabled && !pressed && "hover:bg-hover hover:text-ink",
         !pressed && "focus-visible:bg-hover focus-visible:text-ink focus-visible:outline-none",
         // Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats.

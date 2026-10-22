@@ -277,14 +277,14 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
           <span className="text-[11px] text-ink-3 tabular-nums">
             {hoverIndex !== null ? format(data[hoverIndex].value) : `Alert at ${threshold}`}
           </span>
-          <span className="flex rounded-full bg-field p-0.5">
+          <span className="flex rounded-button bg-field p-0.5">
             {(["spend", "usage"] as const).map((item) => (
               <button
                 key={item}
                 type="button"
                 aria-pressed={metric === item}
                 onClick={() => setMetric(item)}
-                className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ${
+                className={`rounded-button px-2 py-0.5 text-[10.5px] font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ${
                   metric === item ? "bg-surface text-ink shadow-btn" : "text-ink-3 hover:text-ink-2"
                 }`}
               >
@@ -386,7 +386,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
         {active.amount}
       </span>
       <div
-        className="mt-3 flex h-9 gap-0.5 overflow-hidden rounded-full bg-field p-0.5"
+        className="mt-3 flex h-9 gap-0.5 overflow-hidden rounded-button bg-field p-0.5"
         role="group"
         aria-label="Allocation segments"
       >
@@ -397,7 +397,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
             aria-pressed={selected === s.name}
             aria-label={`${s.label}: ${s.pct}%`}
             onClick={() => setSelected(s.name)}
-            className={`relative h-full overflow-hidden rounded-full ${s.cls} transition-[opacity,transform,box-shadow] duration-300 active:scale-[0.98]`}
+            className={`relative h-full overflow-hidden rounded-button ${s.cls} transition-[opacity,transform,box-shadow] duration-300 active:scale-[0.98]`}
             style={{
               width: `${s.pct}%`,
               opacity: selected === s.name ? 1 : 0.58,
@@ -406,7 +406,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
             }}
           >
             <span
-              className="absolute inset-y-1 left-1 rounded-full bg-white/20 transition-[width,opacity] duration-500"
+              className="absolute inset-y-1 left-1 rounded-button bg-white/20 transition-[width,opacity] duration-500"
               style={{
                 width: selected === s.name ? "calc(100% - 8px)" : "0%",
                 opacity: selected === s.name ? 1 : 0,
@@ -423,7 +423,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
             type="button"
             aria-pressed={selected === s.name}
             onClick={() => setSelected(s.name)}
-            className={`flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
+            className={`flex items-center gap-1 rounded-button px-1.5 py-0.5 text-[11px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
               selected === s.name ? "bg-field text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"
             }`}
           >
@@ -526,7 +526,7 @@ export default function InsightCards({
               key={i}
               aria-label={i === 0 ? "Previous insight" : "Next insight"}
               onClick={() => move(i === 0 ? -1 : 1)}
-              className="flex size-6 items-center justify-center rounded-[6px] text-ink-3
+              className="flex size-6 items-center justify-center rounded-button text-ink-3
                 transition-[background-color,color,transform] duration-100 hover:bg-hover
                 hover:text-ink active:scale-[0.96]"
             >
@@ -554,7 +554,7 @@ export default function InsightCards({
           <Card />
         </div>
         <button
-          className="mt-2 rounded-full bg-surface px-3 py-1.5 text-left text-[12px] text-ink
+          className="mt-2 rounded-button bg-surface px-3 py-1.5 text-left text-[12px] text-ink
             shadow-btn transition-colors duration-100 hover:bg-hover"
         >
           {pill}

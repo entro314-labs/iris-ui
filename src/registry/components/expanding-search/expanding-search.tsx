@@ -535,7 +535,7 @@ export function ExpandingSearch({
               key="clear"
               type="button"
               tabIndex={-1}
-              className="absolute top-[calc(50%-14px)] right-[7px] z-1 m-0 grid size-7 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink motion-reduce:transition-none"
+              className="absolute top-[calc(50%-14px)] right-[7px] z-1 m-0 grid size-7 place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink motion-reduce:transition-none"
               aria-label="Clear search"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => {

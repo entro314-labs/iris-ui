@@ -52,7 +52,7 @@ const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "bl
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
 /** Quick press, spring release. */
 const rowButton =
-  "grid size-[26px] flex-none cursor-pointer place-items-center rounded-full bg-transparent [transition:scale_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none";
+  "grid size-[26px] flex-none cursor-pointer place-items-center rounded-button bg-transparent [transition:scale_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none";
 
 function FileTypeIcon({ file }: { file: File }) {
   const props = { size: 16, strokeWidth: 1.8, "aria-hidden": true } as const;

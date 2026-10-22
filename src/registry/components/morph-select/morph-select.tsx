@@ -689,7 +689,7 @@ export function MorphSelect({
                       key="clear"
                       type="button"
                       className={cn(
-                        "grid size-6 flex-none place-items-center rounded-full border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] hover:text-ink",
+                        "grid size-6 flex-none place-items-center rounded-button border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] hover:text-ink",
                         hoverWash,
                       )}
                       aria-label="Clear search"
@@ -711,7 +711,7 @@ export function MorphSelect({
                 <button
                   type="button"
                   className={cn(
-                    "size-9 flex-none rounded-full border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard",
+                    "size-9 flex-none rounded-button border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard",
                     hoverWash,
                   )}
                   aria-label={`Close ${label.toLowerCase()}`}

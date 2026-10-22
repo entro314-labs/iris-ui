@@ -199,7 +199,7 @@ export default function ToolChips({
             return !current;
           })
         }
-        className="-mx-1.5 flex w-fit items-center gap-1.5 rounded-control px-1.5 py-1 text-[12.5px] text-ink-2 transition-colors duration-100 hover:bg-hover-2"
+        className="-mx-1.5 flex w-fit items-center gap-1.5 rounded-button px-1.5 py-1 text-[12.5px] text-ink-2 transition-colors duration-100 hover:bg-hover-2"
       >
         <svg
           width="12"
@@ -317,8 +317,8 @@ export default function ToolChips({
                     aria-label={`Show diff for ${d.file}`}
                     onFocus={openPreview(d.file)}
                     onBlur={closePreview(d.file)}
-                    className="inline-flex h-7 max-w-full animate-tool-chips-chip-in items-center gap-2 rounded-chip
-                  bg-surface px-2 font-mono text-[11.5px] text-ink shadow-btn
+                    className="inline-flex h-7 max-w-full animate-tool-chips-chip-in items-center gap-2 rounded-button
+                  bg-surface px-2.5 font-mono text-[11.5px] text-ink shadow-btn
                   transition-colors duration-100 hover:bg-hover"
                     style={{ animationDelay: `${i * 80}ms` }}
                   >
@@ -330,7 +330,7 @@ export default function ToolChips({
               ))}
               <button
                 type="button"
-                className="inline-flex h-7 animate-tool-chips-more-in items-center rounded-chip px-1.5 font-mono text-[11.5px] text-ink-3
+                className="inline-flex h-7 animate-tool-chips-more-in items-center rounded-button px-1.5 font-mono text-[11.5px] text-ink-3
               underline decoration-transparent underline-offset-2 transition-colors duration-100
               hover:text-ink-2 hover:decoration-current"
                 style={{ animationDelay: `${diffs.length * 80}ms` }}

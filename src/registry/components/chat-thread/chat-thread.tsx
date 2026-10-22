@@ -528,7 +528,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
                     )}
                     <button
                       type="button"
-                      className="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-full border-2 border-surface bg-ink p-0 text-page"
+                      className="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-button border-2 border-surface bg-ink p-0 text-page"
                       aria-label={t.removeFile(entry.file.name)}
                       onClick={() => remove(entry.id)}
                     >
@@ -546,7 +546,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
           <>
             <button
               type="button"
-              className="mb-px grid size-10 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]"
+              className="mb-px grid size-10 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]"
               aria-label={t.attach}
               disabled={disabled}
               onClick={() => pickerRef.current?.click()}
@@ -601,7 +601,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
           <button
             type="button"
             className={cn(
-              "relative mr-1 mb-1 grid size-8 flex-none place-items-center overflow-hidden rounded-full border-0 p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]",
+              "relative mr-1 mb-1 grid size-8 flex-none place-items-center overflow-hidden rounded-button border-0 p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]",
               ready
                 ? "cursor-pointer bg-accent text-on-accent active:[transform:scale(.92)]"
                 : "cursor-default bg-transparent text-ink-3",
@@ -1072,7 +1072,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                         <button
                                           type="button"
                                           className={cn(
-                                            "inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-full border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:[transform:scale(.95)] [&>span:first-child]:text-[14px]",
+                                            "inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:[transform:scale(.95)] [&>span:first-child]:text-[14px]",
                                             reaction.mine
                                               ? "border-[color-mix(in_oklab,var(--accent)_28%,transparent)] bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))] text-ink"
                                               : "border-line-soft bg-surface text-ink-2",
@@ -1104,7 +1104,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                       {onRetry && (
                                         <button
                                           type="button"
-                                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 leading-4 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color] duration-fast ease-standard hover:border-line-strong hover:bg-hover [&>svg]:text-ink-2"
+                                          className="inline-flex cursor-pointer items-center gap-1 rounded-button border border-line bg-surface px-2 py-0.5 leading-4 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color] duration-fast ease-standard hover:border-line-strong hover:bg-hover [&>svg]:text-ink-2"
                                           onClick={() => onRetry(message.id)}
                                         >
                                           <RotateCw size={12} strokeWidth={2} aria-hidden="true" />
@@ -1185,7 +1185,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
             <motion.button
               key="pill"
               type="button"
-              className="absolute bottom-3 left-1/2 z-6 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-[11px] text-(length:--text-xs) font-medium whitespace-nowrap text-ink shadow-floating [-webkit-tap-highlight-color:transparent] active:scale-97"
+              className="absolute bottom-3 left-1/2 z-6 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface pr-3.5 pl-[11px] text-(length:--text-xs) font-medium whitespace-nowrap text-ink shadow-floating [-webkit-tap-highlight-color:transparent] active:scale-97"
               onClick={() => scrollToBottom()}
               layout={!reduced}
               style={{ borderRadius: 16 }}
@@ -1318,7 +1318,7 @@ function ReactionPicker({
         ref={triggerRef}
         type="button"
         className={cn(
-          "grid size-7 cursor-pointer place-items-center rounded-full border-0 p-0 [-webkit-tap-highlight-color:transparent] transition-[opacity,background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink",
+          "grid size-7 cursor-pointer place-items-center rounded-button border-0 p-0 [-webkit-tap-highlight-color:transparent] transition-[opacity,background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink",
           open
             ? "bg-hover text-ink opacity-100"
             : "bg-transparent text-ink-3 opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:[[data-chat-row]:not(:focus-within)_&]:opacity-70",
@@ -1363,7 +1363,7 @@ function ReactionPicker({
               <motion.button
                 key={emoji}
                 type="button"
-                className="grid size-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[19px] leading-none [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:[transform:scale(1.12)] focus-visible:bg-hover active:[transform:scale(.9)]"
+                className="grid size-[34px] cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-[19px] leading-none [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:[transform:scale(1.12)] focus-visible:bg-hover active:[transform:scale(.9)]"
                 aria-label={labels.reactWith(emoji)}
                 data-emoji-index={index}
                 tabIndex={index === active ? 0 : -1}

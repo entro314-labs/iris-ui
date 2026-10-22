@@ -41,6 +41,7 @@ export interface MoneyInputProps {
   onValueChange?: (value: number | null, details: MoneyInputDetails) => void;
   /** ISO 4217 code, such as "USD". */
   currency?: string;
+  /** Initial currency when uncontrolled. Defaults to the first of `currencies`. */
   defaultCurrency?: string;
   onCurrencyChange?: (currency: string) => void;
   /** Codes offered by the currency menu. Pass one code to hide the menu. */
@@ -360,7 +361,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     defaultValue = null,
     onValueChange,
     currency: currencyProp,
-    defaultCurrency = "USD",
+    defaultCurrency,
     onCurrencyChange,
     currencies = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "INR"],
     min,
@@ -385,7 +386,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     errorId = `${inputId}-error`,
     rangeId = `${inputId}-range`;
 
-  const [innerCurrency, setInnerCurrency] = useState(defaultCurrency);
+  const [innerCurrency, setInnerCurrency] = useState(() => defaultCurrency ?? currencies[0] ?? "USD");
   const code = currencyProp ?? innerCurrency;
   const info = useMemo(() => currencyInfo(code, locale), [code, locale]);
   const symbols = useMemo(() => localeSymbols(locale), [locale]);
@@ -858,7 +859,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
             <button
               ref={menuButtonRef}
               type="button"
-              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent pr-2 pl-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:enabled:bg-hover active:enabled:bg-hover data-open:bg-hover disabled:cursor-not-allowed"
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-button border-0 bg-transparent pr-2 pl-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:enabled:bg-hover active:enabled:bg-hover data-open:bg-hover disabled:cursor-not-allowed"
               disabled={disabled}
               aria-haspopup="listbox"
               aria-expanded={menuOpen}
@@ -985,7 +986,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                   <button
                     key={amount}
                     type="button"
-                    className="h-[30px] cursor-pointer touch-manipulation rounded-full border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:[transform:scale(.96)] active:enabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:[transform:none]"
+                    className="h-[30px] cursor-pointer touch-manipulation rounded-button border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:[transform:scale(.96)] active:enabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:[transform:none]"
                     disabled={disabled}
                     aria-disabled={atMax || undefined}
                     aria-controls={inputId}

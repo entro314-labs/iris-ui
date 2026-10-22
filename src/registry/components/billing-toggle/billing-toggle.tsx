@@ -95,7 +95,7 @@ type Thumb = { x: number; width: number };
 
 /** One thumb for the whole track; its position and width are measured from the selected option. */
 const THUMB =
-  "pointer-events-none absolute -z-1 rounded-full bg-surface shadow-[0_0_0_1px_var(--line-soft),0_1px_2px_oklch(0%_0_0/.06),0_2px_6px_oklch(0%_0_0/.04)] dark:shadow-[0_0_0_1px_var(--line),inset_0_1px_0_oklch(100%_0_0/.05),0_1px_2px_oklch(0%_0_0/.3)]";
+  "pointer-events-none absolute -z-1 rounded-button bg-surface shadow-[0_0_0_1px_var(--line-soft),0_1px_2px_oklch(0%_0_0/.06),0_2px_6px_oklch(0%_0_0/.04)] dark:shadow-[0_0_0_1px_var(--line),inset_0_1px_0_oklch(100%_0_0/.05),0_1px_2px_oklch(0%_0_0/.3)]";
 
 /**
  * A billing period switch. One thumb glides between the options on a critically damped spring, and
@@ -166,7 +166,7 @@ export function BillingToggle({
       className={cn(
         // Override --billing-accent on any ancestor to recolor the savings note.
         size === "lg" ? "[--bt-h:42px] [--bt-pad:4px] text-base" : "[--bt-h:34px] [--bt-pad:3px] text-sm",
-        "relative isolate inline-flex max-w-full items-center rounded-full border border-line-soft bg-hover p-(--bt-pad) font-body leading-none tracking-body [--bt-accent:var(--billing-accent,var(--green))]",
+        "relative isolate inline-flex max-w-full items-center rounded-button border border-line-soft bg-hover p-(--bt-pad) font-body leading-none tracking-body [--bt-accent:var(--billing-accent,var(--green))]",
         className,
       )}
       data-size={size}
@@ -196,7 +196,7 @@ export function BillingToggle({
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             className={cn(
-              "group/option relative inline-flex h-(--bt-h) min-w-0 items-center rounded-full border-0 bg-transparent [font:inherit] tracking-[inherit] whitespace-nowrap [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard",
+              "group/option relative inline-flex h-(--bt-h) min-w-0 items-center rounded-button border-0 bg-transparent [font:inherit] tracking-[inherit] whitespace-nowrap [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard",
               size === "lg"
                 ? badgeText
                   ? "pr-1.5 pl-[18px]"

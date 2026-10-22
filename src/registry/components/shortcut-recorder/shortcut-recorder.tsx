@@ -401,7 +401,7 @@ const chip: Variants = {
   exit: { opacity: 0, scale: 0.8, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: 0.1 } },
 };
 const actionButton =
-  "grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-5px)] border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink focus-visible:outline-none active:bg-hover active:text-ink";
+  "grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink focus-visible:outline-none active:bg-hover active:text-ink";
 const linkButton =
   "cursor-pointer border-0 bg-none p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 [transition:text-decoration-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:decoration-current focus-visible:decoration-current focus-visible:outline-none";
 const chipFade: Variants = {
@@ -946,7 +946,7 @@ export function ShortcutList({
               <motion.button
                 key="clear"
                 type="button"
-                className="grid size-6 flex-none cursor-pointer place-items-center rounded-full border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 focus-visible:bg-[color-mix(in_oklab,var(--ink)_14%,transparent)] focus-visible:text-ink focus-visible:outline-none"
+                className="grid size-6 flex-none cursor-pointer place-items-center rounded-button border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 focus-visible:bg-[color-mix(in_oklab,var(--ink)_14%,transparent)] focus-visible:text-ink focus-visible:outline-none"
                 aria-label="Clear search"
                 onClick={() => {
                   setQuery("");

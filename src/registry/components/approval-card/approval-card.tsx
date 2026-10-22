@@ -275,7 +275,7 @@ export default function ApprovalCard({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-control bg-surface px-3 py-2 text-[12.5px] font-medium text-ink shadow-btn transition-colors duration-150 hover:bg-hover"
+        className="rounded-button bg-surface px-3 py-2 text-[12.5px] font-medium text-ink shadow-btn transition-colors duration-150 hover:bg-hover"
       >
         Open approval
       </button>
@@ -328,7 +328,7 @@ export default function ApprovalCard({
           type="button"
           aria-label="Dismiss"
           onClick={() => setOpen(false)}
-          className="inline-flex size-7 items-center justify-center rounded-control absolute right-2.5 top-2.5 z-10 text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+          className="inline-flex size-7 items-center justify-center rounded-button absolute right-2.5 top-2.5 z-10 text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
         >
           <Ico size={14} sw={2.2} path={<path d="M18 6L6 18M6 6l12 12" />} />
         </button>
@@ -460,7 +460,7 @@ export default function ApprovalCard({
               aria-label="Previous question"
               disabled={qi <= 0}
               onClick={() => goTo(qi - 1)}
-              className="flex size-[18px] items-center justify-center rounded-[5px] transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30"
+              className="flex size-[18px] items-center justify-center rounded-button transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30"
             >
               <Ico size={14} path={<path d="M18 15l-6-6-6 6" />} />
             </button>
@@ -475,7 +475,7 @@ export default function ApprovalCard({
               aria-label="Next question"
               disabled={last}
               onClick={() => goTo(qi + 1)}
-              className="flex size-[18px] items-center justify-center rounded-[5px] transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30"
+              className="flex size-[18px] items-center justify-center rounded-button transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30"
             >
               <Ico size={14} path={<path d="M6 9l6 6 6-6" />} />
             </button>

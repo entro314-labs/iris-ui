@@ -94,7 +94,7 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
    exactly at the edge. The fill covers the border too and keeps its own rounded corners; the clip only ever cuts a straight
    leading edge. The default tone follows the selected accent; danger stays available for a truly irreversible action. */
 const buttonClass =
-  "relative inline-flex min-h-control-md cursor-pointer touch-manipulation items-center justify-center rounded-control border border-(--hold-border) bg-surface px-5 text-sm leading-body font-medium text-(--hold-ink) select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [--hold-border:var(--line-strong)] [--hold-fill:var(--accent)] [--hold-ink:var(--ink)] [--hold-on-fill:var(--on-accent)] transition-[background-color,border-color,opacity] duration-fast ease-standard hover:enabled:not-aria-disabled:bg-[color-mix(in_oklab,var(--hold-fill)_6%,var(--surface))] disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:enabled:cursor-default data-[tone=danger]:[--hold-border:color-mix(in_oklab,var(--red)_32%,var(--line))] data-[tone=danger]:[--hold-fill:var(--red)] data-[tone=danger]:[--hold-ink:var(--red)] data-[tone=danger]:[--hold-on-fill:var(--page)] data-[tone=neutral]:[--hold-fill:var(--ink)] data-[tone=neutral]:[--hold-on-fill:var(--page)] motion-reduce:transition-none";
+  "relative inline-flex min-h-control-md cursor-pointer touch-manipulation items-center justify-center rounded-button border border-(--hold-border) bg-surface px-5 text-sm leading-body font-medium text-(--hold-ink) select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [--hold-border:var(--line-strong)] [--hold-fill:var(--accent)] [--hold-ink:var(--ink)] [--hold-on-fill:var(--on-accent)] transition-[background-color,border-color,opacity] duration-fast ease-standard hover:enabled:not-aria-disabled:bg-[color-mix(in_oklab,var(--hold-fill)_6%,var(--surface))] disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:enabled:cursor-default data-[tone=danger]:[--hold-border:color-mix(in_oklab,var(--red)_32%,var(--line))] data-[tone=danger]:[--hold-fill:var(--red)] data-[tone=danger]:[--hold-ink:var(--red)] data-[tone=danger]:[--hold-on-fill:var(--page)] data-[tone=neutral]:[--hold-fill:var(--ink)] data-[tone=neutral]:[--hold-on-fill:var(--page)] motion-reduce:transition-none";
 
 type FaceProps = {
   icon: ReactNode;
@@ -339,7 +339,7 @@ export function HoldToConfirm({
       >
         <Face icon={icon} text={text} done={done} width={width} reduced={reduced} measure={measure} />
         <motion.span
-          className="pointer-events-none absolute -inset-px flex items-center justify-center rounded-control bg-(--hold-fill) text-(--hold-on-fill)"
+          className="pointer-events-none absolute -inset-px flex items-center justify-center rounded-button bg-(--hold-fill) text-(--hold-on-fill)"
           style={{ clipPath }}
           aria-hidden="true"
         >

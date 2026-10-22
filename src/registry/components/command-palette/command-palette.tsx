@@ -35,7 +35,7 @@ const key =
   "inline-flex flex-none items-center justify-center border [font-family:inherit] text-xs leading-none font-medium text-ink-3 tabular-nums max-[480px]:hidden";
 /** Small square buttons in the search row that light up under the pointer. */
 const rowButton =
-  "flex-none cursor-pointer place-items-center rounded-[7px] text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-surface hover:text-ink active:bg-surface active:text-ink motion-reduce:transition-none";
+  "flex-none cursor-pointer place-items-center rounded-button text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-surface hover:text-ink active:bg-surface active:text-ink motion-reduce:transition-none";
 const rowExit: Variants = { exit: (glide: boolean) => ({ opacity: 0, transition: glide ? leave : { duration: 0 } }) };
 
 export function CommandPalette({
@@ -263,7 +263,8 @@ export function CommandPalette({
           <button
             className={cn(
               rowButton,
-              "grid h-6 min-w-[27px] border border-line-soft bg-transparent px-1.5 text-xs leading-none font-medium",
+              // Drawn as a key cap beside the ⌘ K hint, so it keeps the key shape rather than the pill.
+              "grid h-6 min-w-[27px] rounded-chip border border-line-soft bg-transparent px-1.5 text-xs leading-none font-medium",
             )}
             type="button"
             aria-label="Close command palette"
@@ -272,7 +273,7 @@ export function CommandPalette({
             Esc
           </button>
         ) : null}
-        <kbd className={cn(key, "h-6 min-w-[38px] gap-0.5 rounded-[7px] border-line bg-hover px-1.5")}>⌘ K</kbd>
+        <kbd className={cn(key, "h-6 min-w-[38px] gap-0.5 rounded-chip border-line bg-hover px-1.5")}>⌘ K</kbd>
       </div>
       {/* The frame animates to the list height; the list keeps its own scroll. */}
       <motion.div

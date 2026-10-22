@@ -45,4 +45,4 @@ function MoveIn() {
 - The trigger has `aria-haspopup="dialog"`; ArrowDown, Enter or Space open it and focus moves to the selected or current day. Escape closes and returns focus to the trigger; tabbing out or a pointer down outside also closes it.
 - After a pick the popover waits about 300ms so the disc can land, then closes (instantly with reduced motion).
 - The popover is absolutely positioned (not portalled), 320px wide; leave room below the field.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink-3`, `--shadow-floating`, `--radius-control`, `--radius-panel`.
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink-3`, `--shadow-floating`, `--radius-control`, `--radius-panel`, `--radius-button`.

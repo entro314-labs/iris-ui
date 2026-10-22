@@ -67,7 +67,7 @@ export default function FilterTable({
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(f.key)}
-              className={`flex h-6.5 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px]
+              className={`flex h-6.5 shrink-0 items-center gap-1.5 rounded-button px-2.5 text-[12px]
                 font-medium transition-[background-color,box-shadow,color] duration-200
                 ${active ? "bg-surface text-ink shadow-btn" : "text-ink-2 hover:bg-hover"}`}
             >

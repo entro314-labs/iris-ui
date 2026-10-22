@@ -77,7 +77,7 @@ export default function SearchList({
               aria-label="Clear search"
               type="button"
               onClick={() => setQuery("")}
-              className="flex size-6 items-center justify-center rounded-full text-ink-3
+              className="flex size-6 items-center justify-center rounded-button text-ink-3
                 animate-search-list-clear-in transition-colors duration-100 hover:bg-line/70 hover:text-ink"
             >
               <svg

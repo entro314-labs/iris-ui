@@ -652,7 +652,7 @@ function ToastItem({
                   type="button"
                   className={cn(
                     pressable,
-                    "h-7 rounded-full border-line bg-surface px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover",
+                    "h-7 rounded-button border-line bg-surface px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover",
                   )}
                   onClick={runAction}
                 >
@@ -666,7 +666,7 @@ function ToastItem({
             type="button"
             className={cn(
               pressable,
-              "-mt-1 mr-[-2px] mb-0 ml-0 grid size-7 place-items-center rounded-full border-transparent bg-transparent text-ink-3 hover:bg-hover hover:text-ink",
+              "-mt-1 mr-[-2px] mb-0 ml-0 grid size-7 place-items-center rounded-button border-transparent bg-transparent text-ink-3 hover:bg-hover hover:text-ink",
             )}
             aria-label="Dismiss notification"
             onClick={() => store.dismiss(id)}

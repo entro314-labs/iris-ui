@@ -72,7 +72,7 @@ export function CopyButton({
       <button
         type="button"
         className={cn(
-          "inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50",
           "enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:[transition-timing-function:var(--ease-standard)] motion-reduce:transition-none motion-reduce:enabled:active:transform-none",
           iconOnly
             ? "w-control-sm px-0 enabled:active:[transform:scale(.96)]"

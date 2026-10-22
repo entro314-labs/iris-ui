@@ -29,22 +29,22 @@ h(MoneyInput, {
 
 ## Props
 
-| Prop                                                | Type                       | Default                                | Description                                                                                                           |
-| --------------------------------------------------- | -------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `label`                                             | `string`                   | required                               | Visible label.                                                                                                        |
-| `hideLabel`                                         | `boolean`                  | `false`                                | Label for screen readers only.                                                                                        |
-| `value` / `defaultValue`                            | `number \| null`           | – / `null`                             | Amount in minor units.                                                                                                |
-| `onValueChange`                                     | `(value, details) => void` | –                                      | Minor units plus `{ currency, major, formatted }` details.                                                            |
-| `currency` / `defaultCurrency`                      | `string`                   | – / `"USD"`                            | Controlled or initial ISO 4217 code.                                                                                  |
-| `onCurrencyChange`                                  | `(currency) => void`       | –                                      | Fires on a menu pick; the amount carries over.                                                                        |
-| `currencies`                                        | `string[]`                 | USD, EUR, GBP, JPY, CAD, AUD, CHF, INR | Codes in the menu; one code hides it. It does not pick the currency, so pass `currency` or `defaultCurrency` with it. |
-| `min`                                               | `number`                   | –                                      | Lowest amount (minor units), checked on blur.                                                                         |
-| `max`                                               | `number`                   | –                                      | Highest amount (minor units); typing past it is refused with a nudge.                                                 |
-| `quickAdd`                                          | `number[]`                 | `[10, 50, 100]`                        | Major-unit chips; `[]` hides them.                                                                                    |
-| `step`                                              | `number`                   | one major unit                         | Arrow-key step in minor units; Shift moves ten times.                                                                 |
-| `locale`                                            | `string`                   | `"en-US"`                              | Formatting locale, fixed so server and client agree.                                                                  |
-| `description` / `error`                             | `string`                   | –                                      | Hint, or a message that replaces the built-in range text.                                                             |
-| `disabled` / `name` / `id` / `className` / `onBlur` | –                          | –                                      | Standard field props; `name` adds a hidden minor-unit input.                                                          |
+| Prop                                                | Type                       | Default                                | Description                                                                                                |
+| --------------------------------------------------- | -------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `label`                                             | `string`                   | required                               | Visible label.                                                                                             |
+| `hideLabel`                                         | `boolean`                  | `false`                                | Label for screen readers only.                                                                             |
+| `value` / `defaultValue`                            | `number \| null`           | – / `null`                             | Amount in minor units.                                                                                     |
+| `onValueChange`                                     | `(value, details) => void` | –                                      | Minor units plus `{ currency, major, formatted }` details.                                                 |
+| `currency` / `defaultCurrency`                      | `string`                   | – / first of `currencies`              | Controlled or initial ISO 4217 code.                                                                       |
+| `onCurrencyChange`                                  | `(currency) => void`       | –                                      | Fires on a menu pick; the amount carries over.                                                             |
+| `currencies`                                        | `string[]`                 | USD, EUR, GBP, JPY, CAD, AUD, CHF, INR | Codes in the menu; one code hides it. Without `currency` or `defaultCurrency`, the first code is selected. |
+| `min`                                               | `number`                   | –                                      | Lowest amount (minor units), checked on blur.                                                              |
+| `max`                                               | `number`                   | –                                      | Highest amount (minor units); typing past it is refused with a nudge.                                      |
+| `quickAdd`                                          | `number[]`                 | `[10, 50, 100]`                        | Major-unit chips; `[]` hides them.                                                                         |
+| `step`                                              | `number`                   | one major unit                         | Arrow-key step in minor units; Shift moves ten times.                                                      |
+| `locale`                                            | `string`                   | `"en-US"`                              | Formatting locale, fixed so server and client agree.                                                       |
+| `description` / `error`                             | `string`                   | –                                      | Hint, or a message that replaces the built-in range text.                                                  |
+| `disabled` / `name` / `id` / `className` / `onBlur` | –                          | –                                      | Standard field props; `name` adds a hidden minor-unit input.                                               |
 
 ## Notes
 
@@ -52,4 +52,4 @@ h(MoneyInput, {
 - The input is a spinbutton with a full currency value text; animated digits are hidden from assistive technology so readers and autofill get plain text.
 - Long amounts scale down to keep the field width stable.
 - Reduced motion removes the rolling digits, shakes and springs.
-- `--money-input-height` (default 76px) sets the shell height; the menu opens 8px below it. Styled with the theme's `surface`, `line-strong`, `ink`, `red` (error) and `orange` (range flash) and `rounded-panel`.
+- `--money-input-height` (default 76px) sets the shell height; the menu opens 8px below it. Styled with the theme's `surface`, `line-strong`, `ink`, `red` (error) and `orange` (range flash), `rounded-panel` (shell) and `rounded-button` (currency button and quick-add chips).

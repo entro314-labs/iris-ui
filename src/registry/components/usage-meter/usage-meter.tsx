@@ -651,7 +651,7 @@ export function UsageMeter({
             <button
               key={item.id}
               type="button"
-              className="grid min-w-0 cursor-pointer justify-items-start gap-0.5 rounded-[calc(var(--radius-control)_-_6px)] border-0 bg-transparent p-2 text-left text-inherit [-webkit-tap-highlight-color:transparent] transition-[background-color,opacity] duration-fast ease-standard hover:bg-hover aria-pressed:bg-hover data-[highlight=off]:opacity-45 motion-reduce:transition-none"
+              className="grid min-w-0 cursor-pointer justify-items-start gap-0.5 rounded-button border-0 bg-transparent p-2 text-left text-inherit [-webkit-tap-highlight-color:transparent] transition-[background-color,opacity] duration-fast ease-standard hover:bg-hover aria-pressed:bg-hover data-[highlight=off]:opacity-45 motion-reduce:transition-none"
               data-highlight={active ? (active === item.id ? "on" : "off") : undefined}
               aria-pressed={pinned === item.id}
               aria-label={`${item.label}, ${format(item.value)}`}

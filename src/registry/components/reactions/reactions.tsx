@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 /* Compact pills: an icon and a tabular count. The viewer's own reactions take the accent and a filled glyph, so the state never
    rests on colour alone. Pill and add button share one shape; a hovered or focused one rises above its neighbours for its tip. */
 const chipClass =
-  "group/pill relative m-0 inline-flex h-8 flex-none cursor-pointer touch-manipulation items-center rounded-full border border-line bg-surface text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color,color] duration-fast ease-standard hover:z-2 hover:border-line-strong hover:bg-hover hover:text-ink focus-visible:z-2 motion-reduce:transition-none";
+  "group/pill relative m-0 inline-flex h-8 flex-none cursor-pointer touch-manipulation items-center rounded-button border border-line bg-surface text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color,color] duration-fast ease-standard hover:z-2 hover:border-line-strong hover:bg-hover hover:text-ink focus-visible:z-2 motion-reduce:transition-none";
 const pillClass = cn(
   chipClass,
   "gap-1.5 pr-[11px] pl-[9px] text-sm leading-none font-medium tracking-body tabular-nums active:bg-hover aria-pressed:border-[color-mix(in_oklab,var(--accent)_45%,var(--line))] aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:hover:border-[color-mix(in_oklab,var(--accent)_65%,var(--line))] aria-pressed:hover:bg-[color-mix(in_oklab,var(--accent)_17%,var(--surface))] aria-pressed:hover:text-accent-ink aria-pressed:active:bg-[color-mix(in_oklab,var(--accent)_18%,var(--surface))]",
@@ -32,7 +32,7 @@ const pillTipClass = cn(
 );
 /* Chosen options carry a ring as well as the tint, so they never read as the hover highlight. */
 const optionClass =
-  "relative grid size-10 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_45%,transparent)] aria-pressed:hover:text-accent-ink aria-pressed:[&_svg]:fill-[color-mix(in_oklab,currentColor_22%,transparent)] motion-reduce:transition-none";
+  "relative grid size-10 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_45%,transparent)] aria-pressed:hover:text-accent-ink aria-pressed:[&_svg]:fill-[color-mix(in_oklab,currentColor_22%,transparent)] motion-reduce:transition-none";
 const glyphGridClass = "grid size-4 flex-none place-items-center";
 
 /**
@@ -311,7 +311,7 @@ function Picker({
         onPointerLeave={() => setHovered(null)}
       >
         <motion.span
-          className="absolute top-0 left-0 -z-1 size-10 rounded-full bg-hover"
+          className="absolute top-0 left-0 -z-1 size-10 rounded-button bg-hover"
           style={{ x }}
           aria-hidden="true"
         />

@@ -947,7 +947,7 @@ const HINT =
 const PLACEHOLDER =
   "[&>:first-child]:before:pointer-events-none [&>:first-child]:before:float-left [&>:first-child]:before:h-0 [&>:first-child]:before:text-ink-3 [&>:first-child]:before:content-(--placeholder)";
 const TOOL =
-  "grid size-8 flex-none cursor-pointer place-items-center rounded-[11px] border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:scale-92 aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:hover:bg-accent-tint aria-pressed:hover:text-accent-ink [&[aria-pressed=true]:focus-visible:not(:hover)]:bg-hover [&[aria-pressed=true]:focus-visible:not(:hover)]:text-ink";
+  "grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:scale-92 aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:hover:bg-accent-tint aria-pressed:hover:text-accent-ink [&[aria-pressed=true]:focus-visible:not(:hover)]:bg-hover [&[aria-pressed=true]:focus-visible:not(:hover)]:text-ink";
 
 /** A toolbar face reports its natural size while current, so the shared surface can spring to it. */
 function Face({
@@ -2344,7 +2344,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                     <button
                       type="submit"
                       className={cn(
-                        "grid size-8 flex-none cursor-pointer place-items-center rounded-[11px] border-0 p-0 [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-92",
+                        "grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 p-0 [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-92",
                         linkDraft.trim() ? "bg-accent text-on-accent" : "bg-hover text-ink-3",
                       )}
                       aria-label="Apply link"

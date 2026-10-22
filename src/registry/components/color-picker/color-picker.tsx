@@ -207,6 +207,8 @@ function contrast(hsva: Hsva, background: Rgba) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 const level = (ratio: number) => (ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA large" : "Fails");
+/** WCAG thresholds are never rounded up (4.499 fails AA), so the readout truncates to match the grade beside it. */
+const ratioLabel = (ratio: number) => (Math.floor(ratio * 100) / 100).toFixed(2);
 
 const formats: ColorFormat[] = ["hex", "rgb", "hsl", "oklch"];
 const formatNames: Record<ColorFormat, string> = { hex: "Hex", rgb: "RGB", hsl: "HSL", oklch: "OKLCH" };
@@ -294,7 +296,7 @@ const LABEL_TEXT = "grid min-w-0 text-start leading-[1.15]";
 const THUMB =
   "absolute size-[22px] -translate-1/2 rounded-full shadow-[0_0_0_3px_#fff,0_2px_8px_oklch(0%_0_0/.3),inset_0_0_0_1px_oklch(0%_0_0/.12)] [transition:scale_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:none]";
 const ICON_BUTTON =
-  "grid size-8 cursor-pointer place-items-center rounded-[12px] border-0 bg-transparent p-0 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] motion-reduce:[transition:none]";
+  "grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] motion-reduce:[transition:none]";
 /* The gradient stops sit at the thumb's travel ends, so the color under the thumb is the value it reports. */
 const HUE_TRACK =
   "linear-gradient(to right, #f00 11px, #ff0 calc(11px + (100% - 22px) * .1666), #0f0 calc(11px + (100% - 22px) * .3333), #0ff 50%, #00f calc(11px + (100% - 22px) * .6666), #f0f calc(11px + (100% - 22px) * .8333), #f00 calc(100% - 11px))";
@@ -638,7 +640,7 @@ export function ColorPicker({
   }
 
   const ratioValue = useFollow(ratio, reduced);
-  const ratioText = useTransform(ratioValue, (v) => v.toFixed(2));
+  const ratioText = useTransform(ratioValue, ratioLabel);
   const grade = level(ratio);
   const gradeKey = grade === "Fails" ? "fail" : grade === "AA large" ? "large" : "pass";
   const hidden = reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${blur.subtle}px)` };
@@ -665,7 +667,7 @@ export function ColorPicker({
         type="button"
         className={cn(
           ROW,
-          "cursor-pointer rounded-[22px] border border-line bg-(--picker-fill) pr-4 text-inherit shadow-resting [-webkit-tap-highlight-color:transparent] transition-[border-color] duration-fast ease-standard hover:border-line-strong contrast-more:border-line-strong",
+          "cursor-pointer rounded-button border border-line bg-(--picker-fill) pr-4 text-inherit shadow-resting [-webkit-tap-highlight-color:transparent] transition-[border-color] duration-fast ease-standard hover:border-line-strong contrast-more:border-line-strong",
         )}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -890,13 +892,13 @@ export function ColorPicker({
                     </motion.span>
                   </AnimatePresence>
                 </span>
-                <span className="sr-only">{`Contrast ${ratio.toFixed(2)} to 1, ${grade === "Fails" ? "fails" : `passes ${grade}`}`}</span>
+                <span className="sr-only">{`Contrast ${ratioLabel(ratio)} to 1, ${grade === "Fails" ? "fails" : `passes ${grade}`}`}</span>
               </div>
 
               <div className="flex min-h-8 items-center gap-1.5">
                 <button
                   type="button"
-                  className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-full border border-dashed border-line-strong bg-transparent p-0 text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:border-ink hover:text-ink active:[transform:scale(.92)] motion-reduce:[transition:none]"
+                  className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-button border border-dashed border-line-strong bg-transparent p-0 text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:border-ink hover:text-ink active:[transform:scale(.92)] motion-reduce:[transition:none]"
                   onClick={saveSwatch}
                   aria-label={`Save ${hex}`}
                 >
@@ -945,7 +947,7 @@ export function ColorPicker({
                           role="option"
                           aria-selected={entry.color.toUpperCase() === hex}
                           className={cn(
-                            "grid size-[30px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0",
+                            "grid size-[30px] cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0",
                             entry.color.toUpperCase() === hex && "shadow-[inset_0_0_0_2px_var(--ink)]",
                           )}
                           data-current={entry.color.toUpperCase() === hex || undefined}

@@ -554,7 +554,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
         <motion.button
           type={done ? "button" : "submit"}
           className={cn(
-            "relative inline-flex h-full min-h-11 flex-none cursor-pointer items-center justify-center rounded-full px-5 text-sm/[inherit] font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none @max-[300px]/signup:h-12",
+            "relative inline-flex h-full min-h-11 flex-none cursor-pointer items-center justify-center rounded-button px-5 text-sm/[inherit] font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none @max-[300px]/signup:h-12",
             done
               ? "cursor-default bg-[color-mix(in_oklab,var(--green)_13%,var(--surface))] text-green"
               : "bg-ink text-page",

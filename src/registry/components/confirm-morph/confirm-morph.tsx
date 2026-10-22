@@ -145,7 +145,7 @@ type FaceKey = ConfirmMorphState | "counting";
 
 /* Shared by Cancel/Undo/Retry and the coloured answer: a small pill inside the pill. Keyboard focus reads through fill, never a ring. */
 const answerBase =
-  "relative inline-flex h-[calc(var(--control-height-sm)-8px)] flex-none cursor-pointer touch-manipulation items-center justify-center rounded-full border-0 px-3 font-medium transition-[background-color,color] duration-fast ease-standard motion-reduce:duration-0";
+  "relative inline-flex h-[calc(var(--control-height-sm)-8px)] flex-none cursor-pointer touch-manipulation items-center justify-center rounded-button border-0 px-3 font-medium transition-[background-color,color] duration-fast ease-standard motion-reduce:duration-0";
 const secondaryClass = cn(
   answerBase,
   "bg-transparent text-ink-2 group-data-[face=done]/face:text-ink group-data-[face=error]/face:text-ink hover:not-active:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:not-active:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] focus-visible:text-ink active:bg-[color-mix(in_oklab,var(--ink)_11%,transparent)] active:text-ink active:duration-0",
@@ -729,7 +729,7 @@ export function ConfirmMorph({
           <Part reduced={reduced}>
             <button
               type="button"
-              className="group/trig inline-flex h-full cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent pr-4 pl-3.5 font-medium text-ink transition-[background-color,color] duration-fast ease-standard hover:enabled:not-active:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] enabled:active:bg-[color-mix(in_oklab,var(--ink)_9%,transparent)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-ink-3 motion-reduce:duration-0"
+              className="group/trig inline-flex h-full cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent pr-4 pl-3.5 font-medium text-ink transition-[background-color,color] duration-fast ease-standard hover:enabled:not-active:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] enabled:active:bg-[color-mix(in_oklab,var(--ink)_9%,transparent)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-ink-3 motion-reduce:duration-0"
               data-autofocus
               disabled={disabled}
               onClick={() => {
@@ -782,7 +782,7 @@ export function ConfirmMorph({
       }}
     >
       <motion.div
-        className="relative flex h-control-sm max-w-full justify-start overflow-clip rounded-full bg-surface shadow-resting transition-[background-color,box-shadow] duration-standard ease-standard after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line after:transition-[border-color] after:duration-standard after:ease-standard after:content-[''] group-[[data-disabled][data-state=idle]]/cm:shadow-none group-[[data-disabled][data-state=idle]]/cm:after:border-line-soft motion-reduce:duration-0 motion-reduce:after:duration-0 contrast-more:after:border-line-strong"
+        className="relative flex h-control-sm max-w-full justify-start overflow-clip rounded-button bg-surface shadow-resting transition-[background-color,box-shadow] duration-standard ease-standard after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line after:transition-[border-color] after:duration-standard after:ease-standard after:content-[''] group-[[data-disabled][data-state=idle]]/cm:shadow-none group-[[data-disabled][data-state=idle]]/cm:after:border-line-soft motion-reduce:duration-0 motion-reduce:after:duration-0 contrast-more:after:border-line-strong"
         style={{ width }}
       >
         <AnimatePresence initial={false}>

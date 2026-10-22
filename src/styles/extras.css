@@ -125,3 +125,10 @@
   outline: var(--focus-outline-width, 2px) solid var(--focus-outline) !important;
   outline-offset: var(--focus-outline-offset, 2px) !important;
 }
+
+/* Placeholder art: the flat demo pictures (data: SVGs whose root has class "iris-placeholder") are drawn in light
+   neutrals. An <img> cannot read the theme, so in dark they are inverted with their hues kept, which turns them into
+   dark neutrals with the same blue tints. Real photos carry no marker and are never touched. */
+[data-theme="dark"] img[src*="iris-placeholder"] {
+  filter: invert(0.88) hue-rotate(180deg);
+}

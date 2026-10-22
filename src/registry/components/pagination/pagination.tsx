@@ -6,7 +6,7 @@ import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 /** Shared by the arrows and the page numbers. */
 const button =
-  "relative grid size-control-sm place-items-center rounded-control border border-transparent bg-transparent text-xs/[inherit] text-ink-2 tabular-nums cursor-pointer hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+  "relative grid size-control-sm place-items-center rounded-button border border-transparent bg-transparent text-xs/[inherit] text-ink-2 tabular-nums cursor-pointer hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 /** Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and opacity. */
 const stepButton = cn(
   button,
@@ -100,7 +100,7 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
       </button>
       <motion.span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 box-border size-control-sm rounded-control border border-line bg-surface opacity-0 shadow-resting group-data-mark-ready/pagination:opacity-100"
+        className="pointer-events-none absolute top-0 left-0 box-border size-control-sm rounded-button border border-line bg-surface opacity-0 shadow-resting group-data-mark-ready/pagination:opacity-100"
         style={{ x: markX, y: markY }}
       />
       <AnimatePresence mode="popLayout" initial={false} custom={shift}>

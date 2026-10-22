@@ -216,7 +216,7 @@ function Newsletter({ title, description, placeholder = "you@example.com", onSub
           size="sm"
           variant="primary"
           loading={state === "loading"}
-          className="flex-none rounded-[calc(var(--radius-control)-3px)]"
+          className="flex-none"
           aria-disabled={state === "done" || undefined}
         >
           {state === "done" ? (

@@ -209,7 +209,7 @@ export function ExpandableText({
       {overflowing && (
         <button
           type="button"
-          className="-ml-0.5 inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-control border-0 bg-transparent px-0.5 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink-2 active:text-ink-3 motion-reduce:transition-none"
+          className="-ml-0.5 inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-button border-0 bg-transparent px-0.5 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink-2 active:text-ink-3 motion-reduce:transition-none"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}

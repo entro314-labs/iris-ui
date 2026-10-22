@@ -552,7 +552,7 @@ function Sheet({
           >
             <button
               type="button"
-              className="group/grabber mx-auto mb-1 flex h-5 w-14 cursor-[inherit] items-center justify-center rounded-full border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent]"
+              className="group/grabber mx-auto mb-1 flex h-5 w-14 cursor-[inherit] items-center justify-center rounded-button border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent]"
               data-grabber=""
               aria-label={expanded ? "Collapse sheet" : "Expand sheet"}
               aria-expanded={expanded}
@@ -576,7 +576,7 @@ function Sheet({
                 ) : null}
               </div>
               <DialogPrimitive.Close
-                className="-mt-0.5 grid size-8 flex-none cursor-pointer place-items-center rounded-full border border-line bg-hover p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:border-line-strong hover:text-ink active:text-ink motion-reduce:transition-none"
+                className="-mt-0.5 grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-hover p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:border-line-strong hover:text-ink active:text-ink motion-reduce:transition-none"
                 aria-label={closeLabel}
               >
                 <X size={16} strokeWidth={1.75} aria-hidden="true" />

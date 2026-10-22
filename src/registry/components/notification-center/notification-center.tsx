@@ -69,7 +69,7 @@ const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motio
 const cascade = (index: number) => Math.min(index * motionTokens.stagger.item, 0.2);
 /** Quick press, spring release: the resting transition carries the spring back after the press. */
 const actionButton =
-  "inline-flex h-[30px] cursor-pointer items-center gap-[5px] overflow-clip rounded-[10px] border border-line bg-transparent px-2.5 py-0 text-(length:--text-xs) leading-none whitespace-nowrap text-ink transition-[scale,border-color,background] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:border-line-strong hover:bg-surface active:scale-97 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100 max-[380px]:px-[7px]";
+  "inline-flex h-[30px] cursor-pointer items-center gap-[5px] overflow-clip rounded-button border border-line bg-transparent px-3 py-0 text-(length:--text-xs) leading-none whitespace-nowrap text-ink transition-[scale,border-color,background] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:border-line-strong hover:bg-surface active:scale-97 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100 max-[380px]:px-[7px]";
 const quietButton =
   "cursor-pointer border-0 bg-transparent text-(length:--text-xs) text-ink-2 transition-[scale,color] duration-[var(--duration-spring),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard)] hover:text-ink active:scale-97 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100";
 const toneIcon = { info: "text-accent", success: "text-green", warning: "text-orange" } as const;
@@ -287,7 +287,7 @@ export function NotificationCenter({
       <PopoverPrimitive.Trigger asChild>
         {/* The trigger anchors the panel, so it gives press feedback with color only; scaling it would shift the panel. */}
         <button
-          className="relative grid size-[42px] cursor-pointer place-items-center rounded-[12px] border border-line bg-surface text-ink transition-[border-color,background] duration-fast ease-standard hover:border-line-strong hover:bg-hover active:border-line-strong active:bg-hover data-[state=open]:border-line-strong data-[state=open]:bg-hover motion-reduce:transition-none [&>span:first-child]:grid [&>span:first-child]:place-items-center"
+          className="relative grid size-[42px] cursor-pointer place-items-center rounded-button border border-line bg-surface text-ink transition-[border-color,background] duration-fast ease-standard hover:border-line-strong hover:bg-hover active:border-line-strong active:bg-hover data-[state=open]:border-line-strong data-[state=open]:bg-hover motion-reduce:transition-none [&>span:first-child]:grid [&>span:first-child]:place-items-center"
           type="button"
           aria-label={`${label}${unreadCount ? `, ${unreadCount} unread` : ""}`}
         >
@@ -343,7 +343,7 @@ export function NotificationCenter({
               </p>
             </div>
             <PopoverPrimitive.Close
-              className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-control border-0 bg-transparent text-ink-3 transition-[scale,color,background] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 transition-[scale,color,background] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
               aria-label="Close notifications"
             >
               <X size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -358,7 +358,7 @@ export function NotificationCenter({
                   ref={next === "unread" ? unreadTabRef : allTabRef}
                   type="button"
                   className={cn(
-                    "relative isolate h-[31px] min-w-[61px] cursor-pointer rounded-[9px] border-0 bg-transparent px-2.5 py-0 text-(length:--text-xs) transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none [&>span:last-child]:relative [&>span:last-child]:z-1",
+                    "relative isolate h-[31px] min-w-[61px] cursor-pointer rounded-button border-0 bg-transparent px-3 py-0 text-(length:--text-xs) transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none [&>span:last-child]:relative [&>span:last-child]:z-1",
                     view === next ? "text-ink" : "text-ink-2",
                   )}
                   aria-pressed={view === next}
@@ -370,7 +370,7 @@ export function NotificationCenter({
                 >
                   {view === next && (
                     <motion.span
-                      className="absolute inset-0 -z-1 rounded-[9px] bg-hover"
+                      className="absolute inset-0 -z-1 rounded-button bg-hover"
                       layoutId={`${layoutId}-view`}
                       transition={reduce ? instant : motionTokens.spring.morph}
                     />

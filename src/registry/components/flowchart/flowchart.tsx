@@ -246,7 +246,7 @@ function SelectChip({
         type="button"
         aria-expanded={open}
         onClick={() => onToggle(id)}
-        className={`inline-flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-[6px] px-1.5
+        className={`inline-flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-button px-2
           text-[12px] font-medium text-ink transition-colors duration-100
           ${open ? "bg-hover-2" : "bg-field hover:bg-hover-2"}`}
       >

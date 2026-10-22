@@ -368,7 +368,7 @@ export function Card({
                     <Dialog.Close asChild>
                       <motion.button
                         type="button"
-                        className="grid size-8 cursor-pointer place-items-center rounded-full border border-[color-mix(in_oklab,var(--line)_70%,transparent)] bg-[color-mix(in_oklab,var(--surface)_74%,transparent)] p-0 text-ink backdrop-blur-[12px] transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-surface motion-reduce:duration-instant"
+                        className="grid size-8 cursor-pointer place-items-center rounded-button border border-[color-mix(in_oklab,var(--line)_70%,transparent)] bg-[color-mix(in_oklab,var(--surface)_74%,transparent)] p-0 text-ink backdrop-blur-[12px] transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-surface motion-reduce:duration-instant"
                         aria-label="Close quick look"
                         whileTap={reduced ? undefined : { scale: 0.94 }}
                         transition={spring.snappy}

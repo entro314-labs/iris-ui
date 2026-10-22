@@ -83,7 +83,7 @@ export function ActionLink({
     return (
       <a
         className={cn(
-          "group/action inline-flex h-control-md cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-5 text-(length:--text-sm) font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent]",
+          "group/action inline-flex h-control-md cursor-pointer items-center justify-center gap-2 rounded-button border border-transparent px-5 text-(length:--text-sm) font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent]",
           "transition-[scale,background-color,opacity] duration-fast ease-standard active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100 @max-[560px]/hero:flex-auto",
           linkKinds[kind],
           className,
@@ -123,7 +123,7 @@ export function ActionLink({
 }
 
 const announcementClass =
-  "group/action inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-left text-(length:--text-sm) text-ink-2 no-underline transition-[color,border-color] duration-fast ease-standard hover:border-line-strong hover:text-ink motion-reduce:transition-none";
+  "group/action inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface px-3 py-1 text-left text-(length:--text-sm) text-ink-2 no-underline transition-[color,border-color] duration-fast ease-standard hover:border-line-strong hover:text-ink motion-reduce:transition-none";
 const announcementArrow = cn(arrow, "group-hover/action:translate-x-0.5");
 
 /**

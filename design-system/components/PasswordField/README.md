@@ -34,5 +34,5 @@ h(PasswordField, {
 - The toggle is a real button with `aria-pressed` and a label that flips between the two messages. Revealed state is internal; there is no prop to start revealed.
 - Always set `autoComplete` (`current-password` or `new-password`) so password managers behave.
 - There is no `error` prop; pass `aria-invalid` to tint the border red and show the message separately (or in `description`).
-- Styled with the theme's `surface`, `line-strong` (border), `ink` (hover and focus border), `red` (invalid) and `rounded-control`. `className` goes to the input.
+- Styled with the theme's `surface`, `line-strong` (border), `ink` (hover and focus border), `red` (invalid), `rounded-control` (field) and `rounded-button` (reveal button). `className` goes to the input.
 - Reduced motion drops the reveal blur and the toggle press.

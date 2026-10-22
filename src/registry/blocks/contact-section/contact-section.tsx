@@ -239,7 +239,7 @@ function TopicPicker({
               role="radio"
               aria-checked={topic === value}
               tabIndex={topic === value ? 0 : -1}
-              className="relative isolate h-control-sm cursor-pointer rounded-full border border-line bg-transparent px-4 text-sm/[inherit] font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,border-color] duration-fast ease-standard not-aria-checked:hover:border-line-strong not-aria-checked:hover:text-ink aria-checked:border-transparent aria-checked:text-control-glyph motion-reduce:transition-none"
+              className="relative isolate h-control-sm cursor-pointer rounded-button border border-line bg-transparent px-4 text-sm/[inherit] font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,border-color] duration-fast ease-standard not-aria-checked:hover:border-line-strong not-aria-checked:hover:text-ink aria-checked:border-transparent aria-checked:text-control-glyph motion-reduce:transition-none"
               onClick={() => onChange(topic)}
             >
               {topic === value && (
@@ -796,7 +796,7 @@ function Channels({
                 aria-selected={selected}
                 aria-controls={`${id}-panel`}
                 tabIndex={selected ? 0 : -1}
-                className="group/channel relative isolate flex cursor-pointer items-center gap-3 rounded-[16px] px-4 py-3 text-left text-ink [-webkit-tap-highlight-color:transparent] @max-[820px]/contact:flex-none"
+                className="group/channel relative isolate flex cursor-pointer items-center gap-3 rounded-button px-[18px] py-3 text-left text-ink [-webkit-tap-highlight-color:transparent] @max-[820px]/contact:flex-none"
                 onClick={() => choose(channel.value)}
               >
                 {selected && (

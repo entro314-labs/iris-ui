@@ -48,4 +48,4 @@ function Seats() {
 - The input has `role="spinbutton"`; arrows step, PageUp/PageDown and Shift+arrow take `largeStep`, Home/End jump to the limits. The buttons are labelled "Increase …" / "Decrease …".
 - Presses past a limit strain toward it and spring back; held buttons repeat with gentle acceleration. Reduced motion removes the digit roll and strain.
 - The width comes from `--number-field-width` (or the size default); the label row matches it so the limit note sits above the stepper.
-- Theme: `surface`, `line` / `line-strong` (border), `ink` (focus border), `orange` (limit note and out-of-range tint), `rounded-control`, control heights.
+- Theme: `surface`, `line` / `line-strong` (border), `ink` (focus border), `orange` (limit note and out-of-range tint), `rounded-control` (shell), `rounded-button` (steppers), control heights.

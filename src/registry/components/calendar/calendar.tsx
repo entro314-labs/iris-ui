@@ -70,7 +70,7 @@ const { spring, duration, ease } = motionTokens;
 
 /* Quiet header controls: a fill on hover, a short press, and a spring release. */
 const headerButton =
-  "grid h-8 place-items-center rounded-full bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:scale-[.96] not-aria-disabled:active:ease-standard not-aria-disabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] aria-disabled:cursor-default! aria-disabled:opacity-36 motion-reduce:transition-none motion-reduce:not-aria-disabled:active:scale-none";
+  "grid h-8 place-items-center rounded-button bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:scale-[.96] not-aria-disabled:active:ease-standard not-aria-disabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] aria-disabled:cursor-default! aria-disabled:opacity-36 motion-reduce:transition-none motion-reduce:not-aria-disabled:active:scale-none";
 const weekGrid = "grid grid-cols-[repeat(7,minmax(0,1fr))] gap-x-1";
 /* The inner circle (::before) carries hover and press; the grid cell itself never moves, so the hit area stays put. */
 const dayClass =

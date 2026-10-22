@@ -17,7 +17,7 @@ export interface BreadcrumbProps {
 }
 /** Each crumb reserves the width of its medium weight label (a hidden copy in ::after), so becoming the current page never shifts the path. */
 const crumb =
-  "inline-flex flex-col rounded-[7px] px-0.5 py-1 after:invisible after:h-0 after:overflow-hidden after:font-medium after:select-none after:pointer-events-none after:content-[attr(data-label)]";
+  "inline-flex flex-col rounded-button px-0.5 py-1 after:invisible after:h-0 after:overflow-hidden after:font-medium after:select-none after:pointer-events-none after:content-[attr(data-label)]";
 const fade = "duration-fast ease-standard motion-reduce:transition-none";
 const link = cn(
   crumb,

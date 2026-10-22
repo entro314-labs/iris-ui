@@ -45,4 +45,4 @@ h(
 - Radix keyboard model: arrow keys move between tabs, Home/End jump, and the panels are linked with `aria-controls`.
 - When the tab list overflows, scroll buttons appear at the edges and the active tab is scrolled into view.
 - The selection pill glides between triggers; incoming panels slide 8px in the direction of travel and the height morphs between panels. Reduced motion uses a short crossfade.
-- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--radius-control`.
+- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--radius-button` (the track, triggers and indicator) and `--radius-control` (the panel focus ring).

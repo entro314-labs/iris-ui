@@ -56,7 +56,7 @@ const formatDate = (iso: string) => {
 /* Container steps of the `blog` container: 900 px (two columns), 680 px (tighter gutters, stacked featured post), 540 px (one column). */
 const displayTitle = "m-0 font-display font-medium leading-display tracking-display text-balance";
 const pill =
-  "relative isolate cursor-pointer rounded-full text-sm/[inherit] font-medium text-ink-2 [-webkit-tap-highlight-color:transparent]";
+  "relative isolate cursor-pointer rounded-button text-sm/[inherit] font-medium text-ink-2 [-webkit-tap-highlight-color:transparent]";
 const highlight = "absolute inset-0 -z-1 rounded-[inherit]";
 /** The cover zooms a little while its card is hovered, and the frame dips while it is pressed. */
 const image =
@@ -333,7 +333,7 @@ export function BlogGrid({
               >
                 <motion.button
                   type="button"
-                  className="-ml-2 inline-flex h-9 w-fit cursor-pointer items-center gap-1.5 rounded-full pr-3 pl-2 text-sm/[inherit] font-medium text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink"
+                  className="-ml-2 inline-flex h-9 w-fit cursor-pointer items-center gap-1.5 rounded-button pr-3 pl-2 text-sm/[inherit] font-medium text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink"
                   onClick={close}
                   ref={backRef}
                   {...enterFade(true)}

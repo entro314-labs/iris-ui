@@ -55,7 +55,7 @@ const kinds: { id: Kind; label: string }[] = [
 
 /** Sample pictures are one flat inline SVG of panels in muted blue-grey, so the block installs without image files. */
 const art = {
-  src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 750'%3E%3Crect width='1200' height='750' fill='%23e3e8f0'/%3E%3Crect x='80' y='80' width='300' height='590' rx='18' fill='%23cdd5e1'/%3E%3Crect x='420' y='80' width='700' height='270' rx='18' fill='%23d6dde8'/%3E%3Crect x='420' y='390' width='330' height='280' rx='18' fill='%23bcc7d6'/%3E%3Crect x='790' y='390' width='330' height='280' rx='18' fill='%23c6cfdc'/%3E%3C/svg%3E",
+  src: "data:image/svg+xml,%3Csvg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 750'%3E%3Crect width='1200' height='750' fill='%23e3e8f0'/%3E%3Crect x='80' y='80' width='300' height='590' rx='18' fill='%23cdd5e1'/%3E%3Crect x='420' y='80' width='700' height='270' rx='18' fill='%23d6dde8'/%3E%3Crect x='420' y='390' width='330' height='280' rx='18' fill='%23bcc7d6'/%3E%3Crect x='790' y='390' width='330' height='280' rx='18' fill='%23c6cfdc'/%3E%3C/svg%3E",
   width: 1200,
   height: 750,
 };
@@ -501,7 +501,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   />
                   <button
                     type="submit"
-                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-full bg-ink p-0 text-page outline-none transition-transform duration-instant ease-standard motion-safe:active:[transform:scale(.94)]"
+                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-ink p-0 text-page outline-none transition-transform duration-instant ease-standard motion-safe:active:[transform:scale(.94)]"
                     aria-label="Subscribe to release notes"
                   >
                     <ArrowRight size={14} />
@@ -542,7 +542,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   <button
                     ref={undoRef}
                     type="button"
-                    className="ml-1 h-[26px] cursor-pointer rounded-full px-2.5 font-body text-xs/[1] font-medium text-ink-2 outline-none [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink"
+                    className="ml-1 h-[26px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 outline-none [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink"
                     onClick={undo}
                     aria-label={`Undo subscription for ${email.trim()}`}
                   >
@@ -899,7 +899,7 @@ export function ChangelogFeed({
                 key={kind.id}
                 type="button"
                 className={cn(
-                  "group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-full border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink motion-safe:active:[transform:scale(.97)] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page",
+                  "group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink motion-safe:active:[transform:scale(.97)] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page",
                   kindColors[kind.id],
                 )}
                 data-kind={kind.id}
@@ -934,7 +934,7 @@ export function ChangelogFeed({
               <motion.button
                 key="clear"
                 type="button"
-                className="h-[34px] cursor-pointer rounded-full px-2 font-body text-sm/[1] font-medium text-ink-2 hover:text-ink"
+                className="h-[34px] cursor-pointer rounded-button px-2 font-body text-sm/[1] font-medium text-ink-2 hover:text-ink"
                 onClick={() => setFilters([])}
                 initial={{ opacity: 0, x: -6, filter: blurSubtle }}
                 animate={{ opacity: 1, x: 0, filter: none }}
@@ -1006,7 +1006,7 @@ export function ChangelogFeed({
             {current?.items.length === 1 ? "update" : "updates"}
           </motion.span>
         </div>
-        <nav className="flex flex-none gap-0.5 rounded-full bg-hover p-[3px]" aria-label="Jump to month">
+        <nav className="flex flex-none gap-0.5 rounded-button bg-hover p-[3px]" aria-label="Jump to month">
           {groups.map((group) => {
             const selected = group.key === current?.key;
             return (
@@ -1015,13 +1015,13 @@ export function ChangelogFeed({
                 type="button"
                 aria-label={`Jump to ${group.label}`}
                 aria-current={selected ? "true" : undefined}
-                className="relative h-7 min-w-[42px] cursor-pointer rounded-full px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-[current=true]:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
+                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-[current=true]:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
                 onClick={() => jumpTo(group.key)}
               >
                 {selected && (
                   <motion.span
                     layoutId={`${uid}-month`}
-                    className="absolute inset-0 rounded-full bg-surface shadow-[0_0_0_1px_var(--line),var(--shadow-resting)]"
+                    className="absolute inset-0 rounded-button bg-surface shadow-[0_0_0_1px_var(--line),var(--shadow-resting)]"
                     transition={reduce ? instant : motionTokens.spring.morph}
                   />
                 )}

@@ -42,4 +42,4 @@ function ViewSwitch() {
 
 - `role="group"` of buttons with `aria-pressed`; only the selected one is a tab stop, and Arrow keys, Home and End move the selection like a tab list.
 - When the options overflow their container the track scrolls inside itself, fades only the side with more content, and keeps the selected option in view.
-- Reduced motion snaps the selection instead of sliding it. Reads `--hover`, `--line`, `--surface`, `--ink`, `--ink-3`, `--radius-control` and the resting shadow.
+- Reduced motion snaps the selection instead of sliding it. Reads `--hover`, `--line`, `--surface`, `--ink`, `--ink-3`, `--radius-button` and the resting shadow.

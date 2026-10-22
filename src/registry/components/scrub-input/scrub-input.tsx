@@ -103,7 +103,7 @@ const settle = physical(0.34, 0),
 const unitBase =
   "relative inline-flex h-[22px] min-w-[18px] flex-none items-center justify-center rounded-chip border-0 bg-transparent px-1 text-xs/[inherit] text-ink-3 [-webkit-tap-highlight-color:transparent]";
 const unitCycle =
-  "cursor-pointer transition-[background-color,color,scale] duration-fast ease-standard hover:enabled:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:enabled:text-ink active:scale-[.94] motion-reduce:duration-instant motion-reduce:active:scale-100";
+  "cursor-pointer rounded-button px-1.5 transition-[background-color,color,scale] duration-fast ease-standard hover:enabled:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:enabled:text-ink active:scale-[.94] motion-reduce:duration-instant motion-reduce:active:scale-100";
 
 const decimalsOf = (value: number) => {
   const text = String(value);

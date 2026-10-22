@@ -166,6 +166,12 @@ const reducedPanel: Variants = {
   open: { height: "auto", opacity: 1, transition: { duration: 0 } },
   closed: { height: 0, opacity: 0, transition: { duration: 0 } },
 };
+/* The server cannot know the reduced-motion setting, so both content variants share the same open state: an open answer
+   hydrates with identical styles whichever branch the client takes. */
+const reducedContent: Variants = {
+  open: { y: 0, filter: "blur(0px)", transition: { duration: 0 } },
+  closed: { y: 0, filter: "blur(0px)", transition: { duration: 0 } },
+};
 
 /** Arrow keys, Home, and End move between the questions of one list. */
 function onListKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -284,7 +290,7 @@ function Question({
           >
             <motion.p
               className="m-0 pt-0 pr-10 pb-5 pl-1 text-base leading-[1.6] text-ink-2 text-pretty @max-[480px]/faq:pr-2"
-              variants={reduced ? undefined : contentVariants}
+              variants={reduced ? reducedContent : contentVariants}
             >
               <Highlight text={item.answer} query={query} />
             </motion.p>
@@ -446,7 +452,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
                       key={entry}
                       type="button"
                       className={cn(
-                        "relative isolate flex h-10 cursor-pointer items-center justify-between gap-3 rounded-[12px] border-0 bg-transparent px-3 text-left text-sm/[inherit] font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none @max-[760px]/faq:flex-none",
+                        "relative isolate flex h-10 cursor-pointer items-center justify-between gap-3 rounded-button border-0 bg-transparent px-3.5 text-left text-sm/[inherit] font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none @max-[760px]/faq:flex-none",
                         entry === activeCategory ? "text-ink" : "text-ink-2",
                       )}
                       aria-pressed={entry === activeCategory}
@@ -538,7 +544,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
                 <p className="m-0 text-sm/[inherit] text-ink-2">No answers mention “{query.trim()}”.</p>
                 <button
                   type="button"
-                  className="h-control-sm cursor-pointer rounded-control border border-line bg-surface px-4 text-sm/[inherit] font-medium text-ink transition-transform duration-fast ease-standard active:[transform:scale(.97)] motion-reduce:transition-none motion-reduce:active:[transform:none]"
+                  className="h-control-sm cursor-pointer rounded-button border border-line bg-surface px-4 text-sm/[inherit] font-medium text-ink transition-transform duration-fast ease-standard active:[transform:scale(.97)] motion-reduce:transition-none motion-reduce:active:[transform:none]"
                   onClick={() => setQuery("")}
                 >
                   Clear search

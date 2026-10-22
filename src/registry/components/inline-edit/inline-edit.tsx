@@ -96,7 +96,7 @@ const iconEnter = {
   filter: { duration: motionTokens.duration.fast, ease: enter },
 };
 const actionButton =
-  "grid size-7 flex-none cursor-pointer place-items-center rounded-full border border-transparent p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-96 motion-reduce:transition-none";
+  "grid size-7 flex-none cursor-pointer place-items-center rounded-button border border-transparent p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-96 motion-reduce:transition-none";
 
 /** The tick draws itself from its short stroke, the way a hand would write it. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {

@@ -262,7 +262,7 @@ export default function Toast({ title, description, open = true, onOpenChange, d
             </AnimatePresence>
           </HeightFrame>
           <button
-            className="-mt-px mr-[-0.125rem] mb-0 ml-0 grid size-8 flex-[0_0_auto] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
+            className="-mt-px mr-[-0.125rem] mb-0 ml-0 grid size-8 flex-[0_0_auto] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
             type="button"
             aria-label="Dismiss notification"
             onClick={() => dismiss(0)}

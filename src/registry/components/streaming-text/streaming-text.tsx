@@ -60,8 +60,8 @@ function SourceChip({ source }: { source?: StreamingSource }) {
       href={source.href}
       target="_blank"
       rel="noreferrer"
-      className="ml-0 mr-1 inline-flex h-4.5 translate-y-[-1px] animate-streaming-text-cite-in items-center gap-1 rounded-[5px]
-        bg-inset pr-[3px] pl-[3px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline
+      className="ml-0 mr-1 inline-flex h-4.5 translate-y-[-1px] animate-streaming-text-cite-in items-center gap-1 rounded-button
+        bg-inset pr-[5px] pl-[5px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline
         transition-colors duration-150 hover:bg-hover hover:text-ink"
     >
       <ProvidedImage
@@ -173,7 +173,7 @@ export default function StreamingText({
             key={i}
             type="button"
             aria-label="Action"
-            className="flex size-6 items-center justify-center rounded-[6px] text-ink-3
+            className="flex size-6 items-center justify-center rounded-button text-ink-3
               transition-colors duration-100 hover:bg-hover-2 hover:text-ink-2"
           >
             <svg
@@ -194,12 +194,12 @@ export default function StreamingText({
           type="button"
           aria-expanded={sourcesOpen}
           onClick={() => setSourcesOpen((current) => !current)}
-          className="ml-1.5 flex items-center gap-1.5 rounded-[6px] px-1 py-0.5 text-left transition-colors duration-150 hover:bg-hover"
+          className="ml-1.5 flex items-center gap-1.5 rounded-button px-1 py-0.5 text-left transition-colors duration-150 hover:bg-hover"
         >
           <span className="flex -space-x-1">
             {sources.map((source) => (
               <ProvidedImage
-                key={source.domain}
+                key={`${source.domain}/${source.name}`}
                 src={sourceImage(source)}
                 alt=""
                 width={14}
@@ -224,7 +224,7 @@ export default function StreamingText({
           <div className="mt-1.5 flex flex-col rounded-[10px] bg-inset p-1 shadow-hairline">
             {sources.map((source) => (
               <a
-                key={source.domain}
+                key={`${source.domain}/${source.name}`}
                 href={source.href}
                 target="_blank"
                 rel="noreferrer"

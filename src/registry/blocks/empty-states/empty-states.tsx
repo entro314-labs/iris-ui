@@ -439,7 +439,7 @@ export function EmptyStates() {
     <section className="@container w-full font-body tracking-body text-ink" aria-label="Empty states">
       <div className="flex flex-col items-center gap-[clamp(20px,4cqi,32px)] rounded-[20px] border border-line bg-surface px-[clamp(16px,4cqi,40px)] py-[clamp(16px,5cqi,48px)]">
         <div
-          className="isolate grid w-[min(100%,460px)] grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-[12px] border border-line bg-hover p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="isolate grid w-[min(100%,460px)] grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-button border border-line bg-hover p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Empty state"
         >
@@ -457,7 +457,7 @@ export function EmptyStates() {
                 aria-selected={selected}
                 aria-controls={`${uid}-panel`}
                 tabIndex={selected ? 0 : -1}
-                className="relative min-h-[30px] cursor-pointer rounded-[9px] px-[clamp(8px,2.6cqi,14px)] text-sm leading-body font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-selected:text-ink motion-reduce:transition-none @max-[420px]:px-1.5 @max-[420px]:text-xs"
+                className="relative min-h-[30px] cursor-pointer rounded-button px-[clamp(8px,2.6cqi,14px)] text-sm leading-body font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-selected:text-ink motion-reduce:transition-none @max-[420px]:px-1.5 @max-[420px]:text-xs"
                 onClick={() => choose(item.id)}
                 onKeyDown={onTabKey}
               >

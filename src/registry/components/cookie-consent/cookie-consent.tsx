@@ -578,7 +578,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                     </h2>
                     <button
                       type="button"
-                      className="-mr-2 inline-grid size-8 flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
+                      className="-mr-2 inline-grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
                       aria-label={labels.close}
                       onClick={() => closePanel(true)}
                     >
@@ -666,7 +666,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                 >
                   <button
                     type="button"
-                    className="grid size-11 cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none"
+                    className="grid size-11 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none"
                     aria-label={labels.reopen}
                     aria-haspopup="dialog"
                     data-autofocus

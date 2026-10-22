@@ -47,4 +47,4 @@ function SessionChecks() {
 - The trigger is a button with `aria-haspopup="listbox"`; Enter/Space open and toggle, ArrowUp/Down move the highlight, Escape closes. Options use `role="option"` and `aria-selected`.
 - A clear button appears when anything is selected. A pointer down outside closes the menu. There is no `open` prop.
 - The menu renders inline, absolutely positioned under the trigger, so leave room below it.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--line-soft`, `--shadow-floating`, `--radius-panel`.
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--line-soft`, `--shadow-floating`, `--radius-panel`, `--radius-button`.

@@ -620,7 +620,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                           "group/sort flex h-11 w-full cursor-pointer items-center justify-start border-0 bg-transparent px-4 [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none!",
                           isNumeric && "justify-end",
                           selectable && index === 0 && "pl-2",
-                          "max-[620px]:h-8 max-[620px]:w-auto max-[620px]:rounded-control max-[620px]:px-2.5 max-[620px]:transition-[background-color,color] max-[620px]:duration-standard max-[620px]:ease-standard max-[620px]:focus-visible:[--focus-outline-offset:1px]",
+                          "max-[620px]:h-8 max-[620px]:w-auto max-[620px]:rounded-button max-[620px]:px-3 max-[620px]:transition-[background-color,color] max-[620px]:duration-standard max-[620px]:ease-standard max-[620px]:focus-visible:[--focus-outline-offset:1px]",
                           active && "max-[620px]:bg-hover",
                         )}
                         type="button"
@@ -773,7 +773,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
               <motion.button
                 key="clear"
                 type="button"
-                className="h-[30px] flex-none cursor-pointer rounded-control border-0 bg-transparent px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover motion-reduce:transition-none!"
+                className="h-[30px] flex-none cursor-pointer rounded-button border-0 bg-transparent px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover motion-reduce:transition-none!"
                 data-clear=""
                 onClick={clearSelection}
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: blur(motionTokens.blur.soft) }}

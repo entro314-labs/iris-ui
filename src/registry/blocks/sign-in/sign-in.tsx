@@ -608,7 +608,7 @@ export function SignIn({ demoCode = "123456", onSignIn }: SignInProps) {
                   </form>
                   <button
                     type="button"
-                    className="relative mx-0 mt-3 -mb-2 -ml-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-start rounded-full px-2 text-sm leading-body font-medium text-ink transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none"
+                    className="relative mx-0 mt-3 -mb-2 -ml-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-start rounded-button px-2 text-sm leading-body font-medium text-ink transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none"
                     aria-disabled={resendIn > 0 || undefined}
                     aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"}
                     onClick={resend}
