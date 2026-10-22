@@ -22,16 +22,16 @@
     var s = useState('overview'), tab = s[0], setTab = s[1];
     return h('div', { className: 'ax-wrap' },
       h(A.Tabs, { value: tab, onValueChange: setTab },
-        h(A.TabsList, { 'aria-label': 'Model settings' },
+        h(A.TabsList, { 'aria-label': 'Website settings' },
           h(A.TabsTrigger, { value: 'overview' }, 'Overview'),
-          h(A.TabsTrigger, { value: 'usage' }, 'Usage'),
-          h(A.TabsTrigger, { value: 'limits' }, 'Rate limits'),
-          h(A.TabsTrigger, { value: 'logs' }, 'Logs')
+          h(A.TabsTrigger, { value: 'usage' }, 'Funnels'),
+          h(A.TabsTrigger, { value: 'limits' }, 'Plan'),
+          h(A.TabsTrigger, { value: 'logs' }, 'Webhooks')
         ),
-        h(Panel, { value: 'overview', title: 'arcade-large' }, 'Best for long documents and multi-step reasoning. 200k context window, tool use, and structured output.'),
-        h(Panel, { value: 'usage', title: 'This month' }, '1.2M input tokens and 310k output tokens across 4 projects. Usage resets on the first.'),
-        h(Panel, { value: 'limits', title: 'Team plan' }, '4,000 requests per minute and 400k tokens per minute. Contact sales for higher limits.'),
-        h(Panel, { value: 'logs', title: 'Retention' }, 'Request logs are kept for 30 days and can be exported as JSON.')
+        h(Panel, { value: 'overview', title: 'capydb.dev' }, '18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.'),
+        h(Panel, { value: 'usage', title: 'Signup funnel' }, 'Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.'),
+        h(Panel, { value: 'limits', title: 'Pro plan' }, '250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.'),
+        h(Panel, { value: 'logs', title: 'Signing secrets' }, 'Webhook signing secrets are shown once and can be rotated.')
       )
     );
   }

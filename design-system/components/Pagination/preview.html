@@ -19,12 +19,12 @@
     var b = useState(1), small = b[0], setSmall = b[1];
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' },
-        h('span', { className: 'ax-label' }, '24 pages — window of five slides as you move'),
-        h(A.Pagination, { page: page, pageCount: 24, onPageChange: setPage, label: 'Invoices' }),
-        h('span', { className: 'ax-meta' }, 'Showing ' + ((page - 1) * 20 + 1) + '–' + (page * 20) + ' of 480 invoices')
+        h('span', { className: 'ax-label' }, '21 pages, a window of five that slides as you move'),
+        h(A.Pagination, { page: page, pageCount: 21, onPageChange: setPage, label: 'Matching firms' }),
+        h('span', { className: 'ax-meta' }, 'Showing ' + ((page - 1) * 20 + 1) + '–' + Math.min(page * 20, 412) + ' of 412 firms')
       ),
       h('div', { className: 'ax-col' },
-        h('span', { className: 'ax-label' }, 'First page — previous disabled'),
+        h('span', { className: 'ax-label' }, 'First page, previous disabled'),
         h(A.Pagination, { page: small, pageCount: 3, onPageChange: setSmall, label: 'Search results' })
       )
     );

@@ -3,7 +3,7 @@
 A segmented one-time-code field with paste support, keyboard navigation and a single sliding focus ring.
 
 ## When to use
-- Verifying an email or phone, two-factor sign-in, or confirming a sensitive action with a short code.
+- Verifying an email or phone (such as an OpsisID phone check), two-factor sign-in, or confirming a sensitive action with a short code.
 - Short fixed-length codes, numeric by default or alphanumeric with `inputMode="text"`.
 - Not for passwords or long tokens; use `PasswordStrength` or `Input`.
 
@@ -14,7 +14,7 @@ const { OtpInput } = window.Arcade;
 const [code, setCode] = useState('');
 h(OtpInput, {
   label: 'Verification code',
-  description: 'We sent a 6-digit code to your email.',
+  description: 'Code sent to your phone, valid for 10 min.',
   value: code,
   onChange: (next) => { setCode(next); if (next.length === 6) verify(next); },
   autoFocus: true
@@ -39,6 +39,4 @@ h(OtpInput, {
 - Keyboard: typing fills and advances; arrows move between slots; Backspace on an empty slot clears the previous one; Delete clears the current one; Mod+V pastes across slots.
 - The first slot supports `one-time-code` autocomplete so browsers and phones can offer SMS codes. Errors are announced as alerts.
 - Reduced motion removes the slide, shake and blur in favour of fades.
-- Filled slots use `--accent` borders over `--surface-muted`; errors use `--danger`.
-
-Source: arc-library `registry/components/otp-input`
+- The slots sit in a `fieldset` named by `label`. Filled slots use an `accent` border over `accent-tint`; the focus ring is `accent-ink`; errors use `red`.

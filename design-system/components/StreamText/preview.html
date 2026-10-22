@@ -15,17 +15,17 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState;
-  var REPLY = 'I checked the last three sprints. Velocity held steady at about 31 points, but review time doubled after the auth migration. I would move two reviewers onto the payments queue and revisit on Friday.';
+  var REPLY = 'I compared the six sources on the ECB story. Five agree on the rate path; one quotes an older inflation figure, so I flagged it as a conflict and held the draft for your review.';
   function Demo() {
     var s = useState(0), run = s[0], setRun = s[1];
     var d = useState(false), done = d[0], setDone = d[1];
     return h(React.Fragment, null,
       h('div', { className: 'ax-bubble' },
-        h('div', { className: 'ax-who' }, 'Arcade'),
+        h('div', { className: 'ax-who' }, 'Lyra'),
         h(A.StreamText, { key: run, text: REPLY, charsPerTick: 2, tickMs: 14, onDone: function () { setDone(true); } })
       ),
       h('div', { className: 'ax-row' },
-        h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () { setDone(false); setRun(run + 1); } }, 'Stream again'),
+        h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setDone(false); setRun(run + 1); } }, 'Stream again'),
         h('span', { className: 'ax-label' }, done ? 'Settled — the caret now blinks' : 'Streaming — the caret stays solid')
       )
     );

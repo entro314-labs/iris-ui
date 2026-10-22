@@ -36,9 +36,9 @@ export default function GlideMenu({
       ref={ref}
       onMouseOver={(event) => moveTo(event.target)}
       onMouseLeave={() => setVisible(false)}
-      onFocusCapture={(event) => moveTo(event.target)}
-      onBlurCapture={(event) => {
-        if (!ref.current?.contains(event.relatedTarget as Node | null)) setVisible(false);
+      onFocus={(event) => moveTo(event.target)}
+      onBlur={(event) => {
+        if (!ref.current?.contains(event.relatedTarget)) setVisible(false);
       }}
       className={`group/glide-menu relative ${className}`}
     >

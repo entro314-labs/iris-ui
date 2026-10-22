@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react
 import type { Transition } from "motion/react";
 import { Check, Download, Eraser, Play, Redo2, Square, Undo2, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./signature-pad.module.css";
+import { cn } from "@/lib/utils";
 
 /** A sampled point: position in pad units, pen pressure between 0 and 1 (or -1 when the device has none), and ms since the stroke began. */
 export interface InkPoint { x: number; y: number; p: number; t: number }
@@ -50,6 +50,9 @@ const WIDTHS: Record<InkWidth, { label: string; size: number }> = {
   medium: { label: "Medium", size: 5.6 },
   bold: { label: "Bold", size: 8.4 },
 };
+/** Screen ink per colour, read from the variables the root sets for each theme. */
+const INK_FILL: Record<InkColor, string> = { black: "fill-(--ink-black)", blue: "fill-(--ink-blue)", violet: "fill-(--ink-violet)" };
+const INK_SWATCH: Record<InkColor, string> = { black: "bg-(--ink-black)", blue: "bg-(--ink-blue)", violet: "bg-(--ink-violet)" };
 const COLORS = Object.keys(INK) as InkColor[];
 const SIZES = Object.keys(WIDTHS) as InkWidth[];
 
@@ -372,7 +375,7 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
     // The ink is cut away behind a squeegee edge that sweeps across the pad; the edge itself is drawn by the sweep element.
     const controls = animate(node, { clipPath: ["inset(0% 0% 0% 0%)", "inset(0% 0% 0% 100%)"] }, { duration: .56, ease: [...ease.inOut] });
     wipeAnimation.current = { stop: () => controls.stop(), complete: () => { controls.complete(); } };
-    controls.then(finish);
+    void controls.then(finish);
   }
 
   function toggleReplay() {
@@ -446,51 +449,54 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
   const hintHidden = reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: .97, filter: `blur(${blur.soft}px)` };
   const t: Transition = reduced ? { duration: duration.instant } : spring.snappy;
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")} data-ink={color}>
-    <div ref={padRef} className={styles.pad} tabIndex={0} role="img" aria-roledescription="signature pad"
+  return <div className={cn("grid w-full min-w-0 gap-2.5 font-body tracking-body [--ink-black:var(--ink)] [--ink-blue:oklch(46%_.17_262)] [--ink-violet:oklch(49%_.2_292)] dark:[--ink-blue:oklch(76%_.12_258)] dark:[--ink-violet:oklch(77%_.13_295)]", className)} data-ink={color}>
+    {/* The pad keeps the 600 by 260 ratio of its coordinate space, so strokes scale with it at every width. */}
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role -- a drawing surface: it takes pointer and keyboard input and is announced as one graphic, the signature */}
+    <div ref={padRef} className={cn("relative isolate aspect-[600/260] cursor-crosshair touch-none overflow-hidden rounded-panel border border-line bg-surface transition-[border-color] duration-fast ease-standard select-none", drawing && "border-line-strong")} tabIndex={0} role="img" aria-roledescription="signature pad"
       aria-label={`${label}. ${empty ? "Empty." : `${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}.`} Draw with a pointer, pen, or finger.`}
       aria-describedby={`${uid}-keys`} data-drawing={drawing ? "" : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onKeyDown={onKeyDown}>
-      <div className={styles.guide} aria-hidden="true">
-        <X className={styles.mark} size={14} strokeWidth={1.75} />
-        <span className={styles.baseline} />
-        {signer && <span className={styles.signer}>{signer}</span>}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <X className="absolute top-[72%] left-[7%] translate-y-[calc(-100%_-_6px)] text-ink-3" size={14} strokeWidth={1.75} />
+        <span className="absolute top-[72%] right-[7%] left-[7%] border-t-[1.5px] border-dashed border-line-strong" />
+        {signer && <span className="absolute top-[calc(72%+8px)] left-[7%] text-xs leading-body text-ink-3">{signer}</span>}
         <AnimatePresence initial={false}>
-          {showHint && <motion.span key="hint" className={styles.hint} initial={hintHidden} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          {showHint && <motion.span key="hint" className="absolute top-[72%] left-1/2 -translate-x-1/2 translate-y-[calc(-100%_-_8px)] text-lg leading-body whitespace-nowrap text-ink-3" initial={hintHidden} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ ...hintHidden, transition: { duration: duration.fast, ease: [...ease.standard] } }}
             transition={reduced ? { duration: duration.instant } : { duration: duration.standard, ease: [...ease.enter] }}>{hint}</motion.span>}
         </AnimatePresence>
       </div>
-      <div ref={inkRef} className={styles.ink}>
-        <svg viewBox={`0 0 ${PAD_WIDTH} ${PAD_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+      <div ref={inkRef} className="pointer-events-none absolute inset-0">
+        <svg className="block size-full overflow-visible" viewBox={`0 0 ${PAD_WIDTH} ${PAD_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
           <AnimatePresence initial={false}>
-            {visible.map(({ stroke, d }) => <motion.path key={stroke.id} className={styles.stroke} data-color={stroke.color}
+            {visible.map(({ stroke, d }) => <motion.path key={stroke.id} className={INK_FILL[stroke.color]} data-color={stroke.color}
               d={d ?? strokePath(stroke)} initial={history.fresh === stroke.id ? false : { opacity: 0 }} animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: wiping ? 0 : duration.standard, ease: [...ease.standard] } }}
               transition={{ duration: duration.standard, ease: [...ease.standard] }} />)}
           </AnimatePresence>
-          <path ref={liveRef} className={styles.stroke} data-color={color} />
-          {nib && <circle className={styles.nib} data-color={nibColor} cx={nib.x} cy={nib.y} r={WIDTHS[width].size * .9} />}
+          <path ref={liveRef} className={INK_FILL[color]} data-color={color} />
+          {nib && <circle className={cn(INK_FILL[nibColor], "opacity-35")} data-color={nibColor} cx={nib.x} cy={nib.y} r={WIDTHS[width].size * .9} />}
         </svg>
       </div>
-      {wiping && <motion.span className={styles.sweep} aria-hidden="true" initial={{ x: "0%", opacity: 0 }} animate={{ x: "100%", opacity: [0, 1, 1, 0] }}
+      {/* The squeegee edge that clears the ink as it crosses the pad. */}
+      {wiping && <motion.span className="pointer-events-none absolute inset-0 before:absolute before:top-[8%] before:bottom-[8%] before:-left-px before:w-0.5 before:rounded-[2px] before:bg-ink before:opacity-50 before:content-[''] after:absolute after:inset-y-0 after:-left-7 after:w-7 after:bg-[linear-gradient(to_right,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] after:content-['']" aria-hidden="true" initial={{ x: "0%", opacity: 0 }} animate={{ x: "100%", opacity: [0, 1, 1, 0] }}
         transition={{ duration: .56, ease: [...ease.inOut], opacity: { duration: .56, times: [0, .12, .85, 1] } }} />}
     </div>
 
-    <div className={styles.toolbar}>
-      <div className={styles.group}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center gap-0.5">
         <Choice label="Ink color" options={COLORS} value={color} onChange={next => { setColor(next); setStatus(`${INK[next].label} selected`); }} layoutId={`${uid}-color`} reduced={reduced}
-          render={option => <span className={styles.swatch} data-color={option} />} name={option => INK[option].label} />
-        <span className={styles.divider} aria-hidden="true" />
+          render={option => <span className={cn("relative size-4 rounded-full", INK_SWATCH[option])} data-color={option} />} name={option => INK[option].label} />
+        <span className="mx-1.5 h-5 w-px bg-line" aria-hidden="true" />
         <Choice label="Stroke width" options={SIZES} value={width} onChange={next => { setWidth(next); setStatus(`${WIDTHS[next].label} nib selected`); }} layoutId={`${uid}-width`} reduced={reduced}
-          render={option => <span className={styles.weight} style={{ width: WIDTHS[option].size + 2, height: WIDTHS[option].size + 2 }} />} name={option => WIDTHS[option].label} />
+          render={option => <span className="relative rounded-full bg-ink" style={{ width: WIDTHS[option].size + 2, height: WIDTHS[option].size + 2 }} />} name={option => WIDTHS[option].label} />
       </div>
-      <div className={styles.group}>
+      <div className="flex items-center gap-0.5">
         <IconButton label="Undo" onClick={undo} disabled={!history.past.length || wiping}><Undo2 size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
         <IconButton label="Redo" onClick={redo} disabled={!history.future.length || wiping}><Redo2 size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
         <IconButton label={replaying ? "Stop replay" : "Replay signature"} onClick={toggleReplay} disabled={empty || wiping} pressed={replaying}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={replaying ? "stop" : "play"} className={styles.swap} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} transition={t}>
+            <motion.span key={replaying ? "stop" : "play"} className="grid place-items-center" initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} transition={t}>
               {replaying ? <Square size={15} strokeWidth={1.75} aria-hidden="true" /> : <Play size={17} strokeWidth={1.75} aria-hidden="true" />}
             </motion.span>
           </AnimatePresence>
@@ -499,12 +505,12 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
       </div>
     </div>
 
-    <div className={styles.exports}>
-      <span className={styles.exportLabel}>Save as</span>
-      {(["png", "svg"] as const).map(kind => <button key={kind} type="button" className={styles.export} onClick={() => save(kind)} disabled={empty}
+    <div className="flex items-center justify-end gap-1.5">
+      <span className="mr-1 text-xs/[inherit] text-ink-3">Save as</span>
+      {(["png", "svg"] as const).map(kind => <button key={kind} type="button" className="grid h-control-sm min-w-[76px] cursor-pointer rounded-control border border-line bg-surface px-3 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-97 disabled:cursor-default disabled:text-ink-3" onClick={() => save(kind)} disabled={empty}
         aria-label={`Download ${kind.toUpperCase()}`}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={saved === kind ? "done" : saved === "failed" ? "failed" : "idle"} className={styles.exportContent}
+          <motion.span key={saved === kind ? "done" : saved === "failed" ? "failed" : "idle"} className="inline-flex items-center justify-center gap-1.5 [grid-area:1/1]"
             initial={{ opacity: 0, y: reduced ? 0 : 4, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: reduced ? 0 : -4, transition: { duration: duration.instant } }} transition={reduced ? { duration: duration.instant } : { duration: duration.fast, ease: [...ease.enter] }}>
             {saved === kind ? <><Check size={15} strokeWidth={1.75} aria-hidden="true" />Saved</> : <><Download size={15} strokeWidth={1.75} aria-hidden="true" />{kind.toUpperCase()}</>}
@@ -512,13 +518,13 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
         </AnimatePresence>
       </button>)}
     </div>
-    <p id={`${uid}-keys`} className={styles.srOnly}>Press Control or Command Z to undo, add Shift to redo, and Delete to clear.</p>
-    <p className={styles.srOnly} role="status" aria-live="polite">{status}</p>
+    <p id={`${uid}-keys`} className="sr-only">Press Control or Command Z to undo, add Shift to redo, and Delete to clear.</p>
+    <output className="sr-only" aria-live="polite">{status}</output>
   </div>;
 }
 
 function IconButton({ label, onClick, disabled, pressed, children }: { label: string; onClick: () => void; disabled?: boolean; pressed?: boolean; children: ReactNode }) {
-  return <button type="button" className={styles.iconButton} aria-label={label} title={label} onClick={onClick} disabled={disabled} aria-pressed={pressed}>{children}</button>;
+  return <button type="button" className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-94 disabled:cursor-default disabled:text-ink-3 disabled:opacity-45 aria-pressed:bg-hover aria-pressed:text-ink" aria-label={label} title={label} onClick={onClick} disabled={disabled} aria-pressed={pressed}>{children}</button>;
 }
 
 /** A compact radio group with a highlight that glides to the chosen option. Arrow keys move the choice. */
@@ -534,10 +540,12 @@ function Choice<T extends string>({ label, options, value, onChange, render, nam
     onChange(options[index]!);
     refs.current[index]?.focus();
   }
-  return <div className={styles.choice} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+  // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- a roving radio group: focus lands on the chosen option, never on the group
+  return <div className="flex items-center gap-0.5" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- each option holds a swatch or a nib preview and the gliding highlight, which a native radio cannot */}
     {options.map((option, index) => <button key={option} ref={node => { refs.current[index] = node; }} type="button" role="radio" aria-checked={option === value}
-      aria-label={name(option)} title={name(option)} tabIndex={option === value ? 0 : -1} className={styles.option} onClick={() => onChange(option)}>
-      {option === value && <motion.span layoutId={layoutId} className={styles.selected} transition={reduced ? { duration: 0 } : spring.morph} />}
+      aria-label={name(option)} title={name(option)} tabIndex={option === value ? 0 : -1} className="relative grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink" onClick={() => onChange(option)}>
+      {option === value && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-[inherit] bg-hover shadow-[inset_0_0_0_1px_var(--line)]" transition={reduced ? { duration: 0 } : spring.morph} />}
       {render(option)}
     </button>)}
   </div>;

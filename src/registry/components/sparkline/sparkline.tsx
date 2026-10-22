@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./sparkline.module.css";
+import { cn } from "@/lib/utils";
 
 export interface SparklineProps {
   data: number[];
@@ -32,12 +32,19 @@ const grouped = new Intl.NumberFormat("en-US");
 const draw = { duration: motionTokens.duration.considered * 1.75, ease: [...motionTokens.ease.inOut] } as const;
 const quick = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } as const;
 
+/** Tone colours: `text` for copy and the area wash, `stroke` for the line and the end dot. */
+const toneText = { accent: "text-accent-ink", success: "text-green", warning: "text-orange", danger: "text-red" } as const;
+const toneStroke = { accent: "stroke-accent", success: "stroke-green", warning: "stroke-orange", danger: "stroke-red" } as const;
+
+/** Splits text into user-perceived characters, so a digit or letter never splits into code points. */
+const graphemes = (text: string) => Array.from(new Intl.Segmenter().segment(text), part => part.segment);
+
 type Chunk = { slot: string; key: string; text: string };
 /** A number keeps its unchanged digits still, keyed by place from the right. Words key on everything up to them, so only the first changed word and what follows it roll. */
 function chunksOf(text: string, whole: boolean): Chunk[] {
   if (!text) return [];
   if (whole) return [{ slot: "all", key: text, text }];
-  if (!/\p{L}/u.test(text)) return [...text].map((char, index, all) => ({ slot: `n${all.length - index}`, key: char, text: char }));
+  if (!/\p{L}/u.test(text)) return graphemes(text).map((char, index, all) => ({ slot: `n${all.length - index}`, key: char, text: char }));
   const words = text.split(/(?<=\s)/);
   return words.map((word, index) => ({ slot: `w${index}`, key: words.slice(0, index + 1).join(""), text: word }));
 }
@@ -67,13 +74,14 @@ function Roll({ text, direction, whole = false, morph = false, tone }: { text: s
   const numeric = !whole && !/\p{L}/u.test(text);
   const variants = reduceMotion ? fade : rise;
   const anchor = numeric ? "right" : "left";
-  return <motion.span className={styles.roll} data-end={numeric || undefined} data-whole={whole || undefined} style={morph ? { width } : undefined}>
-    {morph && <span ref={sizer} className={styles.sizer} aria-hidden="true">{text}</span>}
+  const piece = cn("relative inline-block whitespace-pre", whole && "max-w-full overflow-hidden text-ellipsis align-top");
+  return <motion.span className="relative inline-flex max-w-full overflow-x-clip whitespace-pre align-top data-end:justify-end" data-end={numeric || undefined} data-whole={whole || undefined} style={morph ? { width } : undefined}>
+    {morph && <span ref={sizer} className="pointer-events-none invisible absolute top-0 left-0 whitespace-pre" aria-hidden="true">{text}</span>}
     {/* One flex item holds the pieces, so they stay inline and the text reads and copies as one string. */}
-    <span className={styles.track}><AnimatePresence mode="popLayout" initial={false} custom={shown.direction} anchorX={anchor}>
-      {chunksOf(text, whole).map(chunk => <motion.span key={chunk.slot} className={styles.slot} custom={shown.direction} variants={variants} initial="hidden" animate="shown" exit="gone">
+    <span className={piece}><AnimatePresence mode="popLayout" initial={false} custom={shown.direction} anchorX={anchor}>
+      {chunksOf(text, whole).map(chunk => <motion.span key={chunk.slot} className={piece} custom={shown.direction} variants={variants} initial="hidden" animate="shown" exit="gone">
         <AnimatePresence mode="popLayout" initial={false} custom={shown.direction} anchorX={anchor}>
-          <motion.span key={`${tone ?? ""}${chunk.key}`} className={tone ? `${styles.glyph} ${tone}` : styles.glyph} custom={shown.direction} variants={variants} initial="hidden" animate="shown" exit="gone">{chunk.text}</motion.span>
+          <motion.span key={`${tone ?? ""}${chunk.key}`} className={cn(piece, tone)} custom={shown.direction} variants={variants} initial="hidden" animate="shown" exit="gone">{chunk.text}</motion.span>
         </AnimatePresence>
       </motion.span>)}
     </AnimatePresence></span>
@@ -231,27 +239,30 @@ export function Sparkline({ data, label, value, change, tone = "accent", width =
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType !== "mouse") setActive(null); },
     onPointerLeave: () => setActive(null), onPointerCancel: () => setActive(null), onBlur: () => setActive(null), onKeyDown,
   } : {};
-  return <figure ref={ref} className={styles.figure} aria-label={description}>
-    <figcaption className={styles.caption}>
-      <span className={styles.label}><Roll text={label} whole /></span>
-      {headline !== undefined && <strong><Roll text={headline} morph /></strong>}
-      <small className={styles[tone]}><Roll text={aside} direction={scrubbing ? moved.direction : undefined} tone={scrubbing ? styles.point : undefined} morph /></small>
+  return <figure ref={ref} className="m-0 grid min-w-0 gap-3 text-ink" aria-label={description}>
+    <figcaption className="flex min-w-0 items-baseline gap-2 text-(length:--text-sm) text-ink-2">
+      <span className="min-w-0 overflow-hidden whitespace-nowrap"><Roll text={label} whole /></span>
+      {headline !== undefined && <strong className="ml-auto text-(length:--text-lg) font-medium tracking-body text-ink tabular-nums"><Roll text={headline} morph /></strong>}
+      {/* The scrubbed date is context, not a change, so it stays neutral whatever the tone. */}
+      <small className={cn("flex-none text-(length:--text-xs) font-medium tabular-nums transition-[color] duration-standard ease-standard motion-reduce:transition-none", toneText[tone])}><Roll text={aside} direction={scrubbing ? moved.direction : undefined} tone={scrubbing ? "text-ink-2" : undefined} morph /></small>
     </figcaption>
-    <div ref={plot} className={styles.plot} data-interactive={interactive || undefined} {...scrub}>
-      <svg className={styles.chart} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true" focusable="false">
+    {/* The plot is the scrubber: hover or drag across it, or focus it and use the arrow keys. Vertical swipes still scroll the page. */}
+    <div ref={plot} className="relative min-w-0 rounded-[calc(var(--radius-control)/2)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:8px] data-interactive:cursor-default data-interactive:touch-pan-y data-interactive:select-none" data-interactive={interactive || undefined} {...scrub}>
+      <svg className="block h-auto w-full overflow-visible" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true" focusable="false">
         <defs>
           <clipPath id={`${uid}-lit`} clipPathUnits="userSpaceOnUse"><motion.rect x={-16} y={-16} width={lit} height={box.h + 32} /></clipPath>
           <clipPath id={`${uid}-dim`} clipPathUnits="userSpaceOnUse"><motion.rect x={dim} y={-16} width={box.w + 32} height={box.h + 32} /></clipPath>
           <clipPath id={`${uid}-fill`} clipPathUnits="userSpaceOnUse"><motion.rect x={-16} y={-16} width={reveal} height={box.h + 32} /></clipPath>
         </defs>
-        {area && <motion.path className={`${styles.area} ${styles[tone]}`} d={fill} clipPath={`url(#${uid}-fill)`} />}
-        <line className={styles.baseline} x1="0" y1={box.h - .5} x2={box.w} y2={box.h - .5} />
+        {/* The area under the line carries a faint wash of the line tone. */}
+        {area && <motion.path className={cn("fill-[color-mix(in_oklab,currentColor_9%,transparent)] stroke-none", toneText[tone])} d={fill} clipPath={`url(#${uid}-fill)`} />}
+        <line className="stroke-line [stroke-width:1]" x1="0" y1={box.h - .5} x2={box.w} y2={box.h - .5} />
         {/* While scrubbing, the stretch after the cursor dims, as if the later points have not happened yet. */}
-        <motion.path className={styles.trail} d={trail} clipPath={`url(#${uid}-dim)`} initial={false} animate={{ opacity: scrubbing && landed ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : quick} />
-        <motion.polyline className={[styles.line, styles[tone]].join(" ")} points={line} clipPath={`url(#${uid}-lit)`} style={{ pathLength: drawn, opacity: lineOpacity }} />
-        <motion.line className={styles.cursor} x1={cursorX} x2={cursorX} y1={0} y2={box.h} initial={false} animate={{ opacity: scrubbing ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : quick} />
+        <motion.path className="fill-none stroke-line-strong [stroke-width:2.5] [stroke-linecap:round] [stroke-linejoin:round]" d={trail} clipPath={`url(#${uid}-dim)`} initial={false} animate={{ opacity: scrubbing && landed ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : quick} />
+        <motion.polyline className={cn("fill-none [stroke-width:2.5] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke] duration-standard ease-standard motion-reduce:transition-none", toneStroke[tone])} points={line} clipPath={`url(#${uid}-lit)`} style={{ pathLength: drawn, opacity: lineOpacity }} />
+        <motion.line className="stroke-line-strong [stroke-width:1]" x1={cursorX} x2={cursorX} y1={0} y2={box.h} initial={false} animate={{ opacity: scrubbing ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : quick} />
         {/* A zero-length round-capped stroke is a true circle, and it takes the line's colour. It rests on the latest point and becomes the scrub handle. */}
-        <motion.polyline className={[styles.end, styles[tone]].join(" ")} points={dot} initial={false} animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? scrubbing ? 10 : 7 : 0 }} transition={reduceMotion ? { duration: 0 } : { opacity: quick, strokeWidth: motionTokens.spring.snappy }} fill="none" strokeLinecap="round" />
+        <motion.polyline className={cn("transition-[stroke] duration-standard ease-standard motion-reduce:transition-none", toneStroke[tone])} points={dot} initial={false} animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? scrubbing ? 10 : 7 : 0 }} transition={reduceMotion ? { duration: 0 } : { opacity: quick, strokeWidth: motionTokens.spring.snappy }} fill="none" strokeLinecap="round" />
       </svg>
     </div>
   </figure>;

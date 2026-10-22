@@ -1,6 +1,6 @@
 # LandingGallery
 
-A component-gallery landing page in beautiful-ui's site layout: a sticky left rail with the wordmark, headline and numbered nav, and a scrolling column of numbered sections, each framing one live component.
+A component-gallery landing page: a sticky left rail with the wordmark, headline and numbered nav, and a scrolling column of numbered sections, each framing one live component.
 
 ## When to use
 - Showcase pages for a component set, an agent's capabilities or a feature tour, where every section is a working demo.
@@ -18,4 +18,4 @@ A component-gallery landing page in beautiful-ui's site layout: a sticky left ra
 - Number sections `01`, `02`… in the same order as the rail nav.
 - Keep the stripes outside the 960px sheet only; never behind content.
 
-Source: beautiful-ui `app/page.tsx` + `components/site/Grid.tsx`, `EmailCapture.tsx` (layout rebuilt with Arcade tokens; this is a showcase page, not a bundle export).
+This is a showcase page, not a bundle export.

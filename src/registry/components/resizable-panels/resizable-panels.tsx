@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, motionValue, useReducedMotion, useTra
 import type { AnimationPlaybackControls, MotionValue, TargetAndTransition, Transition } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./resizable-panels.module.css";
+import { cn } from "@/lib/utils";
 
 /** One pane of a `ResizablePanels` group. It only carries configuration; the group renders it. */
 export interface ResizablePanelProps {
@@ -327,7 +327,10 @@ export function ResizablePanels({ label, children, onLayoutChange, className }: 
     glide(sizes.map((_, index) => index === handle ? size : index === handle + 1 ? pair - size : null));
   }
 
-  return <div ref={groupRef} className={[styles.group, className].filter(Boolean).join(" ")} role="group" aria-label={label} data-resizing={resizing !== null || undefined}>
+  // Panes share the width through flex-grow factors, so the layout is right on the server and stays proportional as the group resizes.
+  // A size container, so each pane's floor can scale with the group when it is too narrow for every minimum (see --panel-min).
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a flex row of panes and dividers; a fieldset would add form semantics and min-content sizing
+  return <div ref={groupRef} className={cn("group/panels @container flex size-full min-h-0 min-w-0 overflow-hidden data-resizing:cursor-col-resize data-resizing:select-none", className)} role="group" aria-label={label} data-resizing={resizing !== null || undefined}>
     {configs.map((config, index) => <Fragment key={config.id}>
       {index > 0 && <Handle before={configs[index - 1]!} after={config} share={shares[index - 1]!} available={available} limits={available ? limits(index - 1, shares[index - 1]! / 100 * available, shares[index]! / 100 * available) : null}
         mode={collapsed[index - 1] ? "before" : collapsed[index] ? "after" : "open"} active={resizing === index - 1} reduced={reduced}
@@ -344,8 +347,11 @@ function Pane({ config, size, fade, collapsed, free, anchor, minTotal, gaps, pan
   // The group is a size container: below the sum of the minimums, each floor becomes its share of the room between the dividers.
   const style = { flexGrow: grow, "--panel-min": `min(${min}px, (100cqw - ${gaps}px) * ${+(min / Math.max(1, minTotal)).toFixed(5)})`, "--panel-max": config.maxSize ? `${config.maxSize}px` : "none" } as unknown as CSSProperties;
   // The content stays anchored to the moving edge, so a closing pane slides away like a drawer instead of being crushed.
-  return <motion.div ref={paneRef} id={config.id} className={[styles.panel, config.className].filter(Boolean).join(" ")} style={style} data-collapsed={collapsed || undefined} data-free={free || undefined} data-anchor={anchor}>
-    <motion.div className={styles.content} style={{ opacity: fade }} inert={collapsed}>{config.children}</motion.div>
+  // CSS enforces each pane's limits until an interaction frees it; JS hands them back once the pane settles inside them.
+  const released = free || collapsed;
+  return <motion.div ref={paneRef} id={config.id} className={cn("relative flex min-h-0 flex-[0_1_0px] overflow-hidden", released ? "max-w-none min-w-0" : "max-w-(--panel-max) min-w-(--panel-min)", anchor === "end" && "justify-end", config.className)} style={style} data-collapsed={collapsed || undefined} data-free={free || undefined} data-anchor={anchor}>
+    {/* Content ignores the pointer while a divider moves, so hover states never flicker underneath it. */}
+    <motion.div className={cn("flex min-h-0 w-full flex-none flex-col group-data-resizing/panels:pointer-events-none", released && "min-w-(--panel-min)")} style={{ opacity: fade }} inert={collapsed}>{config.children}</motion.div>
   </motion.div>;
 }
 
@@ -355,18 +361,26 @@ type HandleProps = {
   onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void; onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void; onDoubleClick: () => void;
 };
 
+/** The divider is a one pixel line with a 13px grab area (a wider one beside a hidden pane), and a grip that forms while it is hovered, focused, or dragged. */
+const handle = "group/handle relative z-2 flex-[0_0_1px] touch-none outline-none [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard before:absolute before:inset-y-0 before:-inset-x-1.5 before:content-[''] motion-reduce:transition-none";
+const grip = "pointer-events-none absolute top-1/2 left-1/2 h-8 w-1 rounded-full opacity-0 [transform:translate(-50%,-50%)_scaleY(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none";
+/** Once a neighbour is hidden, a tab on the divider points the way it will come back. */
+const restore = "pointer-events-none absolute top-1/2 -mt-5 grid h-10 w-[18px] place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-resting transition-[border-color,color] duration-fast ease-standard group-hover/handle:border-line-strong group-hover/handle:text-ink group-focus-visible/handle:border-line-strong group-focus-visible/handle:text-ink motion-reduce:transition-none";
+
 /** A one pixel divider with a wider grab area. It shows a grip while hovered or dragged, and a restore tab once a neighbouring pane is hidden. */
 function Handle({ before, after, share, available, limits, mode, active, reduced, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onKeyDown, onDoubleClick }: HandleProps) {
   const now = Math.round(share);
   const min = limits && available ? Math.round(limits.lo / available * 100) : 0;
   const max = limits && available ? Math.round(limits.hi / available * 100) : 100;
   const hidden = mode === "before" ? before.label : mode === "after" ? after.label : null;
+  const open = mode === "open";
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a focusable, draggable splitter (ARIA window splitter pattern); <hr> cannot be focused or hold the grip
   return <div role="separator" tabIndex={0} aria-orientation="vertical" aria-controls={before.id} aria-label={before.label} aria-valuenow={now} aria-valuemin={Math.min(min, now)} aria-valuemax={Math.max(max, now)}
-    aria-valuetext={hidden ? `${hidden} hidden, press Enter to show` : `${now}%`} className={styles.handle} data-collapsed={mode === "open" ? undefined : mode} data-active={active || undefined}
+    aria-valuetext={hidden ? `${hidden} hidden, press Enter to show` : `${now}%`} className={cn(handle, active ? "bg-line-strong" : open ? "bg-line hover:bg-line-strong" : "bg-transparent", open ? "cursor-col-resize" : "cursor-pointer before:-inset-x-[30px]", mode === "before" && "before:left-0", mode === "after" && "before:right-0")} data-collapsed={mode === "open" ? undefined : mode} data-active={active || undefined}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onKeyDown={onKeyDown} onDoubleClick={onDoubleClick}>
-    <span className={styles.grip} aria-hidden="true" />
+    <span className={cn(grip, active ? "bg-ink opacity-100 [transform:translate(-50%,-50%)_scaleY(1)]" : "bg-line-strong", open && "group-hover/handle:opacity-100 group-hover/handle:[transform:translate(-50%,-50%)_scaleY(1)] group-focus-visible/handle:opacity-100 group-focus-visible/handle:[transform:translate(-50%,-50%)_scaleY(1)]")} aria-hidden="true" />
     <AnimatePresence initial={false}>
-      {mode !== "open" && <motion.span key={mode} className={styles.restore} data-side={mode} aria-hidden="true" initial={reduced ? { opacity: 0 } : tabIn} animate={tabRest} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : tabOut} transition={reduced ? { duration: motionTokens.duration.instant } : tabEnter}>
+      {mode !== "open" && <motion.span key={mode} className={cn(restore, mode === "before" ? "left-[5px] origin-[0_50%]" : "right-[5px] origin-[100%_50%]")} data-side={mode} aria-hidden="true" initial={reduced ? { opacity: 0 } : tabIn} animate={tabRest} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : tabOut} transition={reduced ? { duration: motionTokens.duration.instant } : tabEnter}>
         {mode === "before" ? <ChevronRight size={14} strokeWidth={1.75} /> : <ChevronLeft size={14} strokeWidth={1.75} />}
       </motion.span>}
     </AnimatePresence>

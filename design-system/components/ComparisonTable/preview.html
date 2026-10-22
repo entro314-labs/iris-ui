@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=1115 -->
+<!-- @dsCard group="Blocks" width=1200 height=1125 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>ComparisonTable — preview</title>
@@ -13,34 +13,34 @@
 <script>
   var A = window.Arcade, h = React.createElement;
   var columns = [
-    { id: 'arcade', name: 'Arcade', caption: '$18 per seat', highlight: true },
-    { id: 'chat', name: 'Generic chat tools', caption: '$20 per seat' },
-    { id: 'search', name: 'Enterprise search', caption: '$35 per seat' },
-    { id: 'diy', name: 'Build it yourself', caption: 'Engineering time' }
+    { id: 'notdocs', name: 'notdocs', caption: '€12/month on Solo', highlight: true },
+    { id: 'wiki', name: 'Wiki app', caption: 'Pages in its database' },
+    { id: 'git', name: 'Docs folder in git', caption: 'Files only' },
+    { id: 'tracker', name: 'Task tracker', caption: 'Issues only' }
   ];
   var sections = [
-    { id: 'answers', title: 'Answers', rows: [
-      { id: 'sources', feature: 'Cites the exact passage', values: { arcade: true, chat: false, search: 'partial', diy: 'partial' } },
-      { id: 'perms', feature: 'Respects source permissions', hint: 'People only see what they could already open', values: { arcade: true, chat: false, search: true, diy: { value: 'partial', note: 'Per integration' } } },
-      { id: 'connectors', feature: 'Integrations', values: { arcade: '120', chat: '10', search: '60', diy: 'Any' } }
+    { id: 'documents', title: 'Documents', rows: [
+      { id: 'files', feature: 'Markdown files in your repo', values: { notdocs: true, wiki: false, git: true, tracker: false } },
+      { id: 'editor', feature: 'Web editor', hint: 'People edit pages without a code editor', values: { notdocs: true, wiki: true, git: false, tracker: true } },
+      { id: 'views', feature: 'Board, table and calendar views', values: { notdocs: true, wiki: { value: 'partial', note: 'Tables only' }, git: false, tracker: true } }
     ] },
-    { id: 'work', title: 'Work', rows: [
-      { id: 'agents', feature: 'Agents that take actions', values: { arcade: true, chat: 'partial', search: false, diy: true } },
-      { id: 'workflows', feature: 'Shared workflows', values: { arcade: true, chat: false, search: false, diy: 'partial' } },
-      { id: 'library', feature: 'Prompt libraries', values: { arcade: true, chat: true, search: false, diy: false } }
+    { id: 'agents', title: 'Agents', rows: [
+      { id: 'mcp', feature: 'Agents edit over MCP and a CLI', values: { notdocs: true, wiki: false, git: 'partial', tracker: { value: 'partial', note: 'Through an API' } } },
+      { id: 'history', feature: 'One history', hint: 'Nothing syncs, so people and agents share it', values: { notdocs: true, wiki: false, git: true, tracker: false } },
+      { id: 'search', feature: 'Semantic search', values: { notdocs: true, wiki: { value: 'partial', note: 'Paid plans' }, git: false, tracker: false } }
     ] },
-    { id: 'admin', title: 'Admin', rows: [
-      { id: 'sso', feature: 'SSO and SCIM', values: { arcade: true, chat: { value: 'partial', note: 'Enterprise only' }, search: true, diy: 'partial' } },
-      { id: 'audit', feature: 'Audit log', values: { arcade: true, chat: false, search: true, diy: false } }
+    { id: 'sharing', title: 'Sharing', rows: [
+      { id: 'comments', feature: 'Comments', values: { notdocs: true, wiki: true, git: { value: 'partial', note: 'In pull requests' }, tracker: true } },
+      { id: 'site', feature: 'Public site', values: { notdocs: true, wiki: 'partial', git: { value: 'partial', note: 'Build it yourself' }, tracker: false } }
     ] }
   ];
   function Demo() {
     return h('div', { className: 'ax-frame' }, h(A.ComparisonTable, {
-      title: 'How Arcade compares',
-      description: 'Answers with sources, agents that act, and admin controls in one workspace.',
+      title: 'How notdocs compares',
+      description: 'Pages, tasks and decisions are markdown files in your repo, edited in a web UI and by coding agents.',
       columns: columns,
       sections: sections,
-      cta: { label: 'Start free trial', doneLabel: 'Trial started' }
+      cta: { label: 'Start for free', doneLabel: 'Workspace created' }
     }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

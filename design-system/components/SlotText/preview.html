@@ -16,24 +16,24 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
-  var PLANS = ['Starter', 'Team', 'Business'];
-  var usd = function (n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var PLANS = ['Free', 'Solo', 'Team'];
+  var eur = function (n) { return '€' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   function Demo() {
-    var a = useState(12480), runs = a[0], setRuns = a[1];
+    var a = useState(18240), visitors = a[0], setVisitors = a[1];
     var b = useState(4219.5), rev = b[0], setRev = b[1];
     var c = useState(0), plan = c[0], setPlan = c[1];
     useEffect(function () {
       /* Values hold still for a few seconds, then roll to the next reading. */
       var id = setInterval(function () {
-        setRuns(function (n) { return n + 37 + Math.round(Math.random() * 60); });
+        setVisitors(function (n) { return n + 37 + Math.round(Math.random() * 60); });
         setRev(function (n) { return Math.round((n + 18.25 + Math.random() * 40) * 100) / 100; });
         setPlan(function (p) { return (p + 1) % PLANS.length; });
       }, 4000);
       return function () { clearInterval(id); };
     }, []);
     return h(React.Fragment, null,
-      h('div', { className: 'ax-tile' }, h('span', { className: 'ax-label' }, 'Agent runs today'), h(A.SlotText, { className: 'ax-num', value: runs }), h('span', { className: 'ax-meta' }, 'Default en-US grouping')),
-      h('div', { className: 'ax-tile' }, h('span', { className: 'ax-label' }, 'Revenue this week'), h(A.SlotText, { className: 'ax-num', value: rev, format: usd, spins: 0 }), h('span', { className: 'ax-meta' }, 'Custom format, spins = 0')),
+      h('div', { className: 'ax-tile' }, h('span', { className: 'ax-label' }, 'Visitors this week'), h(A.SlotText, { className: 'ax-num', value: visitors }), h('span', { className: 'ax-meta' }, 'Default en-US grouping')),
+      h('div', { className: 'ax-tile' }, h('span', { className: 'ax-label' }, 'Monthly revenue'), h(A.SlotText, { className: 'ax-num', value: rev, format: eur, spins: 0 }), h('span', { className: 'ax-meta' }, 'Custom format, spins = 0')),
       h('div', { className: 'ax-tile' }, h('span', { className: 'ax-label' }, 'Current plan'), h(A.SlotText, { className: 'ax-word', value: PLANS[plan], align: 'start', stagger: 0.05 }), h('span', { className: 'ax-meta' }, 'Text value, aligned from the start'))
     );
   }

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./image-compare.module.css";
+import { cn } from "@/lib/utils";
 
 export interface ImageCompareProps {
   /** The original, shown on the left (or top). Pass an image with its own alt text; it is sized to cover the frame. */
@@ -25,6 +25,10 @@ export interface ImageCompareProps {
   aspectRatio?: string;
   className?: string;
 }
+
+const layer = "absolute inset-0 [&_:where(img,picture,video)]:pointer-events-none [&_:where(img,picture,video)]:block [&_:where(img,picture,video)]:size-full [&_:where(img,picture,video)]:object-cover [&_:where(img,picture,video)]:[-webkit-user-drag:none]";
+/** Captions sit on a frosted chip so they read over any photo, below the divider. */
+const chip = "pointer-events-none absolute z-1 rounded-full bg-[color-mix(in_oklab,var(--page)_74%,transparent)] px-2.5 py-[3px] text-xs leading-body font-medium tracking-body text-ink backdrop-blur-[12px] backdrop-saturate-[1.4]";
 
 type Metrics = { w: number; h: number; bw: number; bh: number; aw: number; ah: number };
 type Drag = { pointer: number; grab: number; press: boolean; started: boolean; x: number; y: number; raw: number };
@@ -248,26 +252,33 @@ export function ImageCompare({ before, after, position, defaultPosition = 50, on
   }
 
   const capsule = dragging ? (vertical ? { width: 36, height: 56 } : { width: 56, height: 36 }) : { width: 40, height: 40 };
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-orientation={orientation} data-dragging={dragging || undefined} data-frame-keep="" style={{ aspectRatio }}
+  // The frame is a size container, so the divider's line can span any angle with container units. Vertical pans still scroll the page on touch.
+  // A hairline keeps light photos from bleeding into the page.
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the pointer surface around the divider; keyboard access lives on the role="slider" handle
+  return <div ref={rootRef} className={cn("group/compare relative isolate block w-full cursor-ew-resize touch-pan-y overflow-clip rounded-panel bg-hover select-none [container-type:size] [-webkit-tap-highlight-color:transparent] after:pointer-events-none after:absolute after:inset-0 after:z-3 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ink)_8%,transparent)] after:content-[''] data-[orientation=vertical]:cursor-ns-resize data-[orientation=vertical]:touch-pan-x", className)} data-orientation={orientation} data-dragging={dragging || undefined} data-frame-keep="" style={{ aspectRatio }}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} onMouseDown={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
     // Pointer capture sends the double-click to the frame, so it checks where the presses began.
     onDoubleClick={() => { if (pressedHandle.current && latest.current !== 50) commit(50); }}>
-    <div className={styles.layer}>{after}</div>
-    <motion.div className={styles.layer} style={{ clipPath }}>{before}</motion.div>
+    <div className={layer}>{after}</div>
+    <motion.div className={layer} style={{ clipPath }}>{before}</motion.div>
     {labels && <>
-      <motion.span ref={beforeChip} className={styles.chip} style={{ opacity: beforeOpacity }} aria-hidden="true">{labels[0]}</motion.span>
-      <motion.span ref={afterChip} className={styles.chip} data-place="end" style={{ opacity: afterAcross }} aria-hidden="true">{labels[1]}</motion.span>
-      <motion.span className={styles.chip} data-place="bottom" style={{ opacity: afterDown }} aria-hidden="true">{labels[1]}</motion.span>
+      <motion.span ref={beforeChip} className={cn(chip, "top-3 left-3")} style={{ opacity: beforeOpacity }} aria-hidden="true">{labels[0]}</motion.span>
+      <motion.span ref={afterChip} className={cn(chip, "top-3 right-3")} data-place="end" style={{ opacity: afterAcross }} aria-hidden="true">{labels[1]}</motion.span>
+      <motion.span className={cn(chip, "bottom-3 left-3")} data-place="bottom" style={{ opacity: afterDown }} aria-hidden="true">{labels[1]}</motion.span>
     </>}
-    <motion.div className={styles.pivot} style={{ x: pivotX, y: pivotY }}>
-      <motion.span className={styles.rotor} style={{ rotate: theta }}><span className={styles.line} /></motion.span>
-      <motion.span className={styles.handleSlot} style={{ x: handleX, y: handleY }}>
-        <motion.div ref={handleRef} data-handle="" data-quiet={quiet || undefined} className={styles.handle} role="slider" tabIndex={0} aria-label={label} aria-orientation={orientation}
+    {/* The pivot is a frame-sized layer moved by a percentage of itself; its top-left corner is the divider's center. */}
+    <motion.div className="pointer-events-none absolute inset-0 z-2" style={{ x: pivotX, y: pivotY }}>
+      {/* The line sits on photography, not on the theme, so it stays light in dark mode too. */}
+      <motion.span className="absolute top-0 left-0 size-0" style={{ rotate: theta }}><span className="absolute top-[calc((100cqw_+_100cqh)*-1)] -left-px h-[calc((100cqw_+_100cqh)*2)] w-0.5 bg-surface shadow-[0_0_0_.5px_oklch(0%_0_0/.14)] dark:bg-ink" /></motion.span>
+      <motion.span className="absolute top-0 left-0" style={{ x: handleX, y: handleY }}>
+        <motion.div ref={handleRef} data-handle="" data-quiet={quiet || undefined} // Centered with the translate property; Motion only animates its width and height, so the shape morphs without scaling the icons.
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a drawn handle that morphs and turns with the divider; a native range input cannot draw it, and the ARIA slider pattern is implemented
+          className="pointer-events-auto absolute top-0 left-0 box-border grid size-10 place-items-center rounded-full border border-line bg-surface text-ink shadow-raised transition-[border-color] duration-fast ease-standard [outline:0_solid_transparent] [translate:-50%_-50%] group-hover/compare:border-line-strong after:absolute after:-inset-2 after:rounded-[inherit] after:content-[''] motion-reduce:transition-none" role="slider" tabIndex={0} aria-label={label} aria-orientation={orientation}
           aria-valuemin={0} aria-valuemax={100} aria-valuenow={afterShare} aria-valuetext={`${afterShare}% after`}
           initial={false} animate={capsule} transition={reduced ? { duration: 0 } : spring.morph} onKeyDown={onKeyDown} onBlur={() => setQuiet(false)}>
-          <motion.span className={styles.chevrons} style={{ rotate: theta }} aria-hidden="true">
-            <motion.span className={styles.chevron} initial={false} animate={{ x: dragging ? -4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><ChevronLeft size={16} strokeWidth={1.75} /></motion.span>
-            <motion.span className={styles.chevron} initial={false} animate={{ x: dragging ? 4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><ChevronRight size={16} strokeWidth={1.75} /></motion.span>
+          <motion.span className="flex items-center" style={{ rotate: theta }} aria-hidden="true">
+            <motion.span className="-mx-[2.5px] grid place-items-center" initial={false} animate={{ x: dragging ? -4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><ChevronLeft size={16} strokeWidth={1.75} /></motion.span>
+            <motion.span className="-mx-[2.5px] grid place-items-center" initial={false} animate={{ x: dragging ? 4 : 0 }} transition={reduced ? { duration: 0 } : spring.morph}><ChevronRight size={16} strokeWidth={1.75} /></motion.span>
           </motion.span>
         </motion.div>
       </motion.span>

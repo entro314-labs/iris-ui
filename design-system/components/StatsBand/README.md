@@ -14,14 +14,14 @@ const { StatsBand } = window.Arcade;
 
 h(StatsBand, {
   layout: 'divided',
-  title: 'Fast, steady and close to your data',
-  description: 'Measured across every region from July to September 2026.',
+  title: 'Verification at a glance',
+  description: 'Rentals GR workspace, sessions from 1 to 22 Oct 2026.',
   stats: [
-    { value: 1840000, notation: 'compact', decimals: 1, label: 'Questions answered last month', detail: 'Across 3,200 workspaces',
-      context: 'Up from 1.1M in June', visual: { kind: 'trend', values: [62, 70, 81, 97, 118, 168] } },
-    { value: 99.98, decimals: 2, suffix: '%', label: 'API uptime over 90 days', visual: { kind: 'uptime', days: ninetyDays } },
-    { value: 650, suffix: 'ms', label: 'Median time to first token', visual: { kind: 'distribution', bins: [1, 4, 10, 18, 22, 16, 11], max: 2800, marker: 650 } },
-    { value: 14, label: 'Data regions', visual: { kind: 'map', points: [[-122.4, 37.8], [-0.1, 51.5], [139.7, 35.7]] } },
+    { value: 1284, label: 'Sessions this month', detail: 'Rentals GR workspace', context: 'Up from 1,090 in September',
+      visual: { kind: 'trend', values: [612, 701, 820, 958, 1090, 1284] } },
+    { value: 99.9, decimals: 1, suffix: '%', label: 'Webhook deliveries on the first try', visual: { kind: 'uptime', days: ninetyDays } },
+    { value: 6, suffix: 'min', label: 'Median time to decision', visual: { kind: 'distribution', bins: [4, 12, 19, 16, 11, 8, 6], max: 14, marker: 6 } },
+    { value: 7, label: 'Countries verified', visual: { kind: 'map', points: [[23.7, 38], [21, 52.2], [12.5, 41.9]] } },
   ],
 });
 ```
@@ -29,7 +29,7 @@ h(StatsBand, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `stats` | `Stat[]` | 4 sample stats | `{ value, label, prefix?, suffix?, decimals?, notation?: "standard" \| "compact", detail?, context?, visual? }`. Three or four read best. |
+| `stats` | `Stat[]` | 4 sample stats from an ErmisAI newsroom desk | `{ value, label, prefix?, suffix?, decimals?, notation?: "standard" \| "compact", detail?, context?, visual? }`. Three or four read best. |
 | `layout` | `"plain" \| "divided"` | `"plain"` | `plain` floats on whitespace; `divided` sets the stats in a hairline grid ruled above and below. |
 | `title` / `description` | `string` | none | Optional heading and supporting line. |
 | `duration` | `number` | `1.6` | Seconds each number takes to count up. |
@@ -42,6 +42,4 @@ h(StatsBand, {
 - Numbers count up once, the first time 40% of the list is in view; the visual draws in after the number lands.
 - `context` replaces `detail` while the stat is hovered or focused, so keep it to one line.
 - The list is a `dl`; final values are present for screen readers. Reduced motion shows final numbers and visuals immediately.
-- Visuals use `currentColor` and neutral tokens, so they follow the theme.
-
-Source: arc-library `registry/blocks/stats-band`
+- Visuals draw in `ink-2` and `line-strong` and take the accent while their stat is hovered or focused; the layout follows the band's own width (container queries at 800 and 520 px), not the viewport.

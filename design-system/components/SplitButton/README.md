@@ -16,8 +16,8 @@ const { SplitButton } = window.Arcade;
   icon={<SendIcon size={16} />}
   onClick={publish}
   actions={[
-    { label: "Schedule for later", icon: <ClockIcon size={16} />, onSelect: openScheduler },
-    { label: "Publish to staging", onSelect: publishStaging },
+    { label: "Schedule for 14:00", icon: <ClockIcon size={16} />, onSelect: schedule },
+    { label: "Send back to review", onSelect: sendToReview },
     { label: "Discard draft", destructive: true, onSelect: discard },
   ]}
 />
@@ -38,5 +38,3 @@ const { SplitButton } = window.Arcade;
 - The main label is mirrored into a polite live region, so a morph such as "Copied" is announced.
 - The menu portals to `<body>`, aligns to the group's end edge with a 4px offset, and keeps 12px from the viewport edge.
 - The chevron half never scales on press, so the menu always anchors to a still trigger. Reduced motion turns the glyph morph into instant fades.
-
-Source: arc-library `registry/components/split-button`

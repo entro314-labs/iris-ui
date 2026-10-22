@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { PanInfo, Transition, Variants } from "motion/react";
 import { ChevronDown, LoaderCircle, LogOut, Monitor, Moon, Sun, SunMoon } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./user-menu.module.css";
+import { cn } from "@/lib/utils";
 
 export type UserStatus = "available" | "busy" | "away";
 export type ThemePreference = "light" | "dark" | "system";
@@ -88,48 +88,66 @@ const sheetMotion: Variants = {
 const stillMotion: Variants = { closed: { opacity: 0 }, open: { opacity: 1, transition: { duration: motionTokens.duration.instant } }, exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
 const rowMotion: Variants = { closed: { opacity: 0, y: 3 }, open: { opacity: 1, y: 0, transition: { duration: .2, ease: enter } } };
 
+/* The trigger anchors the menu, so it answers hover and press with colour, never with scale. Its surface colour feeds the
+   presence dot's cut-outs, so the dot always matches what it sits on. */
+const triggerClass = "group/trig relative m-0 inline-flex h-10 flex-none cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent p-1 font-body text-sm leading-[inherit] tracking-body text-ink [-webkit-tap-highlight-color:transparent] [--presence-surface:var(--user-menu-surface,var(--surface))] transition-[background-color] duration-fast ease-standard hover:bg-hover hover:[--presence-surface:var(--hover)] active:bg-[color-mix(in_oklab,var(--hover),var(--ink)_8%)] active:[--presence-surface:color-mix(in_oklab,var(--hover),var(--ink)_8%)] data-name:pr-2.5 data-[state=open]:not-active:bg-hover data-[state=open]:not-active:[--presence-surface:var(--hover)] max-sm:data-name:pr-1 motion-reduce:transition-none";
+/* One mark, three shapes: solid for available, a bar for busy, a ring for away. Colour and shape change together, so status
+   never rests on colour alone. The hole and the bar are cut in the surface colour the dot sits on (--presence-surface). */
+const dotClass = "relative inline-block size-(--dot-size,10px) flex-none rounded-full bg-(--dot-color) [--dot-color:var(--green)] [transition:background-color_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] before:absolute before:inset-0 before:m-auto before:size-[46%] before:rounded-full before:bg-(--presence-surface,var(--surface)) before:[transform:scale(0)] before:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] before:content-[''] after:absolute after:inset-0 after:m-auto after:h-[22%] after:min-h-[1.5px] after:w-[58%] after:rounded-[1px] after:bg-(--presence-surface,var(--surface)) after:[transform:scaleX(0)] after:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] after:content-[''] data-[status=away]:[--dot-color:var(--orange)] data-[status=away]:before:[transform:scale(1)] data-[status=busy]:[--dot-color:var(--red)] data-[status=busy]:after:[transform:scaleX(1)] data-[status=offline]:[--dot-color:var(--ink-3)] data-[status=offline]:before:[transform:scale(1)] motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:after:transition-none";
+const portraitClass = "block size-full rounded-full bg-hover object-cover object-[50%_15%] outline -outline-offset-1 outline-[color-mix(in_oklab,var(--ink)_9%,transparent)] select-none";
+/* Inside the bottom sheet (aria-modal) rows grow and text steps up to the base size. */
+const iconClass = "inline-grid w-4 flex-none place-items-center text-ink-2 transition-[color] duration-fast ease-standard group-focus/item:text-ink motion-reduce:transition-none";
+const itemClass = "group/item relative m-0 box-border flex h-(--menu-row) w-full cursor-pointer items-center gap-2.5 rounded-[6px] border-0 bg-transparent px-2 text-left text-[13px] text-ink outline-none select-none [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard group-aria-[modal=true]/panel:text-base group-aria-[modal=true]/panel:leading-[inherit] motion-reduce:transition-none [@media(hover:none)]:active:bg-hover";
+const separatorClass = "-mx-(--menu-inset) border-0 my-(--menu-inset) h-[.5px] bg-(--menu-line) [@media(max-resolution:1dppx)]:h-px [@media(max-resolution:1dppx)]:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)]";
+/* The panel scales out of the avatar it belongs to; the component sets the origin once it is placed. */
+const panelClass = "group/panel fixed top-0 left-0 z-60 box-border w-62 max-w-[calc(100vw-24px)] origin-[var(--origin-x,100%)_var(--origin-y,0px)] rounded-(--menu-radius) border-[.5px] border-line bg-surface p-(--menu-inset) text-left font-body leading-[1.3] tracking-[-.01em] text-ink shadow-floating outline-none [--menu-inset:4px] [--menu-line:color-mix(in_oklab,var(--ink)_9%,transparent)] [--menu-radius:10px] [--menu-row:32px] [--presence-surface:var(--surface)] data-inline:absolute data-inline:top-[calc(100%+8px)] data-inline:left-auto data-inline:data-[align=center]:left-1/2 data-inline:data-[align=center]:-ml-31 data-inline:data-[align=end]:right-0 data-inline:data-[align=start]:left-0";
+/* Below 640px the same content rises as a bottom sheet with larger rows. */
+const sheetClass = cn(panelClass, "top-auto right-0 bottom-0 left-0 z-71 max-h-[88dvh] w-auto max-w-none overflow-y-auto overscroll-contain rounded-t-panel rounded-b-none border-b-0 px-(--menu-inset) pt-2 pb-[calc(12px+env(safe-area-inset-bottom))] [--menu-inset:10px] [--menu-row:46px]");
+
 /** A presence mark that morphs between statuses: the color crossfades while a hole opens for away and a bar slides in for busy. */
 export function PresenceDot({ status, className }: { status: UserStatus | "offline"; className?: string }) {
-  return <span className={[styles.dot, className].filter(Boolean).join(" ")} data-status={status} aria-hidden="true" />;
+  return <span className={cn(dotClass, className)} data-status={status} aria-hidden="true" />;
 }
 
 function Portrait({ user }: { user: UserMenuUser }) {
   const [failed, setFailed] = useState<string>();
   if (!user.avatarSrc || failed === user.avatarSrc) {
     const initials = user.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join("");
-    return <span className={`${styles.portrait} ${styles.initials}`}>{initials}</span>;
+    return <span className={cn(portraitClass, "grid place-items-center text-[length:calc(var(--face-size)*.36)] leading-none font-medium text-ink-2")}>{initials}</span>;
   }
   // eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic; pass optimized URLs as avatarSrc and avatarSrcSet.
-  return <img className={styles.portrait} src={user.avatarSrc} srcSet={user.avatarSrcSet} alt="" decoding="async" draggable={false} onError={() => setFailed(user.avatarSrc)} />;
+  return <img className={portraitClass} src={user.avatarSrc} srcSet={user.avatarSrcSet} alt="" decoding="async" draggable={false} onError={() => setFailed(user.avatarSrc)} />;
 }
 
 function Face({ user, status, size }: { user: UserMenuUser; status?: UserStatus; size: "sm" | "md" }) {
-  return <span className={styles.face} data-size={size}><Portrait user={user} />{status && <PresenceDot status={status} />}</span>;
+  return <span className="relative inline-grid size-(--face-size) flex-none data-[size=md]:[--dot-size:10px] data-[size=md]:[--face-size:34px] data-[size=sm]:[--dot-size:11px] data-[size=sm]:[--face-size:32px]" data-size={size}><Portrait user={user} />{status && <PresenceDot status={status} className="absolute -right-px -bottom-px shadow-[0_0_0_2px_var(--presence-surface,var(--surface))]" />}</span>;
 }
 
 /** Changing text rises out of a small blur while the old text lifts away. */
 function Rise({ text, reduced }: { text: string; reduced: boolean }) {
   return <AnimatePresence mode="popLayout" initial={false}>
-    <motion.span key={text} className={styles.rise} initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+    <motion.span key={text} className="inline-block whitespace-nowrap" initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.35em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: standard } }}
       transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: enter }}>{text}</motion.span>
   </AnimatePresence>;
 }
 
 function Keys({ keys }: { keys: string[] }) {
-  return <kbd className={styles.keys} aria-hidden="true">{keys.map((key, index) => <kbd key={`${key}-${index}`} className={styles.key}>{key}</kbd>)}</kbd>;
+  return <kbd className="ml-auto inline-flex flex-none items-center gap-px font-body text-xs leading-[inherit] tracking-normal text-ink-3 tabular-nums opacity-80 group-aria-[modal=true]/panel:hidden" aria-hidden="true">{keys.map((key, index) => <kbd key={`${key}-${index}`} className="inline-block min-w-[1.05em] text-center font-[inherit]">{key}</kbd>)}</kbd>;
 }
 
 /** A compact inline switch. It is one stop in the menu: up and down pass over it, left and right choose within it. */
 function Segmented<T extends string>({ label, icon, value, options, onChange, variants }: { label: string; icon: ReactNode; value: T; options: { value: T; label: string; icon: ReactNode }[]; onChange: (value: T) => void; variants?: Variants }) {
   const index = Math.max(0, options.findIndex(option => option.value === value));
-  return <motion.div className={styles.row} data-stop="group" data-label={label} variants={variants}>
-    <span className={styles.icon} aria-hidden="true">{icon}</span>
-    <span className={styles.rowLabel} aria-hidden="true">{label}</span>
-    <div className={styles.segments} role="group" aria-label={label} style={{ "--index": index, "--count": options.length } as CSSProperties}>
-      <span className={styles.thumb} aria-hidden="true" />
+  return <motion.div className="relative flex h-9 items-center gap-2.5 pr-1 pl-2 group-aria-[modal=true]/panel:h-13" data-stop="group" data-label={label} variants={variants}>
+    <span className={cn(iconClass, "[--dot-size:10px]")} aria-hidden="true">{icon}</span>
+    <span className="flex-1 text-[13px] text-ink group-aria-[modal=true]/panel:text-base group-aria-[modal=true]/panel:leading-[inherit]" aria-hidden="true">{label}</span>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- grouped menuitemradio options inside a menu; a fieldset is not allowed there */}
+    <div className="relative isolate inline-grid h-[26px] flex-none auto-cols-(--segment) grid-flow-col rounded-[7px] bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] p-0.5 [--segment:28px] group-aria-[modal=true]/panel:h-[34px] group-aria-[modal=true]/panel:[--segment:40px]" role="group" aria-label={label} style={{ "--index": index, "--count": options.length } as CSSProperties}>
+      {/* The thumb slides under the icons; the group owns the stacking context. */}
+      <span className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) rounded-[5px] bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transform:translateX(calc(var(--index)*100%))] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none" aria-hidden="true" />
       {options.map(option => <button key={option.value} type="button" role="menuitemradio" tabIndex={-1} aria-checked={option.value === value} aria-label={option.label} title={option.label}
-        className={styles.segment} onClick={() => onChange(option.value)}>{option.icon}</button>)}
+        className="m-0 grid cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent p-0 text-ink-3 outline-none [-webkit-tap-highlight-color:transparent] [--dot-size:9px] [--presence-surface:var(--surface)] transition-[color] duration-fast ease-standard hover:text-ink-2 aria-checked:text-ink motion-reduce:transition-none" onClick={() => onChange(option.value)}>{option.icon}</button>)}
     </div>
   </motion.div>;
 }
@@ -353,66 +371,68 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
   const menuProps = { id: menuId, role: "menu", "aria-labelledby": triggerId, tabIndex: -1, onKeyDown };
 
   const content = <>
-    <motion.div className={styles.header} variants={row}>
+    <motion.div className="flex items-center gap-2.5 p-2 group-aria-[modal=true]/panel:px-2 group-aria-[modal=true]/panel:pt-1 group-aria-[modal=true]/panel:pb-3" variants={row}>
       <Face user={user} status={showStatus ? status : undefined} size="md" />
-      <div className={styles.identity}>
-        <div className={styles.nameRow}><span className={styles.name}>{user.name}</span>{user.plan && <span className={styles.plan}>{user.plan}</span>}</div>
-        <span className={styles.email} title={user.email}>{user.email}</span>
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        {/* The name keeps its room; a long plan or role shrinks and truncates first. */}
+        <div className="flex min-w-0 items-center gap-1.5"><span className="min-w-0 flex-[0_1_auto] overflow-hidden text-[13px] leading-[1.25] font-medium tracking-[-.012em] text-ellipsis whitespace-nowrap text-ink">{user.name}</span>{user.plan && <span className="inline-block h-[17px] max-w-[55%] min-w-0 flex-[0_100_auto] overflow-hidden rounded-[4px] border-[.5px] border-(--menu-line) bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] px-[5px] text-[11px] leading-4 font-medium tracking-[-.005em] text-ellipsis whitespace-nowrap text-ink-2">{user.plan}</span>}</div>
+        <span className="overflow-hidden text-xs leading-[1.3] tracking-[-.008em] text-ellipsis whitespace-nowrap text-ink-3" title={user.email}>{user.email}</span>
       </div>
     </motion.div>
-    <div ref={listRef} className={styles.list} onFocus={onListFocus} onPointerMove={onListPointerMove} onPointerLeave={onListPointerLeave}>
-      <motion.span className={styles.highlight} data-tone={highlight?.tone} aria-hidden="true" initial={false}
+    <div ref={listRef} className="relative" onFocus={onListFocus} onPointerMove={onListPointerMove} onPointerLeave={onListPointerLeave}>
+      {/* One highlight follows the pointer and the keyboard. It is the only hover treatment in the menu. */}
+      <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[6px] bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] opacity-0" data-tone={highlight?.tone} aria-hidden="true" initial={false}
         animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }}
         transition={{ default: glide, opacity: { duration: reduced ? 0 : motionTokens.duration.instant } }} />
       {items.length > 0 && <>
-        <div className={styles.separator} role="separator" />
-        {items.map(item => <motion.button key={item.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-label={item.label} variants={row}
+        <hr className={separatorClass} />
+        {items.map(item => <motion.button key={item.label} type="button" role="menuitem" tabIndex={-1} className={itemClass} data-stop="item" data-label={item.label} variants={row}
           onPointerMove={onItemPointerMove} onClick={() => { close(true); item.onSelect?.(); }}>
-          <span className={styles.icon} aria-hidden="true">{item.icon}</span>
-          <span className={styles.itemLabel}>{item.label}</span>
+          <span className={iconClass} aria-hidden="true">{item.icon}</span>
+          <span className="relative inline-flex min-w-0 flex-1">{item.label}</span>
           {item.keys && <Keys keys={item.keys} />}
         </motion.button>)}
       </>}
       {(showTheme || showStatus) && <>
-        <div className={styles.separator} role="separator" />
+        <hr className={separatorClass} />
         {showStatus && <Segmented label="Status" icon={<PresenceDot status={status} />} value={status} onChange={changeStatus}
           options={userStatuses.map(option => ({ ...option, icon: <PresenceDot status={option.value} /> }))} variants={row} />}
         {showTheme && <Segmented label="Theme" icon={<SunMoon size={16} strokeWidth={1.75} />} value={theme} onChange={changeTheme} options={themes} variants={row} />}
       </>}
-      <div className={styles.separator} role="separator" />
-      <motion.button type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-tone="danger" data-label="Sign out" variants={row}
+      <hr className={separatorClass} />
+      <motion.button type="button" role="menuitem" tabIndex={-1} className={itemClass} data-stop="item" data-tone="danger" data-label="Sign out" variants={row}
         aria-busy={signingOut || undefined} onPointerMove={onItemPointerMove} onClick={signOut}>
-        <span className={styles.icon} aria-hidden="true">{signingOut ? <LoaderCircle className={styles.spinner} size={16} strokeWidth={1.75} /> : <LogOut size={16} strokeWidth={1.75} />}</span>
-        <span className={styles.itemLabel}><Rise text={signingOut ? "Signing out" : "Sign out"} reduced={reduced} /></span>
+        <span className={iconClass} aria-hidden="true">{signingOut ? <LoaderCircle className="animate-user-menu-spin motion-reduce:[animation-duration:2.4s]" size={16} strokeWidth={1.75} /> : <LogOut size={16} strokeWidth={1.75} />}</span>
+        <span className="relative inline-flex min-w-0 flex-1"><Rise text={signingOut ? "Signing out" : "Sign out"} reduced={reduced} /></span>
         {signOutKeys && <Keys keys={signOutKeys} />}
       </motion.button>
     </div>
   </>;
 
   const panel = <AnimatePresence>
-    {open && !sheet && <motion.div key="panel" ref={surfaceRef} {...menuProps} className={styles.panel} data-inline={inline || undefined} data-align={align}
+    {open && !sheet && <motion.div key="panel" ref={surfaceRef} {...menuProps} className={panelClass} data-inline={inline || undefined} data-align={align}
       variants={reduced ? stillMotion : panelMotion} initial="closed" animate="open" exit="exit">
       {content}
     </motion.div>}
   </AnimatePresence>;
 
   const bottomSheet = <AnimatePresence>
-    {open && sheet && <motion.div key="scrim" className={styles.scrim} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+    {open && sheet && <motion.div key="scrim" className="fixed inset-0 z-70 bg-[oklch(0%_0_0/.32)] [-webkit-tap-highlight-color:transparent]" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: reduced ? .1 : .2, ease: standard }} onClick={() => close(true)} />}
-    {open && sheet && <motion.div key="sheet" ref={surfaceRef} {...menuProps} className={`${styles.panel} ${styles.sheet}`} aria-modal="true"
+    {open && sheet && <motion.div key="sheet" ref={surfaceRef} {...menuProps} className={sheetClass} aria-modal="true"
       variants={reduced ? stillMotion : sheetMotion} initial="closed" animate="open" exit="exit"
       drag={reduced ? false : "y"} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: .04, bottom: .9 }} dragMomentum={false} onDragEnd={onDragEnd}>
-      <span className={styles.handle} aria-hidden="true" />
+      <span className="mx-auto mt-0 mb-2.5 block h-[5px] w-9 cursor-grab rounded-full bg-line-strong" aria-hidden="true" />
       {content}
     </motion.div>}
   </AnimatePresence>;
 
-  return <span ref={rootRef} className={styles.root}>
-    <button ref={setTriggerRef} id={triggerId} type="button" className={[styles.trigger, className].filter(Boolean).join(" ")} data-state={open ? "open" : "closed"} data-name={showName || undefined}
+  return <span ref={rootRef} className="relative inline-flex flex-none align-middle">
+    <button ref={setTriggerRef} id={triggerId} type="button" className={cn(triggerClass, className)} data-state={open ? "open" : "closed"} data-name={showName || undefined}
       aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={`Account menu, ${user.name}${showStatus ? `, ${statusLabel(status)}` : ""}`}
       onClick={onTriggerClick} onKeyDown={onTriggerKeyDown}>
       <Face user={user} status={showStatus ? status : undefined} size="sm" />
-      {showName && <><span className={styles.triggerName}>{user.name}</span><ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" /></>}
+      {showName && <><span className="max-w-44 overflow-hidden leading-none font-medium text-ellipsis whitespace-nowrap max-sm:hidden">{user.name}</span><ChevronDown className="-ml-0.5 flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-hover/trig:text-ink group-data-[state=open]/trig:text-ink group-data-[state=open]/trig:[transform:rotate(180deg)] max-sm:hidden motion-reduce:transition-none" size={16} strokeWidth={1.75} aria-hidden="true" /></>}
     </button>
     {sheet ? createPortal(bottomSheet, document.body) : inline ? panel : hydrated ? createPortal(panel, document.body) : null}
   </span>;

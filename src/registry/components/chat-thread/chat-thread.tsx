@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { Transition } from "motion/react";
 import { ArrowDown, ArrowUp, FileText, Paperclip, RotateCw, SmilePlus, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./chat-thread.module.css";
+import { cn } from "@/lib/utils";
 
 export interface ChatParticipant {
   id: string;
@@ -183,6 +183,21 @@ const SETTLE = physical(.44, 0), GROW = physical(spring.smooth.visualDuration, 0
 const DEFAULT_REACTIONS = ["👍", "❤️", "😂", "🎉", "👀", "🙏"];
 const STICK_DISTANCE = 48, FAR_DISTANCE = 180;
 
+/** A message row; the first of a group, or the first after a day separator, sits further from what came before. */
+const rowClass = "group/row relative flex items-end gap-2 [[data-day]+&]:mt-2.5";
+const stackClass = "flex max-w-[min(78%,34rem)] min-w-0 flex-col gap-1 max-[420px]:max-w-[84%]";
+const lineClass = "relative flex max-w-full items-center gap-1.5";
+/** The author's face sits in the gutter, level with the bottom of their last bubble rather than the reactions under it. */
+const faceClass = "absolute bottom-0 -left-9 flex";
+/** Bubbles in a group share a soft edge on the author's side, so a run of messages reads as one voice. Incoming bubbles sit on
+ *  the raised surface in dark mode, where the hover fill is too close to the thread behind them. */
+const bubbleClass = (mine: boolean, first: boolean, last: boolean) => cn(
+  "max-w-full rounded-[18px] text-(length:--text-sm) wrap-anywhere whitespace-pre-wrap",
+  mine ? "bg-accent text-on-accent" : "bg-hover text-ink dark:bg-surface",
+  !first && (mine ? "rounded-tr-[6px]" : "rounded-tl-[6px]"),
+  !last && (mine ? "rounded-br-[6px]" : "rounded-bl-[6px]"),
+);
+
 const subscribe = () => () => {};
 function useHydrated() {
   return useSyncExternalStore(subscribe, () => true, () => false);
@@ -218,10 +233,10 @@ function initials(name: string) {
 }
 
 function Avatar({ person, size }: { person: ChatParticipant; size: number }) {
-  return <span className={styles.avatar} style={{ width: size, height: size, fontSize: size * .38 }} aria-hidden="true">
+  return <span className="inline-grid flex-none place-items-center overflow-hidden rounded-full bg-hover font-medium text-ink-2" style={{ width: size, height: size, fontSize: size * .38 }} aria-hidden="true">
     {person.avatar
       // eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic
-      ? <img src={person.avatar} alt="" width={size} height={size} loading="lazy" />
+      ? <img className="size-full object-cover" src={person.avatar} alt="" width={size} height={size} loading="lazy" />
       : initials(person.name)}
   </span>;
 }
@@ -231,7 +246,7 @@ function Count({ value, reduced }: { value: number; reduced: boolean }) {
   const [last, setLast] = useState({ value, direction: 1 });
   if (last.value !== value) setLast({ value, direction: value > last.value ? 1 : -1 });
   const direction = last.value !== value ? (value > last.value ? 1 : -1) : last.direction;
-  return <span className={styles.countRoll}>
+  return <span className="inline-grid overflow-hidden tabular-nums [&>span]:[grid-area:1/1]">
     <AnimatePresence initial={false} mode="popLayout" custom={direction}>
       <motion.span key={value} custom={direction}
         variants={{ in: (dir: number) => ({ opacity: 0, y: reduced ? 0 : dir * 8 }), rest: { opacity: 1, y: 0 }, out: (dir: number) => ({ opacity: 0, y: reduced ? 0 : dir * -8 }) }}
@@ -242,7 +257,8 @@ function Count({ value, reduced }: { value: number; reduced: boolean }) {
 
 /** Three dots that breathe in sequence. Reduced motion shows them still. */
 function TypingDots() {
-  return <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>;
+  const dot = "size-1.5 rounded-full bg-ink-3 animate-chat-thread-breathe motion-reduce:animate-none motion-reduce:opacity-60";
+  return <span className="inline-flex gap-1" aria-hidden="true"><i className={dot} /><i className={dot} style={{ animationDelay: ".16s" }} /><i className={dot} style={{ animationDelay: ".32s" }} /></span>;
 }
 
 function useAutoHeight(mirror: RefObject<HTMLElement | null>, maxHeight: number, reduced: boolean) {
@@ -266,6 +282,8 @@ function useAutoHeight(mirror: RefObject<HTMLElement | null>, maxHeight: number,
 }
 
 type Pending = { id: string; file: File; url?: string };
+/** The textarea and its hidden sizing mirror share one text box, so the mirror measures exactly what the field shows. */
+const fieldText = "m-0 box-border w-full border-0 pt-[9px] pr-1.5 pb-[9px] pl-4 text-(length:--text-base) leading-[22px] tracking-body wrap-break-word whitespace-pre-wrap [word-break:break-word]";
 
 export interface ChatComposerProps {
   onSend: (draft: ChatDraft) => void;
@@ -341,42 +359,43 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
 
   const tray = reduced ? { opacity: 0 } : { opacity: 0, scale: .9, filter: `blur(${blur.subtle}px)` };
 
-  return <div className={[styles.composer, className].filter(Boolean).join(" ")} data-dragging={dragging || undefined}
+  return <div className={cn("grid border-t border-line-soft px-3 pt-2.5 pb-3 transition-[background-color] duration-fast ease-standard", dragging && "bg-accent-tint", className)} data-dragging={dragging || undefined}
     onDragOver={event => { if (allowAttachments && event.dataTransfer.types.includes("Files")) { event.preventDefault(); setDragging(true); } }}
     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false); }}
     onDrop={onDrop}>
     <AnimatePresence initial={false}>
-      {files.length > 0 && <motion.div key="tray" className={styles.trayClip}
+      {files.length > 0 && <motion.div key="tray" className="overflow-hidden"
         initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
         transition={reduced ? { duration: 0 } : { height: GROW, opacity: { duration: duration.fast } }}>
-        <ul className={styles.tray} aria-label={t.attachments}>
+        <ul className="m-0 flex list-none gap-2 overflow-x-auto pt-2 pr-2 pb-2.5 pl-1 [scrollbar-width:none]" aria-label={t.attachments}>
           <AnimatePresence initial={false} mode="popLayout">
-            {files.map(entry => <motion.li key={entry.id} className={styles.pending} layout={!reduced}
+            {files.map(entry => <motion.li key={entry.id} className="relative flex-none" layout={!reduced}
               initial={tray} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={{ ...tray, transition: { duration: duration.exit, ease: standard } }} transition={POP}>
               {entry.url
                 // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-                ? <img className={styles.pendingImage} src={entry.url} alt="" />
-                : <span className={styles.pendingFile}><FileText size={16} strokeWidth={1.75} aria-hidden="true" /><span className={styles.pendingName}>{entry.file.name}</span><span className={styles.pendingSize}>{formatBytes(entry.file.size)}</span></span>}
-              <button type="button" className={styles.remove} aria-label={t.removeFile(entry.file.name)} onClick={() => remove(entry.id)}><X size={12} strokeWidth={2.25} /></button>
+                ? <img className="block size-14 rounded-[12px] object-cover" src={entry.url} alt="" />
+                : <span className="box-border grid h-14 w-[168px] grid-cols-[auto_minmax(0,1fr)] content-center gap-x-2 rounded-[12px] border border-line bg-surface px-3 [&>svg]:row-span-2 [&>svg]:self-center [&>svg]:text-ink-2"><FileText size={16} strokeWidth={1.75} aria-hidden="true" /><span className="truncate text-(length:--text-xs) font-medium">{entry.file.name}</span><span className="text-(length:--text-xs) text-ink-3 tabular-nums">{formatBytes(entry.file.size)}</span></span>}
+              <button type="button" className="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-full border-2 border-surface bg-ink p-0 text-page" aria-label={t.removeFile(entry.file.name)} onClick={() => remove(entry.id)}><X size={12} strokeWidth={2.25} /></button>
             </motion.li>)}
           </AnimatePresence>
         </ul>
       </motion.div>}
     </AnimatePresence>
-    <div className={styles.inputRow}>
+    <div className="flex items-end gap-1.5">
       {allowAttachments && <>
-        <button type="button" className={styles.attach} aria-label={t.attach} disabled={disabled} onClick={() => pickerRef.current?.click()}><Paperclip size={18} strokeWidth={1.75} /></button>
+        <button type="button" className="mb-px grid size-10 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]" aria-label={t.attach} disabled={disabled} onClick={() => pickerRef.current?.click()}><Paperclip size={18} strokeWidth={1.75} /></button>
         <input ref={pickerRef} type="file" multiple accept={accept} hidden onChange={event => { add(event.target.files); event.target.value = ""; }} />
       </>}
-      <div className={styles.box}>
-      <motion.div className={styles.field} style={{ height }}>
-        <div ref={mirrorRef} className={styles.mirror} aria-hidden="true">{text}{"\u200b"}</div>
-        <textarea ref={areaRef} className={styles.textarea} value={text} rows={1} placeholder={placeholder} disabled={disabled} aria-label={placeholder}
+      {/* The field and the send button share one rounded box; the button rides the bottom edge as the text grows. */}
+      <div className={cn("relative flex min-w-0 flex-1 items-end rounded-[21px] border bg-surface transition-[border-color,background-color] duration-fast ease-standard", dragging ? "border-dashed border-accent" : "border-line focus-within:border-line-strong")}>
+      <motion.div className="relative min-w-0 flex-1 overflow-hidden rounded-[20px]" style={{ height }}>
+        <div ref={mirrorRef} className={cn(fieldText, "pointer-events-none invisible absolute top-0 left-0")} aria-hidden="true">{text}{"\u200b"}</div>
+        <textarea ref={areaRef} className={cn(fieldText, "absolute inset-0 block h-full resize-none overflow-y-auto bg-transparent text-ink outline-none [scrollbar-width:none] placeholder:text-ink-3")} value={text} rows={1} placeholder={placeholder} disabled={disabled} aria-label={placeholder}
           onChange={event => setText(event.target.value)} onKeyDown={onKeyDown} onPaste={onPaste} />
       </motion.div>
-      <button type="button" className={styles.send} data-ready={ready || undefined} aria-label={t.send} aria-disabled={!ready} onClick={send}>
+      <button type="button" className={cn("relative mr-1 mb-1 grid size-8 flex-none place-items-center overflow-hidden rounded-full border-0 p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]", ready ? "cursor-pointer bg-accent text-on-accent active:[transform:scale(.92)]" : "cursor-default bg-transparent text-ink-3")} data-ready={ready || undefined} aria-label={t.send} aria-disabled={!ready} onClick={send}>
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.span key={sent} className={styles.sendIcon}
+          <motion.span key={sent} className="grid place-items-center [grid-area:1/1]"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -18, transition: { duration: duration.fast, ease: standard } }}
             transition={reduced ? { duration: duration.fast } : spring.snappy}>
             <ArrowUp size={16} strokeWidth={2.25} />
@@ -544,15 +563,17 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
 
   const arrive = (mine: boolean) => reduced ? { opacity: 0 } : { opacity: 0, scale: .92, y: 14, x: mine ? 8 : -8, filter: `blur(${blur.subtle}px)` };
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")}>
-    <div className={styles.viewport}>
-      <div ref={scrollRef} className={styles.scroller} onScroll={onScroll} data-chat-scroller="">
-        <div className={styles.track}>
-          <motion.div ref={contentRef} className={styles.content} style={{ y }}>
-            <ol className={styles.list} role="log" aria-label={label} aria-live="polite" aria-relevant="additions">
+  return <div className={cn("flex h-full min-h-0 flex-col font-body text-(length:--text-sm) leading-body tracking-body text-ink", className)}>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable] [scrollbar-width:thin]" onScroll={onScroll} data-chat-scroller="">
+        {/* The content springs up from where it was when the thread grows; the clip keeps that travel out of the scroll range. */}
+        <div className="overflow-clip">
+          <motion.div ref={contentRef} className="px-4 pt-3 pb-3.5 will-change-transform max-[420px]:px-3" style={{ y }}>
+            <ol className="m-0 flex list-none flex-col p-0" role="log" aria-label={label} aria-live="polite" aria-relevant="additions">
               <AnimatePresence initial={false}>
                 {rows.map(row => {
-                  if (row.type === "day") return <li key={row.key} className={styles.day}><span suppressHydrationWarning>{row.label}</span></li>;
+                  // Before hydration the label is empty; a no-break space keeps the separator's height.
+                  if (row.type === "day") return <li key={row.key} className="flex items-center gap-3 px-1 pt-5 pb-1 text-(length:--text-xs) font-medium text-ink-3 before:h-px before:flex-1 before:bg-line-soft before:content-[''] after:h-px after:flex-1 after:bg-line-soft after:content-[''] first:pt-1" data-day=""><span suppressHydrationWarning>{row.label || "\u00a0"}</span></li>;
                   const { message, author, mine, first, last, index } = row;
                   const date = toDate(message.createdAt);
                   const seenBy = receipts.get(message.id) ?? [];
@@ -560,44 +581,44 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                   const status = message.status === "failed" ? "failed" : message.status === "sending" ? "sending" : readIndex >= index ? "read" : message.status ?? "sent";
                   const images = message.attachments?.filter(entry => entry.kind === "image" && entry.url) ?? [];
                   const files = message.attachments?.filter(entry => entry.kind !== "image" || !entry.url) ?? [];
-                  return <motion.li key={row.key} className={styles.row} data-mine={mine || undefined} data-first={first || undefined} data-last={last || undefined} data-failed={message.status === "failed" || undefined}
+                  return <motion.li key={row.key} className={cn(rowClass, first ? "mt-3.5" : "mt-0.5", mine && "justify-end")} data-chat-row="" data-mine={mine || undefined} data-first={first || undefined} data-last={last || undefined} data-failed={message.status === "failed" || undefined}
                     initial={arrive(mine)} animate={{ opacity: 1, scale: 1, y: 0, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: duration.exit } }}
                     transition={reduced ? { duration: duration.fast } : { ...ARRIVE, opacity: { duration: duration.standard, ease: enter }, filter: { duration: duration.standard, ease: enter } }}
                     style={{ transformOrigin: mine ? "100% 100%" : "0 100%" }}>
-                    {!mine && <div className={styles.gutter} />}
-                    <div className={styles.stack}>
-                      {first && <p className={styles.meta}>
-                        {!mine && <span className={styles.author}>{author.name}</span>}
+                    {!mine && <div className="w-7 flex-none self-end" />}
+                    <div className={cn(stackClass, mine ? "items-end" : "items-start")}>
+                      {first && <p className="m-0 mb-0.5 flex items-baseline gap-1.5 px-3 text-(length:--text-xs) text-ink-3 tabular-nums">
+                        {!mine && <span className="font-medium text-ink-2">{author.name}</span>}
                         <time dateTime={date.toISOString()} suppressHydrationWarning>{hydrated ? time.format(date) : ""}</time>
                       </p>}
-                      <div className={styles.line}>
-                        {!mine && last && <span className={styles.face}><Avatar person={author} size={28} /></span>}
-                        <div className={styles.parts}>
-                          {images.length > 0 && <div className={styles.gallery} data-count={Math.min(images.length, 4)}>
-                            {images.slice(0, 4).map((image, at) => <a key={image.id} className={styles.image} href={image.url} target="_blank" rel="noreferrer"
+                      <div className={cn(lineClass, mine && "flex-row-reverse")}>
+                        {!mine && last && <span className={faceClass}><Avatar person={author} size={28} /></span>}
+                        <div className={cn("flex min-w-0 flex-col gap-1", mine ? "items-end" : "items-start")}>
+                          {images.length > 0 && <div className={cn("grid w-[min(240px,100%)] gap-[3px]", images.length === 1 ? "grid-cols-1" : "grid-cols-2 overflow-hidden rounded-[16px]")} data-count={Math.min(images.length, 4)}>
+                            {images.slice(0, 4).map((image, at) => <a key={image.id} className={cn("relative block overflow-hidden bg-hover", images.length === 1 ? "aspect-[4/3] rounded-[16px]" : "rounded-[6px]", images.length > 1 && (Math.min(images.length, 4) === 3 && at === 0 ? "col-span-2 aspect-[2/1]" : "aspect-square"))} href={image.url} target="_blank" rel="noreferrer"
                               style={images.length === 1 && image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}>
                               {/* eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic */}
-                              <img src={image.url} alt={image.alt ?? image.name} loading="lazy" />
-                              {at === 3 && images.length > 4 && <span className={styles.more}>+{images.length - 4}</span>}
+                              <img className="block size-full object-cover" src={image.url} alt={image.alt ?? image.name} loading="lazy" />
+                              {at === 3 && images.length > 4 && <span className="absolute inset-0 grid place-items-center bg-[oklch(0%_0_0/.45)] text-(length:--text-lg) font-medium text-white">+{images.length - 4}</span>}
                             </a>)}
                           </div>}
-                          {files.map(file => <a key={file.id} className={styles.file} href={file.url} download={file.name} target="_blank" rel="noreferrer">
+                          {files.map(file => <a key={file.id} className="flex max-w-full items-center gap-2.5 rounded-[16px] border border-line bg-surface py-[9px] pr-3.5 pl-[11px] text-ink no-underline transition-[background-color] duration-fast ease-standard hover:bg-hover [&>svg]:flex-none [&>svg]:text-ink-2" href={file.url} download={file.name} target="_blank" rel="noreferrer">
                             <FileText size={18} strokeWidth={1.75} aria-hidden="true" />
-                            <span className={styles.fileText}><span className={styles.fileName}>{file.name}</span>{file.size !== undefined && <span className={styles.fileSize}>{formatBytes(file.size)}</span>}</span>
+                            <span className="grid min-w-0"><span className="truncate font-medium">{file.name}</span>{file.size !== undefined && <span className="text-(length:--text-xs) text-ink-3 tabular-nums">{formatBytes(file.size)}</span>}</span>
                           </a>)}
-                          {message.text && <div className={styles.bubble} title={hydrated ? date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : undefined}>{message.text}</div>}
+                          {message.text && <div className={cn(bubbleClass(mine, first, last), "pt-2 pr-[13px] pb-[9px] pl-[13px]", message.status === "failed" && "opacity-60")} title={hydrated ? date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : undefined}>{message.text}</div>}
                         </div>
                         <ReactionPicker open={picker === message.id} mine={mine} reactions={reactions} reduced={reduced} labels={t} id={`${uid}-picker-${message.id}`}
                           onToggle={() => setPicker(current => current === message.id ? null : message.id)} onClose={() => setPicker(null)} onPick={emoji => react(message.id, emoji)} />
                       </div>
                       <AnimatePresence initial={false}>
-                        {!!message.reactions?.length && <motion.div key="reactions" className={styles.reactionClip}
+                        {!!message.reactions?.length && <motion.div key="reactions" className={cn("-mx-1 -my-0.5 overflow-hidden py-0.5", mine ? "pr-2 pl-1" : "pr-1 pl-2")}
                           initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : { height: GROW, opacity: { duration: duration.fast } }}>
-                          <ul className={styles.reactions} aria-label={t.reactions}>
+                          <ul className={cn("m-0 flex list-none flex-wrap gap-1 p-0", mine && "justify-end")} aria-label={t.reactions}>
                             <AnimatePresence initial={false} mode="popLayout">
                               {message.reactions.map(reaction => <motion.li key={reaction.emoji} layout={!reduced}
                                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .6 }} transition={POP}>
-                                <button type="button" className={styles.reaction} aria-pressed={!!reaction.mine} aria-label={t.reactionCount(reaction.emoji, reaction.count, !!reaction.mine)} onClick={() => react(message.id, reaction.emoji)}>
+                                <button type="button" className={cn("inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-full border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:[transform:scale(.95)] [&>span:first-child]:text-[14px]", reaction.mine ? "border-[color-mix(in_oklab,var(--accent)_28%,transparent)] bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))] text-ink" : "border-line-soft bg-surface text-ink-2")} aria-pressed={!!reaction.mine} aria-label={t.reactionCount(reaction.emoji, reaction.count, !!reaction.mine)} onClick={() => react(message.id, reaction.emoji)}>
                                   <span aria-hidden="true">{reaction.emoji}</span><Count value={reaction.count} reduced={reduced} />
                                 </button>
                               </motion.li>)}
@@ -605,13 +626,13 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                           </ul>
                         </motion.div>}
                       </AnimatePresence>
-                      {(showStatus || seenBy.length > 0) && <div className={styles.receipts}>
-                        {showStatus && <span className={styles.status} data-status={status}>
-                          {status === "failed" ? <>{t.failed}{onRetry && <button type="button" className={styles.retry} onClick={() => onRetry(message.id)}><RotateCw size={12} strokeWidth={2} aria-hidden="true" />{t.retry}</button>}</>
+                      {(showStatus || seenBy.length > 0) && <div className="flex min-h-4 items-center gap-1.5 px-1.5 pt-px pb-0 text-(length:--text-xs) text-ink-3">
+                        {showStatus && <span className={cn(status === "failed" && "inline-flex items-center gap-2 text-red")} data-status={status}>
+                          {status === "failed" ? <>{t.failed}{onRetry && <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 leading-4 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color] duration-fast ease-standard hover:border-line-strong hover:bg-hover [&>svg]:text-ink-2" onClick={() => onRetry(message.id)}><RotateCw size={12} strokeWidth={2} aria-hidden="true" />{t.retry}</button>}</>
                             : t[status]}
                         </span>}
-                        {seenBy.length > 0 && <span className={styles.readers} aria-label={t.readBy(seenBy.map(entry => entry.name))}>
-                          {seenBy.map(entry => <motion.span key={entry.id} layoutId={reduced ? undefined : `${uid}-receipt-${entry.id}`} className={styles.reader} transition={SETTLE}>
+                        {seenBy.length > 0 && <span className="inline-flex" aria-label={t.readBy(seenBy.map(entry => entry.name))}>
+                          {seenBy.map(entry => <motion.span key={entry.id} layoutId={reduced ? undefined : `${uid}-receipt-${entry.id}`} className="inline-flex rounded-full shadow-[0_0_0_2px_var(--surface)] not-first:-ml-1" transition={SETTLE}>
                             <Avatar person={entry} size={16} />
                           </motion.span>)}
                         </span>}
@@ -619,26 +640,27 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                     </div>
                   </motion.li>;
                 })}
-                {typers.length > 0 && <motion.li key="typing" className={styles.row} data-first data-last aria-hidden="true"
+                {typers.length > 0 && <motion.li key="typing" className={cn(rowClass, "mt-3.5")} data-first data-last aria-hidden="true"
                   initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, transition: { duration: duration.exit, ease: standard } }}
                   transition={reduced ? { duration: duration.fast } : spring.snappy} style={{ transformOrigin: "0 100%" }}>
-                  <div className={styles.gutter} />
-                  <div className={styles.stack}><div className={styles.line}><span className={styles.face}><Avatar person={typers[0]!} size={28} /></span><div className={`${styles.bubble} ${styles.typing}`}><TypingDots /></div></div></div>
+                  <div className="w-7 flex-none self-end" />
+                  <div className={cn(stackClass, "items-start")}><div className={lineClass}><span className={faceClass}><Avatar person={typers[0]!} size={28} /></span><div className={cn(bubbleClass(false, true, true), "box-border grid h-9 place-items-center px-3.5")}><TypingDots /></div></div></div>
                 </motion.li>}
               </AnimatePresence>
             </ol>
           </motion.div>
         </div>
       </div>
-      <span className={styles.srOnly} role="status">{typingLabel}</span>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+      <span className="sr-only" role="status">{typingLabel}</span>
       <AnimatePresence>
-        {pill && <motion.button key="pill" type="button" className={styles.pill} onClick={() => scrollToBottom()} layout={!reduced} style={{ borderRadius: 16 }}
+        {pill && <motion.button key="pill" type="button" className="absolute bottom-3 left-1/2 z-6 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-[11px] text-(length:--text-xs) font-medium whitespace-nowrap text-ink shadow-floating [-webkit-tap-highlight-color:transparent] active:scale-97" onClick={() => scrollToBottom()} layout={!reduced} style={{ borderRadius: 16 }}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: .94, transition: { duration: duration.exit, ease: standard } }}
           transition={reduced ? { duration: duration.fast } : { ...spring.morph, opacity: { duration: duration.fast } }}>
           {/* Icon and label hold their own size while the pill's width morphs, so the text never stretches. */}
-          <motion.span className={styles.pillIcon} layout={reduced ? false : "position"} transition={spring.morph}><ArrowDown size={14} strokeWidth={2} aria-hidden="true" /></motion.span>
+          <motion.span className="inline-grid place-items-center" layout={reduced ? false : "position"} transition={spring.morph}><ArrowDown size={14} strokeWidth={2} aria-hidden="true" /></motion.span>
           <AnimatePresence initial={false} mode="popLayout">
-            <motion.span key={unread > 0 ? "new" : "latest"} layout={reduced ? false : "position"} initial={{ opacity: 0, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: `blur(${blur.subtle}px)` }} transition={{ duration: duration.fast }}>
+            <motion.span key={unread > 0 ? "new" : "latest"} className="inline-flex gap-[.3em]" layout={reduced ? false : "position"} initial={{ opacity: 0, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: `blur(${blur.subtle}px)` }} transition={{ duration: duration.fast }}>
               {unread > 0 ? withCount(t.newMessages(unread), unread, <Count value={unread} reduced={reduced} />) : t.jumpToLatest}
             </motion.span>
           </AnimatePresence>
@@ -681,15 +703,21 @@ function ReactionPicker({ open, mine, reactions, reduced, labels, id, onToggle, 
     wrapRef.current?.querySelector<HTMLElement>(`[data-emoji-index='${next}']`)?.focus();
   };
 
-  return <div ref={wrapRef} className={styles.pickerWrap} data-open={open || undefined} data-below={below || undefined}>
-    <button ref={triggerRef} type="button" className={styles.reactButton} aria-label={labels.addReaction} aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
+  // The picker positions against the whole line, so it opens over the bubble and stays inside the thread.
+  return <div ref={wrapRef} className="static flex-none" data-open={open || undefined} data-below={below || undefined}>
+    {/* The reaction button waits beside the bubble and shows on hover or keyboard focus. */}
+    <button ref={triggerRef} type="button" className={cn("grid size-7 cursor-pointer place-items-center rounded-full border-0 p-0 [-webkit-tap-highlight-color:transparent] transition-[opacity,background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink",
+      open ? "bg-hover text-ink opacity-100" : "bg-transparent text-ink-3 opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:[[data-chat-row]:not(:focus-within)_&]:opacity-70")} aria-label={labels.addReaction} aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
       <SmilePlus size={16} strokeWidth={1.75} />
     </button>
     <AnimatePresence>
-      {open && <motion.div id={id} role="group" aria-label={labels.reactions} className={styles.picker} data-mine={mine || undefined} onKeyDown={onKeyDown}
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of emoji buttons, not form fields; a fieldset would add form semantics */}
+      {open && <motion.div id={id} role="group" aria-label={labels.reactions} className={cn("absolute z-5 flex gap-0.5 rounded-full border border-line bg-surface p-1 shadow-floating",
+          below ? "top-[calc(100%_+_6px)]" : "bottom-[calc(100%_+_6px)]", mine ? "-left-1" : "-right-1",
+          below ? (mine ? "origin-[18px_0]" : "origin-[calc(100%_-_18px)_0]") : (mine ? "origin-[18px_100%]" : "origin-[calc(100%_-_18px)_100%]"))} data-mine={mine || undefined} onKeyDown={onKeyDown}
         initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .85, y: below ? -6 : 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: below ? -4 : 4, transition: { duration: duration.exit, ease: standard } }}
         transition={reduced ? { duration: duration.fast } : POP}>
-        {reactions.map((emoji, index) => <motion.button key={emoji} type="button" className={styles.emoji} aria-label={labels.reactWith(emoji)} data-emoji-index={index} tabIndex={index === active ? 0 : -1}
+        {reactions.map((emoji, index) => <motion.button key={emoji} type="button" className="grid size-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[19px] leading-none [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:[transform:scale(1.12)] focus-visible:bg-hover active:[transform:scale(.9)]" aria-label={labels.reactWith(emoji)} data-emoji-index={index} tabIndex={index === active ? 0 : -1}
           initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...POP, delay: reduced ? 0 : index * .025 }}
           onFocus={() => setActive(index)} onClick={() => onPick(emoji)}>{emoji}</motion.button>)}
       </motion.div>}

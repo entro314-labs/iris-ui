@@ -13,7 +13,7 @@ import {
 } from "react";
 import type { InputHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./combobox.module.css";
+import { cn } from "@/lib/utils";
 
 export interface ComboboxOption {
   value: string;
@@ -35,6 +35,9 @@ export interface ComboboxProps
   className?: string;
 }
 
+/* Arrow keys move the highlight often, so it changes almost instantly. */
+const optionClass = "flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
+
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */
 function AutoHeight({ children, reduceMotion }: { children: ReactNode; reduceMotion: boolean | null }) {
   const innerRef = useRef<HTMLDivElement>(null);
@@ -46,7 +49,7 @@ function AutoHeight({ children, reduceMotion }: { children: ReactNode; reduceMot
     observer.observe(inner);
     return () => observer.disconnect();
   }, []);
-  return <motion.div className={styles.autoHeight} initial={false} animate={{ height }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}><div ref={innerRef}>{children}</div></motion.div>;
+  return <motion.div className="overflow-hidden" initial={false} animate={{ height }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}><div ref={innerRef}>{children}</div></motion.div>;
 }
 
 export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
@@ -194,15 +197,17 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
 
   return (
-    <div ref={rootRef} className={styles.field}>
-      <label htmlFor={controlId}>{label}</label>
-      <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
-        <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+    <div ref={rootRef} className="relative grid min-w-0 gap-2">
+      <label htmlFor={controlId} className="text-(length:--text-sm) font-medium">{label}</label>
+      {/* Open keeps the strong border and fill over the focus border, as long as the menu shows. */}
+      <div className={cn("relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)] motion-reduce:transition-none", open ? "border-line-strong bg-hover" : "focus-within:border-accent", !disabled && "hover:border-line-strong hover:bg-hover", disabled && "cursor-not-allowed opacity-50", className)}>
+        <Search className="flex-[0_0_auto] text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
         <input
           {...inputProps}
           ref={inputRef}
           id={controlId}
           type="text"
+          className="w-full min-w-0 border-0 bg-transparent p-0 text-(length:--text-sm) text-ink outline-none placeholder:text-ink-3"
           role="combobox"
           value={inputValue}
           // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
@@ -229,7 +234,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           {selectedOption && !disabled && (
             <motion.button
               type="button"
-              className={styles.clear}
+              className="grid size-[22px] flex-[0_0_auto] place-items-center rounded-control border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:[--focus-outline-offset:1px] motion-reduce:transition-none"
               aria-label="Clear selection"
               onMouseDown={event => event.preventDefault()}
               onClick={clear}
@@ -242,28 +247,31 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             </motion.button>
           )}
         </AnimatePresence>
-        <ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" />
+        <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", open && "rotate-180")} size={16} strokeWidth={1.75} aria-hidden="true" />
       </div>
-      {description && <span id={hintId} className={styles.hint}>{description}</span>}
+      {description && <span id={hintId} className="text-(length:--text-xs) text-ink-3">{description}</span>}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            className={styles.popover}
+            className="absolute top-[calc(100%+8px)] right-0 left-0 z-80 origin-top overflow-hidden rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating will-change-[transform,opacity]"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: reduceMotion ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } }}
             exit={{ opacity: 0, ...(reduceMotion ? {} : { y: -4, scale: 0.98 }), transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
             role="presentation"
           >
             <AutoHeight reduceMotion={reduceMotion}>
-            <div id={listboxId} className={styles.listbox} role="listbox" aria-label={`${label} options`}>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the input owns focus and points into this listbox */}
+            <div id={listboxId} className="max-h-[min(300px,40vh)] overflow-y-auto overscroll-contain" role="listbox" aria-label={`${label} options`}>
               {filteredOptions.length ? filteredOptions.map((option, index) => (
+                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the input handles the keys
                 <div
                   key={option.value}
                   ref={(element) => { optionRefs.current[option.value] = element; }}
                   id={`${controlId}-option-${option.value}`}
-                  className={styles.option}
+                  className={optionClass}
                   data-active={index === activeIndex ? "true" : undefined}
                   data-disabled={option.disabled ? "true" : undefined}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
                   role="option"
                   aria-selected={option.value === selectedValue}
                   aria-disabled={option.disabled || undefined}
@@ -272,9 +280,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   onClick={() => choose(option)}
                 >
                   <span>{option.label}</span>
-                  {option.value === selectedValue && <Check className={styles.check} size={16} strokeWidth={1.75} aria-hidden="true" />}
+                  {option.value === selectedValue && <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />}
                 </div>
-              )) : <motion.div className={styles.empty} role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
+              ))
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a live region inside the listbox popover
+                : <motion.div className="p-3 text-(length:--text-sm) text-ink-3" role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
             </div>
             </AutoHeight>
           </motion.div>

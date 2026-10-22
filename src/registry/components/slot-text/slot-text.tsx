@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, usePresence, useReducedMotion, useTransform, useVelocity } from "motion/react";
-import styles from "./slot-text.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * Text and numbers that spin into their new value like slot machine reels. Every character is a reel; digits count through
@@ -35,7 +35,7 @@ const UPPER = LOWER.toUpperCase();
 /** Fast out, long soft landing, never past the target. */
 const LANDING = [.12, .8, .16, 1] as const;
 const subscribe = () => () => {};
-/** Cell pitch in em. Keep in sync with .cell in the stylesheet. */
+/** Cell pitch in em. Keep in sync with the cell height (h-[1.6em]) below. */
 const CELL = 1.6;
 
 function useReducedFlag() {
@@ -134,11 +134,13 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
     return () => exit.stop();
   }, [isPresent, safeToRemove, width, reduced]);
 
-  return <motion.span className={styles.slot} style={{ width }} data-exiting={isPresent ? undefined : ""}>
-    <span ref={sizer} className={styles.sizer}>{char === " " ? "\u00a0" : char}</span>
-    <span className={styles.window}>
-      <motion.span className={styles.strip} style={{ transform: y, filter: blur }}>
-        {reel.strip.map((cell, i) => <span key={i} className={styles.cell}>{cell === " " ? "\u00a0" : cell}</span>)}
+  // Each slot holds one character. Its width follows the character on a spring, so the word never resizes in one frame.
+  return <motion.span className="relative inline-block h-[1.15em] flex-none overflow-visible" style={{ width }} data-exiting={isPresent ? undefined : ""}>
+    <span ref={sizer} className="pointer-events-none invisible inline-block whitespace-pre">{char === " " ? "\u00a0" : char}</span>
+    {/* The window reaches a little past the line so glyphs fade at the edges instead of being cut. */}
+    <span className="absolute -inset-x-[.08em] -inset-y-[.22em] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_.24em,#000_calc(100%_-_.24em),transparent)]">
+      <motion.span className="absolute top-[calc(.22em_-_.225em)] right-[.08em] left-[.08em] flex flex-col items-center will-change-transform" style={{ transform: y, filter: blur }}>
+        {reel.strip.map((cell, i) => <span key={i} className="box-border block h-[1.6em] pt-[.225em] leading-[1.15] whitespace-pre">{cell === " " ? "\u00a0" : cell}</span>)}
       </motion.span>
     </span>
   </motion.span>;
@@ -160,9 +162,9 @@ export function SlotText({ value, format, duration = .9, stagger = .07, spins = 
     setTrend({ value, rising: typeof value === "number" && typeof trend.value === "number" ? value >= trend.value : true });
   }
 
-  return <span className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
-    <span className={styles.srOnly} aria-live={announce ? "polite" : undefined}>{text}</span>
-    <span className={styles.reels} aria-hidden="true">
+  return <span className={cn("relative inline-block align-bottom leading-[1.15] whitespace-nowrap tabular-nums", className)} style={style}>
+    <span className="sr-only" aria-live={announce ? "polite" : undefined}>{text}</span>
+    <span className="inline-flex h-[1.15em] items-start" aria-hidden="true">
       <AnimatePresence initial={false}>
         {chars.map((char, i) => <Reel
           key={keyOf(i)}

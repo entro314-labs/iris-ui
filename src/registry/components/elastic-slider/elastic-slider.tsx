@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity, type MotionStyle } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./elastic-slider.module.css";
+import { cn } from "@/lib/utils";
 
 export interface ElasticSliderMark { value: number; label?: string; }
 
@@ -47,7 +47,7 @@ const thumbSpring = physical(spring.snappy);
 const snapBack = physical({ visualDuration: .5, bounce: .42 }, .05);
 /** Pixels the track may stretch past a limit, the pixel reach of a detent, and the speed a key press at a limit hits the wall with. */
 const STRETCH = 26, DETENT_PX = 7, BUMP_PX = 260;
-/** iOS style resistance: each pixel past the limit gives less, and never more than `limit`. */
+/** Rubber-band resistance, as in overscroll: each pixel past the limit gives less, and never more than `limit`. */
 const rubber = (distance: number, limit = STRETCH) => Math.sign(distance) * (1 - 1 / (Math.abs(distance) * .55 / limit + 1)) * limit;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const decimalsOf = (value: number) => (String(value).split(".")[1] ?? "").length;
@@ -61,6 +61,8 @@ const bubbleEnter = { ...spring.snappy, opacity: { duration: duration.fast, ease
  * A single value slider made of something that gives. The thumb swells under the finger, the track stretches like rubber past either
  * end and springs back with the release velocity, a value tag hangs off the thumb and sways with its speed, and marks act as detents
  * the thumb clicks into. Arrows, Shift+arrows, PageUp, PageDown, Home, and End work as in a native range input.
+ * Set `--elastic-thumb` and `--elastic-track` on the root to resize. While the tag rides the thumb it carries the value, so the readout
+ * beside the label steps back.
  */
 export function ElasticSlider({ label, value, defaultValue, onValueChange, onValueCommit, min = 0, max = 100, step: stepProp = 1, largeStep, marks, format, showValue = true, startIcon, endIcon, name, disabled, className }: ElasticSliderProps) {
   const reduced = useReducedMotion() ?? false;
@@ -255,37 +257,41 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
   const labelled = markList.filter(mark => mark.label);
   const bubble = dragging || keyed || linger;
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-dragging={dragging || undefined} data-tag={bubble || undefined} data-marks={labelled.length > 0 || undefined}>
-    <div className={styles.header}>
-      <span id={labelId} className={styles.label}>{label}</span>
-      {showValue && <span className={styles.readout} aria-hidden="true">{text}</span>}
+  return <div className={cn("group/elastic grid w-full min-w-0 gap-2 text-sm leading-body tracking-body text-ink select-none [--elastic-thumb:24px] [--elastic-track:8px] data-disabled:opacity-50 data-dragging:cursor-grabbing", className)} data-disabled={disabled || undefined} data-dragging={dragging || undefined} data-tag={bubble || undefined} data-marks={labelled.length > 0 || undefined}>
+    <div className="flex min-w-0 items-baseline justify-between gap-4">
+      <span id={labelId} className="min-w-0 font-medium">{label}</span>
+      {showValue && <span className="flex-none whitespace-nowrap text-ink-2 tabular-nums transition-opacity duration-fast ease-standard group-data-tag/elastic:opacity-0" aria-hidden="true">{text}</span>}
     </div>
-    <div className={styles.body}>
-      {startIcon && <motion.span className={styles.start} style={{ x: startShift }} aria-hidden="true">{startIcon}</motion.span>}
-      <div className={styles.control} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} onMouseDown={event => event.preventDefault()}>
-        <div ref={trackRef} className={styles.rail}>
-          <motion.div className={styles.track} style={{ scaleX, scaleY, originX }}>
-            <motion.div className={styles.fill} style={{ clipPath }} />
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
+      {startIcon && <motion.span className="mr-3 flex text-ink-3 will-change-transform [grid-area:1/1]" style={{ x: startShift }} aria-hidden="true">{startIcon}</motion.span>}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the pointer surface around the track; keyboard access lives on the role="slider" thumb */}
+      <div className="relative h-control-md cursor-pointer touch-pan-y [grid-area:1/2] [-webkit-tap-highlight-color:transparent] group-data-dragging/elastic:cursor-grabbing group-data-disabled/elastic:cursor-not-allowed" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} onMouseDown={event => event.preventDefault()}>
+        <div ref={trackRef} className="absolute top-1/2 right-[calc(var(--elastic-thumb)/2)] left-[calc(var(--elastic-thumb)/2)] mt-[calc(var(--elastic-track)/-2)] h-(--elastic-track)">
+          <motion.div className="absolute inset-0 rounded-full bg-control-track will-change-transform" style={{ scaleX, scaleY, originX }}>
+            <motion.div className="absolute inset-0 rounded-[inherit] bg-control-fill" style={{ clipPath }} />
           </motion.div>
-          {markList.filter(mark => mark.value > min && mark.value < max).map(mark => <span key={mark.value} ref={node => { if (node) tickRefs.current.set(mark.value, node); else tickRefs.current.delete(mark.value); }} className={styles.tick} data-on={mark.value <= current || undefined} style={{ left: `${pct(mark.value)}%` }} />)}
+          {markList.filter(mark => mark.value > min && mark.value < max).map(mark => <span key={mark.value} ref={node => { if (node) tickRefs.current.set(mark.value, node); else tickRefs.current.delete(mark.value); }} className="pointer-events-none absolute top-1/2 -mt-0.5 -ml-0.5 size-1 rounded-full bg-[color-mix(in_oklab,var(--ink)_32%,transparent)] transition-[background-color] duration-fast ease-standard data-on:bg-[color-mix(in_oklab,var(--control-glyph)_60%,transparent)] motion-reduce:transition-none" data-on={mark.value <= current || undefined} style={{ left: `${pct(mark.value)}%` }} />)}
         </div>
-        <div className={styles.thumbs}>
-          <motion.div className={styles.layer} style={{ x: bubbleX }}>
-            <motion.span className={styles.bubbleAnchor} style={{ x: over, "--at": bubbleAt } as MotionStyle}>
-              <AnimatePresence>{bubble && <motion.span key="bubble" className={styles.bubble} aria-hidden="true" style={{ rotate }} initial={reduced ? { opacity: 0 } : bubbleIn} animate={bubbleRest} exit={reduced ? { opacity: 0, transition: { duration: duration.instant } } : bubbleOut} transition={reduced ? { duration: .15 } : bubbleEnter}>{text}</motion.span>}</AnimatePresence>
+        <div className="pointer-events-none absolute inset-x-[calc(var(--elastic-thumb)/2)] inset-y-0 @container">
+          <motion.div className="absolute inset-0" style={{ x: bubbleX }}>
+            {/* The tag centers on the thumb until it would pass the component's edge, then holds there; it hangs from its bottom edge, so a swing pivots on the thumb. */}
+            <motion.span className="pointer-events-none absolute right-0 bottom-[calc(50%_+_var(--elastic-thumb)/2_+_10px)] flex [--edge:calc(var(--elastic-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] [translate:clamp(calc(100%_-_var(--edge)_-_var(--x)),50%,calc(100cqw_+_var(--edge)_-_var(--x)))_0] pointer-coarse:bottom-[calc(50%_+_var(--elastic-thumb)/2_+_20px)]" style={{ x: over, "--at": bubbleAt } as MotionStyle}>
+              <AnimatePresence>{bubble && <motion.span key="bubble" className="inline-flex min-h-7 origin-[50%_130%] items-center rounded-full bg-ink px-3 text-sm/[inherit] font-medium whitespace-nowrap text-page tabular-nums shadow-raised" aria-hidden="true" style={{ rotate }} initial={reduced ? { opacity: 0 } : bubbleIn} animate={bubbleRest} exit={reduced ? { opacity: 0, transition: { duration: duration.instant } } : bubbleOut} transition={reduced ? { duration: .15 } : bubbleEnter}>{text}</motion.span>}</AnimatePresence>
             </motion.span>
           </motion.div>
-          <motion.div className={styles.layer} style={{ x: thumbX }}>
-            <motion.div className={styles.shift} style={{ x: over }}>
-              <motion.div ref={thumbRef} role="slider" data-thumb="" className={styles.thumb} tabIndex={disabled ? -1 : 0} aria-labelledby={labelId} aria-valuemin={min} aria-valuemax={max} aria-valuenow={current} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
+          <motion.div className="absolute inset-0" style={{ x: thumbX }}>
+            <motion.div className="absolute inset-0" style={{ x: over }}>
+              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled thumb with springs and a bubble; a native range input cannot draw it, and the ARIA slider pattern (keys, valuenow, valuetext) is implemented here */}
+              <motion.div ref={thumbRef} role="slider" data-thumb="" className="pointer-events-auto absolute top-1/2 right-0 box-border size-(--elastic-thumb) cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb outline-none transition-shadow duration-fast ease-standard [translate:50%_-50%] group-data-dragging/elastic:cursor-grabbing group-data-disabled/elastic:cursor-not-allowed motion-reduce:transition-none after:absolute after:-inset-3 after:rounded-[inherit] after:content-['']" tabIndex={disabled ? -1 : 0} aria-labelledby={labelId} aria-valuemin={min} aria-valuemax={max} aria-valuenow={current} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
                 initial={false} animate={{ scale: dragging ? 1.28 : 1 }} transition={reduced ? { duration: 0 } : spring.snappy} onKeyDown={onKeyDown} onBlur={() => setKeyed(false)} />
             </motion.div>
           </motion.div>
         </div>
       </div>
-      {endIcon && <motion.span className={styles.end} style={{ x: endShift }} aria-hidden="true">{endIcon}</motion.span>}
-      {labelled.length > 0 && <div className={styles.marks} aria-hidden="true">
-        {labelled.map(mark => <span key={mark.value} className={styles.markLabel} data-on={mark.value === current || undefined} data-edge={mark.value === min ? "start" : mark.value === max ? "end" : undefined} style={{ left: `${pct(mark.value)}%` }}
+      {endIcon && <motion.span className="ml-3 flex text-ink-3 will-change-transform [grid-area:1/3]" style={{ x: endShift }} aria-hidden="true">{endIcon}</motion.span>}
+      {labelled.length > 0 && <div className="relative mx-[calc(var(--elastic-thumb)/2)] h-5 text-xs/[inherit] text-ink-3 tabular-nums [grid-area:2/2]" aria-hidden="true">
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- mark labels are aria-hidden pointer shortcuts; keys reach every value through the thumb */}
+        {labelled.map(mark => <span key={mark.value} className="absolute top-0 cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard [translate:-50%_0] hover:text-ink data-on:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%_+_var(--elastic-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--elastic-thumb)/-2))_0] group-data-disabled/elastic:cursor-not-allowed motion-reduce:transition-none" data-on={mark.value === current || undefined} data-edge={mark.value === min ? "start" : mark.value === max ? "end" : undefined} style={{ left: `${pct(mark.value)}%` }}
           onClick={() => { if (disabled || mark.value === latest.current) return; emit(mark.value); pulse(mark.value, false); onValueCommit?.(mark.value); }}>{mark.label}</span>)}
       </div>}
     </div>

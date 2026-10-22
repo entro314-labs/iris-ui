@@ -4,7 +4,7 @@ A labelled password input with an eye toggle whose slash draws across to reveal 
 
 ## When to use
 - Sign-in, sign-up and secret entry where users may want to check what they typed.
-- Rotating API keys or tokens that are pasted once.
+- Creating a CapyDB or notdocs account, where a typo would lock the person out.
 - For ordinary text use `Input`; for one-time codes use a dedicated code field rather than this.
 
 ## Usage
@@ -29,7 +29,6 @@ h(PasswordField, {
 ## Notes
 - The toggle is a real button with `aria-pressed` and a label that flips between the two messages. Revealed state is internal; there is no prop to start revealed.
 - Always set `autoComplete` (`current-password` or `new-password`) so password managers behave.
-- There is no `error` prop; show validation with a separate message or use `description`.
-- Reads `--surface`, `--border-strong`, `--foreground`, `--radius-control`.
-
-Source: arc-library `registry/components/password-field`
+- There is no `error` prop; pass `aria-invalid` to tint the border red and show the message separately (or in `description`).
+- Styled with the theme's `surface`, `line-strong` (border), `ink` (hover and focus border), `red` (invalid) and `rounded-control`. `className` goes to the input.
+- Reduced motion drops the reveal blur and the toggle press.

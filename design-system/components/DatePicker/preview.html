@@ -24,9 +24,9 @@
     }, []);
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open'),
-        h(A.DatePicker, { label: 'Launch date', value: a[0], onChange: a[1], showToday: true })),
+        h(A.DatePicker, { label: 'Viewing date', value: a[0], onChange: a[1], showToday: true })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Empty, with description'),
-        h(A.DatePicker, { label: 'Renewal date', value: b[0], onChange: b[1], placeholder: 'Pick a renewal date', description: 'Leave empty to renew monthly.' }))
+        h(A.DatePicker, { label: 'Move-in date', value: b[0], onChange: b[1], placeholder: 'Pick a move-in date', description: 'The minimum stay is 30 days.' }))
     );
   }
 

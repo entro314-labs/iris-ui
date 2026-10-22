@@ -12,17 +12,17 @@ Layered streams on a wiggle baseline that show how a mix of parts changes over t
 const { Streamgraph } = window.Arcade;
 
 const series = [
-  { key: 'billing', label: 'Billing' },
-  { key: 'integrations', label: 'Integrations' },
-  { key: 'assistant', label: 'AI assistant' }
+  { key: 'en', label: 'English' },
+  { key: 'it', label: 'Italian' },
+  { key: 'el', label: 'Greek' }
 ];
 const data = [
-  { key: '2026-10-05', label: 'Week of Oct 5', axisLabel: 'Oct', values: { billing: 124, integrations: 112, assistant: 88 } },
-  { key: '2026-10-12', label: 'Week of Oct 12', values: { billing: 131, integrations: 108, assistant: 94 } },
-  { key: '2026-10-19', label: 'Week of Oct 19', values: { billing: 119, integrations: 116, assistant: 91 } }
+  { key: '2026-10-05', label: 'Week of 5 Oct', axisLabel: 'Oct', values: { en: 124, it: 112, el: 88 } },
+  { key: '2026-10-12', label: 'Week of 12 Oct', values: { en: 131, it: 108, el: 94 } },
+  { key: '2026-10-19', label: 'Week of 19 Oct', values: { en: 119, it: 116, el: 91 } }
 ];
 
-h(Streamgraph, { data, series, label: 'Support tickets by topic', unit: 'tickets', categoryLabel: 'Week' });
+h(Streamgraph, { data, series, label: 'Stories by language', unit: 'stories', categoryLabel: 'Week' });
 ```
 
 ## Props
@@ -40,11 +40,11 @@ h(Streamgraph, { data, series, label: 'Support tickets by topic', unit: 'tickets
 | `legend` | `boolean` | `true` | Layer toggles above the plot; hover or focus previews a layer. |
 | `directLabels` | `boolean` | `true` | Names each layer at its widest stretch when the text fits. |
 | `categoryLabel` / `emptyLabel` | `string` | "Date" / "No data for this range" | Hidden table header; empty state. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: Tab focuses the plot on the latest point. Left/Right move through time, Up/Down move the isolated layer through the stack, Page Up/Down and Home/End jump, Escape clears.
 - Accessibility: the plot is a focusable group; each reading announces the point, the isolated layer's value and the total. Legend toggles use `aria-pressed`; a hidden table lists every value. Layers are separated by a 2px `--surface` gap and named in place, so identity does not rest on shade alone.
 - Colours come from `--series-1…4` (first in the accent), then neutral steps. Keep to about eight layers and fold the rest into Other.
 - Motion: layers morph between datasets; reduced motion swaps them without animation.
-
-Source: arc-library `registry/components/streamgraph`

@@ -11,8 +11,8 @@ Text and numbers that spin into their new value on staggered slot-machine reels:
 ```jsx
 const { SlotText } = window.Arcade;
 
-<SlotText value={runsToday} className="stat" />
-<SlotText value={revenue} format={n => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`} spins={0} />
+<SlotText value={visitorsThisWeek} className="stat" />
+<SlotText value={monthlyRevenue} format={n => `€${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`} spins={0} />
 <SlotText value={planName} align="start" announce />
 ```
 
@@ -32,5 +32,3 @@ const { SlotText } = window.Arcade;
 - The readable value is kept in a visually hidden copy; the reels are `aria-hidden`. Turn on `announce` only where the change matters to the reader.
 - Each slot's width follows its character on a spring, so the word never resizes in one frame. Edges fade through a mask instead of clipping glyphs.
 - The same change always spins the same letters (deterministic shuffle). Reduced motion swaps values without spinning.
-
-Source: arc-library `registry/components/slot-text`

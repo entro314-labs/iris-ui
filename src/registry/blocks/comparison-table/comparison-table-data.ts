@@ -1,7 +1,7 @@
-/** Sample comparison for the comparison table. Competitor names are generic categories, not real products. */
+/** Sample comparison: CapyDB against generic kinds of Postgres hosting, not real products. */
 
 /** true is included, false is not, "partial" is limited, and a string prints as text (a limit, a price). */
-export type ComparisonValue = boolean | "partial" | string | { value: boolean | "partial" | string; note?: string };
+export type ComparisonValue = boolean | string | { value: boolean | string; note?: string };
 
 export type ComparisonColumn = {
   id: string;
@@ -23,41 +23,41 @@ export type ComparisonRow = {
 export type ComparisonSection = { id: string; title: string; rows: ComparisonRow[] };
 
 export const comparisonColumns: ComparisonColumn[] = [
-  { id: "relay", name: "Relay", caption: "$10 per seat", highlight: true },
-  { id: "suite", name: "Legacy suite", caption: "$24 per seat" },
-  { id: "sheets", name: "Spreadsheets", caption: "Free" },
-  { id: "point", name: "Point tools", caption: "$16 per seat" },
+  { id: "capydb", name: "CapyDB", caption: "$15.99/mo on Ship", highlight: true },
+  { id: "vps", name: "Self-managed VPS", caption: "You run it" },
+  { id: "shared", name: "Shared Postgres", caption: "Shared resources" },
+  { id: "cloud", name: "Big-cloud database", caption: "Priced per resource" },
 ];
 
 export const comparisonSections: ComparisonSection[] = [
   {
-    id: "planning", title: "Planning", rows: [
-      { id: "projects", feature: "Projects", values: { relay: "Unlimited", suite: "Up to 50", sheets: "Unlimited", point: "Up to 10" } },
-      { id: "roadmaps", feature: "Timelines and roadmaps", values: { relay: true, suite: true, sheets: false, point: { value: "partial", note: "Timeline only" } } },
-      { id: "dependencies", feature: "Dependencies", hint: "Blocked work moves when its blocker does", values: { relay: true, suite: true, sheets: false, point: false } },
-      { id: "templates", feature: "Templates", values: { relay: true, suite: true, sheets: { value: "partial", note: "Manual copies" }, point: true } },
+    id: "databases", title: "Databases", rows: [
+      { id: "cell", feature: "Own database per project", hint: "Every project runs in its own isolated cell", values: { capydb: true, vps: true, shared: false, cloud: true } },
+      { id: "versions", feature: "Postgres versions", values: { capydb: "16 to 19", vps: "Any", shared: "One", cloud: "Most" } },
+      { id: "pooled", feature: "Pooled connection string", values: { capydb: true, vps: { value: "partial", note: "Set it up yourself" }, shared: false, cloud: { value: "partial", note: "Extra service" } } },
+      { id: "kv", feature: "Built-in K/V", values: { capydb: true, vps: false, shared: false, cloud: { value: "partial", note: "Separate product" } } },
     ],
   },
   {
-    id: "collaboration", title: "Collaboration", rows: [
-      { id: "realtime", feature: "Real time editing", values: { relay: true, suite: false, sheets: true, point: true } },
-      { id: "guests", feature: "Free guest access", values: { relay: true, suite: false, sheets: true, point: { value: "partial", note: "Five guests" } } },
-      { id: "comments", feature: "Comments and mentions", values: { relay: true, suite: true, sheets: true, point: true } },
-      { id: "offline", feature: "Offline mode", hint: "Edits sync when you reconnect", values: { relay: true, suite: false, sheets: { value: "partial", note: "Desktop app only" }, point: false } },
+    id: "building", title: "Building", rows: [
+      { id: "previews", feature: "Preview databases", hint: "Clone production for a pull request", values: { capydb: true, vps: false, shared: false, cloud: { value: "partial", note: "Manual snapshots" } } },
+      { id: "ephemeral", feature: "Ephemeral databases", hint: "Claim one within 72 h or it goes away", values: { capydb: true, vps: false, shared: false, cloud: false } },
+      { id: "advisor", feature: "Index advisor", values: { capydb: true, vps: false, shared: false, cloud: { value: "partial", note: "Paid add on" } } },
+      { id: "agents", feature: "Set up by a coding agent", hint: "One approval, then the agent connects", values: { capydb: true, vps: false, shared: false, cloud: false } },
     ],
   },
   {
-    id: "automation", title: "Automation", rows: [
-      { id: "rules", feature: "Rules and triggers", values: { relay: true, suite: true, sheets: false, point: { value: "partial", note: "Paid add on" } } },
-      { id: "ai", feature: "AI summaries", values: { relay: true, suite: false, sheets: false, point: false } },
-      { id: "api", feature: "Public API", values: { relay: true, suite: true, sheets: true, point: true } },
+    id: "recovery", title: "Recovery", rows: [
+      { id: "backups", feature: "Nightly backups", values: { capydb: true, vps: { value: "partial", note: "Your scripts" }, shared: true, cloud: true } },
+      { id: "pitr", feature: "Point-in-time restore", values: { capydb: "7 days", vps: false, shared: false, cloud: true } },
+      { id: "pause", feature: "Pause when idle", hint: "Wakes in about 308 ms", values: { capydb: true, vps: false, shared: false, cloud: { value: "partial", note: "Some tiers" } } },
     ],
   },
   {
-    id: "security", title: "Security", rows: [
-      { id: "sso", feature: "SAML single sign on", values: { relay: true, suite: true, sheets: { value: "partial", note: "Enterprise plan" }, point: false } },
-      { id: "audit", feature: "Audit log", values: { relay: true, suite: true, sheets: false, point: false } },
-      { id: "residency", feature: "EU data residency", values: { relay: true, suite: { value: "partial", note: "Enterprise plan" }, sheets: true, point: false } },
+    id: "safety", title: "Safety", rows: [
+      { id: "tls", feature: "Verified TLS", values: { capydb: true, vps: { value: "partial", note: "Your certificates" }, shared: true, cloud: true } },
+      { id: "confirm", feature: "Confirmation before destructive work", values: { capydb: true, vps: false, shared: false, cloud: false } },
+      { id: "eu", feature: "Hosted in the EU", values: { capydb: true, vps: true, shared: { value: "partial", note: "Depends on host" }, cloud: { value: "partial", note: "Pick a region" } } },
     ],
   },
 ];

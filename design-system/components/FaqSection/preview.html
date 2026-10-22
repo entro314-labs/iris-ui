@@ -12,21 +12,22 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
+  // Polaris drafts marketing copy from what a team has approved; every answer below is a fact about it.
   var items = [
-    { question: 'Is my data used to train models?', answer: 'No. Prompts, files and answers stay in your workspace and are never used to train shared models.', category: 'Privacy' },
-    { question: 'Which sources can Arcade read?', answer: 'Docs, tickets, chat and code from 120 integrations, plus any file you upload. Each source keeps its original permissions.', category: 'Product' },
-    { question: 'Can I control who sees what?', answer: 'Yes. Answers only cite passages the person asking already has access to, and admins can restrict sources by group.', category: 'Privacy' },
-    { question: 'How is usage billed?', answer: 'Plans are billed per seat. Agent runs above your monthly allowance are billed at the end of the month.', category: 'Billing' },
-    { question: 'Do you offer a free trial?', answer: 'Every plan starts with a 14 day trial. No credit card is needed until you add a second teammate.', category: 'Billing' },
-    { question: 'Can I bring my own model key?', answer: 'Enterprise workspaces can route requests through their own provider account and region.', category: 'Product' }
+    { question: 'Where does Polaris get its facts?', answer: 'From what your team has approved: brand facts, documents and the voice profile. Any claim your material cannot back is flagged.', category: 'Product' },
+    { question: 'What happens to a flagged claim?', answer: 'It is marked grounded, inferred or unverifiable. An unverifiable claim holds the piece until someone fixes it.', category: 'Product' },
+    { question: 'Who approves a draft?', answer: 'Your approval workflow. A reviewer can approve the draft, reject it or request changes before it is scheduled.', category: 'Publishing' },
+    { question: 'Where can Polaris publish?', answer: 'WordPress, LinkedIn, X and Facebook. A failed publish is tried up to 3 times.', category: 'Publishing' },
+    { question: 'Is there a free plan?', answer: 'Yes. Free includes 50 generations every 30 days, 2 seats and 1 connected account.', category: 'Plans' },
+    { question: 'Does it write in Greek?', answer: 'Yes. Drafts can be in English or Greek, and each brand keeps its own voice profile.', category: 'Product' }
   ];
   function Demo() {
     return h('div', { className: 'ax-frame' }, h(A.FaqSection, {
       variant: 'accordion',
       title: 'Questions, answered',
-      description: 'What teams ask before they connect their first source.',
+      description: 'What marketing teams ask before they connect their first brand.',
       items: items,
-      contact: { label: 'Still have a question?', description: 'Our team replies within a business day.' }
+      contact: { label: 'Still have a question?', description: 'Write to us and a person on the team replies.' }
     }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

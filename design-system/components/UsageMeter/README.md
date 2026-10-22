@@ -3,7 +3,7 @@
 A segmented meter that shows what fills a fixed allowance, how much is free, and how close it is to the limit.
 
 ## When to use
-- Plan allowances such as storage, seats, or monthly tokens, broken down by what uses them.
+- Plan allowances such as storage, seats, or monthly pageviews, broken down by what uses them.
 - Billing and settings pages where people decide what to clean up or whether to upgrade.
 - Not for task completion: use `Progress`. Not for a single metric over time: use `MetricCard` or a chart.
 
@@ -12,13 +12,13 @@ A segmented meter that shows what fills a fixed allowance, how much is free, and
 const { UsageMeter } = window.Arcade;
 
 h(UsageMeter, {
-  label: 'Workspace storage',
+  label: 'Anasa Cloud storage',
   unit: 'GB',
-  limit: 100,
+  limit: 5,
   segments: [
-    { id: 'docs', label: 'Documents', value: 38.4 },
-    { id: 'embed', label: 'Embeddings', value: 21.7 },
-    { id: 'logs', label: 'Logs', value: 9.2 }
+    { id: 'notes', label: 'Notes', value: 0.6 },
+    { id: 'daily', label: 'Daily notes', value: 0.4 },
+    { id: 'boards', label: 'Boards', value: 0.2 }
   ]
 });
 ```
@@ -39,6 +39,4 @@ h(UsageMeter, {
 - The status badge reads "{n} free", "Almost full", or "{n} over"; status changes are announced through a polite live region.
 - The bar is an image with a full text summary; legend items are buttons (`aria-pressed`) that highlight and pin their segment.
 - Segment widths and numbers spring to new values; reduced motion updates instantly.
-- Reads `--accent` (and tints of it for later segments), `--danger`, `--surface`, `--surface-muted`, `--foreground`, `--text-secondary`.
-
-Source: arc-library `registry/components/usage-meter`
+- Reads `--accent` (and tints of it for later segments), `--red`, `--orange`, `--surface`, `--hover`, `--line-strong`, `--ink`, `--ink-2`.

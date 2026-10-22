@@ -1,34 +1,41 @@
 # SegmentedControl
 
-A compact pill of equal-width segments with a sliding thumb, for switching between a few views or ranges.
+A track of options where one shared selection slides between segments, scrolling with edge fades when it overflows.
 
 ## When to use
-- Switching between two to five short, mutually exclusive views: Day, Week, Month; Grid, List.
-- Toolbar and header controls where space is tight and labels are one word.
-- Not for page-level navigation with panels; use `Tabs`.
-- Not for billing periods with savings badges; use `BillingToggle`. For options that need descriptions, use `RadioCards`.
+- Switching between a small set of related views or filters: Table, Board, Calendar; time ranges.
+- Options can carry an `accessory`, such as a count badge.
+- For one choice that needs a description per option use `RadioGroup`; for page-level sections use `Tabs`; for billing periods with a savings note use `BillingToggle`.
 
 ## Usage
 ```js
 const { SegmentedControl } = window.Arcade;
-
-const [range, setRange] = useState('Week');
-h(SegmentedControl, { options: ['Day', 'Week', 'Month'], value: range, onChange: setRange });
+function ViewSwitch() {
+  const [view, setView] = React.useState("board");
+  return h(SegmentedControl, {
+    label: "View",
+    value: view,
+    onValueChange: setView,
+    options: [
+      { value: "table", label: "Table" },
+      { value: "board", label: "Board" },
+      { value: "calendar", label: "Calendar" },
+    ],
+  });
+}
 ```
 
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `readonly string[]` | required | Segment labels; each string is also its value. |
-| `value` | `string` | required | The selected option (controlled). |
-| `onChange` | `(value: string) => void` | required | Called with the clicked option. |
-| `className` | `string` | `""` | Appended to the root; use it to set a width, segments stay equal. |
+| `options` | `{ value: string; label: string; accessory?: ReactNode }[]` | required | Segments; `accessory` renders after the label. |
+| `value` | `string` | required | Selected value (controlled). |
+| `onValueChange` | `(value: string) => void` | required | Called with the new value. |
+| `label` | `string` | – | Accessible name for the group. |
+| `onOptionIntent` | `(value: string) => void` | – | Called on pointer enter or focus, before choosing; use it to start loading what that option shows. |
+| `className` | `string` | – | Extra classes on the root. |
 
 ## Notes
-- Options are plain strings, so labels and values are the same; map them yourself if you need ids.
-- Renders `role="tablist"` with `role="tab"` buttons and `aria-selected`. There is no arrow-key handling; each segment is its own tab stop and activates on click, Enter or Space.
-- The thumb slides with a 200ms transform transition and has no reduced-motion override.
-- 32px tall; reads the beautiful-ui `line`, `surface`, `ink`, `ink-2` and `ink-3` tokens and the hairline shadow, so it follows the theme.
-- This is beautiful-ui's atom. arc-library's version is available separately as `ArcSegmentedControl`.
-
-Source: beautiful-ui `components/atoms/SegmentedControl.tsx`
+- `role="group"` of buttons with `aria-pressed`; only the selected one is a tab stop, and Arrow keys, Home and End move the selection like a tab list.
+- When the options overflow their container the track scrolls inside itself, fades only the side with more content, and keeps the selected option in view.
+- Reduced motion snaps the selection instead of sliding it. Reads `--hover`, `--line`, `--surface`, `--ink`, `--ink-3`, `--radius-control` and the resting shadow.

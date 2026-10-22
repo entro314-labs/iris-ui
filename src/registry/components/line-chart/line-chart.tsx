@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./line-chart.module.css";
+import { cn } from "@/lib/utils";
 
 export interface LineChartSeries {
   /** Stable identity. A series keeps its line across data changes, so switching ranges morphs the path instead of redrawing it. */
@@ -77,7 +77,7 @@ const fadeFast = { duration: duration.instant, ease: [...ease.standard] } as con
 
 /** Room above the top gridline, and the gap between the crosshair and its tooltip. */
 const TOP = 12, GAP = 14;
-const PALETTE = ["var(--accent)", "color-mix(in oklab, var(--foreground) 46%, var(--surface))", "color-mix(in oklab, var(--foreground) 26%, var(--surface))"];
+const PALETTE = ["var(--accent)", "color-mix(in oklab, var(--ink) 46%, var(--surface))", "color-mix(in oklab, var(--ink) 26%, var(--surface))"];
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -154,13 +154,13 @@ function useRowY(value: number, scale: Scale, height: number) {
 /** A gridline rides the scale, so a taller range slides it down while new rows fade in above. */
 function Gridline({ value, scale, height }: { value: number; scale: Scale; height: number }) {
   const y = useRowY(value, scale, height);
-  return <motion.line className={styles.grid} x1={0} x2="100%" y1={y} y2={y} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }} />;
+  return <motion.line className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]" x1={0} x2="100%" y1={y} y2={y} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }} />;
 }
 
 function TickLabel({ value, scale, height, format }: { value: number; scale: Scale; height: number; format: (value: number) => string }) {
   const y = useRowY(value, scale, height);
-  return <motion.span className={styles.tick} style={{ y }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }}>
-    <span className={styles.tickText}>{format(value)}</span>
+  return <motion.span className="pointer-events-none absolute top-0 left-[10px] block h-0 whitespace-nowrap" style={{ y }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }}>
+    <span className="block -translate-y-1/2 text-(length:--text-xs) leading-none text-ink-3 tabular-nums">{format(value)}</span>
   </motion.span>;
 }
 
@@ -375,59 +375,65 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
   const allHidden = !empty && visible.length === 0;
   const tipX = reduced ? tipTargetX : tipSpringX, tipY = reduced ? tipTargetY : tipSpringY;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} aria-busy={loading || undefined}>
-    {showLegend && <div className={styles.legend} role="group" aria-label={`${label} series`}>
-      {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} onClick={() => toggle(line.key)} style={{ "--series": colorOf(line, at) } as CSSProperties}>
-        <span className={styles.swatch} data-dashed={line.dashed || undefined} aria-hidden="true" />
-        <span className={styles.toggleLabel}>{line.label}</span>
-      </button>)}
+  return <figure ref={figure} className={cn("m-0 grid min-w-0 gap-4 font-body tracking-body text-ink", className)} aria-label={label} aria-busy={loading || undefined}>
+    {/* Series toggles: a plain line swatch beside each name. A hidden series keeps its place, its swatch empties and its name steps back. */}
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- one flex track of toggle buttons; a fieldset would add form semantics and min-content sizing */}
+    {showLegend && <div className="-mx-2 flex min-w-0 flex-wrap gap-x-1 gap-y-0.5" role="group" aria-label={`${label} series`}>
+      {series.map((line, at) => { const off = hidden.includes(line.key); return <button key={line.key} type="button" className={cn("inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none", off ? "text-ink-3" : "text-ink-2")} aria-pressed={!off} onClick={() => toggle(line.key)} style={{ "--series": colorOf(line, at) } as CSSProperties}>
+        <span className={cn("relative h-[10px] w-[14px] flex-none before:absolute before:top-1/2 before:left-0 before:h-[2.5px] before:w-full before:origin-left before:rounded-[2px] before:content-[''] before:[transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:transition-none", line.dashed ? "before:bg-[repeating-linear-gradient(to_right,var(--series)_0_4px,transparent_4px_7px)]" : "before:bg-(--series)", off ? "before:opacity-45 before:[transform:translateY(-50%)_scaleX(.35)]" : "before:[transform:translateY(-50%)_scaleX(1)]")} data-dashed={line.dashed || undefined} aria-hidden="true" />
+        <span className={cn("whitespace-nowrap transition-opacity duration-fast ease-standard", off && "line-through decoration-[color-mix(in_oklab,currentColor_55%,transparent)] opacity-72")}>{line.label}</span>
+      </button>; })}
     </div>}
-    <div className={styles.chart} data-scrubbing={scrubbing || undefined} data-loading={loading || undefined}>
-      <div ref={plot} className={styles.plot} style={{ height }} role="slider" tabIndex={empty ? -1 : 0} aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
+    {/* Plot, right-hand value axis, and the date axis beneath. */}
+    <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_48px] grid-rows-[auto_26px]" data-scrubbing={scrubbing || undefined} data-loading={loading || undefined}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom scrubber laid over the drawn chart; <input type=range> cannot draw it */}
+      <div ref={plot} className="relative min-w-0 touch-pan-y outline-none select-none [grid-area:1/1] [-webkit-tap-highlight-color:transparent]" style={{ height }} role="slider" tabIndex={empty ? -1 : 0} aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }} onKeyDown={onKeyDown} onBlur={() => setActive(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setActive(current => current ?? last); }}>
-        <svg className={styles.svg} width="100%" height={height} aria-hidden="true" focusable="false">
+        <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true" focusable="false">
           <defs><clipPath id={`${uid}-draw`} clipPathUnits="userSpaceOnUse"><rect ref={clip} x={-8} y={-16} width={0} height={height + 32} /></clipPath></defs>
           <AnimatePresence initial={false}>{steady.ticks.slice(1).map(value => <Gridline key={value} value={value} scale={scale} height={height} />)}</AnimatePresence>
-          <line className={styles.baseline} x1={0} x2="100%" y1={height - .5} y2={height - .5} />
-          <line ref={crosshair} className={styles.crosshair} y1={TOP - 4} y2={height} />
-          <g className={styles.series} clipPath={`url(#${uid}-draw)`}>
+          <line className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]" x1={0} x2="100%" y1={height - .5} y2={height - .5} />
+          <line ref={crosshair} className={cn("stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges] transition-opacity duration-instant ease-standard motion-reduce:transition-none", scrubbing ? "opacity-100" : "opacity-0")} y1={TOP - 4} y2={height} />
+          <g className={cn("transition-opacity duration-standard ease-standard motion-reduce:transition-none", loading && "animate-line-chart-breathe opacity-32 motion-reduce:animate-none")} clipPath={`url(#${uid}-draw)`}>
             {series.map((line, at) => <g key={line.key} ref={node => { if (node) groups.current.set(line.key, node); else groups.current.delete(line.key); }} style={{ "--series": colorOf(line, at) } as CSSProperties}>
-              {(line.area ?? at === 0) && <path ref={node => { if (node) areas.current.set(line.key, node); else areas.current.delete(line.key); }} className={styles.area} />}
-              <path ref={node => { if (node) lines.current.set(line.key, node); else lines.current.delete(line.key); }} className={styles.line} data-dashed={line.dashed || undefined} />
+              {(line.area ?? at === 0) && <path ref={node => { if (node) areas.current.set(line.key, node); else areas.current.delete(line.key); }} className="fill-[color-mix(in_oklab,var(--series)_9%,transparent)] stroke-none" />}
+              <path ref={node => { if (node) lines.current.set(line.key, node); else lines.current.delete(line.key); }} className={cn("fill-none stroke-(--series) [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke] duration-standard ease-standard motion-reduce:transition-none", line.dashed ? "[stroke-dasharray:4_5] [stroke-width:1.75]" : "[stroke-width:2]")} data-dashed={line.dashed || undefined} />
             </g>)}
           </g>
-          {series.map((line, at) => <circle key={line.key} ref={node => { if (node) dots.current.set(line.key, node); else dots.current.delete(line.key); }} className={styles.dot} r={4} data-hidden={hidden.includes(line.key) || undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
+          {series.map((line, at) => <circle key={line.key} ref={node => { if (node) dots.current.set(line.key, node); else dots.current.delete(line.key); }} className={cn("fill-(--series) stroke-surface [stroke-width:2] transition-opacity duration-instant ease-standard motion-reduce:transition-none", scrubbing && !hidden.includes(line.key) ? "opacity-100" : "opacity-0")} r={4} data-hidden={hidden.includes(line.key) || undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
         </svg>
-        <motion.div ref={tip} className={styles.tooltip} style={{ x: tipX, y: tipY }} aria-hidden="true">
-          <p className={styles.tipTitle}>{(reading ?? data[last])?.label ?? ""}</p>
-          {visible.map(line => <p key={line.key} className={styles.tipRow} style={{ "--series": colorOf(line, series.indexOf(line)) } as CSSProperties}>
-            <span className={styles.tipSwatch} data-dashed={line.dashed || undefined} />
-            <span className={styles.tipName}>{line.label}</span>
-            <span className={styles.tipValue}>{format((reading ?? data[last])?.values[line.key] ?? 0, line)}</span>
+        {/* The tooltip floats over the plot, so it is the one layer here with a shadow. Springs carry its position; opacity and a small scale bring it in. */}
+        <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(220px,100%)] min-w-[140px] gap-1 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", scrubbing ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: tipX, y: tipY }} aria-hidden="true">
+          <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">{(reading ?? data[last])?.label ?? ""}</p>
+          {visible.map(line => <p key={line.key} className="m-0 flex min-w-0 items-center gap-2 text-sm leading-body" style={{ "--series": colorOf(line, series.indexOf(line)) } as CSSProperties}>
+            <span className={cn("h-[2.5px] w-[10px] flex-none rounded-[2px]", line.dashed ? "bg-[repeating-linear-gradient(to_right,var(--series)_0_3px,transparent_3px_5px)]" : "bg-(--series)")} data-dashed={line.dashed || undefined} />
+            <span className="min-w-0 flex-1 truncate text-ink-2">{line.label}</span>
+            <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">{format((reading ?? data[last])?.values[line.key] ?? 0, line)}</span>
           </p>)}
         </motion.div>
         <AnimatePresence initial={false}>
-          {(empty || allHidden) && !loading && <motion.p key={empty ? "empty" : "hidden"} className={styles.message} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}>{empty ? emptyLabel : "Choose a series to show"}</motion.p>}
-          {loading && empty && <motion.span key="skeleton" className={styles.skeleton} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} aria-hidden="true" />}
+          {(empty || allHidden) && !loading && <motion.p key={empty ? "empty" : "hidden"} className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}>{empty ? emptyLabel : "Choose a series to show"}</motion.p>}
+          {/* First load with nothing to keep on screen: a calm band that breathes where the lines will be. */}
+          {loading && empty && <motion.span key="skeleton" className="absolute inset-x-0 top-[30%] bottom-[25%] animate-line-chart-breathe rounded-[12px] bg-[linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] motion-reduce:animate-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} aria-hidden="true" />}
         </AnimatePresence>
       </div>
-      <div className={styles.gutter} aria-hidden="true">
+      <div className="relative min-w-0 [grid-area:1/2]" aria-hidden="true">
         <AnimatePresence initial={false}>{steady.ticks.map(value => <TickLabel key={value} value={value} scale={scale} height={height} format={formatTick} />)}</AnimatePresence>
       </div>
-      <div className={styles.axis} aria-hidden="true">
+      <div className="relative min-w-0 [grid-area:2/1]" aria-hidden="true">
         <AnimatePresence initial={false}>
-          {picks.map(at => { const share = last > 0 ? at / last : .5; return <motion.span key={`${data[at]!.key}:${data[at]!.axisLabel}`} className={styles.axisLabel} style={{ left: `${share * 100}%`, translateX: `${-share * 100}%` }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }}>{data[at]!.axisLabel}</motion.span>; })}
+          {picks.map(at => { const share = last > 0 ? at / last : .5; return <motion.span key={`${data[at]!.key}:${data[at]!.axisLabel}`} className="absolute top-2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums" style={{ left: `${share * 100}%`, translateX: `${-share * 100}%` }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }}>{data[at]!.axisLabel}</motion.span>; })}
         </AnimatePresence>
       </div>
     </div>
-    <p className={styles.srOnly}>{summary}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only">{summary}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">{categoryLabel}</th>{series.map(line => <th key={line.key} scope="col">{line.label}</th>)}</tr></thead>
       <tbody>{data.map(item => <tr key={item.key}><th scope="row">{item.label}</th>{series.map(line => <td key={line.key}>{format(item.values[line.key] ?? 0, line)}</td>)}</tr>)}</tbody>
     </table></div>}
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{loading ? "Loading" : ""}</p>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{loading ? "Loading" : ""}</p>
   </figure>;
 }
 

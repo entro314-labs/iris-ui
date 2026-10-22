@@ -23,10 +23,10 @@
   function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
   function Demo() {
     return h(React.Fragment, null,
-      group('Idle — press to run', h(A.ActionButton, { label: 'Save changes', onAction: function () { return wait(1200); } })),
-      group('Pending', h(AutoPress, null, h(A.ActionButton, { label: 'Deploy preview', pendingLabel: 'Deploying', successLabel: 'Deployed', onAction: function () { return new Promise(function () {}); } }))),
-      group('Done', h(AutoPress, null, h(A.ActionButton, { label: 'Publish', pendingLabel: 'Publishing', successLabel: 'Published', resetAfterMs: 0, onAction: function () { return Promise.resolve(); } }))),
-      group('Disabled', h(A.ActionButton, { label: 'Save changes', disabled: true, onAction: function () {} }))
+      group('Idle — press to run', h(A.ActionButton, { label: 'Save settings', onAction: function () { return wait(1200); } })),
+      group('Pending', h(AutoPress, null, h(A.ActionButton, { label: 'Create preview', pendingLabel: 'Creating', successLabel: 'Created', onAction: function () { return new Promise(function () {}); } }))),
+      group('Done', h(AutoPress, null, h(A.ActionButton, { label: 'Verify backup', pendingLabel: 'Verifying', successLabel: 'Verified', resetAfterMs: 0, onAction: function () { return Promise.resolve(); } }))),
+      group('Disabled', h(A.ActionButton, { label: 'Save settings', disabled: true, onAction: function () {} }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

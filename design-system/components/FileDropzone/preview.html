@@ -24,19 +24,19 @@
     });
   }
   var rows = [
-    { id: 'r1', name: 'q3-usage-report.pdf', size: 2.4 * MB, status: 'uploaded' },
-    { id: 'r2', name: 'support-transcripts.csv', size: 812 * 1024, status: 'uploading', progress: 64 },
-    { id: 'r3', name: 'onboarding-flow.png', size: 3.1 * MB, status: 'failed', error: 'Connection lost. Try again.', retryable: true }
+    { id: 'r1', name: 'ferry-eticket.pdf', size: 180 * 1024, status: 'uploaded' },
+    { id: 'r2', name: 'Lease notes.md', size: 6 * 1024, status: 'uploading', progress: 64 },
+    { id: 'r3', name: 'cabin-plan.png', size: 92 * 1024, status: 'failed', error: 'Connection lost. Try again.', retryable: true }
   ];
   var inside = [
-    { id: 'i1', name: 'brand-guidelines.pdf', size: 5.6 * MB, status: 'uploaded' }
+    { id: 'i1', name: 'seat-based-pricing.md', size: 4 * 1024, status: 'uploaded' }
   ];
   function Demo() {
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Uploads with progress, list below'),
-        h(A.FileDropzone, { label: 'Add source files', accept: '.pdf,.csv,image/*', maxFiles: 5, maxSize: 10 * MB, note: 'PDF, CSV or images, up to 10 MB each', defaultItems: rows, onUpload: fakeUpload })),
+        h(A.FileDropzone, { label: 'Attach to the reply', accept: '.pdf,.md,image/*', maxFiles: 5, maxSize: 10 * MB, note: 'PDF, Markdown or images, up to 10 MB each', defaultItems: rows, onUpload: fakeUpload })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Compact prompt, list inside'),
-        h(A.FileDropzone, { label: 'Attach a contract', multiple: false, maxFiles: 1, accept: '.pdf', listPlacement: 'inside', compactAt: 1, defaultItems: inside, onUpload: fakeUpload }))
+        h(A.FileDropzone, { label: 'Attach a decision', multiple: false, maxFiles: 1, accept: '.md', listPlacement: 'inside', compactAt: 1, defaultItems: inside, onUpload: fakeUpload }))
     );
   }
 

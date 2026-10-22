@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────
  * TASK ROWS
@@ -32,8 +33,7 @@ function SpinnerRing({ active, children }: { active?: boolean; children?: React.
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg
-        width={size} height={size} className="absolute inset-0"
-        style={active ? { animation: "spin 1.1s linear infinite" } : undefined}
+        width={size} height={size} className={cn("absolute inset-0", active && "animate-task-rows-ring")}
       >
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
         {active && (
@@ -52,9 +52,10 @@ function SpinnerRing({ active, children }: { active?: boolean; children?: React.
 function Badge({ tone, children }: { tone: "red" | "green"; children: React.ReactNode }) {
   return (
     <span
-      className={`flex size-5.5 shrink-0 items-center justify-center rounded-full text-white
-        ${tone === "red" ? "bg-red" : "bg-green"}`}
-      style={{ animation: "pop-in 300ms cubic-bezier(0.23,1,0.32,1) both" }}
+      className={cn(
+        "flex size-5.5 shrink-0 animate-task-rows-badge-in items-center justify-center rounded-full text-white",
+        tone === "red" ? "bg-red" : "bg-green",
+      )}
     >
       {children}
     </span>
@@ -98,37 +99,38 @@ const DEFAULT_LABELS: TaskRowsLabels = {
   failed: "Failed",
 };
 
+/* a CapyDB agent working through project upkeep */
 const TASK_ROWS: TaskRow[] = [
   {
     key: "verify",
-    label: "Verified vendor records",
-    amount: "12 suppliers",
+    label: "Verified nightly backups",
+    amount: "3 projects",
     status: "done",
     details: [
-      { label: "Matched tax and contact IDs", meta: "12/12" },
-      { label: "Flagged stale records", meta: "0" },
+      { label: "Checked restore points", meta: "3/3" },
+      { label: "Flagged failed backups", meta: "0" },
     ],
   },
   {
     key: "index",
-    label: "Build reorder task list",
-    amount: "7 SKUs",
+    label: "Create a preview database",
+    amount: "pr-142",
     status: "running",
     step: 2,
     details: [
-      { label: "Reading POS export", meta: "3 files" },
-      { label: "Scoring stockout risk", meta: "68%" },
+      { label: "Cloning shop", meta: "1.0 GiB" },
+      { label: "Applying migration 0042", meta: "68%" },
     ],
   },
   {
     key: "draft",
-    label: "Draft supplier emails",
-    amount: "2 messages",
+    label: "Rotate credentials",
+    amount: "2 projects",
     status: "sequence",
     step: 3,
     details: [
-      { label: "Cone supplier follow-up", meta: "draft" },
-      { label: "Pistachio reorder note", meta: "draft" },
+      { label: "api connection strings", meta: "queued" },
+      { label: "shop connection strings", meta: "queued" },
     ],
   },
 ];
@@ -172,11 +174,11 @@ export default function TaskRows({
       );
     if (row.status === "running") return null;
     return row2 === "failed" ? (
-      <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-red-tint px-2 text-[11.5px] font-medium text-red" style={{ animation: "fade-in 200ms ease-out both" }}>
-        {copy.failed} <span style={{ animation: "spin 1.2s linear infinite" }} className="flex">{RetryIcon}</span>
+      <span className="inline-flex h-5.5 animate-task-rows-pill-in items-center gap-1.5 rounded-full bg-red-tint px-2 text-[11.5px] font-medium text-red">
+        {copy.failed} <span className="flex animate-task-rows-retry">{RetryIcon}</span>
       </span>
     ) : row2 === "done" ? (
-      <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-green-tint px-2 text-[11.5px] font-medium text-green" style={{ animation: "fade-in 200ms ease-out both" }}>
+      <span className="inline-flex h-5.5 animate-task-rows-pill-in items-center gap-1.5 rounded-full bg-green-tint px-2 text-[11.5px] font-medium text-green">
         {copy.completed}
       </span>
     ) : null;
@@ -194,12 +196,13 @@ export default function TaskRows({
         return (
           <div
             key={row.key}
-            className={`self-stretch overflow-hidden transition-[border-radius,background-color] duration-300 hover:bg-inset ${
-              list ? "border-b border-line last:border-0" : "bg-surface shadow-card"
-            }`}
+            className={cn(
+              "animate-task-rows-row-in self-stretch overflow-hidden transition-[border-radius,background-color] duration-300 hover:bg-inset",
+              list ? "border-b border-line last:border-0" : "bg-surface shadow-card",
+            )}
             style={{
               borderRadius: list ? 0 : open ? 14 : 22,
-              animation: `fade-up 450ms cubic-bezier(0.23,1,0.32,1) ${i * 80}ms both`,
+              animationDelay: `${i * 80}ms`,
             }}
           >
             <button
@@ -249,12 +252,8 @@ export default function TaskRows({
                       {row.details.map((d, j) => (
                         <div
                           key={d.label}
-                          className="flex items-center justify-between"
-                          style={
-                            open
-                              ? { animation: `fade-up 300ms cubic-bezier(0.23,1,0.32,1) ${120 + j * 100}ms both` }
-                              : undefined
-                          }
+                          className={cn("flex items-center justify-between", open && "animate-task-rows-detail-in")}
+                          style={open ? { animationDelay: `${120 + j * 100}ms` } : undefined}
                         >
                           <span className="text-[12px] text-ink-2">{d.label}</span>
                           <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">

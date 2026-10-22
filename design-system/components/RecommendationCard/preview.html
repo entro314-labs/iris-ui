@@ -1,4 +1,4 @@
-<!-- @dsCard group="AI interface" height=366 -->
+<!-- @dsCard group="AI interface" height=370 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>RecommendationCard — preview</title>
@@ -15,27 +15,28 @@
 <script>
   var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
 
+  // A notdocs organization that needs a fourth seat.
   var options = [
     {
-      key: 'annual',
-      body: h(React.Fragment, null, 'Move ', h(A.EntityChip, { name: 'Northwind', color: 'var(--accent)' }), ' to annual billing with a ', h(A.ValuePill, { tone: 'green' }, '16% discount')),
-      short: 'Annual billing · 16% discount',
+      key: 'team',
+      body: h(React.Fragment, null, 'Add ', h(A.EntityChip, { name: 'Nefeli Kontou', color: 'var(--accent)', monogram: 'NK' }), ' as a fourth seat on Team for ', h(A.ValuePill, { tone: 'green' }, '€39/month')),
+      short: 'Team plan · €39/month',
       signal: 3, tone: 'var(--green)', label: 'High confidence', cta: 'Accept', ctaVariant: 'accent'
     },
     {
-      key: 'pilot',
-      body: h(React.Fragment, null, 'Offer a ', h(A.ValuePill, null, '3-month pilot'), ' on the Team plan before committing.'),
-      short: 'Three-month Team pilot',
+      key: 'solo',
+      body: h(React.Fragment, null, 'Stay on ', h(A.ValuePill, null, 'Solo'), ' and free a seat before inviting anyone.'),
+      short: 'Stay on Solo, free a seat',
       signal: 2, tone: 'var(--orange)', label: 'Needs review', cta: 'Configure', ctaVariant: 'primary'
     },
     {
-      key: 'monthly',
-      body: h(React.Fragment, null, 'Keep ', h('span', { style: { fontWeight: 500, color: 'var(--ink)' } }, 'monthly billing'), ' and revisit at renewal.'),
-      short: 'Keep monthly billing',
-      signal: 0, tone: 'var(--ink-3)', label: 'No signal', cta: 'Keep monthly', ctaVariant: 'primary'
+      key: 'later',
+      body: h(React.Fragment, null, 'Keep ', h('span', { style: { fontWeight: 500, color: 'var(--ink)' } }, 'three seats'), ' and revisit next month.'),
+      short: 'Revisit next month',
+      signal: 0, tone: 'var(--ink-3)', label: 'No signal', cta: 'Keep Solo', ctaVariant: 'primary'
     }
   ];
-  var labels = { title: 'Want me to switch this account to annual?' };
+  var labels = { title: 'Want me to move this organization to Team?' };
 
   // Second instance: press Alternatives once mounted to open the drawer.
   function Open() {

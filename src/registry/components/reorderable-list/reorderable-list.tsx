@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 import { AnimatePresence, Reorder, motion, useDragControls, useMotionValue, useReducedMotion, type Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./reorderable-list.module.css";
 
 export type ReorderableItem = { id: string; title: string; detail?: string };
 
@@ -36,7 +35,7 @@ export function ReorderableList({ items, onReorder, label = "Reorder items" }: {
     setMoved(id);
     onReorder(copy);
   }
-  return <Reorder.Group axis="y" values={items} onReorder={onReorder} className={styles.list} aria-label={label}>
+  return <Reorder.Group axis="y" values={items} onReorder={onReorder} className="m-0 grid w-full list-none gap-2 p-0" aria-label={label}>
     {items.map((item, index) => <Row key={item.id} item={item} index={index} count={items.length} onMove={move} lifted={moved === item.id} handleRef={element => { if (element) handles.current.set(item.id, element); else handles.current.delete(item.id); }} />)}
   </Reorder.Group>;
 }
@@ -64,14 +63,17 @@ function Row({ item, index, count, onMove, lifted, handleRef }: { item: Reordera
     style={{ y }}
     animate={{ scale: raised && !reduced ? 1.02 : 1 }}
     onDragStart={() => setDragging(true)} onDragEnd={() => { setDragging(false); if (reduced) y.jump(0); }}
-    transition={reduced ? { duration: 0 } : { ...motionTokens.spring.smooth, scale: motionTokens.spring.snappy }} className={styles.row}>
-    <button ref={handleRef} type="button" className={styles.handle} aria-label={`Reorder ${item.title}. Position ${index + 1} of ${count}. Use arrow keys.`} onPointerDown={event => { if (event.button === 0) setPressed(true); controls.start(event); }} onKeyDown={event => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); onMove(item.id, event.key === "ArrowUp" ? -1 : 1); } }}><GripVertical size={16} aria-hidden="true" /></button>
-    <span className={styles.copy}><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span>
-    <span className={styles.position}><span className={styles.srOnly}>{String(index + 1).padStart(2, "0")}</span>
+    transition={reduced ? { duration: 0 } : { ...motionTokens.spring.smooth, scale: motionTokens.spring.snappy }}
+    // The lifted shadow lives on its own layer and fades in, so the row never repaints a growing shadow while it moves.
+    // Reorder.Item writes z-index inline while dragging; a keyboard lift needs the same stacking.
+    className="group/row relative flex min-h-14 min-w-0 items-center gap-3 rounded-control border border-line bg-surface py-[7px] pr-4 pl-[7px] text-ink shadow-resting select-none after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:opacity-0 after:shadow-floating after:transition-opacity after:duration-standard after:ease-standard after:content-[''] data-lifted:z-1! data-lifted:after:opacity-100 data-lifted:after:duration-fast motion-reduce:after:transition-none">
+    <button ref={handleRef} type="button" className="grid size-10 flex-none cursor-grab touch-none place-items-center rounded-[calc(var(--radius-control)_-_7px)] border-0 bg-hover text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:text-ink active:cursor-grabbing group-data-lifted/row:cursor-grabbing group-data-lifted/row:bg-line group-data-lifted/row:text-ink motion-reduce:transition-none" aria-label={`Reorder ${item.title}. Position ${index + 1} of ${count}. Use arrow keys.`} onPointerDown={event => { if (event.button === 0) setPressed(true); controls.start(event); }} onKeyDown={event => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); onMove(item.id, event.key === "ArrowUp" ? -1 : 1); } }}><GripVertical size={16} aria-hidden="true" /></button>
+    <span className="grid min-w-0 gap-0.5"><strong className="truncate text-sm/[inherit] font-medium">{item.title}</strong>{item.detail && <small className="truncate text-xs/[inherit] text-ink-3">{item.detail}</small>}</span>
+    <span className="relative ml-auto grid text-xs/[inherit] text-ink-3 tabular-nums"><span className="sr-only">{String(index + 1).padStart(2, "0")}</span>
       {/* The number rolls in the direction the row travelled, so a new position reads as movement. Reduced motion keeps one node and swaps the text:
           removing a keyed digit mid-drag re-measures the row and would throw it off the pointer. */}
       <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-        <motion.span key={reduced ? "static" : index} aria-hidden="true" className={styles.digits} custom={direction} variants={roll} initial={reduced ? false : "enter"} animate="center" exit={reduced ? undefined : "exit"} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{String(index + 1).padStart(2, "0")}</motion.span>
+        <motion.span key={reduced ? "static" : index} aria-hidden="true" className="col-start-1 row-start-1 block" custom={direction} variants={roll} initial={reduced ? false : "enter"} animate="center" exit={reduced ? undefined : "exit"} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{String(index + 1).padStart(2, "0")}</motion.span>
       </AnimatePresence>
     </span>
   </Reorder.Item>;

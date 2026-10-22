@@ -16,26 +16,26 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
-  var runs = [
-    ['Summarize support tickets', 'Completed · 2 min'],
-    ['Classify feedback by theme', 'Completed · 5 min'],
-    ['Draft weekly changelog', 'Running'],
-    ['Translate help center', 'Queued'],
-    ['Audit API key usage', 'Queued'],
-    ['Refresh embeddings', 'Queued']
+  var backups = [
+    ['Nightly · 22 Oct, 02:00', '3.1 GiB · Verified'],
+    ['Before migration 0042', 'Verification pending'],
+    ['Nightly · 21 Oct, 02:00', '3.1 GiB · Verified'],
+    ['Nightly · 20 Oct, 02:00', '3.0 GiB · Verified'],
+    ['Nightly · 19 Oct, 02:00', '3.0 GiB · Verified'],
+    ['Nightly · 18 Oct, 02:00', '2.9 GiB · Verified']
   ];
   function Demo() {
     return h(A.BottomSheet, {
       defaultOpen: true,
       detents: [0.6, 0.92],
-      title: 'Scheduled runs',
-      description: '6 runs today. Drag up to see all of them.',
-      trigger: h(A.ArcButton, { variant: 'secondary' }, 'View runs')
+      title: 'Backups for notdocs',
+      description: '6 restore points. Drag up to see all of them.',
+      trigger: h(A.Button, { variant: 'secondary' }, 'View backups')
     },
-      h('div', { className: 'ax-list' }, runs.map(function (r) { return h('div', { className: 'ax-item', key: r[0] }, r[0], h('span', null, r[1])); })),
+      h('div', { className: 'ax-list' }, backups.map(function (r) { return h('div', { className: 'ax-item', key: r[0] }, r[0], h('span', null, r[1])); })),
       h('div', { className: 'ax-actions' },
-        h(A.BottomSheetClose, { asChild: true }, h(A.ArcButton, { variant: 'secondary' }, 'Done')),
-        h(A.ArcButton, { variant: 'primary' }, 'New run')
+        h(A.BottomSheetClose, { asChild: true }, h(A.Button, { variant: 'secondary' }, 'Done')),
+        h(A.Button, { variant: 'primary' }, 'Restore')
       )
     );
   }

@@ -16,27 +16,27 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   var setup = [
-    { id: 'account', label: 'Account', description: 'Name and region' },
-    { id: 'source', label: 'Data source', description: 'Connect a drive' },
-    { id: 'model', label: 'Model', description: 'Pick a default' },
-    { id: 'launch', label: 'Launch', description: 'Review and go live' }
+    { id: 'details', label: 'Listing', description: 'Title, size and rent' },
+    { id: 'verify', label: 'Verification', description: 'Name verified with eID' },
+    { id: 'viewings', label: 'Viewings', description: 'Pick open slots' },
+    { id: 'publish', label: 'Publish', description: 'Review and go live' }
   ];
   var deploy = [
-    { id: 'build', label: 'Build', description: 'Bundled in 42 s' },
-    { id: 'eval', label: 'Evaluations', error: '3 of 120 checks failed. Review the regressions.' },
-    { id: 'ship', label: 'Release', description: 'Roll out to 100%' }
+    { id: 'backup', label: 'Backup', description: 'Completed in 42 s' },
+    { id: 'verify', label: 'Verification', error: 'Restore point not verified. Run the backup again.' },
+    { id: 'migrate', label: 'Migration', description: 'Apply migration 0042' }
   ];
   function Demo() {
     var s = useState(2), cur = s[0], setCur = s[1];
     return h(React.Fragment, null,
       h('div', null, h('div', { className: 'ax-label' }, 'Horizontal · click a completed step to go back'),
-        h(A.Stepper, { steps: setup, current: cur, onStepSelect: setCur, label: 'Workspace setup' }),
+        h(A.Stepper, { steps: setup, current: cur, onStepSelect: setCur, label: 'New listing' }),
         h('div', { className: 'ax-nav' },
-          h(A.ArcButton, { size: 'sm', variant: 'secondary', disabled: cur === 0, onClick: function () { setCur(Math.max(0, cur - 1)); } }, 'Back'),
-          h(A.ArcButton, { size: 'sm', variant: 'primary', onClick: function () { setCur(cur >= setup.length ? 0 : cur + 1); } }, cur >= setup.length ? 'Start over' : 'Continue'))),
+          h(A.Button, { size: 'sm', variant: 'secondary', disabled: cur === 0, onClick: function () { setCur(Math.max(0, cur - 1)); } }, 'Back'),
+          h(A.Button, { size: 'sm', variant: 'primary', onClick: function () { setCur(cur >= setup.length ? 0 : cur + 1); } }, cur >= setup.length ? 'Start over' : 'Continue'))),
       h('div', { className: 'ax-row' },
-        h('div', null, h('div', { className: 'ax-label' }, 'Vertical · error state'), h(A.Stepper, { steps: deploy, current: 1, orientation: 'vertical', label: 'Deploy' })),
-        h('div', null, h('div', { className: 'ax-label' }, 'Compact'), h(A.Stepper, { steps: setup, current: 1, compact: true, label: 'Workspace setup' })))
+        h('div', null, h('div', { className: 'ax-label' }, 'Vertical · error state'), h(A.Stepper, { steps: deploy, current: 1, orientation: 'vertical', label: 'Migration 0042' })),
+        h('div', null, h('div', { className: 'ax-label' }, 'Compact'), h(A.Stepper, { steps: setup, current: 1, compact: true, label: 'New listing' })))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

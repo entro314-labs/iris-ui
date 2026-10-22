@@ -5,7 +5,7 @@ import type { CSSProperties, FocusEvent, HTMLAttributes, ReactNode } from "react
 import { ChevronDown } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
-import styles from "./expandable-text.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * Long text clamped to a few lines with a soft fade over the last one. Read more opens it to its full height with a calm ease out,
@@ -33,6 +33,8 @@ const ease = [0.32, 0.5, 0.2, 1] as const;
 /** Opening takes 500 to 600ms and closing 400 to 450ms, growing gently with the distance the text travels. */
 const openDuration = (distance: number) => 0.5 + Math.min(distance / 1600, 0.1);
 const closeDuration = (distance: number) => 0.4 + Math.min(distance / 2000, 0.05);
+/** The labels crossfade with a short vertical drift and a brief blur, timed to the opening. The incoming label rises from below, the outgoing one lifts away. */
+const label = "pointer-events-none [grid-area:1/1] [filter:blur(2px)] opacity-0 [transform:translateY(-4px)] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-considered)_var(--ease-standard),filter_var(--duration-standard)_var(--ease-standard)] data-active:[filter:blur(0)] data-active:opacity-100 data-active:[transform:none] motion-reduce:transition-none";
 
 /** Reduced motion only counts after hydration, so the server and the first client render agree. */
 function useReduced() {
@@ -141,24 +143,25 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
 
   const clamped = !settled && !animating && overflowing;
   const masked = overflowing && (!settled || animating);
-  return <div {...props} ref={root} onFocusCapture={onFocusCapture} className={[styles.root, className].filter(Boolean).join(" ")} style={{ ...style, "--expandable-text-lines": lines } as CSSProperties}>
+  return <div {...props} ref={root} onFocusCapture={onFocusCapture} className={cn("grid min-w-0 justify-items-start gap-2 text-sm leading-body tracking-body text-ink-2", className)} style={{ ...style, "--expandable-text-lines": lines } as CSSProperties}>
     <motion.div
       ref={content}
       id={contentId}
-      className={styles.content}
+      className="relative w-full min-w-0 overflow-hidden wrap-anywhere data-clamped:max-h-[calc(var(--expandable-text-lines)_*_1lh)]"
       data-clamped={clamped ? "" : undefined}
       style={{ height, WebkitMaskImage: masked ? maskImage : "none", maskImage: masked ? maskImage : "none" }}
     >
-      <span ref={probe} className={styles.probe} aria-hidden="true" />
-      <div ref={inner} className={styles.inner}>{children}</div>
+      {/* Exactly `lines` lines tall in the text's own line height; measured to decide whether the toggle is needed. */}
+      <span ref={probe} className="pointer-events-none invisible absolute top-0 left-0 h-[calc(var(--expandable-text-lines)_*_1lh)] w-0" aria-hidden="true" />
+      <div ref={inner} className="[&_p]:m-0 [&_p]:mb-[.75em] [&>:first-child]:mt-0 [&>:last-child]:mb-0">{children}</div>
     </motion.div>
-    {overflowing && <button type="button" className={styles.toggle} aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(!expanded)}>
+    {overflowing && <button type="button" className="-ml-0.5 inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-control border-0 bg-transparent px-0.5 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink-2 active:text-ink-3 motion-reduce:transition-none" aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(!expanded)}>
       {/* Both labels share one grid cell, so the button keeps the wider width and the chevron never jumps as they crossfade. */}
-      <span className={styles.labels}>
-        <span className={styles.label} data-active={!expanded || undefined} aria-hidden={expanded || undefined}>{moreLabel}</span>
-        <span className={styles.label} data-active={expanded || undefined} aria-hidden={!expanded || undefined}>{lessLabel}</span>
+      <span className="inline-grid justify-items-start">
+        <span className={label} data-active={!expanded || undefined} aria-hidden={expanded || undefined}>{moreLabel}</span>
+        <span className={cn(label, "not-data-active:[transform:translateY(4px)]")} data-active={expanded || undefined} aria-hidden={!expanded || undefined}>{lessLabel}</span>
       </span>
-      <motion.span className={styles.icon} aria-hidden="true" style={{ rotate }}>
+      <motion.span className="inline-flex text-ink-3" aria-hidden="true" style={{ rotate }}>
         <ChevronDown width={16} height={16} strokeWidth={1.75} />
       </motion.span>
     </button>}

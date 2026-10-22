@@ -39,11 +39,11 @@
     }, []);
     return h(React.Fragment, null,
       group('Under a comment', h('div', { className: 'ax-post' },
-        h('div', { className: 'ax-name' }, 'Lena Ostrova'),
-        h('p', { className: 'ax-body' }, 'Release 4.2 is live. Offline edits now sync when you reconnect.'),
+        h('div', { className: 'ax-name' }, 'Myrto Lekka'),
+        h('p', { className: 'ax-body' }, 'Second source contradicts the yield figure; holding for the 14:00 update.'),
         h(A.Reactions, { options: options, value: v2, onValueChange: function (next) { set2(next); }, label: 'Reactions to this comment' })
       )),
-      group('Picker open', h('div', { ref: ref }, h(A.Reactions, { options: options, value: v1, onValueChange: function (next) { set1(next); }, label: 'Reactions to the release post' })), 'ax-open')
+      group('Picker open', h('div', { ref: ref }, h(A.Reactions, { options: options, value: v1, onValueChange: function (next) { set1(next); }, label: 'Reactions to the review note' })), 'ax-open')
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

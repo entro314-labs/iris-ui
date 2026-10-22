@@ -14,10 +14,10 @@ const { TaskRows } = window.Arcade;
 h(TaskRows, {
   variant: 'List',
   rows: [
-    { key: 'verify', label: 'Verified workspace members', amount: '48 seats', status: 'done',
-      details: [{ label: 'Matched SSO identities', meta: '48/48' }] },
-    { key: 'index', label: 'Index the help center', amount: '412 articles', status: 'running', step: 2,
-      details: [{ label: 'Embedding chunks', meta: '68%' }] },
+    { key: 'verify', label: 'Checked open tasks', amount: '38 tasks', status: 'done',
+      details: [{ label: 'Matched owners', meta: '38/38' }] },
+    { key: 'index', label: 'Index the project', amount: '214 documents', status: 'running', step: 2,
+      details: [{ label: 'Building semantic search', meta: '68%' }] },
   ],
   onToggleRow: (key, open) => log(key, open),
 });
@@ -27,7 +27,7 @@ h(TaskRows, {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `"Capsules" \| "List"` | `"Capsules"` | Row styling. |
-| `rows` | `{ key: string; label: string; amount: string; status: "done" \| "running" \| "sequence"; step?: number; details: { label: string; meta: string }[] }[]` | 3 demo tasks | `done` shows a green check and a Completed pill, and `running` shows a spinning ring with `step`. `sequence` plays pending → Failed (with retry) → Completed on a fixed timer. `details` appear when a row is expanded. |
+| `rows` | `{ key: string; label: string; amount: string; status: "done" \| "running" \| "sequence"; step?: number; details: { label: string; meta: string }[] }[]` | 3 CapyDB upkeep tasks | `done` shows a green check and a Completed pill, and `running` shows a spinning ring with `step`. `sequence` plays pending → Failed (with retry) → Completed on a fixed timer. `details` appear when a row is expanded. |
 | `labels` | `Partial<{ completed: string; failed: string }>` | `Completed` / `Failed` | Pill text. |
 | `className` | `string` | — | Extra classes on the outer column (max 440px wide). |
 | `onToggleRow` | `(key: string, open: boolean) => void` | — | Called when a person expands or collapses a row. |
@@ -36,5 +36,3 @@ h(TaskRows, {
 - The status run is a fixed demo timeline that plays once. The row whose `key` is `"index"` auto-expands between about 1.5s and 3.9s, and `sequence` rows resolve at about 5.3s. Status isn't driven by props, so for live data, map each task to `done` or `running` and re-render.
 - Each row header is a button with `aria-expanded` that toggles its details. The chevron is `aria-hidden`.
 - Reads `--surface`, `--inset`, `--line`, `--ink`, `--ink-3`, `--green`/`--green-tint` and `--red`/`--red-tint`, plus `shadow-card`.
-
-Source: beautiful-ui `components/primitives/TaskRows.tsx`

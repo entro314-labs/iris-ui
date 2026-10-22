@@ -3,7 +3,7 @@
 A queue of short, typed toasts that rise from the bottom edge, tuck behind each other, and fan out into a list on hover or focus.
 
 ## When to use
-- Non-blocking results of what someone just did, when several can arrive close together: saves, exports, archives with Undo.
+- Non-blocking results of what someone just did, when several can arrive close together: saves, exports, deletes with Undo.
 - Long-running work that should morph in place from "loading" to its result.
 - Not for a single fixed confirmation: `Toast` is lighter. Not for conditions that persist: use `Alert`.
 
@@ -15,7 +15,7 @@ const { ToastStackProvider, ToastStack, useToastStack } = window.Arcade;
 function SaveButton() {
   const { toast, update } = useToastStack();
   return h('button', { onClick: () => {
-    const id = toast({ type: 'loading', title: 'Exporting 2,400 rows' });
+    const id = toast({ type: 'loading', title: 'Exporting 2,980 pageviews' });
     exportCsv().then(() => update(id, { type: 'success', title: 'Export ready' }));
   } }, 'Export CSV');
 }
@@ -55,6 +55,4 @@ h(ToastStackProvider, { duration: 5000 },
 - Reusing an `id` in `toast()` updates that toast in place instead of stacking a new one.
 - The region is `aria-live="polite"`. Timers pause while the stack is hovered, focused, being dragged, or the tab is hidden. Swipe right to dismiss.
 - Reduced motion replaces the stacking springs with fades.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-muted`, and the tone tokens `--success`, `--accent`, `--warning`, `--danger`.
-
-Source: arc-library `registry/components/toast-stack`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-raised`, `--shadow-floating`, and the tone tokens `--green`, `--accent`, `--orange`, `--red`.

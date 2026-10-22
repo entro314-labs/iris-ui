@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./ridgeline.module.css";
+import { cn } from "@/lib/utils";
 
 export interface RidgelineSeries {
   /** Stable identity. A ridge that survives a data change morphs into its new shape. */
@@ -139,7 +139,7 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
     let hi = domain?.[1] ?? Math.max(...filled.map(({ entry, room }) => entry.max + room));
     if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) { lo = 0; hi = 1; }
     if (!domain) { const step = niceStep(hi - lo, 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
-    const curves = stats.map((entry, index) => entry.n ? density(entry, lo, hi, widths[index]!) : { xs: Array.from({ length: SAMPLES }, (_, i) => lo + ((hi - lo) * i) / (SAMPLES - 1)), ys: new Array(SAMPLES).fill(0) });
+    const curves = stats.map((entry, index) => entry.n ? density(entry, lo, hi, widths[index]!) : { xs: Array.from({ length: SAMPLES }, (_, i) => lo + ((hi - lo) * i) / (SAMPLES - 1)), ys: Array.from({ length: SAMPLES }, () => 0) });
     const peak = Math.max(1e-9, ...curves.flatMap(curve => curve.ys));
     const shapes = new Map<string, Shape>(series.map((entry, index) => { const curve = curves[index]!, stat = stats[index]!; return [entry.id, { xs: curve.xs, ys: curve.ys.map(y => y / peak), row: index, q1: stat.q1, median: stat.median, q3: stat.q3 }]; }));
     return { stats: new Map(series.map((entry, index) => [entry.id, stats[index]!])), shapes, lo, hi };
@@ -300,51 +300,54 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
   const ridgeColor = (value: number) => tint ? toneOf((value - model.lo) / (model.hi - model.lo || 1)) : "var(--series-1)";
   const describe = (entry: RidgelineSeries) => { const s = model.stats.get(entry.id)!; return `${entry.label}: median ${format(s.median)}, middle half ${format(s.q1)} to ${format(s.q3)}, range ${format(s.min)} to ${format(s.max)}, ${s.n} values`; };
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
-    <div ref={plot} className={styles.plot} style={{ height }} data-active={current ? true : undefined} data-cursor={reading ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="ridgeline chart"
+  return <figure ref={figure} className={cn("m-0 grid min-w-0 font-body tracking-body text-ink", className)} aria-label={label}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
+    <div ref={plot} className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]" style={{ height }} data-active={current ? true : undefined} data-cursor={reading ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="ridgeline chart"
       aria-label={`${label}. Up and down arrows choose a ridge, left and right arrows move along the values.`}
       onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={event => { if (event.pointerType === "mouse") { setCurrent(null); setCursor(null); } }} onKeyDown={onKeyDown} onBlur={() => { setCurrent(null); setCursor(null); }}>
-      <div className={styles.ticks} aria-hidden="true" style={{ height: height - AXIS + 22 }}>
-        {ticks.map(value => <div key={value} ref={element => { if (element) tickRefs.current.set(value, element); else tickRefs.current.delete(value); }} className={styles.tick} style={{ top: top - rowHeight * .5 }}>
-          <span className={styles.tickLabel}>{format(value)}</span>
+      <div className="pointer-events-none absolute top-0 right-0 left-0" aria-hidden="true" style={{ height: height - AXIS + 22 }}>
+        {ticks.map(value => <div key={value} ref={element => { if (element) tickRefs.current.set(value, element); else tickRefs.current.delete(value); }} className="absolute bottom-0 left-0 w-px animate-ridgeline-tick-in bg-line-soft will-change-transform motion-reduce:animate-none" style={{ top: top - rowHeight * .5 }}>
+          <span className="absolute bottom-0 left-0 -translate-x-1/2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums">{format(value)}</span>
         </div>)}
       </div>
-      <div ref={cross} className={styles.crosshair} style={{ top: top - rowHeight * .5, height: height - AXIS - top + rowHeight * .5 }} aria-hidden="true" />
-      <svg className={styles.svg} width={width || undefined} height={height} viewBox={`0 0 ${Math.max(1, width)} ${height}`} aria-hidden="true" focusable="false">
-        {series.map(entry => <g key={entry.id} className={styles.ridge} data-dim={current !== null && current !== entry.id || undefined} data-lifted={current === entry.id || undefined} style={{ "--ridge": ridgeColor(model.stats.get(entry.id)?.median ?? model.lo) } as CSSProperties}>
-          <path ref={element => { if (element) fills.current.set(entry.id, element); else fills.current.delete(entry.id); }} className={styles.fill} />
-          <line ref={element => { if (element) medians.current.set(entry.id, element); else medians.current.delete(entry.id); }} className={styles.median} />
-          <path ref={element => { if (element) lines.current.set(entry.id, element); else lines.current.delete(entry.id); }} className={styles.line} />
+      <div ref={cross} className={cn("pointer-events-none absolute left-0 w-px bg-ink transition-opacity duration-instant ease-standard motion-reduce:transition-none", reading ? "opacity-35" : "opacity-0")} style={{ top: top - rowHeight * .5, height: height - AXIS - top + rowHeight * .5 }} aria-hidden="true" />
+      <svg className="absolute inset-0 block overflow-visible" width={width || undefined} height={height} viewBox={`0 0 ${Math.max(1, width)} ${height}`} aria-hidden="true" focusable="false">
+        {/* Ridges are opaque, so each one hides the valleys of the row behind it. The lifted one hides while its copy rises above the rest. */}
+        {series.map(entry => <g key={entry.id} className={cn("transition-opacity duration-standard ease-standard motion-reduce:transition-none", current === entry.id ? "opacity-0 duration-instant" : current && current !== entry.id && "opacity-38")} data-dim={current !== null && current !== entry.id || undefined} data-lifted={current === entry.id || undefined} style={{ "--ridge": ridgeColor(model.stats.get(entry.id)?.median ?? model.lo) } as CSSProperties}>
+          <path ref={element => { if (element) fills.current.set(entry.id, element); else fills.current.delete(entry.id); }} className="fill-[color-mix(in_oklab,var(--ridge)_34%,var(--surface))] stroke-none transition-[fill] duration-considered ease-standard" />
+          <line ref={element => { if (element) medians.current.set(entry.id, element); else medians.current.delete(entry.id); }} className="stroke-[color-mix(in_oklab,var(--ridge)_55%,var(--surface))] [stroke-width:1] transition-[stroke] duration-considered ease-standard" />
+          <path ref={element => { if (element) lines.current.set(entry.id, element); else lines.current.delete(entry.id); }} className="fill-none stroke-(--ridge) [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke] duration-considered ease-standard" />
         </g>)}
-        <g ref={element => { lifted.current.group = element; }} className={styles.lens} data-on={current ? true : undefined} style={tipStats ? { "--ridge": ridgeColor(tipStats.median) } as CSSProperties : undefined}>
-          <path ref={element => { lifted.current.fill = element; }} className={styles.lensFill} />
-          <path ref={element => { lifted.current.band = element; }} className={styles.lensBand} />
-          <line ref={element => { lifted.current.median = element; }} className={styles.lensMedian} />
-          <path ref={element => { lifted.current.line = element; }} className={styles.lensLine} />
+        {/* The lifted ridge is a copy drawn above the rest, so it can rise over its neighbours. */}
+        <g ref={element => { lifted.current.group = element; }} className={cn("pointer-events-none [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none", current ? "opacity-100 [transform:translateY(-6px)]" : "opacity-0 [transform:translateY(0)]")} data-on={current ? true : undefined} style={tipStats ? { "--ridge": ridgeColor(tipStats.median) } as CSSProperties : undefined}>
+          <path ref={element => { lifted.current.fill = element; }} className="fill-[color-mix(in_oklab,var(--ridge)_18%,var(--surface))] stroke-none" />
+          <path ref={element => { lifted.current.band = element; }} className="fill-[color-mix(in_oklab,var(--ridge)_48%,var(--surface))] stroke-none" />
+          <line ref={element => { lifted.current.median = element; }} className="stroke-ink [stroke-width:1.5] [stroke-linecap:round]" />
+          <path ref={element => { lifted.current.line = element; }} className="fill-none stroke-(--ridge) [stroke-width:2.25] [stroke-linecap:round] [stroke-linejoin:round]" />
         </g>
       </svg>
-      <div className={styles.labels} aria-hidden="true">
-        {series.map((entry, index) => <span key={entry.id} className={styles.rowLabel} data-active={current === entry.id || undefined} style={{ top: baselineOf(index) - 18, width: gutter - 10 }}>{entry.label}</span>)}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {series.map((entry, index) => <span key={entry.id} className={cn("absolute left-0 truncate text-(length:--text-xs) leading-[18px] transition-[color] duration-fast ease-standard motion-reduce:transition-none", current === entry.id ? "font-medium text-ink" : "text-ink-2")} data-active={current === entry.id || undefined} style={{ top: baselineOf(index) - 18, width: gutter - 10 }}>{entry.label}</span>)}
       </div>
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
-      <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
+      {empty && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3">{emptyLabel}</p>}
+      <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[170px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", current ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
         {tipSeries && tipStats && <>
-          <p className={styles.tipTitle}>{tipSeries.label}</p>
-          <p className={styles.tipValue}><span className={styles.tipKey}>Median</span><span>{format(tipStats.median)}</span></p>
-          <p className={styles.tipRow}><span className={styles.tipKey}>Middle half</span><span>{format(tipStats.q1)} to {format(tipStats.q3)}</span></p>
-          <p className={styles.tipRow}><span className={styles.tipKey}>Range</span><span>{format(tipStats.min)} to {format(tipStats.max)}</span></p>
-          {held?.value != null && <p className={styles.tipNote}>{percent.format(tipBelow)} at or below {format(held.value)}</p>}
+          <p className="m-0 mb-0.5 text-xs leading-body text-ink-2">{tipSeries.label}</p>
+          <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-[1.4] font-medium whitespace-nowrap text-ink tabular-nums"><span className="text-(length:--text-xs) font-normal text-ink-3">Median</span><span>{format(tipStats.median)}</span></p>
+          <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-ink tabular-nums"><span className="font-normal text-ink-3">Middle half</span><span>{format(tipStats.q1)} to {format(tipStats.q3)}</span></p>
+          <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-ink tabular-nums"><span className="font-normal text-ink-3">Range</span><span>{format(tipStats.min)} to {format(tipStats.max)}</span></p>
+          {held?.value != null && <p className="mx-0 mt-1 mb-0 text-xs leading-body text-ink-3 tabular-nums">{percent.format(tipBelow)} at or below {format(held.value)}</p>}
         </>}
       </motion.div>
     </div>
-    {tint && !empty && <div className={styles.scale} aria-hidden="true">
-      <span className={styles.scaleLabel}>Median</span>
+    {tint && !empty && <div className="mt-3 flex flex-wrap items-center justify-end gap-2 text-xs leading-body text-ink-3 tabular-nums" aria-hidden="true">
+      <span className="mr-1 text-ink-2">Median</span>
       <span>{format(model.lo)}</span>
-      <span className={styles.steps}>{[0, .25, .5, .75, 1].map(step => <span key={step} className={styles.step} style={{ "--ridge": toneOf(step) } as CSSProperties} />)}</span>
+      <span className="inline-flex gap-0.5">{[0, .25, .5, .75, 1].map(step => <span key={step} className="h-[10px] w-[18px] rounded-[3px] bg-(--ridge)" style={{ "--ridge": toneOf(step) } as CSSProperties} />)}</span>
       <span>{format(model.hi)}</span>
     </div>}
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{activeSeries ? `${describe(activeSeries)}${reading ? `. ${percent.format(reading.below)} at or below ${format(reading.value)}` : ""}` : ""}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{activeSeries ? `${describe(activeSeries)}${reading ? `. ${percent.format(reading.below)} at or below ${format(reading.value)}` : ""}` : ""}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">Series</th><th scope="col">Median</th><th scope="col">First quartile</th><th scope="col">Third quartile</th><th scope="col">Lowest</th><th scope="col">Highest</th><th scope="col">Count</th></tr></thead>
       <tbody>{series.map(entry => { const s = model.stats.get(entry.id)!; return <tr key={entry.id}><th scope="row">{entry.label}</th><td>{format(s.median)}</td><td>{format(s.q1)}</td><td>{format(s.q3)}</td><td>{format(s.min)}</td><td>{format(s.max)}</td><td>{s.n}</td></tr>; })}</tbody>

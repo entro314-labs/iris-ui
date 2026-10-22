@@ -5,14 +5,14 @@ import type { ComponentPropsWithoutRef, ElementRef } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./switch.module.css";
 
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
   label?: string;
 }
 
-/** Track inner width (42 - 6 padding) minus the 18px thumb; keep in sync with switch.module.css. */
+/** Track inner width (42 - 6 padding) minus the 18px thumb; keep in sync with the track and thumb classes below. */
 const size = 18;
 const travel = 18;
 /** How far the thumb widens toward the other side while pressed. */
@@ -42,7 +42,6 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
     return () => controls.stop();
   }, [on, reduceMotion, scaleX]);
   const extra = pressed && !reduceMotion && !props.disabled ? stretch : 0;
-  const classes = [styles.switch, className].filter(Boolean).join(" ");
 
   return (
     <SwitchPrimitive.Root
@@ -57,14 +56,18 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
       onKeyDown={event => { onKeyDown?.(event); if (event.key === " ") setPressed(true); }}
       onKeyUp={event => { onKeyUp?.(event); if (pressed && !props.disabled) releasedAt.current = performance.now(); setPressed(false); }}
       onBlur={event => { onBlur?.(event); setPressed(false); }}
-      className={classes}
+      className={cn(
+        "group/switch inline-flex min-h-control-md cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+        className,
+      )}
       aria-label={props["aria-label"] ?? label}
     >
-      <span className={styles.track}>
+      {/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills. */}
+      <span className="relative isolate box-border flex h-6 w-[42px] flex-none items-center rounded-full bg-control-track p-[3px] transition-[background-color] duration-fast ease-standard group-hover/switch:group-enabled/switch:group-data-[state=unchecked]/switch:bg-control-track-hover motion-reduce:transition-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-[state=checked]/switch:before:opacity-100 motion-reduce:before:transition-none">
         {/* The thumb stretches like a held finger and keeps its far edge anchored, then travels on a spring. */}
-        <motion.span className={styles.thumb} style={{ scaleX }} initial={false} animate={{ x: on ? travel - extra : 0, width: size + extra }} transition={reduceMotion ? { duration: 0 } : { x: glide, width: motionTokens.spring.snappy }} />
+        <motion.span className="size-[18px] flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-[state=checked]/switch:bg-control-thumb-on motion-reduce:transition-none" style={{ scaleX }} initial={false} animate={{ x: on ? travel - extra : 0, width: size + extra }} transition={reduceMotion ? { duration: 0 } : { x: glide, width: motionTokens.spring.snappy }} />
       </span>
-      {label ? <span className={styles.label}>{label}</span> : null}
+      {label ? <span className="leading-body">{label}</span> : null}
     </SwitchPrimitive.Root>
   );
 });

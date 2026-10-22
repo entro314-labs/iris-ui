@@ -10,12 +10,12 @@ A centred icon, title, description and optional action that turns "nothing here 
 
 ## Usage
 ```js
-const { EmptyState, ArcButton } = window.Arcade;
+const { EmptyState, Button } = window.Arcade;
 
 h(EmptyState, {
   title: "No projects yet",
-  description: "Create a project to start collecting runs and evaluations in one place.",
-  action: h(ArcButton, { size: "sm" }, "New project")
+  description: "Create a project to get its own Postgres database cell and connection strings.",
+  action: h(Button, { size: "sm" }, "New project")
 });
 ```
 
@@ -32,6 +32,4 @@ h(EmptyState, {
 ## Notes
 - It has no border of its own; place it inside the panel, card or table body it describes.
 - When `title` or `description` changes, the old copy lifts out, the new copy rises in and the height springs to fit; outgoing text is hidden from assistive tech. Reduced motion uses a short fade.
-- Reads `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--radius-panel`.
-
-Source: arc-library `registry/components/empty-state`
+- Uses the theme's `hover`, `line`, `ink`, `ink-2` and `rounded-panel`. The icon tile settles in once on mount (`animate-empty-state-icon`), and holds still under reduced motion.

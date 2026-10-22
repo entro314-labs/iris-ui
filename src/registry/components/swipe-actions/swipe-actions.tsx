@@ -7,7 +7,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useRedu
 import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { MoreHorizontal } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./swipe-actions.module.css";
+import { cn } from "@/lib/utils";
 
 export interface SwipeAction {
   label: string;
@@ -58,6 +58,20 @@ const sideOf = (value: number): Side | null => value > 0 ? "leading" : value < 0
 
 const GroupContext = createContext<Group>({ openId: null, setOpenId: () => {}, rows: new Map() });
 
+/* The surface clips every row, so revealed actions never spill past its rounded corners. When the last row is on its way out,
+   the frame fades with it instead of leaving a hairline behind, and it hides once the last row has left. */
+const surfaceClass = "overflow-hidden rounded-panel border border-line bg-surface transition-[border-color,background-color] duration-standard ease-standard not-has-[>ul>li:not([data-removing])]:border-transparent not-has-[>ul>li:not([data-removing])]:bg-transparent has-[>ul:empty]:hidden motion-reduce:transition-none";
+/* The content follows the finger by transform only; vertical pans stay with the page. Its separator starts at the inset, and the
+   list is pulled down one pixel so the last separator tucks under the frame instead of toggling with :last-child while rows leave. */
+const contentClass = "relative z-10 flex min-h-16 touch-pan-y items-center gap-2 bg-surface py-3 pr-2 pl-4 select-none group-data-dragging/row:cursor-grabbing [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:left-(--swipe-actions-inset,var(--space-4)) after:h-px after:bg-line after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [&_img]:[-webkit-user-drag:none]";
+/* The button anchors a menu, so a press answers with colour, never scale. */
+const moreClass = "grid size-8 flex-none cursor-pointer place-items-center rounded-[calc(var(--radius-control)-6px)] border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:outline-none active:bg-hover active:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink group-data-dragging/row:bg-transparent group-data-dragging/row:text-ink-3 motion-reduce:transition-none";
+/* The menu grows from its trigger, matching the library dropdown. */
+const menuClass = "group/menu relative z-60 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] shadow-floating [--menu-x:0px] [--menu-y:-5px] data-[side=top]:[--menu-y:5px] data-[state=closed]:animate-swipe-actions-menu-out data-[state=open]:animate-swipe-actions-menu-in motion-reduce:data-[state=closed]:animate-swipe-actions-menu-fade-out motion-reduce:data-[state=open]:animate-swipe-actions-menu-fade-in";
+const itemClass = "group/item relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-ink outline-none transition-[background-color] duration-instant ease-standard data-highlighted:bg-hover data-[tone=danger]:text-red data-[tone=danger]:data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))] group-data-[state=open]/menu:animate-swipe-actions-menu-item-in motion-reduce:transition-none motion-reduce:group-data-[state=open]/menu:animate-none";
+/* Each action spans the full row from the edge it hides behind and slides in by transform. Outer actions stack above inner ones. */
+const layerClass = "group/layer absolute top-0 bottom-0 w-full cursor-pointer border-0 bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] p-0 text-ink [-webkit-tap-highlight-color:transparent] focus:outline-none data-[side=leading]:right-full data-[side=trailing]:left-full data-[tone=accent]:bg-accent data-[tone=accent]:text-on-accent data-[tone=danger]:bg-red data-[tone=danger]:text-page";
+
 export function SwipeActions({ label, children, className }: SwipeActionsProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [rows] = useState(() => new Map<string, HTMLElement>());
@@ -71,8 +85,9 @@ export function SwipeActions({ label, children, className }: SwipeActionsProps) 
   }, [openId, rows]);
   const group = useMemo(() => ({ openId, setOpenId, rows }), [openId, rows]);
   return <GroupContext.Provider value={group}>
-    <div className={[styles.surface, className].filter(Boolean).join(" ")}>
-      <ul role="list" aria-label={label} tabIndex={-1} className={styles.list}>
+    <div className={cn(surfaceClass, className)}>
+      {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics from a ul with list-style: none; the explicit role keeps them */}
+      <ul role="list" aria-label={label} tabIndex={-1} className="m-0 -mb-px list-none p-0 focus-visible:outline-none">
         <AnimatePresence initial={false}>{children}</AnimatePresence>
       </ul>
     </div>
@@ -285,7 +300,7 @@ export function SwipeActionsRow({ label, leading = [], trailing = [], fullSwipe 
     ? { opacity: 0, transition: { duration: .15 } }
     : { height: 0, opacity: 0, transition: { height: { ...motionTokens.spring.smooth, delay: .12 }, opacity: { duration: motionTokens.duration.instant, delay: .34 } } };
 
-  return <motion.li ref={rowRef} className={[styles.row, className].filter(Boolean).join(" ")} style={{ "--swipe-action-width": `${ACTION}px` } as CSSProperties}
+  return <motion.li ref={rowRef} className={cn("group/row relative isolate overflow-hidden", className)} style={{ "--swipe-action-width": `${ACTION}px` } as CSSProperties}
     initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={collapse}
     transition={reduced ? { duration: .15 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}>
     {(["leading", "trailing"] as const).map(side => actionsOf(side).map((action, index) => {
@@ -294,17 +309,17 @@ export function SwipeActionsRow({ label, leading = [], trailing = [], fullSwipe 
       const coverRank = covering?.side === side ? (side === "leading" ? count - 1 - covering.index : covering.index) : null;
       return <ActionLayer key={`${side}-${index}`} action={action} side={side} rank={rank} count={count} coverRank={coverRank} x={x} cover={cover} onPress={() => commit(side, index)} />;
     }))}
-    <motion.div className={styles.content} style={{ x }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>
-      <div className={styles.body}>{children}</div>
+    <motion.div className={contentClass} style={{ x }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>
+      <div className="min-w-0 flex-[1_1_auto]">{children}</div>
       {menuItems.length > 0 && <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
         {/* Opens on click rather than on press, so a swipe that starts on the button still moves the row. */}
-        <Menu.Trigger className={styles.more} data-swipe-more="" aria-label={`More actions for ${label}`} onPointerDown={event => event.preventDefault()} onClick={event => { if (event.detail > 0) setMenuOpen(open => !open); }}>
+        <Menu.Trigger className={moreClass} data-swipe-more="" aria-label={`More actions for ${label}`} onPointerDown={event => event.preventDefault()} onClick={event => { if (event.detail > 0) setMenuOpen(open => !open); }}>
           <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
         </Menu.Trigger>
         <Menu.Portal>
-          <Menu.Content className={styles.menu} align="end" sideOffset={6} collisionPadding={12} loop onCloseAutoFocus={event => { if (!focusNeighbour.current) return; focusNeighbour.current = false; event.preventDefault(); moveFocusToNeighbour(); }}>
-            {menuItems.map(({ action, side, index }, order) => <Menu.Item key={`${side}-${index}`} className={styles.item} data-tone={action.tone} style={{ "--i": order } as CSSProperties} onSelect={() => { focusNeighbour.current = !action.keepRow; commit(side, index); }}>
-              <span className={styles.itemIcon} aria-hidden="true">{action.icon}</span>{action.label}
+          <Menu.Content className={menuClass} align="end" sideOffset={6} collisionPadding={12} loop onCloseAutoFocus={event => { if (!focusNeighbour.current) return; focusNeighbour.current = false; event.preventDefault(); moveFocusToNeighbour(); }}>
+            {menuItems.map(({ action, side, index }, order) => <Menu.Item key={`${side}-${index}`} className={itemClass} data-tone={action.tone} style={{ "--i": order } as CSSProperties} onSelect={() => { focusNeighbour.current = !action.keepRow; commit(side, index); }}>
+              <span className="inline-flex w-[17px] text-ink-2 group-data-[tone=danger]/item:text-red [&_svg]:size-4" aria-hidden="true">{action.icon}</span>{action.label}
             </Menu.Item>)}
           </Menu.Content>
         </Menu.Portal>
@@ -344,11 +359,11 @@ function ActionLayer({ action, side, rank, count, coverRank, x, cover, onPress }
   });
   const iconScale = useTransform(iconReveal, value => .6 + .4 * value);
   // The menu button is the accessible path, so the revealed copy stays out of the tab order and the accessibility tree.
-  return <motion.button type="button" tabIndex={-1} aria-hidden="true" className={styles.layer} data-side={side} data-tone={action.tone ?? "neutral"} style={{ x: shift, zIndex: rank + 1 }} onClick={onPress}>
-    <motion.span className={styles.anchor} style={{ x: glyphX }}>
-      <span className={styles.glyph}>
-        <motion.span className={styles.icon} style={{ opacity: iconReveal, scale: iconScale }}>{action.icon}</motion.span>
-        <motion.span className={styles.label} style={{ opacity: labelReveal }}>{action.label}</motion.span>
+  return <motion.button type="button" tabIndex={-1} aria-hidden="true" className={layerClass} data-side={side} data-tone={action.tone ?? "neutral"} style={{ x: shift, zIndex: rank + 1 }} onClick={onPress}>
+    <motion.span className="absolute top-0 bottom-0 w-0 group-data-[side=leading]/layer:right-0 group-data-[side=trailing]/layer:left-0" style={{ x: glyphX }}>
+      <span className="absolute top-0 bottom-0 left-[calc(var(--swipe-action-width)/-2)] flex w-(--swipe-action-width) flex-col items-center justify-center gap-[3px]">
+        <motion.span className="grid place-items-center [&_svg]:size-5" style={{ opacity: iconReveal, scale: iconScale }}>{action.icon}</motion.span>
+        <motion.span className="text-xs leading-body font-medium tracking-body whitespace-nowrap" style={{ opacity: labelReveal }}>{action.label}</motion.span>
       </span>
     </motion.span>
   </motion.button>;

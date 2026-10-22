@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────
  * STREAM TEXT — reusable streaming primitive
@@ -36,18 +37,22 @@ export function StreamText({
   /** fires once the full string is shown */
   onDone?: () => void;
 }) {
-  const [count, setCount] = useState(0);
+  /* progress belongs to one run (text and pace); a new run starts again from zero */
+  const run = `${charsPerTick}:${tickMs}:${text}`;
+  const [progress, setProgress] = useState({ run, count: 0 });
+  const count = progress.run === run ? progress.count : 0;
   const onProgressRef = useRef(onProgress);
   const onDoneRef = useRef(onDone);
-  onProgressRef.current = onProgress;
-  onDoneRef.current = onDone;
+  useLayoutEffect(() => {
+    onProgressRef.current = onProgress;
+    onDoneRef.current = onDone;
+  });
 
   useEffect(() => {
-    setCount(0);
     let i = 0;
     const id = setInterval(() => {
       i = Math.min(i + charsPerTick, text.length);
-      setCount(i);
+      setProgress({ run, count: i });
       onProgressRef.current?.();
       if (i >= text.length) {
         clearInterval(id);
@@ -55,7 +60,7 @@ export function StreamText({
       }
     }, tickMs);
     return () => clearInterval(id);
-  }, [text, charsPerTick, tickMs]);
+  }, [run, text, charsPerTick, tickMs]);
 
   const streaming = count < text.length;
   const shown = text.slice(0, count);
@@ -65,12 +70,17 @@ export function StreamText({
     <span className={className}>
       {shown.slice(0, split)}
       {split < shown.length && (
-        <span className="stream-tail">{shown.slice(split)}</span>
+        <span className="blur-[1.6px] [mask-image:linear-gradient(to_right,oklch(0_0_0)_20%,oklch(0_0_0/0.2))] motion-reduce:blur-none motion-reduce:[mask-image:none]">
+          {shown.slice(split)}
+        </span>
       )}
       {caret && (
         <span
           aria-hidden
-          className={`stream-caret${streaming ? " is-streaming" : ""}`}
+          className={cn(
+            "ml-[1.5px] inline-block h-[1.05em] w-0.5 translate-y-[-0.5px] rounded-[1px] bg-ink align-text-bottom",
+            !streaming && "animate-stream-text-caret-blink motion-reduce:animate-none",
+          )}
         />
       )}
     </span>

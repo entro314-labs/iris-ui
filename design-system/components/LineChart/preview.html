@@ -20,36 +20,36 @@
   var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var rand = rng(7);
-  // 30 days ending Wed, Oct 21, 2026. Signups grow with weekend dips; the previous period runs flatter; trials converted sit below.
+  // Entrolytics visitors for two websites, 30 days ending Wed 21 Oct 2026. capydb.dev grows with weekend dips; its previous period runs flatter; notdocs.dev sits below.
   var data = [], end = Date.UTC(2026, 9, 21), n = 30;
   for (var i = 0; i < n; i++) {
     var d = new Date(end - (n - 1 - i) * 864e5), dow = d.getUTCDay(), weekend = dow === 0 || dow === 6;
     var trend = 1 + i / n * 0.38, dip = weekend ? 0.62 : 1;
-    var signups = Math.round(180 * trend * dip * (0.92 + rand() * 0.16));
-    var previous = Math.round(168 * (1 + i / n * 0.08) * dip * (0.92 + rand() * 0.16));
-    var paid = Math.round(signups * (0.21 + rand() * 0.04));
+    var capydb = Math.round(2400 * trend * dip * (0.92 + rand() * 0.16));
+    var previous = Math.round(2240 * (1 + i / n * 0.08) * dip * (0.92 + rand() * 0.16));
+    var notdocs = Math.round(capydb * (0.34 + rand() * 0.06));
     data.push({
       key: d.toISOString().slice(0, 10),
-      label: DAYS[dow] + ', ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate(),
-      axisLabel: i % 7 === 1 || i === n - 1 ? MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() : undefined,
-      values: { signups: signups, previous: previous, paid: paid }
+      label: DAYS[dow] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()],
+      axisLabel: i % 7 === 1 || i === n - 1 ? d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] : undefined,
+      values: { capydb: capydb, previous: previous, notdocs: notdocs }
     });
   }
   var series = [
-    { key: 'signups', label: 'Signups' },
-    { key: 'paid', label: 'Converted to paid' },
-    { key: 'previous', label: 'Previous 30 days', dashed: true }
+    { key: 'capydb', label: 'capydb.dev' },
+    { key: 'notdocs', label: 'notdocs.dev' },
+    { key: 'previous', label: 'capydb.dev, previous 30 days', dashed: true }
   ];
-  var total = data.reduce(function (s, p) { return s + p.values.signups; }, 0);
+  var total = data.reduce(function (s, p) { return s + p.values.capydb; }, 0);
   function Demo() {
     var a = useState(null), active = a[0], setActive = a[1];
     return h('div', { className: 'ax-panel' },
       h('div', { className: 'ax-head' },
-        h('span', { className: 'ax-kicker' }, active ? 'Signups' : 'Signups, last 30 days'),
-        h('span', { className: 'ax-figure' }, (active ? active.values.signups : total).toLocaleString('en-US')),
-        h('span', { className: 'ax-when' }, active ? active.label : 'Sep 22 – Oct 21, 2026')),
+        h('span', { className: 'ax-kicker' }, active ? 'Visitors to capydb.dev' : 'Visitors to capydb.dev, last 30 days'),
+        h('span', { className: 'ax-figure' }, (active ? active.values.capydb : total).toLocaleString('en-US')),
+        h('span', { className: 'ax-when' }, active ? active.label : '22 Sep – 21 Oct 2026')),
       h(A.LineChart, {
-        label: 'Daily signups', data: data, series: series, unit: 'signups', height: 220,
+        label: 'Daily visitors', data: data, series: series, unit: 'visitors', height: 220,
         onActiveChange: function (_, datum) { setActive(datum); }
       }));
   }

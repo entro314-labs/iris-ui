@@ -7,7 +7,7 @@ import type { Transition, Variants } from "motion/react";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { useToday } from "@/lib/use-today";
-import styles from "./date-range-picker.module.css";
+import { cn } from "@/lib/utils";
 
 /** An inclusive range of whole days. */
 export interface DateRange {
@@ -120,13 +120,26 @@ const slide: Variants = {
   exit: (direction: number) => ({ opacity: 0, x: direction * -36, transition: { x: SLIDE, opacity: { duration: .14, ease: standardEase } } }),
 };
 
+/* The trigger sits in flow above the surface while closed; when open, the surface and its panel rise over it. */
+const triggerClass = "peer/trigger relative z-1 inline-flex h-control-md w-max items-center gap-2.5 border-0 bg-transparent py-0 pr-3 pl-3.5 font-medium whitespace-nowrap text-ink [-webkit-tap-highlight-color:transparent] disabled:cursor-default inert:pointer-events-none";
+const valueClass = "inline-flex tabular-nums data-empty:font-normal data-empty:text-ink-2";
+/* One material from trigger to panel. Size, corners, and offset come from springs; the border is an overlay (::after) so it never changes a measurement. */
+const surfaceClass = "absolute top-0 left-0 overflow-clip bg-surface shadow-resting [transition:box-shadow_var(--duration-considered)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line after:transition-[border-color] after:duration-fast after:ease-standard after:content-[''] contrast-more:after:border-line-strong motion-reduce:duration-0";
+const surfaceHover = "peer-enabled/trigger:peer-hover/trigger:bg-[color-mix(in_oklab,var(--ink)_3%,var(--surface))] peer-enabled/trigger:peer-hover/trigger:after:border-line-strong";
+const presetClass = "relative flex h-8 flex-none items-center rounded-[12px] border-0 bg-transparent px-3 text-left whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink not-aria-pressed:hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] aria-pressed:font-medium aria-pressed:text-ink group-data-compact/panel:px-[11px] motion-reduce:duration-0";
+const navButtonClass = "absolute top-0 z-2 grid size-8 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink enabled:hover:bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] enabled:hover:text-ink enabled:active:[transform:scale(.92)] disabled:cursor-default disabled:opacity-35 motion-reduce:duration-0";
+const dayClass = "group/day relative z-1 grid size-full place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink tabular-nums [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard data-edge:font-medium data-edge:text-on-accent data-edge:delay-[40ms] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 data-today:after:absolute data-today:after:bottom-[5px] data-today:after:left-1/2 data-today:after:-ml-0.5 data-today:after:size-1 data-today:after:rounded-[50%] data-today:after:bg-accent data-today:after:content-[''] data-today:data-edge:after:bg-on-accent motion-reduce:duration-0";
+const dayFaceClass = "relative grid size-[calc(100%-6px)] place-items-center rounded-[50%] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] group-[:active:enabled]/day:[transform:scale(.9)] group-[:focus-visible:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] group-[:hover:enabled:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] motion-reduce:duration-0";
+const actionClass = "inline-flex h-control-sm items-center justify-center rounded-control border-0 px-3.5 font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0";
+const weekGrid = "grid grid-cols-[repeat(7,var(--cell))]";
+
 /** Words roll one by one: a later date rises from below, an earlier one drops from above; words that stay the same hold still. */
 function Rolling({ text, direction, reduced }: { text: string; direction: number; reduced: boolean }) {
   const words = text.split(/\s+/).filter(Boolean);
-  return <span className={styles.rolling} aria-hidden="true">
-    {words.map((word, index) => <span key={index} className={styles.word}>
+  return <span className="inline-flex gap-[.28em] whitespace-nowrap" aria-hidden="true">
+    {words.map((word, index) => <span key={index} className="relative inline-block">
       <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-        <motion.span key={word} className={styles.wordInner} custom={direction} variants={reduced ? fade : roll} initial="enter" animate="center" exit="exit">{word}</motion.span>
+        <motion.span key={word} className="inline-block" custom={direction} variants={reduced ? fade : roll} initial="enter" animate="center" exit="exit">{word}</motion.span>
       </AnimatePresence>
     </span>)}
   </span>;
@@ -156,7 +169,7 @@ function Bar({ row, segment, reduced }: { row: number; segment: Segment; reduced
     wasEmpty.current = false;
     animate(opacity, 1, { duration: reduced ? 0 : .16 });
   }, [left, opacity, reduced, segment, width]);
-  return <motion.span className={styles.bar} style={{ left: leftPct, width: widthPct, opacity, top: `calc(${row} * var(--cell) + 3px)` }} />;
+  return <motion.span className="absolute h-[calc(var(--cell)-6px)] rounded-full bg-accent-tint" style={{ left: leftPct, width: widthPct, opacity, top: `calc(${row} * var(--cell) + 3px)` }} />;
 }
 
 /** A solid end of the range. It glides from day to day and only fades when the end leaves this month. */
@@ -172,7 +185,7 @@ function Thumb({ cell, reduced }: { cell: { row: number; col: number } | null; r
     animate(opacity, 1, { duration: reduced ? 0 : .16 });
     animate(scale, 1, reduced ? { duration: 0 } : GLIDE);
   }, [cell, opacity, reduced, scale, x, y]);
-  return <motion.span className={styles.thumb} style={{ transform, opacity }} />;
+  return <motion.span className="absolute top-0 left-0 size-(--cell) before:absolute before:inset-[3px] before:rounded-[50%] before:bg-accent before:content-['']" style={{ transform, opacity }} />;
 }
 
 interface MonthProps {
@@ -220,33 +233,39 @@ function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, 
   const startCell = useMemo(() => loKey && monthDiff(fromKey(loKey), month) === 0 ? cellIn(fromKey(loKey), first) : null, [loKey, month, first]);
   const endCell = useMemo(() => hiKey && hiKey !== loKey && monthDiff(fromKey(hiKey), month) === 0 ? cellIn(fromKey(hiKey), first) : null, [hiKey, loKey, month, first]);
 
-  return <div className={styles.month}>
-    <p id={titleId} className={styles.monthTitle}>{formatters.title.format(month)}</p>
-    <div role="grid" aria-labelledby={titleId} className={styles.grid}>
-      <div role="row" className={styles.weekdays}>
+  return <div className="w-[calc(var(--cell)*7)]">
+    <p id={titleId} className="m-0 h-8 text-center leading-8 font-medium whitespace-nowrap text-ink">{formatters.title.format(month)}</p>
+    <div role="grid" aria-labelledby={titleId} className="grid">
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- weeks are CSS grid rows sized by --cell; the range bars are positioned against them */}
+      <div role="row" className={cn(weekGrid, "h-7 items-center text-center text-(length:--text-xs) text-ink-3")}>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- column headers of the ARIA date grid */}
         {rows[0]!.map(date => <span key={date.getDay()} role="columnheader" aria-label={formatters.weekdayLong.format(date)}>{formatters.weekday.format(date).slice(0, 2)}</span>)}
       </div>
-      <div className={styles.weeks}>
-        <span className={styles.layer} aria-hidden="true">
+      <div className="relative">
+        {/* The highlight lives under the days: one bar per week plus a solid end at each side of the range. */}
+        <span className="pointer-events-none absolute inset-0" aria-hidden="true">
           {segments.map((segment, row) => <Bar key={row} row={row} segment={segment} reduced={reduced} />)}
           <Thumb cell={startCell} reduced={reduced} />
           <Thumb cell={endCell} reduced={reduced} />
         </span>
-        {rows.map((row, index) => <div key={index} role="row" className={styles.week}>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- weeks are CSS grid rows sized by --cell; the range bars are positioned against them */}
+        {rows.map((row, index) => <div key={index} role="row" className={cn(weekGrid, "h-(--cell)")}>
           {row.map(date => {
-            if (!inMonth(date)) return <span key={keyOf(date)} role="gridcell" className={styles.blank} />;
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/control-has-associated-label -- an empty cell that keeps the grid's columns; it holds no day to name
+            if (!inMonth(date)) return <span key={keyOf(date)} role="gridcell" className="relative block" />;
             const key = keyOf(date);
             const disabled = Boolean((minDate && dayDiff(date, minDate) < 0) || (maxDate && dayDiff(date, maxDate) > 0));
             const inRange = Boolean(lo && hi && dayDiff(date, lo) >= 0 && dayDiff(date, hi) <= 0);
             const edge = sameDay(date, lo) || sameDay(date, hi);
             const isToday = sameDay(date, today);
-            return <span key={key} role="gridcell" aria-selected={inRange} className={styles.cell}>
-              <button type="button" className={styles.day} data-date={key} data-edge={edge || undefined} data-range={inRange || undefined} data-today={isToday || undefined}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a cell of the ARIA date grid; table layout cannot carry the range bars
+            return <span key={key} role="gridcell" aria-selected={inRange} className="relative block">
+              <button type="button" className={dayClass} data-date={key} data-edge={edge || undefined} data-range={inRange || undefined} data-today={isToday || undefined}
                 tabIndex={key === tabbable ? 0 : -1} disabled={disabled} aria-current={isToday ? "date" : undefined}
                 aria-label={formatters.day.format(date)}
                 onClick={() => onPick(date)} onPointerEnter={() => { if (!disabled) onHover(date); }}
                 onFocus={() => onFocusDay(date)} onKeyDown={event => onKey(event, date)}>
-                <span>{date.getDate()}</span>
+                <span className={dayFaceClass}>{date.getDate()}</span>
               </button>
             </span>;
           })}
@@ -259,7 +278,7 @@ function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, 
 /** The visible months travel together; a leaving set turns inert so focus and queries only find the current one. */
 function Months({ children, direction, reduced }: { children: ReactNode; direction: number; reduced: boolean }) {
   const present = useIsPresent();
-  return <motion.div className={styles.months} data-current={present || undefined} inert={!present || undefined} custom={direction}
+  return <motion.div className="flex gap-6" data-current={present || undefined} inert={!present || undefined} custom={direction}
     variants={reduced ? fade : slide} initial="enter" animate="center" exit="exit">{children}</motion.div>;
 }
 
@@ -570,39 +589,43 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
   const quiet = open ? (reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${blur.subtle}px)` }) : { opacity: 1, filter: "blur(0px)" };
   const quietTransition = open ? { duration: .12, ease: standardEase } : { duration: .22, ease: enterEase, delay: reduced ? 0 : .1 };
 
-  return <motion.div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={{ width: rootWidth }} data-open={open || undefined} onKeyDown={onRootKey} onBlur={onRootBlur}>
+  // The root holds the trigger's place in the page. The surface floats above it and grows into the panel, so opening never pushes content.
+  return <motion.div ref={rootRef} className={cn("relative z-0 inline-block h-control-md align-top font-body text-sm leading-body tracking-body text-ink [transition:z-index_0s_linear_.5s] data-open:z-30 data-open:delay-0", className)} style={{ width: rootWidth }} data-open={open || undefined} onKeyDown={onRootKey} onBlur={onRootBlur}>
     {/* The trigger stays in place under the panel. Its icons fade, while the value itself flies to the panel footer and back. */}
-    <button ref={triggerRef} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
+    <button ref={triggerRef} type="button" className={triggerClass} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
       aria-label={`${label}: ${committedText}`} disabled={!today} inert={open || undefined} onClick={openPanel}>
-      <motion.span className={styles.triggerIcon} initial={false} animate={quiet} transition={quietTransition}><CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" /></motion.span>
+      <motion.span className="grid flex-none place-items-center text-ink-2" initial={false} animate={quiet} transition={quietTransition}><CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" /></motion.span>
       {open || !layoutId
-        ? <motion.span key="resting" className={styles.value} data-empty={!committed || undefined} initial={false} animate={open ? { opacity: 0 } : { opacity: 1 }} transition={quietTransition}>
+        ? <motion.span key="resting" className={valueClass} data-empty={!committed || undefined} initial={false} animate={open ? { opacity: 0 } : { opacity: 1 }} transition={quietTransition}>
           <Rolling text={committedText} direction={committedDirection} reduced={reduced} />
         </motion.span>
-        : <motion.span key="shared" layoutId={layoutId} layout="position" className={styles.value} data-empty={!committed || undefined} transition={SHRINK}>
+        : <motion.span key="shared" layoutId={layoutId} layout="position" className={valueClass} data-empty={!committed || undefined} transition={SHRINK}>
           <Rolling text={committedText} direction={committedDirection} reduced={reduced} />
         </motion.span>}
-      <motion.span className={styles.chevron} initial={false} animate={quiet} transition={quietTransition}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></motion.span>
+      <motion.span className="grid flex-none place-items-center text-ink-3" initial={false} animate={quiet} transition={quietTransition}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></motion.span>
     </button>
 
-    <motion.div className={styles.surface} style={{ width, height, borderRadius: radius, x }}>
+    <motion.div className={cn(surfaceClass, open ? "z-2 shadow-floating" : cn("z-0", surfaceHover))} style={{ width, height, borderRadius: radius, x }}>
       <AnimatePresence>
-        {open && today && <motion.div key="panel" ref={panelRef} id={`${uid}-panel`} className={styles.panel} role="dialog" aria-label={label} data-compact={compact || undefined}
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal panel grown from the trigger; <dialog> would move it to the top layer and out of the morphing surface */}
+        {open && today && <motion.div key="panel" ref={panelRef} id={`${uid}-panel`} className="group/panel absolute top-0 left-0 w-max p-2.5 [--cell:36px] data-compact:p-2" role="dialog" aria-label={label} data-compact={compact || undefined}
           style={{ "--cell": `${cellSize}px`, width: compact && panelWidth ? panelWidth : undefined } as CSSProperties} exit={{ opacity: 1, transition: { duration: .14 } }}>
-          <motion.div className={styles.body} variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
-            <div ref={railRef} className={styles.rail} role="group" aria-label="Presets" onKeyDown={onRailKey}>
-              <motion.span className={styles.railHighlight} style={{ x: gx, y: gy, width: gw, height: gh, opacity: go }} aria-hidden="true" />
-              {presets.map((preset, index) => <button key={preset.label} type="button" className={styles.preset} data-preset={index} aria-pressed={index === activePreset}
+          <motion.div className="flex gap-2.5 group-data-compact/panel:flex-col group-data-compact/panel:gap-2" variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
+            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role -- the labelled preset group owns roving arrow-key focus between its buttons; a fieldset would change the flex layout */}
+            <div ref={railRef} className="relative flex w-37 flex-none flex-col gap-0.5 border-r border-line-soft pr-2.5 group-data-compact/panel:-mx-2 group-data-compact/panel:w-auto group-data-compact/panel:flex-row group-data-compact/panel:overflow-x-auto group-data-compact/panel:overscroll-x-contain group-data-compact/panel:border-r-0 group-data-compact/panel:border-b group-data-compact/panel:px-2 group-data-compact/panel:pt-0 group-data-compact/panel:pb-2 group-data-compact/panel:[scrollbar-width:none] group-data-compact/panel:[&::-webkit-scrollbar]:hidden" role="group" aria-label="Presets" onKeyDown={onRailKey}>
+              <motion.span className="pointer-events-none absolute top-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ x: gx, y: gy, width: gw, height: gh, opacity: go }} aria-hidden="true" />
+              {presets.map((preset, index) => <button key={preset.label} type="button" className={presetClass} data-preset={index} aria-pressed={index === activePreset}
                 onClick={() => choosePreset(preset)}>{preset.label}</button>)}
             </div>
 
-            <div className={styles.calendars} onPointerLeave={() => { if (anchor) setHover(null); }}>
-              <button type="button" className={styles.navButton} data-side="prev" aria-label="Previous month" onClick={() => goTo(addMonths(view, -1))}
+            <div className="relative px-0.5 group-data-compact/panel:self-center" onPointerLeave={() => { if (anchor) setHover(null); }}>
+              <button type="button" className={cn(navButtonClass, "left-0.5")} data-side="prev" aria-label="Previous month" onClick={() => goTo(addMonths(view, -1))}
                 disabled={Boolean(minDate && monthDiff(view, minDate) <= 0)}><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-              <button type="button" className={styles.navButton} data-side="next" aria-label="Next month" onClick={() => goTo(addMonths(view, 1))}
+              <button type="button" className={cn(navButtonClass, "right-0.5")} data-side="next" aria-label="Next month" onClick={() => goTo(addMonths(view, 1))}
                 disabled={Boolean(maxDate && monthDiff(addMonths(view, count - 1), maxDate) >= 0)}><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></button>
               {/* The viewport keeps a fixed six-week height and stacks the leaving and arriving months in one cell, so the panel never resizes mid-slide. */}
-              <div className={styles.viewport}>
+              {/* Months slide horizontally inside a clipped window that keeps a little room for the blur. */}
+              <div className="relative grid h-[calc(60px+var(--cell)*6)] overflow-clip [overflow-clip-margin:2px] *:[grid-area:1/1]">
                 <AnimatePresence initial={false} custom={direction}>
                   <Months key={`${keyOf(view)}-${count}`} direction={direction} reduced={reduced}>
                     {visible.map(month => <Month key={keyOf(month)} month={month} range={shown} tabbable={tabbable} today={today} minDate={minDate} maxDate={maxDate}
@@ -614,22 +637,23 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
             </div>
           </motion.div>
 
-          <div className={styles.footer}>
-            <div className={styles.summary}>
-              <motion.span layoutId={layoutId} layout={layoutId ? "position" : undefined} className={styles.summaryValue} transition={GROW}
+          {/* Footer: the formatted range and the two decisions. */}
+          <div className="mt-2.5 flex w-0 min-w-full items-center justify-between gap-3 border-t border-line-soft pt-2.5 pr-0.5 pl-3 group-data-compact/panel:mt-1.5 group-data-compact/panel:flex-wrap group-data-compact/panel:pl-[11px]">
+            <div className="grid min-w-0 gap-px group-data-compact/panel:flex-[1_1_8rem]">
+              <motion.span layoutId={layoutId} layout={layoutId ? "position" : undefined} className="inline-flex w-max font-medium tabular-nums" transition={GROW}
                 variants={layoutId ? undefined : faceFade} initial={layoutId ? undefined : "hidden"} animate={layoutId ? undefined : "shown"} exit={layoutId ? undefined : "gone"}>
                 <Rolling text={shownText} direction={shownDirection} reduced={reduced} />
               </motion.span>
-              <motion.span className={styles.summaryCount} variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
+              <motion.span className="inline-flex min-h-[1.4em] text-(length:--text-xs) text-ink-3 tabular-nums" variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
                 {countText && <Rolling text={anchor && sameDay(anchor, hover) ? "Pick an end date" : countText} direction={shownDirection} reduced={reduced} />}
               </motion.span>
             </div>
-            <motion.div className={styles.actions} variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
-              <button type="button" className={styles.ghost} onClick={() => close(true)}>Cancel</button>
-              <button type="button" className={styles.primary} onClick={apply} disabled={!shown}>Apply</button>
+            <motion.div className="flex flex-none items-center gap-1.5 group-data-compact/panel:ml-auto" variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
+              <button type="button" className={cn(actionClass, "bg-transparent text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.97)]")} onClick={() => close(true)}>Cancel</button>
+              <button type="button" className={cn(actionClass, "min-w-19 bg-accent text-on-accent enabled:hover:bg-accent-ink enabled:active:[transform:scale(.97)] disabled:cursor-default disabled:opacity-45")} onClick={apply} disabled={!shown}>Apply</button>
             </motion.div>
           </div>
-          <p className={styles.srOnly} aria-live="polite">{status}</p>
+          <p className="absolute -m-px size-px overflow-hidden border-0 p-0 whitespace-nowrap [clip-path:inset(50%)]" aria-live="polite">{status}</p>
         </motion.div>}
       </AnimatePresence>
     </motion.div>

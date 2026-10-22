@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./stepper.module.css";
+import { cn } from "@/lib/utils";
 
 export type StepperOrientation = "horizontal" | "vertical";
 export type StepperStatus = "complete" | "current" | "upcoming" | "error";
@@ -54,6 +54,24 @@ const textRest = { opacity: 1, y: 0, filter: blur(0) };
 const textGone = { opacity: 0, y: "-0.3em", filter: blur(motionTokens.blur.subtle) };
 const glyphFrom = { opacity: 0, scale: .5, filter: blur(motionTokens.blur.subtle) };
 const glyphRest = { opacity: 1, scale: 1, filter: blur(0) };
+const srOnly = "absolute m-0 size-px overflow-hidden whitespace-nowrap p-0 [clip-path:inset(50%)]";
+/** The same visually hidden box, applied once a horizontal stepper is narrower than 30rem. */
+const srOnlyNarrow = "@max-[30rem]/stepper:absolute @max-[30rem]/stepper:m-0 @max-[30rem]/stepper:size-px @max-[30rem]/stepper:overflow-hidden @max-[30rem]/stepper:whitespace-nowrap @max-[30rem]/stepper:p-0 @max-[30rem]/stepper:[clip-path:inset(50%)]";
+const detailText = "block pt-0.5 text-(length:--text-xs) leading-body font-normal [overflow-wrap:break-word]";
+const descriptionText = cn(detailText, "text-ink-3");
+const errorText = cn(detailText, "text-red");
+const discTone: Record<StepperStatus, string> = {
+  upcoming: "bg-surface text-ink-3 shadow-[inset_0_0_0_1px_var(--line-strong)]",
+  current: "bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--accent)]",
+  complete: "bg-accent text-on-accent shadow-[inset_0_0_0_1px_var(--accent)]",
+  error: "bg-[color-mix(in_oklab,var(--red)_10%,var(--surface))] text-red shadow-[inset_0_0_0_1.5px_var(--red)]",
+};
+/** Hover answers only on steps you can return to. */
+const discHover: Partial<Record<StepperStatus, string>> = {
+  complete: "group-hover/head:bg-accent-ink group-hover/head:shadow-[inset_0_0_0_1px_var(--accent-ink)]",
+  error: "group-hover/head:bg-[color-mix(in_oklab,var(--red)_18%,var(--surface))]",
+};
+const labelTone: Record<StepperStatus, string> = { upcoming: "text-ink-3", current: "text-ink", complete: "text-ink-2", error: "text-ink" };
 
 /** Text that rises in with a small blur when it changes. Its slot springs to the new height, so a message that wraps
  *  eases the steps below it down instead of pushing them; unrelated resizes (fonts, container width) follow exactly. */
@@ -74,8 +92,8 @@ function SwapText({ text, className, reduced }: { text?: string; className?: str
     observer.observe(node);
     return () => observer.disconnect();
   }, [height, reduced]);
-  return <motion.span className={styles.slot} style={{ height }}>
-    <span ref={inner} className={styles.slotInner}>
+  return <motion.span className="block" style={{ height }}>
+    <span ref={inner} className="relative block">
       <AnimatePresence mode="popLayout" initial={false}>
         {text ? <motion.span key={`${className}:${text}`} className={className} initial={textFrom} animate={textRest} exit={{ ...textGone, transition: reduced ? still : leave }} transition={reduced ? still : settle}>{text}</motion.span> : null}
       </AnimatePresence>
@@ -88,8 +106,8 @@ function Glyph({ kind, number, delay, reduced }: { kind: GlyphKind; number: numb
   const pop = reduced ? still : { scale: { ...motionTokens.spring.snappy, delay }, opacity: { duration: motionTokens.duration.fast, delay }, filter: { duration: motionTokens.duration.fast, delay } };
   const exit = { ...glyphFrom, transition: reduced ? still : leave };
   const draw = reduced ? still : { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: delay + .04 };
-  if (kind === "number") return <motion.span className={styles.glyph} initial={glyphFrom} animate={glyphRest} exit={exit} transition={pop}>{number}</motion.span>;
-  return <motion.svg className={`${styles.glyph} ${styles.icon}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" initial={glyphFrom} animate={glyphRest} exit={exit} transition={pop}>
+  if (kind === "number") return <motion.span className="grid place-items-center [grid-area:1/1]" initial={glyphFrom} animate={glyphRest} exit={exit} transition={pop}>{number}</motion.span>;
+  return <motion.svg className="grid size-3.5 place-items-center [grid-area:1/1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" initial={glyphFrom} animate={glyphRest} exit={exit} transition={pop}>
     {kind === "check"
       ? <motion.path d="M5.5 12.5l4.25 4.25L18.5 8" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
       : <>
@@ -100,13 +118,13 @@ function Glyph({ kind, number, delay, reduced }: { kind: GlyphKind; number: numb
 }
 
 /** The ring grows out from behind the disc once progress arrives, so the eye lands on the new step after the connector fills. */
-function Marker({ number, kind, current, glyphDelay, ringDelay, reduced }: { number: number; kind: GlyphKind; current: boolean; glyphDelay: number; ringDelay: number; reduced: boolean }) {
-  return <span className={styles.marker} aria-hidden="true">
+function Marker({ number, kind, status, current, clickable, glyphDelay, ringDelay, reduced }: { number: number; kind: GlyphKind; status: StepperStatus; current: boolean; clickable: boolean; glyphDelay: number; ringDelay: number; reduced: boolean }) {
+  return <span className="relative grid size-(--marker) flex-none place-items-center" aria-hidden="true">
     <AnimatePresence initial={false}>
-      {current ? <motion.span key="ring" className={styles.ring} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6, transition: reduced ? still : leave }}
+      {current ? <motion.span key="ring" className={cn("absolute -inset-(--halo) rounded-full transition-[background-color] duration-standard ease-standard motion-reduce:transition-none", status === "error" ? "bg-[color-mix(in_oklab,var(--red)_16%,transparent)]" : "bg-accent-tint")} initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6, transition: reduced ? still : leave }}
         transition={reduced ? still : { scale: { ...motionTokens.spring.snappy, delay: ringDelay }, opacity: { duration: motionTokens.duration.fast, delay: ringDelay } }} /> : null}
     </AnimatePresence>
-    <span className={styles.disc}>
+    <span className={cn("relative grid size-full place-items-center rounded-full text-(length:--text-xs) leading-none font-medium tabular-nums transition-[background-color,box-shadow,color,scale] duration-[var(--duration-standard),var(--duration-standard),var(--duration-standard),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-standard),var(--ease-standard),var(--ease-spring)] motion-reduce:transition-none", discTone[status], clickable && cn(discHover[status], "group-active/head:scale-92 motion-reduce:group-active/head:scale-100"))}>
       <AnimatePresence initial={false}><Glyph key={kind} kind={kind} number={number} delay={glyphDelay} reduced={reduced} /></AnimatePresence>
     </span>
   </span>;
@@ -148,9 +166,12 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
   }
 
   const Root = interactive ? "nav" : "div";
-  const classes = [styles.root, vertical ? styles.vertical : styles.horizontal, compact ? styles.compact : "", className].filter(Boolean).join(" ");
-  return <Root className={classes} aria-label={label} role={interactive ? undefined : "group"}>
-    <ol className={styles.list} style={vertical ? undefined : { gridTemplateColumns: count > 1 ? `repeat(${count - 1}, minmax(0, 1fr)) auto` : "auto" }} onKeyDown={interactive ? onKeyDown : undefined}>
+  // Buttons and spans share one head, so a chosen step keeps focus as it becomes the current one.
+  const head = cn("group/head m-0 grid cursor-default rounded-(--space-2) border-0 bg-none p-0 text-start text-inherit [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:4px] data-clickable:cursor-pointer",
+    vertical ? cn("w-full items-start", compact ? "grid-cols-[var(--marker)] gap-x-0" : "grid-cols-[var(--marker)_minmax(0,1fr)] gap-x-3") : "w-fit max-w-full justify-items-start gap-y-3");
+  return <Root className={cn("min-w-0 font-body tracking-body text-ink [--halo:4px] [--marker:1.75rem]", !vertical && "@container/stepper w-full", className)} aria-label={label} role={interactive ? undefined : "group"}>
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- delegated arrow-key navigation between the step buttons */}
+    <ol className="m-0 grid list-none p-0" style={vertical ? undefined : { gridTemplateColumns: count > 1 ? `repeat(${count - 1}, minmax(0, 1fr)) auto` : "auto" }} onKeyDown={interactive ? onKeyDown : undefined}>
       {steps.map((step, index) => {
         const isCurrent = index === active;
         const status: StepperStatus = step.error ? "error" : index < active ? "complete" : isCurrent ? "current" : "upcoming";
@@ -158,28 +179,28 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
         const detail = step.error ?? (details === "all" || isCurrent ? step.description : undefined);
         const kind: GlyphKind = step.error ? "error" : index < active ? "check" : "number";
         const content: ReactNode = <>
-          <Marker number={index + 1} kind={kind} current={isCurrent} glyphDelay={delayAt(index)} ringDelay={ringDelay} reduced={reduced} />
-          <span className={styles.text}>
-            <span className={styles.label}>{step.label}</span>
-            {statusText[status] ? <span className={styles.srOnly}>, {statusText[status]}</span> : null}
-            <SwapText text={detail} className={step.error ? styles.error : styles.description} reduced={reduced} />
+          <Marker number={index + 1} kind={kind} status={status} current={isCurrent} clickable={clickable} glyphDelay={delayAt(index)} ringDelay={ringDelay} reduced={reduced} />
+          <span className={cn("grid min-w-0", compact ? srOnly : vertical ? "pt-1" : srOnlyNarrow)}>
+            <span className={cn("block text-(length:--text-sm) leading-5 font-medium [overflow-wrap:break-word] transition-[color] duration-standard ease-standard motion-reduce:transition-none", labelTone[status], clickable && "group-hover/head:text-ink")}>{step.label}</span>
+            {statusText[status] ? <span className={srOnly}>, {statusText[status]}</span> : null}
+            <SwapText text={detail} className={step.error ? errorText : descriptionText} reduced={reduced} />
           </span>
         </>;
-        return <li key={step.id} className={styles.item} data-status={status}>
-          {index < count - 1 ? <span className={styles.connector} aria-hidden="true">
-            <motion.span key={orientation} className={styles.fill} initial={false} animate={vertical ? { scaleY: index < active ? 1 : 0 } : { scaleX: index < active ? 1 : 0 }} transition={reduced ? still : { ...motionTokens.spring.smooth, delay: delayAt(index) }} />
+        return <li key={step.id} className={cn("relative min-w-0", vertical ? (compact ? "not-last:pb-6" : "not-last:pb-5") : "not-last:pe-4")} data-status={status}>
+          {index < count - 1 ? <span className={cn("pointer-events-none absolute overflow-hidden rounded-full bg-line", vertical ? "top-[calc(var(--marker)_+_var(--halo)_+_2px)] bottom-[calc(var(--halo)_+_2px)] w-0.5 [inset-inline-start:calc(var(--marker)_/_2_-_1px)]" : "top-[calc(var(--marker)_/_2_-_1px)] h-0.5 [inset-inline:calc(var(--marker)_+_var(--halo)_+_var(--space-1))_calc(var(--halo)_+_var(--space-1))]")} aria-hidden="true">
+            <motion.span key={orientation} className={cn("absolute inset-0 rounded-[inherit] bg-accent", vertical ? "origin-top" : "origin-left rtl:origin-right")} initial={false} animate={vertical ? { scaleY: index < active ? 1 : 0 } : { scaleX: index < active ? 1 : 0 }} transition={reduced ? still : { ...motionTokens.spring.smooth, delay: delayAt(index) }} />
           </span> : null}
           {interactive
-            ? <button type="button" className={styles.head} data-clickable={clickable || undefined} data-reachable={index <= active || undefined} aria-current={isCurrent ? "step" : undefined} aria-disabled={clickable ? undefined : true} tabIndex={clickable ? undefined : -1} onClick={clickable ? () => onStepSelect?.(index) : undefined}>{content}</button>
-            : <span className={styles.head} aria-current={isCurrent ? "step" : undefined}>{content}</span>}
+            ? <button type="button" className={head} data-clickable={clickable || undefined} data-reachable={index <= active || undefined} aria-current={isCurrent ? "step" : undefined} aria-disabled={clickable ? undefined : true} tabIndex={clickable ? undefined : -1} onClick={clickable ? () => onStepSelect?.(index) : undefined}>{content}</button>
+            : <span className={head} aria-current={isCurrent ? "step" : undefined}>{content}</span>}
         </li>;
       })}
     </ol>
-    {vertical ? null : <span className={styles.caption} aria-hidden="true">
-      <SwapText text={now?.label ?? completeLabel} className={styles.captionLabel} reduced={reduced} />
-      <SwapText text={now?.error ?? now?.description} className={now?.error ? styles.error : styles.description} reduced={reduced} />
+    {vertical ? null : <span className={cn("mt-3 hidden", compact ? "grid" : "@max-[30rem]/stepper:grid")} aria-hidden="true">
+      <SwapText text={now?.label ?? completeLabel} className="block text-(length:--text-sm) leading-5 font-medium text-ink" reduced={reduced} />
+      <SwapText text={now?.error ?? now?.description} className={now?.error ? errorText : descriptionText} reduced={reduced} />
     </span>}
-    <span className={styles.srOnly} aria-live="polite">{now ? `Step ${active + 1} of ${count}: ${now.label}` : completeLabel}</span>
+    <span className={srOnly} aria-live="polite">{now ? `Step ${active + 1} of ${count}: ${now.label}` : completeLabel}</span>
   </Root>;
 }
 

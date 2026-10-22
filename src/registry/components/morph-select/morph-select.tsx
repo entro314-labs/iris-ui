@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { Transition, Variants } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./morph-select.module.css";
+import { cn } from "@/lib/utils";
 
 export interface MorphSelectOption {
   value: string;
@@ -78,6 +78,21 @@ const NARROW = physical(.42, 0);
 const FLY = physical(.3, 0);
 const OPEN_RADIUS = 22;
 const TYPEAHEAD_RESET = 600, PAGE = 8;
+
+/* The root lays out the label and the anchor. The anchor holds the closed trigger's place; the shape floats over it and grows past it when open. */
+const rootClass = "group/ms relative inline-grid min-w-0 justify-items-start gap-2 font-body text-sm leading-body tracking-body text-ink [--ms-h:var(--control-height-md)] [--ms-trigger-w:0px] data-open:z-30 data-[align=end]:justify-items-end";
+/* One material for both states. The border is an overlay (::after) so it never changes a measurement. */
+const shapeClass = "absolute top-0 left-0 overflow-clip bg-surface shadow-resting [transition:box-shadow_var(--duration-considered)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-[inherit] after:border after:border-line after:transition-[border-color] after:duration-fast after:ease-standard after:content-[''] group-data-[align=end]/ms:right-0 group-data-[align=end]/ms:left-auto group-data-open/ms:bg-surface group-data-open/ms:shadow-floating group-data-disabled/ms:opacity-55 group-[:not([data-open],[data-disabled])]/ms:hover:bg-hover group-[:not([data-open],[data-disabled])]/ms:hover:after:border-line-strong contrast-more:after:border-line-strong motion-reduce:duration-0";
+const triggerBase = "box-border flex h-(--ms-h) items-center gap-2 py-0 pr-9 pl-3.5 text-(length:--text-sm) font-medium whitespace-nowrap";
+/* An invisible copy that says how wide the closed trigger wants to be. It sits in flow until the first measurement lands (the
+   root's data-ready), so the server render already has the right size. */
+const measureClass = "pointer-events-none invisible static w-max max-w-[min(20rem,calc(100vw-2rem))] group-data-ready/ms:absolute group-data-ready/ms:top-0 group-data-ready/ms:left-0 group-data-[align=end]/ms:group-data-ready/ms:right-0 group-data-[align=end]/ms:group-data-ready/ms:left-auto";
+const iconClass = "grid size-5 flex-none place-items-center text-ink-2 [&>img]:size-5 [&>img]:rounded-[50%] [&>img]:object-cover [&>svg]:size-4";
+const valueTextClass = "min-w-0 truncate";
+const hoverWash = "hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]";
+/* The list hangs under the lid at its own width, so it measures the same whatever size the surface is mid spring. */
+const listFaceClass = "absolute top-(--ms-h) left-0 box-border w-[max(var(--ms-trigger-w),min(var(--ms-panel-w),calc(100vw-2rem)))] px-1.5 pt-0 pb-1.5 group-data-[align=end]/ms:right-0 group-data-[align=end]/ms:left-auto before:absolute before:top-0 before:right-3.5 before:left-3.5 before:h-px before:bg-line-soft before:content-[''] inert:pointer-events-none";
+const srOnly = "absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)] [clip:rect(0_0_0_0)]";
 
 const subscribe = () => () => {};
 function useReducedFlag() {
@@ -364,31 +379,33 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
   };
 
   const renderValue = (option: MorphSelectOption | undefined) => option
-    ? <>{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}<span className={styles.valueText}>{option.label}</span></>
-    : <span className={styles.placeholder}>{placeholder}</span>;
+    ? <>{option.icon && <span className={iconClass} aria-hidden="true">{option.icon}</span>}<span className={valueTextClass}>{option.label}</span></>
+    : <span className="font-normal text-ink-3">{placeholder}</span>;
 
   const showSearch = open && canSearch;
   const layerKey = selected ?? "__empty";
   const changeForLayer: Change = change.value === selected ? change : { ...change, fly: null };
   const rootStyle = { "--ms-panel-w": `${panelWidth}px`, "--ms-list-max": `${maxListHeight}px` } as CSSProperties;
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={rootStyle} data-open={open || undefined} data-align={align} data-disabled={disabled || undefined} onBlur={onBlur}>
-    <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>{label}</span>
+  return <div ref={rootRef} className={cn(rootClass, className)} style={rootStyle} data-open={open || undefined} data-align={align} data-disabled={disabled || undefined} onBlur={onBlur}>
+    <span id={labelId} className={hideLabel ? srOnly : "text-(length:--text-sm) font-medium text-ink-2"}>{label}</span>
 
-    <motion.div className={styles.anchor} style={{ width: anchorW }}>
+    <motion.div className="relative h-(--ms-h) max-w-full" style={{ width: anchorW }}>
       {/* Sizes the closed trigger. It holds the chosen label with the trigger's own padding, so the width spring has a target before anything moves. */}
-      <span ref={measureRef} className={`${styles.trigger} ${styles.measure}`} aria-hidden="true">{renderValue(selectedOption)}</span>
+      <span ref={measureRef} className={cn(triggerBase, measureClass)} aria-hidden="true">{renderValue(selectedOption)}</span>
 
-      <motion.div className={styles.shape} style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
-        <div className={styles.lid}>
-          <button ref={triggerRef} type="button" className={styles.trigger} role="combobox" aria-labelledby={labelId} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
+      <motion.div className={shapeClass} style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
+        {/* The lid is the trigger row. It stays at the top of the surface in both states and sits above the list, so a lifted label passes over it. */}
+        <div className="absolute top-0 right-0 left-0 z-1 h-(--ms-h)">
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a select-only combobox: the button opens the listbox and keeps the active option */}
+          <button ref={triggerRef} type="button" className={cn(triggerBase, "absolute inset-0 m-0 w-full border-0 bg-transparent text-left text-inherit [-webkit-tap-highlight-color:transparent] touch-manipulation disabled:cursor-not-allowed")} role="combobox" aria-labelledby={labelId} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
             aria-activedescendant={open && !canSearch && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
             disabled={disabled} inert={showSearch || undefined} tabIndex={showSearch ? -1 : 0}
             onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } if (open) close(true); else openList(); }}
             onKeyDown={event => onKey(event, false)} onKeyUp={event => { if (event.key === " ") window.setTimeout(() => { suppressClick.current = false; }); }}>
-            <span ref={slotRef} className={styles.slot} data-hidden={showSearch || undefined}>
+            <span ref={slotRef} className="relative block h-full min-w-0 flex-1 data-hidden:opacity-0 data-hidden:transition-opacity data-hidden:duration-instant data-hidden:ease-standard motion-reduce:duration-0" data-hidden={showSearch || undefined}>
               <AnimatePresence initial={false} custom={changeForLayer}>
-                <motion.span key={layerKey} className={styles.layer} custom={changeForLayer} variants={reduced ? valueFade : valueVariants} initial="enter" animate="rest" exit="exit"
+                <motion.span key={layerKey} className="absolute inset-0 flex min-w-0 items-center gap-2" custom={changeForLayer} variants={reduced ? valueFade : valueVariants} initial="enter" animate="rest" exit="exit"
                   transition={reduced ? { duration: .12 } : changeForLayer.fly ? { x: FLY, y: FLY, opacity: { duration: 0 } } : { y: GLIDE, opacity: { duration: .2, ease: enter }, filter: { duration: .22, ease: enter } }}>
                   {renderValue(selectedOption)}
                 </motion.span>
@@ -396,59 +413,64 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
             </span>
           </button>
 
-          {canSearch && <motion.div className={styles.searchRow} inert={!showSearch || undefined} initial={false}
+          {/* Search takes the lid's place when the list is long. */}
+          {canSearch && <motion.div className="absolute inset-0 flex items-center gap-2 py-0 pr-0.5 pl-3.5 inert:pointer-events-none" inert={!showSearch || undefined} initial={false}
             animate={showSearch ? { opacity: 1, filter: "blur(0px)" } : { opacity: 0, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
             transition={showSearch ? { duration: .18, ease: enter, delay: reduced ? 0 : .04 } : { duration: .1, ease: standard }}>
-            <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-            <input ref={inputRef} className={styles.input} type="text" role="combobox" aria-label={`Search ${label.toLowerCase()}`} aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
+            <Search className="flex-none text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
+            <input ref={inputRef} className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-(length:--text-sm) tracking-body text-ink outline-none placeholder:text-ink-3" type="text" role="combobox" aria-label={`Search ${label.toLowerCase()}`} aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
               aria-activedescendant={open && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
               placeholder={searchPlaceholder ?? selectedOption?.label ?? "Search"} value={query} autoComplete="off" spellCheck={false}
               onChange={event => onQuery(event.target.value)} onKeyDown={event => onKey(event, true)} />
             <AnimatePresence initial={false}>
-              {query && <motion.button key="clear" type="button" className={styles.clear} aria-label="Clear search" onPointerDown={event => event.preventDefault()}
+              {query && <motion.button key="clear" type="button" className={cn("grid size-6 flex-none place-items-center rounded-full border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] hover:text-ink", hoverWash)} aria-label="Clear search" onPointerDown={event => event.preventDefault()}
                 onClick={() => { onQuery(""); inputRef.current?.focus(); }}
                 initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6, transition: { duration: .1 } }} transition={reduced ? { duration: 0 } : GLIDE}>
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />
               </motion.button>}
             </AnimatePresence>
-            <button type="button" className={styles.closeHit} aria-label={`Close ${label.toLowerCase()}`} onClick={() => close(true)} />
+            {/* Sits exactly over the shared chevron, so the chevron closes the list in both lid states. */}
+            <button type="button" className={cn("size-9 flex-none rounded-full border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard", hoverWash)} aria-label={`Close ${label.toLowerCase()}`} onClick={() => close(true)} />
           </motion.div>}
 
-          <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}>
+          <motion.span className="pointer-events-none absolute top-1/2 right-3 -mt-2 grid size-4 place-items-center text-ink-3" aria-hidden="true" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}>
             <ChevronDown size={16} strokeWidth={1.75} />
           </motion.span>
         </div>
 
-        <motion.div ref={listFaceRef} className={styles.listFace}
+        <motion.div ref={listFaceRef} className={listFaceClass}
           inert={!open || undefined} aria-hidden={!open || undefined} initial={false}
           animate={open ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: reduced ? 0 : -6, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
           transition={open ? { y: GROW, opacity: { duration: .2, ease: enter, delay: reduced ? 0 : .04 }, filter: { duration: .22, ease: enter, delay: .04 } } : { duration: .1, ease: standard }}>
-          <div ref={scrollRef} className={styles.scroll}>
-            <div id={listId} className={styles.options} role="listbox" aria-labelledby={labelId}>
-              <motion.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
-              {visibleSections.map(section => {
+          <div ref={scrollRef} className="max-h-(--ms-list-max) overflow-y-auto overscroll-contain pt-1.5 [scrollbar-width:thin]">
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom listbox: <select> cannot morph into the trigger or lift the chosen label */}
+            <div id={listId} className="relative grid gap-0.5" role="listbox" aria-labelledby={labelId}>
+              <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[16px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
+              {visibleSections.map((section, sectionIndex) => {
                 const rows = section.options.map(option => {
                   const index = indexOf.get(option.value) ?? 0;
                   const isSelected = option.value === selected, isActive = option.value === current;
+                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant; the trigger or search field handles the keys
                   return <div key={option.value} id={optionId(index)} role="option" aria-selected={isSelected} aria-disabled={option.disabled || undefined}
-                    className={styles.option} data-active={isActive || undefined}
+                    className={cn("relative box-border flex min-h-9 cursor-pointer items-center gap-2 rounded-[16px] py-0 pr-2.5 pl-2 text-ink-2 transition-[color] duration-fast ease-standard select-none", option.disabled ? "cursor-not-allowed text-ink-3 opacity-60" : (isActive || isSelected) && "text-ink")} data-active={isActive || undefined}
                     ref={node => { if (node) optionRefs.current.set(option.value, node); else optionRefs.current.delete(option.value); }}
                     onPointerMove={event => { if (event.pointerType === "mouse" && !option.disabled && option.value !== current) setActive(option.value); }}
                     onPointerDown={event => event.preventDefault()}
                     onClick={event => commit(option, event.currentTarget)}>
-                    <span className={styles.optionValue} data-part="value">{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}<span className={styles.valueText}>{option.label}</span></span>
-                    {option.meta && <span className={styles.meta}>{option.meta}</span>}
-                    <span className={styles.check} data-on={isSelected || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
+                    <span className="flex min-w-0 flex-1 items-center gap-2 font-medium" data-part="value">{option.icon && <span className={iconClass} aria-hidden="true">{option.icon}</span>}<span className={valueTextClass}>{option.label}</span></span>
+                    {option.meta && <span className="flex-none text-(length:--text-xs) text-ink-3 tabular-nums">{option.meta}</span>}
+                    <span className="grid size-4 flex-none place-items-center text-ink opacity-0 [transform:scale(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:opacity-100 data-on:[transform:none] motion-reduce:duration-0" data-on={isSelected || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
                   </div>;
                 });
                 return section.label
-                  ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={styles.group}>
-                    <div id={`${uid}-${section.key}`} className={styles.groupLabel} role="presentation">{section.label}</div>
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an ARIA option group inside the listbox; <optgroup> only works inside <select>
+                  ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={cn("grid gap-0.5", sectionIndex > 0 && "mt-1")}>
+                    <div id={`${uid}-${section.key}`} className="px-2.5 pt-2 pb-1 text-(length:--text-xs) font-normal text-ink-3" role="presentation">{section.label}</div>
                     {rows}
                   </div>
-                  : <div key={section.key} role="presentation" className={styles.group}>{rows}</div>;
+                  : <div key={section.key} role="presentation" className={cn("grid gap-0.5", sectionIndex > 0 && "mt-1")}>{rows}</div>;
               })}
-              {resultCount === 0 && <p className={styles.empty}>No matches for “{query.trim()}”</p>}
+              {resultCount === 0 && <p className="m-0 px-2.5 pt-3 pb-3.5 text-(length:--text-sm) text-ink-3">No matches for “{query.trim()}”</p>}
             </div>
           </div>
         </motion.div>
@@ -456,7 +478,8 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
     </motion.div>
 
     {name && <input type="hidden" name={name} value={selected ?? ""} />}
-    <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+    <span className={srOnly} role="status" aria-live="polite">{announcement}</span>
   </div>;
 }
 

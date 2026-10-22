@@ -38,19 +38,19 @@
     return h('div', { ref: ref },
       h('div', { className: 'ax-hint' }, 'Right-click the card, or focus it and press Shift+F10'),
       h(A.ContextMenu, {
-        label: 'File actions',
+        label: 'Document actions',
         items: [
           { id: 'open', label: 'Open in new tab', icon: ic(OPEN) },
           { id: 'rename', label: 'Rename', icon: ic(EDIT) },
           { id: 'duplicate', label: 'Duplicate', icon: ic(COPY) },
           { id: 'link', label: 'Copy link', icon: ic(LINK) },
           { id: 'pin', label: 'Pin to sidebar', checked: pinned, onSelect: function () { setPinned(!pinned); } },
-          { id: 'delete', label: 'Delete file', icon: ic(TRASH), destructive: true }
+          { id: 'delete', label: 'Delete document', icon: ic(TRASH), destructive: true }
         ]
       },
         h('div', { className: 'ax-file' },
           h('div', { className: 'ax-thumb' }),
-          h('div', null, h('div', { className: 'ax-name' }, 'Q3 launch plan'), h('div', { className: 'ax-meta' }, 'Edited 2 hours ago'))
+          h('div', null, h('div', { className: 'ax-name' }, 'Seat-based pricing'), h('div', { className: 'ax-meta' }, 'Decision · edited 2 hours ago'))
         )
       )
     );

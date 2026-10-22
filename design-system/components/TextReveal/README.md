@@ -11,8 +11,8 @@ Reveals a short headline or sentence once as it mounts: each word rises out of i
 ```jsx
 const { TextReveal } = window.Arcade;
 
-<TextReveal as="h1" className="hero-title" text={"Ship the busywork.\nKeep the judgment."} />
-<TextReveal as="p" delay={0.35} text="Agents draft, file and follow up across your tools." />
+<TextReveal as="h1" className="hero-title" text={"On brand. Fact-checked.\nPublished."} />
+<TextReveal as="p" delay={0.35} text="Polaris writes from what your team has approved." />
 ```
 
 ## Props
@@ -28,6 +28,4 @@ const { TextReveal } = window.Arcade;
 - Headings take their accessible name from `aria-label`, so the sentence is read once; paragraphs keep a visually hidden copy. The animated word spans are `aria-hidden`.
 - The total stagger is capped, so long sentences do not drag. Change the element's `key` to replay.
 - Reduced motion replaces the rise and blur with a short fade.
-- Text colour defaults to `--foreground`; font size and weight come from your `className`.
-
-Source: arc-library `registry/components/text-reveal`
+- Text colour defaults to `--ink`; font size and weight come from your `className`.

@@ -12,12 +12,11 @@ Overlapping density curves, one ridge per group, that compare the shape of many 
 const { Ridgeline } = window.Arcade;
 
 h(Ridgeline, {
-  label: 'API response time by region',
-  unit: ' ms',
-  domain: [0, 400],
+  label: 'FairRent scores by country',
+  domain: [0, 100],
   series: [
-    { id: 'iad', label: 'IAD', values: [88, 94, 101, 79, /* … raw samples */] },
-    { id: 'fra', label: 'FRA', values: [126, 140, 118, 133 /* … */] }
+    { id: 'gr', label: 'GR', values: [62, 71, 55, 64, /* … raw scores */] },
+    { id: 'ie', label: 'IE', values: [35, 28, 41, 33 /* … */] }
   ]
 });
 ```
@@ -36,11 +35,11 @@ h(Ridgeline, {
 | `tint` | `boolean` | `true` | Shades each ridge by its median and shows a stepped scale under the axis. |
 | `active` / `defaultActive` / `onActiveChange` | `string \| null` / callback | — / `null` | The lifted ridge. |
 | `emptyLabel` | `string` | `"No data yet"` | Shown when there are no values. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: Up/Down lift the previous or next ridge, Left/Right move the reading cursor one axis step, Home/End lift the first or last ridge, Escape lowers it.
 - Accessibility: the plot is a focusable group; a polite live region announces the lifted ridge's median, middle half, range and count; a hidden table lists the statistics for every series.
 - Gotcha: row labels sit in a fixed 52px gutter (36px on narrow widths), so keep them short (codes or abbreviations) or they truncate. Tick spacing can drop toward 40px on wide plots, so long units (`" ms"`) crowd the axis beyond about 600px of width; use a narrower container, a wider `domain` step, or a terse `formatValue`.
 - Colours come from `--series-1…4`; override them on an ancestor to rebrand. Comfortable up to a few thousand observations per series.
-
-Source: arc-library `registry/components/ridgeline`

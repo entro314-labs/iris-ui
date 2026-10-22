@@ -13,7 +13,7 @@ import { Badge } from "@/registry/components/badge/badge";
 import { Button } from "@/registry/components/button/button";
 import { Progress } from "@/registry/components/progress/progress";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./page-header.module.css";
+import { cn } from "@/lib/utils";
 
 /** The header condenses past CONDENSE_AT and only opens again near the top, so it never flickers at the threshold. */
 const CONDENSE_AT = 16;
@@ -21,69 +21,71 @@ const EXPAND_AT = 4;
 /** Secondary actions fold into the overflow menu when the breadcrumbs would get less room than this, and return with a little slack. */
 const LEAD_MIN = 240;
 const LEAD_RETURN = 272;
-const DONE_AT_START = 31;
-const PROJECT_URL = "https://northline.example/projects/checkout-redesign";
+/** With the nine open tasks below, the project starts at 11 of 20 tasks done. */
+const DONE_AT_START = 11;
+const PROJECT_URL = "https://north-ridge.example/projects/public-launch";
 
-type PersonId = "emma" | "marcus" | "ava" | "sofia" | "jasmine";
+/** Sample content: an mpath project (Plain terms) run by the North ridge team. Tomasz is the person viewing the page. */
+type PersonId = "katerina" | "stelios" | "nefeli" | "clara" | "tomasz";
 const people: Record<PersonId, { name: string; src: string }> = {
-  emma: { name: "Emma Collins", src: "" },
-  marcus: { name: "Marcus Johnson", src: "" },
-  ava: { name: "Ava Mitchell", src: "" },
-  sofia: { name: "Sofia Ramirez", src: "" },
-  jasmine: { name: "Jasmine Brooks", src: "" },
+  katerina: { name: "Katerina Vlachou", src: "" },
+  stelios: { name: "Stelios Antoniou", src: "" },
+  nefeli: { name: "Nefeli Kontou", src: "" },
+  clara: { name: "Clara Weiss", src: "" },
+  tomasz: { name: "Tomasz Wrona", src: "" },
 };
-const members = (["emma", "marcus", "ava", "sofia", "jasmine"] as const).map(key => people[key]);
+const members = (["katerina", "stelios", "nefeli", "clara", "tomasz"] as const).map(key => people[key]);
 
 type Section = "overview" | "issues" | "updates" | "files";
-const sections: { value: Section; label: string }[] = [{ value: "overview", label: "Overview" }, { value: "issues", label: "Issues" }, { value: "updates", label: "Updates" }, { value: "files", label: "Files" }];
+const sections: { value: Section; label: string }[] = [{ value: "overview", label: "Overview" }, { value: "issues", label: "Tasks" }, { value: "updates", label: "Updates" }, { value: "files", label: "Documents" }];
 const order = (section: Section) => sections.findIndex(item => item.value === section);
 
 type Issue = { id: string; title: string; owner: PersonId; label: string; fresh?: boolean };
 const startingIssues: Issue[] = [
-  { id: "CHK-138", title: "Saved card list clips the expiry date on small screens", owner: "sofia", label: "Bug" },
-  { id: "CHK-136", title: "Add an edit link beside each section of the review step", owner: "emma", label: "Design" },
-  { id: "CHK-135", title: "Wallet sheet opens twice after a failed card check", owner: "marcus", label: "Bug" },
-  { id: "CHK-133", title: "Show the delivery estimate before payment", owner: "ava", label: "Research" },
-  { id: "CHK-131", title: "Promo code field loses focus after an invalid code", owner: "sofia", label: "Bug" },
-  { id: "CHK-129", title: "Track drop-off between review and pay", owner: "ava", label: "Analytics" },
-  { id: "CHK-127", title: "Preselect the last used card for returning customers", owner: "marcus", label: "Feature" },
-  { id: "CHK-124", title: "Write clearer copy for declined cards", owner: "emma", label: "Content" },
-  { id: "CHK-122", title: "Address autocomplete drops apartment numbers", owner: "sofia", label: "Bug" },
+  { id: "PL-38", title: "Publish legal information pages", owner: "nefeli", label: "Legal" },
+  { id: "PL-36", title: "Draft pricing page copy", owner: "katerina", label: "Copy" },
+  { id: "PL-35", title: "Review cookie notice", owner: "clara", label: "Legal" },
+  { id: "PL-33", title: "Send the second wave of beta invites", owner: "stelios", label: "Beta" },
+  { id: "PL-31", title: "Invite link stops working after one use", owner: "stelios", label: "Bug" },
+  { id: "PL-29", title: "Add the contracting entity to the footer", owner: "nefeli", label: "Legal" },
+  { id: "PL-27", title: "Outline the launch notes", owner: "katerina", label: "Copy" },
+  { id: "PL-24", title: "Check the sign-up flow on a phone", owner: "tomasz", label: "Design" },
+  { id: "PL-22", title: "Pricing table wraps awkwardly at large text sizes", owner: "tomasz", label: "Bug" },
 ];
-const draftIssues = ["Keyboard focus skips the save card checkbox", "Recalculate tax when the shipping country changes", "Pay button needs a pressed and loading state", "Review totals wrap awkwardly at large text sizes"];
+const draftIssues = ["Proofread the terms page", "Link the launch brief from the dashboard", "Add alt text to the pricing page images", "Book the go/no-go meeting"];
 
 type Update = { id: string; author: PersonId; date: string; tone: "success" | "warning"; status: string; body: string; fresh?: boolean };
 const startingUpdates: Update[] = [
-  { id: "u4", author: "emma", date: "Sep 19", tone: "success", status: "On track", body: "Saved payment methods reached every iOS customer on Thursday. Returning customers now finish checkout 3.1 points more often. The review step is next." },
-  { id: "u3", author: "ava", date: "Sep 12", tone: "success", status: "On track", body: "Five usability sessions are done. People trust a single review step as long as the total stays visible while they edit." },
-  { id: "u2", author: "marcus", date: "Sep 5", tone: "warning", status: "At risk", body: "Card tokenization is waiting on the payments team. We moved the review step ahead so the October date can hold." },
-  { id: "u1", author: "emma", date: "Aug 29", tone: "success", status: "On track", body: "Kickoff. Scope is saved cards, one review step, and a staged rollout starting October 14." },
+  { id: "u4", author: "katerina", date: "16 Oct", tone: "success", status: "On track", body: "Legal pages are live in staging. The pricing page copy is in review, and the second wave of beta invites goes out on Monday." },
+  { id: "u3", author: "clara", date: "9 Oct", tone: "success", status: "On track", body: "The first beta wave is in. The cookie notice is the last legal item, and the contracting entity page is drafted." },
+  { id: "u2", author: "stelios", date: "2 Oct", tone: "warning", status: "At risk", body: "The invite link stops working after one use, so some testers could not get in. A fix is in review and the second wave waits for it." },
+  { id: "u1", author: "katerina", date: "25 Sep", tone: "success", status: "On track", body: "Kickoff. Scope is legal pages, beta invites, the pricing page and launch notes, with a go/no-go on 12 Nov." },
 ];
-const draftUpdates = ["The review step is in staging behind a flag. If error rates hold through Friday, we open it to 10% of traffic on Monday.", "Declined card copy is final and with support for review. No change to the October 14 rollout."];
+const draftUpdates = ["The pricing page is in staging. If the copy review holds through Friday, it goes live with the launch notes.", "Launch notes are drafted and with the team for review. No change to the 12 Nov go/no-go."];
 
 const files: { name: string; kind: string; size: string; owner: PersonId; date: string; icon: LucideIcon }[] = [
-  { name: "Checkout flows v3", kind: "Design file", size: "18.4 MB", owner: "emma", date: "Sep 20", icon: PenTool },
-  { name: "Review step walkthrough", kind: "Video", size: "46 MB", owner: "emma", date: "Sep 18", icon: Film },
-  { name: "Payments API notes", kind: "Document", size: "96 KB", owner: "marcus", date: "Sep 16", icon: FileText },
-  { name: "Usability findings, round two", kind: "PDF", size: "2.1 MB", owner: "ava", date: "Sep 13", icon: FileText },
-  { name: "Rollout plan", kind: "Slides", size: "4.8 MB", owner: "sofia", date: "Sep 11", icon: Presentation },
-  { name: "Conversion baseline", kind: "Spreadsheet", size: "640 KB", owner: "ava", date: "Sep 9", icon: FileSpreadsheet },
-  { name: "Empty and error states", kind: "Design file", size: "9.2 MB", owner: "emma", date: "Sep 6", icon: PenTool },
-  { name: "Launch checklist", kind: "Document", size: "54 KB", owner: "sofia", date: "Sep 2", icon: FileText },
+  { name: "Public launch brief", kind: "Plan", size: "14 KB", owner: "katerina", date: "20 Oct", icon: FileText },
+  { name: "Pricing page mockups", kind: "Design file", size: "9.2 MB", owner: "nefeli", date: "18 Oct", icon: PenTool },
+  { name: "Contracting entity", kind: "Article", size: "6 KB", owner: "nefeli", date: "16 Oct", icon: FileText },
+  { name: "Beta feedback, wave one", kind: "Spreadsheet", size: "640 KB", owner: "clara", date: "13 Oct", icon: FileSpreadsheet },
+  { name: "Sign-up flow walkthrough", kind: "Video", size: "46 MB", owner: "tomasz", date: "11 Oct", icon: Film },
+  { name: "Go/no-go agenda", kind: "Slides", size: "4.8 MB", owner: "katerina", date: "9 Oct", icon: Presentation },
+  { name: "Cookie notice draft", kind: "Document", size: "54 KB", owner: "clara", date: "6 Oct", icon: FileText },
+  { name: "Launch notes outline", kind: "Document", size: "22 KB", owner: "katerina", date: "2 Oct", icon: FileText },
 ];
 
 const milestoneIcons = { done: CircleCheck, active: CircleDashed, planned: Circle };
 const milestones: { name: string; note: string; state: keyof typeof milestoneIcons }[] = [
-  { name: "Saved payment methods", note: "Shipped Sep 18", state: "done" },
-  { name: "Single review step", note: "In progress, due Oct 1", state: "active" },
-  { name: "Staged rollout", note: "Planned for Oct 14", state: "planned" },
+  { name: "Beta invites", note: "Reached 2 Oct", state: "done" },
+  { name: "Pricing page", note: "In progress, due 4 Nov", state: "active" },
+  { name: "Launch notes", note: "Planned for 12 Nov", state: "planned" },
 ];
 const activity: { who: PersonId; text: string; time: string }[] = [
-  { who: "ava", text: "moved CHK-131 to review", time: "1h ago" },
-  { who: "marcus", text: "merged the saved cards endpoint", time: "3h ago" },
-  { who: "emma", text: "shared Checkout flows v3", time: "Yesterday" },
-  { who: "sofia", text: "closed CHK-119, a double charge on retry", time: "Yesterday" },
-  { who: "jasmine", text: "set the rollout date to October 14", time: "Sep 17" },
+  { who: "clara", text: "moved PL-35 to review", time: "1h ago" },
+  { who: "stelios", text: "merged the invite link fix", time: "3h ago" },
+  { who: "nefeli", text: "shared Pricing page mockups", time: "Yesterday" },
+  { who: "tomasz", text: "closed PL-19, a broken link on the terms page", time: "Yesterday" },
+  { who: "katerina", text: "set the go/no-go to 12 Nov", time: "17 Oct" },
 ];
 
 type Notice = { key: number; text: string; tone: "success" | "error" | "neutral" };
@@ -93,6 +95,22 @@ const still: Transition = { duration: 0 };
 const quick: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 const blur = (px: number) => `blur(${px}px)`;
 const icon = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
+
+/* Breakpoints follow the frame width (the `page-header` container), not the viewport: below 560 px the gutters
+ * tighten and secondary columns drop, below 460 px the create button shows only its icon. */
+const srOnly = "absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
+const note = "text-xs/[inherit] whitespace-nowrap text-ink-3 tabular-nums";
+const sectionTitle = "m-0 mb-2 text-sm/[inherit] font-medium";
+const list = "m-0 list-none p-0";
+/** List rows split by a hairline; the last row drops it. */
+const listRow = "border-b border-line-soft last:border-b-0";
+/** Issue and update rows close their own height, so the overflow only clips vertically. */
+const motionRow = "overflow-x-visible overflow-y-clip border-b border-line-soft last:border-b-transparent";
+/** A new row arrives lit and settles to the page, so it is easy to find without a lasting marker. */
+const freshGlow = "before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-1 before:animate-page-header-arrived before:rounded-[10px] before:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] before:content-['']";
+const crumbItem = "inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-ink-3 [&>svg]:flex-none [&>svg]:text-line-strong";
+const crumb = "m-0 cursor-pointer rounded-[8px] border-0 bg-transparent px-0.5 py-1 text-ink-3 transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none";
+const menuRadius = "rounded-[calc(var(--radius-panel)-6px)]";
 
 /** Panels slide a few pixels in the direction of the tab that was chosen. */
 const panelSlide: Variants = {
@@ -110,7 +128,7 @@ function rowMotion(reduce: boolean) {
 }
 
 function StatusDot() {
-  return <span className={styles.dot} />;
+  return <span className="size-1.5 rounded-full bg-current" />;
 }
 
 /** The overflow button never scales: it anchors the menu. A shared highlight glides between items under the pointer. */
@@ -127,13 +145,19 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
     setHighlight(current => ({ top: item.offsetTop, height: item.offsetHeight, glide: glide && current !== null }));
   }
   return <DropdownPrimitive.Root onOpenChange={open => { if (open) { window.clearTimeout(clearTimer.current); setHighlight(null); } }}>
-    <DropdownPrimitive.Trigger asChild><Button variant="secondary" size="sm" className={styles.iconButton} aria-label="More actions"><Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" /></Button></DropdownPrimitive.Trigger>
+    <DropdownPrimitive.Trigger asChild><Button variant="secondary" size="sm" className="w-control-sm px-0" aria-label="More actions"><Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" /></Button></DropdownPrimitive.Trigger>
     <DropdownPrimitive.Portal>
-      <DropdownPrimitive.Content className={styles.menu} align="end" sideOffset={6} collisionPadding={12} loop onFocus={onFocus} onPointerMoveCapture={() => { pointer.current = true; }} onKeyDownCapture={() => { pointer.current = false; }}>
-        <motion.span className={styles.highlight} aria-hidden="true" initial={false} animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }} transition={{ default: highlight?.glide && !reduce ? motionTokens.spring.snappy : still, opacity: { duration: reduce ? 0 : .08 } }} />
+      {/* The menu grows from the overflow button. Transitions, not keyframes, so a quick reopen reverses from where it is. */}
+      <DropdownPrimitive.Content className={cn(
+        "relative z-60 min-w-[13rem] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]",
+        "data-[state=open]:starting:[transform:translateY(var(--menu-y))_scale(.97)] data-[state=open]:starting:opacity-0",
+        "data-[state=closed]:pointer-events-none data-[state=closed]:animate-page-header-menu-exit data-[state=closed]:[transform:translateY(calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:opacity-0 data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]",
+        "motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]",
+      )} align="end" sideOffset={6} collisionPadding={12} loop onFocus={onFocus} onPointerMoveCapture={() => { pointer.current = true; }} onKeyDownCapture={() => { pointer.current = false; }}>
+        <motion.span className={cn("pointer-events-none absolute top-0 right-[5px] left-[5px] bg-hover opacity-0", menuRadius)} aria-hidden="true" initial={false} animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }} transition={{ default: highlight?.glide && !reduce ? motionTokens.spring.snappy : still, opacity: { duration: reduce ? 0 : .08 } }} />
         {actions.map(action => <Fragment key={action.key}>
-          {action.separatorBefore && <DropdownPrimitive.Separator className={styles.separator} />}
-          <DropdownPrimitive.Item className={styles.item} disabled={action.disabled} onSelect={action.onSelect}>{action.icon}{action.label}</DropdownPrimitive.Item>
+          {action.separatorBefore && <DropdownPrimitive.Separator className="-mx-[5px] my-1 h-px bg-line-soft" />}
+          <DropdownPrimitive.Item className={cn("relative flex min-h-9 cursor-pointer items-center gap-2.5 px-[11px] outline-none select-none data-disabled:cursor-default data-disabled:opacity-45 [&>svg]:flex-none [&>svg]:text-ink-2", menuRadius)} disabled={action.disabled} onSelect={action.onSelect}>{action.icon}{action.label}</DropdownPrimitive.Item>
         </Fragment>)}
       </DropdownPrimitive.Content>
     </DropdownPrimitive.Portal>
@@ -142,18 +166,18 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
 
 function OverviewPanel({ done, open }: { done: number; open: number }) {
   const total = done + open;
-  return <div className={styles.overview}>
-    <div className={styles.progress}><Progress value={done} max={total} label={`${done} of ${total} issues done`} showValue /></div>
+  return <div className="grid gap-9">
+    <div className="max-w-[480px]"><Progress value={done} max={total} label={`${done} of ${total} tasks done`} showValue /></div>
     <div>
-      <h3 className={styles.sectionTitle}>Milestones</h3>
-      <ol className={styles.milestones}>{milestones.map(item => {
+      <h3 className={sectionTitle}>Milestones</h3>
+      <ol className={list}>{milestones.map(item => {
         const Icon = milestoneIcons[item.state];
-        return <li key={item.name} data-state={item.state}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /><span className={styles.milestoneName}>{item.name}</span><span className={styles.note}>{item.note}</span></li>;
+        return <li key={item.name} className={cn(listRow, "grid min-h-12 grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 @max-[559px]/page-header:grid-cols-[16px_minmax(0,1fr)] @max-[559px]/page-header:py-2.5")} data-state={item.state}><Icon className={item.state === "done" ? "text-green" : item.state === "active" ? "text-accent" : "text-ink-3"} size={16} strokeWidth={1.75} aria-hidden="true" /><span>{item.name}</span><span className={cn(note, "@max-[559px]/page-header:col-start-2")}>{item.note}</span></li>;
       })}</ol>
     </div>
     <div>
-      <h3 className={styles.sectionTitle}>Recent activity</h3>
-      <ul className={styles.activity}>{activity.map(item => <li key={`${item.who}-${item.text}`}><Avatar name={people[item.who].name} src={people[item.who].src} size="sm" /><p><strong>{people[item.who].name}</strong> {item.text}</p><span className={styles.note}>{item.time}</span></li>)}</ul>
+      <h3 className={sectionTitle}>Recent activity</h3>
+      <ul className={list}>{activity.map(item => <li key={`${item.who}-${item.text}`} className={cn(listRow, "grid min-h-[52px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[559px]/page-header:grid-cols-[auto_minmax(0,1fr)] @max-[559px]/page-header:py-2.5")}><Avatar name={people[item.who].name} src={people[item.who].src} size="sm" /><p className="m-0 text-ink-2"><strong className="font-medium text-ink">{people[item.who].name}</strong> {item.text}</p><span className={cn(note, "@max-[559px]/page-header:col-start-2 @max-[559px]/page-header:-mt-2")}>{item.time}</span></li>)}</ul>
     </div>
   </div>;
 }
@@ -161,49 +185,49 @@ function OverviewPanel({ done, open }: { done: number; open: number }) {
 function IssuesPanel({ issues, closing, reduce, onComplete, onReset, register }: { issues: Issue[]; closing: string[]; reduce: boolean; onComplete: (issue: Issue) => void; onReset: () => void; register: (id: string, node: HTMLButtonElement | null) => void }) {
   const row = rowMotion(reduce);
   return <>
-    <ul className={styles.issues} aria-label="Open issues">
+    <ul className={list} aria-label="Open tasks">
       <AnimatePresence initial={false}>
         {issues.map(issue => {
           const isClosing = closing.includes(issue.id);
           const owner = people[issue.owner];
-          return <motion.li key={issue.id} className={styles.issue} data-fresh={issue.fresh || undefined} data-closing={isClosing || undefined} {...row}>
-            <div className={styles.issueInner}>
-              <button ref={node => register(issue.id, node)} type="button" className={styles.check} aria-label={`Mark ${issue.id} done`} aria-disabled={isClosing || undefined} onClick={() => onComplete(issue)}>
+          return <motion.li key={issue.id} className={motionRow} data-fresh={issue.fresh || undefined} data-closing={isClosing || undefined} {...row}>
+            <div className={cn("relative isolate -mx-2.5 grid min-h-[52px] grid-cols-[32px_minmax(0,1fr)_auto_auto] items-center gap-3 px-2.5 py-1 @max-[559px]/page-header:grid-cols-[32px_minmax(0,1fr)_auto] @max-[559px]/page-header:items-start @max-[559px]/page-header:py-2.5", issue.fresh && freshGlow)}>
+              <button ref={node => register(issue.id, node)} type="button" className={cn("relative -ml-[7px] grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5", isClosing && "cursor-default text-green hover:bg-transparent hover:text-green")} aria-label={`Mark ${issue.id} done`} aria-disabled={isClosing || undefined} onClick={() => onComplete(issue)}>
                 <AnimatePresence initial={false} mode="popLayout">
-                  <motion.span key={isClosing ? "done" : "open"} className={styles.checkGlyph} initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduce ? 1 : .5, transition: quick }} transition={reduce ? still : motionTokens.spring.snappy}>
+                  <motion.span key={isClosing ? "done" : "open"} className="grid place-items-center" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduce ? 1 : .5, transition: quick }} transition={reduce ? still : motionTokens.spring.snappy}>
                     {isClosing ? <CircleCheck size={18} strokeWidth={1.75} aria-hidden="true" /> : <Circle size={18} strokeWidth={1.75} aria-hidden="true" />}
                   </motion.span>
                 </AnimatePresence>
               </button>
-              <span className={styles.issueText}><span className={styles.issueId}>{issue.id}</span><span className={styles.issueTitle}>{issue.title}</span></span>
-              <span className={styles.issueLabel}>{issue.label}</span>
+              <span className="flex min-w-0 items-baseline gap-3 @max-[559px]/page-header:grid @max-[559px]/page-header:gap-0.5"><span className="min-w-[60px] flex-none text-xs/[inherit] text-ink-3">{issue.id}</span><span className={cn("min-w-0 overflow-hidden text-ellipsis whitespace-nowrap line-through decoration-transparent transition-[color,text-decoration-color] duration-standard ease-standard motion-reduce:transition-none @max-[559px]/page-header:overflow-visible @max-[559px]/page-header:whitespace-normal", isClosing && "text-ink-3 decoration-current")}>{issue.title}</span></span>
+              <span className="text-xs/[inherit] text-ink-3 @max-[559px]/page-header:hidden">{issue.label}</span>
               <Avatar name={owner.name} src={owner.src} size="sm" />
             </div>
           </motion.li>;
         })}
       </AnimatePresence>
     </ul>
-    {issues.length === 0 && <motion.div className={styles.empty} initial={{ opacity: 0, y: reduce ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: motionTokens.duration.instant } : motionTokens.spring.smooth}>
-      <CircleCheck size={24} strokeWidth={1.75} aria-hidden="true" />
-      <p>No open issues</p>
-      <span>Everything in this project is done.</span>
-      <Button variant="secondary" size="sm" onClick={onReset}>Restore sample issues</Button>
+    {issues.length === 0 && <motion.div className="grid justify-items-center gap-1 px-4 py-[72px] text-center" initial={{ opacity: 0, y: reduce ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: motionTokens.duration.instant } : motionTokens.spring.smooth}>
+      <CircleCheck className="mb-2 text-green" size={24} strokeWidth={1.75} aria-hidden="true" />
+      <p className="m-0 text-base/[inherit] font-medium">No open tasks</p>
+      <span className="text-ink-3">Everything in this project is done.</span>
+      <Button className="mt-3.5" variant="secondary" size="sm" onClick={onReset}>Restore sample tasks</Button>
     </motion.div>}
   </>;
 }
 
 function UpdatesPanel({ updates, reduce }: { updates: Update[]; reduce: boolean }) {
   const row = rowMotion(reduce);
-  return <ol className={styles.updates} aria-label="Project updates">
+  return <ol className={list} aria-label="Project updates">
     <AnimatePresence initial={false}>
       {updates.map(update => {
         const author = people[update.author];
-        return <motion.li key={update.id} className={styles.update} data-fresh={update.fresh || undefined} {...row}>
-          <article className={styles.updateInner}>
+        return <motion.li key={update.id} className={motionRow} data-fresh={update.fresh || undefined} {...row}>
+          <article className={cn("relative isolate -mx-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 px-2.5 py-[18px]", update.fresh && freshGlow)}>
             <Avatar name={author.name} src={author.src} size="md" />
             <div>
-              <div className={styles.updateHead}><span className={styles.author}>{author.name}</span><span className={styles.note}>{update.date}</span><Badge size="sm" tone={update.tone} icon={<StatusDot />}>{update.status}</Badge></div>
-              <p>{update.body}</p>
+              <div className="flex min-h-[22px] flex-wrap items-center gap-x-2.5 gap-y-1"><span className="font-medium">{author.name}</span><span className={note}>{update.date}</span><Badge size="sm" tone={update.tone} icon={<StatusDot />}>{update.status}</Badge></div>
+              <p className="mx-0 mt-1.5 mb-0 max-w-[64ch] text-ink-2 text-pretty">{update.body}</p>
             </div>
           </article>
         </motion.li>;
@@ -213,10 +237,10 @@ function UpdatesPanel({ updates, reduce }: { updates: Update[]; reduce: boolean 
 }
 
 function FilesPanel() {
-  return <ul className={styles.files} aria-label="Project files">{files.map(file => {
+  return <ul className={list} aria-label="Project documents">{files.map(file => {
     const Icon = file.icon;
     const owner = people[file.owner];
-    return <li key={file.name}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /><span className={styles.fileName}><span>{file.name}</span><span className={styles.note}>{file.kind}, {file.size}</span></span><Avatar name={owner.name} src={owner.src} size="sm" /><span className={styles.fileDate}>{file.date}</span></li>;
+    return <li key={file.name} className={cn(listRow, "grid min-h-14 grid-cols-[16px_minmax(0,1fr)_auto_52px] items-center gap-3.5 @max-[559px]/page-header:grid-cols-[16px_minmax(0,1fr)_auto]")}><Icon className="text-ink-2" size={16} strokeWidth={1.75} aria-hidden="true" /><span className="grid min-w-0"><span className="overflow-hidden text-ellipsis whitespace-nowrap">{file.name}</span><span className={note}>{file.kind}, {file.size}</span></span><Avatar name={owner.name} src={owner.src} size="sm" /><span className="text-right text-xs/[inherit] whitespace-nowrap text-ink-3 @max-[559px]/page-header:hidden">{file.date}</span></li>;
   })}</ul>;
 }
 
@@ -313,7 +337,7 @@ export function PageHeader() {
   function toggleFollow() {
     const next = !following;
     setFollowing(next);
-    notify(next ? "Following Checkout redesign" : "Stopped following Checkout redesign", next ? "success" : "neutral");
+    notify(next ? "Following Public launch" : "Stopped following Public launch", next ? "success" : "neutral");
   }
 
   function shareUpdate() {
@@ -322,7 +346,7 @@ export function PageHeader() {
     later(() => {
       const index = counters.current.update++;
       const key = `draft-${index}`;
-      setUpdates(list => [{ id: key, author: "jasmine", date: "Just now", tone: "success", status: "On track", body: draftUpdates[index % draftUpdates.length]!, fresh: true }, ...list]);
+      setUpdates(list => [{ id: key, author: "tomasz", date: "Just now", tone: "success", status: "On track", body: draftUpdates[index % draftUpdates.length]!, fresh: true }, ...list]);
       setSharing("sent");
       selectSection("updates", true);
       notify("Update shared with the project team");
@@ -334,7 +358,7 @@ export function PageHeader() {
   function createIssue() {
     if (archived) return;
     const index = counters.current.issue++;
-    const issue: Issue = { id: `CHK-${139 + index}`, title: draftIssues[index % draftIssues.length]!, owner: "jasmine", label: "Triage", fresh: true };
+    const issue: Issue = { id: `PL-${39 + index}`, title: draftIssues[index % draftIssues.length]!, owner: "tomasz", label: "Triage", fresh: true };
     setIssues(list => [issue, ...list]);
     selectSection("issues", true);
     notify(`${issue.id} created and assigned to you`);
@@ -360,13 +384,13 @@ export function PageHeader() {
   function resetIssues() {
     setIssues(startingIssues);
     setDone(DONE_AT_START);
-    notify("Sample issues restored", "neutral");
+    notify("Sample tasks restored", "neutral");
   }
 
   function toggleArchive() {
     const next = !archived;
     setArchived(next);
-    notify(next ? "Project archived. New issues and updates are paused." : "Project restored", "neutral");
+    notify(next ? "Project archived. New tasks and updates are paused." : "Project restored", "neutral");
   }
 
   async function copyLink() {
@@ -398,49 +422,52 @@ export function PageHeader() {
 
   return (
     <TabsPrimitive.Root asChild value={view.section} onValueChange={value => selectSection(value as Section)}>
-      <section className={styles.frame} aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
-        <header className={styles.header}>
-          <div ref={bar} className={styles.bar}>
-            <div className={styles.lead}>
-              <motion.nav className={styles.crumbs} aria-label="Breadcrumb" inert={condensed} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
-                <ol>
-                  <li className={styles.rootCrumb}><button type="button" className={styles.crumb} onClick={() => openCrumb("Northline")}>Northline</button><ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" /></li>
-                  <li><button type="button" className={styles.crumb} onClick={() => openCrumb("Projects")}>Projects</button><ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" /></li>
-                  <li><span className={styles.current} aria-current="page">Checkout redesign</span></li>
+      {/* The frame is the page: a fixed header over a scrolling body. On a phone the frame is the screen, so it takes most of it rather than stopping short with the body cut mid list. */}
+      <section className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)] max-[560px]:rounded-[14px]" aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
+        <header className="relative z-1 flex-none bg-surface px-(--pad) pt-4 pb-0 shadow-[inset_0_-1px_0_var(--line)] @max-[559px]/page-header:[--pad:18px]">
+          <div ref={bar} className="grid min-h-control-sm grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+            {/* Breadcrumbs and the compact title share one cell and trade places when the header condenses. */}
+            <div className="grid min-w-0 items-center">
+              <motion.nav className="min-w-0 [grid-area:1/1]" aria-label="Breadcrumb" inert={condensed} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
+                <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
+                  <li className={cn(crumbItem, "@max-[559px]/page-header:hidden")}><button type="button" className={crumb} onClick={() => openCrumb("North ridge team")}>North ridge team</button><ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" /></li>
+                  <li className={crumbItem}><button type="button" className={crumb} onClick={() => openCrumb("Projects")}>Projects</button><ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" /></li>
+                  <li className={cn(crumbItem, "min-w-0 flex-[0_1_auto]")}><span className="block min-w-0 overflow-hidden text-ellipsis text-ink-2" aria-current="page">Public launch</span></li>
                 </ol>
               </motion.nav>
-              <motion.button type="button" className={styles.compact} inert={!condensed} aria-label="Checkout redesign, back to top" onClick={backToTop} initial={false} animate={condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} transition={swap(condensed)}>
-                <span className={styles.compactTitle}>Checkout redesign</span>
-                <Badge className={styles.compactBadge} size="sm" tone={status.tone} icon={<StatusDot />}>{status.label}</Badge>
+              <motion.button type="button" className="-ml-2 inline-flex max-w-[calc(100%+8px)] min-w-0 cursor-pointer items-center gap-2.5 justify-self-start rounded-[8px] border-0 bg-transparent px-2 py-[5px] text-left text-ink transition-[background-color] duration-fast ease-standard [grid-area:1/1] hover:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] motion-reduce:transition-none" inert={!condensed} aria-label="Public launch, back to top" onClick={backToTop} initial={false} animate={condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} transition={swap(condensed)}>
+                <span className="min-w-0 overflow-hidden text-base/[inherit] font-medium text-ellipsis whitespace-nowrap">Public launch</span>
+                <Badge className="flex-none @max-[559px]/page-header:hidden" size="sm" tone={status.tone} icon={<StatusDot />}>{status.label}</Badge>
               </motion.button>
             </div>
 
-            <div className={styles.actions}>
-              <motion.div className={styles.secondary} inert={layout.collapsed} initial={false} animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }} transition={layout.animate && !reduce ? { width: motionTokens.spring.smooth, opacity: { duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: layout.collapsed ? .04 : .08 } } : still}>
-                <div ref={secondary} className={styles.secondaryInner}>
+            {/* Secondary actions fold to the right, under the overflow button, as their slot narrows. Only the right edge clips. Before the first measurement, narrow frames already hide the actions that will fold, so nothing flashes on load. */}
+            <div className="flex items-center justify-end">
+              <motion.div className={cn("flex flex-none [clip-path:inset(-8px_0_-8px_-8px)]", !layout.measured && "@max-[719px]/page-header:w-0! @max-[719px]/page-header:opacity-0!")} inert={layout.collapsed} initial={false} animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }} transition={layout.animate && !reduce ? { width: motionTokens.spring.smooth, opacity: { duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: layout.collapsed ? .04 : .08 } } : still}>
+                <div ref={secondary} className="flex flex-none gap-2 pr-2">
                   <Button variant="secondary" size="sm" onClick={toggleFollow}>{following ? <><BellRing {...icon} /> Following</> : <><Bell {...icon} /> Follow</>}</Button>
                   <Button variant="secondary" size="sm" loading={sharing === "sending"} disabled={archived} onClick={shareUpdate}>{sharing === "sent" ? <><Check {...icon} /> Shared</> : <><Megaphone {...icon} /> Share update</>}</Button>
                 </div>
               </motion.div>
-              <div ref={trailing} className={styles.trailing}>
+              <div ref={trailing} className="flex flex-none items-center gap-2">
                 <OverflowMenu actions={menuActions} reduce={reduce} />
-                <Button className={styles.create} size="sm" aria-label="New issue" disabled={archived} onClick={createIssue}><Plus {...icon} /><span className={styles.createText}>New issue</span></Button>
+                <Button className="@max-[459px]/page-header:w-control-sm @max-[459px]/page-header:px-0" size="sm" aria-label="New task" disabled={archived} onClick={createIssue}><Plus {...icon} /><span className="@max-[459px]/page-header:hidden">New task</span></Button>
               </div>
             </div>
           </div>
 
-          <motion.div className={styles.intro} initial={false} animate={{ height: condensed ? 0 : "auto" }} transition={reduce ? still : motionTokens.spring.smooth}>
-            <div className={styles.introInner}>
-              <motion.div className={styles.titleRow} initial={false} animate={condensed ? { opacity: 0, y: -10, scale: .62, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
-                <h2 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>Checkout redesign</h2>
+          <motion.div className="overflow-clip" initial={false} animate={{ height: condensed ? 0 : "auto" }} transition={reduce ? still : motionTokens.spring.smooth}>
+            <div className="grid justify-items-start gap-2.5 px-0 pt-[18px] pb-5 @max-[559px]/page-header:pt-4">
+              <motion.div className="flex origin-top-left flex-wrap items-center gap-x-3.5 gap-y-2" initial={false} animate={condensed ? { opacity: 0, y: -10, scale: .62, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
+                <h2 ref={titleRef} id={`${id}-title`} className="m-0 font-display text-3xl leading-display font-medium tracking-display focus:outline-none @max-[559px]/page-header:text-2xl" tabIndex={-1}>Public launch</h2>
                 <Badge tone={status.tone} icon={<StatusDot />}>{status.label}</Badge>
               </motion.div>
-              <motion.div className={styles.details} initial={false} animate={condensed ? { opacity: 0, y: -6 } : { opacity: 1, y: 0 }} transition={swap(!condensed)}>
-                <p className={styles.description}>Rebuilding mobile checkout around saved payment methods and a single review step, then rolling it out in stages from October 14.</p>
-                <div className={styles.meta}>
+              <motion.div className="grid justify-items-start gap-3.5" initial={false} animate={condensed ? { opacity: 0, y: -6 } : { opacity: 1, y: 0 }} transition={swap(!condensed)}>
+                <p className="m-0 max-w-[60ch] text-ink-2 text-pretty">Taking the app from beta invites to a public launch: legal pages, the pricing page and launch notes, with a go/no-go on 12 Nov.</p>
+                <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-xs/[inherit] text-ink-3">
                   <AvatarGroup members={members} max={4} size="sm" label="Project members" />
-                  <span>Led by <strong>Emma Collins</strong></span>
-                  <span className={styles.metaIcon}><CalendarDays size={14} strokeWidth={1.75} aria-hidden="true" />Target Oct 14</span>
+                  <span>Led by <strong className="font-medium text-ink-2">Katerina Vlachou</strong></span>
+                  <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} strokeWidth={1.75} aria-hidden="true" />Target 12 Nov</span>
                 </div>
               </motion.div>
             </div>
@@ -448,13 +475,14 @@ export function PageHeader() {
 
           <LayoutGroup id={id}>
             <TabsPrimitive.List asChild aria-label="Project sections">
-              <motion.div ref={tabList} layoutScroll className={styles.tabs}>
+              <motion.div ref={tabList} layoutScroll className="relative -mx-(--pad) mt-0.5 mb-0 flex gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] [scrollbar-width:none] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] @max-[559px]/page-header:[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] [&::-webkit-scrollbar]:hidden">
                 {sections.map(item => {
                   const count = item.value === "issues" ? issues.length : item.value === "updates" ? updates.length : item.value === "files" ? files.length : null;
-                  return <TabsPrimitive.Trigger key={item.value} value={item.value} className={styles.tab}>
-                    <span className={styles.tabLabel}>{item.label}</span>
-                    {count !== null && <span className={styles.count}><AnimatedCounter value={count} /></span>}
-                    {view.section === item.value && <motion.span className={styles.indicator} layoutId="indicator" layoutDependency={view.section} transition={reduce ? still : motionTokens.spring.morph} aria-hidden="true" />}
+                  return <TabsPrimitive.Trigger key={item.value} value={item.value} className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-[8px] before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-[state=active]:text-ink motion-reduce:transition-none motion-reduce:before:transition-none">
+                    <span className="relative">{item.label}</span>
+                    {/* The shared counter renders at display size by default; here it takes the tab's type. */}
+                    {count !== null && <span className="relative text-ink-3 tabular-nums group-data-[state=active]/tab:text-ink-2 [&>span]:[color:inherit] [&>span]:[font-family:inherit] [&>span]:[font-size:inherit] [&>span]:[font-weight:inherit] [&>span]:[letter-spacing:inherit] [&>span]:[line-height:inherit]"><AnimatedCounter value={count} /></span>}
+                    {view.section === item.value && <motion.span className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-[2px] bg-accent" layoutId="indicator" layoutDependency={view.section} transition={reduce ? still : motionTokens.spring.morph} aria-hidden="true" />}
                   </TabsPrimitive.Trigger>;
                 })}
               </motion.div>
@@ -462,10 +490,11 @@ export function PageHeader() {
           </LayoutGroup>
         </header>
 
-        <div ref={scroller} className={styles.scroller} onScroll={onScroll}>
+        <div ref={scroller} className="relative min-h-0 flex-auto overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-[84px] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] @max-[559px]/page-header:[--pad:18px]" onScroll={onScroll}>
           <AnimatePresence initial={false} mode="popLayout" custom={view.direction}>
             <TabsPrimitive.Content key={view.section} value={view.section} forceMount asChild>
-              <motion.div className={styles.panel} custom={view.direction} variants={reduce ? panelFade : panelSlide} initial="enter" animate="center" exit="exit">
+              {/* Every panel is taller than the condensed viewport, so condensing never clamps the scroll back to the top. */}
+              <motion.div className="min-h-[600px]" custom={view.direction} variants={reduce ? panelFade : panelSlide} initial="enter" animate="center" exit="exit">
                 {view.section === "overview" && <OverviewPanel done={done} open={issues.length} />}
                 {view.section === "issues" && <IssuesPanel issues={issues} closing={closing} reduce={reduce} onComplete={completeIssue} onReset={resetIssues} register={(key, node) => { if (node) toggles.current.set(key, node); else toggles.current.delete(key); }} />}
                 {view.section === "updates" && <UpdatesPanel updates={updates} reduce={reduce} />}
@@ -475,15 +504,16 @@ export function PageHeader() {
           </AnimatePresence>
         </div>
 
-        <div className={styles.toastLayer} aria-hidden="true">
+        <div className="pointer-events-none absolute right-4 bottom-4 left-4 z-3 flex justify-center" aria-hidden="true">
           <AnimatePresence initial={false} mode="popLayout">
-            {notice && <motion.div key={notice.key} className={styles.toast} data-tone={notice.tone} initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} animate={{ opacity: 1, y: 0, filter: blur(0) }} exit={reduce ? { opacity: 0, transition: still } : { opacity: 0, y: 8, filter: blur(motionTokens.blur.subtle), transition: quick }} transition={reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] }, filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}>
+            {notice && <motion.div key={notice.key} className={cn("inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-[9px] text-sm/[inherit] text-ink shadow-floating [&>svg]:flex-none [&>svg]:text-ink-2", notice.tone === "success" && "[&>svg]:text-green", notice.tone === "error" && "[&>svg]:text-red")} data-tone={notice.tone} initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} animate={{ opacity: 1, y: 0, filter: blur(0) }} exit={reduce ? { opacity: 0, transition: still } : { opacity: 0, y: 8, filter: blur(motionTokens.blur.subtle), transition: quick }} transition={reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] }, filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}>
               {notice.tone === "success" ? <Check {...icon} /> : notice.tone === "error" ? <CircleAlert {...icon} /> : null}
               <span>{notice.text}</span>
             </motion.div>}
           </AnimatePresence>
         </div>
-        <p className={styles.srOnly} role="status" aria-live="polite">{notice?.text}</p>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+        <p className={srOnly} role="status" aria-live="polite">{notice?.text}</p>
       </section>
     </TabsPrimitive.Root>
   );

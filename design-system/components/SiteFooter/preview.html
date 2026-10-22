@@ -14,20 +14,20 @@
 <script>
   var A = window.Arcade, h = React.createElement;
   // No mark is passed, so the brand renders as a plain-type wordmark.
-  var brand = { name: 'Arcade' };
+  var brand = { name: 'Iris UI' };
   var columns = [
-    { title: 'Product', links: [{ label: 'Assistants' }, { label: 'Knowledge' }, { label: 'Workflows' }, { label: 'Pricing' }] },
-    { title: 'Resources', links: [{ label: 'Documentation' }, { label: 'Changelog' }, { label: 'API reference' }, { label: 'Status', external: true }] },
-    { title: 'Company', links: [{ label: 'About' }, { label: 'Customers' }, { label: 'Careers' }, { label: 'Contact' }] }
+    { title: 'Library', links: [{ label: 'Components' }, { label: 'Blocks' }, { label: 'AI interface' }, { label: 'Charts' }] },
+    { title: 'Guides', links: [{ label: 'Install' }, { label: 'Brand book' }, { label: 'Writing rules' }, { label: 'Motion' }] },
+    { title: 'Project', links: [{ label: 'Changelog' }, { label: 'Registry' }, { label: 'Card guidelines' }, { label: 'Tokens' }] }
   ];
-  var legal = [{ label: 'Privacy' }, { label: 'Terms' }, { label: 'Security' }];
-  var socials = [{ label: 'Community', external: true }, { label: 'Blog', external: true }];
-  var common = { brand: brand, columns: columns, legal: legal, socials: socials, year: 2026, tagline: 'The AI workspace for teams that ship.' };
+  var legal = [{ label: 'License' }, { label: 'Credits' }, { label: 'Privacy' }];
+  var socials = [{ label: 'Repository', external: true }, { label: 'Releases', external: true }];
+  var common = { brand: brand, columns: columns, legal: legal, socials: socials, year: 2026, tagline: 'Interface pieces for products that think out loud.' };
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-label' }, 'variant="columns" · with newsletter'),
       h('div', { className: 'ax-frame' }, h(A.SiteFooter, Object.assign({ variant: 'columns',
-        newsletter: { title: 'Get the monthly release notes', description: 'One email a month. Unsubscribe anytime.', placeholder: 'you@company.com', onSubscribe: function () { return new Promise(function (r) { setTimeout(r, 500); }); } }
+        newsletter: { title: 'Get the release notes', description: 'One email per release. Unsubscribe anytime.', placeholder: 'you@studio.example', onSubscribe: function () { return new Promise(function (r) { setTimeout(r, 500); }); } }
       }, common))),
       h('div', { className: 'ax-label' }, 'variant="minimal"'),
       h('div', { className: 'ax-frame' }, h(A.SiteFooter, Object.assign({ variant: 'minimal', status: { label: 'All systems normal', tone: 'success' } }, common))),

@@ -12,15 +12,15 @@ A before-and-after chart on two axes, where each item's line draws in, rank move
 const { SlopeChart } = window.Arcade;
 
 h(SlopeChart, {
-  label: 'Trial-to-paid conversion by channel',
-  startLabel: 'Q2 2026',
-  endLabel: 'Q3 2026',
-  highlightKey: 'email',
-  formatValue: v => v.toFixed(1) + '%',
+  label: 'Cross-validated R² by country model',
+  startLabel: 'Jul 2026',
+  endLabel: 'Aug 2026',
+  highlightKey: 'gr',
+  formatValue: v => v.toFixed(3),
   data: [
-    { key: 'email', label: 'Lifecycle email', start: 3.1, end: 4.6 },
-    { key: 'search', label: 'Organic search', start: 3.4, end: 3.6 },
-    { key: 'social', label: 'Paid social', start: 1.9, end: 1.3 }
+    { key: 'gr', label: 'Greece', start: 0.612, end: 0.678 },
+    { key: 'pt', label: 'Portugal', start: 0.702, end: 0.655 },
+    { key: 'de', label: 'Germany', start: 0.961, end: 0.978 }
   ]
 });
 ```
@@ -38,6 +38,8 @@ h(SlopeChart, {
 | `activeKey` / `onActiveChange` | `string \| null` / callback | — | Item in focus; others fade. |
 | `ranks` | `boolean` | `true` | Rank movement beside each end value. |
 | `emptyLabel` | `string` | `"No data"` | Shown when there are no items. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: Tab focuses the chart and reads the top item by end value; arrows move through items in end order, Home/End jump, Escape clears.
@@ -45,5 +47,3 @@ h(SlopeChart, {
 - Labels sit to the left of the start values and truncate when long; keep item names to two or three words.
 - Motion: lines draw in on view and slide between datasets; reduced motion shows them fully drawn.
 - Reads `--series-1` for the highlight and neutral text tokens for the rest.
-
-Source: arc-library `registry/components/slope-chart`

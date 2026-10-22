@@ -15,16 +15,16 @@
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-card' },
-        h(A.UsageMeter, { label: 'Workspace storage', unit: 'GB', limit: 100, segments: [
-          { id: 'docs', label: 'Documents', value: 38.4 },
-          { id: 'embed', label: 'Embeddings', value: 21.7 },
-          { id: 'logs', label: 'Logs', value: 9.2 }
+        h(A.UsageMeter, { label: 'Monthly pageviews', unit: 'k', limit: 25, segments: [
+          { id: 'capydb', label: 'capydb.dev', value: 9.6 },
+          { id: 'notdocs', label: 'notdocs.dev', value: 5.2 },
+          { id: 'entrolytics', label: 'entrolytics.dev', value: 3.0 }
         ] })),
       h('div', { className: 'ax-card' },
-        h(A.UsageMeter, { label: 'Monthly tokens', unit: 'M', limit: 50, decimals: 1, segments: [
-          { id: 'chat', label: 'Chat', value: 29.5 },
-          { id: 'agents', label: 'Agents', value: 14.2 },
-          { id: 'api', label: 'API', value: 3.6 }
+        h(A.UsageMeter, { label: 'AI credits this month', limit: 400, decimals: 0, segments: [
+          { id: 'chat', label: 'Chat', value: 216 },
+          { id: 'summaries', label: 'Summaries', value: 105 },
+          { id: 'tags', label: 'Tags', value: 45 }
         ] }))
     );
   }

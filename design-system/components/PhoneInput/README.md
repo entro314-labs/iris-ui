@@ -3,8 +3,8 @@
 A phone number field with a searchable country picker, formatting as you type, and E.164 output.
 
 ## When to use
-- Collecting a contact or verification number in sign-up, checkout or profile forms.
-- When the backend expects E.164 (`+14155550132`) and people type in local formats.
+- Collecting a contact or verification number, such as the number an OpsisID phone check sends its one-time code to.
+- When the backend expects E.164 (`+302100000000`) and people type in local formats.
 - Not for free-form text that might contain extensions or notes; use `Input`.
 
 ## Usage
@@ -17,8 +17,8 @@ h(PhoneInput, {
   name: 'phone',
   value: phone,
   onValueChange: (value, details) => setPhone(value), // details: { country, formatted, status, valid }
-  defaultCountry: 'GB',
-  preferredCountries: ['GB', 'IE', 'US']
+  defaultCountry: 'GR',
+  preferredCountries: ['GR', 'PL', 'DE']
 });
 ```
 
@@ -45,5 +45,4 @@ h(PhoneInput, {
 - The number input is `type="tel"` with `autocomplete="tel"`; errors link via `aria-describedby` and appear with `role="alert"` after blur. Country changes and valid numbers are announced politely.
 - Countries show emoji flags, which render with the platform's emoji font.
 - Reduced motion snaps the picker to size and turns the slides into short fades.
-
-Source: arc-library `registry/components/phone-input`
+- Styled with the theme's `surface`, `line-strong`, `ink`, `red` (error), `green` (valid tick) and `rounded-control`; the open list uses `shadow-floating`.

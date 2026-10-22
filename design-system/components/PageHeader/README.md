@@ -20,17 +20,15 @@ PageHeader takes no props. It is a complete, self-contained page frame (980 px w
 
 | Content | Value in the source |
 |---|---|
-| Breadcrumb | Northline / Projects / Checkout redesign |
+| Breadcrumb | North ridge team / Projects / Public launch (an mpath project) |
 | Status | On track, or Archived after the overflow menu's "Archive project" |
-| Actions | Follow, Share update, overflow menu, New issue |
-| Tabs | Overview, Issues, Updates, Files, each with a count |
+| Actions | Follow, Share update, overflow menu, New task |
+| Tabs | Overview, Tasks, Updates, Documents, each with a count |
 
 To use it with your own data, copy the block and replace its sample constants.
 
 ## Notes
 - The frame scrolls internally; past 16 px the intro collapses and the bar condenses. Selecting a tab keeps the header condensed if it already was.
 - Tabs are Radix Tabs (arrow keys move between tabs). The overflow menu has a highlight that glides between items.
-- Sample people use portraits from `/media/people/*.jpg`, which are not shipped with Arcade. Avatars fall back to initials, but the browser logs a failed request for each portrait; this is the cause of the console errors in the render check.
+- Sample people have no portraits, so avatars show initials. Breakpoints follow the frame's own width (container queries at 720, 560 and 460 px): secondary actions fold into the overflow menu and secondary columns drop.
 - Reduced motion turns the folding, rolling counts and row transitions into instant changes.
-
-Source: arc-library `registry/blocks/page-header`

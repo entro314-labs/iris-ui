@@ -13,9 +13,9 @@
   var A = window.Arcade, h = React.createElement;
   function Demo() {
     return h(React.Fragment, null,
-      h(A.MetricCard, { label: 'Active workspaces', value: 12480, context: 'Across all paid plans', change: '+8.2%' }),
-      h(A.MetricCard, { label: 'Median response', value: 340, suffix: 'ms', context: 'Last 7 days, p50', change: '-42ms' }),
-      h(A.MetricCard, { label: 'Churned accounts', value: 37, context: 'This billing cycle' })
+      h(A.MetricCard, { label: 'Sessions', value: 1284, context: 'This month, all purposes', change: '+12%' }),
+      h(A.MetricCard, { label: 'Approval rate', value: 91, suffix: '%', context: 'Last 30 days, all countries', change: '-2%' }),
+      h(A.MetricCard, { label: 'Waiting for review', value: 4, context: 'Rentals GR workspace' })
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

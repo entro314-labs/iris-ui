@@ -14,7 +14,7 @@ const { ConfirmMorph } = window.Arcade;
 <ConfirmMorph
   label="Delete project"
   icon={<TrashIcon size={16} />}
-  prompt="Delete Halden redesign?"
+  prompt="Delete project blog?"
   onConfirm={() => api.deleteProject(id)}
   onUndo={() => api.restoreProject(id)}
 />
@@ -43,7 +43,5 @@ const { ConfirmMorph } = window.Arcade;
 
 ## Notes
 - Escape, an outside press or the timeout return it to rest. Focus follows the control between faces only if it was already inside, and the root takes focus while pending.
-- The question is labelled for assistive tech, and a polite `role="status"` region announces pending, done and error faces.
+- The question is labelled for assistive tech, and a polite live region (`<output>`) announces pending, done and error faces.
 - Width springs between faces while faces crossfade at their natural width, so text never squashes. Reduced motion uses instant fades.
-
-Source: arc-library `registry/components/confirm-morph`

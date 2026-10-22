@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, ChangeEvent, FocusEvent } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./otp-input.module.css";
 
 export interface OtpInputProps {
   length?: number;
@@ -24,7 +24,7 @@ export interface OtpInputProps {
 function MotionText({ text }: { text: string }) {
   const reduced = useReducedMotion();
   const words = text.split(" ");
-  return <><span className={styles.srOnly}>{text}</span><span className={styles.words} aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${word}`} className={styles.word}
+  return <><span className="sr-only">{text}</span>{/* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */}<span className="relative block" aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${word}`} className="inline-block whitespace-pre"
     initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
     exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.35em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
     transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{index < words.length - 1 ? `${word} ` : word}</motion.span>)}</AnimatePresence></span></>;
@@ -47,7 +47,8 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return <motion.span className={styles.messageSlot} initial={{ height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } } }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
+  // The row's space is padding inside the clipped slot, so the height animates from a true zero.
+  return <motion.span className="block overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } } }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
     <motion.span ref={copyRef} id={id} className={className} role={alert ? "alert" : undefined} initial={reduced ? false : { y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ y: 0, filter: "blur(0px)" }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}><MotionText text={text} /></motion.span>
   </motion.span>;
 }
@@ -55,7 +56,7 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
 export function OtpInput({ length = 6, value = "", onChange, label, description, error, autoFocus = false, disabled = false, inputMode = "numeric", className }: OtpInputProps) {
   const generatedId = useId();
   const reduced = useReducedMotion();
-  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const [scope, animate] = useAnimate<HTMLFieldSetElement>();
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const values = Array.from({ length }, (_, index) => value[index] ?? "");
   const hintId = description ? `${generatedId}-description` : undefined;
@@ -142,13 +143,14 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => { if (!scope.current?.contains(event.relatedTarget as Node | null)) setRing(current => ({ ...current, shown: false, glide: false })); };
   const glyphTransition = (index: number): Transition => reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay: fill.wave ? index * motionTokens.stagger.item : 0 };
 
-  return <div className={[styles.field, className].filter(Boolean).join(" ")}>
-    <span className={styles.label}>{label}</span>
-    <div ref={scope} className={styles.inputs} role="group" aria-label={label} data-invalid={error ? "true" : undefined}>
-      {values.map((character, index) => <div key={`${generatedId}-${index}`} className={styles.slot}>
+  return <div className={cn("grid min-w-0", className)}>
+    <span className="mb-2 text-sm leading-body font-medium text-ink">{label}</span>
+    <fieldset ref={scope} className="group/otp relative m-0 flex w-fit max-w-full min-w-0 gap-2 border-0 p-0 [@media(max-width:360px)]:gap-1.5" aria-label={label} data-invalid={error ? "true" : undefined}>
+      {values.map((character, index) => <div key={`${generatedId}-${index}`} className="relative grid h-12 w-[42px] min-w-0 flex-[0_1_42px] [@media(max-width:360px)]:h-11">
         <input
           ref={(node) => { inputRefs.current[index] = node; }}
-          className={styles.input}
+          // The native text is transparent (the caret stays visible); the glyph span draws the digit so it can rise in.
+          className="peer size-full min-w-0 rounded-control border border-line bg-surface text-center text-lg/[inherit] text-transparent tabular-nums caret-accent outline-none transition-[border-color,background-color] duration-fast ease-standard hover:enabled:not-data-[filled=true]:not-aria-[invalid=true]:border-line-strong hover:enabled:not-data-[filled=true]:not-aria-[invalid=true]:bg-hover focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-48 aria-[invalid=true]:border-red aria-[invalid=true]:enabled:bg-[color-mix(in_srgb,var(--red)_7%,var(--surface))] data-[filled=true]:not-aria-[invalid=true]:border-accent data-[filled=true]:not-aria-[invalid=true]:enabled:bg-accent-tint motion-reduce:transition-none forced-colors:text-[CanvasText] forced-colors:focus-visible:[outline:2px_solid_CanvasText] forced-colors:focus-visible:outline-offset-2"
           aria-label={`${label}, digit ${index + 1} of ${length}`}
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
@@ -165,11 +167,12 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
           onBlur={handleBlur}
         />
         {/* The input text is transparent; this copy of the digit rises into the slot and unblurs. */}
-        <AnimatePresence initial={false}>{character ? <motion.span key={character} className={styles.glyph} aria-hidden="true" initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }} transition={glyphTransition(index)}>{character}</motion.span> : null}</AnimatePresence>
+        <AnimatePresence initial={false}>{character ? <motion.span key={character} className="pointer-events-none absolute inset-0 grid place-items-center text-lg/[inherit] text-ink tabular-nums peer-disabled:opacity-48 forced-colors:hidden" aria-hidden="true" initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }} transition={glyphTransition(index)}>{character}</motion.span> : null}</AnimatePresence>
       </div>)}
-      <motion.span className={styles.ring} aria-hidden="true" initial={false} animate={{ x: ring.x, width: ring.width, opacity: ring.shown ? 1 : 0, scale: ring.shown ? 1 : .94 }} transition={reduced ? { duration: 0 } : { x: ring.glide ? motionTokens.spring.snappy : { duration: 0 }, width: { duration: 0 }, scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } }} />
-    </div>
-    <FieldMessage id={hintId} text={description} className={styles.description} />
-    <FieldMessage id={errorId} text={error} className={styles.error} alert />
+      {/* One ring per field. It glides to the focused slot and morphs to the danger color with the error state. */}
+      <motion.span className="pointer-events-none absolute top-0 left-0 z-2 h-full rounded-control border border-accent-ink transition-[border-color] duration-fast ease-standard group-data-[invalid=true]/otp:border-red motion-reduce:transition-none forced-colors:hidden" aria-hidden="true" initial={false} animate={{ x: ring.x, width: ring.width, opacity: ring.shown ? 1 : 0, scale: ring.shown ? 1 : .94 }} transition={reduced ? { duration: 0 } : { x: ring.glide ? motionTokens.spring.snappy : { duration: 0 }, width: { duration: 0 }, scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } }} />
+    </fieldset>
+    <FieldMessage id={hintId} text={description} className="block pt-2 text-xs leading-body text-ink-3" />
+    <FieldMessage id={errorId} text={error} className="block pt-2 text-xs leading-body text-red" alert />
   </div>;
 }

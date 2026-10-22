@@ -20,12 +20,12 @@
   function Demo() {
     return h(React.Fragment, null,
       group('In a field, icon only', h('div', { className: 'ax-field' },
-        h('span', { className: 'ax-code' }, 'sk_live_4f9a2c81e7d3'),
-        h(A.CopyButton, { value: 'sk_live_4f9a2c81e7d3', label: 'Copy API key', iconOnly: true, variant: 'plain' })
+        h('span', { className: 'ax-code' }, 'whsec_4f9a2c81e7d3'),
+        h(A.CopyButton, { value: 'whsec_4f9a2c81e7d3', label: 'Copy signing secret', iconOnly: true, variant: 'plain' })
       )),
       group('Outline and plain, with label', h('div', { className: 'ax-row' },
         h(A.CopyButton, { value: 'npm install @arcade/ui', label: 'Copy' }),
-        h(A.CopyButton, { value: 'https://arcade.dev/invite/7Hq2', label: 'Copy link', variant: 'plain' }),
+        h(A.CopyButton, { value: 'https://notdocs.dev/invite/7Hq2', label: 'Copy link', variant: 'plain' }),
         h(A.CopyButton, { value: 'npm install @arcade/ui', iconOnly: true, label: 'Copy command' }),
         h(A.CopyButton, { value: '', label: 'Copy', disabled: true })
       ))

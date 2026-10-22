@@ -24,19 +24,19 @@
     var s = React.useState(0), i = s[0], set = s[1];
     React.useEffect(function () { var t = setInterval(function () { set(function (n) { return (n + 1) % 3; }); }, 2200); return function () { clearInterval(t); }; }, []);
     var states = [
-      { tone: 'info', text: 'Deploying' },
-      { tone: 'success', text: 'Live', icon: h(Check) },
-      { tone: 'warning', text: 'Needs review', icon: h(Alert) }
+      { tone: 'info', text: 'Provisioning' },
+      { tone: 'success', text: 'Ready', icon: h(Check) },
+      { tone: 'warning', text: 'Verification pending', icon: h(Alert) }
     ];
     var cur = states[i];
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Tones'),
         h('div', { className: 'ax-row' },
-          h(A.Badge, null, 'Draft'),
-          h(A.Badge, { tone: 'success' }, 'Paid'),
-          h(A.Badge, { tone: 'info' }, 'In review'),
-          h(A.Badge, { tone: 'warning' }, 'Expiring soon'),
+          h(A.Badge, null, 'Paused'),
+          h(A.Badge, { tone: 'success' }, 'Ready'),
+          h(A.Badge, { tone: 'info' }, 'Backing up'),
+          h(A.Badge, { tone: 'warning' }, 'Verification pending'),
           h(A.Badge, { tone: 'danger' }, 'Failed')
         )
       ),
@@ -45,7 +45,7 @@
         h('div', { className: 'ax-row' },
           h(A.Badge, { size: 'sm' }, 'Beta'),
           h(A.Badge, { size: 'sm', tone: 'success', icon: h(Check) }, 'Verified'),
-          h(A.Badge, { size: 'sm', tone: 'danger', icon: h(Alert) }, '3 errors')
+          h(A.Badge, { size: 'sm', tone: 'danger', icon: h(Alert) }, '2 failed')
         )
       ),
       h('div', { className: 'ax-col' },

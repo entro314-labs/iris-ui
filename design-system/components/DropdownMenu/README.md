@@ -16,7 +16,7 @@ const { DropdownMenu } = window.Arcade;
   icon={<SortIcon size={15} />}
   items={[
     { label: "Newest first", onSelect: () => setSort("Newest first") },
-    { label: "Most starred", onSelect: () => setSort("Most starred") },
+    { label: "Largest first", onSelect: () => setSort("Largest first") },
     { label: "Show archived", separatorBefore: true, disabled: true },
     { label: "Clear all filters", destructive: true, onSelect: clearFilters },
   ]}
@@ -34,6 +34,4 @@ const { DropdownMenu } = window.Arcade;
 - Built on Radix DropdownMenu: opens on press or Enter/Space/ArrowDown, arrow keys loop through items, typeahead works, Escape closes and returns focus to the trigger. The menu is modal while open.
 - The menu portals to `<body>`, aligns to the trigger's end edge with a 6px offset and keeps 12px from the viewport edges.
 - There is no `open`/`defaultOpen` prop; the open state is internal.
-- Destructive items and their highlight use `--danger`. Reduced motion removes the label morph and the gliding highlight.
-
-Source: arc-library `registry/components/dropdown-menu`
+- Destructive items and their highlight use `--red`. Reduced motion removes the label morph and the gliding highlight.

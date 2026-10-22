@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { HeroLumen } from "./hero-lumen";
 import { HeroRelay } from "./hero-relay";
@@ -10,7 +11,6 @@ import { HeroMesh } from "./hero-mesh";
 import type { HeroMeshPoint } from "./hero-mesh";
 import { HeroContent } from "./hero-content";
 import type { HeroAction, HeroInstallCommand } from "./hero-content";
-import styles from "./hero-section.module.css";
 
 export { HeroCadence, HeroContent, HeroLumen, HeroMesh, HeroRelay };
 export type { HeroAction, HeroInstallCommand, HeroMeshPoint };
@@ -72,10 +72,14 @@ const variantOptions = [
  */
 export function HeroSectionBlock({ variant: initial = "centered" }: { variant?: HeroSectionVariant }) {
   const [variant, setVariant] = useState<HeroSectionVariant>(initial);
-  return <div className={styles.preview}>
+  return <div className="relative grid min-h-svh w-full *:first:min-h-[inherit]">
     <HeroSection key={variant} variant={variant} />
-    <div className={styles.switcher}>
-      <SegmentedControl label="Hero design" options={variantOptions} value={variant} onValueChange={value => setVariant(value as HeroSectionVariant)} className={styles.switch} />
+    <div className={cn(
+      "absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2*var(--space-4))] -translate-x-1/2 rounded-full border border-[color-mix(in_oklab,var(--ink)_10%,transparent)] bg-[color-mix(in_oklab,var(--surface)_64%,transparent)] shadow-[0_1px_1px_rgb(20_24_40/.04),0_10px_30px_-12px_rgb(20_24_40/.22)] backdrop-blur-[18px] backdrop-saturate-150",
+      "dark:border-[color-mix(in_oklab,var(--ink)_14%,transparent)] dark:bg-[color-mix(in_oklab,var(--surface)_58%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--ink)_8%,transparent),0_10px_30px_-12px_rgb(0_0_0/.6)]",
+    )}>
+      {/* The segmented control drops its own well; the glass is its surface. */}
+      <SegmentedControl label="Hero design" options={variantOptions} value={variant} onValueChange={value => setVariant(value as HeroSectionVariant)} className="rounded-full border-0 bg-transparent [&_button]:rounded-full" />
     </div>
   </div>;
 }

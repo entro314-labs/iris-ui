@@ -15,11 +15,11 @@
   function Demo() {
     var s = useState(true), open = s[0], setOpen = s[1];
     return h(React.Fragment, null,
-      h(A.Alert, { tone: 'info', title: 'Scheduled maintenance on Sunday' }, 'The API will be read-only from 02:00 to 02:30 UTC.'),
-      h(A.Alert, { tone: 'success', title: 'Domain verified' }, 'Members with an @northwind.io address can now join without an invite.'),
-      h(A.Alert, { tone: 'warning', title: 'You have used 92% of your monthly tokens', open: open, onDismiss: function () { setOpen(false); } }, 'Requests slow down at the limit. Upgrade or raise the cap in Billing.'),
-      h(A.Alert, { tone: 'danger', title: 'Webhook delivery failing' }, 'The last 14 events returned 500. Check the endpoint at hooks.northwind.io.'),
-      !open && h(A.ArcButton, { className: 'ax-reset', size: 'sm', variant: 'secondary', onClick: function () { setOpen(true); } }, 'Show dismissed alert')
+      h(A.Alert, { tone: 'info', title: 'Hosted links are valid for 24 h' }, 'Send a new link if the person has not finished by then.'),
+      h(A.Alert, { tone: 'success', title: 'Session approved' }, 'rental_seeker · GR · identity and face match passed, decided in 6 min.'),
+      h(A.Alert, { tone: 'warning', title: '4 sessions are waiting for review', open: open, onDismiss: function () { setOpen(false); } }, 'The oldest has waited 2 h. Open the review queue to decide.'),
+      h(A.Alert, { tone: 'danger', title: 'Webhook delivery failing' }, 'The last 14 deliveries returned 500. Check the endpoint at hooks.studio.example.'),
+      !open && h(A.Button, { className: 'ax-reset', size: 'sm', variant: 'secondary', onClick: function () { setOpen(true); } }, 'Show dismissed alert')
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

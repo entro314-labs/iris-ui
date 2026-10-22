@@ -14,12 +14,12 @@ const { NewsletterSignup } = window.Arcade;
 
 h(NewsletterSignup, {
   variant: 'inline',
-  title: 'Five minutes on building with AI, every Friday',
-  description: 'Three links and one short essay.',
-  readers: { count: 8420, faces: [] },
+  title: 'Five minutes on humane work design, every Friday',
+  description: 'One short essay and three notes.',
+  readers: { count: 1240, faces: [] },
   publication: {
-    name: 'Arcade Notes',
-    upcoming: { number: 42, date: 'Friday, October 23', subject: 'Prompts that hold up after the demo', stories: [{ title: 'Reusable prompts', image: '/thumbs/1.png', minutes: 5 }] },
+    name: 'Kumbatio notes',
+    upcoming: { number: 42, date: 'Friday, 23 Oct', subject: 'Rest is empty, never an alarm', stories: [{ title: 'Deferral as a strategy', image: '/thumbs/1.png', minutes: 4 }] },
     recent: [/* newest first; the first three form the stack */],
   },
   onSubscribe: (email) => api.subscribe(email), // reject to show an error and keep the email
@@ -35,14 +35,12 @@ h(NewsletterSignup, {
 | `buttonLabel` | `string` | `"Subscribe"` | Submit label. |
 | `privacyNote` | `ReactNode` | sample line | Short line under the form about frequency and privacy. |
 | `privacyLink` | `{ label, href } \| null` | Privacy policy | Link after the note. `null` hides it. |
-| `readers` | `{ count, faces: string[] } \| null` | 12,480 with 3 faces | Reader count and up to three face URLs. `null` hides it. |
-| `publication` | `NewsletterPublication \| null` | "Margins" sample | `{ name, upcoming: Issue, recent: Issue[] }`, where an issue is `{ number, date, subject, stories: { title, image, minutes }[] }` (up to three stories, square thumbnails). `null` gives a form without the stack. |
+| `readers` | `{ count, faces: string[] } \| null` | 1,240 with no faces | Reader count and up to three face URLs. `null` hides it. |
+| `publication` | `NewsletterPublication \| null` | "Kumbatio notes" sample | `{ name, upcoming: Issue, recent: Issue[] }`, where an issue is `{ number, date, subject, stories: { title, image, minutes }[] }` (up to three stories, square thumbnails). `null` gives a form without the stack. |
 | `onSubscribe` | `(email: string) => void \| Promise<void>` | none | Called with a valid, trimmed email. Reject to show an error; resolve to show success. |
 | `className` | `string` | none | Extra class. |
 
 ## Notes
-- Pass your own `publication` and `readers`: the defaults use story thumbnails and reader faces from `/media/`, which are not shipped with Arcade. The preview uses inline `data:` SVG thumbnails and `faces: []`.
+- The default publication is a sample Kumbatio letter whose thumbnails are flat inline SVG placeholders; the default readers show a count without faces. Pass your own `publication` and `readers`.
 - Validation messages: an empty field asks for an address, a malformed one asks for "name@company.com", a rejected `onSubscribe` keeps the email and asks to try again. The field shakes on error unless reduced motion is on.
 - On success focus moves to the "Use a different email" button, the confirmation names the address for screen readers, and the reader line adds ", including you".
-
-Source: arc-library `registry/blocks/newsletter-signup`

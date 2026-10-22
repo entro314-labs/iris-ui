@@ -1,4 +1,4 @@
-Arcade is a quiet, precise interface system for AI-native products: beautiful-ui's cool neutrals, hairlines and smooth shadows as the visual base, with arc-library's motion-first components and page blocks living on the same tokens. One blue accent, one ink, tight radii, Inter for the interface and Geist for display.
+Arcade is a quiet, precise interface system for AI-native products: cool neutrals, hairlines and smooth shadows, with motion-first components and page blocks on one token set. One blue accent, one ink, tight radii, Inter for the interface and Geist for display.
 
 ## Principles
 
@@ -25,10 +25,10 @@ Arcade is a quiet, precise interface system for AI-native products: beautiful-ui
 - **Status**: `green`/`green-tint` success, `orange`/`orange-tint` warning, `red`/`red-tint` danger. On tints, set the label in `ink` or 13px-medium status colour.
 - **Tooltips and chart overlays** are dark in both themes: `tooltip-bg` with `tooltip-fg` and `tooltip-muted`.
 - **Charts** use `series-1` (blue, in step with the accent) through `series-4`, in that order; never pick chart colours by hand.
-- **Primary actions** are `ink` filled with `canvas` text (beautiful-ui's primary button). Use the `accent` button for at most one call to action per screen.
+- **Primary actions** are `ink` filled with `canvas` text . Use the `accent` button for at most one call to action per screen.
 - **Theme**: set `data-theme="dark"` on `<html>`; every token has a tuned dark value — never invert or hard-code colours.
 
-arc-library's semantic names are aliases onto the same values, so arc components and your own code can use either vocabulary: `background`→`page`, `foreground`→`ink`, `text-secondary`→`ink-2`, `text-muted`→`ink-3`, `border`→`line`, `border-strong`→`line-strong`, `surface-muted`→`hover`, `accent-strong`→`accent-ink`, `accent-subtle`→`accent-tint`, `success`/`warning`/`danger`→`green`/`orange`/`red`. Prefer the beautiful-ui names in new code.
+In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surface`, `text-ink-2`, `border-line`, `bg-accent-tint`, `fill-series-1`, `rounded-control`, `shadow-card`, `h-control-md`, `duration-fast`, `ease-standard`. Tailwind's own colour palette is switched off, so only token colours exist.
 
 ## Type
 
@@ -43,12 +43,12 @@ arc-library's semantic names are aliases onto the same values, so arc components
 - 4px base: `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `space-6` 24 · `space-8` 32 · `space-16` 64 · `space-24` 96.
 - Small primitive cards pad 12px (`space-3`); cards and dialogs 16px (`space-4`); gaps between cards 16–24px.
 - App shells: content max 960px for galleries and docs; marketing pages max 1120px with 32px gutters and 64–96px between sections.
-- Control heights: `control-height-sm` 32px, `control-height-md` 36px (default), `control-height-lg` 40px. beautiful-ui pill buttons are 27–36px tall by padding.
+- Control heights: `control-height-sm` 32px, `control-height-md` 36px (default), `control-height-lg` 40px.
 
 ## Shape and elevation
 
-- Radii: `radius-chip` 6px (chips, tags, kbd), `radius-control` 8px (inputs, square buttons, menu items), `radius-card` 10px (cards, tables, arc panels), `radius-window` 14px (dialogs, prompt bar, demo frames), `radius-pill` for buttons in beautiful-ui style, badges, switches and segmented controls. Nest radii: an inner element is one step smaller than its container.
-- Shadows are smooth multi-layer stacks: `shadow-btn` secondary buttons, `shadow-card` resting cards, `shadow-raised` hovered or raised panels, `shadow-overlay` menus, popovers and dialogs, `shadow-hairline` a flat 1px ring, `shadow-inset-field` pressed-in fields. arc's floating layers read `shadow-floating`, its resting lift `shadow-resting` — both ring-free because arc components draw their own border.
+- Radii: `radius-chip` 6px (chips, tags, kbd), `radius-control` 8px (inputs, square buttons, menu items), `radius-card` 10px (cards, tables, panels), `radius-window` 14px (dialogs, prompt bar, demo frames), `radius-pill` (`rounded-full`) for badges, chips, switches and segmented controls. Buttons and calls to action use `radius-control`. Nest radii: an inner element is one step smaller than its container.
+- Shadows are smooth multi-layer stacks: `shadow-btn` secondary buttons, `shadow-card` resting cards, `shadow-raised` hovered or raised panels, `shadow-overlay` menus, popovers and dialogs, `shadow-hairline` a flat 1px ring, `shadow-inset-field` pressed-in fields. Layers that draw their own border use the ring-free `shadow-floating` (menus, popovers, sheets) and `shadow-resting` (button hover).
 - In dark, elevation rings become faint white edges (already in the dark values); don't add borders to compensate.
 
 ## Backgrounds
@@ -59,9 +59,9 @@ arc-library's semantic names are aliases onto the same values, so arc components
 
 ## Motion and states
 
-- Easing: `--ease-out-strong` (beautiful-ui) and `--ease-standard` for most transitions; `--ease-enter` for things arriving; `--ease-spring` for transforms with `--duration-spring`. Durations: `--duration-instant` 120ms, `--duration-fast` 160ms (hover, colour), `--duration-standard` 240ms (layout), `--duration-considered` 480ms (page-level reveals).
-- Press feedback: buttons scale to 0.96 (beautiful-ui) or are driven by Motion's `whileTap` (arc). Hover changes fill, never position.
-- Disabled: 50% opacity on beautiful-ui buttons; arc outlined controls keep their shape and fade only the label to `text-muted`.
+- Easing: `--ease-out-strong` and `--ease-standard` for most transitions; `--ease-enter` for things arriving; `--ease-spring` for transforms with `--duration-spring`. Durations: `--duration-instant` 120ms, `--duration-fast` 160ms (hover, colour), `--duration-standard` 240ms (layout), `--duration-considered` 480ms (page-level reveals).
+- Press feedback: buttons press in with Motion's `whileTap` (0.96–0.985 by width); triggers of menus and popovers answer with colour only. Hover changes fill, never position.
+- Disabled: filled buttons drop to 52% opacity; outlined controls keep their shape and fade only the label to `ink-3`.
 - Loading states keep the control's width; text swaps morph rather than jump.
 - Theme switches freeze transitions for one frame (`.theme-switching`), so the flip is a single repaint.
 - Respect `prefers-reduced-motion`: transforms are skipped, fades shorten. Every component already does this — keep it in your own code.
@@ -76,7 +76,7 @@ arc-library's semantic names are aliases onto the same values, so arc components
 ## Iconography
 
 - **lucide** line icons (bundled), 14–18px, stroke 1.75–2, `currentColor`, round caps and joins. Size icons to the text they sit beside: 13–14px in 12–13px labels, 16px in controls, 18px in navigation.
-- beautiful-ui's own glyphs are inline SVG paths with the same stroke style; follow it for new icons.
+- Custom glyphs are inline SVG paths in the same stroke style.
 - No emoji in UI, no filled or duotone icon sets, no brand logos you don't have rights to. Sign-in blocks show Google, Apple and GitHub marks only as provider buttons.
 - Arcade has no logo mark yet: set the name in plain type — Geist 600, -0.035em — as the header and footer blocks do.
 
@@ -84,15 +84,6 @@ arc-library's semantic names are aliases onto the same values, so arc components
 
 - Load in order: `tokens.css`, the fonts, `components/bundle.css`, React 19 and ReactDOM (`components/lib/`), then `components/bundle.js`. Everything is on `window.Arcade`.
 - Mount with `ReactDOM.createRoot(el).render(React.createElement(Arcade.Button, …))`. Sub-parts are separate exports (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; `Dialog`, `DialogTrigger`, `DialogContent`…). Helper hooks are exported too (`useToastStack`, `useDrawerItem`).
-- Where both source libraries had the same component, both are kept: the plain name is beautiful-ui's (`Button`, `Switch`, `SegmentedControl`, `CodeBlock`, `ChatComposer`) and the `Arc`-prefixed one is arc-library's (`ArcButton`, `ArcSwitch`, `ArcSegmentedControl`, `ArcCodeBlock`, `ArcChatComposer`). Use beautiful-ui's pills in AI and chat surfaces, arc's square controls in forms and settings — not both in one toolbar.
-- beautiful-ui's AI primitives (`ApprovalCard`, `ThinkingState`, `StreamingText`, `ToolChips`, …) render a full demo with no props; always pass your own data and labels in product code.
+- The AI-interface components (`ApprovalCard`, `ThinkingState`, `StreamingText`, `ToolChips`, …) render a full demo with no props; always pass your own data and labels in product code.
 - Blocks are complete page sections; pass your own `brand`, copy and data — several have sample defaults. Start new landing pages from `LandingProduct` (marketing home) or `LandingGallery` (showcase).
 - Each component's card lists when to use it, its props and gotchas; read it before using the component.
-
-## Not synced
-
-- Built from slev12397/beautiful-ui `main@44a274e` (visual base: `app/globals.css`, `components/atoms`, `components/primitives`) and kuratlielia/arc-library `main@d2db2a9` (`registry/foundation.css`, `registry/components`, `registry/blocks`). Route: built — both sources bundled into one script with React 19 packed in.
-- Tokens not in tokens.json (they stay in `components/bundle.css`): motion easings and durations, `--grid-line` and `--control-on-subtle` (`color-mix()`), arc's gradient composites, and arc's accent-dependent `@supports` chart series (replaced by the fixed `series-*` set). arc's `data-accent` palettes (violet, green, amber…) are not carried over: Arcade has one blue accent.
-- Arcade decisions over the sources: arc radii set to beautiful-ui's (8/10/14px instead of 18/26/34px), arc control heights tightened (32/36/40px instead of 36/44/50px), focus ring unified to the accent, body background plain `page` with stripes as an opt-in class.
-- Patched in the bundle: arc's own logo mark and "Arc" brand copy (now plain-type “Arcade”), third-party logo files and demo photos that only exist on uiarc.dev (now fictional names, monograms, initials and a neutral placeholder), beautiful-ui's paid `@central-icons-react` icons in `SidebarNav` (swapped for lucide), Next.js `Image`/`Link` (plain `img`/`a`).
-- Fonts are the Latin subsets of Inter, Geist and JetBrains Mono (variable). beautiful-ui's logo and Turbo artwork, arc's showcase images and site-only components (gallery shell, harness, sounds) were not brought in.

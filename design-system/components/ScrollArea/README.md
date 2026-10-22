@@ -11,9 +11,9 @@ A native scroll container with thin overlay scrollbars and edge fades that appea
 ```js
 const { ScrollArea } = window.Arcade;
 
-h(ScrollArea, { maxHeight: 240, label: 'Deploy log' }, rows);
+h(ScrollArea, { maxHeight: 240, label: 'Project log' }, rows);
 
-h(ScrollArea, { orientation: 'horizontal', snap: 'x mandatory', label: 'Use cases' }, chips);
+h(ScrollArea, { orientation: 'horizontal', snap: 'x mandatory', label: 'Collections' }, chips);
 ```
 
 ## Props
@@ -36,6 +36,4 @@ h(ScrollArea, { orientation: 'horizontal', snap: 'x mandatory', label: 'Use case
 - Scrolling stays native, so keyboard, touch momentum, and scroll snap behave as the platform expects; the custom bars are draggable overlays.
 - Fades scale with how much content remains past each edge.
 - Scrollbar fade-in/out respects reduced motion.
-- Reads `--foreground` (thumb, mixed down) and `--radius-pill`.
-
-Source: arc-library `registry/components/scroll-area`
+- The thumb is a pill in `--ink`, mixed down to 30 % (46 % under the pointer or while dragged).

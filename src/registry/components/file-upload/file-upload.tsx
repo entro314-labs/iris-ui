@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
+import type { ChangeEvent, DragEvent } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type HTMLMotionProps, type MotionProps, type TargetAndTransition, type Transition } from "motion/react";
 import { File, FileArchive, FileImage, FileText, RotateCw, UploadCloud, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./file-upload.module.css";
+import { cn } from "@/lib/utils";
 
 export type FileUploadItem = { id: string; file: File; error?: string };
 
@@ -32,6 +32,8 @@ const textOut: TargetAndTransition = { opacity: 0, y: "-0.3em", filter: `blur(${
 const iconIn: TargetAndTransition = { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` };
 const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
+/** Quick press, spring release. */
+const rowButton = "grid size-[26px] flex-none cursor-pointer place-items-center rounded-full bg-transparent [transition:scale_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none";
 
 function FileTypeIcon({ file }: { file: File }) {
   const props = { size: 16, strokeWidth: 1.8, "aria-hidden": true } as const;
@@ -77,32 +79,32 @@ function FileRow({ item, upload, reduce, onRemove, onRetry, removeRef }: { item:
   // The label turns as soon as the count reads 100%, without waiting out the spring's last fraction of a pixel.
   useMotionValueEvent(progress, "change", latest => { if (status === "done" && latest >= 99.5) setFilled(true); });
   const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: reduce ? instant : enter };
-  return <div className={styles.fileItem}>
-    <span className={styles.fileIcon}><FileTypeIcon file={item.file} /></span>
-    <span className={styles.fileCopy}>
-      <strong title={item.file.name}>{item.file.name}</strong>
-      <span className={styles.meta}>{formatSize(item.file.size)}{shownStatus ? <><span className={styles.dot} aria-hidden="true">·</span><span className={styles.phase}><AnimatePresence mode="popLayout" initial={false}>
-        <Swap key={shownStatus} className={shownStatus === "failed" ? `${styles.phaseText} ${styles.error}` : styles.phaseText} {...swap}>{shownStatus === "uploading" ? <>Uploading <motion.span className={styles.percent}>{percent}</motion.span></> : shownStatus === "done" ? "Uploaded" : "Upload failed"}</Swap>
+  return <div className="mt-1.5 flex min-w-0 items-center gap-3 rounded-control border border-line-soft bg-hover py-2.5 pr-2.5 pl-3">
+    <span className="grid size-6 flex-none place-items-center text-ink-2"><FileTypeIcon file={item.file} /></span>
+    <span className="grid min-w-0 flex-1 gap-0.5">
+      <strong className="truncate text-sm leading-body font-medium" title={item.file.name}>{item.file.name}</strong>
+      <span className="flex min-w-0 text-xs leading-body whitespace-nowrap text-ink-3 tabular-nums">{formatSize(item.file.size)}{shownStatus ? <><span className="px-[5px]" aria-hidden="true">·</span><span className="relative inline-block"><AnimatePresence mode="popLayout" initial={false}>
+        <Swap key={shownStatus} className={cn("block", shownStatus === "failed" && "text-red")} {...swap}>{shownStatus === "uploading" ? <>Uploading <motion.span className="inline-block min-w-[4ch]">{percent}</motion.span></> : shownStatus === "done" ? "Uploaded" : "Upload failed"}</Swap>
       </AnimatePresence></span></> : null}</span>
-      {item.error && <span className={styles.error}>{item.error}</span>}
+      {item.error && <span className="text-xs leading-body text-red">{item.error}</span>}
       {/* The bar fills on a spring, then folds away once the file lands. */}
-      <AnimatePresence initial={false}>{shownStatus === "uploading" && <motion.span key="bar" className={styles.barFrame} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: { ...motionTokens.spring.smooth, delay: .24 }, opacity: { ...exitFast, delay: .24 } } }} transition={reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter }}>
-        <span className={styles.bar}><motion.span className={styles.barFill} style={{ x }} /></span>
+      <AnimatePresence initial={false}>{shownStatus === "uploading" && <motion.span key="bar" className="block text-xs leading-body text-ink-3" initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: { ...motionTokens.spring.smooth, delay: .24 }, opacity: { ...exitFast, delay: .24 } } }} transition={reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter }}>
+        <span className="mt-[5px] mb-px block h-[3px] overflow-hidden rounded-[99px] bg-line"><motion.span className="block size-full rounded-[inherit] bg-accent" style={{ x }} /></span>
       </motion.span>}</AnimatePresence>
     </span>
-    <span className={styles.statusSlot}>
+    <span className="relative grid size-[26px] flex-none place-items-center">
       <AnimatePresence mode="popLayout" initial={false}>
-        {(phase === "ready" || phase === "done") && <motion.span key="ready" className={styles.ready} initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} exit={fadeOut} transition={reduce ? instant : motionTokens.spring.snappy}>
+        {(phase === "ready" || phase === "done") && <motion.span key="ready" className="grid size-[22px] place-items-center text-green" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} exit={fadeOut} transition={reduce ? instant : motionTokens.spring.snappy}>
           <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M4 12.5l5 5L20 6.5" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ ...enter, delay: .08 }} /></svg>
-          <span className={styles.srOnly}>{phase === "done" ? "Uploaded" : "Ready"}</span>
+          <span className="sr-only">{phase === "done" ? "Uploaded" : "Ready"}</span>
         </motion.span>}
         {/* The wrapper carries the entrance, so the button's own press scale never competes with it. */}
-        {phase === "failed" && <motion.span key="retry" className={styles.retrySlot} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.snappy}>
-          <button type="button" className={styles.retry} aria-label={`Retry ${item.file.name}`} onClick={onRetry}><RotateCw size={14} strokeWidth={1.8} aria-hidden="true" /></button>
+        {phase === "failed" && <motion.span key="retry" className="grid place-items-center" initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.snappy}>
+          <button type="button" className={cn(rowButton, "text-ink-2")} aria-label={`Retry ${item.file.name}`} onClick={onRetry}><RotateCw size={14} strokeWidth={1.8} aria-hidden="true" /></button>
         </motion.span>}
       </AnimatePresence>
     </span>
-    <button ref={removeRef} type="button" className={styles.remove} aria-label={`Remove ${item.file.name}`} onClick={onRemove}><X size={15} aria-hidden="true" /></button>
+    <button ref={removeRef} type="button" className={cn(rowButton, "text-ink-3")} aria-label={`Remove ${item.file.name}`} onClick={onRemove}><X size={15} aria-hidden="true" /></button>
   </div>;
 }
 
@@ -120,7 +122,7 @@ export function FileUpload({
   const inputId = useId();
   const reduce = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
-  const dropzoneRef = useRef<HTMLDivElement>(null);
+  const dropzoneRef = useRef<HTMLButtonElement>(null);
   const [internalFiles, setInternalFiles] = useState<FileUploadItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState("");
@@ -201,14 +203,14 @@ export function FileUpload({
     event.target.value = "";
   }
 
-  function handleDrop(event: DragEvent<HTMLDivElement>) {
+  function handleDrop(event: DragEvent<HTMLButtonElement>) {
     event.preventDefault();
     dragDepth.current = 0;
     setDragging(false);
     if (!disabled && event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
   }
 
-  function handleDragEnter(event: DragEvent<HTMLDivElement>) {
+  function handleDragEnter(event: DragEvent<HTMLButtonElement>) {
     event.preventDefault();
     if (!disabled) {
       dragDepth.current += 1;
@@ -216,50 +218,47 @@ export function FileUpload({
     }
   }
 
-  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+  function handleDragLeave(event: DragEvent<HTMLButtonElement>) {
     event.preventDefault();
     dragDepth.current = Math.max(0, dragDepth.current - 1);
     if (dragDepth.current === 0) setDragging(false);
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (disabled) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      inputRef.current?.click();
-    }
-  }
-
   const height: Transition = reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter };
-  return <div className={styles.root}>
-    <input ref={inputRef} id={inputId} className={styles.input} type="file" accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1} aria-hidden="true" onChange={handleInput} />
-    <div
+  return <div className="grid w-full min-w-0 text-ink">
+    <input ref={inputRef} id={inputId} className="sr-only" type="file" accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1} aria-hidden="true" onChange={handleInput} />
+    {/* A full-width drop target: press feedback is color only, never a scale. */}
+    <button
       ref={dropzoneRef}
-      className={[styles.dropzone, dragging ? styles.dragging : "", disabled ? styles.disabled : ""].filter(Boolean).join(" ")}
-      role="button"
+      type="button"
+      className={cn(
+        "flex min-h-[92px] w-full cursor-pointer items-center gap-3 rounded-panel border border-dashed border-line-strong bg-surface p-4 text-left [transition:border-color_var(--duration-standard)_var(--ease-standard),background-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none",
+        dragging && "border-accent bg-accent-tint",
+        disabled ? "cursor-not-allowed opacity-52" : "hover:border-accent hover:bg-accent-tint active:border-accent active:bg-accent-tint",
+      )}
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled}
       aria-describedby={`${inputId}-description`}
       onClick={() => !disabled && inputRef.current?.click()}
-      onKeyDown={handleKeyDown}
       onDragEnter={handleDragEnter}
       onDragOver={event => event.preventDefault()}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <span className={styles.uploadIcon}><UploadCloud size={20} strokeWidth={1.8} aria-hidden="true" /></span>
+      {/* The cloud lifts toward the file while it hovers over the drop target. */}
+      <span className={cn("grid size-6 flex-none place-items-center text-accent-ink transition-transform duration-spring ease-spring motion-reduce:transition-none", dragging && "-translate-y-[3px] motion-reduce:translate-none")}><UploadCloud size={20} strokeWidth={1.8} aria-hidden="true" /></span>
       {/* While a file hovers over the target the label says what releasing it will do. */}
-      <span className={styles.copy}><strong className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={dragging ? "drop" : "idle"} className={styles.labelText} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={reduce ? instant : enter}>{dragging ? `Drop to add ${multiple ? "files" : "a file"}` : label}</Swap></AnimatePresence></strong><span id={`${inputId}-description`}>{description}</span></span>
-      <span className={styles.browse}>Browse</span>
-    </div>
+      <span className="grid min-w-0 flex-1 gap-[3px]"><strong className="relative block min-w-0 text-sm leading-body font-medium"><AnimatePresence mode="popLayout" initial={false}><Swap key={dragging ? "drop" : "idle"} className="block" initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={reduce ? instant : enter}>{dragging ? `Drop to add ${multiple ? "files" : "a file"}` : label}</Swap></AnimatePresence></strong><span id={`${inputId}-description`} className="text-xs leading-body [overflow-wrap:anywhere] text-ink-3">{description}</span></span>
+      <span className="flex-none text-xs/[inherit] font-medium text-accent-ink">Browse</span>
+    </button>
     {/* The live region stays mounted; its frame opens on the first message and each new message rises in. */}
-    <motion.div className={styles.statusFrame} initial={false} animate={{ height: status ? "auto" : 0 }} transition={height}>
-      <p className={styles.status} aria-live="polite" aria-atomic="true"><AnimatePresence mode="popLayout" initial={false}>{status ? <Swap key={status} className={styles.statusText} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={reduce ? instant : enter}>{status}</Swap> : null}</AnimatePresence></p>
+    <motion.div className="overflow-hidden" initial={false} animate={{ height: status ? "auto" : 0 }} transition={height}>
+      <p className="relative m-0 min-h-4 pt-2 text-xs leading-body text-ink-3" aria-live="polite" aria-atomic="true"><AnimatePresence mode="popLayout" initial={false}>{status ? <Swap key={status} className="block" initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={reduce ? instant : enter}>{status}</Swap> : null}</AnimatePresence></p>
     </motion.div>
     {/* Rows open and close their own height, so the list closes the gap when a file is removed. */}
-    <motion.ul className={styles.fileList} aria-label="Selected files" aria-hidden={files.length === 0 ? true : undefined} initial={false} animate={{ paddingTop: files.length ? 6 : 0 }} transition={reduce ? instant : motionTokens.spring.smooth}>
+    <motion.ul className="m-0 grid list-none p-0" aria-label="Selected files" aria-hidden={files.length === 0 ? true : undefined} initial={false} animate={{ paddingTop: files.length ? 6 : 0 }} transition={reduce ? instant : motionTokens.spring.smooth}>
       <AnimatePresence initial={false}>
-        {files.map(item => <motion.li key={item.id} className={styles.fileRow} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={height}>
+        {files.map(item => <motion.li key={item.id} className="overflow-hidden" initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={height}>
           <FileRow item={item} upload={uploads[item.id]} reduce={reduce} onRemove={() => removeFile(item)} onRetry={() => startUpload(item)} removeRef={node => { if (node) removeRefs.current.set(item.id, node); else removeRefs.current.delete(item.id); }} />
         </motion.li>)}
       </AnimatePresence>

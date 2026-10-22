@@ -11,12 +11,12 @@ A countdown to a fixed moment with rolling digits that morphs into a live label 
 ```js
 const { Countdown } = window.Arcade;
 
-h(Countdown, { target: '2026-11-04T17:00:00Z', label: 'Arcade 2.0 launches in' });
+h(Countdown, { target: '2026-11-04T07:00:00Z', label: 'Series A · wave 1 embargo lifts in' });
 
 h(Countdown, {
   target: '2026-11-04 09:00', timeZone: 'America/Los_Angeles',
   variant: 'compact', units: ['hours', 'minutes', 'seconds'],
-  completeLabel: 'Live now', onComplete: () => refresh()
+  completeLabel: 'Starting now', onComplete: () => refresh()
 });
 ```
 
@@ -37,6 +37,4 @@ h(Countdown, {
 - `role="timer"`; a spoken summary is kept in a visually hidden element rather than announcing every tick.
 - The large variant is a CSS size container and sizes its digits to the available width, so give its parent a definite width (it collapses inside a shrink-to-fit flex item).
 - Ticks only while on screen and the tab is visible, re-reading the clock on return so nothing drifts. Reduced motion swaps rolling digits for fades.
-- Reads `--font-display`, `--tracking-display`, `--text-muted`, `--surface`, `--border`, `--success`.
-
-Source: arc-library `registry/components/countdown`
+- Reads `--font-display`, `--tracking-display`, `--ink-3`, `--surface`, `--line`, `--green`.

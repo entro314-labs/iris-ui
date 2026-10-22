@@ -5,7 +5,7 @@ import type { ReactNode, SVGProps } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./icon-morph.module.css";
+import { cn } from "@/lib/utils";
 
 export type IconMorphName = "menu" | "play" | "plus" | "copy" | "theme" | "chevron" | "bell" | "heart";
 
@@ -55,7 +55,7 @@ function useTurnOns(state: boolean) {
 function Frame({ size = 24, strokeWidth = 1.75, className, children, ...rest }: IconMorphIconProps & { children: ReactNode }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth}
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"
-    className={[styles.icon, className].filter(Boolean).join(" ")} {...rest}>{children}</svg>;
+    className={cn("block flex-none overflow-visible", className)} {...rest}>{children}</svg>;
 }
 
 /** Menu to close: the outer lines slide to the middle as they rotate into an X, and the middle line folds away. */
@@ -202,7 +202,7 @@ export function HeartIcon({ state = false, className, ...props }: IconMorphIconP
   const reduced = useReducedFlag();
   const likes = useTurnOns(state);
   const burst = likes > 0 && state && !reduced;
-  return <Frame {...props} className={[styles.heart, className].filter(Boolean).join(" ")} data-on={state ? "" : undefined} overflow="visible">
+  return <Frame {...props} className={cn("transition-[color] duration-fast ease-standard data-on:text-(--icon-morph-like,var(--red))", className)} data-on={state ? "" : undefined} overflow="visible">
     {burst && <g key={`burst-${likes}`} stroke="none">
       <motion.circle cx={12} cy={12} fill="none" stroke="currentColor" initial={{ r: 4, strokeWidth: 3, opacity: .5 }}
         animate={{ r: 13, strokeWidth: 0, opacity: 0 }} transition={{ duration: .5, ease: [...motionTokens.ease.enter] }} />

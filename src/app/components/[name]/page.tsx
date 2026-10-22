@@ -7,7 +7,7 @@ import { Footer, Header } from "@/site/chrome";
 import { importLine, readmeHtml } from "@/site/docs";
 import { PreviewFrame } from "@/site/preview-frame";
 import { installCommand } from "@/site/urls";
-import styles from "@/site/docs.module.css";
+import { ui } from "@/site/ui";
 
 export const dynamicParams = false;
 
@@ -32,16 +32,16 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
   return (
     <>
       <Header current={item.meta.kind === "block" ? "blocks" : "components"} />
-      <main className={styles.main}>
-        <p className={styles.eyebrow}><Link href="/components">Components</Link>{item.meta.group ? ` / ${item.meta.group}` : ""}</p>
-        <h1 className={styles.title}>{item.meta.export ?? item.title}</h1>
-        <p className={styles.lede}>{item.description}</p>
+      <main className={ui.main}>
+        <p className={ui.eyebrow}><Link href="/components">Components</Link>{item.meta.group ? ` / ${item.meta.group}` : ""}</p>
+        <h1 className={ui.title}>{item.meta.export ?? item.title}</h1>
+        <p className={ui.lede}>{item.description}</p>
 
-        <section className={styles.section}>
+        <section className={ui.section}>
           <h2>Install</h2>
-          <div className={styles.command}><code>{command}</code><CopyButton value={command} iconOnly label="Copy command" /></div>
-          {imp && <pre className={styles.code} style={{ marginTop: 8 }}>{imp}</pre>}
-          <div className={styles.meta}>
+          <div className={ui.command}><code>{command}</code><CopyButton value={command} iconOnly label="Copy command" /></div>
+          {imp && <pre className={`${ui.code} mt-2`}>{imp}</pre>}
+          <div className={ui.meta}>
             <span>Registry item <code>{item.name}</code></span>
             {item.registryDependencies.length > 0 && <span>Brings in {item.registryDependencies.map((dep, i) => <span key={dep}>{i ? ", " : ""}<Link href={`/components/${dep}`}>{dep}</Link></span>)}</span>}
             <a href={`/r/${item.name}.json`}>Registry JSON</a>
@@ -49,17 +49,17 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
         </section>
 
         {previews.length > 0 && (
-          <section className={styles.section}>
+          <section className={ui.section}>
             <h2>Preview</h2>
-            <div className={styles.frames}>
+            <div className={ui.frames}>
               {previews.map((p) => <PreviewFrame key={p.card} card={p.card} height={p.height} width={p.width} />)}
             </div>
           </section>
         )}
 
         {readme && (
-          <section className={styles.section}>
-            <div className={styles.prose} dangerouslySetInnerHTML={{ __html: readmeHtml(readme, imp) }} />
+          <section className={ui.section}>
+            <div className={ui.prose} dangerouslySetInnerHTML={{ __html: readmeHtml(readme, imp) }} />
           </section>
         )}
       </main>

@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./countdown.module.css";
+import { cn } from "@/lib/utils";
 
 export type CountdownUnit = "days" | "hours" | "minutes" | "seconds";
 
@@ -85,7 +85,7 @@ function Glyph({ position, digit, base }: { position: MotionValue<number>; digit
   const opacity = useTransform(offset, current => Math.max(0, 1 - Math.abs(current)));
   const visibility = useTransform(offset, current => Math.abs(current) >= 1 ? "hidden" : "visible");
   const filter = useTransform(offset, current => Math.abs(current) < .02 || Math.abs(current) >= 1 ? "none" : `blur(${(Math.abs(current) * motionTokens.blur.subtle).toFixed(2)}px)`);
-  return <motion.span className={styles.glyph} style={{ y, opacity, filter, visibility }}>{digit}</motion.span>;
+  return <motion.span className="absolute inset-x-0 inset-y-(--feather) text-center" style={{ y, opacity, filter, visibility }}>{digit}</motion.span>;
 }
 
 /** A digit wheel that takes the short way round, so a countdown ticks downward and a wrap such as 00 → 59 is one step. */
@@ -104,8 +104,8 @@ function Wheel({ digit, base, delay, reduced }: { digit: number; base: number; d
     if (reduced) position.jump(state.target);
     else animate(position, state.target, first ? { ...spring.smooth, delay } : spring.snappy);
   }, [base, delay, digit, position, reduced]);
-  return <motion.span className={styles.wheel} initial={{ width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : spring.morph}>
-    <span className={styles.sizer}>0</span>
+  return <motion.span className="relative -my-(--feather) inline-block overflow-hidden py-(--feather) [--feather:.16em] [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.5),#000_calc(100%_-_var(--feather)_*_1.5),transparent)]" initial={{ width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : spring.morph}>
+    <span className="invisible">0</span>
     {Array.from({ length: base }, (_, value) => <Glyph key={value} position={position} digit={value} base={base} />)}
   </motion.span>;
 }
@@ -187,23 +187,23 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: motionTokens.duration.fast } }
     : { initial: { opacity: 0, scale: .92, filter: `blur(${motionTokens.blur.soft}px)` }, animate: { opacity: 1, scale: 1, filter: "blur(0px)" }, exit: { opacity: 0, scale: .92, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.fast } }, transition: spring.morph };
 
-  return <div ref={root} className={[styles.countdown, className].filter(Boolean).join(" ")} data-variant={variant} data-complete={complete || undefined} data-pending={pending || undefined} role="timer" aria-label={label}>
-    <motion.div className={styles.shell} style={{ width, height }}>
-      <div ref={content} className={styles.content} aria-hidden="true">
+  return <div ref={root} className={cn("relative min-w-0 font-body tracking-body text-ink", compact ? "inline-flex align-middle" : "@container flex justify-center", className)} data-variant={variant} data-complete={complete || undefined} data-pending={pending || undefined} role="timer" aria-label={label}>
+    <motion.div className={cn("relative flex justify-center", compact && "overflow-hidden rounded-full border border-line bg-surface transition-[border-color,background-color] duration-standard ease-standard motion-reduce:transition-none", compact && complete && "border-[color-mix(in_oklab,var(--green)_35%,var(--line))] bg-[color-mix(in_oklab,var(--green)_9%,var(--surface))]")} style={{ width, height }}>
+      <div ref={content} className={cn("relative inline-flex flex-none items-center justify-center", compact && "min-h-8 px-3")} aria-hidden="true">
         <AnimatePresence mode="popLayout" initial={false}>
           {complete
-            ? <motion.span key="done" className={styles.done} {...swap}><span className={styles.pulse} />{completeLabel}</motion.span>
-            : <motion.span key="running" className={styles.units} {...swap}>
+            ? <motion.span key="done" className={cn("inline-flex items-center gap-[.4em] whitespace-nowrap", compact ? "text-(length:--text-sm) leading-[1.3] font-medium text-green" : "font-display text-[length:clamp(1.75rem,11cqi,var(--text-4xl))] leading-[1.1] font-medium tracking-display")} {...swap}><span className="relative size-[.3em] min-h-2 min-w-2 flex-none rounded-[50%] bg-green after:absolute after:inset-0 after:animate-countdown-pulse after:rounded-[inherit] after:bg-green after:content-[''] motion-reduce:after:animate-none" />{completeLabel}</motion.span>
+            : <motion.span key="running" className={cn("inline-flex items-start whitespace-nowrap", compact ? "gap-1.5 text-(length:--text-sm) leading-[1.3] font-medium" : "gap-0 font-display text-[length:clamp(1.75rem,12.5cqi,var(--text-5xl))] leading-none font-medium tracking-display")} {...swap}>
               {parts.map((part, group) => {
                 const text = String(part.value).padStart(2, "0");
                 const bases = basesFor(part.unit, group === 0, text.length);
-                return <span key={part.unit} className={styles.unit}>
-                  {!compact && group > 0 && <span className={styles.colon}>:</span>}
-                  <span className={styles.group}>
-                    <span className={styles.number}><AnimatePresence initial={false}>
-                      {[...text].map((char, index) => <Wheel key={`${part.unit}${text.length - index}`} digit={Number(char)} base={bases[index]!} delay={Math.min((group * 2 + index) * stagger.item, .3)} reduced={reduced} />)}
+                return <span key={part.unit} className="inline-flex items-start">
+                  {!compact && group > 0 && <span className="-translate-y-[.06em] px-[.12em] leading-none text-ink-3 opacity-60">:</span>}
+                  <span className={compact ? "inline-flex items-baseline gap-px" : "inline-grid min-w-[min(calc((100cqi_-_1.6em)_/_4),calc(var(--text-xs)_*_4.2))] justify-items-center gap-1.5"}>
+                    <span className={cn("inline-flex tabular-nums transition-opacity duration-considered ease-standard motion-reduce:transition-none", pending && "opacity-30")}><AnimatePresence initial={false}>
+                      {text.split("").map((char, index) => <Wheel key={`${part.unit}${text.length - index}`} digit={Number(char)} base={bases[index]!} delay={Math.min((group * 2 + index) * stagger.item, .3)} reduced={reduced} />)}
                     </AnimatePresence></span>
-                    <span className={styles.name}>{NAMES[part.unit][compact ? 1 : 0]}</span>
+                    <span className={cn("text-ink-3", compact ? "text-(length:--text-sm) leading-[1.3] font-normal" : "font-body text-(length:--text-xs) leading-none tracking-body")}>{NAMES[part.unit][compact ? 1 : 0]}</span>
                   </span>
                 </span>;
               })}
@@ -211,7 +211,7 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
         </AnimatePresence>
       </div>
     </motion.div>
-    <span className={styles.srOnly}>{spoken}</span>
+    <span className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">{spoken}</span>
   </div>;
 }
 

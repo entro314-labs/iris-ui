@@ -11,8 +11,8 @@ A horizontal bar that shows how much of a known, measurable task is complete.
 ```js
 const { Progress } = window.Arcade;
 
-h(Progress, { label: 'Indexing workspace files', value: 64, showValue: true });
-h(Progress, { label: 'Files uploaded', value: 3, max: 9 });
+h(Progress, { label: 'Building the knowledge graph', value: 64, showValue: true });
+h(Progress, { label: 'Notes imported', value: 3, max: 9 });
 ```
 
 ## Props
@@ -29,6 +29,4 @@ h(Progress, { label: 'Files uploaded', value: 3, max: 9 });
 - The accessible name is `label`, falling back to "Progress". A passed `aria-label` is overridden by that fallback, so always give a `label` when several bars share a page.
 - At 100% a check settles in beside the count.
 - One spring drives the fill and the counted number, so they always match; reduced motion jumps to the new value.
-- Reads `--accent` (fill), `--success`, `--surface-muted` (track), `--border`, `--text-secondary`, `--text-muted`.
-
-Source: arc-library `registry/components/progress`
+- Reads `--accent` (fill), `--green`, `--hover` (track), `--line`, `--ink-2`, `--ink-3`.

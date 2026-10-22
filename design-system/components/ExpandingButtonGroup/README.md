@@ -12,10 +12,10 @@ Icon buttons in a compact group: the one you point at or focus grows to reveal i
 const { ExpandingButtonGroup } = window.Arcade;
 
 <ExpandingButtonGroup
-  label="Message actions"
+  label="Letter actions"
   items={[
     { id: "reply", label: "Reply", icon: <ReplyIcon size={16} /> },
-    { id: "archive", label: "Archive", doneLabel: "Archived", icon: <ArchiveIcon size={16} />, onSelect: () => api.archive(id) },
+    { id: "archive", label: "Archive", doneLabel: "Archived", icon: <ArchiveIcon size={16} />, onSelect: () => api.archiveLetter(id) },
     { id: "delete", label: "Delete", doneLabel: "Deleted", icon: <TrashIcon size={16} />, tone: "danger", onSelect: remove },
   ]}
 />
@@ -34,8 +34,6 @@ const { ExpandingButtonGroup } = window.Arcade;
 
 ## Notes
 - Renders `role="toolbar"` with a roving tab stop; Left/Right, Home and End move focus, and focus expands the focused action.
-- Labels are always the accessible names, collapsed or not. A `role="status"` region announces the done label; busy actions set `aria-busy`.
-- `tone: "danger"` colours the expanded state with `--danger`. Disabled actions stay focusable and still reveal their label.
+- Labels are always the accessible names, collapsed or not. A polite live region (`<output>`) announces the done label; busy actions set `aria-busy`.
+- `tone: "danger"` colours the expanded state with `--red`. Disabled actions stay focusable and still reveal their label.
 - Icons are sized by the group; a 16px icon fits.
-
-Source: arc-library `registry/components/expanding-button-group`

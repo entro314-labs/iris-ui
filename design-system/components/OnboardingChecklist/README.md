@@ -4,7 +4,7 @@ A getting-started checklist with a progress ring that opens the next step, runs 
 
 ## When to use
 - A short, one-time setup of three to eight steps for a new account or workspace.
-- Steps that can be completed from the list itself (invite, connect, create a key) or checked off by hand.
+- Steps that can be completed from the list itself (copy a connection string, create a preview) or checked off by hand.
 - Not for a strict ordered flow with its own screens: use `Stepper` with your form. Not for a single reminder: use `Alert`.
 
 ## Usage
@@ -12,14 +12,14 @@ A getting-started checklist with a progress ring that opens the next step, runs 
 const { OnboardingChecklist } = window.Arcade;
 
 h(OnboardingChecklist, {
-  title: 'Get started with Arcade',
-  doneTitle: 'Your workspace is ready',
-  defaultCompleted: ['workspace'],
+  title: 'Get started with CapyDB',
+  doneTitle: 'Your project is ready',
+  defaultCompleted: ['project'],
   steps: [
-    { id: 'workspace', title: 'Create your workspace' },
-    { id: 'invite', title: 'Invite your team', description: 'Teammates join with their work email.',
-      actionLabel: 'Send invites', onAction: () => api.sendInvites() },
-    { id: 'prompt', title: 'Run your first prompt' }
+    { id: 'project', title: 'Create a project' },
+    { id: 'preview', title: 'Create a preview database', description: 'A clone of 256 MB is ready in about 10 s.',
+      actionLabel: 'Create preview', onAction: () => api.createPreview() },
+    { id: 'invite', title: 'Invite your team' }
   ],
   onCompletedChange: ids => saveProgress(ids)
 });
@@ -43,6 +43,4 @@ h(OnboardingChecklist, {
 - State is uncontrolled after mount; persist it with `onCompletedChange` and feed it back through `defaultCompleted`.
 - Checks are `aria-checked` toggles; the next open step takes focus after one finishes, and pending actions set `aria-busy`.
 - Finished steps strike through and collapse into a "{n} completed" row that can be reopened. Reduced motion removes the folding animation.
-- Reads `--accent`, `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--text-muted`.
-
-Source: arc-library `registry/components/onboarding-checklist`
+- Reads `--accent`, `--on-accent`, `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--red`.

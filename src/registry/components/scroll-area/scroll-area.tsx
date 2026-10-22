@@ -2,7 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, HTMLAttributes, PointerEvent as ReactPointerEvent, ReactNode, Ref, UIEvent } from "react";
-import styles from "./scroll-area.module.css";
+import { cn } from "@/lib/utils";
 
 type Axis = "y" | "x";
 
@@ -41,6 +41,29 @@ export interface ScrollAreaProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
 }
 
 const MIN_THUMB = 28;
+
+/** Native scrolling with the platform scrollbars hidden; the overlay bars replace them. */
+const overflow = { vertical: "overflow-x-hidden overflow-y-auto", horizontal: "overflow-x-auto overflow-y-hidden", both: "overflow-auto" } as const;
+/** Each fade is exactly as long as the content hidden past that edge, up to the fade size, so it grows in with the first pixels of scroll. */
+const fades = {
+  vertical: "[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top),#000_calc(100%_-_var(--fade-bottom)),transparent)]",
+  horizontal: "[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%_-_var(--fade-right)),transparent)]",
+  both: "[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top),#000_calc(100%_-_var(--fade-bottom)),transparent),linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%_-_var(--fade-right)),transparent)] [mask-composite:intersect]",
+} as const;
+/** Bars show while scrolling, while dragging, while the pointer is over the area, and always when asked. Appearing is quick; leaving lingers. */
+const bars = "[&[data-scrolling]>[data-axis]]:pointer-events-auto [&[data-scrolling]>[data-axis]]:opacity-100 [&[data-scrolling]>[data-axis]]:duration-fast "
+  + "[&[data-dragging]>[data-axis]]:pointer-events-auto [&[data-dragging]>[data-axis]]:opacity-100 [&[data-dragging]>[data-axis]]:duration-fast "
+  + "[&[data-scrollbars=always]>[data-axis]]:pointer-events-auto [&[data-scrollbars=always]>[data-axis]]:opacity-100 [&[data-scrollbars=always]>[data-axis]]:duration-fast "
+  + "hover:[&>[data-axis]]:pointer-events-auto hover:[&>[data-axis]]:opacity-100 hover:[&>[data-axis]]:duration-fast";
+/** Overlay scrollbars: a generous hit area around a thin pill that thickens under the pointer or while its thumb is dragged. */
+const track = {
+  y: "top-[3px] right-px bottom-[3px] w-[11px]",
+  x: "right-[3px] bottom-px left-[3px] h-[11px]",
+} as const;
+const thumb = {
+  y: "w-full after:inset-y-0 after:right-[3px] after:w-[5px] group-hover/track:after:right-[2px] group-hover/track:after:w-[7px] group-data-[dragging=y]/area:after:right-[2px] group-data-[dragging=y]/area:after:w-[7px]",
+  x: "h-full after:inset-x-0 after:bottom-[3px] after:h-[5px] group-hover/track:after:bottom-[2px] group-hover/track:after:h-[7px] group-data-[dragging=x]/area:after:bottom-[2px] group-data-[dragging=x]/area:after:h-[7px]",
+} as const;
 
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea({
   children, orientation = "vertical", fade = 28, scrollbars = "auto", hideDelay = 900, maxHeight, snap, label,
@@ -178,14 +201,14 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     node.scrollBy({ [axis === "y" ? "top" : "left"]: page, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const bar = (axis: Axis) => <div ref={node => { tracks.current[axis] = node; }} className={styles.track} data-axis={axis} data-hidden="" aria-hidden="true"
+  const bar = (axis: Axis) => <div ref={node => { tracks.current[axis] = node; }} className={cn("group/track pointer-events-none absolute z-1 touch-none opacity-0 transition-opacity duration-considered ease-standard data-hidden:hidden motion-reduce:transition-none", track[axis], orientation === "both" && (axis === "y" ? "bottom-[13px]" : "right-[13px]"))} data-axis={axis} data-hidden="" aria-hidden="true"
     onPointerDown={event => onTrackDown(event, axis)}>
-    <div ref={node => { thumbs.current[axis] = node; }} className={styles.thumb}
+    <div ref={node => { thumbs.current[axis] = node; }} className={cn("absolute top-0 left-0 will-change-transform after:absolute after:rounded-full after:bg-[color-mix(in_oklab,var(--ink)_30%,transparent)] after:transition-[width,height,background-color] after:duration-fast after:ease-standard after:content-[''] group-hover/track:after:bg-[color-mix(in_oklab,var(--ink)_46%,transparent)] group-data-dragging/area:after:bg-[color-mix(in_oklab,var(--ink)_46%,transparent)] motion-reduce:after:transition-none", thumb[axis])}
       onPointerDown={event => onThumbDown(event, axis)} onPointerMove={onThumbMove} onPointerUp={onThumbUp} onPointerCancel={onThumbUp} />
   </div>;
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-orientation={orientation} data-scrollbars={scrollbars} {...rest}>
-    <div ref={viewport} className={[styles.viewport, viewportClassName].filter(Boolean).join(" ")} data-fade={fade > 0 ? orientation : undefined}
+  return <div ref={rootRef} className={cn("group/area relative flex min-h-0 min-w-0 flex-col overflow-hidden", bars, className)} data-orientation={orientation} data-scrollbars={scrollbars} {...rest}>
+    <div ref={viewport} className={cn("min-h-0 min-w-0 flex-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [--fade-bottom:0px] [--fade-left:0px] [--fade-right:0px] [--fade-top:0px] [&::-webkit-scrollbar]:hidden", overflow[orientation], fade > 0 && fades[orientation], viewportClassName)} data-fade={fade > 0 ? orientation : undefined}
       style={{ maxHeight, scrollSnapType: snap, ...viewportStyle }} tabIndex={0} role={label ? "region" : undefined} aria-label={label} onScroll={handleScroll}>
       {children}
     </div>

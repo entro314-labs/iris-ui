@@ -23,9 +23,9 @@
     }, []);
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Hidden'),
-        h(A.PasswordField, { label: 'Current password', defaultValue: 'northwind-2026', autoComplete: 'current-password' })),
+        h(A.PasswordField, { label: 'Current password', defaultValue: 'example-pass-1', autoComplete: 'current-password' })),
       h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Revealed, with description'),
-        h(A.PasswordField, { label: 'New password', defaultValue: 'Rotate-keys-weekly', autoComplete: 'new-password', description: 'At least 12 characters, with a number or symbol.' }))
+        h(A.PasswordField, { label: 'New password', defaultValue: 'Example-value-2026', autoComplete: 'new-password', description: 'At least 12 characters, with a number or symbol.' }))
     );
   }
 

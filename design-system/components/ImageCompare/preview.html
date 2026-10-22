@@ -7,46 +7,37 @@
   .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
   .ax-col { width: 560px; max-width: 100%; display: flex; flex-direction: column; gap: 10px; }
   .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-art { display: block; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
-  // Flat illustrations drawn with theme tokens: an old dashboard layout vs. the refreshed one.
-  function r(x, y, w, hh, fill, rx, extra) {
-    return h('rect', Object.assign({ x: x, y: y, width: w, height: hh, rx: rx || 0, style: { fill: 'var(' + fill + ')' } }, extra || {}));
+  // Flat floor plans of one flat as inline SVG images: the current layout, and a revision that splits the living room into a second bedroom.
+  function rect(x, y, w, hh, fill) { return "<rect x='" + x + "' y='" + y + "' width='" + w + "' height='" + hh + "' fill='" + fill + "' stroke='#8592a6' stroke-width='4'/>"; }
+  function bed(x, y) { return "<rect x='" + x + "' y='" + y + "' width='52' height='70' rx='4' fill='#b7c3d6'/><rect x='" + (x + 6) + "' y='" + (y + 6) + "' width='40' height='14' rx='3' fill='#eef2f7'/>"; }
+  function image(inner) {
+    return "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 315'><rect width='560' height='315' fill='#e4e8ee'/>" + inner + "</svg>");
   }
-  function Before() {
-    return h('svg', { className: 'ax-art', viewBox: '0 0 560 315', preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': 'Previous dashboard layout' },
-      r(0, 0, 560, 315, '--line-soft'),
-      r(0, 0, 560, 40, '--line'),
-      r(16, 14, 80, 12, '--line-strong', 3),
-      r(0, 40, 120, 275, '--line'),
-      r(16, 60, 88, 10, '--line-strong', 3), r(16, 82, 72, 10, '--line-strong', 3), r(16, 104, 80, 10, '--line-strong', 3),
-      r(136, 56, 408, 120, '--line', 2),
-      r(152, 140, 40, 24, '--line-strong'), r(204, 112, 40, 52, '--line-strong'), r(256, 124, 40, 40, '--line-strong'), r(308, 92, 40, 72, '--line-strong'), r(360, 104, 40, 60, '--line-strong'),
-      r(136, 192, 200, 108, '--line', 2), r(344, 192, 200, 108, '--line', 2)
-    );
-  }
-  function After() {
-    return h('svg', { className: 'ax-art', viewBox: '0 0 560 315', preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': 'Refreshed dashboard layout' },
-      r(0, 0, 560, 315, '--inset'),
-      r(16, 16, 96, 283, '--surface', 10),
-      r(28, 32, 56, 10, '--accent', 5), r(28, 60, 72, 8, '--line', 4), r(28, 80, 60, 8, '--line', 4), r(28, 100, 66, 8, '--line', 4),
-      r(124, 16, 420, 150, '--surface', 10),
-      r(140, 32, 120, 10, '--line-strong', 5),
-      h('path', { d: 'M140 140 L200 118 L260 126 L320 92 L380 104 L440 70 L528 84', style: { fill: 'none', stroke: 'var(--accent)', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } }),
-      r(124, 178, 204, 121, '--surface', 10), r(340, 178, 204, 121, '--surface', 10),
-      r(140, 196, 64, 8, '--line', 4), r(140, 216, 96, 18, '--accent-tint', 5),
-      r(356, 196, 64, 8, '--line', 4), r(356, 216, 72, 18, '--green-tint', 5)
-    );
-  }
+  var current = image(
+    rect(40, 30, 180, 255, '#f3f5f8') + rect(220, 30, 300, 150, '#f3f5f8') + rect(220, 180, 160, 105, '#f3f5f8') + rect(380, 180, 140, 105, '#f3f5f8') +
+    bed(80, 70) + "<rect x='300' y='80' width='120' height='44' rx='6' fill='#c9d1de'/>"
+  );
+  var revised = image(
+    rect(40, 30, 180, 255, '#f3f5f8') + rect(220, 30, 150, 150, '#d5e0f0') + rect(370, 30, 150, 150, '#f3f5f8') + rect(220, 180, 160, 105, '#f3f5f8') + rect(380, 180, 140, 105, '#f3f5f8') +
+    bed(80, 70) + bed(270, 70) + "<rect x='405' y='80' width='80' height='44' rx='6' fill='#c9d1de'/>"
+  );
   function Demo() {
     return h('div', { className: 'ax-col' },
-      h('span', { className: 'ax-label' }, 'Drag the divider, or focus it and use the arrow keys'),
-      h(A.ImageCompare, { before: h(Before), after: h(After), labels: ['Before', 'After'], label: 'Reveal the refreshed dashboard', defaultPosition: 42, aspectRatio: '16 / 9' })
+      h('span', { className: 'ax-label' }, 'Kypseli flat, current and revised floor plan. Drag the divider, or focus it and use the arrow keys'),
+      h(A.ImageCompare, {
+        before: h('img', { src: current, alt: 'Current floor plan with one bedroom and a large living room' }),
+        after: h('img', { src: revised, alt: 'Revised floor plan with the living room split into a second bedroom' }),
+        labels: ['Current', 'Revised'],
+        label: 'Reveal the revised floor plan',
+        defaultPosition: 42,
+        aspectRatio: '16 / 9'
+      })
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

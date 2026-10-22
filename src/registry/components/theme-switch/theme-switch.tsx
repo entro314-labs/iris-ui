@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { Button } from "@/registry/components/button/button";
-import styles from "./theme-switch.module.css";
+import { cn } from "@/lib/utils";
 
 export type ThemeSwitchVariant = "reveal" | "eclipse" | "split" | "rise";
 export type Theme = "light" | "dark";
@@ -17,6 +17,14 @@ export interface ThemeSwitchProps {
   label?: string;
   iconOnly?: boolean;
 }
+
+/** Each variant nudges the icon the way its page transition travels, and eases back when the theme returns. */
+const darkNudge: Record<ThemeSwitchVariant, string> = {
+  reveal: "[transform:scale(1.08)]",
+  eclipse: "[transform:translateX(-2px)]",
+  split: "[transform:translateX(1px)]",
+  rise: "[transform:translateY(-2px)]",
+};
 
 /** Rotation and scale ride the spring; opacity and blur tween so the blur never overshoots below zero. */
 const iconSpring = { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } as const;
@@ -43,7 +51,7 @@ function ThemeIcon({ theme, reduced, settled }: { theme: Theme; reduced: boolean
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span
         key={theme}
-        className={styles.icon}
+        className="absolute grid size-[18px] place-items-center"
         initial={!settled ? false : reduced ? { opacity: 0 } : { opacity: 0, scale: .7, rotate: angle, filter: blur }}
         animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
         exit={!settled ? { opacity: 0, transition: { duration: 0 } } : reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, scale: .7, rotate: angle, filter: blur, transition: iconExit }}
@@ -60,7 +68,8 @@ export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, i
   const reduced = useReducedMotion() ?? false;
   const settled = useSettled();
   const next = theme === "light" ? "dark" : "light";
-  const classes = [styles.themeSwitch, styles[variant], iconOnly ? styles.iconOnly : "", settled ? styles.settled : ""].join(" ");
+  // The library Button owns the press scale; these classes only reshape it and add the hover edge.
+  const classes = cn("relative w-auto px-3 enabled:hover:border-line-strong", iconOnly && "size-[38px] min-h-[38px] min-w-[38px] rounded-[12px] p-0 enabled:hover:bg-hover enabled:hover:shadow-none");
 
   return (
     <Button
@@ -73,8 +82,9 @@ export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, i
       aria-pressed={theme === "dark"}
       onClick={event => onThemeChange(next, variant, event.currentTarget)}
     >
-      <span className={styles.iconWrap}><ThemeIcon theme={theme} reduced={reduced} settled={settled} /></span>
-      {!iconOnly && <span className={styles.label}>Switch theme</span>}
+      {/* The nudge only eases once the switch has settled, so a theme that arrives during hydration lands without motion. */}
+      <span className={cn("relative inline-grid size-5 flex-[0_0_20px] place-items-center", settled && "[transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none", theme === "dark" && darkNudge[variant])}><ThemeIcon theme={theme} reduced={reduced} settled={settled} /></span>
+      {!iconOnly && <span className="whitespace-nowrap">Switch theme</span>}
     </Button>
   );
 }

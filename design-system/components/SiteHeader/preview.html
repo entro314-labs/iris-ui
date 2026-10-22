@@ -6,7 +6,7 @@
   body { margin: 0; }
   .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
   .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: -8px; }
-  .ax-frame { position: relative; border: 1px solid var(--line); border-radius: var(--radius-window); background: var(--background); container-type: inline-size; }
+  .ax-frame { position: relative; border: 1px solid var(--line); border-radius: var(--radius-window); background: var(--page); container-type: inline-size; }
   .ax-frame.ax-tall { height: 250px; }
 </style>
 </head>
@@ -15,36 +15,36 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
   // No mark is passed, so the brand renders as a plain-type wordmark.
-  var brand = { name: 'Arcade' };
+  var brand = { name: 'Iris UI' };
   var items = [
-    { value: 'product', label: 'Product',
+    { value: 'library', label: 'Library',
       links: [
-        { label: 'Assistants', description: 'Agents that work inside your tools' },
-        { label: 'Knowledge', description: 'Search across docs, tickets and chat' },
-        { label: 'Workflows', description: 'Hand work between people and agents' },
-        { label: 'Integrations', description: 'Connect 120 apps in a few clicks' }
+        { label: 'Components', description: 'Inputs, overlays, charts and data display' },
+        { label: 'Blocks', description: 'Headers, heroes, pricing and footers' },
+        { label: 'AI interface', description: 'Composers, sources and agent runs' },
+        { label: 'Tokens', description: 'Colour, radius, type and motion' }
       ],
-      feature: { title: "What's new in 3.8", description: 'Shared prompt libraries and run webhooks.' } },
-    { value: 'solutions', label: 'Solutions',
+      feature: { title: 'Brand book', description: 'Principles, writing rules, colour and motion.' } },
+    { value: 'guides', label: 'Guides',
       links: [
-        { label: 'Support teams', description: 'Draft replies from your help center' },
-        { label: 'Engineering', description: 'Triage issues and summarise incidents' },
-        { label: 'Operations', description: 'Automate reports and handoffs' }
+        { label: 'Install', description: 'Add any item with the shadcn CLI' },
+        { label: 'Writing rules', description: 'Sentence case, short and literal' },
+        { label: 'Card guidelines', description: 'When to use each piece, with its props' }
       ] },
-    { value: 'pricing', label: 'Pricing' },
-    { value: 'customers', label: 'Customers' },
-    { value: 'docs', label: 'Docs' }
+    { value: 'registry', label: 'Registry' },
+    { value: 'changelog', label: 'Changelog' },
+    { value: 'brand', label: 'Brand book' }
   ];
   function Header(props) {
-    var s = useState('product'), current = s[0], setCurrent = s[1];
+    var s = useState('library'), current = s[0], setCurrent = s[1];
     return h(A.SiteHeader, Object.assign({
       brand: brand, items: items, current: current, onCurrentChange: setCurrent, sticky: false,
-      secondaryAction: { label: 'Sign in' }, primaryAction: { label: 'Start free' }
+      secondaryAction: { label: 'Install' }, primaryAction: { label: 'Browse components' }
     }, props));
   }
   function MegaOpen() {
     var ref = useRef(null);
-    // Open the Product panel once so the mega menu is visible in the preview.
+    // Open the Library panel once so the mega menu is visible in the preview.
     useEffect(function () {
       var t = setTimeout(function () {
         var trigger = ref.current && ref.current.querySelector('button[aria-expanded]');
@@ -56,7 +56,7 @@
   }
   function Demo() {
     return h(React.Fragment, null,
-      h('div', { className: 'ax-label' }, 'variant="mega" · Product panel open'),
+      h('div', { className: 'ax-label' }, 'variant="mega" · Library panel open'),
       h(MegaOpen),
       h('div', { className: 'ax-label' }, 'variant="simple"'),
       h('div', { className: 'ax-frame' }, h(Header, { variant: 'simple' })),

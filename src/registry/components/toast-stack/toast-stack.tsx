@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePres
 import type { HTMLMotionProps, MotionProps, TargetAndTransition, Transition } from "motion/react";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./toast-stack.module.css";
+import { cn } from "@/lib/utils";
 
 export type ToastType = "success" | "info" | "warning" | "error" | "loading";
 
@@ -79,6 +79,13 @@ const SWIPE_FADE = 280;
 const EMPTY: ToastRecord[] = [];
 const typeLabels: Record<ToastType, string> = { success: "Success", info: "Info", warning: "Warning", error: "Error", loading: "In progress" };
 const icons = { success: CircleCheck, info: Info, warning: TriangleAlert, error: CircleX };
+const typeColor: Record<ToastType, string> = { success: "text-green", info: "text-accent", warning: "text-orange", error: "text-red", loading: "text-ink-3" };
+/** Quick press, spring release: the resting transition carries the spring back after the press. */
+const pressable = "flex-none cursor-pointer border [-webkit-tap-highlight-color:transparent] transition-[scale,background-color,border-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard),var(--ease-standard)] active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none";
+const viewportAt = {
+  window: { "bottom-right": "right-6", "bottom-left": "left-6", "bottom-center": "inset-x-0 mx-auto" },
+  contained: { "bottom-right": "right-4", "bottom-left": "left-4", "bottom-center": "inset-x-0 mx-auto" },
+} as const;
 
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 const enterEase = [...motionTokens.ease.enter] as [number, number, number, number];
@@ -278,12 +285,12 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
       node.setAttribute("inert", "");
     }
     const done = () => safeToRemove?.();
-    if (reduce) { animate(opacity, 0, reducedFade).then(done); return; }
+    if (reduce) { void animate(opacity, 0, reducedFade).then(done); return; }
     if (!swiped.current) {
       animate(y, y.get() + 10, motionTokens.spring.smooth);
       animate(scale, scale.get() * .96, motionTokens.spring.smooth);
     }
-    animate(opacity, 0, { duration: swiped.current ? .22 : motionTokens.duration.exit, ease: standard }).then(done);
+    void animate(opacity, 0, { duration: swiped.current ? .22 : motionTokens.duration.exit, ease: standard }).then(done);
   }, [isPresent, onHandOff, opacity, reduce, safeToRemove, scale, y]);
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
@@ -363,27 +370,27 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
   const Icon = toast.type === "loading" ? null : icons[toast.type];
   const swap = reduce ? fadeOnly : textSwap;
 
-  return <motion.li ref={itemRef} className={styles.item} style={{ y, scale, height, opacity, zIndex: toast.seq }} data-front={front} data-expanded={expanded} inert={hidden} onKeyDown={onKeyDown}>
-    <motion.div ref={cardRef} className={styles.card} style={{ x, opacity: swipeFade }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => onPointerEnd(event, false)} onPointerCancel={event => onPointerEnd(event, true)} onClick={onCardClick}>
-      <motion.div ref={contentRef} className={styles.content} style={{ opacity: contentOpacity }}>
+  return <motion.li ref={itemRef} className="absolute right-0 bottom-0 left-0 origin-top" style={{ y, scale, height, opacity, zIndex: toast.seq }} data-front={front} data-expanded={expanded} inert={hidden} onKeyDown={onKeyDown}>
+    <motion.div ref={cardRef} className={cn("@container absolute inset-0 touch-pan-y overflow-hidden rounded-panel border border-line text-ink shadow-raised [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color] duration-standard ease-standard data-dragging:cursor-grabbing data-dragging:select-none motion-reduce:transition-none", front || expanded ? "bg-surface shadow-floating" : "bg-hover")} style={{ x, opacity: swipeFade }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => onPointerEnd(event, false)} onPointerCancel={event => onPointerEnd(event, true)} onClick={onCardClick}>
+      <motion.div ref={contentRef} className="flex items-start gap-3 py-3 pr-3 pl-4 @max-[21rem]:flex-wrap @max-[21rem]:gap-y-2" style={{ opacity: contentOpacity }}>
         {/* A new type morphs its icon in place: the old glyph shrinks into a blur while the new one grows out of it. */}
-        <span className={styles.icon} data-type={toast.type} aria-hidden="true">
+        <span className={cn("relative grid h-5 w-[18px] flex-none place-items-center transition-[color] duration-fast ease-standard motion-reduce:transition-none", typeColor[toast.type])} data-type={toast.type} aria-hidden="true">
           <AnimatePresence mode="popLayout" initial={false}>
-            <Swap key={toast.type} className={styles.glyph} {...(reduce ? fadeOnly : iconSwap)}>{Icon ? <Icon width={18} height={18} strokeWidth={1.75} /> : <span className={styles.spinner} />}</Swap>
+            <Swap key={toast.type} className="grid place-items-center [grid-area:1/1] [&_svg]:block" {...(reduce ? fadeOnly : iconSwap)}>{Icon ? <Icon width={18} height={18} strokeWidth={1.75} /> : <span className="block size-[15px] animate-toast-stack-spin rounded-full border-[1.75px] border-current border-r-transparent motion-reduce:animate-none" />}</Swap>
           </AnimatePresence>
         </span>
-        <div className={styles.copy}>
-          <span className={styles.srOnly}>{typeLabels[toast.type]}: </span>
-          <span className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={toast.title} className={styles.line} {...swap}>{toast.title}</Swap></AnimatePresence></span>
-          <AnimatePresence mode="popLayout" initial={false}>{toast.description ? <Swap key={toast.description} className={styles.description} {...swap}>{toast.description}</Swap> : null}</AnimatePresence>
+        <div className="relative min-w-0 flex-1 text-(length:--text-sm) leading-5 tracking-body">
+          <span className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">{typeLabels[toast.type]}: </span>
+          <span className="relative block font-medium"><AnimatePresence mode="popLayout" initial={false}><Swap key={toast.title} className="block" {...swap}>{toast.title}</Swap></AnimatePresence></span>
+          <AnimatePresence mode="popLayout" initial={false}>{toast.description ? <Swap key={toast.description} className="mt-0.5 block text-ink-2" {...swap}>{toast.description}</Swap> : null}</AnimatePresence>
         </div>
         {/* The action folds its width away when an update removes it, so the copy widens instead of snapping. */}
         <AnimatePresence initial={false}>
-          {toast.action ? <motion.div key="action" ref={actionRef} className={styles.actionSlot} initial={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }} transition={reduce ? reducedFade : { width: motionTokens.spring.smooth, opacity: fade }} onAnimationStart={() => markMoving(true)} onAnimationComplete={() => markMoving(false)}>
-            <button type="button" className={styles.action} onClick={runAction}>{toast.action.label}</button>
+          {toast.action ? <motion.div key="action" ref={actionRef} className="-mt-1 flex flex-none justify-end data-[moving=true]:overflow-hidden @max-[21rem]:order-1 @max-[21rem]:mt-0 @max-[21rem]:basis-full @max-[21rem]:justify-start @max-[21rem]:pl-[calc(18px_+_var(--space-3))]" initial={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }} transition={reduce ? reducedFade : { width: motionTokens.spring.smooth, opacity: fade }} onAnimationStart={() => markMoving(true)} onAnimationComplete={() => markMoving(false)}>
+            <button type="button" className={cn(pressable, "h-7 rounded-full border-line bg-surface px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover")} onClick={runAction}>{toast.action.label}</button>
           </motion.div> : null}
         </AnimatePresence>
-        <button ref={closeRef} type="button" className={styles.close} aria-label="Dismiss notification" onClick={() => store.dismiss(id)}>
+        <button ref={closeRef} type="button" className={cn(pressable, "-mt-1 mr-[-2px] mb-0 ml-0 grid size-7 place-items-center rounded-full border-transparent bg-transparent text-ink-3 hover:bg-hover hover:text-ink")} aria-label="Dismiss notification" onClick={() => store.dismiss(id)}>
           <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </motion.div>
@@ -459,8 +466,9 @@ export function ToastStack({ label = "Notifications", position = "bottom-right",
     if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setFocused(false);
   }
 
-  return <section ref={regionRef} className={[styles.viewport, styles[position], contained && styles.contained, className].filter(Boolean).join(" ")} aria-label={hotkey ? `${label} (Alt+T)` : label} aria-live="polite" aria-relevant="additions text" aria-atomic="false" onFocus={onFocus} onBlur={onBlur}>
-    <ol ref={listRef} className={styles.list} style={{ height: listHeight }} data-expanded={expanded} onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerMove={event => { if (event.pointerType === "mouse" && !hovered) setHovered(true); }} onPointerLeave={event => { if (event.pointerType === "mouse") setHovered(false); }}>
+  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- focus tracking only: keyboard focus inside the region fans the stack out
+  return <section ref={regionRef} className={cn("pointer-events-none w-[min(22.5rem,calc(100%_-_var(--space-8)))]", contained ? "absolute bottom-4 z-2" : "fixed bottom-6 z-60 max-[30rem]:right-0 max-[30rem]:bottom-4 max-[30rem]:left-0 max-[30rem]:mx-auto", viewportAt[contained ? "contained" : "window"][position], className)} aria-label={hotkey ? `${label} (Alt+T)` : label} aria-live="polite" aria-relevant="additions text" aria-atomic="false" onFocus={onFocus} onBlur={onBlur}>
+    <ol ref={listRef} className="pointer-events-auto relative m-0 list-none p-0" style={{ height: listHeight }} data-expanded={expanded} onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerMove={event => { if (event.pointerType === "mouse" && !hovered) setHovered(true); }} onPointerLeave={event => { if (event.pointerType === "mouse") setHovered(false); }}>
       <AnimatePresence onExitComplete={prune}>
         {toasts.map((item, index) => <ToastItem key={item.id} toast={item} target={targets[index]!} expanded={expanded} front={index === 0} hidden={index >= visibleToasts} paused={paused} reduce={reduce} store={store} onMeasure={measure} onDragChange={setDragging} onTap={toggleTap} onHandOff={handOff} />)}
       </AnimatePresence>

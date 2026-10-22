@@ -31,6 +31,4 @@ h(ExpandableText, { lines: 2, moreLabel: 'Show full notes', lessLabel: 'Collapse
 - The toggle appears only when the text overflows its line clamp, and stays correct as the width or font changes.
 - The full text stays available to screen readers while clamped; the toggle is a button with `aria-expanded`.
 - Closing brings the start of the text back into view if it had scrolled away. Height eases open; reduced motion snaps.
-- Reads `--foreground`, `--text-secondary`, `--text-muted`, `--text-sm`, `--leading-body`.
-
-Source: arc-library `registry/components/expandable-text`
+- Reads `--ink`, `--ink-2`, `--ink-3`, `--text-sm`, `--leading-body`.

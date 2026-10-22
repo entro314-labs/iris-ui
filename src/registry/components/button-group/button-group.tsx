@@ -7,7 +7,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { TargetAndTransition } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./button-group.module.css";
+import { cn } from "@/lib/utils";
 
 export type ButtonGroupVariant = "outline" | "solid";
 export type ButtonGroupSize = "sm" | "md";
@@ -68,6 +68,40 @@ export interface ButtonGroupProps {
 /** Key of the chevron segment. Plain text, because the HTML parser rewrites control characters in server-rendered attributes. */
 const MENU = "button-group-menu";
 
+/* One surface, several actions: a shared border and radius, hairline dividers, no gaps. A single soft highlight travels under the
+   segments instead of each one lighting up; the dividers beside it step aside so it reads as one shape. The group sets the
+   --bg-* variables its parts read. */
+const groupBase = "group/bg relative isolate inline-flex max-w-full items-stretch overflow-x-auto overscroll-x-contain rounded-(--bg-radius) border border-line bg-surface align-middle text-ink [scrollbar-width:none] aria-disabled:opacity-52 [&::-webkit-scrollbar]:hidden [--bg-divider-inset:11px] [--bg-divider:var(--line)] [--bg-gap:var(--space-2)] [--bg-h:var(--control-height-md)] [--bg-highlight-pressed:color-mix(in_oklab,var(--hover),var(--line-strong)_30%)] [--bg-highlight:var(--hover)] [--bg-inset:3px] [--bg-muted-ink:var(--ink-2)] [--bg-pad-x:14px] [--bg-radius:var(--radius-control)]";
+const groupSizes: Record<ButtonGroupSize, string> = {
+  sm: "[--bg-divider-inset:9px] [--bg-gap:6px] [--bg-h:var(--control-height-sm)] [--bg-pad-x:12px]",
+  md: "[--bg-h:var(--control-height-md)]",
+};
+/* Solid is the primary group: the ink fill of a primary button, with the highlight and dividers mixed from the page colour. */
+const groupVariants: Record<ButtonGroupVariant, string> = {
+  outline: "",
+  solid: "border-ink bg-ink text-page [--bg-divider:color-mix(in_oklab,var(--page)_20%,var(--ink))] [--bg-highlight-pressed:color-mix(in_oklab,var(--page)_22%,var(--ink))] [--bg-highlight:color-mix(in_oklab,var(--page)_13%,var(--ink))] [--bg-muted-ink:color-mix(in_oklab,var(--page)_72%,var(--ink))]",
+};
+/* The travelling highlight. Motion sets its box to the active segment; the visible shape sits inset so the border stays crisp. */
+const highlightClass = "pointer-events-none absolute top-0 left-0 z-0 before:absolute before:inset-(--bg-inset) before:rounded-[calc(var(--bg-radius)-var(--bg-inset)-1px)] before:bg-(--bg-highlight) before:transition-[background-color] before:duration-fast before:ease-standard before:content-[''] data-pressed:before:bg-(--bg-highlight-pressed) data-pressed:before:duration-instant motion-reduce:before:transition-none";
+/* Hairline dividers sit between segments (a segment after the highlight has none) and fade where the highlight arrives, so it
+   never sits beside a line. Collapsed rows keep the icon and drop the label; the label moves to aria-label and the tooltip. */
+const segmentClass = "group/seg relative z-1 m-0 inline-flex h-[calc(var(--bg-h)-2px)] min-w-[calc(var(--bg-h)-2px)] flex-none cursor-pointer items-center justify-center rounded-none border-0 bg-transparent px-(--bg-pad-x) text-sm leading-none font-medium tracking-body whitespace-nowrap text-inherit no-underline select-none [-webkit-tap-highlight-color:transparent] aria-disabled:cursor-not-allowed group-aria-disabled/bg:cursor-not-allowed group-data-[orientation=vertical]/bg:w-full group-data-[orientation=vertical]/bg:justify-start group-data-compact/bg:data-collapsible:w-[calc(var(--bg-h)-2px)] group-data-compact/bg:data-collapsible:p-0 before:pointer-events-none before:absolute before:top-(--bg-divider-inset) before:bottom-(--bg-divider-inset) before:-left-[.5px] before:w-px before:bg-(--bg-divider) before:transition-opacity before:duration-fast before:ease-standard before:content-[''] data-quiet:before:opacity-0 group-data-[orientation=vertical]/bg:before:top-[-.5px] group-data-[orientation=vertical]/bg:before:right-(--bg-divider-inset) group-data-[orientation=vertical]/bg:before:bottom-auto group-data-[orientation=vertical]/bg:before:left-(--bg-divider-inset) group-data-[orientation=vertical]/bg:before:h-px group-data-[orientation=vertical]/bg:before:w-auto motion-reduce:before:transition-none [:not([data-key])+&]:before:hidden";
+const iconOnlyClass = "w-[calc(var(--bg-h)-2px)] p-0 group-data-[orientation=vertical]/bg:justify-center group-data-[orientation=vertical]/bg:p-0";
+const triggerClass = "w-[calc(var(--bg-h)-6px)] min-w-0 p-0 text-(--bg-muted-ink) transition-[color] duration-fast ease-standard data-[state=open]:text-inherit group-data-[orientation=vertical]/bg:justify-center group-data-[orientation=vertical]/bg:p-0";
+/* The press answers inside the segment: content dips and springs back, the group and its neighbours stay still. The chevron
+   anchors the menu, so it answers with the deeper highlight only. */
+const contentClass = "relative inline-flex items-center [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] group-aria-disabled/seg:opacity-40 motion-reduce:transition-none";
+const pressClass = "group-[:active:not([aria-disabled=true])]/seg:[transform:scale(.97)] group-[:active:not([aria-disabled=true])]/seg:duration-instant group-[:active:not([aria-disabled=true])]/seg:ease-standard motion-reduce:group-[:active:not([aria-disabled=true])]/seg:[transform:none]";
+const iconOnlyPressClass = "group-[:active:not([aria-disabled=true])]/seg:[transform:scale(.9)]";
+const labelClass = "inline-block group-data-compact/bg:data-collapsible:hidden";
+const srOnlyClass = "absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
+/* The menu grows from the group's edge: offset toward it, scale from the Radix origin, and leave faster than it arrives.
+   Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is. Radix unmounts when
+   the exit animation ends, so a no-op keyframe (button-group-menu-exit) times the exit while the transition does the visual work. */
+const menuClass = "group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(13rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:[transform:translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-button-group-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]";
+const itemClass = "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-inherit no-underline outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:[transform:translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none";
+const itemIconClass = "inline-flex flex-none text-ink-2 [&_svg]:size-4 [&_svg]:[stroke-width:1.75]";
+
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
 const textIn: TargetAndTransition = { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` };
 const textOut: TargetAndTransition = { opacity: 0, y: -3, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } };
@@ -76,7 +110,7 @@ const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motio
 
 /** Names the icon element, so swapping Link for Check morphs while a re-render of the same icon stays still. */
 function iconKey(node: ReactNode): string {
-  if (!isValidElement(node)) return node == null || typeof node === "boolean" ? "" : String(node);
+  if (!isValidElement(node)) return typeof node === "string" || typeof node === "number" || typeof node === "bigint" ? String(node) : "";
   const type = node.type as string | { displayName?: string; name?: string };
   return typeof type === "string" ? type : type?.displayName ?? type?.name ?? "icon";
 }
@@ -117,13 +151,13 @@ function SegmentContent({ item, reduced }: { item: ButtonGroupItem; reduced: boo
   const key = `${iconKey(item.icon)}|${item.content !== undefined ? "\u0000content" : item.iconOnly ? "" : item.label}`;
   const width = useMorphWidth(contentRef, key, reduced);
   const sizers = item.iconOnly || item.content !== undefined ? [] : [...new Set([item.label, ...(item.reserve ?? [])])];
-  return <motion.span className={styles.slot} style={{ width }} aria-hidden="true">
-    <span ref={contentRef} className={styles.slotContent}>
-      {sizers.map(text => <span key={text} className={`${styles.phase} ${styles.sizer}`}>{item.icon ? <span className={styles.iconBox} /> : null}<span className={styles.label} data-collapsible={item.icon ? "" : undefined}>{text}</span></span>)}
+  return <motion.span className="relative inline-flex min-w-0 items-center justify-center data-morphing:[clip-path:inset(-50%_calc(var(--space-3)*-1))]" style={{ width }} aria-hidden="true">
+    <span ref={contentRef} className="inline-grid flex-none items-center justify-items-center *:[grid-area:1/1]">
+      {sizers.map(text => <span key={text} className="pointer-events-none invisible inline-flex items-center gap-(--bg-gap) whitespace-nowrap">{item.icon ? <span className="inline-block size-4 flex-none" /> : null}<span className={labelClass} data-collapsible={item.icon ? "" : undefined}>{text}</span></span>)}
       <AnimatePresence initial={false}>
-        <motion.span key={key} className={styles.phase} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
-          {item.icon ? <span className={styles.icon}>{item.icon}</span> : null}
-          {item.content !== undefined ? <span className={styles.value}>{item.content}</span> : item.iconOnly ? null : <span className={styles.label} data-collapsible={item.icon ? "" : undefined}>{item.label}</span>}
+        <motion.span key={key} className="inline-flex items-center gap-(--bg-gap) whitespace-nowrap" initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
+          {item.icon ? <span className="inline-flex flex-none [&_svg]:size-4 [&_svg]:[stroke-width:1.75]">{item.icon}</span> : null}
+          {item.content !== undefined ? <span className="inline-flex items-center tabular-nums">{item.content}</span> : item.iconOnly ? null : <span className={labelClass} data-collapsible={item.icon ? "" : undefined}>{item.label}</span>}
         </motion.span>
       </AnimatePresence>
     </span>
@@ -300,26 +334,27 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
     const off = item.disabled && !disabled;
     const named = item.iconOnly || item.content !== undefined || (compact && !!item.icon);
     const common = {
-      className: [styles.segment, item.iconOnly ? styles.iconOnly : ""].filter(Boolean).join(" "),
+      className: cn(segmentClass, item.iconOnly && iconOnlyClass),
       "data-key": item.id,
       "data-quiet": quiet(index),
       "data-collapsible": item.icon && !item.iconOnly && item.content === undefined ? "" : undefined,
       "aria-label": named ? item.label : undefined,
       title: item.iconOnly || (compact && item.icon) ? item.label : undefined,
     };
-    const body = <span className={styles.content}><SegmentContent item={item} reduced={reduced} /></span>;
-    if (item.href && !off && !disabled) return <a key={item.id} {...common} href={item.href} onClick={() => select(item)}>{body}{named ? null : <span className={styles.srOnly}>{item.label}</span>}</a>;
-    return <button key={item.id} {...common} type="button" disabled={disabled} aria-disabled={off || undefined} onClick={off ? undefined : () => select(item)}>{body}{named ? null : <span className={styles.srOnly}>{item.label}</span>}</button>;
+    const body = <span className={cn(contentClass, pressClass, item.iconOnly && iconOnlyPressClass)}><SegmentContent item={item} reduced={reduced} /></span>;
+    if (item.href && !off && !disabled) return <a key={item.id} {...common} href={item.href} onClick={() => select(item)}>{body}{named ? null : <span className={srOnlyClass}>{item.label}</span>}</a>;
+    return <button key={item.id} {...common} type="button" disabled={disabled} aria-disabled={off || undefined} onClick={off ? undefined : () => select(item)}>{body}{named ? null : <span className={srOnlyClass}>{item.label}</span>}</button>;
   });
 
-  const classes = [styles.group, styles[variant], styles[size], vertical ? styles.vertical : "", compact ? styles.compact : "", className].filter(Boolean).join(" ");
+  const classes = cn(groupBase, groupSizes[size], groupVariants[variant], vertical && "flex-col overflow-visible [--bg-divider-inset:10px]", className);
+  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role -- a group of action buttons is not a form fieldset; the handlers drive the shared highlight and arrow-key movement between the buttons inside
   const group = <div ref={root} className={classes} style={style} role="group" aria-label={label} aria-disabled={disabled || undefined} data-orientation={orientation} data-compact={compact ? "" : undefined} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onFocus={onFocus} onBlur={onBlur} onKeyDown={onKeyDown}>
-    <motion.span className={styles.highlight} style={{ x, y, width, height, opacity }} data-pressed={pressed && pressed === active ? "" : undefined} aria-hidden="true" />
+    <motion.span className={highlightClass} style={{ x, y, width, height, opacity }} data-pressed={pressed && pressed === active ? "" : undefined} aria-hidden="true" />
     {segments}
-    {menu ? <DropdownPrimitive.Trigger className={[styles.segment, styles.trigger].join(" ")} data-key={MENU} data-quiet={quiet(items.length)} aria-label={menu.label} title={menu.label} disabled={disabled}>
-      <span className={styles.content}><ChevronDown className={styles.chevron} aria-hidden="true" /></span>
+    {menu ? <DropdownPrimitive.Trigger className={cn(segmentClass, triggerClass)} data-key={MENU} data-quiet={quiet(items.length)} aria-label={menu.label} title={menu.label} disabled={disabled}>
+      <span className={contentClass}><ChevronDown className="size-4 [stroke-width:1.75] transition-transform duration-spring ease-spring group-data-[state=open]/seg:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></span>
     </DropdownPrimitive.Trigger> : null}
-    <span className={styles.srOnly} aria-live="polite">{announcement}</span>
+    <span className={srOnlyClass} aria-live="polite">{announcement}</span>
   </div>;
 
   if (!menu) return group;
@@ -327,10 +362,10 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
   return <DropdownPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
     {group}
     <DropdownPrimitive.Portal>
-      <DropdownPrimitive.Content className={styles.menu} side="bottom" align={vertical ? "start" : "end"} alignOffset={-1} sideOffset={6} collisionPadding={12} loop>
+      <DropdownPrimitive.Content className={menuClass} side="bottom" align={vertical ? "start" : "end"} alignOffset={-1} sideOffset={6} collisionPadding={12} loop>
         {menu.items.map((action, index) => {
-          const classes = [styles.item, action.destructive ? styles.destructive : ""].filter(Boolean).join(" ");
-          const body = <>{action.icon ? <span className={styles.itemIcon} aria-hidden="true">{action.icon}</span> : null}<span className={styles.itemLabel}>{action.label}</span></>;
+          const classes = cn(itemClass, action.destructive && "text-red data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]");
+          const body = <>{action.icon ? <span className={cn(itemIconClass, action.destructive && "text-red")} aria-hidden="true">{action.icon}</span> : null}<span className="min-w-0 truncate">{action.label}</span></>;
           return action.href
             ? <DropdownPrimitive.Item key={action.id} className={classes} style={{ "--i": index } as CSSProperties} disabled={action.disabled} onSelect={action.onSelect} asChild><a href={action.href}>{body}</a></DropdownPrimitive.Item>
             : <DropdownPrimitive.Item key={action.id} className={classes} style={{ "--i": index } as CSSProperties} disabled={action.disabled} onSelect={action.onSelect}>{body}</DropdownPrimitive.Item>;

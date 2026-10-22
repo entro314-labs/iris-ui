@@ -6,7 +6,7 @@ import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from 
 import type { AnimationPlaybackControls, Transition } from "motion/react";
 import { Check, ChevronDown, ChevronRight, ChevronUp, ChevronsDownUp, ChevronsUpDown, Copy, Link2, Search, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./json-viewer.module.css";
+import { cn } from "@/lib/utils";
 
 export type JsonValueType = "object" | "array" | "string" | "number" | "boolean" | "null" | "other";
 
@@ -70,6 +70,8 @@ type Row = {
 };
 
 const ROW = 30;
+/** Type colours lean on the semantic roles, so both themes stay legible. */
+const valueTone: Record<JsonValueType, string> = { string: "text-green", number: "text-accent tabular-nums", boolean: "text-orange", null: "text-ink-3", other: "text-ink-3", object: "", array: "" };
 const IDENT = /^[A-Za-z_$][\w$]*$/;
 
 function typeOf(value: unknown): JsonValueType {
@@ -164,7 +166,7 @@ function Highlight({ text, needle, current }: { text: string; needle: string; cu
   let from = 0, at = lower.indexOf(needle);
   while (at !== -1) {
     if (at > from) parts.push(text.slice(from, at));
-    parts.push(<mark key={at} className={styles.mark} data-current={current || undefined}>{text.slice(at, at + needle.length)}</mark>);
+    parts.push(<mark key={at} className={cn("rounded-[3px] text-inherit shadow-[0_0_0_1px_color-mix(in_oklab,var(--orange)_22%,transparent)] transition-[background-color] duration-fast ease-standard motion-reduce:transition-none", current ? "bg-[color-mix(in_oklab,var(--orange)_48%,transparent)]" : "bg-[color-mix(in_oklab,var(--orange)_22%,transparent)]")} data-current={current || undefined}>{text.slice(at, at + needle.length)}</mark>);
     from = at + needle.length;
     at = lower.indexOf(needle, from);
   }
@@ -173,6 +175,13 @@ function Highlight({ text, needle, current }: { text: string; needle: string; cu
 }
 
 type CopyState = "idle" | "done" | "error";
+/** Row and path-bar copy buttons. The settled glyph keeps its colour on hover; a failed one gives way to the hover ink. */
+const actionClass = "relative inline-grid size-[26px] cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] motion-reduce:transition-none";
+const actionTone: Record<CopyState, string> = { idle: "", done: "text-green hover:text-green", error: "text-red" };
+/** Toolbar buttons: expand and collapse all, and the match steppers inside the search field. */
+const toolClass = "inline-grid flex-none cursor-pointer place-items-center border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color,opacity] duration-fast ease-standard disabled:cursor-default disabled:opacity-40 hover:not-disabled:text-ink active:not-disabled:text-ink motion-reduce:transition-none";
+const toolbarTool = cn(toolClass, "size-[34px] rounded-[14px] hover:not-disabled:bg-hover active:not-disabled:bg-hover");
+const searchTool = cn(toolClass, "size-[26px] rounded-[9px] hover:not-disabled:bg-surface active:not-disabled:bg-surface");
 /** Icon-only copy action. The glyph swaps in place, so the button never changes width. */
 function CopyButton({ label, icon, onCopy, reduced, className, focusable = false }: { label: string; icon: ReactNode; onCopy: () => Promise<void>; reduced: boolean; className?: string; focusable?: boolean }) {
   const [state, setState] = useState<CopyState>("idle");
@@ -184,10 +193,10 @@ function CopyButton({ label, icon, onCopy, reduced, className, focusable = false
     timer.current = window.setTimeout(() => setState("idle"), 1400);
   };
   const glyph = state === "done" ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : state === "error" ? <X size={14} strokeWidth={2} aria-hidden="true" /> : icon;
-  return <button type="button" tabIndex={focusable ? undefined : -1} className={[styles.action, className].filter(Boolean).join(" ")} data-state={state} aria-label={state === "done" ? "Copied" : state === "error" ? "Copy failed" : label} title={label}
+  return <button type="button" tabIndex={focusable ? undefined : -1} className={cn(actionClass, actionTone[state], className)} data-state={state} aria-label={state === "done" ? "Copied" : state === "error" ? "Copy failed" : label} title={label}
     onClick={event => { event.stopPropagation(); void run(); }}>
     <AnimatePresence initial={false} mode="popLayout">
-      <motion.span key={state} className={styles.actionGlyph} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` }}
+      <motion.span key={state} className="grid place-items-center" initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` }}
         animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` }}
         transition={reduced ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant }, filter: { duration: motionTokens.duration.instant } }}>{glyph}</motion.span>
     </AnimatePresence>
@@ -448,27 +457,29 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
     return isBranch(row.type) ? `${name}, ${row.type}, ${countLabel(row)}` : `${name}: ${primitiveText(row.value, row.type)}`;
   };
 
-  return <div ref={ref} className={[styles.root, className].filter(Boolean).join(" ")} style={heightStyle}>
-    {searchable || rows.length > 1 ? <div className={styles.toolbar}>
-      {searchable ? <label className={styles.search}>
-        <Search size={15} strokeWidth={1.75} aria-hidden="true" className={styles.searchIcon} />
-        <input ref={searchRef} type="search" className={styles.input} value={query} placeholder="Search keys and values" aria-label="Search JSON" aria-controls={`${uid}-tree`}
+  return <div ref={ref} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink [--indent:16px] [--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation_Mono',monospace]", className)} style={heightStyle}>
+    {/* Toolbar: search with a match counter, then expand and collapse all. */}
+    {searchable || rows.length > 1 ? <div className="flex items-center gap-0.5 border-b border-line-soft p-1.5">
+      {searchable ? <label className="relative flex min-h-[34px] min-w-0 flex-1 cursor-text items-center gap-1 rounded-[14px] bg-hover pr-1 pl-2.5">
+        <Search size={15} strokeWidth={1.75} aria-hidden="true" className="flex-none text-ink-3" />
+        <input ref={searchRef} type="search" className="h-[34px] min-w-0 flex-1 border-0 bg-transparent px-1 text-(length:--text-sm) text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden" value={query} placeholder="Search keys and values" aria-label="Search JSON" aria-controls={`${uid}-tree`}
           onChange={event => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} spellCheck={false} autoComplete="off" />
         <AnimatePresence initial={false}>
-          {needle ? <motion.span key="matches" className={styles.matches} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} transition={{ duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }}>
-            <span className={styles.count} aria-live="polite">{matchCount ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}` : "0/0"}</span>
-            <button type="button" className={styles.tool} aria-label="Previous match" disabled={!matchCount} onClick={() => stepMatch(-1)}><ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
-            <button type="button" className={styles.tool} aria-label="Next match" disabled={!matchCount} onClick={() => stepMatch(1)}><ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+          {needle ? <motion.span key="matches" className="inline-flex flex-none items-center gap-0" initial={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} transition={{ duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }}>
+            <span className="min-w-[3.5ch] px-1 text-right text-(length:--text-xs) text-ink-3 tabular-nums" aria-live="polite">{matchCount ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}` : "0/0"}</span>
+            <button type="button" className={searchTool} aria-label="Previous match" disabled={!matchCount} onClick={() => stepMatch(-1)}><ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+            <button type="button" className={searchTool} aria-label="Next match" disabled={!matchCount} onClick={() => stepMatch(1)}><ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
           </motion.span> : null}
         </AnimatePresence>
-      </label> : <span className={styles.grow} />}
-      <span className={styles.divider} aria-hidden="true" />
-      <button type="button" className={styles.tool} aria-label="Expand all" title="Expand all" onClick={expandAll}><ChevronsUpDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
-      <button type="button" className={styles.tool} aria-label="Collapse all" title="Collapse all" onClick={collapseAll}><ChevronsDownUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+      </label> : <span className="flex-1" />}
+      <span className="mx-1 h-[18px] w-px bg-line-soft" aria-hidden="true" />
+      <button type="button" className={toolbarTool} aria-label="Expand all" title="Expand all" onClick={expandAll}><ChevronsUpDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+      <button type="button" className={toolbarTool} aria-label="Collapse all" title="Collapse all" onClick={collapseAll}><ChevronsDownUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
     </div> : null}
 
     <LayoutGroup id={uid}>
-      <motion.div ref={treeRef} layoutScroll id={`${uid}-tree`} role="tree" aria-label={label} className={styles.tree} onKeyDown={onTreeKeyDown}>
+      {/* Rows are one fixed height, so scrolling can aim at where a row will settle. */}
+      <motion.div ref={treeRef} layoutScroll id={`${uid}-tree`} role="tree" aria-label={label} className="relative max-h-[var(--json-max-height,420px)] overflow-auto overscroll-contain p-1.5 text-[13px] tracking-[0] [font-family:var(--mono)] [font-variant-ligatures:none] [overflow-anchor:none] [scrollbar-width:thin] max-[420px]:[--indent:12px]" onKeyDown={onTreeKeyDown}>
         <AnimatePresence initial={false}>
           {rows.map(row => {
             const isActive = row.id === active;
@@ -479,7 +490,9 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
             return <motion.div key={row.id} ref={(node: HTMLDivElement | null) => { if (node) rowRefs.current.set(row.id, node); else rowRefs.current.delete(row.id); }}
               role="treeitem" tabIndex={isActive ? 0 : -1} aria-level={row.level} aria-posinset={row.posinset} aria-setsize={row.setsize}
               aria-expanded={row.kind === "node" && branch ? row.open : undefined} aria-selected={isActive} aria-label={describe(row)}
-              className={styles.row} data-kind={row.kind} data-active={isActive || undefined} style={{ "--level": row.level - 1 } as CSSProperties}
+              // Hover takes the current row's inset and corner, so hover and selection share one shape.
+              className={cn("group/row relative cursor-default rounded-[10px] outline-none [-webkit-tap-highlight-color:transparent]", row.kind === "more" && "cursor-pointer",
+                !isActive && "hover:[--row-hover:color-mix(in_oklab,var(--ink)_3.5%,var(--surface))] hover:before:pointer-events-none hover:before:absolute hover:before:inset-x-0 hover:before:inset-y-px hover:before:rounded-[9px] hover:before:bg-(--row-hover) hover:before:content-['']")} data-kind={row.kind} data-active={isActive || undefined} style={{ "--level": row.level - 1 } as CSSProperties}
               initial={{ height: 0, opacity: 0, overflow: "hidden" }} animate={{ height: ROW, opacity: 1, transitionEnd: { overflow: "visible" } }} exit={{ height: 0, opacity: 0, overflow: "hidden" }} transition={rowTransition}
               onFocus={event => { if (event.target === event.currentTarget && row.id !== active) setActiveRaw(row.id); }}
               onClick={() => {
@@ -487,26 +500,27 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                 if (branch) toggle(row.id);
                 moveTo(row.id);
               }}>
-              {isActive ? <motion.span layoutId="json-active" className={styles.highlight} transition={reduced || folded ? { duration: 0 } : scrollSpring} aria-hidden="true" /> : null}
-              <span className={styles.line}>
-                {row.kind === "more" ? <span className={styles.more}>
-                  <span className={styles.moreLabel}>Show {Math.min(pageSize, row.hidden ?? 0)} more</span>
-                  <span className={styles.muted}>{row.hidden} hidden</span>
+              {isActive ? <motion.span layoutId="json-active" className="absolute inset-x-0 inset-y-px rounded-[9px] bg-hover" transition={reduced || folded ? { duration: 0 } : scrollSpring} aria-hidden="true" /> : null}
+              <span className={cn("relative flex h-[30px] min-w-0 items-center gap-1.5 pr-1.5 pl-[calc(4px_+_var(--level,0)_*_var(--indent))] whitespace-nowrap", row.kind === "node" && "cursor-pointer")}>
+                {row.kind === "more" ? <span className="inline-flex items-baseline gap-2.5 pl-5 font-body text-(length:--text-sm)">
+                  <span className="font-medium text-ink">Show {Math.min(pageSize, row.hidden ?? 0)} more</span>
+                  <span className="text-(length:--text-xs) text-ink-3 tabular-nums">{row.hidden} hidden</span>
                 </span> : <>
-                  <span className={styles.chevron} data-open={row.open || undefined} data-branch={branch || undefined} aria-hidden="true">{branch ? <ChevronRight size={14} strokeWidth={1.75} /> : null}</span>
-                  <span className={typeof row.name === "number" ? styles.index : styles.key}>
+                  <span className={cn("inline-grid size-3.5 flex-none place-items-center [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", row.open && "[transform:rotate(90deg)]", branch && isActive ? "text-ink" : "text-ink-3", branch && "group-hover/row:text-ink")} data-open={row.open || undefined} data-branch={branch || undefined} aria-hidden="true">{branch ? <ChevronRight size={14} strokeWidth={1.75} /> : null}</span>
+                  <span className={typeof row.name === "number" ? "flex-none text-ink-3 tabular-nums" : "max-w-[45%] flex-none truncate text-ink max-[420px]:max-w-[40%]"}>
                     {row.name === null ? rootName : typeof row.name === "number" ? row.name : <Highlight text={row.name} needle={mark} current={isCurrentMatch} />}
                   </span>
-                  <span className={styles.colon} aria-hidden="true">{row.name === null && branch ? "" : ":"}</span>
+                  <span className="-ml-[5px] flex-none text-ink-3" aria-hidden="true">{row.name === null && branch ? "" : ":"}</span>
                   {branch
-                    ? <span className={styles.summary}>
-                        {!row.open ? <span className={styles.preview}>{row.type === "array" ? "[…]" : `{ ${entries(row.value).slice(0, 3).map(([key]) => key).join(", ")}${row.count > 3 ? ", …" : ""} }`}</span> : null}
-                        <span className={styles.countLabel}>{countLabel(row)}</span>
+                    ? <span className="inline-flex min-w-0 items-baseline gap-2 overflow-hidden">
+                        {!row.open ? <span className="min-w-0 truncate text-ink-3">{row.type === "array" ? "[…]" : `{ ${entries(row.value).slice(0, 3).map(([key]) => key).join(", ")}${row.count > 3 ? ", …" : ""} }`}</span> : null}
+                        <span className="flex-none font-body text-(length:--text-xs) text-ink-3 tabular-nums">{countLabel(row)}</span>
                       </span>
-                    : <span className={styles.value} data-type={row.type} title={row.type === "string" && (row.value as string).length > 40 ? row.value as string : undefined}>
+                    : <span className={cn("min-w-0 truncate", valueTone[row.type])} data-type={row.type} title={row.type === "string" && (row.value as string).length > 40 ? row.value as string : undefined}>
                         {row.type === "string" ? <>&quot;<Highlight text={row.value as string} needle={mark} current={isCurrentMatch} />&quot;</> : <Highlight text={primitiveText(row.value, row.type)} needle={mark} current={isCurrentMatch} />}
                       </span>}
-                  {copyable ? <span className={styles.actions}>
+                  {copyable ? <span className={cn("pointer-events-none absolute top-px right-0 bottom-px flex items-center gap-0 rounded-[0_9px_9px_0] pr-px pl-6 opacity-0 transition-opacity duration-fast ease-standard group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 motion-reduce:transition-none",
+                    isActive ? "pointer-events-auto bg-[linear-gradient(to_right,transparent,var(--hover)_22px)] opacity-100" : "bg-[linear-gradient(to_right,transparent,var(--surface)_22px)] group-hover/row:bg-[linear-gradient(to_right,transparent,var(--row-hover)_22px)]")}>
                     <CopyButton label="Copy value" icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(row, "value")} />
                     <CopyButton label="Copy path" icon={<Link2 size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(row, "path")} />
                   </span> : null}
@@ -518,12 +532,14 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
       </motion.div>
     </LayoutGroup>
 
-    {showPath && activeRow ? <div className={styles.pathBar}>
-      <code className={styles.path} title={activeRow.kind === "node" ? activeRow.id : activeRow.parent ?? ""}>{activeRow.kind === "node" ? activeRow.id : activeRow.parent}</code>
-      <span className={styles.pathType}>{activeRow.kind === "node" ? isBranch(activeRow.type) ? `${activeRow.type}, ${countLabel(activeRow)}` : activeRow.type : "page"}</span>
-      {copyable && activeRow.kind === "node" ? <CopyButton key={activeRow.id} focusable className={styles.pathCopy} label="Copy path" icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(activeRow, "path")} /> : null}
+    {/* The current path, always readable in full through its copy action. */}
+    {showPath && activeRow ? <div className="flex min-w-0 items-center gap-2.5 border-t border-line-soft py-1.5 pr-1.5 pl-3.5">
+      <code className="min-w-0 flex-1 truncate text-(length:--text-xs) tracking-[0] text-ink-2 [font-family:var(--mono)]" title={activeRow.kind === "node" ? activeRow.id : activeRow.parent ?? ""}>{activeRow.kind === "node" ? activeRow.id : activeRow.parent}</code>
+      <span className="flex-none text-(length:--text-xs) text-ink-3 max-[420px]:hidden">{activeRow.kind === "node" ? isBranch(activeRow.type) ? `${activeRow.type}, ${countLabel(activeRow)}` : activeRow.type : "page"}</span>
+      {copyable && activeRow.kind === "node" ? <CopyButton key={activeRow.id} focusable className="size-[30px] rounded-[10px]" label="Copy path" icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(activeRow, "path")} /> : null}
     </div> : null}
-    <span className={styles.srOnly} role="status">{announcement}</span>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+    <span className="sr-only" role="status">{announcement}</span>
   </div>;
 });
 

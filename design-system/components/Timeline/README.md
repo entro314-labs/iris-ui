@@ -12,13 +12,13 @@ A vertical activity feed grouped by day, newest first, with pinned day labels, e
 const { Timeline } = window.Arcade;
 
 h(Timeline, {
-  label: "Project activity",
+  label: "CapyDB project activity",
   now: Date.now(),
   maxHeight: 420,
   events: [
-    { id: "e1", at: "2026-10-22T15:18:00Z", actor: "Maya Lindqvist", title: "merged Checkout redesign into main",
-      meta: "PR #482", icon: h(MergeIcon), detail: h("p", null, "Squashed 9 commits.") },
-    { id: "e2", at: "2026-10-22T14:50:00Z", title: "Production deploy succeeded", meta: "Build 1.42.0",
+    { id: "e1", at: "2026-10-22T15:18:00Z", actor: "Stelios Antoniou", title: "created preview database pr-142 from shop",
+      meta: "Clone · 1.0 GiB", icon: h(BranchIcon), detail: h("p", null, "The preview expires in 18 h.") },
+    { id: "e2", at: "2026-10-22T14:50:00Z", title: "Backup verified for notdocs", meta: "Nightly · 3.1 GiB",
       tone: "success", icon: h(CheckIcon) }
   ]
 });
@@ -39,8 +39,6 @@ h(Timeline, {
 
 ## Notes
 - Arrow keys move between rows; Enter or Space expands a row with `detail`. Rows without detail are not interactive.
-- `actor` is shown first in the foreground colour and `title` completes the sentence ("Maya merged …").
+- `actor` is shown first in the foreground colour and `title` completes the sentence ("Stelios created …").
 - The marker shows `avatar` (an image URL) or else `icon`; there is no initials fallback, so give person events an icon or a portrait. `tone` tints system-event markers; always state the outcome in the title too.
 - The connecting line draws itself as rows come into view; under reduced motion everything appears at once.
-
-Source: arc-library `registry/components/timeline`

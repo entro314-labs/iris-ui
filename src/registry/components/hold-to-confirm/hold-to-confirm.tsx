@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, use
 import type { AnimationPlaybackControls, MotionValue, TargetAndTransition } from "motion/react";
 import { Trash2 } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./hold-to-confirm.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * A button that commits only after it is held, for destructive or hard to undo actions where a stray tap must not count. A fill tracks the hold on a
@@ -50,22 +50,27 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
   </svg>;
 }
 
+/* The button hugs its label; the fill is a second, inverted copy of the face revealed by clip-path, so the text flips colour
+   exactly at the edge. The fill covers the border too and keeps its own rounded corners; the clip only ever cuts a straight
+   leading edge. The default tone follows the selected accent; danger stays available for a truly irreversible action. */
+const buttonClass = "relative inline-flex min-h-control-md cursor-pointer touch-manipulation items-center justify-center rounded-control border border-(--hold-border) bg-surface px-5 text-sm leading-body font-medium text-(--hold-ink) select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [--hold-border:var(--line-strong)] [--hold-fill:var(--accent)] [--hold-ink:var(--ink)] [--hold-on-fill:var(--on-accent)] transition-[background-color,border-color,opacity] duration-fast ease-standard hover:enabled:not-aria-disabled:bg-[color-mix(in_oklab,var(--hold-fill)_6%,var(--surface))] disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:enabled:cursor-default data-[tone=danger]:[--hold-border:color-mix(in_oklab,var(--red)_32%,var(--line))] data-[tone=danger]:[--hold-fill:var(--red)] data-[tone=danger]:[--hold-ink:var(--red)] data-[tone=danger]:[--hold-on-fill:var(--page)] data-[tone=neutral]:[--hold-fill:var(--ink)] data-[tone=neutral]:[--hold-on-fill:var(--page)] motion-reduce:transition-none";
+
 type FaceProps = { icon: ReactNode; text: string; done: boolean; width: MotionValue<number | "auto">; reduced: boolean; measure?: (node: HTMLSpanElement | null) => void };
 
 /** Icon and label. The button renders it twice: once on the surface and once inside the fill, so the text changes colour exactly at the fill edge. */
 function Face({ icon, text, done, width, reduced, measure }: FaceProps) {
-  return <span className={styles.face}>
-    <span className={styles.iconSlot}>
+  return <span className="inline-flex items-center gap-2 whitespace-nowrap">
+    <span className="grid size-[18px] flex-none place-items-center">
       <AnimatePresence initial={false}>
-        <motion.span key={done ? "done" : "idle"} className={styles.iconPhase} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
+        <motion.span key={done ? "done" : "idle"} className="grid place-items-center [grid-area:1/1] [&_svg]:size-[18px]" initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
           {done ? <DrawnCheck reduced={reduced} /> : icon}
         </motion.span>
       </AnimatePresence>
     </span>
-    <motion.span className={styles.labelFrame} style={{ width }}>
-      {measure && <span ref={measure} className={styles.measure}>{text}</span>}
+    <motion.span className="relative inline-flex min-w-0 [clip-path:inset(-.6em_-3px)]" style={{ width }}>
+      {measure && <span ref={measure} className="pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap">{text}</span>}
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={text} className={styles.label} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}>{text}</motion.span>
+        <motion.span key={text} className="block whitespace-nowrap" initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}>{text}</motion.span>
       </AnimatePresence>
     </motion.span>
   </span>;
@@ -192,17 +197,17 @@ export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, durat
   }
 
   return <>
-    <motion.button {...props} ref={button} type="button" className={[styles.button, className].filter(Boolean).join(" ")} data-tone={tone} data-state={done ? "done" : holding ? "holding" : "idle"}
+    <motion.button {...props} ref={button} type="button" className={cn(buttonClass, className)} data-tone={tone} data-state={done ? "done" : holding ? "holding" : "idle"}
       disabled={disabled} aria-disabled={done || undefined} aria-label={text} aria-describedby={done ? undefined : hintId} style={{ scale }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
       onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={release} onContextMenu={event => event.preventDefault()}>
       <Face icon={icon} text={text} done={done} width={width} reduced={reduced} measure={measure} />
-      <motion.span className={styles.fill} style={{ clipPath }} aria-hidden="true">
+      <motion.span className="pointer-events-none absolute -inset-px flex items-center justify-center rounded-control bg-(--hold-fill) text-(--hold-on-fill)" style={{ clipPath }} aria-hidden="true">
         <Face icon={icon} text={text} done={done} width={width} reduced={reduced} />
       </motion.span>
     </motion.button>
-    <span id={hintId} className={styles.srOnly}>{`Press and hold for ${seconds} seconds to confirm. With a keyboard, hold Space or Enter.`}</span>
-    <span className={styles.srOnly} role="status">{done ? confirmedLabel : ""}</span>
+    <span id={hintId} className="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]">{`Press and hold for ${seconds} seconds to confirm. With a keyboard, hold Space or Enter.`}</span>
+    <output className="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]" aria-live="polite">{done ? confirmedLabel : ""}</output>
   </>;
 }
 

@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useRedu
 import type { AnimationPlaybackControls, Transition, Variants } from "motion/react";
 import { ArrowRight, ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./announcement-bar.module.css";
+import { cn } from "@/lib/utils";
 
 export interface AnnouncementAction {
   label: string;
@@ -56,7 +56,7 @@ export interface AnnouncementBarProps {
   className?: string;
 }
 
-const storageKey = (id: string) => `arc-announcement:${id}`;
+const storageKey = (id: string) => `arcade-announcement:${id}`;
 /** Forgets a remembered dismissal so the bar with this id shows again. */
 export function clearAnnouncementDismissal(id: string) {
   try { window.localStorage.removeItem(storageKey(id)); } catch { /* Storage can be blocked. */ }
@@ -90,10 +90,10 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * The invisible sizer keeps the cell in the text flow, so it shares the baseline of the words around it.
  */
 function Digit({ char, reduced }: { char: string; reduced: boolean }) {
-  return <span className={styles.digit}>
-    <span className={styles.digitSizer} aria-hidden="true">0</span>
+  return <span className="relative inline-block overflow-clip text-center">
+    <span className="invisible" aria-hidden="true">0</span>
     <AnimatePresence initial={false}>
-      <motion.span key={char} className={styles.digitFace}
+      <motion.span key={char} className="absolute inset-0 block"
         initial={reduced ? { opacity: 0 } : { y: "-70%", opacity: 0 }} animate={{ y: "0%", opacity: 1 }} exit={reduced ? { opacity: 0 } : { y: "70%", opacity: 0 }}
         transition={reduced ? { duration: motionTokens.duration.instant } : { y: physical(.32, 0), opacity: { duration: motionTokens.duration.fast, ease: standard } }}>{char}</motion.span>
     </AnimatePresence>
@@ -125,11 +125,11 @@ function Countdown({ to, label, reduced, onEnd }: { to: Date | string | number; 
   const pending = now === null;
   const spoken = pending ? "" : `${d ? `${d} days ` : ""}${h} hours ${m} minutes`;
   const digits = (value: string, key: string) => value.split("").map((char, index) => <Digit key={`${key}${value.length - index}`} char={pending ? "0" : char} reduced={reduced} />);
-  return <span className={styles.countdown}>
-    {label ? <span className={styles.countdownLabel}>{label}</span> : null}
-    <span role="timer" aria-live="off" aria-label={spoken} className={styles.time} data-pending={pending || undefined}>
-      {d ? <><span className={styles.unit}>{digits(String(d), "d")}<span className={styles.unitMark} aria-hidden="true">d</span></span><span className={styles.gap} aria-hidden="true" /></> : null}
-      {digits(pad(h), "h")}<span className={styles.sep} aria-hidden="true">:</span>{digits(pad(m), "m")}<span className={styles.sep} aria-hidden="true">:</span>{digits(pad(s), "s")}
+  return <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-(color:--muted)">
+    {label ? <span className="text-inherit">{label}</span> : null}
+    <span role="timer" aria-live="off" aria-label={spoken} className="inline-flex items-baseline leading-[inherit] font-medium text-ink tabular-nums group-data-[tone=inverted]/bar:text-page data-pending:opacity-0" data-pending={pending || undefined}>
+      {d ? <><span className="inline-flex items-baseline">{digits(String(d), "d")}<span className="ml-px font-normal text-(color:--muted)" aria-hidden="true">d</span></span><span className="inline-block w-[.4em]" aria-hidden="true" /></> : null}
+      {digits(pad(h), "h")}<span className="inline-block px-px font-normal text-(color:--muted) [font-feature-settings:'case']" aria-hidden="true">:</span>{digits(pad(m), "m")}<span className="inline-block px-px font-normal text-(color:--muted) [font-feature-settings:'case']" aria-hidden="true">:</span>{digits(pad(s), "s")}
     </span>
   </span>;
 }
@@ -149,12 +149,12 @@ function Face({ announcement, direction, reduced, position, total, onSize, onAct
   }, [onSize, present]);
   const { action, countdown } = announcement;
   const cta = action ? action.href
-    ? <a className={styles.cta} href={action.href} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></a>
-    : <button type="button" className={styles.cta} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></button> : null;
-  return <motion.div ref={ref} className={styles.face} custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone"
+    ? <a className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none" href={action.href} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></a>
+    : <button type="button" className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none" onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></button> : null;
+  return <motion.div ref={ref} className="absolute top-0 right-0 left-0 flex min-h-8 items-center justify-center @max-[560px]:justify-start" custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone"
     role={total > 1 ? "group" : undefined} aria-roledescription={total > 1 ? "slide" : undefined} aria-label={total > 1 ? `${position} of ${total}` : undefined} inert={!present || undefined}>
-    <p className={styles.message}>
-      <span className={styles.text}>{announcement.message}</span>
+    <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 px-0 py-1.5 text-center text-(length:--text-sm) leading-body text-balance @max-[560px]:justify-start @max-[560px]:gap-x-2.5 @max-[560px]:text-left">
+      <span className="min-w-0">{announcement.message}</span>
       {countdown ? <Countdown to={countdown.to} label={countdown.label} reduced={reduced} onEnd={() => onCountdownEnd?.(announcement)} /> : null}
       {cta}
     </p>
@@ -246,34 +246,34 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
   const controlCount = (navigable ? 2 + (rotating ? 1 : 0) : 0) + (dismissible ? 1 : 0);
 
   return <AnimatePresence initial={false}>
-    {open ? <motion.section key="bar" ref={ref} className={[styles.collapse, className].filter(Boolean).join(" ")} aria-label={label}
+    {open ? <motion.section key="bar" ref={ref} className={cn("@container overflow-hidden font-body tracking-body", className)} aria-label={label}
       aria-roledescription={total > 1 ? "carousel" : undefined}
       initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
       exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.fast } } : { height: 0, opacity: 0, transition: { height: COLLAPSE, opacity: { duration: motionTokens.duration.exit, ease: standard } } }}
       transition={reduced ? { duration: motionTokens.duration.fast } : { height: COLLAPSE, opacity: { duration: motionTokens.duration.standard, ease: enter } }}
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
-      <div className={styles.bar} data-tone={tone} style={{ "--controls": controlCount } as CSSProperties}>
-        <div className={styles.side} aria-hidden="true" />
-        <motion.div className={styles.viewport} style={{ height }} id={`${uid}-slides`} aria-live={running ? "off" : "polite"} aria-atomic="false">
+      <div className="group/bar grid grid-cols-[calc(var(--controls,0)_*_var(--icon)_+_max(var(--controls,0)_-_1,0)_*_var(--control-gap))_minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-hover py-1.5 pr-2 pl-4 text-ink [--control-gap:2px] [--icon:32px] [--muted:var(--ink-2)] data-[tone=inverted]:border-b-transparent data-[tone=inverted]:bg-ink data-[tone=inverted]:text-page data-[tone=inverted]:[--muted:color-mix(in_oklab,var(--page)_66%,transparent)] @max-[560px]:grid-cols-[0_minmax(0,1fr)_auto] @max-[560px]:gap-x-2 @max-[560px]:gap-y-0 @max-[560px]:pl-3.5" data-tone={tone} style={{ "--controls": controlCount } as CSSProperties}>
+        <div className="min-w-0" aria-hidden="true" />
+        <motion.div className="relative min-h-8 overflow-hidden" style={{ height }} id={`${uid}-slides`} aria-live={running ? "off" : "polite"} aria-atomic="false">
           <AnimatePresence initial={false} custom={direction}>
             <Face key={announcement.id} announcement={announcement} direction={direction} reduced={reduced} position={current + 1} total={total}
               onSize={onSize} onAction={onAction} onCountdownEnd={onCountdownEnd} />
           </AnimatePresence>
         </motion.div>
-        <div className={styles.controls}>
+        <div className="flex items-center gap-(--control-gap)">
           {navigable ? <>
-            <button type="button" className={styles.icon} aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)}><ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-            {rotating ? <button type="button" className={styles.ring} aria-label={userPaused ? "Resume announcements" : "Pause announcements"} aria-pressed={userPaused} onClick={() => setUserPaused(paused => !paused)}>
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <circle cx="10" cy="10" r="8" className={styles.ringTrack} />
-                <motion.circle cx="10" cy="10" r="8" className={styles.ringFill} strokeDasharray={RING} style={{ strokeDashoffset: dash }} />
+            <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)}><ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+            {rotating ? <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label={userPaused ? "Resume announcements" : "Pause announcements"} aria-pressed={userPaused} onClick={() => setUserPaused(paused => !paused)}>
+              <svg viewBox="0 0 20 20" className="size-5 -rotate-90 overflow-visible" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" className="fill-none stroke-current stroke-[1.75] [stroke-opacity:.22]" />
+                <motion.circle cx="10" cy="10" r="8" className="fill-none stroke-current stroke-[1.75] [stroke-linecap:round]" strokeDasharray={RING} style={{ strokeDashoffset: dash }} />
               </svg>
-              <span className={styles.ringIcon}>{userPaused ? <Play size={9} strokeWidth={2.4} aria-hidden="true" /> : <Pause size={9} strokeWidth={2.4} aria-hidden="true" />}</span>
+              <span className="absolute inset-0 grid place-items-center">{userPaused ? <Play size={9} strokeWidth={2.4} className="size-[9px] fill-current" aria-hidden="true" /> : <Pause size={9} strokeWidth={2.4} className="size-[9px] fill-current" aria-hidden="true" />}</span>
             </button> : null}
-            <button type="button" className={styles.icon} aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+            <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></button>
           </> : null}
-          {dismissible ? <button type="button" className={styles.icon} aria-label="Dismiss" onClick={dismiss}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button> : null}
+          {dismissible ? <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label="Dismiss" onClick={dismiss}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button> : null}
         </div>
       </div>
     </motion.section> : null}

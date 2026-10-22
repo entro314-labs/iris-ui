@@ -3,7 +3,7 @@
 A drop target and file picker with a file list that can run uploads with progress, retry and removal.
 
 ## When to use
-- Attaching or uploading files: source documents, receipts, images.
+- Attaching or uploading files: mail attachments, receipts, notes and images.
 - When you need per-file progress and failure reasons; pass `onUpload` and the rows track it.
 - Use `listPlacement="inside"` with `compactAt` for single-file or space-tight forms.
 
@@ -11,8 +11,8 @@ A drop target and file picker with a file list that can run uploads with progres
 ```js
 const { FileDropzone } = window.Arcade;
 h(FileDropzone, {
-  label: "Add source files",
-  accept: ".pdf,.csv,image/*",
+  label: "Attach to the reply",
+  accept: ".pdf,.md,image/*",
   maxFiles: 5,
   maxSize: 10 * 1024 * 1024,
   onUpload: async (item, { onProgress, signal }) => {
@@ -41,6 +41,4 @@ h(FileDropzone, {
 - The whole target is one button that opens the file picker; rows support arrow-key focus movement, and status changes are announced in a polite live region. Paste is accepted while the zone is hovered or focused.
 - Retry buttons only appear when `onUpload` is set and the row is `retryable`. Removing a row aborts its upload signal. Thumbnails for added images are object URLs, revoked on removal.
 - The dashed edge is an SVG stroke fitted to the perimeter; dragging adds a pointer-following glow. Reduced motion removes the shake, glow travel and row entrances.
-- Reads `--surface`, `--surface-muted`, `--border-strong`, `--accent`, `--danger`, `--success`, `--radius-surface`, `--radius-panel`.
-
-Source: arc-library `registry/components/file-dropzone`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--red`, `--green`, `--radius-surface`, `--radius-panel`. Rows hide the type icon below 300px of list width and Retry keeps only its icon below 440px.

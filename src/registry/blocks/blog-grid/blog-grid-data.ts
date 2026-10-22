@@ -1,4 +1,4 @@
-/** Sample posts for the blog grid. Photos and portraits live in public/media (credits in public/media/CREDITS.md). */
+/** Sample posts for the blog grid: the notdocs blog. Covers are one flat inline SVG; authors have no portraits, so the byline shows a plain circle. */
 
 export type BlogAuthor = { name: string; avatar?: string; role?: string };
 
@@ -18,110 +18,100 @@ export type BlogPost = {
   featured?: boolean;
 };
 
-const emma: BlogAuthor = { name: "Emma Collins", role: "Product designer", avatar: "" };
-const marcus: BlogAuthor = { name: "Marcus Johnson", role: "Frontend engineer", avatar: "" };
-const jasmine: BlogAuthor = { name: "Jasmine Brooks", role: "Design lead", avatar: "" };
-const daniel: BlogAuthor = { name: "Daniel Kim", role: "Backend engineer", avatar: "" };
-const sofia: BlogAuthor = { name: "Sofia Ramirez", role: "Operations lead", avatar: "" };
-const chloe: BlogAuthor = { name: "Chloe Nguyen", role: "Data analyst", avatar: "" };
-const nathan: BlogAuthor = { name: "Nathan Cole", role: "Engineering manager", avatar: "" };
+/** One flat cover in muted blue-grey shapes, shared by every sample post. */
+const cover = { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "Flat cover with a circle and a panel on a grey ground" };
+
+const katerina: BlogAuthor = { name: "Katerina Vlachou", role: "Product lead", avatar: "" };
+const stelios: BlogAuthor = { name: "Stelios Antoniou", role: "Backend engineer", avatar: "" };
+const nefeli: BlogAuthor = { name: "Nefeli Kontou", role: "Product designer", avatar: "" };
+const tomasz: BlogAuthor = { name: "Tomasz Wrona", role: "Frontend engineer", avatar: "" };
 
 export const blogCategories = ["Product", "Design", "Engineering", "Company"];
 
 export const blogPosts: BlogPost[] = [
   {
-    id: "quiet-software", featured: true, category: "Design", date: "2026-09-18", readTime: 7, author: jasmine,
-    title: "The case for quiet software",
-    excerpt: "Why we removed half the colors from our interface and people started finishing work faster.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A bright living room with timber beams, arched windows, and cream sofas" },
+    id: "files-in-your-repo", featured: true, category: "Product", date: "2026-10-06", readTime: 7, author: katerina, image: cover,
+    title: "Your workspace is a folder in your repo",
+    excerpt: "Pages, tasks and decisions are markdown files. People edit them in the browser, agents edit them over MCP, and nothing syncs.",
     body: [
-      "Last spring we ran an experiment. We took the busiest screen in the product and removed every color that did not carry meaning. Status stayed. Selection stayed. Everything else went neutral.",
-      "Nobody asked for it, and almost nobody noticed the change directly. What they noticed was that the screen felt easier. Task completion went up eleven percent in the first month.",
-      "Quiet does not mean empty. It means every element has a job, and the loud moments are saved for the things that need attention.",
+      "notdocs keeps every document as a markdown file in the project's git repository. The web editor, the CLI and the MCP server all write to the same files.",
+      "There is no second copy to keep in step, so there is one history: the commits. A change made by a person and a change made by an agent sit side by side in it.",
+      "Agents connect with a project token and appear as name@agent, so you can always see who wrote what.",
     ],
   },
   {
-    id: "offline-sync", category: "Engineering", date: "2026-09-12", readTime: 9, author: daniel,
-    title: "How offline sync actually works",
-    excerpt: "Conflict free replicated data, explained with the bugs we hit on the way to shipping it.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A white tiled building facade with curved balconies" },
-    body: ["Every edit you make is stored locally first and sent to the server when a connection is available. The hard part is what happens when two people change the same thing while apart.", "We use a sequence CRDT for text and last writer wins for simple fields, with a few careful exceptions we cover here."],
+    id: "sign-in-on-notdocs-dev", category: "Product", date: "2026-10-01", readTime: 2, author: tomasz, image: cover,
+    title: "Sign in straight from notdocs.dev",
+    excerpt: "In 1.6.0, /sign-in and /sign-up on notdocs.dev open the workspace. Before, they went to a separate page first.",
+    body: ["One less step between the site and your documents."],
   },
   {
-    id: "lisbon-offsite", category: "Company", date: "2026-09-04", readTime: 4, author: sofia,
-    title: "What we learned from a week in Lisbon",
-    excerpt: "Forty people, one shared roadmap, and no slides allowed. Notes from our autumn offsite.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "Terracotta rooftops of Lisbon running down to the river" },
-    body: ["We banned slides for the week. Every session started with a written memo and ten minutes of silent reading.", "It was the most productive offsite we have run, and the roadmap we left with has held up better than any before it."],
+    id: "print-preview", category: "Product", date: "2026-09-30", readTime: 3, author: nefeli, image: cover,
+    title: "Print or save any document as PDF",
+    excerpt: "1.5.0 adds a print preview, so a spec, a proposal or an invoice leaves the workspace as a clean page.",
+    body: ["Open the print preview from any document. Print it, or save it as PDF from the same dialog."],
   },
   {
-    id: "shared-views", category: "Product", date: "2026-08-28", readTime: 3, author: emma,
-    title: "Shared views are here",
-    excerpt: "Save a filter, name it, and share it with your team. Everyone sees the same thing, always current.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A home office with a wooden desk and deep green walls" },
-    body: ["Saved filters were the most requested feature of the year. Today they become shared views: name a view, pick who sees it, and it stays in sync as the data changes."],
+    id: "fits-a-phone", category: "Design", date: "2026-09-26", readTime: 5, author: nefeli, image: cover,
+    title: "The workspace fits a phone",
+    excerpt: "Reading a decision on the train should not take pinching and sideways scrolling. Since 1.5.0 it does not.",
+    body: ["Before 1.5.0 the workspace kept its desktop layout on small screens. Now documents use the full width of a phone."],
   },
   {
-    id: "type-scale", category: "Design", date: "2026-08-21", readTime: 6, author: jasmine,
-    title: "Choosing a type scale you will not regret",
-    excerpt: "Seven sizes, two weights, and the rules we use to keep them that way as the product grows.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "Curved stainless steel panels of the Walt Disney Concert Hall against a blue sky" },
-    body: ["A type scale is a promise. Every new size you add makes the next decision harder.", "We settled on seven sizes and two weights, and wrote down when each one is allowed."],
+    id: "typing-lost", category: "Engineering", date: "2026-09-24", readTime: 9, author: stelios, image: cover,
+    title: "At most 1.5 s of typing lost on a crash",
+    excerpt: "How the editor writes back to the file while you type, and what a server crash can still cost you.",
+    body: [
+      "The editor writes your changes back to the markdown file as you type. If the server stops mid sentence, you lose at most the last 1.5 s.",
+      "This post walks through where that number comes from.",
+    ],
   },
   {
-    id: "query-planner", category: "Engineering", date: "2026-08-14", readTime: 11, author: marcus,
-    title: "Making search ten times faster",
-    excerpt: "A new query planner, a smarter index, and one very embarrassing N plus one we found along the way.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "Layered mountain ridges under a warm evening sky" },
-    body: ["Search used to take around 400 milliseconds at the ninety fifth percentile. It now takes 38.", "Most of the gain came from the planner. The rest came from deleting code we should never have written."],
+    id: "seat-based-pricing", category: "Company", date: "2026-09-15", readTime: 4, author: katerina, image: cover,
+    title: "Why we moved to seat-based pricing",
+    excerpt: "The decision document, as accepted: Free at €0, Solo at €12/month for 3 seats, Team at €39/month for 10 seats.",
+    body: ["We wrote the pricing change as a decision in our own workspace. It moved from proposed to accepted on 15 Sep 2026, and this post is that document."],
   },
   {
-    id: "remote-rituals", category: "Company", date: "2026-08-06", readTime: 5, author: nathan,
-    title: "The rituals that keep a remote team close",
-    excerpt: "Written standups, demo Fridays and the one meeting we will never cancel.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A sunroom with a round dining table, plants, and windows on three sides" },
-    body: ["We work across nine time zones. The rituals that survive are the ones that respect that."],
+    id: "query-blocks", category: "Product", date: "2026-09-10", readTime: 5, author: tomasz, image: cover,
+    title: "One query block, five views",
+    excerpt: "Show the same tasks as a board, a table, a list, a calendar or a gallery, read straight from the files.",
+    body: ["A query block reads documents by type and status and lays them out. Switch the view and the files stay as they are."],
   },
   {
-    id: "usage-insights", category: "Product", date: "2026-07-30", readTime: 4, author: chloe,
-    title: "Usage insights for every workspace",
-    excerpt: "See which features your team relies on, where people get stuck, and what changed this week.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A calm alpine lake reflecting a rocky peak at golden hour" },
-    body: ["Admins can now open Insights from workspace settings. It shows adoption per feature, trends over time and a weekly summary by email."],
+    id: "decision-documents", category: "Design", date: "2026-09-03", readTime: 6, author: nefeli, image: cover,
+    title: "Designing the decision document",
+    excerpt: "Proposed, accepted, rejected, superseded. Four states and a date turned out to be enough.",
+    body: ["A decision is a markdown file with a status and a date in its frontmatter. The page shows the status first and the reasoning below it."],
   },
   {
-    id: "motion-rules", category: "Design", date: "2026-07-22", readTime: 8, author: emma,
-    title: "Motion should explain, not decorate",
-    excerpt: "Our rules for animation: every movement answers where something came from or where it went.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "Wavy terracotta walls rising toward a blue sky" },
-    body: ["If you cannot say what an animation explains, remove it. That single rule removed a third of our motion code."],
+    id: "agents-as-authors", category: "Engineering", date: "2026-08-27", readTime: 8, author: stelios, image: cover,
+    title: "Agents show up as name@agent",
+    excerpt: "claude-code@agent and docs-bot@agent edit the same documents as you, and their changes land in the same history.",
+    body: ["Every agent gets its own name, so a comment or a commit from an agent is never mistaken for one from a person."],
   },
   {
-    id: "postgres-upgrade", category: "Engineering", date: "2026-07-15", readTime: 10, author: daniel,
-    title: "Upgrading Postgres with zero downtime",
-    excerpt: "Logical replication, a dry run on a copy of production, and a cutover that took four seconds.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A long coastline with waves rolling onto a beach below green cliffs" },
-    body: ["We moved two terabytes to a new major version while customers kept working. Here is the runbook."],
+    id: "capydb-index", category: "Engineering", date: "2026-08-20", readTime: 6, author: stelios, image: cover,
+    title: "Why the hosted index runs on CapyDB",
+    excerpt: "The decision record behind our search index, from proposed to accepted.",
+    body: ["The hosted index needed its own Postgres. We wrote the options down as a decision and accepted CapyDB."],
   },
   {
-    id: "series-b", category: "Company", date: "2026-07-08", readTime: 3, author: sofia,
-    title: "Our next chapter",
-    excerpt: "We raised a Series B to build the calmest tool for teams. Here is what changes and what does not.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A calm sea at dusk with a low island on the horizon" },
-    body: ["The product stays the same price. The team doubles. The roadmap gets faster."],
+    id: "custom-domains", category: "Product", date: "2026-08-13", readTime: 3, author: tomasz, image: cover,
+    title: "Custom domains show a change at once",
+    excerpt: "1.4.0: point a public site at your own domain and the change shows right away.",
+    body: ["Custom domains come with the Team plan. Change one in settings and the public site answers on it at once."],
   },
   {
-    id: "keyboard-first", category: "Product", date: "2026-06-30", readTime: 5, author: marcus,
-    title: "A keyboard shortcut for everything",
-    excerpt: "Press question mark anywhere to see every shortcut, then make your own.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A grey armchair and ottoman with a knit throw in a dark green room" },
-    body: ["Every action in the product now has a shortcut, and you can remap any of them from settings."],
+    id: "status-colours", category: "Design", date: "2026-08-06", readTime: 4, author: nefeli, image: cover,
+    title: "Status colours that read at a glance",
+    excerpt: "Todo grey, doing wine, blocked rust, review ochre, done green, and why each one earned its place.",
+    body: ["Five task states, five colours. Everything else in the workspace stays in warm greys so the states stand out."],
   },
   {
-    id: "color-tokens", category: "Design", date: "2026-06-24", readTime: 6, author: jasmine,
-    title: "Naming color tokens by job, not by hue",
-    excerpt: "Why surface and border beat gray-100 and gray-200, and how we migrated four hundred files.",
-    image: { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Crect width='1600' height='1000' fill='%23e3e7ee'/%3E%3Crect x='0' y='640' width='1600' height='360' fill='%23d3d9e3'/%3E%3Ccircle cx='1180' cy='330' r='150' fill='%23c4ccd9'/%3E%3Crect x='220' y='420' width='420' height='320' rx='14' fill='%23cbd2de'/%3E%3C/svg%3E", alt: "A modern glass house beside a long pool under a clear sky" },
-    body: ["Semantic tokens let dark mode, high contrast and brand themes share one component codebase."],
+    id: "who-it-is-for", category: "Company", date: "2026-07-30", readTime: 3, author: katerina, image: cover,
+    title: "Who notdocs is for",
+    excerpt: "Indie hackers and small product teams who already ship with coding agents and keep their work in git.",
+    body: ["If your agents already edit your code, they can edit your specs and tasks too. That is the whole idea."],
   },
 ];

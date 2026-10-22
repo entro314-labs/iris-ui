@@ -23,24 +23,24 @@
     return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700'><rect width='1200' height='700' fill='#e3e8f0'/>" + shapes + "</svg>");
   }
   var posts = [
-    { id: 'citations', featured: true, category: 'Product', date: '2026-10-14', readTime: 6, author: { name: 'Maya Okafor', role: 'Product lead' },
-      title: 'Why every answer now shows its sources', excerpt: 'We stopped asking people to trust the model and started showing them the passage instead.',
+    { id: 'files-in-your-repo', featured: true, category: 'Product', date: '2026-10-06', readTime: 7, author: { name: 'Katerina Vlachou', role: 'Product lead' },
+      title: 'Your workspace is a folder in your repo', excerpt: 'Pages, tasks and decisions are markdown files. People edit them in the browser, agents edit them over MCP, and nothing syncs.',
       image: { src: cover(0), alt: 'Abstract cover with a circle and a bar' },
-      body: ['Last quarter we tracked how often people double checked an answer by hand. It was almost half the time.', 'Citations that open at the quoted line cut that in half within a month.'] },
-    { id: 'evals', category: 'Engineering', date: '2026-10-02', readTime: 9, author: { name: 'Daniel Sato', role: 'ML engineer' },
-      title: 'How we test answers before they ship', excerpt: 'A suite of 4,000 real questions runs on every model change.', image: { src: cover(1), alt: 'Abstract cover with two blocks' },
-      body: ['Every change to retrieval or prompts runs against a fixed set of questions with known answers.'] },
-    { id: 'quiet', category: 'Design', date: '2026-09-21', readTime: 5, author: { name: 'Lena Vogel', role: 'Design lead' },
-      title: 'Designing for the second visit', excerpt: 'The first session teaches the product. The second decides if people come back.', image: { src: cover(2), alt: 'Abstract cover with a mountain line' },
-      body: ['We redesigned the home screen around what people did last, not what we wanted to show them.'] },
-    { id: 'offsite', category: 'Company', date: '2026-09-08', readTime: 4, author: { name: 'Priya Raman', role: 'Operations' },
-      title: 'What we learned from a week without meetings', excerpt: 'Fewer syncs, more written updates, and one surprising side effect.', image: { src: cover(3), alt: 'Abstract cover with stacked bars' },
-      body: ['For one week in August the whole company cancelled recurring meetings.'] }
+      body: ['notdocs keeps every document as a markdown file in the project repository. The web editor, the CLI and the MCP server all write to the same files.', 'There is no second copy to keep in step, so there is one history: the commits.'] },
+    { id: 'typing-lost', category: 'Engineering', date: '2026-09-24', readTime: 9, author: { name: 'Stelios Antoniou', role: 'Backend engineer' },
+      title: 'At most 1.5 s of typing lost on a crash', excerpt: 'How the editor writes back to the file while you type.', image: { src: cover(1), alt: 'Abstract cover with two blocks' },
+      body: ['If the server stops mid sentence, you lose at most the last 1.5 s of typing.'] },
+    { id: 'fits-a-phone', category: 'Design', date: '2026-09-26', readTime: 5, author: { name: 'Nefeli Kontou', role: 'Product designer' },
+      title: 'The workspace fits a phone', excerpt: 'Reading a decision on the train should not take pinching and sideways scrolling.', image: { src: cover(2), alt: 'Abstract cover with a mountain line' },
+      body: ['Since 1.5.0 documents use the full width of a phone.'] },
+    { id: 'seat-based-pricing', category: 'Company', date: '2026-09-15', readTime: 4, author: { name: 'Katerina Vlachou', role: 'Product lead' },
+      title: 'Why we moved to seat-based pricing', excerpt: 'Free at €0, Solo at €12/month for 3 seats, Team at €39/month for 10 seats.', image: { src: cover(3), alt: 'Abstract cover with stacked bars' },
+      body: ['We wrote the pricing change as a decision in our own workspace and accepted it on 15 Sep 2026.'] }
   ];
   function Demo() {
     return h('div', { className: 'ax-frame' }, h(A.BlogGrid, {
-      title: 'Journal',
-      description: 'Product news, design notes and engineering deep dives from the Arcade team.',
+      title: 'The notdocs blog',
+      description: 'Release notes, design decisions and engineering write-ups from the notdocs team.',
       posts: posts,
       categories: ['Product', 'Design', 'Engineering', 'Company'],
       pageSize: 3

@@ -20,7 +20,7 @@
   function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
   function Demo() {
     return h(React.Fragment, null,
-      group('In an agent status row', h('div', { className: 'ax-msg' }, h('span', { className: 'ax-dot' }), h(A.Shimmer, null, 'Searching the Northwind knowledge base'))),
+      group('In an agent status row', h('div', { className: 'ax-msg' }, h('span', { className: 'ax-dot' }), h(A.Shimmer, null, 'Searching the notdocs workspace'))),
       group('Sizes inherit from the surrounding text', h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '20px' } },
         h(A.Shimmer, { className: 'ax-lg' }, 'Thinking'),
         h(A.Shimmer, { className: 'ax-sm' }, 'Drafting reply')

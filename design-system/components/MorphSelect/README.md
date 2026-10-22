@@ -12,15 +12,14 @@ A select whose trigger grows into its option list, with a gliding highlight, gro
 ```js
 const { MorphSelect } = window.Arcade;
 
-const [zone, setZone] = useState('zurich');
+const [zone, setZone] = useState('athens');
 h(MorphSelect, {
   label: 'Time zone',
   name: 'timezone',
   value: zone,
   onValueChange: setZone,
   items: [
-    { label: 'Europe', options: [{ value: 'london', label: 'London', meta: 'UTC+0' }, { value: 'zurich', label: 'Zurich', meta: 'UTC+1' }] },
-    { label: 'Americas', options: [{ value: 'nyc', label: 'New York', meta: 'UTC-5' }] }
+    { label: 'Europe', options: [{ value: 'lisbon', label: 'Lisbon', meta: 'UTC+0' }, { value: 'berlin', label: 'Berlin', meta: 'UTC+1' }, { value: 'athens', label: 'Athens', meta: 'UTC+2' }] }
   ]
 });
 ```
@@ -41,11 +40,11 @@ h(MorphSelect, {
 | `align` | `"start" \| "end"` | `"start"` | Edge that stays put while the surface grows. |
 | `name` | `string` | – | Adds a hidden input for form submission. |
 | `disabled` | `boolean` | `false` | Disables the trigger. |
+| `className` | `string` | – | Extra class on the root. |
 
 ## Notes
 - Keyboard: Enter, Space or arrows open; arrows skip disabled options; PageUp/PageDown move by eight; Home/End; Alt+ArrowUp picks and closes; typing jumps or filters; Escape closes and returns focus; Tab closes without picking.
 - The trigger is a combobox pointing at the active option; with search on, the input becomes the combobox. A polite live region announces result counts.
 - `icon` is a 20px mark; pass an avatar or a plain icon.
 - Reduced motion makes size changes instant and replaces the fly and roll with fades.
-
-Source: arc-library `registry/components/morph-select`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--line-soft`, `--ink-2`, `--ink-3`, `--shadow-resting`, `--shadow-floating`.

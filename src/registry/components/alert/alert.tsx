@@ -5,7 +5,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, type AnimationPlaybackControls, type HTMLMotionProps, type MotionProps, type TargetAndTransition, type Transition } from "motion/react";
 import { Check, Info as InfoCircle, TriangleAlert as WarningTriangle, CircleX as XmarkCircle, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./alert.module.css";
+import { cn } from "@/lib/utils";
 
 export type AlertTone = "info" | "success" | "warning" | "danger";
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
@@ -20,6 +20,7 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 type AlertBoxProps = Omit<AlertProps, "open"> & { reduce: boolean | null; animateIcon?: boolean };
 
 const icons = { info: InfoCircle, success: Check, warning: WarningTriangle, danger: XmarkCircle };
+const toneIcon = { info: "text-accent", success: "text-green", warning: "text-orange", danger: "text-red" } as const;
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
 const textOut: TargetAndTransition = { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: exitFast };
@@ -62,7 +63,7 @@ function HeightFrame({ className, reduce, morphKey, children }: { className?: st
     return () => { observer.disconnect(); controls?.stop(); };
   }, [height, reduce]);
   return <motion.div ref={frame} className={className} style={{ height }}>
-    <div ref={content} className={styles.content}>{children}</div>
+    <div ref={content} className="relative">{children}</div>
   </motion.div>;
 }
 
@@ -72,19 +73,19 @@ function AlertBox({ tone = "info", title, children, className, reduce, onDismiss
   const hasDetails = children !== undefined && children !== null && children !== false && children !== "";
   const enter: Transition = reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
   const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: enter };
-  return <div {...props} className={[styles.alert, styles[tone], className].filter(Boolean).join(" ")} role={tone === "danger" ? "alert" : "status"}>
+  return <div {...props} className={cn("flex items-start gap-3 rounded-control border border-line bg-surface p-4 shadow-resting", className)} role={tone === "danger" ? "alert" : "status"}>
     {/* A new tone morphs its icon in place; a newly shown alert gives the icon a small settle. */}
-    <motion.span className={styles.icon} initial={animateIcon && !reduce ? iconIn : false} animate={shown} transition={motionTokens.spring.snappy}>
-      <AnimatePresence mode="popLayout" initial={false}><Swap key={tone} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}><Icon width={18} height={18} aria-hidden="true"/></Swap></AnimatePresence>
+    <motion.span className={cn("relative mt-px grid size-[18px] flex-[0_0_auto] place-items-center [&_svg]:block", toneIcon[tone])} initial={animateIcon && !reduce ? iconIn : false} animate={shown} transition={motionTokens.spring.snappy}>
+      <AnimatePresence mode="popLayout" initial={false}><Swap key={tone} className="relative grid flex-[0_0_auto] place-items-center" initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}><Icon width={18} height={18} aria-hidden="true"/></Swap></AnimatePresence>
     </motion.span>
     {/* The copy column follows its content height, so longer or shorter messages never snap the alert. */}
-    <HeightFrame className={styles.copy} reduce={reduce} morphKey={`${title}\n${hasDetails}\n${text ?? ""}`}>
-      <strong className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></strong>
-      <AnimatePresence mode="popLayout" initial={false}>{hasDetails && <motion.p key="details" className={styles.description} {...swap}>
-        {text === null ? children : <AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={styles.line} {...swap}>{text}</Swap></AnimatePresence>}
+    <HeightFrame className="min-w-0 flex-1" reduce={reduce} morphKey={`${title}\n${hasDetails}\n${text ?? ""}`}>
+      <strong className="relative block text-(length:--text-sm) font-medium"><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className="block" {...swap}>{title}</Swap></AnimatePresence></strong>
+      <AnimatePresence mode="popLayout" initial={false}>{hasDetails && <motion.p key="details" className="relative mx-0 mt-1 mb-0 text-(length:--text-xs) text-ink-2" {...swap}>
+        {text === null ? children : <AnimatePresence mode="popLayout" initial={false}><Swap key={text} className="block" {...swap}>{text}</Swap></AnimatePresence>}
       </motion.p>}</AnimatePresence>
     </HeightFrame>
-    {onDismiss && <button type="button" className={styles.dismiss} aria-label={`Dismiss: ${title}`} onClick={onDismiss}><X width={16} height={16} strokeWidth={1.75} aria-hidden="true"/></button>}
+    {onDismiss && <button type="button" className="-my-[5px] mr-[-6px] ml-0 grid size-7 flex-[0_0_auto] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100" aria-label={`Dismiss: ${title}`} onClick={onDismiss}><X width={16} height={16} strokeWidth={1.75} aria-hidden="true"/></button>}
   </div>;
 }
 
@@ -100,7 +101,7 @@ export function Alert({ open, onDismiss, ...props }: AlertProps) {
   const exit: TargetAndTransition = { height: 0, opacity: 0, transition: reduce ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: exitFast } };
   // Presence collapses the height with the fade, so the content below closes the gap instead of jumping.
   return <AnimatePresence initial={false} onExitComplete={() => { if (open === undefined) onDismiss?.(); }}>
-    {isOpen && <motion.div key="alert" className={styles.presence} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={exit} transition={presence} ref={shell} onAnimationStart={() => setClip("hidden")} onAnimationComplete={() => setClip("")}>
+    {isOpen && <motion.div key="alert" className="min-w-0" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={exit} transition={presence} ref={shell} onAnimationStart={() => setClip("hidden")} onAnimationComplete={() => setClip("")}>
       <AlertBox {...props} reduce={reduce} onDismiss={dismiss} animateIcon/>
     </motion.div>}
   </AnimatePresence>;

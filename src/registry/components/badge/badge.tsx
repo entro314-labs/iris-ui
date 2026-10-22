@@ -3,8 +3,8 @@
 import { isValidElement, useEffect, useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, type AnimationPlaybackControls, type HTMLMotionProps, type TargetAndTransition, type Transition } from "motion/react";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./badge.module.css";
 
 export type BadgeTone = "neutral" | "success" | "info" | "warning" | "danger";
 export type BadgeSize = "sm" | "md";
@@ -14,6 +14,19 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   size?: BadgeSize;
   icon?: ReactNode;
 }
+
+/** Each tone tints its border and fill from one colour, which the hover state and the icon also read as `--badge-color`. */
+const tones: Record<BadgeTone, string> = {
+  neutral: "border-line bg-hover text-ink-2 [--badge-color:var(--ink-2)]",
+  success: "border-[color-mix(in_oklab,var(--green)_25%,var(--line))] bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] text-green [--badge-color:var(--green)]",
+  info: "border-[color-mix(in_oklab,var(--accent)_24%,var(--line))] bg-accent-tint text-accent-ink [--badge-color:var(--accent)]",
+  warning: "border-[color-mix(in_oklab,var(--orange)_27%,var(--line))] bg-[color-mix(in_oklab,var(--orange)_11%,var(--surface))] text-orange [--badge-color:var(--orange)]",
+  danger: "border-[color-mix(in_oklab,var(--red)_26%,var(--line))] bg-[color-mix(in_oklab,var(--red)_10%,var(--surface))] text-red [--badge-color:var(--red)]",
+};
+const sizes: Record<BadgeSize, string> = {
+  sm: "min-h-[22px] px-2 text-[11px]/none",
+  md: "text-xs/none",
+};
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
@@ -67,13 +80,18 @@ export function Badge({ tone = "neutral", size = "md", icon, className, children
     return () => { observer.disconnect(); controls?.stop(); };
   }, [width, reduce]);
   const enter: Transition = reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-  const classes = [styles.badge, styles[tone], styles[size], className].filter(Boolean).join(" ");
+  // Clip keeps the inline baseline while the pill morphs around swapped text.
+  const classes = cn(
+    "inline-flex min-h-[26px] items-center overflow-clip rounded-full border px-2.5 text-xs/none font-medium tracking-[-.01em] whitespace-nowrap transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:duration-instant",
+    "hover:border-[color-mix(in_oklab,var(--badge-color)_32%,var(--line))] hover:bg-[color-mix(in_oklab,var(--badge-color)_10%,var(--surface))]",
+    tones[tone], sizes[size], className,
+  );
   // The pill follows its content: text and icon swap in place while the width springs to the new size.
   return <span {...props} className={classes}>
-    <motion.span ref={body} className={styles.body} style={{ width }}>
-      <span ref={content} className={styles.content}>
-        {icon ? <span className={styles.icon} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={glyphKey} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOnly : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{icon}</Swap></AnimatePresence></span> : null}
-        {text === null ? children : <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={styles.text} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOnly : textOut} transition={enter}>{text}</Swap></AnimatePresence></span>}
+    <motion.span ref={body} className="block" style={{ width }}>
+      <span ref={content} className={cn("relative inline-flex w-max items-center", size === "sm" ? "gap-1" : "gap-[5px]")}>
+        {icon ? <span className="relative inline-flex flex-none items-center justify-center leading-none text-(--badge-color)" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={glyphKey} className="relative inline-flex items-center" initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOnly : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{icon}</Swap></AnimatePresence></span> : null}
+        {text === null ? children : <span className="relative inline-flex items-center"><AnimatePresence mode="popLayout" initial={false}><Swap key={text} className="block" initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOnly : textOut} transition={enter}>{text}</Swap></AnimatePresence></span>}
       </span>
     </motion.span>
   </span>;

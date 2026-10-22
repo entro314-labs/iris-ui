@@ -5,7 +5,7 @@ import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from
 import { Check, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform, type HTMLMotionProps, type MotionValue, type Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./filter-toolbar.module.css";
+import { cn } from "@/lib/utils";
 
 export interface FilterChip { id: string; label: string; value?: string; }
 /** One value a field can take. `hint` sits at the end of the row, for example a count. */
@@ -39,6 +39,8 @@ const blur = (px: number) => `blur(${px}px)`;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const toOption = (entry: string | FilterOption): FilterOption => typeof entry === "string" ? { value: entry } : entry;
 const optionText = (entry: FilterOption) => entry.label ?? entry.value;
+/** Press feedback for the chip and Clear all buttons: colours fade, the press springs back, and pressing shortens the scale to an instant. */
+const pressTransition = "[transition:background_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-instant)] active:[transition-timing-function:var(--ease-standard),var(--ease-standard),var(--ease-standard)] motion-reduce:transition-none";
 const textMotion = (reduced: boolean) => ({
   initial: reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: blur(motionTokens.blur.soft) },
   animate: { opacity: 1, y: 0, filter: blur(0) },
@@ -66,9 +68,9 @@ function MorphText({ text }: { text: string }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  return <motion.span className={styles.morphText} style={{ width }}>
-    <span ref={measure} className={styles.measure} aria-hidden="true">{text}</span>
-    <AnimatePresence mode="popLayout" initial={false}><motion.span key={text} className={styles.morphValue} {...textMotion(reduced)}>{text}</motion.span></AnimatePresence>
+  return <motion.span className="relative inline-flex overflow-x-clip overflow-y-visible align-bottom whitespace-nowrap" style={{ width }}>
+    <span ref={measure} className="pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap" aria-hidden="true">{text}</span>
+    <AnimatePresence mode="popLayout" initial={false}><motion.span key={text} className="inline-block flex-none whitespace-nowrap" {...textMotion(reduced)}>{text}</motion.span></AnimatePresence>
   </motion.span>;
 }
 
@@ -181,17 +183,18 @@ function MenuList({ rows, labelledBy, onChoose, onBack, onLeave, radio }: { rows
     // The highlight fades where it is; it keeps its place so the fade is visible.
     if (!list.current?.contains(event.relatedTarget as Node | null)) setHighlight(previous => previous && { ...previous, glide: false, ring: false, shown: false });
   }
-  return <div ref={list} className={styles.list} role="menu" aria-labelledby={labelledBy} data-current={present ? "" : undefined} onKeyDown={onKeyDown} onFocus={onFocus} onBlur={onBlur}
+  // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- roving menu: focus lands on one item at a time, never on the list
+  return <div ref={list} className="relative grid max-h-[min(20rem,55vh)] overflow-y-auto overscroll-contain [scrollbar-width:thin]" role="menu" aria-labelledby={labelledBy} data-current={present ? "" : undefined} onKeyDown={onKeyDown} onFocus={onFocus} onBlur={onBlur}
     onPointerLeave={() => { if (pointer.current && list.current?.contains(document.activeElement)) onLeave(); }}>
-    <motion.span className={styles.highlight} data-ring={highlight?.ring || undefined} aria-hidden="true" initial={false} animate={highlight ? { y: highlight.top, height: highlight.height, opacity: highlight.shown ? 1 : 0 } : { opacity: 0 }}
+    <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)_-_6px)] bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] opacity-0" data-ring={highlight?.ring || undefined} aria-hidden="true" initial={false} animate={highlight ? { y: highlight.top, height: highlight.height, opacity: highlight.shown ? 1 : 0 } : { opacity: 0 }}
       transition={{ default: highlight?.glide ? motionTokens.spring.snappy : still, opacity: { duration: reduced ? 0 : .08 } }} />
-    {rows.map((row, index) => <button key={row.key} type="button" className={styles.item} role={radio ? "menuitemradio" : "menuitem"} aria-checked={radio ? !!row.checked : undefined}
+    {rows.map((row, index) => <button key={row.key} type="button" className="relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)_-_6px)] border-0 bg-transparent px-2.5 text-left text-(length:--text-sm) tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent]" role={radio ? "menuitemradio" : "menuitem"} aria-checked={radio ? !!row.checked : undefined}
       tabIndex={index === current ? 0 : -1} data-row={row.key} data-text={row.label}
       onPointerMove={event => { pointer.current = true; if (document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true }); }}
       onClick={(event: MouseEvent<HTMLButtonElement>) => onChoose(row, event.detail === 0)}>
-      {row.icon ? <span className={styles.itemIcon} aria-hidden="true">{row.icon}</span> : null}
-      <span className={styles.itemLabel}>{row.label}</span>
-      {row.meta ? <span className={styles.itemMeta}>{row.meta}</span> : null}
+      {row.icon ? <span className="inline-flex min-w-4 flex-none items-center justify-center text-ink-2" aria-hidden="true">{row.icon}</span> : null}
+      <span className="min-w-0 flex-1 truncate">{row.label}</span>
+      {row.meta ? <span className="inline-flex max-w-[50%] min-w-0 flex-none items-center gap-1.5 text-(length:--text-xs) text-ink-3 tabular-nums">{row.meta}</span> : null}
     </button>)}
   </div>;
 }
@@ -344,10 +347,10 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
 
   const current = (entry: FilterField) => active.find(filter => filter.id === entry.id)?.value;
   const fieldRows: Row[] = fields.map(entry => ({ key: entry.id, label: entry.label, icon: entry.icon, drill: true,
-    meta: <>{current(entry) ? <span className={styles.metaValue}>{current(entry)}</span> : null}<ChevronRight size={15} strokeWidth={1.8} aria-hidden="true" /></> }));
+    meta: <>{current(entry) ? <span className="truncate">{current(entry)}</span> : null}<ChevronRight size={15} strokeWidth={1.8} aria-hidden="true" /></> }));
   const valueRows: Row[] = field ? field.options.map(toOption).map(entry => {
     const text = optionText(entry), checked = current(field) === text;
-    return { key: entry.value, label: text, icon: entry.icon, checked, meta: entry.hint != null || checked ? <>{entry.hint != null ? <span className={styles.hint}>{entry.hint}</span> : null}<span className={styles.check} data-on={checked || undefined}><Check size={15} strokeWidth={2} aria-hidden="true" /></span></> : null };
+    return { key: entry.value, label: text, icon: entry.icon, checked, meta: entry.hint != null || checked ? <>{entry.hint != null ? <span className="min-w-[2ch] text-right">{entry.hint}</span> : null}<span className={cn("inline-flex w-[15px] text-ink", checked ? "opacity-100" : "opacity-0")} data-on={checked || undefined}><Check size={15} strokeWidth={2} aria-hidden="true" /></span></> : null };
   }) : [];
   // Steps travel in the direction of the move: forward slides in from the end edge, back from the start edge.
   const step: Variants = {
@@ -356,33 +359,45 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
     exit: (dir: number) => reduced ? { opacity: 0, transition: still } : { opacity: 0, x: dir * -18, filter: blur(motionTokens.blur.subtle), transition: leave },
   };
 
-  return <div ref={root} className={styles.menu} data-state={phase} data-y={up ? "up" : "down"}
+  const closed = phase === "closed";
+  // The trigger is transparent and the surface behind it is the button's rounded rectangle. Opening springs that same
+  // surface to the panel size, so the button itself becomes the menu.
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the root is not a control; it catches Escape and focus leaving the trigger and panel inside it
+  return <div ref={root} className={cn("relative isolate inline-flex flex-none", !closed && "z-30")} data-state={phase} data-y={up ? "up" : "down"}
     onKeyDown={event => { if (event.key === "Escape" && phaseRef.current === "open") { event.preventDefault(); event.stopPropagation(); closeMenu("keyboard"); } }}
     onBlur={event => { const next = event.relatedTarget as Node | null; if (phaseRef.current === "open" && next && !root.current?.contains(next)) closeMenu(false); }}>
-    <button ref={trigger} type="button" className={styles.trigger} data-filter-trigger="" aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId} tabIndex={open ? -1 : undefined}
+    <button ref={trigger} type="button" className={cn("peer relative z-1 inline-flex min-h-control-sm cursor-pointer items-center rounded-control border border-transparent bg-transparent px-3 text-(length:--text-sm) leading-body font-medium tracking-body whitespace-nowrap text-ink [-webkit-tap-highlight-color:transparent]", open && "pointer-events-none")} data-filter-trigger="" aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId} tabIndex={open ? -1 : undefined}
       onClick={event => { if (phaseRef.current !== "open") openMenu(event.detail === 0 ? "first" : "panel"); }}
       onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); openMenu(event.key === "ArrowDown" ? "first" : "last"); } }}>
-      <motion.span className={styles.face} style={faceStyle}>
+      <motion.span className="inline-flex items-center gap-2 [&_svg]:flex-none" style={faceStyle}>
         <Plus size={15} strokeWidth={1.8} aria-hidden="true" />{label}
       </motion.span>
     </button>
-    <motion.div className={styles.surface} style={{ left, width, height }}>
-      <motion.div ref={panel} id={panelId} className={styles.panel} role="dialog" aria-labelledby={titleId} tabIndex={-1} inert={!open} style={{ x: panelX }} onKeyDown={onPanelKeyDown}>
+    {/* clip, not hidden: focus and scripts cannot scroll the panel inside the growing shape. The trigger anchors the panel,
+        so a press answers in color and never scales. */}
+    <motion.div className={cn(
+      "absolute top-0 z-0 box-border overflow-clip border border-line [transition:background-color_var(--duration-fast)_var(--ease-standard),border-radius_var(--duration-spring)_var(--ease-spring),box-shadow_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none",
+      up && "top-auto bottom-0",
+      open ? "rounded-panel bg-surface shadow-floating" : "rounded-control bg-surface",
+      closed && "peer-hover:bg-hover peer-hover:shadow-resting peer-active:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)]",
+    )} style={{ left, width, height }}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal panel that grows out of its trigger; <dialog> would bring its own top layer and focus handling */}
+      <motion.div ref={panel} id={panelId} className={cn("absolute top-0 left-0 w-[min(var(--filter-menu-width,16rem),calc(100vw_-_var(--space-8)))] p-1.5 outline-none", up && "top-auto bottom-0", closed && "invisible")} role="dialog" aria-labelledby={titleId} tabIndex={-1} inert={!open} style={{ x: panelX }} onKeyDown={onPanelKeyDown}>
         <motion.div style={contentStyle}>
-          <div className={styles.head}>
+          <div className={cn("flex h-8 items-center pr-2 pl-2.5", up && "mt-1")}>
             <AnimatePresence initial={false}>
-              {field ? <motion.button key="back" type="button" className={styles.back} aria-label="Back to fields" onClick={event => goBack(event.detail === 0)}
+              {field ? <motion.button key="back" type="button" className="-ml-1.5 grid size-7 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none" aria-label="Back to fields" onClick={event => goBack(event.detail === 0)}
                 initial={reduced ? { opacity: 0, width: 28, marginRight: 2 } : { opacity: 0, width: 0, marginRight: 0, scale: .6 }} animate={{ opacity: 1, width: 28, marginRight: 2, scale: 1 }}
                 exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, width: 0, marginRight: 0, scale: .6, transition: { ...motionTokens.spring.snappy, opacity: leave } }}
                 transition={reduced ? fade : { ...motionTokens.spring.snappy, opacity: enter }}><ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" /></motion.button> : null}
             </AnimatePresence>
-            <span className={styles.title} id={titleId}>
-              <AnimatePresence mode="popLayout" initial={false}><motion.span key={field?.id ?? "fields"} className={styles.titleText} {...textMotion(reduced)}>{field ? field.label : label}</motion.span></AnimatePresence>
+            <span className="relative flex min-w-0 text-(length:--text-sm) font-medium tracking-body whitespace-nowrap text-ink" id={titleId}>
+              <AnimatePresence mode="popLayout" initial={false}><motion.span key={field?.id ?? "fields"} className="block" {...textMotion(reduced)}>{field ? field.label : label}</motion.span></AnimatePresence>
             </span>
           </div>
-          <div className={styles.stage}>
+          <div className="relative mt-0.5">
             <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-              <motion.div key={field?.id ?? "fields"} className={styles.step} custom={direction} variants={step} initial="enter" animate="center" exit="exit">
+              <motion.div key={field?.id ?? "fields"} className="w-full" custom={direction} variants={step} initial="enter" animate="center" exit="exit">
                 {field
                   ? <MenuList rows={valueRows} labelledBy={titleId} radio onChoose={chooseValue} onBack={goBack} onLeave={() => panel.current?.focus({ preventScroll: true })} />
                   : <MenuList rows={fieldRows} labelledBy={titleId} onChoose={chooseField} onLeave={() => panel.current?.focus({ preventScroll: true })} />}
@@ -420,6 +435,8 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
   // Each chip sits in a slot whose width grows or collapses, so the chips beside it, the toolbar, and its
   // actions all follow in the normal flow. While the slot moves it clips, and the chip keeps its natural width.
   // (Popping chips out of the flow would glide the chips but snap the width of a content-sized toolbar.)
+  // The slot clips with a pill radius while it opens, so a growing chip reads as a pill stretching out, never as a hard cut.
+  const slotClass = "inline-flex max-w-full min-w-0 flex-none rounded-full";
   const slot = (gap: number): HTMLMotionProps<"span"> => ({
     initial: reduced ? false : { width: 0, marginRight: -gap, overflow: "clip", "--slot-moving": 1 },
     animate: { width: "auto", marginRight: 0, transitionEnd: { overflow: "visible", "--slot-moving": 0 } },
@@ -435,26 +452,30 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
   const text = reduced ? { ...textMotion(true), initial: false as const } : textMotion(false);
   // The note waits for the leaving chips to fade before it rises in.
   const emptyText = reduced ? text : { ...text, transition: { ...enter, delay: motionTokens.duration.instant * .75 } };
-  return <div ref={root} className={styles.toolbar} role="group" aria-label={label}>
-    <motion.div className={styles.frame} style={{ height: frameHeight }}>
-      <div ref={list} className={styles.chips}>
+  // In a column the frame must size from its height, not a zero flex basis, or its spring is ignored and a new line of chips snaps.
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of chips and actions, not form fields; a fieldset would add form semantics and min-content sizing
+  return <div ref={root} className="relative flex min-h-control-lg items-start justify-between gap-4 rounded-panel border border-line bg-surface px-4 py-3 max-[520px]:flex-col max-[520px]:items-stretch" role="group" aria-label={label}>
+    {/* The frame springs to the chip list height, so a new line of chips opens the toolbar instead of snapping it. */}
+    <motion.div className="min-w-0 flex-1 max-[520px]:flex-none" style={{ height: frameHeight }}>
+      <div ref={list} className="relative flex min-h-control-sm min-w-0 flex-wrap items-center gap-2">
         <AnimatePresence initial={false}>
-          {filters.map((filter, index) => <motion.span className={styles.slot} key={filter.id} {...slot(8)}><motion.span className={styles.chip} {...chip}><span className={styles.chipLabel}>{filter.label}{filter.value ? <span className={styles.value}><span className={styles.separator}> · </span><MorphText text={filter.value} /></span> : null}</span><button type="button" data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}><X size={14} strokeWidth={1.8} aria-hidden="true" /></button></motion.span></motion.span>)}
+          {filters.map((filter, index) => <motion.span className={slotClass} key={filter.id} {...slot(8)}><motion.span className="inline-flex max-w-[calc(100%_+_var(--slot-moving,0)_*_100vw)] min-h-control-sm flex-none items-center gap-2 rounded-full border border-line bg-hover pr-2 pl-3 text-(length:--text-xs) text-ink-2" {...chip}><span className="overflow-x-clip overflow-y-visible text-ellipsis whitespace-nowrap">{filter.label}{filter.value ? <span className="font-medium text-ink"><span className="font-normal text-ink-2"> · </span><MorphText text={filter.value} /></span> : null}</span><button type="button" className={cn("grid size-6 flex-[0_0_24px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 hover:bg-line hover:text-ink motion-safe:active:[transform:scale(.96)]", pressTransition)} data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}><X size={14} strokeWidth={1.8} aria-hidden="true" /></button></motion.span></motion.span>)}
         </AnimatePresence>
         {/* The empty note sits over the leading edge instead of in the flow, so it fades in where the chips were rather than riding their collapsing slots across the row. */}
         <AnimatePresence initial={false}>
-          {filters.length ? null : <motion.span key="empty" className={styles.empty} {...emptyText}>No filters applied</motion.span>}
+          {filters.length ? null : <motion.span key="empty" className="pointer-events-none absolute top-0 bottom-0 left-0 flex max-w-full items-center overflow-hidden text-(length:--text-sm) whitespace-nowrap text-ink-3" {...emptyText}>No filters applied</motion.span>}
         </AnimatePresence>
       </div>
     </motion.div>
-    <div className={styles.actions}>
+    <div className="inline-flex flex-[0_0_auto] items-center gap-3 max-[520px]:justify-end">
       {addFilter ? <FilterMenu fields={addFilter.fields} onSelect={addFilter.onAdd} active={filters} label={addFilter.label} align={addFilter.align} /> : null}
       {children}
       <AnimatePresence initial={false}>
-        {filters.length > 0 ? <motion.span key="clear" className={styles.slot} {...slot(12)}><button className={styles.clear} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className={styles.clearText} {...text}>Clear all</motion.span></button></motion.span> : null}
+        {filters.length > 0 ? <motion.span key="clear" className={slotClass} {...slot(12)}><button className={cn("min-h-control-sm cursor-pointer rounded-control border-0 bg-transparent px-3 text-(length:--text-sm) leading-body tracking-body whitespace-nowrap text-ink-3 hover:bg-hover hover:text-ink motion-safe:active:[transform:scale(.97)]", pressTransition)} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className="block" {...text}>Clear all</motion.span></button></motion.span> : null}
       </AnimatePresence>
     </div>
-    <span className={styles.srOnly} role="status">{message}</span>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+    <span className="sr-only" role="status">{message}</span>
   </div>;
 }
 

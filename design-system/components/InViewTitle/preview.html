@@ -17,18 +17,18 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   var VARIANTS = [
-    { v: 'blur', label: 'blur (default)', text: 'Everything your team shipped' },
-    { v: 'word', label: 'word', text: 'Built for the busy middle' },
-    { v: 'line', label: 'line', text: 'Plans that stay current', lines: ['Plans that', 'stay current'] },
-    { v: 'tracking', label: 'tracking', text: 'Quiet by default' },
-    { v: 'wipe', label: 'wipe', text: 'From draft to done' }
+    { v: 'blur', label: 'blur (default)', text: 'Every contact. One record.' },
+    { v: 'word', label: 'word', text: 'The desk decides what runs' },
+    { v: 'line', label: 'line', text: 'One Postgres per cell', lines: ['One Postgres', 'per cell'] },
+    { v: 'tracking', label: 'tracking', text: 'Home happens here' },
+    { v: 'wipe', label: 'wipe', text: 'One letter on stage' }
   ];
   function Demo() {
     var s = useState(0), run = s[0], setRun = s[1];
     return h(React.Fragment, null,
       h('div', { className: 'ax-head' },
         h('span', { className: 'ax-label' }, 'Each title reveals when it scrolls into view'),
-        h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () { setRun(run + 1); } }, 'Replay')
+        h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setRun(run + 1); } }, 'Replay')
       ),
       h('div', { className: 'ax-grid' }, VARIANTS.map(function (item) {
         return h('div', { key: item.v, className: 'ax-item' },

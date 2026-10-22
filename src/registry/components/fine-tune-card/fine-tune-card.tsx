@@ -42,6 +42,7 @@ function ScrubField({
     >
       {/* scrub handle */}
       <span
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the field label is the handle: dragging it scrubs the number in the input beside it, which a range input cannot do
         role="slider"
         aria-label={label}
         aria-valuenow={value}
@@ -49,7 +50,7 @@ function ScrubField({
         aria-valuemax={max}
         tabIndex={0}
         onPointerDown={(e) => {
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
+          e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, v: value };
         }}
         onPointerMove={(e) => {
@@ -136,10 +137,10 @@ const FIELDS: FineTuneField[] = [
   { key: "opacity", label: "Opacity", value: 100, min: 0, max: 100, suffix: "%" },
 ];
 
-const OPTIONS = ["Seasonal", "Classic", "Limited"];
+const OPTIONS = ["Room", "Studio", "Apartment"];
 
 const DEFAULT_LABELS: FineTuneCardLabels = {
-  title: "Flavor card",
+  title: "Listing card",
   layout: "Layout",
   type: "Type",
   placeholder: "Select type",
@@ -203,7 +204,7 @@ export default function FineTuneCard({
   return (
     <div className="relative w-full max-w-60 rounded-card bg-surface shadow-raised">
       {/* header */}
-      <div className="primitive-card-bar flex items-center justify-between border-b border-line">
+      <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
         <span className="text-[13px] font-medium text-ink">{text.title}</span>
         {done ? (
           <span
@@ -238,7 +239,7 @@ export default function FineTuneCard({
       </div>
 
       {/* layout section */}
-      <div className="primitive-card-pad flex flex-col gap-2 border-b border-line">
+      <div className="flex flex-col gap-2 border-b border-line p-3">
         <p className="text-[12.5px] font-medium text-ink">{text.layout}</p>
         {/* segmented control: gray track, raised white thumb */}
         <div className="relative grid grid-cols-3 rounded-control bg-field p-0.5">
@@ -286,7 +287,7 @@ export default function FineTuneCard({
       </div>
 
       {/* interaction section */}
-      <div className="primitive-card-footer flex items-center justify-between">
+      <div className="flex items-center justify-between p-2.5">
         <span className="text-[12px] text-ink-3">{text.type}</span>
         <div className="relative -mr-0.5 w-30">
           <button

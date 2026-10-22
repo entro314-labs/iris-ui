@@ -22,12 +22,10 @@ h(SignIn, {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `demoCode` | `string` | `"123456"` | The code the simulated email contains; entering anything else shows an error. |
-| `onSignIn` | `(account: { name, email, photo? }, method: SignInMethod) => void` | none | Called once the simulated sign in succeeds. |
+| `onSignIn` | `(account: { name, email, photo? }, method: "Email code" \| "Passkey" \| "Google" \| "Apple" \| "GitHub") => void` | none | Called once the simulated sign in succeeds. |
 
 ## Notes
 - This block is a self-contained simulation: sending the email, verifying the code, passkeys and providers are all faked with timers. To connect a real backend, fork the block and replace the timers with your calls.
-- Steps: email (validated on submit, with a domain typo suggestion), code (Arc `OtpInput`, 30 second resend countdown), done (avatar and account). Focus moves to the field or heading of each step and status is announced politely.
-- Hard-coded content: the heading reads "Sign in to Arcade" with no prop to change it. The provider row always shows Google, Apple and GitHub with their official marks. Known teammates resolve to sample portraits under `/media/people/`, which are not shipped with Arcade; the Avatar falls back to initials when they fail to load.
+- Steps: email (validated on submit, with a domain typo suggestion), code (`OtpInput`, 30 second resend countdown), done (avatar and account). Focus moves to the field or heading of each step and status is announced politely.
+- Hard-coded content: the sample product is CapyDB, so the heading reads "Sign in to CapyDB" with no prop to change it; fork the block to name your product. The provider row always shows Google, Apple and GitHub with their official marks. Addresses that start with a sample teammate's first name (stelios@, katerina@…) resolve to that full name; anyone else gets a name from the address. Avatars show initials.
 - Motion: steps slide and blur across, the avatar morphs between steps. Reduced motion keeps only fades.
-
-Source: arc-library `registry/blocks/sign-in`

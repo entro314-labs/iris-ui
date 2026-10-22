@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import GlideMenu from "@/registry/components/glide-menu/glide-menu";
 
 /* ─────────────────────────────────────────────────────────
@@ -32,7 +33,7 @@ const STRENGTH: Record<Strength, { label: string; color: string; rank: number }>
 };
 
 // A single mid-lightness base hue per tag. Background, text, and border are
-// derived from this via color-mix() against the theme tokens in .records-tag,
+// derived from this via color-mix() against the theme tokens in Tag,
 // so the chips adapt to light and dark automatically (same pattern as FilterTable).
 type TagColor = { base: string };
 
@@ -50,18 +51,22 @@ const TAG_PALETTE: Record<string, TagColor> = {
 };
 
 const TAG_COLORS: Record<string, TagColor> = {
-  B2B: TAG_PALETTE.amber,
-  B2C: TAG_PALETTE.lime,
-  Cafe: TAG_PALETTE.red,
-  Catering: TAG_PALETTE.magenta,
-  "Dairy-free": TAG_PALETTE.cyan,
-  Gelato: TAG_PALETTE.purple,
-  Imports: TAG_PALETTE.orange,
-  Local: TAG_PALETTE.green,
-  Seasonal: TAG_PALETTE.yellow,
-  Sorbet: TAG_PALETTE.pink,
-  Vegan: TAG_PALETTE.lime,
-  Wholesale: TAG_PALETTE.amber,
+  "Pre-seed": TAG_PALETTE.amber,
+  Seed: TAG_PALETTE.lime,
+  "Series A": TAG_PALETTE.purple,
+  "Series B+": TAG_PALETTE.magenta,
+  Growth: TAG_PALETTE.orange,
+  SaaS: TAG_PALETTE.cyan,
+  B2B: TAG_PALETTE.yellow,
+  Marketplaces: TAG_PALETTE.pink,
+  "Deep tech": TAG_PALETTE.red,
+  Climate: TAG_PALETTE.green,
+  Energy: TAG_PALETTE.yellow,
+  Fintech: TAG_PALETTE.cyan,
+  "AI/ML": TAG_PALETTE.purple,
+  DevTools: TAG_PALETTE.red,
+  Mobility: TAG_PALETTE.orange,
+  Generalist: TAG_PALETTE.green,
 };
 
 export type RecordRow = {
@@ -73,82 +78,79 @@ export type RecordRow = {
   website?: string;
 };
 
+/* a FundDaddy register: fictional investor firms with their stage and focus */
 const INITIAL_ROWS: RecordRow[] = [
-  { id: "aurora", name: "Aurora Scoops — Reykjavík", tags: ["Gelato", "Seasonal"], last: "9 days ago", strength: "strong", website: "aurora-scoops.example.com" },
-  { id: "kumo", name: "Kumo Creamery — Tokyo", tags: ["B2C", "Cafe", "Vegan"], last: "3 weeks ago", strength: "strong", website: "kumo-creamery.example.com" },
-  { id: "sol-nieve", name: "Sol y Nieve — Buenos Aires", tags: ["Gelato", "Local"], last: "2 months ago", strength: "weak", website: "sol-y-nieve.example.com" },
-  { id: "maple-orbit", name: "Maple Orbit — Montréal", tags: ["B2B", "Wholesale", "Seasonal"], last: "15 days ago", strength: "weak", website: "maple-orbit.example.com" },
-  { id: "blue-fig", name: "Blue Fig Gelato — Florence", tags: ["Gelato", "Cafe"], last: "over 1 year ago", strength: "veryweak", website: "blue-fig.example.com" },
-  { id: "sahara-swirl", name: "Sahara Swirl — Marrakech", tags: ["Sorbet", "Local"], last: "5 months ago", strength: "veryweak" },
-  { id: "cloudberry", name: "Cloudberry Cone — Helsinki", tags: ["Dairy-free", "Seasonal"], last: "No contact", strength: "none", website: "cloudberry-cone.example.com" },
-  { id: "palm-sugar", name: "Palm Sugar Creamery — Bangkok", tags: ["B2C", "Vegan"], last: "3 months ago", strength: "veryweak", website: "palm-sugar.example.com" },
-  { id: "cape-vanilla", name: "Cape Vanilla Co. — Cape Town", tags: ["Wholesale", "Imports"], last: "over 1 year ago", strength: "veryweak", website: "cape-vanilla.example.com" },
-  { id: "andes-snow", name: "Andes Snow Creamery — Quito", tags: ["Gelato", "Catering"], last: "almost 2 years ago", strength: "veryweak" },
-  { id: "tasman-sea", name: "Tasman Sea Gelato — Hobart", tags: ["Gelato", "Local"], last: "2 months ago", strength: "weak", website: "tasman-sea.example.com" },
-  { id: "silk-road", name: "Silk Road Sorbet — Tbilisi", tags: ["Sorbet", "Imports"], last: "about 1 month ago", strength: "weak", website: "silk-road.example.com" },
-  { id: "rosewater", name: "Rosewater Kulfi — Jaipur", tags: ["B2C", "Seasonal"], last: "2 months ago", strength: "veryweak" },
-  { id: "lumen", name: "Lumen Soft Serve — Copenhagen", tags: ["Dairy-free", "Cafe"], last: "8 months ago", strength: "weak", website: "lumen-soft-serve.example.com" },
-  { id: "cacao-norte", name: "Cacao Norte — Oaxaca", tags: ["B2B", "Local", "Wholesale"], last: "about 2 years ago", strength: "none", website: "cacao-norte.example.com" },
-  { id: "pine-pistachio", name: "Pine & Pistachio — Istanbul", tags: ["Gelato", "Catering"], last: "about 1 month ago", strength: "veryweak" },
-  { id: "ember-cone", name: "Ember Cone Company — Seoul", tags: ["B2C", "Vegan"], last: "15 days ago", strength: "weak", website: "ember-cone.example.com" },
-  { id: "coral-coast", name: "Coral Coast Sorbet — Honolulu", tags: ["Sorbet", "Local"], last: "9 days ago", strength: "strong", website: "coral-coast.example.com" },
-  { id: "sunbird", name: "Sunbird Gelateria — Lisbon", tags: ["Gelato", "Cafe"], last: "over 2 years ago", strength: "none", website: "sunbird.example.com" },
-  { id: "mooncake", name: "Mooncake Ice Cream — Singapore", tags: ["B2B", "Wholesale"], last: "about 1 month ago", strength: "veryweak", website: "mooncake-ice-cream.example.com" },
-  { id: "juniper", name: "Juniper & Cream — Vancouver", tags: ["Dairy-free", "Catering"], last: "No contact", strength: "none" },
-  { id: "mango-moon", name: "Mango Moon Gelato — Nairobi", tags: ["Sorbet", "Vegan"], last: "almost 2 years ago", strength: "veryweak", website: "mango-moon.example.com" },
-  { id: "fjord-fizz", name: "Fjord Fizz Ice — Oslo", tags: ["Dairy-free", "Seasonal"], last: "No contact", strength: "none" },
-  { id: "pampa", name: "Pampa Creamery — Córdoba", tags: ["B2C", "Local"], last: "12 months ago", strength: "veryweak", website: "pampa-creamery.example.com" },
-  { id: "lotus-leaf", name: "Lotus Leaf Scoops — Hanoi", tags: ["Vegan", "Cafe"], last: "15 days ago", strength: "weak" },
-  { id: "saffron-sky", name: "Saffron Sky Kulfi — Dubai", tags: ["Imports", "Catering"], last: "almost 2 years ago", strength: "veryweak", website: "saffron-sky.example.com" },
-  { id: "alpine-churn", name: "Alpine Churn — Zürich", tags: ["B2B", "Gelato", "Wholesale"], last: "4 days ago", strength: "strong", website: "alpine-churn.example.com" },
-  { id: "monsoon-mango", name: "Monsoon Mango — Mumbai", tags: ["Sorbet", "Vegan", "Catering"], last: "18 days ago", strength: "weak", website: "monsoon-mango.example.com" },
-  { id: "cedar-spoon", name: "Cedar Spoon — Beirut", tags: ["Cafe", "Local", "Seasonal"], last: "6 days ago", strength: "strong", website: "cedar-spoon.example.com" },
-  { id: "baltic-berry", name: "Baltic Berry — Tallinn", tags: ["Dairy-free", "Seasonal", "B2C"], last: "5 weeks ago", strength: "weak", website: "baltic-berry.example.com" },
-  { id: "delta-dairy", name: "Delta Dairy Works — New Orleans", tags: ["B2B", "Wholesale", "Local"], last: "2 days ago", strength: "strong", website: "delta-dairy.example.com" },
-  { id: "yuzu-yard", name: "Yuzu Yard — Kyoto", tags: ["Sorbet", "Cafe", "Seasonal"], last: "11 days ago", strength: "strong", website: "yuzu-yard.example.com" },
-  { id: "copper-cone", name: "Copper Cone — Melbourne", tags: ["Gelato", "Cafe", "B2C"], last: "about 1 month ago", strength: "weak", website: "copper-cone.example.com" },
-  { id: "mint-medina", name: "Mint Medina — Tunis", tags: ["Dairy-free", "Vegan", "Local"], last: "No contact", strength: "none" },
-  { id: "glacier-grove", name: "Glacier Grove — Anchorage", tags: ["Seasonal", "Local", "Catering"], last: "7 weeks ago", strength: "weak", website: "glacier-grove.example.com" },
-  { id: "orchard-cloud", name: "Orchard Cloud — Lyon", tags: ["Gelato", "Seasonal", "Cafe"], last: "5 days ago", strength: "strong", website: "orchard-cloud.example.com" },
-  { id: "tamarind-tide", name: "Tamarind Tide — Chennai", tags: ["Vegan", "Sorbet", "B2C"], last: "9 months ago", strength: "veryweak", website: "tamarind-tide.example.com" },
-  { id: "amber-scoop", name: "Amber Scoop — Prague", tags: ["Gelato", "B2B"], last: "over 1 year ago", strength: "none" },
-  { id: "boreal-batch", name: "Boreal Batch — Yellowknife", tags: ["Dairy-free", "Local", "Seasonal"], last: "8 days ago", strength: "strong", website: "boreal-batch.example.com" },
-  { id: "coconut-commons", name: "Coconut Commons — Manila", tags: ["Vegan", "B2C", "Cafe"], last: "24 days ago", strength: "weak", website: "coconut-commons.example.com" },
-  { id: "dolomite-dairy", name: "Dolomite Dairy — Bolzano", tags: ["Gelato", "Wholesale"], last: "3 days ago", strength: "strong", website: "dolomite-dairy.example.com" },
-  { id: "equator-cream", name: "Equator Cream — Kampala", tags: ["B2B", "Catering", "Local"], last: "10 months ago", strength: "veryweak", website: "equator-cream.example.com" },
-  { id: "hibiscus-house", name: "Hibiscus House — Accra", tags: ["Sorbet", "Cafe"], last: "6 weeks ago", strength: "weak", website: "hibiscus-house.example.com" },
-  { id: "lagoon-ladle", name: "Lagoon Ladle — Venice", tags: ["Gelato", "Seasonal", "Catering"], last: "7 days ago", strength: "strong", website: "lagoon-ladle.example.com" },
-  { id: "midnight-milk", name: "Midnight Milk — Tromsø", tags: ["Dairy-free", "Vegan", "Wholesale"], last: "No contact", strength: "none" },
-  { id: "nomad-nougat", name: "Nomad Nougat — Ulaanbaatar", tags: ["Imports", "B2B"], last: "almost 2 years ago", strength: "none", website: "nomad-nougat.example.com" },
-  { id: "olive-snow", name: "Olive Snow — Athens", tags: ["Gelato", "Cafe", "Local"], last: "4 days ago", strength: "strong", website: "olive-snow.example.com" },
-  { id: "pacific-pear", name: "Pacific Pear — Valparaíso", tags: ["Sorbet", "Seasonal"], last: "2 months ago", strength: "weak", website: "pacific-pear.example.com" },
-  { id: "quartz-cone", name: "Quartz Cone — Denver", tags: ["B2C", "Wholesale"], last: "10 days ago", strength: "strong", website: "quartz-cone.example.com" },
-  { id: "red-lantern", name: "Red Lantern Creamery — Taipei", tags: ["Cafe", "Vegan"], last: "about 1 month ago", strength: "weak", website: "red-lantern.example.com" },
-  { id: "salt-silk", name: "Salt & Silk — Muscat", tags: ["Imports", "Catering", "Gelato"], last: "8 months ago", strength: "veryweak", website: "salt-and-silk.example.com" },
-  { id: "tropic-churn", name: "Tropic Churn — San Juan", tags: ["Sorbet", "Local", "B2C"], last: "6 days ago", strength: "strong", website: "tropic-churn.example.com" },
-  { id: "umber-cream", name: "Umber Cream — Warsaw", tags: ["B2B", "Wholesale", "Cafe"], last: "5 weeks ago", strength: "weak", website: "umber-cream.example.com" },
-  { id: "vanilla-vale", name: "Vanilla Vale — Antananarivo", tags: ["Imports", "Local"], last: "No contact", strength: "none" },
-  { id: "willow-whip", name: "Willow Whip — Portland", tags: ["Dairy-free", "Vegan", "Cafe"], last: "3 days ago", strength: "strong", website: "willow-whip.example.com" },
-  { id: "zenith-gelato", name: "Zenith Gelato — Auckland", tags: ["Gelato", "Seasonal"], last: "3 weeks ago", strength: "weak", website: "zenith-gelato.example.com" },
-  { id: "apricot-atlas", name: "Apricot Atlas — Algiers", tags: ["Sorbet", "Imports"], last: "11 months ago", strength: "veryweak", website: "apricot-atlas.example.com" },
-  { id: "black-sesame", name: "Black Sesame Social — Bandung", tags: ["Vegan", "Cafe", "B2C"], last: "9 days ago", strength: "strong", website: "black-sesame.example.com" },
-  { id: "crimson-clover", name: "Crimson Clover — Brussels", tags: ["Gelato", "Wholesale", "Catering"], last: "2 months ago", strength: "weak", website: "crimson-clover.example.com" },
-  { id: "dragonfruit-dock", name: "Dragonfruit Dock — Shenzhen", tags: ["Sorbet", "B2B", "Wholesale"], last: "No contact", strength: "none" },
+  { id: "halcyon-ridge", name: "Halcyon Ridge Ventures — Berlin", tags: ["Seed", "SaaS", "B2B"], last: "2 days ago", strength: "strong", website: "halcyonridge.example" },
+  { id: "aegean-seed", name: "Aegean Seed Partners — Athens", tags: ["Seed", "B2B", "Deep tech"], last: "9 days ago", strength: "strong", website: "aegeanseed.example" },
+  { id: "northlight", name: "Northlight Angels — Copenhagen", tags: ["Pre-seed", "Climate", "Energy"], last: "3 weeks ago", strength: "weak", website: "northlight.example" },
+  { id: "ferrovia", name: "Ferrovia Growth — Milan", tags: ["Growth", "Fintech"], last: "2 months ago", strength: "veryweak", website: "ferrovia.example" },
+  { id: "kiln-street", name: "Kiln Street Labs — Amsterdam", tags: ["Pre-seed", "Generalist"], last: "15 days ago", strength: "weak", website: "kilnstreet.example" },
+  { id: "morrow", name: "Morrow Corporate Ventures — Paris", tags: ["Series A", "Mobility"], last: "No contact", strength: "none" },
+  { id: "quayside", name: "Quayside Fund — Dublin", tags: ["Series A", "AI/ML", "DevTools"], last: "4 days ago", strength: "strong", website: "quayside.example" },
+  { id: "tidewater-row", name: "Tidewater Row Capital — Rotterdam", tags: ["Seed", "Marketplaces"], last: "5 months ago", strength: "veryweak", website: "tidewaterrow.example" },
+  { id: "saltmarsh", name: "Saltmarsh Seed — Lisbon", tags: ["Pre-seed", "Marketplaces"], last: "about 1 month ago", strength: "weak", website: "saltmarsh.example" },
+  { id: "orchard-lane", name: "Orchard Lane Ventures — Vienna", tags: ["Seed", "Fintech", "B2B"], last: "6 days ago", strength: "strong", website: "orchardlane.example" },
+  { id: "juniper-quay", name: "Juniper Quay Partners — Oslo", tags: ["Series A", "Climate"], last: "8 months ago", strength: "veryweak" },
+  { id: "granite-hollow", name: "Granite Hollow Fund — Zürich", tags: ["Series B+", "Deep tech"], last: "over 1 year ago", strength: "veryweak", website: "granitehollow.example" },
+  { id: "lanternfield", name: "Lanternfield Angels — Kraków", tags: ["Pre-seed", "DevTools"], last: "18 days ago", strength: "weak", website: "lanternfield.example" },
+  { id: "olive-terrace", name: "Olive Terrace Seed — Thessaloniki", tags: ["Seed", "B2B", "SaaS"], last: "3 days ago", strength: "strong", website: "oliveterrace.example" },
+  { id: "harbourline", name: "Harbourline Capital — Gothenburg", tags: ["Growth", "Energy"], last: "No contact", strength: "none", website: "harbourline.example" },
+  { id: "cobalt-meadow", name: "Cobalt Meadow Ventures — Madrid", tags: ["Seed", "SaaS"], last: "2 months ago", strength: "weak", website: "cobaltmeadow.example" },
+  { id: "ashgrove", name: "Ashgrove Labs — Brussels", tags: ["Pre-seed", "Generalist"], last: "almost 2 years ago", strength: "none" },
+  { id: "northpine", name: "Northpine Seed — Helsinki", tags: ["Seed", "AI/ML"], last: "11 days ago", strength: "strong", website: "northpine.example" },
+  { id: "sundial", name: "Sundial Ventures — Barcelona", tags: ["Series A", "Marketplaces", "Fintech"], last: "5 weeks ago", strength: "weak", website: "sundial.example" },
+  { id: "pebble-coast", name: "Pebble Coast Capital — Porto", tags: ["Seed", "Fintech"], last: "10 months ago", strength: "veryweak", website: "pebblecoast.example" },
+  { id: "ironleaf", name: "Ironleaf Partners — Munich", tags: ["Series A", "Mobility", "B2B"], last: "7 days ago", strength: "strong", website: "ironleaf.example" },
+  { id: "tallow-street", name: "Tallow Street Angels — Warsaw", tags: ["Pre-seed", "B2B"], last: "about 1 month ago", strength: "weak" },
+  { id: "kastro", name: "Kastro Seed — Heraklion", tags: ["Pre-seed", "Deep tech"], last: "5 days ago", strength: "strong", website: "kastroseed.example" },
+  { id: "brickfield", name: "Brickfield Growth — Prague", tags: ["Growth", "SaaS", "B2B"], last: "over 1 year ago", strength: "veryweak", website: "brickfield.example" },
 ];
 
-/* the AI column resolves to fictional competitor pairs */
-const AI_LABEL = "Competitors";
-const COMPETITOR_POOL = [
-  "Frost & Ladle",
-  "Polar Pint Co.",
-  "Meltwater Creamery",
-  "Cirrus Scoops",
-  "Golden Churn",
-  "Velvet Freeze",
-  "North Cone Collective",
-  "Sundae Syndicate",
+/* the AI column resolves to similar firms from the same register */
+const AI_LABEL = "Similar firms";
+const SIMILAR_POOL = [
+  "Harbourline Capital",
+  "Ironleaf Partners",
+  "Olive Terrace Seed",
+  "Cobalt Meadow Ventures",
+  "Ashgrove Labs",
+  "Pebble Coast Capital",
+  "Sundial Ventures",
+  "Northpine Seed",
 ];
-const competitorsFor = (index: number) => `${COMPETITOR_POOL[index % 8]}, ${COMPETITOR_POOL[(index + 3) % 8]}`;
+const similarFirmsFor = (index: number) => `${SIMILAR_POOL[index % 8]}, ${SIMILAR_POOL[(index + 3) % 8]}`;
+
+/* ── grid styling ─────────────────────────────────────────
+ * One quiet surface, precise rules, colour reserved for meaning. The first column stays an anchor (sticky left) while
+ * both axes scroll inside the table viewport; the header sticks to the top and the calculation row to the bottom.
+ * Row hover and selection tint every cell of the row; the column whose property is being configured ("colsel")
+ * carries its own accent tint, one step stronger on hover and selection. */
+const CELL = "h-[35px] overflow-hidden px-2 text-ellipsis whitespace-nowrap";
+const STICKY_CELL = "sticky left-0 z-2 bg-surface shadow-[5px_0_8px_-10px_oklch(0_0_0/0.4)]";
+const HEADER_CELL = "sticky top-0 z-5 h-[35px] bg-surface p-0 text-[12.5px] font-medium text-ink-2";
+const HEADER_COLSEL = "bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))] shadow-[inset_0_2px_0_var(--accent)]";
+const FOOTER_CELL = "sticky bottom-0 z-4 bg-inset text-[14px] leading-none font-medium text-ink-2";
+const FOOTER_VALUE = "inline-flex h-[35px] items-center align-middle";
+const STRENGTH_DOT = "inline-block size-2 flex-[0_0_8px] rounded-full";
+const RESIZE_HANDLE =
+  "absolute top-0 -right-1.5 z-12 h-full w-3 cursor-col-resize touch-none after:absolute after:top-[7px] after:bottom-[7px] after:left-[5px] after:w-0.5 after:scale-y-[0.65] after:rounded-full after:bg-accent after:opacity-0 after:content-[''] after:[transition:opacity_120ms_ease-out,scale_150ms_var(--ease-out-strong)] hover:after:scale-y-100 hover:after:opacity-100";
+
+/** Background tiers for a body cell: plain, row hovered, row selected, each tinted when its column is selected. */
+function rowCellClass(selectedRow: boolean, colsel: boolean, extra?: string) {
+  return cn(
+    CELL,
+    extra,
+    "[transition:background-color_120ms_ease-out,color_120ms_ease-out]",
+    colsel && "bg-[color-mix(in_srgb,var(--accent)_4%,var(--surface))]",
+    selectedRow
+      ? colsel
+        ? "bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))]"
+        : "bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]"
+      : colsel
+        ? "group-hover/row:bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))]"
+        : "group-hover/row:bg-hover",
+  );
+}
 
 function Icon({ children, size = 14, strokeWidth = 1.8 }: { children: React.ReactNode; size?: number; strokeWidth?: number }) {
   return (
@@ -184,24 +186,32 @@ type ToolKind = "model" | "web" | "user";
 type ColumnMeta = { type: string; tool: string; toolKind: ToolKind; inputs?: string; prompt?: Prompt };
 
 const COLUMN_META: Record<string, ColumnMeta> = {
-  Company: { type: "Text", tool: "User input", toolKind: "user" },
-  Categories: { type: "Multi select", tool: "Sprinkles 5", toolKind: "model", inputs: "Company", prompt: { before: "Tag each ", chip: "Company", after: " with its market categories." } },
+  Firm: { type: "Text", tool: "User input", toolKind: "user" },
+  Focus: { type: "Multi select", tool: "Large", toolKind: "model", inputs: "Firm", prompt: { before: "Tag each ", chip: "Firm", after: " with its stages and focus." } },
   "Last interaction": { type: "Date", tool: "User input", toolKind: "user" },
-  "Connection strength": { type: "Single select", tool: "Sprinkles 5", toolKind: "model", inputs: "Last interaction", prompt: { before: "Score the relationship from ", chip: "Last interaction", after: "." } },
-  Links: { type: "URL", tool: "Web search", toolKind: "web", inputs: "Company", prompt: { before: "Find the website for ", chip: "Company", after: "." } },
-  [AI_LABEL]: { type: "Text", tool: "Web search", toolKind: "web", inputs: "Company", prompt: { before: "Find competitors for ", chip: "Company" } },
+  "Connection strength": { type: "Single select", tool: "Large", toolKind: "model", inputs: "Last interaction", prompt: { before: "Score the relationship from ", chip: "Last interaction", after: "." } },
+  Links: { type: "URL", tool: "Web search", toolKind: "web", inputs: "Firm", prompt: { before: "Find the website for ", chip: "Firm", after: "." } },
+  [AI_LABEL]: { type: "Text", tool: "Web search", toolKind: "web", inputs: "Firm", prompt: { before: "Find firms similar to ", chip: "Firm" } },
 };
 
 const NEW_PROPERTY_TYPES = ["Text", "File", "Collection", "Single select", "Multi select", "URL", "Reference", "JSON", "File splitter"];
-const MODEL_OPTIONS = ["Sprinkles 5", "Sprinkles 4.2", "Sprinkles Mini"];
-const INPUT_OPTIONS = ["Company", "Categories", "Last interaction", "Connection strength", "Links"];
+const MODEL_OPTIONS = ["Large", "Standard", "Small"];
+const INPUT_OPTIONS = ["Firm", "Focus", "Last interaction", "Connection strength", "Links"];
 
-function Checkbox({ checked, mixed = false, onChange, label }: { checked: boolean; mixed?: boolean; onChange: () => void; label: string }) {
+function Checkbox({ checked, mixed = false, onChange, label, className }: { checked: boolean; mixed?: boolean; onChange: () => void; label: string; className?: string }) {
+  const active = checked || mixed;
   return (
-    <label className="records-checkbox" title={label} onClick={(event) => event.stopPropagation()}>
-      <input type="checkbox" checked={checked} onChange={onChange} aria-label={label} />
-      <span className={`records-checkbox-box ${checked || mixed ? "is-active" : ""}`}>
-        {mixed ? <span className="records-checkbox-dash" /> : checked ? <Icon size={12}><path d="m5 12 4 4L19 6" /></Icon> : null}
+    <label className={cn("group/check relative inline-flex size-6 flex-[0_0_24px] items-center justify-center rounded-chip", className)} title={label}>
+      <input type="checkbox" checked={checked} onChange={onChange} aria-label={label} className="peer absolute size-px opacity-0" />
+      <span
+        className={cn(
+          "inline-flex size-[18px] items-center justify-center rounded-[6px] border [transition:border-color_140ms_ease-out,background-color_140ms_ease-out,box-shadow_140ms_ease-out,scale_140ms_var(--ease-out-strong)] group-active/check:scale-[0.96] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
+          active
+            ? "border-accent bg-accent text-white shadow-none"
+            : "border-[oklch(0.845_0.011_247.953)] bg-[oklch(1_0_0)] text-[oklch(0.446_0.018_251.343)] group-hover/check:border-[oklch(0.773_0.016_251.194)] group-hover/check:bg-[oklch(0.966_0.003_228.784)] dark:border-[oklch(0.45_0.017_254.711)] dark:bg-[oklch(0.346_0.015_252.294)] dark:text-[oklch(0.917_0.007_247.901)] dark:group-hover/check:border-[oklch(0.521_0.019_254)] dark:group-hover/check:bg-[oklch(0.391_0.016_251.761)]",
+        )}
+      >
+        {mixed ? <span className="h-[1.5px] w-2 rounded-full bg-white" /> : checked ? <Icon size={12}><path d="m5 12 4 4L19 6" /></Icon> : null}
       </span>
     </label>
   );
@@ -211,13 +221,15 @@ function Tag({ name }: { name: string }) {
   const color = TAG_COLORS[name] ?? { base: "var(--ink-3)" };
   return (
     <span
-      className="records-tag"
+      className="inline-flex h-[23px] max-w-[115px] shrink-0 cursor-pointer items-center overflow-hidden rounded-control border border-[color-mix(in_srgb,var(--tag-base)_32%,var(--surface))] bg-[color-mix(in_srgb,var(--tag-base)_18%,var(--surface))] px-[7px] text-[13px] font-medium text-ellipsis whitespace-nowrap text-[color-mix(in_srgb,var(--tag-base)_92%,var(--ink))] dark:border-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:text-[color-mix(in_srgb,var(--tag-base)_86%,white)]"
       style={{ "--tag-base": color.base } as React.CSSProperties}
     >
       {name}
     </span>
   );
 }
+
+const MORE_TAG = "inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-[11px] font-medium text-ink-3";
 
 function TagList({ tags }: { tags: string[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -257,22 +269,22 @@ function TagList({ tags }: { tags: string[] }) {
   const hiddenCount = tags.length - visibleCount;
 
   return (
-    <div ref={containerRef} className="records-tags" title={tags.join(", ")} aria-label={`Categories: ${tags.join(", ")}`}>
-      <div ref={measureRef} className="records-tags-measure" aria-hidden>
+    <div ref={containerRef} className="relative flex w-full min-w-0 items-center gap-1 overflow-hidden" title={tags.join(", ")} aria-label={`Focus: ${tags.join(", ")}`}>
+      <div ref={measureRef} className="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-1 [&>span]:inline-flex" aria-hidden>
         {tags.map((tag) => <span key={tag} data-tag-measure><Tag name={tag} /></span>)}
-        <span data-more-measure className="records-more-tag">+{tags.length}</span>
+        <span data-more-measure className={MORE_TAG}>+{tags.length}</span>
       </div>
       {tags.slice(0, visibleCount).map((tag) => <Tag key={tag} name={tag} />)}
-      {hiddenCount > 0 && <span className="records-more-tag">+{hiddenCount}</span>}
+      {hiddenCount > 0 && <span className={MORE_TAG}>+{hiddenCount}</span>}
     </div>
   );
 }
 
 function CalcCell() {
   return (
-    <span className="records-calc">
-      <span className="records-muted">Calculating…</span>
-      <span className="records-pulse" />
+    <span className="flex items-center justify-between gap-2">
+      <span className="text-ink-3">Calculating…</span>
+      <span className="size-2 flex-[0_0_8px] animate-records-table-pulse rounded-full bg-accent" />
     </span>
   );
 }
@@ -296,43 +308,51 @@ function MiniSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => void
   );
 }
 
-function HeaderCell({ label, icon, sortKey, sort, onSort, onResizeStart, resizing = false, className = "", selected = false, onPick }: { label: string; icon: React.ReactNode; sortKey?: SortKey; sort: { key: SortKey; dir: 1 | -1 }; onSort: (key: SortKey) => void; onResizeStart: (event: React.PointerEvent<HTMLSpanElement>) => void; resizing?: boolean; className?: string; selected?: boolean; onPick?: (event: React.MouseEvent) => void }) {
+/** A property header: it opens the property's configuration; the selected column reads in the accent. */
+function headerButtonClass(selected: boolean) {
+  return cn(
+    "group/header flex h-[35px] w-full items-center gap-2 px-3 text-left [transition:background-color_120ms_ease-out,color_120ms_ease-out] hover:bg-hover",
+    selected ? "text-accent-ink" : "text-ink-2 hover:text-ink",
+  );
+}
+
+/** The drag handle on a header's right edge; its accent bar shows on hover and while dragging. */
+function ResizeHandle({ label, resizing, onPointerDown }: { label: string; resizing: boolean; onPointerDown: (event: React.PointerEvent<HTMLElement>) => void }) {
   return (
-    <th className={`records-header-cell ${selected ? "is-colsel" : ""} ${className}`}>
-      {/* header click opens the property config; the arrow sorts */}
-      <button type="button" className="records-header-button" onClick={onPick}>
-        <span className="records-header-icon">{icon}</span>
-        <span className="truncate">{label}</span>
+    <hr
+      aria-orientation="vertical"
+      aria-label={`Resize ${label} column`}
+      className={cn("m-0 border-0", RESIZE_HANDLE, resizing && "after:scale-y-100 after:opacity-100")}
+      onPointerDown={onPointerDown}
+    />
+  );
+}
+
+function HeaderCell({ label, icon, sortKey, sort, onSort, onResizeStart, resizing = false, className = "", selected = false, onPick }: { label: string; icon: React.ReactNode; sortKey?: SortKey; sort: { key: SortKey; dir: 1 | -1 }; onSort: (key: SortKey) => void; onResizeStart: (event: React.PointerEvent<HTMLElement>) => void; resizing?: boolean; className?: string; selected?: boolean; onPick?: (event: React.MouseEvent) => void }) {
+  return (
+    <th className={cn(HEADER_CELL, selected && HEADER_COLSEL, className)}>
+      {/* the label opens the property config; the arrow beside it sorts */}
+      <div className={headerButtonClass(selected)}>
+        <button type="button" className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left" onClick={onPick}>
+          <span className={cn("inline-flex shrink-0", selected ? "text-accent-ink" : "text-ink-3")}>{icon}</span>
+          <span className="truncate">{label}</span>
+        </button>
         {sortKey && (
-          <span
-            role="button"
-            tabIndex={0}
+          <button
+            type="button"
             aria-label={`Sort by ${label}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onSort(sortKey);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                event.stopPropagation();
-                onSort(sortKey);
-              }
-            }}
-            className={`records-sort ${sort.key === sortKey ? "is-visible" : ""}`}
+            onClick={() => onSort(sortKey)}
+            className={cn(
+              "ml-auto inline-flex shrink-0 opacity-0 [transition:opacity_120ms_ease-out,transform_160ms_var(--ease-out-strong)] group-hover/header:opacity-100 focus-visible:opacity-100",
+              sort.key === sortKey && "opacity-100",
+            )}
             style={{ transform: sort.key === sortKey && sort.dir === -1 ? "rotate(180deg)" : undefined }}
           >
             <Icon size={12}><path d="M12 5v14M5 12l7 7 7-7" /></Icon>
-          </span>
+          </button>
         )}
-      </button>
-      <span
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={`Resize ${label} column`}
-        className={`records-resize-handle ${resizing ? "is-resizing" : ""}`}
-        onPointerDown={onResizeStart}
-      />
+      </div>
+      <ResizeHandle label={label} resizing={resizing} onPointerDown={onResizeStart} />
     </th>
   );
 }
@@ -362,8 +382,7 @@ function ConfigPicker({
     <div
       role="menu"
       aria-label={label}
-      className="absolute left-full top-0 z-30 ml-5 w-[210px] rounded-[12px] bg-surface p-1.5 shadow-overlay"
-      style={{ animation: "pop-in 140ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "top left" }}
+      className="origin-top-left animate-records-table-picker-in absolute left-full top-0 z-30 ml-5 w-[210px] rounded-[12px] bg-surface p-1.5 shadow-overlay"
     >
       <div className="px-2 pb-1 pt-0.5 text-[11.5px] font-medium text-ink-3">{label}</div>
       <GlideMenu className="flex flex-col gap-px">
@@ -402,8 +421,7 @@ function InputPicker({
     <div
       role="menu"
       aria-label="Calculation inputs"
-      className="absolute left-full top-0 z-30 ml-5 w-[220px] rounded-[12px] bg-surface p-1.5 shadow-overlay"
-      style={{ animation: "pop-in 140ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "top left" }}
+      className="origin-top-left animate-records-table-picker-in absolute left-full top-0 z-30 ml-5 w-[220px] rounded-[12px] bg-surface p-1.5 shadow-overlay"
     >
       <div className="px-2 pb-1 pt-0.5 text-[11.5px] font-medium text-ink-3">Use values from</div>
       <GlideMenu className="flex flex-col gap-px">
@@ -487,7 +505,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   }, [columnWidthsLocked]);
 
   const visibleRows = useMemo(() => {
-    return [...rows].sort((a, b) => {
+    return rows.toSorted((a, b) => {
       const value = sort.key === "name"
         ? a.name.localeCompare(b.name)
         : sort.key === "last"
@@ -500,12 +518,14 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   /* stagger: one row resolves every beat */
   useEffect(() => {
     if (!calc) return;
-    if (calc.resolved > visibleRows.length) {
+    const t = setTimeout(() => {
+      if (calc.resolved < visibleRows.length) {
+        setCalc({ ...calc, resolved: calc.resolved + 1 });
+        return;
+      }
       if (calc.col === AI_LABEL) setAiDone(true);
       setCalc(null);
-      return;
-    }
-    const t = setTimeout(() => setCalc((current) => (current ? { ...current, resolved: current.resolved + 1 } : current)), 110);
+    }, 110);
     return () => clearTimeout(t);
   }, [calc, visibleRows.length]);
 
@@ -513,7 +533,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
    * anchored to the new header */
   useEffect(() => {
     if (!pendingOpenAi || !aiThRef.current) return;
-    const scroller = aiThRef.current.closest(".records-scroll");
+    const scroller = aiThRef.current.closest("[data-records-scroll]");
     if (scroller) {
       ignoreScrollRef.current = true;
       scroller.scrollLeft = scroller.scrollWidth;
@@ -561,7 +581,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   const partiallySelected = !allSelected && visibleRows.some((row) => selected.has(row.id));
 
   const toggleSort = (key: SortKey) => setSort((current) => current.key === key ? { key, dir: (current.dir * -1) as 1 | -1 } : { key, dir: 1 });
-  const startColumnResize = (key: ColumnKey, minWidth = 120) => (event: React.PointerEvent<HTMLSpanElement>) => {
+  const startColumnResize = (key: ColumnKey, minWidth = 120) => (event: React.PointerEvent<HTMLElement>) => {
     event.preventDefault();
     event.stopPropagation();
     setProp(null);
@@ -598,7 +618,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   };
   const toggleRow = (id: string) => setSelected((current) => {
     const next = new Set(current);
-    next.has(id) ? next.delete(id) : next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     return next;
   });
   const toggleAll = () => setSelected((current) => {
@@ -615,11 +636,21 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   const tableWidth = columnWidths.company + columnWidths.categories + columnWidths.last + columnWidths.strength + columnWidths.links + (aiAdded ? columnWidths.ai : 0) + actionColumnWidth;
 
   return (
-    <div className={`records-shell${fill ? " is-fill" : ""}`}>
-      <div
-        className="records-scroll"
+    <div
+      className={cn(
+        "w-full min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface shadow-[0_1px_2px_oklch(0_0_0/0.06)]",
+        fill && "flex h-full min-h-0 flex-1 flex-col rounded-none border-0 shadow-none",
+      )}
+    >
+      <section
+        data-records-scroll
+        className={cn(
+          "max-h-[438px] overflow-auto overscroll-none [scrollbar-color:var(--line-strong)_transparent] [scrollbar-gutter:stable] [--focus-outline-offset:-2px]",
+          fill && "max-h-none flex-1",
+        )}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the scroll viewport must take keyboard focus so arrow keys can scroll it (WCAG 2.1.1)
         tabIndex={0}
-        aria-label="Companies table. Scroll horizontally and vertically to view all columns and records."
+        aria-label="Firms table. Scroll horizontally and vertically to view all columns and records."
         onScroll={() => {
           if (ignoreScrollRef.current) {
             ignoreScrollRef.current = false;
@@ -633,39 +664,42 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
           setTableMenuOpen(null);
         }}
       >
-        <table ref={tableRef} className="records-table" style={{ width: columnWidthsLocked ? tableWidth : "100%", minWidth: tableWidth }}>
+        <table
+          ref={tableRef}
+          className="w-full min-w-[990px] table-fixed border-separate border-spacing-0 text-[13px] font-medium text-ink [&_:is(th,td)]:border-r [&_:is(th,td)]:border-b [&_:is(th,td)]:border-[color-mix(in_srgb,var(--line)_78%,transparent)] [&_:is(th,td)]:text-left [&_:is(th,td)]:align-middle [&_tr>:last-child]:border-r-0"
+          style={{ width: columnWidthsLocked ? tableWidth : "100%", minWidth: tableWidth }}>
           <colgroup>
-            <col className="records-company-col" style={{ width: columnWidths.company }} />
-            <col className="records-category-col" style={{ width: columnWidths.categories }} />
-            <col className="records-last-col" style={{ width: columnWidths.last }} />
-            <col className="records-strength-col" style={{ width: columnWidths.strength }} />
-            <col className="records-link-col" style={{ width: columnWidths.links }} />
+            <col style={{ width: columnWidths.company }} />
+            <col style={{ width: columnWidths.categories }} />
+            <col style={{ width: columnWidths.last }} />
+            <col style={{ width: columnWidths.strength }} />
+            <col style={{ width: columnWidths.links }} />
             {aiAdded && <col style={{ width: columnWidths.ai }} />}
             <col style={{ width: 100 }} />
           </colgroup>
           <thead>
             <tr>
-              <th className={`records-header-cell records-sticky-cell ${prop?.col === "Company" ? "is-colsel" : ""}`}>
-                <div className="records-company-header" style={{ cursor: "pointer" }} onClick={(event) => openProp("Company")(event)}>
-                  <Checkbox checked={allSelected} mixed={partiallySelected} onChange={toggleAll} label="Select all companies" />
-                  <span>Company</span>
+              <th className={cn(HEADER_CELL, STICKY_CELL, "z-7", prop?.col === "Firm" && HEADER_COLSEL)}>
+                <div className={cn("flex h-[35px] w-full items-center gap-2 pr-3 pl-1.5", prop?.col === "Firm" && "text-accent-ink")}>
+                  <Checkbox checked={allSelected} mixed={partiallySelected} onChange={toggleAll} label="Select all firms" />
+                  <button type="button" className="flex-1 self-stretch text-left whitespace-nowrap" onClick={openProp("Firm")}>Firm</button>
                 </div>
-                <span role="separator" aria-orientation="vertical" aria-label="Resize Company column" className={`records-resize-handle ${resizingColumn === "company" ? "is-resizing" : ""}`} onPointerDown={startColumnResize("company", 180)} />
+                <ResizeHandle label="Firm" resizing={resizingColumn === "company"} onPointerDown={startColumnResize("company", 180)} />
               </th>
-              <HeaderCell label="Categories" selected={prop?.col === "Categories"} onPick={openProp("Categories")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("categories")} resizing={resizingColumn === "categories"} icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>} />
+              <HeaderCell label="Focus" selected={prop?.col === "Focus"} onPick={openProp("Focus")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("categories")} resizing={resizingColumn === "categories"} icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>} />
               <HeaderCell label="Last interaction" selected={prop?.col === "Last interaction"} onPick={openProp("Last interaction")} sortKey="last" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("last")} resizing={resizingColumn === "last"} icon={<Icon size={15}>{TYPE_GLYPHS.Date}</Icon>} />
               <HeaderCell label="Connection strength" selected={prop?.col === "Connection strength"} onPick={openProp("Connection strength")} sortKey="strength" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("strength")} resizing={resizingColumn === "strength"} icon={<Icon size={15}>{TYPE_GLYPHS["Single select"]}</Icon>} />
               <HeaderCell label="Links" selected={prop?.col === "Links"} onPick={openProp("Links")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("links")} resizing={resizingColumn === "links"} icon={<Icon size={15}>{TYPE_GLYPHS.URL}</Icon>} />
               {aiAdded && (
-                <th ref={aiThRef} className={`records-header-cell ${prop?.col === AI_LABEL ? "is-colsel" : ""}`}>
-                  <button type="button" className="records-header-button" onClick={openProp(AI_LABEL)}>
-                    <span className="records-header-icon"><Icon size={15}>{TYPE_GLYPHS.Text}</Icon></span>
+                <th ref={aiThRef} className={cn(HEADER_CELL, prop?.col === AI_LABEL && HEADER_COLSEL)}>
+                  <button type="button" className={headerButtonClass(prop?.col === AI_LABEL)} onClick={openProp(AI_LABEL)}>
+                    <span className={cn("inline-flex shrink-0", prop?.col === AI_LABEL ? "text-accent-ink" : "text-ink-3")}><Icon size={15}>{TYPE_GLYPHS.Text}</Icon></span>
                     <span className="truncate">{AI_LABEL}</span>
                   </button>
-                  <span role="separator" aria-orientation="vertical" aria-label={`Resize ${AI_LABEL} column`} className={`records-resize-handle ${resizingColumn === "ai" ? "is-resizing" : ""}`} onPointerDown={startColumnResize("ai")} />
+                  <ResizeHandle label={AI_LABEL} resizing={resizingColumn === "ai"} onPointerDown={startColumnResize("ai")} />
                 </th>
               )}
-              <th className="records-header-cell">
+              <th className={HEADER_CELL}>
                 <div className="flex h-[35px] items-center gap-1 px-2">
                   <button
                     type="button"
@@ -708,47 +742,53 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
             {visibleRows.map((row, index) => {
               const selectedRow = selected.has(row.id);
               const strength = STRENGTH[row.strength];
-              return <tr key={row.id} className={`records-row ${selectedRow ? "is-selected" : ""}`}>
-                <td className={`records-cell records-sticky-cell records-company-cell ${prop?.col === "Company" ? "is-colsel" : ""}`}><span className="records-rownum">{index + 1}</span><Checkbox checked={selectedRow} onChange={() => toggleRow(row.id)} label={`Select ${row.name}`} /><span className="records-company-mark">{row.name.slice(0, 1).toUpperCase()}</span><a href={row.website ? `https://${row.website}` : "#"} onClick={(event) => !row.website && event.preventDefault()} title={row.name} className={`records-company-name ${row.website ? "has-link" : ""}`}>{row.name}</a></td>
-                <td className={`records-cell ${prop?.col === "Categories" ? "is-colsel" : ""}`}>{isCalc("Categories", index) ? <CalcCell /> : <TagList tags={row.tags} />}</td>
-                <td className={`records-cell ${row.last === "No contact" ? "records-muted" : ""} ${prop?.col === "Last interaction" ? "is-colsel" : ""}`}>{isCalc("Last interaction", index) ? <CalcCell /> : row.last}</td>
-                <td className={`records-cell ${prop?.col === "Connection strength" ? "is-colsel" : ""}`}>{isCalc("Connection strength", index) ? <CalcCell /> : <span className="records-strength"><span className="records-strength-dot" style={{ background: strength.color }} />{strength.label}</span>}</td>
-                <td className={`records-cell ${prop?.col === "Links" ? "is-colsel" : ""}`}>{isCalc("Links", index) ? <CalcCell /> : row.website ? <a className="records-link" href={`https://${row.website}`} title={row.website} target="_blank" rel="noreferrer"><span className="records-link-label">{row.website}</span><Icon size={12}><path d="M14 5h5v5M19 5l-8 8" /></Icon></a> : <span className="records-muted">—</span>}</td>
+              const colsel = (col: string) => prop?.col === col;
+              return <tr key={row.id} className="group/row">
+                <td className={rowCellClass(selectedRow, colsel("Firm"), cn(STICKY_CELL, "flex items-center gap-1 overflow-visible pl-1.5"))}>
+                  <span className={cn("inline-flex size-6 flex-[0_0_24px] items-center justify-center text-[11.5px] text-ink-3 tabular-nums group-hover/row:hidden", selectedRow && "hidden")}>{index + 1}</span>
+                  <Checkbox checked={selectedRow} onChange={() => toggleRow(row.id)} label={`Select ${row.name}`} className={selectedRow ? "inline-flex" : "hidden group-hover/row:inline-flex"} />
+                  <span className="inline-flex size-5 flex-[0_0_20px] items-center justify-center rounded-[6px] border-0 bg-field text-[10px] font-medium text-ink-2">{row.name.slice(0, 1).toUpperCase()}</span>
+                  <a href={row.website ? `https://${row.website}` : "#"} onClick={(event) => !row.website && event.preventDefault()} title={row.name} className={cn("min-w-0 truncate text-[13px] font-medium text-ink", row.website && "hover:text-accent-ink hover:underline hover:underline-offset-[3px] focus-visible:text-accent-ink focus-visible:underline focus-visible:underline-offset-[3px]")}>{row.name}</a>
+                </td>
+                <td className={rowCellClass(selectedRow, colsel("Focus"))}>{isCalc("Focus", index) ? <CalcCell /> : <TagList tags={row.tags} />}</td>
+                <td className={rowCellClass(selectedRow, colsel("Last interaction"), row.last === "No contact" ? "text-ink-3" : undefined)}>{isCalc("Last interaction", index) ? <CalcCell /> : row.last}</td>
+                <td className={rowCellClass(selectedRow, colsel("Connection strength"))}>{isCalc("Connection strength", index) ? <CalcCell /> : <span className="inline-flex items-center gap-2 text-ink-2"><span className={STRENGTH_DOT} style={{ background: strength.color }} />{strength.label}</span>}</td>
+                <td className={rowCellClass(selectedRow, colsel("Links"))}>{isCalc("Links", index) ? <CalcCell /> : row.website ? <a className="inline-flex max-w-full items-center gap-[5px] overflow-hidden text-ellipsis text-accent-ink underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] [transition:color_120ms_ease-out,text-decoration-color_120ms_ease-out] hover:text-ink hover:decoration-current focus-visible:text-ink focus-visible:decoration-current [&_svg]:shrink-0" href={`https://${row.website}`} title={row.website} target="_blank" rel="noreferrer"><span className="min-w-0 truncate">{row.website}</span><Icon size={12}><path d="M14 5h5v5M19 5l-8 8" /></Icon></a> : <span className="text-ink-3">—</span>}</td>
                 {aiAdded && (
-                  <td className={`records-cell ${prop?.col === AI_LABEL ? "is-colsel" : ""}`}>
-                    {calc?.col === AI_LABEL ? (index < calc.resolved ? competitorsFor(index) : <CalcCell />) : aiDone ? competitorsFor(index) : <span className="records-muted">—</span>}
+                  <td className={rowCellClass(selectedRow, colsel(AI_LABEL))}>
+                    {calc?.col === AI_LABEL ? (index < calc.resolved ? similarFirmsFor(index) : <CalcCell />) : aiDone ? similarFirmsFor(index) : <span className="text-ink-3">—</span>}
                   </td>
                 )}
-                <td className="records-cell" />
+                <td aria-hidden="true" className={rowCellClass(selectedRow, false)} />
               </tr>;
             })}
           </tbody>
           <tfoot>
-            <tr className="records-calculation-row">
-              <td className="records-cell records-sticky-cell">
-                <span className="records-footer-value records-calculation-label"><span className="records-calculation-number">{rows.length}</span> count</span>
+            <tr>
+              <td className={cn(CELL, FOOTER_CELL, STICKY_CELL, "z-6 bg-inset")}>
+                <span className={cn(FOOTER_VALUE, "font-medium text-ink-2")}><span className="mr-[3px] text-ink tabular-nums">{rows.length}</span> count</span>
               </td>
-              <td className="records-cell">
-                <button type="button" className="records-add-calculation"><Icon size={15}><path d="M12 5v14M5 12h14" /></Icon>Add calculation</button>
+              <td className={cn(CELL, FOOTER_CELL)}>
+                <button type="button" className="inline-flex h-[35px] items-center gap-1.5 text-[14px] leading-none font-medium text-ink-3 [transition:color_120ms_ease-out,scale_140ms_var(--ease-out-strong)] hover:text-ink active:scale-[0.96]"><Icon size={15}><path d="M12 5v14M5 12h14" /></Icon>Add calculation</button>
               </td>
-              <td className="records-cell records-muted"><span className="records-footer-value">—</span></td>
-              <td className="records-cell">
-                <span className="records-footer-value records-average"><span className="records-strength-dot" style={{ background: "var(--orange)" }} />{Math.round(rows.reduce((sum, row) => sum + STRENGTH[row.strength].rank, 0) / rows.length / 3 * 100)}% average</span>
+              <td className={cn(CELL, FOOTER_CELL)}><span className={FOOTER_VALUE}>—</span></td>
+              <td className={cn(CELL, FOOTER_CELL)}>
+                <span className={cn(FOOTER_VALUE, "gap-[7px] text-ink-2")}><span className={STRENGTH_DOT} style={{ background: "var(--orange)" }} />{Math.round(rows.reduce((sum, row) => sum + STRENGTH[row.strength].rank, 0) / rows.length / 3 * 100)}% average</span>
               </td>
-              <td className="records-cell"><span className="records-footer-value records-muted">{rows.filter((row) => row.website).length} links</span></td>
-              {aiAdded && <td className="records-cell records-muted"><span className="records-footer-value">{aiDone ? `${rows.length} filled` : "—"}</span></td>}
-              <td className="records-cell" />
+              <td className={cn(CELL, FOOTER_CELL)}><span className={cn(FOOTER_VALUE, "text-ink-3")}>{rows.filter((row) => row.website).length} links</span></td>
+              {aiAdded && <td className={cn(CELL, FOOTER_CELL)}><span className={FOOTER_VALUE}>{aiDone ? `${rows.length} filled` : "—"}</span></td>}
+              <td aria-hidden="true" className={cn(CELL, FOOTER_CELL)} />
             </tr>
           </tfoot>
         </table>
-      </div>
+      </section>
 
       {/* ── property configuration popover ─────────────────── */}
       {prop && meta && (
         <div
           data-recpop
-          className="fixed z-50 w-[320px] rounded-[14px] bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
-          style={{ top: prop.y, left: prop.x, animation: "pop-in 160ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "top left" }}
+          className="origin-top-left animate-records-table-popover-in fixed z-50 w-[320px] rounded-[14px] bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
+          style={{ top: prop.y, left: prop.x }}
         >
           <div className="pb-2 text-[13.5px] font-medium text-ink">{prop.col}</div>
 
@@ -821,9 +861,9 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               </button>
             </span>
             {groundingHelpOpen && (
-              <div className="absolute right-0 top-[30px] z-30 w-[230px] rounded-[10px] px-3 py-2.5 text-[12px] leading-relaxed shadow-overlay" style={{ color: "var(--tooltip-fg)", background: "var(--tooltip-bg)" }} role="status">
+              <output className="absolute top-[30px] right-0 z-30 w-[230px] rounded-[10px] bg-tooltip-bg px-3 py-2.5 text-[12px] leading-relaxed text-tooltip-fg shadow-overlay">
                 Grounding lets the model verify generated values against connected sources.
-              </div>
+              </output>
             )}
           </ConfigRow>
           <ConfigRow label="Inputs">
@@ -865,6 +905,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
           <div
             contentEditable
             suppressContentEditableWarning
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the prompt holds inline, non-editable mention chips, which a textarea cannot render
             role="textbox"
             aria-label={`${prop.col} calculation prompt`}
             aria-multiline="true"
@@ -902,7 +943,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               aria-pressed={pinnedColumns.has(prop.col)}
               onClick={() => setPinnedColumns((current) => {
                 const next = new Set(current);
-                next.has(prop.col) ? next.delete(prop.col) : next.add(prop.col);
+                if (next.has(prop.col)) next.delete(prop.col);
+                else next.add(prop.col);
                 return next;
               })}
               className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
@@ -939,7 +981,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
           </GlideMenu>
 
           {moreSettingsOpen && (
-            <div className="mt-2 border-t border-line pt-2" style={{ animation: "fade-up 160ms cubic-bezier(0.23,1,0.32,1) both" }}>
+            <div className="mt-2 animate-records-table-settings-in border-t border-line pt-2">
               <div className="pb-1 text-[11.5px] font-medium text-ink-3">Behavior</div>
               <ConfigRow label="Required value">
                 <MiniSwitch label="Required value" on={advancedSettings.required} onToggle={() => setAdvancedSettings((current) => ({ ...current, required: !current.required }))} />
@@ -959,8 +1001,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
       {addOpen && (
         <div
           data-recpop
-          className="fixed z-50 w-[260px] rounded-[14px] bg-surface p-1.5 shadow-overlay"
-          style={{ top: addOpen.y, left: addOpen.x, animation: "pop-in 160ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "top left" }}
+          className="origin-top-left animate-records-table-popover-in fixed z-50 w-[260px] rounded-[14px] bg-surface p-1.5 shadow-overlay"
+          style={{ top: addOpen.y, left: addOpen.x }}
         >
           <div className="px-2 pb-1 pt-1 text-[12px] font-medium text-ink-3">New property</div>
           <GlideMenu className="flex flex-col gap-px">
@@ -989,8 +1031,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
       {tableMenuOpen && (
         <div
           data-recpop
-          className="fixed z-50 w-[220px] rounded-[14px] bg-surface p-1.5 shadow-overlay"
-          style={{ top: tableMenuOpen.y, left: tableMenuOpen.x, animation: "pop-in 160ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "top right" }}
+          className="origin-top-right animate-records-table-popover-in fixed z-50 w-[220px] rounded-[14px] bg-surface p-1.5 shadow-overlay"
+          style={{ top: tableMenuOpen.y, left: tableMenuOpen.x }}
         >
           <div className="px-2 pb-1 pt-1 text-[12px] font-medium text-ink-3">Table options</div>
           <GlideMenu className="flex flex-col gap-px">

@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./treemap.module.css";
+import { cn } from "@/lib/utils";
 
 export interface TreemapNode {
   /** Stable identity, unique in the tree. A tile that survives a data change morphs to its new size. */
@@ -50,7 +50,9 @@ const reveal = physical({ visualDuration: .9, bounce: 0 });
 const glide = physical(spring.snappy, .01);
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
 /** Top level branches take the four series hues in order; a fifth and beyond stay neutral rather than reuse a hue. */
-const hueOf = (index: number) => index < 0 ? "var(--series-1)" : index < 4 ? `var(--series-${index + 1})` : "var(--foreground)";
+const TILE = "group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden rounded-[6px] bg-(--fill) px-2 py-[6px] text-ink will-change-[transform,width,height] [transition:background-color_var(--duration-considered)_var(--ease-standard),color_var(--duration-considered)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] data-[level=2]:px-[7px] data-[level=2]:py-[5px] motion-reduce:transition-none";
+const BRANCH = "data-[level=1]:cursor-zoom-in data-[level=1]:flex-row data-[level=1]:items-baseline data-[level=1]:justify-between data-[level=1]:gap-2 data-[level=1]:rounded-[8px] data-[level=1]:bg-[color-mix(in_oklab,var(--hue)_9%,var(--surface))] data-[level=1]:px-2 data-[level=1]:py-[3px]";
+const hueOf = (index: number) => index < 0 ? "var(--series-1)" : index < 4 ? `var(--series-${index + 1})` : "var(--ink)";
 const GAP = 2, PAD = 3, HEADER = 22, TIP = 14, STEPS = 5;
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
@@ -279,50 +281,56 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
   const describe = (node: Flat) => `${node.path.join(", ")}, ${formatValue(node.value)}, ${percent.format(share(node, parentOf(node)))} of ${parentOf(node).label}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ""}`;
   const focusTop = topOf(activeNode);
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
-    <div className={styles.bar}>
-      <nav className={styles.crumbs} aria-label={`${label} path`}>
-        <ol className={styles.crumbList}>
+  return <figure ref={figure} className={cn("m-0 grid min-w-0 gap-3 font-body tracking-body text-ink", className)} aria-label={label}>
+    {/* Breadcrumb on the left, the total of what fills the view on the right. The trail is pulled back by the crumb padding, so the first label lines up with the tiles. */}
+    <div className="flex min-w-0 items-center justify-between gap-3">
+      <nav className="-ml-1 min-w-0" aria-label={`${label} path`}>
+        <ol className="relative m-0 flex min-h-8 min-w-0 list-none flex-wrap items-center p-0">
           <AnimatePresence initial={false} mode="popLayout">
-            {trail.map((node, index) => <motion.li key={node.id} className={styles.crumb} layout={reduced ? false : "position"} initial={{ opacity: 0, x: reduced ? 0 : -6, filter: reduced ? "none" : `blur(${blur.subtle}px)` }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, x: reduced ? 0 : -6, transition: { duration: duration.instant, ease: [...ease.exit] } }} transition={{ ...spring.smooth }}>
-              {index > 0 && <span className={styles.crumbSep} aria-hidden="true">/</span>}
-              {index < trail.length - 1 ? <button type="button" className={styles.crumbButton} onClick={() => { zoomTo(node.id); setActive(null); }}>{node.label}</button> : <span className={styles.crumbCurrent} aria-current="location">{node.label}</span>}
+            {trail.map((node, index) => <motion.li key={node.id} className="inline-flex min-w-0 items-center" layout={reduced ? false : "position"} initial={{ opacity: 0, x: reduced ? 0 : -6, filter: reduced ? "none" : `blur(${blur.subtle}px)` }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, x: reduced ? 0 : -6, transition: { duration: duration.instant, ease: [...ease.exit] } }} transition={{ ...spring.smooth }}>
+              {index > 0 && <span className="px-1 text-(length:--text-sm) text-line-strong" aria-hidden="true">/</span>}
+              {index < trail.length - 1 ? <button type="button" className="-mx-0.5 my-0 min-h-8 cursor-pointer rounded-[10px] border-0 bg-transparent px-[6px] py-0 text-sm leading-body whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none" onClick={() => { zoomTo(node.id); setActive(null); }}>{node.label}</button> : <span className="px-1 text-sm leading-body font-medium whitespace-nowrap text-ink" aria-current="location">{node.label}</span>}
             </motion.li>)}
           </AnimatePresence>
         </ol>
       </nav>
-      <p className={styles.total}><AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={formatValue(center.value)} className={styles.totalValue} initial={{ opacity: 0, y: reduced ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: duration.standard, ease: [...ease.enter] }}>{formatValue(center.value)}</motion.span>
+      <p className="relative m-0 inline-grid flex-none justify-items-end overflow-hidden text-sm leading-body font-medium text-ink tabular-nums"><AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={formatValue(center.value)} className="block" initial={{ opacity: 0, y: reduced ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: duration.standard, ease: [...ease.enter] }}>{formatValue(center.value)}</motion.span>
       </AnimatePresence></p>
     </div>
-    <div ref={stage} className={styles.stage} style={{ height }} data-active={activeNode ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="treemap"
+    {/* Tiles are absolutely placed and sized each frame, so text never scales while a tile grows or shrinks. */}
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
+    <div ref={stage} className="relative min-w-0 overflow-hidden rounded-[12px] outline-none select-none [-webkit-tap-highlight-color:transparent]" style={{ height }} data-active={activeNode ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="treemap"
       aria-label={`${label}, ${center.label}. Arrow keys move between tiles, Enter zooms in, Escape zooms out.`}
       onKeyDown={onKeyDown} onBlur={() => setActive(null)} onPointerLeave={() => { setActive(null); setPointer(null); }}>
-      {nodes.map(node => { const top = topOf(node); return <div key={node.id} ref={element => { if (element) tiles.current.set(node.id, element); else tiles.current.delete(node.id); }} className={styles.tile}
-        data-branch={node.children.length > 0 || undefined} data-active={active === node.id || undefined} data-lineage={focusTop?.id === node.id && active !== node.id || undefined} data-dim={focusTop !== null && top !== null && focusTop.id !== top.id || undefined}
+      {/* The frame loop writes data-level and data-room, so the tile rules that follow them stay attribute variants. A branch on the top level prints its name and total on one header line. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut; the stage handles arrow keys, Enter and Escape for the tiles */}
+      {nodes.map(node => { const top = topOf(node), isBranch = node.children.length > 0, lineage = focusTop?.id === node.id && active !== node.id; return <div key={node.id} ref={element => { if (element) tiles.current.set(node.id, element); else tiles.current.delete(node.id); }} className={cn(TILE, isBranch && BRANCH, active === node.id && "shadow-[inset_0_0_0_2px_var(--ink)]", lineage && "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_70%,transparent)]", activeNode && focusTop !== null && top !== null && focusTop.id !== top.id && "[filter:opacity(.5)]")}
+        data-branch={isBranch || undefined} data-active={active === node.id || undefined} data-lineage={lineage || undefined} data-dim={focusTop !== null && top !== null && focusTop.id !== top.id || undefined}
         style={{ "--hue": hueOf(branchOf.get(node.id) ?? -1), "--fill": `color-mix(in oklab, ${hueOf(branchOf.get(node.id) ?? -1)} ${shade(node.color)}%, var(--surface))`, zIndex: node.depth } as CSSProperties}
         onPointerMove={event => { event.stopPropagation(); onPointerMove(event, node.id); }} onClick={event => { event.stopPropagation(); onTileClick(node); }}>
-        <span className={styles.tileLabel}>{node.label}</span>
-        <span className={styles.tileValue}>{formatValue(node.value)}</span>
+        <span className="truncate text-xs leading-4 font-medium opacity-0 transition-opacity duration-fast ease-standard group-data-[room=full]/tile:opacity-100 group-data-[room=name]/tile:opacity-100 motion-reduce:transition-none">{node.label}</span>
+        <span className={cn("truncate text-xs leading-4 tabular-nums opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none", isBranch ? "not-group-data-[level=1]/tile:group-data-[room=full]/tile:opacity-72 group-data-[level=1]/tile:flex-none group-data-[level=1]/tile:not-group-data-[room=none]/tile:opacity-60" : "group-data-[room=full]/tile:opacity-72")}>{formatValue(node.value)}</span>
       </div>; })}
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
-      <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
+      {empty && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3">{emptyLabel}</p>}
+      <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-50 grid max-w-[min(240px,100%)] min-w-[160px] grid-cols-[minmax(0,1fr)] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", activeNode ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
         {activeNode && <>
-          <p className={styles.tipTitle}>{activeNode.path.slice(0, -1).join(" / ") || root.label}</p>
-          <p className={styles.tipValue}><span className={styles.tipName}>{activeNode.label}</span><span className={styles.tipAmount}>{formatValue(activeNode.value)}</span></p>
-          <p className={styles.tipNote}>{percent.format(share(activeNode, parentOf(activeNode)))} of {parentOf(activeNode).label}</p>
-          {colored && activeNode.color !== null && <p className={styles.tipNote}>{colorLabel} {formatColor(activeNode.color)}</p>}
+          <p className="m-0 truncate text-xs leading-body text-ink-3">{activeNode.path.slice(0, -1).join(" / ") || root.label}</p>
+          <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-[1.35]"><span className="min-w-0 truncate text-ink">{activeNode.label}</span><span className="flex-none font-medium text-ink tabular-nums">{formatValue(activeNode.value)}</span></p>
+          <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{percent.format(share(activeNode, parentOf(activeNode)))} of {parentOf(activeNode).label}</p>
+          {colored && activeNode.color !== null && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{colorLabel} {formatColor(activeNode.color)}</p>}
         </>}
       </motion.div>
     </div>
-    {colored && <div className={styles.scale} aria-hidden="true">
-      <span className={styles.scaleLabel}>{colorLabel}</span>
-      <span className={styles.scaleEnd}>{formatColor(lo)}</span>
-      <span className={styles.steps}>{Array.from({ length: STEPS }, (_, i) => <span key={i} className={styles.step} style={{ "--fill": `color-mix(in oklab, ${center.depth === 0 ? "var(--foreground)" : hueOf(branchOf.get(center.id) ?? -1)} ${Math.round(14 + (i / (STEPS - 1)) * 44)}%, var(--surface))` } as CSSProperties} />)}</span>
-      <span className={styles.scaleEnd}>{formatColor(hi)}</span>
+    {/* The color scale: stepped swatches from light to dark, never a gradient. */}
+    {colored && <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs leading-body text-ink-3 tabular-nums" aria-hidden="true">
+      <span className="mr-1 text-ink-2">{colorLabel}</span>
+      <span>{formatColor(lo)}</span>
+      <span className="inline-flex gap-0.5">{Array.from({ length: STEPS }, (_, i) => <span key={i} className="h-[10px] w-[18px] rounded-[3px] bg-(--fill)" style={{ "--fill": `color-mix(in oklab, ${center.depth === 0 ? "var(--ink)" : hueOf(branchOf.get(center.id) ?? -1)} ${Math.round(14 + (i / (STEPS - 1)) * 44)}%, var(--surface))` } as CSSProperties} />)}</span>
+      <span>{formatColor(hi)}</span>
     </div>}
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{activeNode ? describe(activeNode) : `${center.label}, ${formatValue(center.value)}`}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{activeNode ? describe(activeNode) : `${center.label}, ${formatValue(center.value)}`}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">Path</th><th scope="col">Value</th><th scope="col">Share of parent</th>{colored && <th scope="col">{colorLabel}</th>}</tr></thead>
       <tbody>{nodes.map(node => <tr key={node.id}><th scope="row">{node.path.join(" / ")}</th><td>{formatValue(node.value)}</td><td>{percent.format(share(node, parentOf(node)))}</td>{colored && <td>{node.color === null ? "" : formatColor(node.color)}</td>}</tr>)}</tbody>

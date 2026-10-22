@@ -3,21 +3,21 @@
 A tab list with a sliding selection that switches between related panels in the same place.
 
 ## When to use
-- Two to six peer views of one object (overview, usage, limits, logs).
+- Two to six peer views of one object (overview, funnels, plan, webhooks).
 - Content where people compare sections but only need one at a time.
-- Not for sequential steps: use `Stepper`. Not for a compact two- or three-way value choice in a form: use `SegmentedControl` / `ArcSegmentedControl`.
+- Not for sequential steps: use `Stepper`. Not for a compact two- or three-way value choice in a form: use `SegmentedControl`.
 
 ## Usage
 ```js
 const { Tabs, TabsList, TabsTrigger, TabsContent } = window.Arcade;
 
 h(Tabs, { defaultValue: 'overview' },
-  h(TabsList, { 'aria-label': 'Model settings' },
+  h(TabsList, { 'aria-label': 'Website settings' },
     h(TabsTrigger, { value: 'overview' }, 'Overview'),
-    h(TabsTrigger, { value: 'usage' }, 'Usage')
+    h(TabsTrigger, { value: 'funnels' }, 'Funnels')
   ),
-  h(TabsContent, { value: 'overview' }, 'Best for long documents.'),
-  h(TabsContent, { value: 'usage' }, '1.2M input tokens this month.')
+  h(TabsContent, { value: 'overview' }, '18,240 visitors a week.'),
+  h(TabsContent, { value: 'funnels' }, 'Visitors 12,847, signups 4,521.')
 );
 ```
 
@@ -37,6 +37,4 @@ h(Tabs, { defaultValue: 'overview' },
 - Radix keyboard model: arrow keys move between tabs, Home/End jump, and the panels are linked with `aria-controls`.
 - When the tab list overflows, scroll buttons appear at the edges and the active tab is scrolled into view.
 - The selection pill glides between triggers; incoming panels slide 8px in the direction of travel and the height morphs between panels. Reduced motion uses a short crossfade.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--text-muted`, `--radius-control`.
-
-Source: arc-library `registry/components/tabs`
+- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--radius-control`.

@@ -11,8 +11,8 @@ An inline, persistent message in one of four tones that helps people recover fro
 ```js
 const { Alert } = window.Arcade;
 
-h(Alert, { tone: 'warning', title: 'You have used 92% of your monthly tokens', onDismiss: () => snooze() },
-  'Requests slow down at the limit. Upgrade or raise the cap in Billing.');
+h(Alert, { tone: 'warning', title: '4 sessions are waiting for review', onDismiss: () => snooze() },
+  'The oldest has waited 2 h. Open the review queue to decide.');
 ```
 
 ## Props
@@ -28,6 +28,4 @@ h(Alert, { tone: 'warning', title: 'You have used 92% of your monthly tokens', o
 ## Notes
 - `danger` renders with `role="alert"` (announced immediately); other tones use `role="status"`. The dismiss button is labelled "Dismiss: {title}".
 - Changing tone or copy morphs the icon, text, and height on a spring; reduced motion swaps instantly.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, and the tone tokens `--accent`, `--success`, `--warning`, `--danger`.
-
-Source: arc-library `registry/components/alert`
+- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-resting`, and the tone tokens `--accent`, `--green`, `--orange`, `--red`.

@@ -42,5 +42,3 @@ const { ButtonGroup } = window.Arcade;
 - Renders `role="group"` with your `label`. Arrow keys (Left/Right, or Up/Down when vertical), Home and End move focus between segments.
 - `iconOnly` segments use the label as accessible name and tooltip. `reserve` sizes a segment to its widest label so a label swap never shifts the row.
 - `href` renders a segment as a link. The highlight glides for the pointer and jumps for the keyboard; reduced motion removes the glide.
-
-Source: arc-library `registry/components/button-group`

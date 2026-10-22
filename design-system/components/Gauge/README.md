@@ -12,9 +12,9 @@ A 270-degree ring that shows one value against a known range, with optional labe
 const { Gauge } = window.Arcade;
 
 h(Gauge, {
-  label: 'Disk usage',
-  value: 72,
-  detail: '360 of 500 GB',
+  label: 'Monthly pageviews',
+  value: 71,
+  detail: '17,750 of 25,000',
   thresholds: [
     { from: 0, tone: 'success', label: 'Healthy' },
     { from: 70, tone: 'warning', label: 'Filling up' },
@@ -30,7 +30,7 @@ h(Gauge, {
 | `min` | `number` | `0` | Lower bound. |
 | `max` | `number` | `100` | Upper bound. |
 | `label` | `string` | required | What is measured; shown under the ring. |
-| `detail` | `string` | — | Secondary caption, such as `360 of 500 GB`. |
+| `detail` | `string` | — | Secondary caption, such as `2.6 of 10 GiB`. |
 | `tone` | `"accent" \| "success" \| "warning" \| "danger"` | `"accent"` | Ring colour when no threshold applies. |
 | `thresholds` | `{ from: number; tone; label: string }[]` | — | Bands by starting value, in the same units as `value`. The highest band reached sets the tone and shows its label inside the ring. |
 
@@ -38,6 +38,4 @@ h(Gauge, {
 - Accessibility: the ring is a `role="meter"` with min, max, current value and `aria-valuetext` including the band label. The SVG and the animated digits are hidden from assistive technology.
 - Motion: the ring fills once when half in view, then springs to new values; the band label changes exactly as the count crosses a threshold. With reduced motion it jumps straight to the value.
 - Size: up to 176px wide and scales down in narrower columns. Centre it in its container.
-- Reads `--accent`, `--accent-strong`, `--success`, `--warning`, `--danger` and `--text-muted`.
-
-Source: arc-library `registry/components/gauge`
+- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red` and `--ink-3`.

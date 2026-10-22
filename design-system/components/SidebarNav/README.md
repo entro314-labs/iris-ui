@@ -15,10 +15,10 @@ h('div', { style: { height: '100vh', display: 'flex' } },
   h(SidebarNav, {
     fill: true,
     recents: [
-      { id: 'w1', label: 'Workload summary' },
-      { id: 'w2', label: 'Pricing page ticket', prompt: 'Draft the pricing page ticket' },
+      { id: 'workload', label: 'Desk workload summary' },
+      { id: 'ferry', label: 'Ferry strike quick brief', prompt: 'Draft a quick brief on the ferry strike' },
     ],
-    activeTitle: 'Workload summary',
+    activeTitle: 'Desk workload summary',
     onPick: (id, label, prompt) => openChat(id),
     onNewChat: () => startChat(),
     footerLabel: 'Upgrade',
@@ -40,11 +40,10 @@ h('div', { style: { height: '100vh', display: 'flex' } },
 | `variant` | `string` | — | Accepted for gallery parity. It has no effect. |
 
 ## Notes
-- The workspace name ("Creamery Ops"), its popsicle icon and the "Invite users 3/10" row are hard-coded, as is the workspace switcher menu.
-- The original uses paid `@central-icons-react` glyphs. The Arcade bundle swaps them for lucide equivalents.
+- The workspace name ("Aegean evening desk", an ErmisAI newsroom), its newspaper icon and the "Invite members 3/5" row are hard-coded, as is the workspace switcher menu. Long workspace names truncate with an ellipsis.
+- Icons come from `lucide-react`.
+- Collapsing sets `data-sidebar-collapsed` on the `<aside>`; rows narrow to 36px and their text fades out with a small leftward shift, so every icon stays centred in the 52px rail.
 - The `<aside>` is labelled "Workspace navigation". The collapse and expand controls have `aria-label`s and are removed from the tab order while hidden. Chat search opens from the magnifier, and Escape closes it.
 - The sidebar has no background of its own. It sits on whatever surface you place it on (the preview uses `--canvas`).
 - Width animates between 224px and 52px. The bundle's global reduced-motion rule shortens this to near zero.
 - Reads `--hover-2`, `--field`, `--line`, `--line-strong`, `--ink`, `--ink-2` and `--ink-3`.
-
-Source: beautiful-ui `components/primitives/SidebarNav.tsx`

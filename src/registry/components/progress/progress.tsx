@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform, type HTMLMotionProps, type TargetAndTransition, type Transition } from "motion/react";
 import { Check } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./progress.module.css";
+import { cn } from "@/lib/utils";
 
 export interface ProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   value?: number;
@@ -43,17 +43,18 @@ export function Progress({ value = 0, max = 100, label, showValue = false, class
     return () => controls.stop();
   }, [percentage, progress, reduce]);
   const enter: Transition = reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-  const classes = [styles.progress, className].filter(Boolean).join(" ");
-  return <div {...props} className={classes} data-complete={complete ? "" : undefined} role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue} aria-valuetext={`${percentage}%`}>
-    {(label || showValue) ? <div className={styles.meta}>
-      {label ? <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={label} className={styles.line} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</Swap></AnimatePresence></span> : <span />}
-      {showValue ? <span className={styles.value}>
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the progressbar holds its label row and the drawn track; <progress> cannot contain content
+  return <div {...props} className={cn("w-full text-(length:--text-sm) text-ink-2", className)} data-complete={complete ? "" : undefined} role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue} aria-valuetext={`${percentage}%`}>
+    {(label || showValue) ? <div className="mb-2 flex justify-between gap-3 leading-body">
+      {label ? <span className="relative min-w-0"><AnimatePresence mode="popLayout" initial={false}><Swap key={label} className="block" initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</Swap></AnimatePresence></span> : <span />}
+      {showValue ? <span className="inline-flex flex-none items-center gap-1 text-ink-3 tabular-nums">
+        {/* A hidden "100%" row in the count reserves the widest value, so the check never shifts as the number gains a digit. */}
         {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
-        <AnimatePresence initial={false}>{complete && <motion.span key="done" className={styles.done} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: .24 }}><Check size={14} strokeWidth={1.75} aria-hidden="true" /></motion.span>}</AnimatePresence>
-        <motion.span className={styles.count}>{counted}</motion.span>
+        <AnimatePresence initial={false}>{complete && <motion.span key="done" className="grid place-items-center text-green" initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: .24 }}><Check size={14} strokeWidth={1.75} aria-hidden="true" /></motion.span>}</AnimatePresence>
+        <motion.span className="inline-grid justify-items-end before:invisible before:h-0 before:overflow-hidden before:content-['100%']">{counted}</motion.span>
       </span> : null}
     </div> : null}
-    <div className={styles.track}><motion.span className={styles.fill} style={{ x }} /></div>
+    <div className="h-[7px] overflow-hidden rounded-[99px] border border-line bg-hover"><motion.span className={cn("block size-full rounded-[inherit] transition-[background-color] duration-standard ease-standard motion-reduce:transition-none", complete ? "bg-green delay-200" : "bg-accent")} style={{ x }} /></div>
   </div>;
 }
 

@@ -6,7 +6,7 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent as ReactPoi
 import { AnimatePresence, animate, motion, useMotionValue, usePresence, useReducedMotion, useTransform } from "motion/react";
 import { X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./bottom-sheet.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * A sheet that rises from the bottom edge and rests at one or more heights (detents).
@@ -350,7 +350,9 @@ function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, on
 
   return <>
     <DialogPrimitive.Overlay asChild forceMount>
-      <motion.div className={styles.overlay} style={{ opacity: backdrop }} />
+      {/* The dim follows the sheet's position in JS; only its color lives here. While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
+          Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */}
+      <motion.div className="fixed inset-0 z-50 bg-[oklch(16%_0_0/.34)] data-[state=closed]:pointer-events-none! dark:bg-[oklch(0%_0_0/.52)]" style={{ opacity: backdrop }} />
     </DialogPrimitive.Overlay>
     <DialogPrimitive.Content
       asChild
@@ -360,23 +362,27 @@ function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, on
       // Radix waits for the click before treating a press as outside. A press on the trigger while the sheet leaves reopens it first, so that press must not close it again.
       onPointerDownOutside={event => { const { present, at } = presenceChange.current; if (!present || event.detail.originalEvent.timeStamp < at) event.preventDefault(); }}
     >
-      <motion.div ref={sheetRef} className={[styles.sheet, className].filter(Boolean).join(" ")} style={style} data-expanded={expanded ? "" : undefined} onKeyDown={sheetKey}>
-        <div className={styles.header} onPointerDown={headerDown} onPointerMove={headerMove} onPointerUp={headerUp} onPointerCancel={headerUp}>
-          <button type="button" className={styles.grabber} data-grabber="" aria-label={expanded ? "Collapse sheet" : "Expand sheet"} aria-expanded={expanded} onClick={grabberClick} onKeyDown={grabberKey}>
-            <span className={styles.grabberBar} aria-hidden="true" />
+      {/* The sheet is as tall as its largest detent plus a hidden extension below the fold; detents are translateY offsets from there. */}
+      <motion.div ref={sheetRef} className={cn("group/sheet fixed right-0 -bottom-(--sheet-extension) left-0 z-51 mx-auto flex h-[calc(var(--sheet-max)_*_100dvh_+_var(--sheet-extension))] w-[min(100%,36rem)] flex-col overflow-hidden rounded-t-surface border border-b-0 border-line bg-surface pb-[calc(var(--sheet-extension)_+_env(safe-area-inset-bottom,0px))] font-body tracking-body text-ink shadow-floating outline-none will-change-transform data-[state=closed]:pointer-events-none!", className)} style={style} data-expanded={expanded ? "" : undefined} onKeyDown={sheetKey}>
+        {/* The whole header is the handle, so a drag can start anywhere above the content. A hairline appears only once the content scrolls under it. */}
+        <div className="relative flex-none cursor-grab touch-none px-5 pt-2 pb-4 select-none group-data-dragging/sheet:cursor-grabbing after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:opacity-0 after:transition-opacity after:duration-fast after:ease-standard after:content-[''] group-data-scrolled/sheet:after:opacity-100 max-sm:px-4 motion-reduce:after:transition-none" onPointerDown={headerDown} onPointerMove={headerMove} onPointerUp={headerUp} onPointerCancel={headerUp}>
+          <button type="button" className="group/grabber mx-auto mb-1 flex h-5 w-14 cursor-[inherit] items-center justify-center rounded-full border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent]" data-grabber="" aria-label={expanded ? "Collapse sheet" : "Expand sheet"} aria-expanded={expanded} onClick={grabberClick} onKeyDown={grabberKey}>
+            <span className="h-[5px] w-9 rounded-full bg-line-strong transition-[background-color] duration-fast ease-standard group-hover/grabber:bg-ink-3 group-data-dragging/sheet:bg-ink-3 motion-reduce:transition-none" aria-hidden="true" />
           </button>
-          <div className={styles.headRow}>
-            <div className={styles.headText}>
-              <DialogPrimitive.Title className={styles.title}>{title}</DialogPrimitive.Title>
-              {description ? <DialogPrimitive.Description className={styles.description}>{description}</DialogPrimitive.Description> : null}
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <DialogPrimitive.Title className="m-0 font-body text-lg leading-body font-medium tracking-body">{title}</DialogPrimitive.Title>
+              {description ? <DialogPrimitive.Description className="mx-0 mt-0.5 mb-0 text-sm leading-body text-ink-2">{description}</DialogPrimitive.Description> : null}
             </div>
-            <DialogPrimitive.Close className={styles.close} aria-label={closeLabel}>
+            <DialogPrimitive.Close className="-mt-0.5 grid size-8 flex-none cursor-pointer place-items-center rounded-full border border-line bg-hover p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:border-line-strong hover:text-ink active:text-ink motion-reduce:transition-none" aria-label={closeLabel}>
               <X size={16} strokeWidth={1.75} aria-hidden="true" />
             </DialogPrimitive.Close>
           </div>
         </div>
-        <div ref={bodyRef} className={styles.body} onWheel={bodyWheel} onFocus={bodyFocus}>{children}</div>
-        <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+        {/* The content scrolls only at the tallest detent; below it, a drag or scroll opens the sheet first. */}
+        <div ref={bodyRef} className={cn("min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 pt-1 pb-6 text-sm leading-body [scrollbar-width:thin] touch-pan-y max-sm:px-4", !expanded && "touch-none overflow-hidden")} onWheel={bodyWheel} onFocus={bodyFocus}>{children}</div>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region for detent changes; <output> implies a form result */}
+        <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
       </motion.div>
     </DialogPrimitive.Content>
   </>;

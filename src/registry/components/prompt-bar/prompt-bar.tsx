@@ -31,79 +31,52 @@ function Icon({ children, size = 15, strokeWidth = 1.8 }: { children: React.Reac
   );
 }
 
-const GLYPHS: Record<string, React.ReactNode> = {
+const GLYPHS = {
   clip: <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />,
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   layers: <g><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5M2 12l10 5 10-5" /></g>,
   globe: <g><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></g>,
-};
-
-/* real product marks, inline so the file stays self-contained */
-const BRANDS: Record<string, React.ReactNode> = {
-  figma: (
-    <svg width="11" height="16" viewBox="0 0 38 57" aria-hidden="true">
-      <path d="M9.5 57A9.5 9.5 0 0 0 19 47.5V38H9.5a9.5 9.5 0 0 0 0 19z" fill="#0ACF83" />
-      <path d="M0 28.5A9.5 9.5 0 0 1 9.5 19H19v19H9.5A9.5 9.5 0 0 1 0 28.5z" fill="#A259FF" />
-      <path d="M0 9.5A9.5 9.5 0 0 1 9.5 0H19v19H9.5A9.5 9.5 0 0 1 0 9.5z" fill="#F24E1E" />
-      <path d="M19 0h9.5a9.5 9.5 0 1 1 0 19H19V0z" fill="#FF7262" />
-      <path d="M38 28.5a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0z" fill="#1ABCFE" />
-    </svg>
-  ),
-  slack: (
-    <svg width="15" height="15" viewBox="0 0 127 127" aria-hidden="true">
-      <path d="M27.2 80c0 7.3-5.9 13.2-13.2 13.2C6.7 93.2.8 87.3.8 80c0-7.3 5.9-13.2 13.2-13.2h13.2V80zm6.6 0c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2v33c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V80z" fill="#E01E5A" />
-      <path d="M47 27.2c-7.3 0-13.2-5.9-13.2-13.2C33.8 6.7 39.7.8 47 .8c7.3 0 13.2 5.9 13.2 13.2v13.2H47zm0 6.7c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H13.9C6.6 60.3.7 54.4.7 47.1c0-7.3 5.9-13.2 13.2-13.2H47z" fill="#36C5F0" />
-      <path d="M99.9 47.1c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H99.9V47.1zm-6.6 0c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V13.9C66.9 6.6 72.8.7 80.1.7c7.3 0 13.2 5.9 13.2 13.2v33.2z" fill="#2EB67D" />
-      <path d="M80.1 99.8c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V99.8h13.2zm0-6.6c-7.3 0-13.2-5.9-13.2-13.2 0-7.3 5.9-13.2 13.2-13.2h33.1c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H80.1z" fill="#ECB22E" />
-    </svg>
-  ),
-  gmail: (
-    <svg width="15" height="12" viewBox="0 0 256 193" aria-hidden="true">
-      <path d="M58.182 192.05V93.14L27.507 65.077 0 49.504v125.091c0 9.658 7.825 17.455 17.455 17.455h40.727Z" fill="#4285F4" />
-      <path d="M197.818 192.05h40.727c9.659 0 17.455-7.826 17.455-17.455V49.505l-31.156 17.837-27.026 25.798v98.91Z" fill="#34A853" />
-      <path d="m58.182 93.14-4.174-38.647 4.174-36.989L128 69.868l69.818-52.364 4.669 34.992-4.669 40.644L128 145.504 58.182 93.14Z" fill="#EA4335" />
-      <path d="M197.818 17.504V93.14L256 49.504V26.231c0-21.585-24.64-33.89-41.89-20.945l-16.292 12.218Z" fill="#FBBC04" />
-      <path d="m0 49.504 26.759 20.07L58.182 93.14V17.504L41.89 5.286C24.61-7.66 0 4.646 0 26.23v23.273Z" fill="#C5221F" />
-    </svg>
-  ),
+  file: <g><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></g>,
+  bell: <g><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></g>,
+  send: <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />,
 };
 
 type Source = {
   key: string;
   name: string;
   desc: string;
-  glyph?: string;
-  brand?: string;
+  glyph: keyof typeof GLYPHS;
   attach?: boolean;
   connect?: boolean;
 };
 
+/* an ErmisAI newsroom desk: the @ menu reaches its own wire, stories and drafts */
 const SOURCES: Source[] = [
   { key: "attach", name: "Add photos & files", desc: "Upload from your computer", glyph: "clip", attach: true },
-  { key: "scoop", name: "Scoop Data", desc: "Sales & churn metrics", glyph: "chart" },
-  { key: "flavors", name: "Flavor records", desc: "26 makers, tags, links", glyph: "layers" },
-  { key: "web", name: "Web search", desc: "Real-time news and info", glyph: "globe" },
-  { key: "figma", name: "Figma", desc: "Design-to-code workflows", brand: "figma" },
-  { key: "slack", name: "Slack", desc: "Read and manage Slack", brand: "slack" },
-  { key: "gmail", name: "Gmail", desc: "Read and manage Gmail", brand: "gmail", connect: true },
+  { key: "wire", name: "Wire", desc: "342 of 350 sources monitored", glyph: "globe" },
+  { key: "stories", name: "Stories", desc: "46 today, 7 in review", glyph: "layers" },
+  { key: "drafts", name: "Drafts", desc: "Localized drafts with sources", glyph: "file" },
+  { key: "signals", name: "Signals", desc: "Confidence and conflicts per story", glyph: "chart" },
+  { key: "rules", name: "Monitoring rules", desc: "Alerts on the topics you follow", glyph: "bell" },
+  { key: "delivery", name: "Delivery", desc: "Send approved stories", glyph: "send", connect: true },
 ];
 
 const COMMANDS = [
-  { key: "compare", name: "/compare", desc: "Flavor vs. last summer" },
-  { key: "churn-plan", name: "/churn-plan", desc: "Draft a churn schedule" },
-  { key: "restock", name: "/restock", desc: "Build a reorder list" },
-  { key: "draft-email", name: "/draft-email", desc: "Write a supplier email" },
-  { key: "summarize", name: "/summarize", desc: "Digest the thread so far" },
+  { key: "quick-brief", name: "/quick-brief", desc: "80–160 words" },
+  { key: "full-story", name: "/full-story", desc: "320–700 words" },
+  { key: "broadcast-script", name: "/broadcast-script", desc: "A story written to be read aloud" },
+  { key: "digest-block", name: "/digest-block", desc: "Roll stories into a digest" },
+  { key: "summarize", name: "/summarize", desc: "Sum up the sources so far" },
 ];
 
 const MODELS = [
-  { key: "sprinkles-5", name: "Sprinkles 5", tag: "Flagship" },
-  { key: "vanilla-1", name: "Vanilla 1", tag: "Basic" },
-  { key: "freezer-burn", name: "Freezer Burn 0.4", tag: "Stale" },
+  { key: "large", name: "Large", tag: "Flagship" },
+  { key: "standard", name: "Standard", tag: "Default" },
+  { key: "small", name: "Small", tag: "Fast" },
 ];
 
-const FILES = ["flavor-chart.png", "summer-menu.pdf", "pos-export.csv"];
-const DICTATION = "Compare pistachio weekends to last summer";
+const FILES = ["ferry-routes.png", "strike-notice.pdf", "sources-export.csv"];
+const DICTATION = "Draft a quick brief on the ferry strike";
 
 /* self-running demo: walk the @ menu, then the / menu, and repeat.
  * Any pointer or key interaction hands control to the user. */
@@ -115,7 +88,7 @@ const AUTO_STEPS: {
   model?: string;
   hold: number;
 }[] = [
-  { draft: "", connect: false, model: "vanilla-1", hold: 1100 },
+  { draft: "", connect: false, model: "standard", hold: 1100 },
   { draft: "@", active: 0, hold: 900 },
   { draft: "@", active: 1, hold: 620 },
   { draft: "@", active: 4, hold: 620 },
@@ -128,7 +101,7 @@ const AUTO_STEPS: {
   { draft: "", hold: 800 },
   // open the model picker and upgrade to the flagship → rainbow sweep
   { draft: "", modelOpen: true, hold: 1200 },
-  { draft: "", model: "sprinkles-5", hold: 2400 },
+  { draft: "", model: "large", hold: 2400 },
   { draft: "", hold: 900 },
 ];
 
@@ -183,7 +156,7 @@ export default function PromptBar({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const modelRef = useRef<HTMLButtonElement>(null);
-  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const modelRowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const glimmRef = useRef<HTMLCanvasElement>(null);
   const shaderRef = useRef<ReturnType<typeof createShader> | null>(null);
@@ -296,7 +269,7 @@ export default function PromptBar({
       waveSpeed: 1.8,
       easing: "easeOutExpo",
     });
-    sweep.done.finally(() => {
+    void sweep.done.finally(() => {
       sweepingRef.current = false;
     });
   };
@@ -304,7 +277,7 @@ export default function PromptBar({
   const selectModel = (next: (typeof MODELS)[number]) => {
     setModel(next);
     setModelOpen(false);
-    if (next.key === "sprinkles-5") celebrate();
+    if (next.key === "large") celebrate();
   };
 
   /* autoplay: apply the current step, then advance after its hold */
@@ -413,8 +386,7 @@ export default function PromptBar({
       {menu && (
         <div
           onMouseLeave={() => setEngaged(false)}
-          className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-[10px] bg-surface p-1 shadow-raised"
-          style={{ animation: "pop-in 180ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "bottom center" }}
+          className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
         >
           {/* single gliding highlight — appears once a row is hovered */}
           <span
@@ -430,46 +402,49 @@ export default function PromptBar({
           />
           {rows.map((row, i) => {
             const source = menu === "at" ? SOURCES.find((s) => s.key === row.key) : undefined;
+            /* the row picks; a source that needs connecting carries its own Connect button beside it */
             return (
-              <button
+              <div
                 key={row.key}
-                type="button"
                 ref={(el) => {
                   rowRefs.current[i] = el;
                 }}
-                onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => {
                   setActive(i);
                   setEngaged(true);
                 }}
-                onClick={() => pick(row)}
-                className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[6px] px-2 text-left"
+                className="relative z-10 flex h-9 w-full items-center rounded-[6px]"
               >
-                {source && (
-                  <span className="flex size-5.5 shrink-0 items-center justify-center text-ink-2">
-                    {source.brand ? BRANDS[source.brand] : <Icon size={15}>{GLYPHS[source.glyph ?? "clip"]}</Icon>}
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => pick(row)}
+                  className={`flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2 text-left ${source?.connect ? "pr-2.5" : "pr-2"}`}
+                >
+                  {source && (
+                    <span className="flex size-5.5 shrink-0 items-center justify-center text-ink-2">
+                      <Icon size={15}>{GLYPHS[source.glyph]}</Icon>
+                    </span>
+                  )}
+                  <span className="shrink-0 text-[12.5px] font-medium text-ink">
+                    {row.name}
                   </span>
-                )}
-                <span className="shrink-0 text-[12.5px] font-medium text-ink">
-                  {row.name}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{row.desc}</span>
+                  <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{row.desc}</span>
+                </button>
                 {source?.connect && (
-                  <span
-                    role="button"
+                  <button
+                    type="button"
                     tabIndex={-1}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setConnected((current) => !current);
-                    }}
-                    className={`shrink-0 text-[12px] font-medium transition-colors duration-100 ${
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setConnected((current) => !current)}
+                    className={`shrink-0 pr-2 text-[12px] font-medium transition-colors duration-100 ${
                       connected ? "text-green" : "text-accent-ink hover:underline"
                     }`}
                   >
                     {connected ? "Connected" : "Connect"}
-                  </span>
+                  </button>
                 )}
-              </button>
+              </div>
             );
           })}
           {rows.length === 0 && (
@@ -487,8 +462,8 @@ export default function PromptBar({
       {modelOpen && (
         <div
           onMouseLeave={() => setModelHovered(null)}
-          className="absolute z-10 w-44 rounded-[10px] bg-surface p-1 shadow-raised"
-          style={{ left: modelMenuLeft, bottom: modelMenuBottom, animation: "pop-in 180ms cubic-bezier(0.23,1,0.32,1) both", transformOrigin: "bottom left" }}
+          className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
+          style={{ left: modelMenuLeft, bottom: modelMenuBottom }}
         >
           {/* single gliding highlight — floats to the hovered / selected row */}
           <span
@@ -557,10 +532,9 @@ export default function PromptBar({
             {attachments.map((file, i) => (
               <span
                 key={`${file}-${i}`}
-                className={`flex h-6.5 items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-[11.5px] text-ink-2 shadow-hairline ${
+                className={`flex h-6.5 animate-prompt-bar-chip-in items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-[11.5px] text-ink-2 shadow-hairline ${
                   pill ? "rounded-full" : "rounded-chip"
                 }`}
-                style={{ animation: "pop-in 200ms cubic-bezier(0.23,1,0.32,1) both" }}
               >
                 <Icon size={12}><g><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></g></Icon>
                 <span className="max-w-36 truncate">{file}</span>
@@ -678,8 +652,8 @@ export default function PromptBar({
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="w-[2.5px] rounded-full bg-current"
-                    style={{ height: "100%", animation: `eq-bounce 900ms ease-in-out ${i * 150}ms infinite` }}
+                    className="h-full w-[2.5px] animate-prompt-bar-eq rounded-full bg-current"
+                    style={{ animationDelay: `${i * 150}ms` }}
                   />
                 ))}
               </span>

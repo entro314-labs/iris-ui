@@ -20,22 +20,22 @@
   var ORG = ['M3 21h18', 'M5 21V7l7-4 7 4v14', 'M9 21v-4h6v4', 'M9 10h.01', 'M15 10h.01'];
   function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
   function Demo() {
-    var a = useState('team'), plan = a[0], setPlan = a[1];
+    var a = useState('ship'), plan = a[0], setPlan = a[1];
     return h(React.Fragment, null,
       group('Grid with icons and prices', h(A.RadioCards, {
         'aria-label': 'Plan', name: 'plan', value: plan, onValueChange: setPlan,
         options: [
-          { value: 'solo', label: 'Solo', description: 'One seat, personal projects', meta: '$12 / mo', icon: ic(USER) },
-          { value: 'team', label: 'Team', description: 'Shared agents and workspaces', meta: '$30 / seat', icon: ic(TEAM) },
-          { value: 'org', label: 'Enterprise', description: 'SSO, audit log, data residency', meta: 'Custom', icon: ic(ORG) }
+          { value: 'vibe', label: 'Vibe', description: '1 project, 2 GiB storage, 15 connections', meta: '$3.99/mo', icon: ic(USER) },
+          { value: 'ship', label: 'Ship', description: '3 projects, 10 GiB, 5 previews', meta: '$15.99/mo', icon: ic(TEAM) },
+          { value: 'business', label: 'Business', description: 'Unlimited projects, 3 vCPU', meta: 'Contact us', icon: ic(ORG) }
         ]
       })),
       group('List layout with a disabled option', h(A.RadioCards, {
-        className: 'ax-list', 'aria-label': 'Model region', name: 'region', layout: 'list', defaultValue: 'us',
+        className: 'ax-list', 'aria-label': 'Verification method', name: 'method', layout: 'list', defaultValue: 'contact',
         options: [
-          { value: 'us', label: 'United States', description: 'Lowest latency for most teams', meta: 'Default' },
-          { value: 'eu', label: 'European Union', description: 'Data stays in Frankfurt', meta: '+10%' },
-          { value: 'ap', label: 'Asia Pacific', meta: '+15%', disabled: true, disabledReason: 'Available on Enterprise' }
+          { value: 'contact', label: 'Email and phone', description: 'One-time code, valid for 10 min', meta: 'Level 0' },
+          { value: 'eid', label: 'National eID', description: 'Name checked against the eID', meta: 'Level 1' },
+          { value: 'document', label: 'ID document and selfie', meta: 'Level 2', disabled: true, disabledReason: 'Not enabled for Rentals GR' }
         ]
       }))
     );

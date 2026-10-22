@@ -2,11 +2,12 @@
 names that tokens.css owns, so the token values always win. Run from the repository root."""
 import re, json, subprocess, os
 os.makedirs("dist/bundle", exist_ok=True)
-# scan the beautiful-ui components and every design-system preview for classes
+# scan the components and every design-system preview for classes
 open("dist/bundle/tw-entry.css", "w").write("""@import "tailwindcss" source(none);
-@source "../../src/components/atoms";
-@source "../../src/components/primitives";
+@source "../../src/registry";
+@source "../../src/lib";
 @source "../../design-system/components";
+@import "../../src/styles/strict.css";
 @import "../../src/styles/theme.css";
 """)
 r = subprocess.run(["npx", "@tailwindcss/cli", "-i", "dist/bundle/tw-entry.css", "-o", "dist/bundle/tw.css"], capture_output=True, text=True)

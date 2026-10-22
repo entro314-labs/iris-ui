@@ -5,7 +5,7 @@ import type { Variants } from "motion/react";
 import { ChevronDown, Clock3 } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./time-picker.module.css";
+import { cn } from "@/lib/utils";
 
 export interface TimePickerProps {
   label: string;
@@ -19,6 +19,12 @@ export interface TimePickerProps {
   disabled?: boolean;
   className?: string;
 }
+
+/* The trigger anchors the menu, so press feedback stays in colour; it never scales. */
+const triggerClass = "relative flex min-h-control-md w-full items-center gap-[9px] rounded-control border border-line bg-surface px-3 text-left text-(length:--text-sm) text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] enabled:hover:border-line-strong enabled:hover:bg-hover enabled:active:border-line-strong enabled:active:bg-hover aria-expanded:border-line-strong aria-expanded:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&>svg:first-child]:flex-[0_0_auto] [&>svg:first-child]:text-ink-3 motion-reduce:transition-none";
+const menuClass = "absolute top-[calc(100%+6px)] right-0 left-0 z-80 max-h-[250px] origin-top overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-[5px] shadow-floating will-change-[transform,opacity]";
+/* Arrow keys move the highlight often, so it changes almost instantly. The dot marks the chosen time, so only one row is ever highlighted. */
+const optionClass = "flex min-h-9 w-full items-center justify-between rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-3 text-left text-(length:--text-sm) text-ink tabular-nums transition-[background-color] duration-[80ms] ease-standard data-active:bg-hover motion-reduce:transition-none";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 const toMinutes = (value: string) => { const [h = NaN, m = NaN] = value.split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 0; };
@@ -85,22 +91,25 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
       setActiveIndex(index => (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
     }
   };
-  return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")}>
-    <span id={labelId} className={styles.label}>{label}</span>
-    <div className={styles.anchor}>
-      <button type="button" className={styles.trigger} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => open ? setOpen(false) : openMenu()} onKeyDown={onKeyDown}>
+  return <div ref={rootRef} className={cn("grid min-w-0 gap-2", className)}>
+    <span id={labelId} className="text-sm leading-body font-medium">{label}</span>
+    <div className="relative min-w-0">
+      <button type="button" className={triggerClass} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => open ? setOpen(false) : openMenu()} onKeyDown={onKeyDown}>
         <Clock3 size={16} aria-hidden="true" />
-        <span id={valueId} className={styles.srOnly}>{selected ? display(selected) : placeholder}</span>
-        <span className={styles.valueText} aria-hidden="true"><AnimatePresence initial={false} custom={direction}><motion.span key={selected || "placeholder"} className={selected ? styles.value : styles.placeholder} custom={direction} variants={reduce ? valueFade : valueRoll} initial="enter" animate="center" exit="exit">{selected ? display(selected) : placeholder}</motion.span></AnimatePresence></span>
-        <ChevronDown className={styles.chevron} size={16} aria-hidden="true" />
+        <span id={valueId} className="sr-only">{selected ? display(selected) : placeholder}</span>
+        <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] *:min-w-0 *:truncate *:[grid-area:1/1]" aria-hidden="true"><AnimatePresence initial={false} custom={direction}><motion.span key={selected || "placeholder"} className={selected ? "tabular-nums" : "text-ink-3"} custom={direction} variants={reduce ? valueFade : valueRoll} initial="enter" animate="center" exit="exit">{selected ? display(selected) : placeholder}</motion.span></AnimatePresence></span>
+        <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", open && "rotate-180")} size={16} aria-hidden="true" />
       </button>
-      <AnimatePresence initial={false}>{open && <motion.div id={`${id}-listbox`} className={styles.menu} role="listbox" aria-label={`${label} options`} 
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom listbox: <select> cannot show the selected dot or animate open */}
+      <AnimatePresence initial={false}>{open && <motion.div id={`${id}-listbox`} className={menuClass} role="listbox" aria-label={`${label} options`} 
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
         exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
-        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" aria-selected={option === selected} data-active={activeIndex === index || undefined} className={styles.option} key={option} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => choose(option)}>{display(option)}{option === selected && <span className={styles.dot} aria-hidden="true" />}</button>)}
+        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
+          role="option" aria-selected={option === selected} data-active={activeIndex === index || undefined} className={optionClass} key={option} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => choose(option)}>{display(option)}{option === selected && <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />}</button>)}
       </motion.div>}</AnimatePresence>
     </div>
-    {description && <span className={styles.description}>{description}</span>}
+    {description && <span className="text-(length:--text-xs) text-ink-3">{description}</span>}
   </div>;
 }

@@ -13,7 +13,7 @@ const { DateRangePicker } = window.Arcade;
 
 const [range, setRange] = useState(null);
 h(DateRangePicker, {
-  label: 'Report period',
+  label: 'Visitors report period',
   value: range,            // { start: Date, end: Date } or null
   onChange: setRange,      // called on Apply
   weekStartsOn: 1,
@@ -43,5 +43,4 @@ h(DateRangePicker, {
 - Each month is a labelled grid with full-date day labels and roving tabindex; a polite live region announces the start, then the range and its length.
 - The trigger stays disabled until hydration because today's date is unknown on the server.
 - Reduced motion drops the grow, slides and gliding range ends in favour of short fades.
-
-Source: arc-library `registry/components/date-range-picker`
+- Reads `--surface`, `--line`, `--accent`, `--accent-tint`, `--on-accent`, `--ink-2`, `--ink-3`, `--shadow-resting`, `--shadow-floating`.

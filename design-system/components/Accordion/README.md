@@ -13,8 +13,8 @@ const { Accordion } = window.Arcade;
 
 h(Accordion, {
   items: [
-    { title: 'Is my data used for training?', content: 'No. Prompts and files stay in your workspace.' },
-    { title: 'Can I export conversation history?', content: 'Admins can export all threads as JSON.' }
+    { title: 'Where do my documents live?', content: 'In your git repository, as markdown files.' },
+    { title: 'Can I print a document?', content: 'Yes. Print preview prints it or saves it as PDF.' }
   ],
   defaultOpen: 0,
   size: 'md'
@@ -32,6 +32,4 @@ h(Accordion, {
 - Single-open and collapsible: opening a section closes the previous one, and the open one can be closed.
 - Built on Radix Accordion, so triggers are buttons with `aria-expanded`, and Up/Down/Home/End move between headers. Closed panels leave the accessibility tree after they collapse.
 - Height springs without overshoot and the answer settles in with a slight blur; reduced motion jumps to the end state.
-- Reads `--foreground`, `--text-secondary`, `--text-muted`, `--border`, `--text-sm` / `--text-base`.
-
-Source: arc-library `registry/components/accordion`
+- Reads `--ink`, `--ink-2`, `--ink-3`, `--line`, `--text-sm` / `--text-base`.

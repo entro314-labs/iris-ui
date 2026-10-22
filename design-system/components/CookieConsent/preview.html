@@ -6,7 +6,7 @@
   body { margin: 0; }
   .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
   .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: 8px; }
-  .ax-frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-muted); }
+  .ax-frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--hover); }
   .ax-bar { height: 140px; }
   .ax-panel { height: 460px; }
 </style>
@@ -16,12 +16,13 @@
 <script>
   var A = window.Arcade, h = React.createElement;
   var policy = { label: 'Cookie policy', href: '#' };
+  var labels = { message: "notdocs.dev uses essential cookies to keep you signed in. With your OK, we'd also use optional ones to learn what helps." };
   function Demo() {
     return h(React.Fragment, null,
       h('div', null, h('div', { className: 'ax-label' }, 'Bar · before a choice'),
-        h('div', { className: 'ax-frame ax-bar' }, h(A.CookieConsent, { strategy: 'absolute', policy: policy }))),
+        h('div', { className: 'ax-frame ax-bar' }, h(A.CookieConsent, { strategy: 'absolute', policy: policy, labels: labels }))),
       h('div', null, h('div', { className: 'ax-label' }, 'Preferences panel · bottom-right'),
-        h('div', { className: 'ax-frame ax-panel' }, h(A.CookieConsent, { strategy: 'absolute', position: 'bottom-right', defaultPreferencesOpen: true, policy: policy })))
+        h('div', { className: 'ax-frame ax-panel' }, h(A.CookieConsent, { strategy: 'absolute', position: 'bottom-right', defaultPreferencesOpen: true, policy: policy, labels: labels })))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

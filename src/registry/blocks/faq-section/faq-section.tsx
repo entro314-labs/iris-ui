@@ -8,7 +8,7 @@ import { ArrowRight, Plus } from "lucide-react";
 import { SearchField } from "@/registry/components/search-field/search-field";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./faq-section.module.css";
+import { cn } from "@/lib/utils";
 
 export type FaqSectionVariant = "accordion" | "columns" | "search";
 
@@ -51,16 +51,20 @@ const enter = [...motionTokens.ease.enter] as Bezier;
 const standard = [...motionTokens.ease.standard] as Bezier;
 const { duration } = motionTokens;
 
+/** Sample questions about Polaris, which drafts marketing copy from what a team has approved. */
 export const faqExampleItems: FaqItem[] = [
-  { question: "What is Arcade?", answer: "Arcade is a design system of React components and blocks built on Motion and Radix. You copy the source into your project, so every line is yours to change.", category: "General" },
-  { question: "Does it work with my design system?", answer: "Yes. Components read semantic tokens such as surface, border, and accent, so mapping them to your palette takes one stylesheet.", category: "General" },
-  { question: "Is reduced motion supported?", answer: "Every animation has a reduced motion branch. It keeps the final state, focus, and feedback while removing travel and looping.", category: "General" },
-  { question: "Which frameworks are supported?", answer: "Arcade targets React 19 and Next.js 16. The components are client components and also run in Vite and React Router apps.", category: "Technical" },
-  { question: "How do I install a component?", answer: "Run the shadcn CLI with the component name, or copy the files by hand. Each page lists the packages it needs.", category: "Technical" },
-  { question: "How do updates work?", answer: "New components and fixes ship in small releases. Run the CLI again to pull the latest version of anything you installed.", category: "Technical" },
-  { question: "Can I use Arcade in client projects?", answer: "Yes. Free components are MIT licensed, and a Pro license covers commercial work for you or your team.", category: "Licensing" },
-  { question: "What happens when my plan ends?", answer: "You keep every component you installed. Renewing only matters for new releases and updates.", category: "Licensing" },
+  { question: "What is Polaris?", answer: "Polaris writes from what your team has approved, flags any claim your material can't back, and takes the piece through review, scheduling and publishing.", category: "Product" },
+  { question: "Which languages does it write in?", answer: "English and Greek. Each brand in a workspace keeps its own voice profile, brand facts and documents.", category: "Product" },
+  { question: "What is a voice score?", answer: "A score for how close a draft sits to your voice profile. A draft needs at least 70 before it moves on.", category: "Product" },
+  { question: "Where can Polaris publish?", answer: "WordPress, LinkedIn, X and Facebook, through the accounts you connect to the workspace.", category: "Publishing" },
+  { question: "What happens when a publish fails?", answer: "Polaris tries up to 3 times, then marks the piece as failed so someone on the team can look at it.", category: "Publishing" },
+  { question: "Who approves a draft?", answer: "Your approval workflow. A reviewer can approve the draft, reject it or request changes before it is scheduled.", category: "Publishing" },
+  { question: "Is there a free plan?", answer: "Yes. Free includes 50 generations every 30 days, 2 seats and 1 connected account.", category: "Plans" },
+  { question: "What does Pro add?", answer: "1,000 generations, 10 seats and 10 connected accounts. Scale removes the generation limit.", category: "Plans" },
 ];
+
+/** The single column layouts (accordion and search) share one centered stack. */
+const stack = "mx-auto grid max-w-[720px] gap-8 px-6 py-20 @max-[480px]/faq:px-4 @max-[480px]/faq:py-12";
 
 const keyOf = (item: FaqItem) => item.id ?? item.question;
 const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -74,7 +78,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   let from = 0, at = haystack.indexOf(needle);
   while (at >= 0) {
     if (at > from) parts.push(text.slice(from, at));
-    parts.push(<mark key={at} className={styles.mark}>{text.slice(at, at + needle.length)}</mark>);
+    parts.push(<mark key={at} className="rounded-[4px] bg-accent-tint px-px text-inherit">{text.slice(at, at + needle.length)}</mark>);
     from = at + needle.length;
     at = haystack.indexOf(needle, from);
   }
@@ -116,36 +120,39 @@ function Question({ item, open, onToggle, query = "", reduced, baseId, layout }:
   const key = keyOf(item);
   const safe = `${baseId}-${key.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const hint = query && !open && !normalize(item.question).includes(normalize(query.trim())) ? snippet(item.answer, query) : null;
-  return <motion.li className={styles.item} data-open={open ? "" : undefined}
+  return <motion.li className="overflow-hidden border-b border-line" data-open={open ? "" : undefined}
     layout={layout && !reduced ? "position" : false}
     initial={layout ? (reduced ? { opacity: 0 } : { opacity: 0, height: 0 }) : false}
     animate={{ opacity: 1, height: "auto" }}
     exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, transition: { height: motionTokens.spring.smooth, opacity: { duration: duration.instant } } }}
     transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: duration.fast }, layout: motionTokens.spring.smooth }}>
-    <h3 className={styles.heading}>
-      <button type="button" id={`${safe}-q`} className={styles.trigger} data-faq-trigger="" aria-expanded={open} aria-controls={`${safe}-a`} onClick={onToggle}>
-        <span className={styles.question}><Highlight text={item.question} query={query} /></span>
-        <Plus className={styles.icon} size={18} strokeWidth={1.75} aria-hidden="true" />
+    <h3 className="m-0">
+      <button type="button" id={`${safe}-q`} className="group/trigger flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent px-1 py-4 text-left text-base leading-body font-medium text-ink [-webkit-tap-highlight-color:transparent]" data-faq-trigger="" aria-expanded={open} aria-controls={`${safe}-a`} onClick={onToggle}>
+        <span className="min-w-0"><Highlight text={item.question} query={query} /></span>
+        <Plus className={cn("flex-none [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", open ? "text-ink [transform:rotate(45deg)]" : "text-ink-3 group-hover/trigger:text-ink")} size={18} strokeWidth={1.75} aria-hidden="true" />
       </button>
     </h3>
     <AnimatePresence initial={false}>
-      {hint && <motion.p key="hint" className={styles.hint} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: duration.fast } }}>
+      {hint && <motion.p key="hint" className="m-0 overflow-hidden pt-0 pr-10 pb-4 pl-1 text-sm leading-body text-ink-3 @max-[480px]/faq:pr-2" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: duration.fast } }}>
         <Highlight text={hint} query={query} />
       </motion.p>}
     </AnimatePresence>
     <AnimatePresence initial={false}>
-      {open && <motion.div key="answer" id={`${safe}-a`} role="region" aria-labelledby={`${safe}-q`} className={styles.panel} variants={reduced ? reducedPanel : panelVariants} initial="closed" animate="open" exit="closed">
-        <motion.p className={styles.answer} variants={reduced ? undefined : contentVariants}><Highlight text={item.answer} query={query} /></motion.p>
-      </motion.div>}
+      {open && <motion.section key="answer" id={`${safe}-a`} aria-labelledby={`${safe}-q`} className="overflow-hidden" variants={reduced ? reducedPanel : panelVariants} initial="closed" animate="open" exit="closed">
+        <motion.p className="m-0 pt-0 pr-10 pb-5 pl-1 text-base leading-[1.6] text-ink-2 text-pretty @max-[480px]/faq:pr-2" variants={reduced ? undefined : contentVariants}><Highlight text={item.answer} query={query} /></motion.p>
+      </motion.section>}
     </AnimatePresence>
   </motion.li>;
 }
 
+/** The way to reach a person: a quiet card whose arrow leans forward on hover. */
+const contactClass = "group/contact flex w-full cursor-pointer items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-5 py-4 text-left text-ink no-underline [-webkit-tap-highlight-color:transparent] [transition:transform_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover active:[transform:scale(.99)] motion-reduce:transition-none motion-reduce:active:[transform:none]";
+
 function Contact({ contact }: { contact: NonNullable<FaqSectionProps["contact"]> }) {
-  const inner = <><span className={styles.contactText}><span>{contact.label}</span>{contact.description && <span>{contact.description}</span>}</span><ArrowRight className={styles.contactArrow} size={16} strokeWidth={1.75} aria-hidden="true" /></>;
+  const inner = <><span className="grid min-w-0 gap-0.5"><span className="text-sm/[inherit] font-medium">{contact.label}</span>{contact.description && <span className="text-sm/[inherit] text-ink-3">{contact.description}</span>}</span><ArrowRight className="flex-none text-ink-3 transition-transform duration-fast ease-standard group-hover/contact:translate-x-0.5 group-hover/contact:text-ink motion-reduce:transition-none" size={16} strokeWidth={1.75} aria-hidden="true" /></>;
   return contact.href
-    ? <a className={styles.contact} href={contact.href} onClick={contact.onClick}>{inner}</a>
-    : <button type="button" className={styles.contact} onClick={contact.onClick}>{inner}</button>;
+    ? <a className={contactClass} href={contact.href} onClick={contact.onClick}>{inner}</a>
+    : <button type="button" className={contactClass} onClick={contact.onClick}>{inner}</button>;
 }
 
 /**
@@ -156,7 +163,7 @@ function Contact({ contact }: { contact: NonNullable<FaqSectionProps["contact"]>
 export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqSection({
   variant = "accordion",
   title = "Frequently asked questions",
-  description = "Everything you need to know before you install your first component.",
+  description = "What marketing teams ask before they connect their first brand.",
   items = faqExampleItems,
   multiple = false,
   value,
@@ -192,42 +199,45 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
 
   const needle = normalize(query.trim());
   const results = variant === "search" && needle ? items.filter(item => normalize(`${item.question} ${item.answer}`).includes(needle)) : items;
-  const heading = <div className={styles.intro}>
-    <h2 id={`${id}-title`} className={styles.title}>{title}</h2>
-    {description && <p className={styles.description}>{description}</p>}
+  const heading = <div className={cn("grid gap-3", variant !== "columns" && "justify-items-center text-center")}>
+    <h2 id={`${id}-title`} className="m-0 font-display text-3xl leading-display font-medium tracking-display text-balance @min-[720px]/faq:text-4xl">{title}</h2>
+    {description && <p className="m-0 max-w-[480px] text-base leading-body text-pretty text-ink-2">{description}</p>}
   </div>;
-  const list = (entries: FaqItem[], layout = false) => <ul className={styles.list} onKeyDown={onListKeyDown}>
+  // Arrow keys are handled once on the list and move focus between its question buttons.
+  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- delegated from the question buttons inside
+  const list = (entries: FaqItem[], layout = false) => <ul className="m-0 list-none border-t border-line p-0" onKeyDown={onListKeyDown}>
     <AnimatePresence initial={false}>
       {entries.map(item => <Question key={keyOf(item)} item={item} open={open.includes(keyOf(item))} onToggle={() => toggle(keyOf(item))} query={variant === "search" ? query : ""} reduced={reduced} baseId={id} layout={layout} />)}
     </AnimatePresence>
   </ul>;
 
-  return <section ref={ref} className={[styles.faq, styles[variant], className].filter(Boolean).join(" ")} aria-labelledby={`${id}-title`}>
-    {variant === "accordion" && <div className={styles.stack}>
+  return <section ref={ref} className={cn("@container/faq bg-page font-body tracking-body text-ink", className)} data-variant={variant} aria-labelledby={`${id}-title`}>
+    {variant === "accordion" && <div className={stack}>
       {heading}
       {list(items)}
       {contact && <Contact contact={contact} />}
     </div>}
 
-    {variant === "columns" && <div className={styles.columnsGrid}>
-      <div className={styles.rail}>
+    {variant === "columns" && <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] items-start gap-16 px-8 py-20 @max-[760px]/faq:grid-cols-[minmax(0,1fr)] @max-[760px]/faq:gap-8 @max-[760px]/faq:px-6 @max-[480px]/faq:px-4 @max-[480px]/faq:py-12">
+      <div className="sticky top-6 grid gap-6 @max-[760px]/faq:static">
         {heading}
         <LayoutGroup id={`${id}-rail`}>
-          <div className={styles.categories} role="group" aria-label="Question topics">
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of toggle buttons that scrolls sideways when narrow; a fieldset would add form semantics and min-content sizing */}
+          <div className="grid gap-0.5 @max-[760px]/faq:flex @max-[760px]/faq:overflow-x-auto @max-[760px]/faq:[scrollbar-width:none] @max-[760px]/faq:[&::-webkit-scrollbar]:hidden" role="group" aria-label="Question topics">
             {categories.map(entry => {
               const count = items.filter(item => (item.category ?? "General") === entry).length;
-              return <button key={entry} type="button" className={styles.category} aria-pressed={entry === activeCategory} onClick={() => chooseCategory(entry)}>
-                {entry === activeCategory && <motion.span layoutId="category" className={styles.categoryHighlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
-                <span>{entry}</span><span className={styles.count}>{count}</span>
+              return <button key={entry} type="button" className={cn("relative isolate flex h-10 cursor-pointer items-center justify-between gap-3 rounded-[12px] border-0 bg-transparent px-3 text-left text-sm/[inherit] font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none @max-[760px]/faq:flex-none", entry === activeCategory ? "text-ink" : "text-ink-2")} aria-pressed={entry === activeCategory} onClick={() => chooseCategory(entry)}>
+                {entry === activeCategory && <motion.span layoutId="category" className="absolute inset-0 -z-10 rounded-[inherit] bg-hover" transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
+                <span>{entry}</span><span className="text-xs/[inherit] text-ink-3 tabular-nums">{count}</span>
               </button>;
             })}
           </div>
         </LayoutGroup>
         {contact && <Contact contact={contact} />}
       </div>
-      <div className={styles.stage}>
+      <div className="relative min-w-0">
         <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-          <motion.div key={activeCategory} className={styles.stageFace} custom={direction}
+          <motion.div key={activeCategory} className="w-full" custom={direction}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: direction * 16, filter: `blur(${motionTokens.blur.subtle}px)` }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: direction * -12, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: duration.instant, ease: standard } }}
@@ -238,19 +248,19 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
       </div>
     </div>}
 
-    {variant === "search" && <div className={styles.stack}>
+    {variant === "search" && <div className={stack}>
       {heading}
-      <div className={styles.searchRow}>
-        <SearchField label="Search questions" placeholder="Try install, license, or motion" value={query} onValueChange={setQuery} />
-        <p className={styles.resultCount} aria-live="polite">{needle ? `${results.length} ${results.length === 1 ? "answer" : "answers"}` : `${items.length} questions`}</p>
+      <div className="grid gap-2">
+        <SearchField label="Search questions" placeholder="Try voice, publish, or plan" value={query} onValueChange={setQuery} />
+        <p className="m-0 text-sm/[inherit] text-ink-3 tabular-nums" aria-live="polite">{needle ? `${results.length} ${results.length === 1 ? "answer" : "answers"}` : `${items.length} questions`}</p>
       </div>
       {list(results, true)}
       <AnimatePresence initial={false}>
-        {needle && results.length === 0 && <motion.div key="empty" className={styles.empty}
+        {needle && results.length === 0 && <motion.div key="empty" className="grid justify-items-center gap-3 py-6 text-center"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.instant } }}
           transition={{ duration: reduced ? 0 : duration.standard, ease: enter }}>
-          <p>No answers mention “{query.trim()}”.</p>
-          <button type="button" className={styles.clear} onClick={() => setQuery("")}>Clear search</button>
+          <p className="m-0 text-sm/[inherit] text-ink-2">No answers mention “{query.trim()}”.</p>
+          <button type="button" className="h-control-sm cursor-pointer rounded-control border border-line bg-surface px-4 text-sm/[inherit] font-medium text-ink transition-transform duration-fast ease-standard active:[transform:scale(.97)] motion-reduce:transition-none motion-reduce:active:[transform:none]" onClick={() => setQuery("")}>Clear search</button>
         </motion.div>}
       </AnimatePresence>
       {contact && <Contact contact={contact} />}
@@ -266,10 +276,10 @@ const variantOptions = [{ value: "accordion", label: "Accordion" }, { value: "co
 export function FaqSectionBlock({ variant: initial = "accordion" }: { variant?: FaqSectionVariant }) {
   const [variant, setVariant] = useState<FaqSectionVariant>(initial);
   const [asked, setAsked] = useState(false);
-  return <div className={styles.preview}>
+  return <div className="grid w-full justify-items-center gap-4">
     <SegmentedControl label="FAQ layout" options={variantOptions} value={variant} onValueChange={next => setVariant(next as FaqSectionVariant)} />
-    <div className={styles.frame}>
-      <FaqSection key={variant} variant={variant} contact={{ label: asked ? "Message sent to support" : "Still have a question?", description: asked ? "Hannah will reply within a day." : "Our team replies within a day.", onClick: () => setAsked(true) }} />
+    <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <FaqSection key={variant} variant={variant} contact={{ label: asked ? "Message sent to support" : "Still have a question?", description: asked ? "Katerina will reply within a day." : "Our team replies within a day.", onClick: () => setAsked(true) }} />
     </div>
   </div>;
 }

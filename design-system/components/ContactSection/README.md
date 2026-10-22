@@ -14,15 +14,15 @@ const { ContactSection } = window.Arcade;
 
 h(ContactSection, {
   variant: 'form',
-  title: 'Talk to the Arcade team',
-  description: 'Questions about plans, a security review, or an integration you need.',
-  topics: ['Sales', 'Support', 'Security', 'Partnerships'],
+  title: 'Talk to the OpsisID team',
+  description: 'Pricing is by quote. Tell us your purposes, countries and monthly sessions.',
+  topics: ['Sales', 'Support', 'Compliance', 'Partnerships'],
   onSubmit: async ({ name, email, topic, message }) => { await api.contact({ name, email, topic, message }); },
 });
 
 h(ContactSection, {
   variant: 'offices',
-  offices: [{ city: 'Lisbon', timeZone: 'Europe/Lisbon', address: ['Rua do Exemplo 10', '1000-000 Lisboa'], email: 'lisbon@example.com', hours: [9, 18] }],
+  offices: [{ city: 'Athens', timeZone: 'Europe/Athens', address: ['10 Sample Street, 4th floor', '106 00 Athens, Greece'], email: 'athens@opsisid.example', hours: [9, 18] }],
 });
 ```
 
@@ -30,18 +30,17 @@ h(ContactSection, {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `"form" \| "channels" \| "offices"` | `"form"` | Which layout to show. |
-| `title` / `description` | `string` | per variant | Heading and supporting text; each variant has its own sample copy. |
-| `topics` | `string[]` | Sales, Support, Partnerships, Press | Topic chips in the form. |
+| `title` / `description` | `string` | per variant | Heading and supporting text; each variant has its own sample copy for an identity verification team. |
+| `topics` | `string[]` | Sales, Support, Compliance, Press | Topic chips in the form. |
 | `onSubmit` | `(message: { name, email, topic, message }) => void \| Promise<void>` | none | Called with a valid message. Reject to keep the form and show an error; resolve to show the confirmation. |
-| `channels` | `ContactChannel[]` | 4 sample channels | `{ value, label, meta, icon?, detail: ReactNode }`; `detail` fills the pane when selected. |
+| `channels` | `ContactChannel[]` | 4 sample channels (chat, email, sales, a decision review) | `{ value, label, meta, icon?, detail: ReactNode }`; `detail` fills the pane when selected. |
 | `channel` / `defaultChannel` / `onChannelChange` | `string` | first channel | Selected channel (controlled / uncontrolled). |
-| `offices` | `ContactOffice[]` | 3 sample offices | `{ city, timeZone (IANA), address: string[], email?, hours?: [open, close] }`; hours default to 9 to 18 local time, weekdays. |
+| `offices` | `ContactOffice[]` | 3 sample offices (Athens, Amsterdam, Lisbon) | `{ city, timeZone (IANA), address: string[], email?, hours?: [open, close] }`; hours default to 9 to 18 local time, weekdays. |
 | `className` | `string` | none | Extra class on the section. |
 
 ## Notes
 - The message has a 500 character limit with a live counter; name, email and message are validated on submit and focus moves to the first problem.
-- Pass your own `channels` before using the `channels` variant: the default chat channel shows a sample agent portrait from `/media/people/`, which is not shipped with Arcade (the avatar falls back to initials, with a failed request in the console).
-- Office times refresh every 15 seconds and show Open or Closed from each office's own time zone.
+- Pass your own `channels` for real use: the defaults are sample copy, and the chat channel's agent shows as an initials avatar.
+- Office times refresh every 15 seconds, read in 24 hour time, and show Open or Closed from each office's own time zone.
+- Topic chips are a radio group and channels a tab list, both with roving focus and arrow keys.
 - Reduced motion removes the morph between the form and the confirmation.
-
-Source: arc-library `registry/blocks/contact-section`

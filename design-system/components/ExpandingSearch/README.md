@@ -4,7 +4,7 @@ A search icon that springs open into a field, with grouped, keyboard-navigable r
 
 ## When to use
 - Header or toolbar search where space is tight until someone wants to search.
-- Small, client-side item sets (projects, docs, people) filtered by title and keywords.
+- Small, client-side item sets (tasks, documents, people) filtered by title, meta and keywords.
 - Not for an app-wide action launcher; use `CommandPalette`.
 - Not for large or server-ranked datasets unless you pre-filter `items` yourself.
 
@@ -13,10 +13,10 @@ A search icon that springs open into a field, with grouped, keyboard-navigable r
 const { ExpandingSearch } = window.Arcade;
 
 h(ExpandingSearch, {
-  label: 'Search projects and docs',
+  label: 'Search tasks and documents',
   items: [
-    { id: 'p1', title: 'Q3 launch plan', group: 'Projects', meta: 'Updated today' },
-    { id: 'd1', title: 'Motion tokens', group: 'Docs', keywords: ['spring'] }
+    { id: 't1', title: 'Add login', group: 'Tasks', meta: 'Doing · p1 · Katerina Vlachou' },
+    { id: 'd1', title: 'Seat-based pricing', group: 'Documents', meta: 'Decision · accepted', keywords: ['seats'] }
   ],
   suggestions: recentItems,
   onSelect: (item) => openItem(item.id)
@@ -44,5 +44,4 @@ h(ExpandingSearch, {
 - The field is a combobox over a grouped listbox; result counts and empty states are announced politely. The collapsed field is inert.
 - Reduced motion replaces the width spring and gliding highlight with fades.
 - The results panel sizes to the space available, so give it room below the header.
-
-Source: arc-library `registry/components/expanding-search`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--focus-ring`, `--shadow-floating`, `--radius-control`, `--radius-panel`.

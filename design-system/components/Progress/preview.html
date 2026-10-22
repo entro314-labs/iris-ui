@@ -19,8 +19,8 @@
       return function () { clearInterval(id); };
     }, []);
     return h(React.Fragment, null,
-      h('div', null, h('div', { className: 'ax-label' }, 'With label and value'), h(A.Progress, { label: 'Indexing workspace files', value: 64, showValue: true })),
-      h('div', null, h('div', { className: 'ax-label' }, 'max={9} · live'), h(A.Progress, { label: 'Uploading files', value: v, max: 9, showValue: true })),
+      h('div', null, h('div', { className: 'ax-label' }, 'With label and value'), h(A.Progress, { label: 'Building the knowledge graph', value: 64, showValue: true })),
+      h('div', null, h('div', { className: 'ax-label' }, 'max={9} · live'), h(A.Progress, { label: 'Importing notes', value: v, max: 9, showValue: true })),
       h('div', null, h('div', { className: 'ax-label' }, 'Bare bar'), h(A.Progress, { value: 30 }))
     );
   }

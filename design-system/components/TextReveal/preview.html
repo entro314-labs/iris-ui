@@ -19,10 +19,10 @@
     /* Changing the key replays the entrance. */
     var s = useState(0), run = s[0], setRun = s[1];
     return h(React.Fragment, null,
-      h('span', { className: 'ax-eyebrow' }, 'Arcade agents'),
-      h(A.TextReveal, { key: 'h' + run, as: 'h1', className: 'ax-display', text: 'Ship the busywork.\nKeep the judgment.' }),
-      h(A.TextReveal, { key: 'p' + run, as: 'p', className: 'ax-lede', delay: 0.35, text: 'Agents draft, file and follow up across your tools, and ask before anything leaves the building.' }),
-      h('div', { className: 'ax-actions' }, h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () { setRun(run + 1); } }, 'Replay'))
+      h('span', { className: 'ax-eyebrow' }, 'Polaris'),
+      h(A.TextReveal, { key: 'h' + run, as: 'h1', className: 'ax-display', text: 'On brand. Fact-checked.\nPublished.' }),
+      h(A.TextReveal, { key: 'p' + run, as: 'p', className: 'ax-lede', delay: 0.35, text: 'Polaris writes from what your team has approved and flags any claim your material cannot back.' }),
+      h('div', { className: 'ax-actions' }, h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setRun(run + 1); } }, 'Replay'))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

@@ -3,7 +3,7 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./slope-chart.module.css";
+import { cn } from "@/lib/utils";
 
 export interface SlopeItem {
   /** Stable identity. An item keeps its line across datasets, so switching morphs it. */
@@ -73,7 +73,7 @@ function spread(wanted: number[], gap: number, low: number, high: number): numbe
     }
     groups = next.map(group => ({ ...group, top: clamp(group.top, low, Math.max(low, high - (group.members.length - 1) * gap)) }));
   }
-  const out = new Array<number>(wanted.length);
+  const out = Array.from({ length: wanted.length }, () => 0);
   groups.forEach(group => group.members.forEach((member, k) => { out[member.index] = group.top + k * gap; }));
   return out;
 }
@@ -81,9 +81,9 @@ function spread(wanted: number[], gap: number, low: number, high: number): numbe
 /** Rank change arrow: up, down, or level. The number rolls in when it changes. */
 function Rank({ move, reduced }: { move: number; reduced: boolean }) {
   const text = move === 0 ? "=" : `${Math.abs(move)}`;
-  return <span className={styles.rank} data-move={move > 0 ? "up" : move < 0 ? "down" : "level"} aria-hidden="true">
+  return <span className={cn("inline-flex min-w-[30px] items-center gap-0.5 text-(length:--text-xs) tabular-nums", move > 0 ? "text-ink-2" : "text-ink-3")} data-move={move > 0 ? "up" : move < 0 ? "down" : "level"} aria-hidden="true">
     {move !== 0 && <svg width="8" height="8" viewBox="0 0 8 8"><path d={move > 0 ? "M4 7V1M1.5 3.5 4 1l2.5 2.5" : "M4 1v6M1.5 4.5 4 7l2.5-2.5"} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-    <span className={styles.rankSwap}>
+    <span className="relative inline-flex overflow-hidden">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={text} initial={reduced ? { opacity: 0 } : { opacity: 0, y: move >= 0 ? 6 : -6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: move >= 0 ? -6 : 6 }} transition={reduced ? { duration: 0 } : spring.snappy}>{text}</motion.span>
       </AnimatePresence>
@@ -191,61 +191,64 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
   const settle = reduced ? { duration: 0 } : spring.morph;
   const drawn = inView || reduced;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
-    <div ref={stage} className={styles.stage} data-narrow={narrow || undefined} data-active={active ? true : undefined}
+  return <figure ref={figure} className={cn("relative m-0 grid min-w-0 font-body tracking-body text-ink", className)} aria-label={label}>
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys */}
+    <div ref={stage} className="relative min-w-0 touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]" data-narrow={narrow || undefined} data-active={active ? true : undefined}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a focusable chart widget; <fieldset> would add form semantics
       role="group" tabIndex={empty ? -1 : 0} aria-roledescription="slope chart" aria-label={`${label}. Use up and down arrows to move between items in ${endLabel} order.`}
       onPointerMove={onPointerMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX, event.clientY)); } }}
       onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }}
       onKeyDown={onKeyDown} onBlur={() => setActive(null)} onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty && !active) setActive(byEnd[0]!.item.key); }}>
       {width > 0 && <>
-        <div className={styles.columns} aria-hidden="true">
-          <span className={styles.column} style={{ left: x0, translate: "-50% 0" }}>{startLabel}</span>
-          <span className={styles.column} style={{ left: x1, translate: "-50% 0" }}>{endLabel}</span>
+        <div className="relative h-7" aria-hidden="true">
+          <span className="absolute top-0 text-sm leading-[20px] whitespace-nowrap text-ink-3" style={{ left: x0, translate: "-50% 0" }}>{startLabel}</span>
+          <span className="absolute top-0 text-sm leading-[20px] whitespace-nowrap text-ink-3" style={{ left: x1, translate: "-50% 0" }}>{endLabel}</span>
         </div>
-        <div className={styles.plot} style={{ height: plotHeight }}>
-          <svg className={styles.svg} width={width} height={plotHeight} aria-hidden="true" focusable="false">
-            <line className={styles.axis} x1={x0} x2={x0} y1={0} y2={plotHeight} />
-            <line className={styles.axis} x1={x1} x2={x1} y1={0} y2={plotHeight} />
+        <div className="relative" style={{ height: plotHeight }}>
+          <svg className="block overflow-visible" width={width} height={plotHeight} aria-hidden="true" focusable="false">
+            <line className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]" x1={x0} x2={x0} y1={0} y2={plotHeight} />
+            <line className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]" x1={x1} x2={x1} y1={0} y2={plotHeight} />
             {rows.map((row, i) => {
               const key = row.item.key, on = active === key, accent = highlightKey === key;
               const delay = reduced ? 0 : i * .05;
-              return <g key={key} className={styles.item} data-on={on || undefined} data-accent={accent || undefined} data-dim={(active !== null && !on) || undefined}>
-                <motion.path className={styles.leader} initial={false} animate={{ d: `M${x0 - 6},${row.l0}L${x0 - 1},${row.y0}` }} transition={settle} />
-                <motion.path className={styles.leader} initial={false} animate={{ d: `M${x1 + 6},${row.l1}L${x1 + 1},${row.y1}` }} transition={settle} />
-                <motion.line className={styles.line} x1={x0} x2={x1} initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }} animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
+              // Every line is one neutral ink; the story item takes the first series (derived from the accent) and the item in focus comes forward.
+              return <g key={key} className={cn("transition-opacity duration-standard ease-standard motion-reduce:transition-none", accent ? "[--line-ink:var(--series-1)]" : on ? "[--line-ink:var(--ink)]" : "[--line-ink:color-mix(in_oklab,var(--ink)_36%,var(--surface))]", active !== null && !on && "opacity-14")} data-on={on || undefined} data-accent={accent || undefined} data-dim={(active !== null && !on) || undefined}>
+                <motion.path className="fill-none stroke-line-strong [stroke-width:1]" initial={false} animate={{ d: `M${x0 - 6},${row.l0}L${x0 - 1},${row.y0}` }} transition={settle} />
+                <motion.path className="fill-none stroke-line-strong [stroke-width:1]" initial={false} animate={{ d: `M${x1 + 6},${row.l1}L${x1 + 1},${row.y1}` }} transition={settle} />
+                <motion.line className="fill-none stroke-(--line-ink) [stroke-width:2] [stroke-linecap:round] transition-[stroke] duration-fast ease-standard motion-reduce:transition-none" x1={x0} x2={x1} initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }} animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
                   transition={{ y1: settle, y2: settle, pathLength: reduced ? { duration: 0 } : { duration: .7, ease: motionTokens.ease.inOut, delay: .1 + delay } }} />
-                <motion.circle className={styles.dot} cx={x0} r={4} initial={reduced ? false : { cy: row.y0, scale: 0 }} animate={{ cy: row.y0, scale: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : { ...spring.snappy, delay } }} />
-                <motion.circle className={styles.dot} cx={x1} r={4} initial={reduced ? false : { cy: row.y1, scale: 0 }} animate={{ cy: row.y1, scale: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : { ...spring.snappy, delay: .7 + delay } }} />
+                <motion.circle className="origin-center fill-(--line-ink) stroke-surface [stroke-width:2] [transform-box:fill-box] transition-[fill] duration-fast ease-standard motion-reduce:transition-none" cx={x0} r={4} initial={reduced ? false : { cy: row.y0, scale: 0 }} animate={{ cy: row.y0, scale: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : { ...spring.snappy, delay } }} />
+                <motion.circle className="origin-center fill-(--line-ink) stroke-surface [stroke-width:2] [transform-box:fill-box] transition-[fill] duration-fast ease-standard motion-reduce:transition-none" cx={x1} r={4} initial={reduced ? false : { cy: row.y1, scale: 0 }} animate={{ cy: row.y1, scale: drawn ? 1 : 0 }} transition={{ cy: settle, scale: reduced ? { duration: 0 } : { ...spring.snappy, delay: .7 + delay } }} />
               </g>;
             })}
           </svg>
           {rows.map((row, i) => {
             const key = row.item.key, on = active === key, accent = highlightKey === key;
             const delay = reduced ? 0 : i * .05;
-            return <div key={key} className={styles.labels} data-on={on || undefined} data-accent={accent || undefined} data-dim={(active !== null && !on) || undefined} aria-hidden="true">
-              <motion.span className={styles.start} style={{ right: width - x0 + 10, maxWidth: x0 - 10 }} initial={reduced ? false : { y: row.l0, opacity: 0 }} animate={{ y: row.l0, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: .3, delay } }}>
-                <span className={styles.name}>{row.item.label}</span>
-                <span className={styles.value}>{format(row.item.start)}</span>
+            return <div key={key} className={cn("transition-opacity duration-standard ease-standard motion-reduce:transition-none", active !== null && !on && "opacity-30")} data-on={on || undefined} data-accent={accent || undefined} data-dim={(active !== null && !on) || undefined} aria-hidden="true">
+              <motion.span className={cn("pointer-events-none absolute top-0 -mt-[10px] flex h-5 items-center whitespace-nowrap max-w-full justify-end", narrow ? "gap-[6px] text-(length:--text-xs) leading-[20px]" : "gap-2 text-(length:--text-sm) leading-[20px]")} style={{ right: width - x0 + 10, maxWidth: x0 - 10 }} initial={reduced ? false : { y: row.l0, opacity: 0 }} animate={{ y: row.l0, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: .3, delay } }}>
+                <span className={cn("min-w-0 overflow-hidden text-ellipsis", on || accent ? "text-ink" : "text-ink-2")}>{row.item.label}</span>
+                <span className={cn("text-ink tabular-nums", accent && "font-medium")}>{format(row.item.start)}</span>
               </motion.span>
-              <motion.span className={styles.end} style={{ left: x1 + 10 }} initial={reduced ? false : { y: row.l1, opacity: 0 }} animate={{ y: row.l1, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: .3, delay: .7 + delay } }}>
-                <span className={styles.value}>{format(row.item.end)}</span>
+              <motion.span className={cn("pointer-events-none absolute top-0 -mt-[10px] flex h-5 items-center whitespace-nowrap", narrow ? "gap-[6px] text-(length:--text-xs) leading-[20px]" : "gap-2 text-(length:--text-sm) leading-[20px]")} style={{ left: x1 + 10 }} initial={reduced ? false : { y: row.l1, opacity: 0 }} animate={{ y: row.l1, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: .3, delay: .7 + delay } }}>
+                <span className={cn("text-ink tabular-nums", accent && "font-medium")}>{format(row.item.end)}</span>
                 {ranks && <Rank move={row.rank0 - row.rank1} reduced={reduced} />}
               </motion.span>
             </div>;
           })}
         </div>
       </>}
-      <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
-        <p className={styles.tipTitle}>{tipRow?.item.label ?? ""}</p>
-        <p className={styles.tipRow}><span className={styles.tipName}>{startLabel}</span><span className={styles.tipValue}>{tipRow ? format(tipRow.item.start) : ""}</span></p>
-        <p className={styles.tipRow}><span className={styles.tipName}>{endLabel}</span><span className={styles.tipValue}>{tipRow ? format(tipRow.item.end) : ""}</span></p>
-        <p className={styles.tipMeta}>{tipRow ? `${change(tipRow.item)}, ${rankText(tipRow)}` : ""}</p>
+      <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[168px] gap-[3px] rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", active ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
+        <p className="m-0 mb-0.5 text-sm leading-body font-medium whitespace-nowrap text-ink">{tipRow?.item.label ?? ""}</p>
+        <p className="m-0 flex items-center justify-between gap-3 text-sm leading-[1.3]"><span className="text-ink-2">{startLabel}</span><span className="font-medium text-ink tabular-nums">{tipRow ? format(tipRow.item.start) : ""}</span></p>
+        <p className="m-0 flex items-center justify-between gap-3 text-sm leading-[1.3]"><span className="text-ink-2">{endLabel}</span><span className="font-medium text-ink tabular-nums">{tipRow ? format(tipRow.item.end) : ""}</span></p>
+        <p className="mx-0 mt-0.5 mb-0 text-xs leading-body text-ink-3 tabular-nums">{tipRow ? `${change(tipRow.item)}, ${rankText(tipRow)}` : ""}</p>
       </motion.div>
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
+      {empty && <p className="m-0 grid min-h-40 place-items-center text-(length:--text-sm) text-ink-3">{emptyLabel}</p>}
     </div>
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
-    <p className={styles.srOnly}>{summary}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
+    <p className="sr-only">{summary}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">Item</th><th scope="col">{startLabel}</th><th scope="col">{endLabel}</th><th scope="col">Change</th><th scope="col">Rank</th></tr></thead>
       <tbody>{byEnd.map(row => <tr key={row.item.key}><th scope="row">{row.item.label}</th><td>{format(row.item.start)}</td><td>{format(row.item.end)}</td><td>{change(row.item)}</td><td>{row.rank0} to {row.rank1}</td></tr>)}</tbody>

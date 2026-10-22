@@ -8,13 +8,7 @@ export function Shimmer({
 }) {
   return (
     <span
-      className={`inline-block bg-clip-text text-transparent ${className}`}
-      style={{
-        backgroundImage:
-          "linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)",
-        backgroundSize: "200% 100%",
-        animation: "shimmer-text 1.8s linear infinite",
-      }}
+      className={`inline-block animate-shimmer-sweep bg-[linear-gradient(90deg,var(--ink-3)_35%,var(--ink)_50%,var(--ink-3)_65%)] bg-size-[200%_100%] bg-clip-text text-transparent ${className}`}
     >
       {children}
     </span>

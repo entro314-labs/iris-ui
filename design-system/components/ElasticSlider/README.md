@@ -3,23 +3,23 @@
 A single-value slider that stretches like rubber past its ends, sways a value tag while dragging and clicks into detents.
 
 ## When to use
-- Expressive single values where feel matters: volume, creativity, intensity.
+- Expressive single values where feel matters: thresholds, energy levels, intensity.
 - When a few values deserve a detent (`marks`) the thumb should snap to.
 - For ranges or plain form sliders use `Slider`; for exact numbers use `NumberField`.
 
 ## Usage
 ```js
 const { ElasticSlider } = window.Arcade;
-function Volume() {
-  const [volume, setVolume] = React.useState(60);
+function VoiceScore() {
+  const [score, setScore] = React.useState(70);
   return h(ElasticSlider, {
-    label: "Volume",
-    value: volume,
-    onValueChange: setVolume,
-    marks: [0, { value: 50, label: "50%" }, 100],
-    format: (v) => `${v}%`,
-    startIcon: h(VolumeLowIcon),   // any 16px icon element
-    endIcon: h(VolumeHighIcon),
+    label: "Minimum voice score",
+    value: score,
+    onValueChange: setScore,
+    marks: [0, { value: 70, label: "70" }, 100],
+    format: (v) => `${v}/100`,
+    startIcon: h(FlagIcon),   // any 16px icon element
+    endIcon: h(BadgeCheckIcon),
   });
 }
 ```
@@ -42,6 +42,6 @@ function Volume() {
 ## Notes
 - The thumb is `role="slider"` labelled by the visible label; arrows, PageUp/PageDown, Home/End work, and a key press at a limit bumps the track.
 - Detents pop their tick and, where supported, send a short vibration. Reduced motion removes the stretch, sway and springs.
-- The root fills its container width. Reads `--control-track`, `--control-fill`, `--text-secondary`, `--text-muted`.
-
-Source: arc-library `registry/components/elastic-slider`
+- While the tag rides the thumb, the readout beside the label fades out so the value shows once.
+- The root fills its container width. Set `--elastic-thumb` (24px) and `--elastic-track` (8px) on it to resize.
+- Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout and `ink-3` for icons and mark labels.

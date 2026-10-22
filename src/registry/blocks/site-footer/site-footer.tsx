@@ -7,7 +7,7 @@ import { ArrowUpRight, Check } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./site-footer.module.css";
+import { cn } from "@/lib/utils";
 
 export type SiteFooterVariant = "columns" | "minimal" | "logo";
 
@@ -58,23 +58,26 @@ type Bezier = [number, number, number, number];
 const enter = [...motionTokens.ease.enter] as Bezier;
 
 export const siteFooterExampleColumns: SiteFooterColumn[] = [
-  { title: "Product", links: [{ label: "Components" }, { label: "Blocks" }, { label: "Templates" }, { label: "Pricing" }] },
-  { title: "Resources", links: [{ label: "Documentation" }, { label: "Changelog" }, { label: "Guides" }, { label: "Figma kit", external: true }] },
-  { title: "Company", links: [{ label: "About" }, { label: "Customers" }, { label: "Careers" }, { label: "Contact" }] },
+  { title: "Library", links: [{ label: "Components" }, { label: "Blocks" }, { label: "AI interface" }, { label: "Charts" }] },
+  { title: "Guides", links: [{ label: "Install" }, { label: "Brand book" }, { label: "Writing rules" }, { label: "Motion" }] },
+  { title: "Project", links: [{ label: "Changelog" }, { label: "Registry" }, { label: "Card guidelines" }, { label: "Tokens" }] },
 ];
-const exampleLegal: SiteFooterLink[] = [{ label: "Privacy" }, { label: "Terms" }, { label: "Licenses" }];
-const exampleSocials: SiteFooterLink[] = [{ label: "X", external: true }, { label: "GitHub", external: true }, { label: "LinkedIn", external: true }];
+const exampleLegal: SiteFooterLink[] = [{ label: "License" }, { label: "Credits" }];
+const exampleSocials: SiteFooterLink[] = [{ label: "Repository", external: true }, { label: "Releases", external: true }];
+const linkClass = "group/link inline-flex cursor-pointer items-center gap-[3px] bg-transparent py-0.5 text-left text-sm/[inherit] text-ink-2 no-underline transition-[color] duration-fast ease-standard hover:text-ink focus-visible:text-ink active:text-ink motion-reduce:transition-none";
+const inlineList = "flex flex-wrap items-center gap-x-4 gap-y-1";
+const copyright = "text-sm/[inherit] text-ink-3";
+const ends = "flex flex-wrap items-center gap-x-5 gap-y-2";
+const statusTone = { success: "[--tone:var(--green)]", warning: "[--tone:var(--orange)]", danger: "[--tone:var(--red)]" } as const;
+/** Read once when the module loads, so rendering stays pure. */
+const CURRENT_YEAR = new Date().getFullYear();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function FooterLink({ link, onNavigate, className }: { link: SiteFooterLink; onNavigate?: (link: SiteFooterLink) => void; className?: string }) {
-  const content = <>{link.label}{link.external && <ArrowUpRight className={styles.external} size={13} strokeWidth={2} aria-hidden="true" />}</>;
+  const content = <>{link.label}{link.external && <ArrowUpRight className="text-ink-3 transition-transform duration-fast ease-standard group-hover/link:translate-x-px group-hover/link:-translate-y-px motion-reduce:transition-none" size={13} strokeWidth={2} aria-hidden="true" />}</>;
   const onClick = () => onNavigate?.(link);
-  if (link.href) return <a className={className ?? styles.link} href={link.href} onClick={onClick} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>;
-  return <button type="button" className={className ?? styles.link} onClick={onClick}>{content}</button>;
-}
-
-function ArcMark(_props: { className?: string }) {
-  return null; /* Arcade: no logo mark yet */
+  if (link.href) return <a className={className ?? linkClass} href={link.href} onClick={onClick} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>;
+  return <button type="button" className={className ?? linkClass} onClick={onClick}>{content}</button>;
 }
 
 /** Email signup that validates in place, keeps its width while the button morphs, and confirms without a toast. */
@@ -108,13 +111,13 @@ function Newsletter({ title, description, placeholder = "you@example.com", onSub
   const message = state === "done" ? `Check ${email.trim()} to confirm` : error ?? description;
   const tone = state === "done" ? "success" : error ? "error" : "hint";
 
-  return <form className={styles.newsletter} onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined}>
-    {title && <h2 id={`${id}-title`} className={styles.newsletterTitle}>{title}</h2>}
-    <div className={styles.newsletterRow} data-invalid={error ? "" : undefined} data-done={state === "done" ? "" : undefined}>
-      <label className={styles.srOnly} htmlFor={`${id}-email`}>Email address</label>
+  return <form className="mt-5 grid max-w-[400px] gap-2 @max-[520px]/site-footer:max-w-none" onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined}>
+    {title && <h2 id={`${id}-title`} className="text-sm/[inherit] font-medium">{title}</h2>}
+    <div className={cn("flex h-control-md items-center gap-2 rounded-control border border-line bg-surface py-[3px] pr-[3px] pl-4 transition-[border-color] duration-fast ease-standard focus-within:border-line-strong motion-reduce:transition-none", error && "border-red focus-within:border-red")} data-invalid={error ? "" : undefined} data-done={state === "done" ? "" : undefined}>
+      <label className="sr-only" htmlFor={`${id}-email`}>Email address</label>
       <input
         id={`${id}-email`}
-        className={styles.newsletterInput}
+        className={cn("w-full min-w-0 flex-1 bg-transparent text-sm/[inherit] text-ink placeholder:text-ink-3", state === "done" && "text-ink-2")}
         type="email"
         inputMode="email"
         autoComplete="email"
@@ -126,13 +129,13 @@ function Newsletter({ title, description, placeholder = "you@example.com", onSub
         onChange={event => { setEmail(event.target.value); if (touched) setError(validate(event.target.value)); }}
         onBlur={() => { if (email) { setTouched(true); setError(validate(email)); } }}
       />
-      <Button type="submit" size="sm" variant="primary" loading={state === "loading"} className={styles.newsletterButton} aria-disabled={state === "done" || undefined}>
+      <Button type="submit" size="sm" variant="primary" loading={state === "loading"} className="flex-none rounded-[calc(var(--radius-control)-3px)]" aria-disabled={state === "done" || undefined}>
         {state === "done" ? <><Check size={15} strokeWidth={2.25} aria-hidden="true" />Subscribed</> : "Subscribe"}
       </Button>
     </div>
-    <div className={styles.messageSlot} id={`${id}-message`} aria-live="polite">
+    <div className="relative min-h-5" id={`${id}-message`} aria-live="polite">
       <AnimatePresence initial={false} mode="popLayout">
-        {message && <motion.p key={message} className={styles.message} data-tone={tone} role={tone === "error" ? "alert" : undefined}
+        {message && <motion.p key={message} className={cn("text-xs/5 text-ink-3", tone === "error" && "text-red", tone === "success" && "text-green")} data-tone={tone} role={tone === "error" ? "alert" : undefined}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant } }}
@@ -142,77 +145,81 @@ function Newsletter({ title, description, placeholder = "you@example.com", onSub
   </form>;
 }
 
+const footerClass = "relative @container/site-footer overflow-hidden border-t border-line bg-page px-(--footer-pad) pt-12 pb-6 font-body tracking-body text-ink [--footer-pad:--spacing(6)]";
+const minimalRow = "flex flex-wrap items-center justify-between gap-x-6 gap-y-3";
+
 /**
  * A website footer in three layouts: link columns with a newsletter signup, a single quiet row, and a closing
- * variant where the Arc arch rises in, oversized and cropped by the bottom edge, fading into the page.
+ * variant where the brand name rises in as an oversized wordmark, cropped by the bottom edge and fading into the page.
  */
 export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function SiteFooter({
   variant = "columns",
-  brand = { name: "Arcade" },
+  brand = { name: "Iris UI" },
   tagline = "Interface components that move with intent.",
   columns = siteFooterExampleColumns,
   links,
   legal = exampleLegal,
   socials = exampleSocials,
-  newsletter = { title: "Get the monthly release notes", description: "One email a month. Unsubscribe anytime." },
+  newsletter = { title: "Get the release notes", description: "One email per release. Unsubscribe anytime." },
   status = { label: "All systems normal", tone: "success" },
-  year = new Date().getFullYear(),
+  year = CURRENT_YEAR,
   onNavigate,
   className,
 }, ref) {
   const reduced = !!useReducedMotion();
-  const gradientId = useId().replace(/:/g, "");
-  const brandNode = <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} className={styles.brand} />;
-  const brandWithMark = <span className={styles.brandRow}>{brand.mark ?? <ArcMark className={styles.brandMark} />}{brandNode}</span>;
+  const brandNode = <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} className="cursor-pointer bg-transparent text-base/[inherit] font-medium text-ink no-underline" />;
+  const brandWithMark = <span className="inline-flex items-center gap-2">{brand.mark}{brandNode}</span>;
+  const statusClass = cn("inline-flex cursor-pointer items-center gap-2 bg-transparent py-0.5 text-sm/[inherit] text-ink-2 no-underline hover:text-ink", statusTone[status?.tone ?? "success"]);
+  const statusDot = <span className="size-[7px] rounded-full bg-(--tone) shadow-[0_0_0_3px_color-mix(in_oklab,var(--tone)_18%,transparent)]" aria-hidden="true" />;
   const statusNode = status && (status.href
-    ? <a className={styles.status} href={status.href} data-tone={status.tone ?? "success"} onClick={() => onNavigate?.({ label: status.label, href: status.href })}><span className={styles.statusDot} aria-hidden="true" />{status.label}</a>
-    : <button type="button" className={styles.status} data-tone={status.tone ?? "success"} onClick={() => onNavigate?.({ label: status.label })}><span className={styles.statusDot} aria-hidden="true" />{status.label}</button>);
-  const socialNode = socials.length > 0 && <ul className={styles.inline} aria-label="Social">{socials.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>;
-  const legalRow = <div className={styles.bottom}>
-    <div className={styles.bottomStart}>
-      <span className={styles.copyright}>© {year} {brand.name}</span>
-      {legal.length > 0 && <ul className={styles.inline} aria-label="Legal">{legal.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>}
+    ? <a className={statusClass} href={status.href} data-tone={status.tone ?? "success"} onClick={() => onNavigate?.({ label: status.label, href: status.href })}>{statusDot}{status.label}</a>
+    : <button type="button" className={statusClass} data-tone={status.tone ?? "success"} onClick={() => onNavigate?.({ label: status.label })}>{statusDot}{status.label}</button>);
+  const socialNode = socials.length > 0 && <ul className={inlineList} aria-label="Social">{socials.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>;
+  const legalRow = <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line-soft pt-5 @max-[520px]/site-footer:flex-col @max-[520px]/site-footer:items-start">
+    <div className={ends}>
+      <span className={copyright}>© {year} {brand.name}</span>
+      {legal.length > 0 && <ul className={inlineList} aria-label="Legal">{legal.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>}
     </div>
-    <div className={styles.bottomEnd}>{statusNode}{socialNode}</div>
+    <div className={ends}>{statusNode}{socialNode}</div>
   </div>;
-  const columnNav = <nav className={styles.columns} aria-label="Footer">
-    {columns.map(column => <div key={column.title} className={styles.column}>
-      <h2>{column.title}</h2>
-      <ul>{column.links.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>
+  const columnNav = <nav className="grid grid-cols-3 gap-6 @max-[520px]/site-footer:grid-cols-2 @max-[520px]/site-footer:gap-x-4 @max-[520px]/site-footer:gap-y-8" aria-label="Footer">
+    {columns.map(column => <div key={column.title}>
+      <h2 className="mb-3 text-sm/[inherit] font-medium">{column.title}</h2>
+      <ul className="grid gap-2">{column.links.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>
     </div>)}
   </nav>;
 
   if (variant === "minimal") {
     const rowLinks = links ?? columns.map(column => column.links[0]).filter((link): link is SiteFooterLink => Boolean(link)).concat(legal.slice(0, 2));
-    return <footer ref={ref} className={[styles.footer, styles.minimal, className].filter(Boolean).join(" ")}>
-      <div className={styles.minimalRow}>
+    return <footer ref={ref} className={cn(footerClass, "pt-8 pb-6", className)}>
+      <div className={minimalRow}>
         {brandWithMark}
-        <nav aria-label="Footer"><ul className={styles.inline}>{rowLinks.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul></nav>
+        <nav aria-label="Footer"><ul className={inlineList}>{rowLinks.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul></nav>
       </div>
-      <div className={styles.minimalRow}>
-        <span className={styles.copyright}>© {year} {brand.name}. {tagline}</span>
-        <div className={styles.bottomEnd}>{statusNode}{socialNode}</div>
+      <div className={cn(minimalRow, "mt-6 border-t border-line-soft pt-5")}>
+        <span className={copyright}>© {year} {brand.name}. {tagline}</span>
+        <div className={ends}>{statusNode}{socialNode}</div>
       </div>
     </footer>;
   }
 
-  return <footer ref={ref} className={[styles.footer, variant === "logo" ? styles.logo : "", className].filter(Boolean).join(" ")}>
-    <div className={styles.top}>
-      <div className={styles.intro}>
+  return <footer ref={ref} className={cn(footerClass, variant === "logo" && "pb-0", className)}>
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-12 @max-[760px]/site-footer:grid-cols-1 @max-[760px]/site-footer:gap-10">
+      <div className="grid min-w-0 content-start gap-3">
         {brandWithMark}
-        {tagline && <p className={styles.tagline}>{tagline}</p>}
+        {tagline && <p className="max-w-[320px] text-sm leading-body text-ink-2">{tagline}</p>}
         {newsletter && variant === "columns" && <Newsletter {...newsletter} />}
       </div>
       {columnNav}
     </div>
     {legalRow}
-    {variant === "logo" && <motion.div className={styles.markStage} aria-hidden="true"
+    {variant === "logo" && <motion.div className="pointer-events-none mx-[calc(var(--footer-pad)*-1)] mt-10 mask-[linear-gradient(to_bottom,#000_18%,transparent_96%)]" aria-hidden="true"
       initial={reduced ? false : { opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: .3 }}
       transition={{ duration: reduced ? 0 : .9, ease: enter }}>
-      {/* The top of the arch, drawn oversized and cropped by its viewBox, in the brand gradient and fading toward the bottom edge. */}
-      <div className={styles.bigMark} style={{ font: "600 clamp(96px, 24vw, 300px)/.78 var(--font-display)", letterSpacing: "-.055em", color: "color-mix(in oklab, var(--foreground) 9%, transparent)", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden" }}>{brand.name}</div>
+      {/* The brand name, oversized and set low, fading toward the bottom edge. */}
+      <div className="block w-full overflow-hidden text-center font-display text-[clamp(96px,24vw,300px)]/[.78] font-semibold tracking-[-.055em] whitespace-nowrap text-[color-mix(in_oklab,var(--ink)_9%,transparent)]">{brand.name}</div>
     </motion.div>}
   </footer>;
 });
@@ -238,16 +245,16 @@ export function SiteFooterBlock({ variant: initial = "columns" }: { variant?: Si
     observer.observe(node);
     return () => observer.disconnect();
   }, [variant]);
-  return <div className={styles.preview}>
+  return <div className="grid w-full justify-items-center gap-4">
     <SegmentedControl label="Footer layout" options={variantOptions} value={variant} onValueChange={value => setVariant(value as SiteFooterVariant)} />
-    <div className={styles.frame}>
-      <motion.div className={styles.frameBody} initial={false} animate={{ height: height ?? "auto" }} transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}>
+    <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <motion.div className="overflow-hidden" initial={false} animate={{ height: height ?? "auto" }} transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}>
         <motion.div ref={contentRef} key={variant} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionTokens.duration.standard, ease: enter }}>
-          <SiteFooter variant={variant} onNavigate={link => setLast(link.label)} />
+          <SiteFooter variant={variant} onNavigate={link => setLast(link.label)} className="border-t-0" />
         </motion.div>
       </motion.div>
     </div>
-    <p className={styles.srOnly} aria-live="polite">{last ? `Opened ${last}` : ""}</p>
+    <p className="sr-only" aria-live="polite">{last ? `Opened ${last}` : ""}</p>
   </div>;
 }
 

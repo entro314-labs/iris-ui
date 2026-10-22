@@ -1,6 +1,6 @@
 # LandingProduct
 
-A product marketing home page in uiarc.dev's structure, assembled from Arcade blocks and live components: announcement bar, header, centered hero, a grid of live examples, counters, an animated-title feature, FAQ, closing CTA and footer.
+A product marketing home page assembled from Arcade blocks and live components: announcement bar, header, centered hero, a grid of live examples, counters, an animated-title feature, FAQ, closing CTA and footer.
 
 ## When to use
 - The home page of a product or library built on Arcade.
@@ -22,4 +22,4 @@ A product marketing home page in uiarc.dev's structure, assembled from Arcade bl
 - Display headings in Geist (`display-*` styles), everything else Inter.
 - Live demos only — no screenshots, no third-party logos; brand in plain type until you have a mark.
 
-Source: structure of uiarc.dev's home page; blocks from arc-library `registry/blocks/*`, demos from both libraries (showcase page, not a bundle export).
+The site's own home page (`src/site/landing.tsx`) follows the same structure. This is a showcase page, not a bundle export.

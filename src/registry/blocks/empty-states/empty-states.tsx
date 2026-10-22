@@ -4,17 +4,26 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 import { Button } from "@/registry/components/button/button";
 import { FRAMES, KINDS, VIEW, shapePath } from "./empty-states-art";
 import type { Frame, Phase, SceneId } from "./empty-states-art";
-import styles from "./empty-states.module.css";
 
 /**
  * One product illustration for four empty states. The tabs pick a state; every shape in the drawing travels to its new
  * position, size, radius, rotation and color on a spring, outlines morph point by point, and line accents draw in a beat later.
  * Each primary action does something local and visible: filters clear into results, a retry reconnects after a short wait,
- * a mail check redraws the check, and a lost page is found in the archive. Nothing here talks to a server.
+ * a mail check redraws the check, and a lost page is found where it moved. Nothing here talks to a server.
  */
+
+/*
+ * Strokes stay 1.5px on screen at any size. Colours come from each shape's `data-tone` (the engine rewrites it on the
+ * ghost layer) and cross over on CSS transitions while the geometry springs. Lines and marks only ever take a stroke.
+ */
+const shapeBase = "fill-none stroke-none stroke-[1.5px] [vector-effect:non-scaling-stroke] [stroke-linecap:round] [stroke-linejoin:round] [transition:fill_var(--duration-considered)_var(--ease-standard),stroke_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none";
+const strokeTones = "data-[tone=outline]:stroke-ink data-[tone=tuck]:stroke-line-strong data-[tone=slot]:stroke-line-strong data-[tone=query]:stroke-transparent data-[tone=bar]:stroke-transparent data-[tone=back]:stroke-ink-3 data-[tone=shade]:stroke-ink data-[tone=dot]:stroke-transparent data-[tone=ink]:stroke-ink data-[tone=muted]:stroke-ink-3 data-[tone=subtle]:stroke-line-strong data-[tone=accent]:stroke-ink data-[tone=success]:stroke-green data-[tone=warning]:stroke-orange";
+const fillTones = "data-[tone=outline]:fill-surface data-[tone=tuck]:fill-surface data-[tone=slot]:fill-surface data-[tone=query]:fill-ink-3 data-[tone=bar]:fill-line-strong data-[tone=back]:fill-surface data-[tone=shade]:fill-hover data-[tone=dot]:fill-ink data-[tone=ink]:fill-surface data-[tone=muted]:fill-surface data-[tone=subtle]:fill-surface data-[tone=accent]:fill-surface data-[tone=success]:fill-surface data-[tone=warning]:fill-surface";
+const shapeClass = (kind: string) => cn(shapeBase, strokeTones, kind !== "stroke" && kind !== "mark" && fillTones);
 
 type View = { scene: SceneId; phase: Phase; from: Phase };
 type Copy = { title: string; line: string; action: string };
@@ -26,26 +35,27 @@ const SCENES: { id: SceneId; tab: string }[] = [
   { id: "map", tab: "Not found" },
 ];
 
+/** Each scene borrows a product: Moria file search, Meltemi's Outbox, Entropost's inbox zero and a moved notdocs page. */
 const COPY: Record<SceneId, { idle: Copy; done: Copy; loading: string; wait: number }> = {
   search: {
-    idle: { title: "No results for “Q3 roadmap”", line: "Two filters are on: owner is Emma Collins and status is archived.", action: "Clear filters" },
-    done: { title: "12 results for “Q3 roadmap”", line: "Filters cleared. Showing matches from every owner and status.", action: "Restore filters" },
+    idle: { title: "No results for “lease”", line: "Two filters are on: kind is image and the location is Downloads.", action: "Clear filters" },
+    done: { title: "4 results for “lease”", line: "Filters cleared. Showing matches from every location and kind.", action: "Restore filters" },
     loading: "", wait: 0,
   },
   offline: {
-    idle: { title: "You are offline", line: "Edits are saved on this device and sync when the connection returns.", action: "Try again" },
-    done: { title: "Back online", line: "Three edits synced to the Northwind workspace just now.", action: "Go offline" },
-    loading: "Reaching sync.northwind.example…", wait: 1400,
+    idle: { title: "You are offline", line: "Replies wait in your Outbox and send when the connection returns.", action: "Try again" },
+    done: { title: "Back online", line: "Three replies left the Outbox for your work account just now.", action: "Go offline" },
+    loading: "Reaching your mail accounts…", wait: 1400,
   },
   inbox: {
-    idle: { title: "All caught up", line: "You have read every message in Inbox. New mail lands here first.", action: "Check for mail" },
-    done: { title: "Still all caught up", line: "Checked just now. Nothing new since 8:30 this morning.", action: "Check again" },
-    loading: "Checking for new mail…", wait: 1100,
+    idle: { title: "Inbox zero", line: "Every letter has its next step. New letters land on the stage first.", action: "Check for mail" },
+    done: { title: "Still inbox zero", line: "Checked 3 accounts just now. Nothing new since 08:30 this morning.", action: "Check again" },
+    loading: "Checking 3 accounts…", wait: 1100,
   },
   map: {
-    idle: { title: "Page not found", line: "The link to /projects/atlas-2023 is broken, or the page has moved.", action: "Find the page" },
-    done: { title: "Found it in Archive", line: "Atlas 2023 roadmap moved to /archive/atlas-2023 in March.", action: "Show broken link" },
-    loading: "Searching the workspace for Atlas…", wait: 1200,
+    idle: { title: "Page not found", line: "The link to /docs/pricing-notes is broken, or the page has moved.", action: "Find the page" },
+    done: { title: "Found it in decisions", line: "Seat-based pricing moved to docs/decisions/seat-based-pricing.md.", action: "Show broken link" },
+    loading: "Searching the project for Seat-based pricing…", wait: 1200,
   },
 };
 
@@ -249,7 +259,7 @@ export function EmptyStates() {
     }, entry.wait);
   }
 
-  function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
+  function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
     const index = SCENES.findIndex(item => item.id === view.scene);
     const next = event.key === "ArrowRight" ? (index + 1) % SCENES.length : event.key === "ArrowLeft" ? (index + SCENES.length - 1) % SCENES.length : event.key === "Home" ? 0 : event.key === "End" ? SCENES.length - 1 : -1;
     if (next < 0) return;
@@ -271,52 +281,53 @@ export function EmptyStates() {
   const textIn = (delay: number) => ({ duration: reduced ? motionTokens.duration.standard : motionTokens.duration.considered, ease: enter, delay: reduced ? 0 : delay });
 
   return (
-    <section className={styles.root} aria-label="Empty states">
-      <div className={styles.card}>
-        <div className={styles.tabs} role="tablist" aria-label="Empty state" onKeyDown={onTabKey}>
+    <section className="@container w-full font-body tracking-body text-ink" aria-label="Empty states">
+      <div className="flex flex-col items-center gap-[clamp(20px,4cqi,32px)] rounded-[20px] border border-line bg-surface px-[clamp(16px,4cqi,40px)] py-[clamp(16px,5cqi,48px)]">
+        <div className="isolate grid w-[min(100%,460px)] grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-[12px] border border-line bg-hover p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Empty state">
           {SCENES.map((item, index) => {
             const selected = item.id === view.scene;
             return (
-              <button key={item.id} ref={node => { tabs.current[index] = node; }} id={`${uid}-tab-${item.id}`} type="button" role="tab" aria-selected={selected} aria-controls={`${uid}-panel`} tabIndex={selected ? 0 : -1} className={styles.tab} onClick={() => choose(item.id)}>
-                {selected ? <motion.span layoutId={`${uid}-highlight`} className={styles.highlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} /> : null}
-                <span className={styles.tabLabel}>{item.tab}</span>
+              <button key={item.id} ref={node => { tabs.current[index] = node; }} id={`${uid}-tab-${item.id}`} type="button" role="tab" aria-selected={selected} aria-controls={`${uid}-panel`} tabIndex={selected ? 0 : -1} className="relative min-h-[30px] cursor-pointer rounded-[9px] px-[clamp(8px,2.6cqi,14px)] text-sm leading-body font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-selected:text-ink motion-reduce:transition-none @max-[420px]:px-1.5 @max-[420px]:text-xs" onClick={() => choose(item.id)} onKeyDown={onTabKey}>
+                {selected ? <motion.span layoutId={`${uid}-highlight`} className="absolute inset-0 -z-1 rounded-[inherit] border border-line bg-surface shadow-resting" transition={reduced ? { duration: 0 } : motionTokens.spring.morph} /> : null}
+                <span className="relative">{item.tab}</span>
               </button>
             );
           })}
         </div>
 
-        <div className={styles.panel} role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${view.scene}`}>
-          <div className={styles.stage} onPointerMove={onPointerMove} onPointerLeave={() => engine.current?.pointer(0, 0)}>
-            <svg className={styles.art} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={frame.label}>
+        <div className="flex w-full max-w-[480px] flex-col items-center gap-5" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${view.scene}`}>
+          <div className="aspect-[320/216] w-[min(100%,360px)]" onPointerMove={onPointerMove} onPointerLeave={() => engine.current?.pointer(0, 0)}>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an inline SVG whose paths are animated from script; an <img> could not be driven */}
+            <svg className="block size-full overflow-visible" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={frame.label}>
               <g ref={ghostLayer} opacity={0} aria-hidden="true">
-                {KINDS.map((kind, i) => <path key={i} ref={node => { ghosts.current[i] = node; }} className={styles.shape} data-kind={kind} d="" />)}
+                {KINDS.map((kind, i) => <path key={i} ref={node => { ghosts.current[i] = node; }} className={shapeClass(kind)} data-kind={kind} d="" />)}
               </g>
               <g ref={mainLayer}>
                 {INITIAL.map((item, i) => (
-                  <path key={i} ref={node => { paths.current[i] = node; }} className={styles.shape} data-kind={KINDS[i]} data-tone={frame.prims[i]!.tone} d={item.d} opacity={item.o} strokeDasharray={item.dash} style={{ transitionDelay: `${DELAY[i]}s` }} />
+                  <path key={i} ref={node => { paths.current[i] = node; }} className={shapeClass(KINDS[i]!)} data-kind={KINDS[i]} data-tone={frame.prims[i]!.tone} d={item.d} opacity={item.o} strokeDasharray={item.dash} style={{ transitionDelay: `${DELAY[i]}s` }} />
                 ))}
               </g>
             </svg>
           </div>
 
-          <div className={styles.copy}>
-            <motion.div className={styles.copyFrame} style={{ height: copyHeight }}>
-              <div ref={copyInner} className={styles.copyInner}>
-                <h2 className={styles.title}>
+          <div className="flex w-full flex-col items-center gap-4 text-center">
+            <motion.div className="w-full" style={{ height: copyHeight }}>
+              <div ref={copyInner} className="grid gap-1.5 px-2">
+                <h2 className="relative m-0 text-lg leading-body font-medium tracking-body text-balance tabular-nums @min-[560px]:text-xl">
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={copy.title} className={styles.swap} initial={rise.initial} animate={shownText} exit={rise.exit} transition={textIn(.06)}>{copy.title}</motion.span>
+                    <motion.span key={copy.title} className="block" initial={rise.initial} animate={shownText} exit={rise.exit} transition={textIn(.06)}>{copy.title}</motion.span>
                   </AnimatePresence>
                 </h2>
-                <p className={styles.line}>
+                <p className="relative mx-auto my-0 max-w-[40ch] text-sm leading-body text-ink-2 text-pretty">
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={copy.line} className={styles.swap} initial={rise.initial} animate={shownText} exit={rise.exit} transition={textIn(.06 + motionTokens.stagger.word)}>{copy.line}</motion.span>
+                    <motion.span key={copy.line} className="block" initial={rise.initial} animate={shownText} exit={rise.exit} transition={textIn(.06 + motionTokens.stagger.word)}>{copy.line}</motion.span>
                   </AnimatePresence>
                 </p>
               </div>
             </motion.div>
             <Button size="sm" onClick={act} loading={view.phase === "loading"}>{copy.action}</Button>
           </div>
-          <p className={styles.srOnly} aria-live="polite">{announcement}</p>
+          <p className="sr-only" aria-live="polite">{announcement}</p>
         </div>
       </div>
     </section>

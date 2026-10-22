@@ -15,12 +15,12 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
   function Demo() {
-    var a = useState('+14155550132'), phone = a[0], setPhone = a[1];
-    var b = useState('+4420794'), uk = b[0], setUk = b[1];
+    var a = useState('+302100000000'), phone = a[0], setPhone = a[1];
+    var b = useState('+3021055'), part = b[0], setPart = b[1];
     return h(React.Fragment, null,
-      group('Valid number', h(A.PhoneInput, { label: 'Phone number', name: 'phone', value: phone, onValueChange: function (v) { setPhone(v); }, description: 'We only text about sign-in and billing.' })),
-      group('Incomplete', h(A.PhoneInput, { label: 'Support line', value: uk, onValueChange: function (v) { setUk(v); }, defaultCountry: 'GB', preferredCountries: ['GB', 'IE', 'US'], error: 'Enter the full number, including the area code.' })),
-      group('Disabled', h(A.PhoneInput, { label: 'Billing contact', defaultValue: '+493012345678', disabled: true }))
+      group('Valid number', h(A.PhoneInput, { label: 'Phone number', name: 'phone', value: phone, onValueChange: function (v) { setPhone(v); }, description: 'We send a one-time code for the phone check.' })),
+      group('Incomplete', h(A.PhoneInput, { label: 'Viewing contact', value: part, onValueChange: function (v) { setPart(v); }, defaultCountry: 'GR', preferredCountries: ['GR', 'PL', 'DE'], error: 'Enter the full number, including the area code.' })),
+      group('Disabled', h(A.PhoneInput, { label: 'Billing contact', defaultValue: '+493000000000', disabled: true }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

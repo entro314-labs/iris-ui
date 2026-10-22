@@ -12,13 +12,12 @@ A compact trend line with a label, headline value and change, which draws in onc
 const { Sparkline } = window.Arcade;
 
 h(Sparkline, {
-  label: 'MRR',
-  value: '$48.9K',
-  change: '+18.7%',
-  tone: 'success',
-  data: [41.2, 42.3, 43.0, 44.6, 45.9, 47.1, 48.9],
-  labels: ['Oct 15', 'Oct 16', 'Oct 17', 'Oct 18', 'Oct 19', 'Oct 20', 'Oct 21'],
-  formatValue: v => '$' + v.toFixed(1) + 'K'
+  label: 'Storage used',
+  value: '4.21 GiB',
+  change: '+0.32 GiB',
+  data: [3.89, 3.95, 3.99, 4.04, 4.09, 4.15, 4.21],
+  labels: ['15 Oct', '16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct'],
+  formatValue: v => v.toFixed(2) + ' GiB'
 });
 ```
 
@@ -41,6 +40,4 @@ h(Sparkline, {
 - The SVG is hidden from assistive technology; the figure carries an `aria-label` built from `label`, `value` and `change`.
 - Motion: the line draws in once when half visible, the end dot lands after, and new `data` morphs from the current shape. With reduced motion the finished line shows at once.
 - Width follows the container; give the parent a width (the sparkline has no intrinsic width beyond `width`).
-- Reads `--accent`, `--accent-strong`, `--success`, `--warning`, `--danger`, `--border`, `--foreground` and `--text-secondary`.
-
-Source: arc-library `registry/components/sparkline`
+- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red`, `--line`, `--line-strong`, `--ink` and `--ink-2`.

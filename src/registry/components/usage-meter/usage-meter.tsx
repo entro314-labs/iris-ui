@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { AnimatePresence, animate, cancelFrame, frame, motion, motionValue, useInView, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue, type Variants } from "motion/react";
 import { CircleAlert, TriangleAlert } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./usage-meter.module.css";
+import { cn } from "@/lib/utils";
 
 export interface UsageMeterSegment {
   /** Stable identity. Keep it the same while the value changes, so the segment re-flows instead of being replaced. */
@@ -39,6 +39,11 @@ const turn = physical(spring.smooth);
 const fit = physical(spring.morph, .01);
 /** A segment stops two pixels short of the next, so neighbours read apart without an outline. */
 const GAP = 2;
+/** Categories are steps of the accent (--segment-0…3 on the meter), strongest first, so the meter reads as one allowance rather than a rainbow. */
+const segmentFill = ["bg-(--segment-0)", "bg-(--segment-1)", "bg-(--segment-2)", "bg-(--segment-3)"];
+/** Free space is the track itself. */
+const trackFill = "bg-[color-mix(in_oklab,var(--ink)_7%,var(--surface))]";
+const srOnly = "absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
 const subscribeNothing = () => () => {};
 /** Reduced motion is only known in the browser, so the first client render matches the server before it takes effect. */
 function useReducedMotionSafe() {
@@ -67,8 +72,8 @@ const pop: Variants = {
 const fade: Variants = { hidden: { opacity: 0, y: 0, scale: 1, filter: "blur(0px)" }, shown: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: duration.fast } }, gone: { opacity: 0, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: duration.instant } } };
 
 function Swap({ text, reduced, direction = 1 }: { text: string; reduced: boolean; direction?: number }) {
-  return <span className={styles.swap}><AnimatePresence mode="popLayout" initial={false} custom={direction}>
-    <motion.span key={text} className={styles.swapText} custom={direction} variants={reduced ? fade : rise} initial="hidden" animate="shown" exit="gone">{text}</motion.span>
+  return <span className="relative block min-w-0"><AnimatePresence mode="popLayout" initial={false} custom={direction}>
+    <motion.span key={text} className="block overflow-hidden text-ellipsis whitespace-nowrap" custom={direction} variants={reduced ? fade : rise} initial="hidden" animate="shown" exit="gone">{text}</motion.span>
   </AnimatePresence></span>;
 }
 
@@ -81,8 +86,8 @@ function partsFor(value: number, decimals: number): Part[] {
   const parts = format.formatToParts(value);
   let place = parts.reduce((count, part) => count + (part.type === "integer" ? part.value.length : 0), 0), fraction = 0;
   return parts.flatMap((part, index): Part[] => {
-    if (part.type === "integer") return [...part.value].map(char => ({ key: `i${--place}`, digit: Number(char) }));
-    if (part.type === "fraction") return [...part.value].map(char => ({ key: `f${fraction++}`, digit: Number(char) }));
+    if (part.type === "integer") return part.value.split("").map(char => ({ key: `i${--place}`, digit: Number(char) }));
+    if (part.type === "fraction") return part.value.split("").map(char => ({ key: `f${fraction++}`, digit: Number(char) }));
     return [{ key: part.type === "group" ? `g${place}` : part.type === "decimal" ? "d" : `${part.type}${index}`, text: part.value }];
   });
 }
@@ -94,7 +99,7 @@ function Glyph({ position, digit }: { position: MotionValue<number>; digit: numb
   const y = useTransform(offset, current => `${current}em`);
   const opacity = useTransform(offset, current => Math.max(0, 1 - Math.abs(current)));
   const filter = useTransform(offset, current => Math.abs(current) < .02 || Math.abs(current) >= 1 ? "none" : `blur(${(Math.abs(current) * blur.subtle).toFixed(2)}px)`);
-  return <motion.span className={styles.glyph} style={{ y, opacity, filter }}>{digit}</motion.span>;
+  return <motion.span className="absolute inset-x-0 inset-y-(--feather) text-center" style={{ y, opacity, filter }}>{digit}</motion.span>;
 }
 
 const column = { initial: { width: 0, opacity: 0 }, animate: { width: "auto", opacity: 1 }, exit: { width: 0, opacity: 0 } };
@@ -115,8 +120,8 @@ function Column({ digit, direction, reduced }: { digit: number; direction: numbe
     const target = state.target;
     running.current = soon(() => animate(position, target, turn));
   }, [digit, direction, position, reduced]);
-  return <motion.span className={styles.column} {...column} transition={reduced ? { duration: 0 } : fit}>
-    <span className={styles.sizer}>0</span>
+  return <motion.span className="relative -my-(--feather) inline-block overflow-hidden py-(--feather) [--feather:.16em] [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.5),#000_calc(100%_-_var(--feather)_*_1.5),transparent)]" {...column} transition={reduced ? { duration: 0 } : fit}>
+    <span className="invisible">0</span>
     {DIGITS.map(item => <Glyph key={item} position={position} digit={item} />)}
   </motion.span>;
 }
@@ -125,10 +130,10 @@ function Column({ digit, direction, reduced }: { digit: number; direction: numbe
 function Ticker({ value, decimals, reduced }: { value: number; decimals: number; reduced: boolean }) {
   const [trend, setTrend] = useState({ value, direction: 1 });
   if (trend.value !== value) setTrend({ value, direction: value > trend.value ? 1 : -1 });
-  return <span className={styles.ticker} aria-hidden="true"><AnimatePresence initial={false}>
+  return <span className="relative inline-flex items-start whitespace-nowrap tabular-nums select-none" aria-hidden="true"><AnimatePresence initial={false}>
     {partsFor(value, decimals).map(part => "digit" in part
       ? <Column key={part.key} digit={part.digit} direction={trend.direction} reduced={reduced} />
-      : <motion.span key={part.key} className={styles.symbol} {...column} transition={reduced ? { duration: 0 } : fit}>{part.text}</motion.span>)}
+      : <motion.span key={part.key} className="inline-block overflow-x-clip" {...column} transition={reduced ? { duration: 0 } : fit}>{part.text}</motion.span>)}
   </AnimatePresence></span>;
 }
 
@@ -152,10 +157,10 @@ function StatusBadge({ status, text, reduced }: { status: Status; text: string; 
     return () => observer.disconnect();
   }, [reduced, width]);
   const Icon = status === "over" ? TriangleAlert : CircleAlert;
-  return <motion.span className={styles.badge} data-status={status} style={{ width }}>
-    <span ref={inner} className={styles.badgeInner}>
+  return <motion.span className={cn("inline-flex h-7 flex-none justify-end overflow-hidden rounded-full text-(length:--text-xs) leading-none font-medium transition-[background-color,color] duration-standard ease-standard motion-reduce:transition-none", status === "over" ? "bg-[color-mix(in_oklab,var(--red)_12%,var(--surface))] text-ink" : status === "near" ? "bg-[color-mix(in_oklab,var(--orange)_14%,var(--surface))] text-ink" : "bg-hover text-ink-2")} data-status={status} style={{ width }}>
+    <span ref={inner} className="inline-flex flex-none items-center gap-1.5 px-3 py-0 whitespace-nowrap">
       <AnimatePresence mode="popLayout" initial={false}>
-        {status !== "ok" && <motion.span key={status} className={styles.badgeIcon} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><Icon size={14} strokeWidth={2} aria-hidden="true" /></motion.span>}
+        {status !== "ok" && <motion.span key={status} className={cn("grid place-items-center", status === "over" ? "text-red" : "text-orange")} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><Icon size={14} strokeWidth={2} aria-hidden="true" /></motion.span>}
       </AnimatePresence>
       <Swap text={text} reduced={reduced} />
     </span>
@@ -171,7 +176,7 @@ function Segment({ index, amounts, span, width, highlight }: { index: number; am
     const size = (amounts[index]!.get() / span.get()) * w, rest = w - x.get() - size;
     return Math.max(0, size - Math.min(GAP, size, Math.max(0, rest))) / w;
   });
-  return <motion.span className={styles.segment} data-index={index} data-highlight={highlight} style={{ x, scaleX, originX: 0 }} />;
+  return <motion.span className={cn("absolute inset-0 transition-opacity duration-fast ease-standard data-[highlight=off]:opacity-28 motion-reduce:transition-none", segmentFill[index])} data-index={index} data-highlight={highlight} style={{ x, scaleX, originX: 0 }} />;
 }
 
 export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, freeLabel = "Free", overLabel = "Over limit", warnAt = .9 }: UsageMeterProps) {
@@ -292,48 +297,51 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
   const [announced, setAnnounced] = useState({ notice, message: "" });
   if (announced.notice !== notice) setAnnounced({ notice, message: status === "over" ? `Over the plan limit by ${format(over)}.` : status === "near" ? `Almost full. ${format(free)} free.` : `Under the limit. ${format(free)} free.` });
 
-  return <div ref={root} className={styles.meter} role="group" aria-labelledby={titleId} data-status={status}>
-    <div className={styles.top}>
-      <span id={titleId} className={styles.title}>{label}</span>
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- groups the meter for its label, not a form; <fieldset> brings its own sizing
+  return <div ref={root} className="grid min-w-0 gap-4 text-ink [--segment-0:var(--accent)] [--segment-1:color-mix(in_oklab,var(--accent)_62%,var(--surface))] [--segment-2:color-mix(in_oklab,var(--accent)_36%,var(--surface))] [--segment-3:color-mix(in_oklab,var(--accent)_22%,var(--surface))]" role="group" aria-labelledby={titleId} data-status={status}>
+    <div className="flex min-h-7 min-w-0 items-center justify-between gap-3">
+      <span id={titleId} className="min-w-0 text-(length:--text-base) leading-body font-medium tracking-body text-balance text-ink">{label}</span>
       <StatusBadge status={status} text={badge} reduced={reduced} />
     </div>
-    <p className={styles.total}>
-      <span className={styles.srOnly}>{format(total)} of {limitText} used</span>
-      <span className={styles.amount} aria-hidden="true"><Ticker value={headline} decimals={decimals} reduced={reduced} /></span>
-      <span className={styles.caption} aria-hidden="true"><Swap text={caption} reduced={reduced} /></span>
+    <p className="m-0 flex min-w-0 items-baseline gap-2">
+      <span className={srOnly}>{format(total)} of {limitText} used</span>
+      <span className="flex-none font-display text-(length:--text-3xl) leading-display font-medium tracking-display" aria-hidden="true"><Ticker value={headline} decimals={decimals} reduced={reduced} /></span>
+      <span className="min-w-0 flex-1 text-(length:--text-sm) text-ink-2" aria-hidden="true"><Swap text={caption} reduced={reduced} /></span>
     </p>
-    <div className={styles.bar}>
-      <div ref={trackRef} className={styles.track} role="img" aria-label={summary} data-active={active ?? undefined} onPointerMove={onTrackMove} onPointerLeave={() => setHovered(null)} onPointerUp={onTrackTap}>
+    <div className="relative py-[5px]">
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the bar is drawn from spans and an SVG hatch; an <img> cannot hold them */}
+      <div ref={trackRef} className={cn("relative isolate h-3.5 overflow-hidden rounded-full [-webkit-tap-highlight-color:transparent]", trackFill)} role="img" aria-label={summary} data-active={active ?? undefined} onPointerMove={onTrackMove} onPointerLeave={() => setHovered(null)} onPointerUp={onTrackTap}>
         {segments.map((segment, index) => <Segment key={segment.id} index={index} amounts={amounts} span={span} width={width} highlight={active ? active === segment.id ? "on" : "off" : undefined} />)}
         {/* Past the limit the bar is struck through: the overflow keeps its colours, hatched so it reads as over without colour. */}
-        <motion.svg className={styles.overflow} data-highlight={active ? active === "free" ? "on" : "off" : undefined} style={{ clipPath: overClip, opacity: markerOpacity }} aria-hidden="true" focusable="false">
-          <defs><pattern id={hatchId} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width={2.5} height={6} className={styles.hatch} /></pattern></defs>
-          <rect className={styles.overTint} width="100%" height="100%" />
+        <motion.svg className="pointer-events-none absolute inset-0 size-full" data-highlight={active ? active === "free" ? "on" : "off" : undefined} style={{ clipPath: overClip, opacity: markerOpacity }} aria-hidden="true" focusable="false">
+          <defs><pattern id={hatchId} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width={2.5} height={6} className="fill-surface" /></pattern></defs>
+          <rect className={cn("fill-red transition-opacity duration-fast ease-standard motion-reduce:transition-none", active === "free" ? "opacity-100" : "opacity-0")} width="100%" height="100%" />
           <rect width="100%" height="100%" fill={`url(#${hatchId})`} />
         </motion.svg>
       </div>
-      <motion.span className={styles.limit} style={{ x: limitX, opacity: markerOpacity }} aria-hidden="true" />
+      <motion.span className="pointer-events-none absolute top-0 bottom-0 -left-px w-0.5 rounded-[1px] bg-ink" style={{ x: limitX, opacity: markerOpacity }} aria-hidden="true" />
     </div>
-    <div ref={legend} className={styles.legend} role="group" aria-label={`${label} by category`} onKeyDown={onLegendKey}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- a group of legend buttons with delegated arrow-key navigation, not a form */}
+    <div ref={legend} className="-mx-2 my-0 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5" role="group" aria-label={`${label} by category`} onKeyDown={onLegendKey}>
       {items.map((item, index) => {
         const warning = item.id === "free" && status === "over";
-        return <button key={item.id} type="button" className={styles.item} data-highlight={active ? active === item.id ? "on" : "off" : undefined} aria-pressed={pinned === item.id} aria-label={`${item.label}, ${format(item.value)}`} tabIndex={index === roving ? 0 : -1}
+        return <button key={item.id} type="button" className="grid min-w-0 cursor-pointer justify-items-start gap-0.5 rounded-[calc(var(--radius-control)_-_6px)] border-0 bg-transparent p-2 text-left text-inherit [-webkit-tap-highlight-color:transparent] transition-[background-color,opacity] duration-fast ease-standard hover:bg-hover aria-pressed:bg-hover data-[highlight=off]:opacity-45 motion-reduce:transition-none" data-highlight={active ? active === item.id ? "on" : "off" : undefined} aria-pressed={pinned === item.id} aria-label={`${item.label}, ${format(item.value)}`} tabIndex={index === roving ? 0 : -1}
           onClick={() => { setRoving(index); setPinned(current => current === item.id ? null : item.id); }}
           onFocus={() => { setRoving(index); setFocused(item.id); }} onBlur={() => setFocused(null)}
           onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(item.id); }} onPointerLeave={event => { if (event.pointerType === "mouse") setHovered(null); }}>
-          <span className={styles.itemHead}>
-            <span className={styles.key} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}>
+          <span className="flex min-w-0 max-w-full items-center gap-2 text-(length:--text-sm) leading-body text-ink-2">
+            <span className="grid size-3 flex-none place-items-center" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}>
               {warning
-                ? <motion.span key="alert" className={styles.keyIcon} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><TriangleAlert size={12} strokeWidth={2} /></motion.span>
-                : <motion.span key="swatch" className={styles.swatch} data-index={item.id === "free" ? "free" : index} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone" />}
+                ? <motion.span key="alert" className="grid place-items-center text-red [grid-area:1/1]" variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone"><TriangleAlert size={12} strokeWidth={2} /></motion.span>
+                : <motion.span key="swatch" className={cn("size-2.5 rounded-[3px] [grid-area:1/1]", item.id === "free" ? cn(trackFill, "shadow-[inset_0_0_0_1px_var(--line-strong)]") : segmentFill[index])} data-index={item.id === "free" ? "free" : index} variants={reduced ? fade : pop} initial="hidden" animate="shown" exit="gone" />}
             </AnimatePresence></span>
-            <span className={styles.itemLabel}><Swap text={item.label} reduced={reduced} /></span>
+            <span className="min-w-0 flex-1"><Swap text={item.label} reduced={reduced} /></span>
           </span>
-          <span className={styles.itemValue}><Ticker value={item.value} decimals={decimals} reduced={reduced} />{unit && <span className={styles.itemUnit}>{unit}</span>}</span>
+          <span className="flex items-baseline gap-1 pl-5 text-(length:--text-base) leading-body font-medium text-ink"><Ticker value={item.value} decimals={decimals} reduced={reduced} />{unit && <span className="text-(length:--text-sm) font-normal text-ink-2">{unit}</span>}</span>
         </button>;
       })}
     </div>
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announced.message}</p>
+    <p className={srOnly} aria-live="polite" aria-atomic="true">{announced.message}</p>
   </div>;
 }
 

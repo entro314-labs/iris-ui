@@ -1,6 +1,6 @@
 # LogoMarquee
 
-A titled section with a slowly scrolling row of brand marks and names, plus a pause control.
+A titled section with a slowly scrolling row of brand names, each with an optional mark, plus a pause control.
 
 ## When to use
 - Social proof on a landing page: customers, partners or the tools your product connects to.
@@ -13,13 +13,13 @@ A titled section with a slowly scrolling row of brand marks and names, plus a pa
 const { LogoMarquee } = window.Arcade;
 
 h(LogoMarquee, {
-  title: 'Teams that ship with Arcade',
-  description: 'Product, design and support teams use Arcade to plan, draft and review their work.',
+  title: 'Products from one studio',
+  description: 'From managed Postgres to a newsroom desk, each product has its own people and its own interface.',
   tone: 'mono',
   brands: [
-    { name: 'Northwind', icon: '/logos/northwind.svg' },
-    { name: 'Halden', icon: '/logos/halden.svg', color: 'var(--accent)' },
-    { name: 'Quill', icon: '/logos/quill.svg', colorIcon: '/logos/quill-color.svg' },
+    { name: 'CapyDB', icon: '' }, // an empty icon renders the name as a text wordmark
+    { name: 'notdocs', icon: '/marks/notdocs.svg' },
+    { name: 'Anasa', icon: '/marks/anasa.svg', color: 'var(--green)' },
   ],
 });
 ```
@@ -27,15 +27,14 @@ h(LogoMarquee, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` | `string` | "Good work moves between tools" | Section heading. |
+| `title` | `string` | "Products from one studio" | Section heading. |
 | `description` | `string` | sample line | Supporting text beside the heading. |
-| `brands` | `LogoMarqueeBrand[]` | 7 sample brands | `{ name, icon, color?, colorIcon? }`. `icon` is the URL of a monochrome SVG, drawn as a CSS mask in the text colour; `color` tints it in color tone; `colorIcon` is a full colour SVG shown as an image in color tone. |
+| `brands` | `LogoMarqueeBrand[]` | 7 product names | `{ name, icon, color?, colorIcon? }`. `icon` is the URL of a monochrome SVG (or `''` for a name-only wordmark), drawn as a CSS mask in the text colour; `color` tints it in color tone; `colorIcon` is a full colour SVG shown as an image in color tone. |
 | `tone` | `"color" \| "mono"` | `"color"` | `color` shows each mark in its own colours; `mono` draws every mark in the text colour. |
 
 ## Notes
-- Pass your own `brands` with real marks. The defaults are fictional, name-only brands (Northwind, Halden, Quill, Brightline, Fernway, Ostra, Kestrel); a brand with no `icon` or `colorIcon` renders its name without a mark. The preview adds simple inline `data:` SVG marks.
+- The defaults are our own product names as text wordmarks (CapyDB, notdocs, MyRoomie, ErmisAI, Anasa, Entrolytics, OpsisID); a brand with no `icon` or `colorIcon` renders its name without a mark, as the preview does. Show only marks you have the rights to.
 - Marks are 22 px; because `icon` is used as a mask, any opaque shape works and inherits `currentColor`.
 - The motion pauses on hover (fine pointers) and with the Pause button, whose state is announced ("Motion paused"). Under reduced motion the row stops, the duplicate list is removed and the marks wrap and centre.
-- The list is labelled "Illustrative tool logos"; the duplicate copy is `aria-hidden`.
-
-Source: arc-library `registry/blocks/logo-marquee`
+- The row is a region labelled "Brands"; the duplicate copy that closes the loop is `aria-hidden`.
+- Reads the `ink`, `ink-2`, `line`, `line-soft` and `surface` tokens; the loop is the `animate-logo-marquee-travel` keyframe (39 s), and below 640 px of its own width the section tightens.

@@ -12,8 +12,8 @@ A soft inline pill that sets off a plain value (a date, amount, name or count) i
 const { ValuePill } = window.Arcade;
 
 h("p", null,
-  "Renewal is due on ", h(ValuePill, null, "Nov 3"),
-  ", with ", h(ValuePill, { tone: "red" }, "$1,240"), " still unpaid."
+  "Renewal is due on ", h(ValuePill, null, "3 Nov"),
+  ", with ", h(ValuePill, { tone: "red" }, "$15.99"), " still unpaid."
 );
 ```
 
@@ -25,7 +25,5 @@ h("p", null,
 | `className` | `string` | — | Extra classes on the `span`. |
 
 ## Notes
-- Presentational only. Colour is a hint: the text itself should carry the meaning ("3 days late", not just a red pill).
+- Presentational only. Colour is a hint: the text itself should carry the meaning ("18 h left", not just an orange pill).
 - 12px medium weight, pill radius, small horizontal margin so it sits comfortably between words.
-
-Source: beautiful-ui `components/atoms/ValuePill.tsx`

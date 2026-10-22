@@ -12,12 +12,12 @@ A single-measure column chart for a run of days, weeks or months, with an averag
 const { BarChart } = window.Arcade;
 
 const days = [
-  { key: '2026-10-15', label: 'Thu, Oct 15', axisLabel: 'T', value: 58 },
-  { key: '2026-10-16', label: 'Fri, Oct 16', axisLabel: 'F', value: 47 },
-  { key: '2026-10-17', label: 'Sat, Oct 17', axisLabel: 'S', value: 12 }
+  { key: '2026-10-15', label: 'Thu 15 Oct', axisLabel: 'T', value: 58 },
+  { key: '2026-10-16', label: 'Fri 16 Oct', axisLabel: 'F', value: 47 },
+  { key: '2026-10-17', label: 'Sat 17 Oct', axisLabel: 'S', value: 12 }
 ];
 
-h(BarChart, { data: days, label: 'Focus time', period: 'Oct 15–17, 2026', unit: 'min' });
+h(BarChart, { data: days, label: 'Attention asked', period: '15–17 Oct 2026', unit: 'min', averageLabel: 'Daily attention asked' });
 ```
 
 ## Props
@@ -39,6 +39,4 @@ h(BarChart, { data: days, label: 'Focus time', period: 'Oct 15–17, 2026', unit
 - Accessibility: exposed as an image with a summary (average, highest, lowest), plus a visually hidden table of every value; range changes are announced politely.
 - Motion: bars grow in on view and morph between ranges; reduced motion shows them at once.
 - The value axis is fixed at four rows or fewer on 1/2/3/5 steps, so gridlines stay put across ranges.
-- Reads `--accent`, `--surface`, `--border`, `--border-strong`, `--text-secondary` and `--text-muted`.
-
-Source: arc-library `registry/components/bar-chart`
+- Reads `--accent`, `--surface`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`.

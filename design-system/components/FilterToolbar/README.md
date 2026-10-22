@@ -4,7 +4,7 @@ A row of removable filter chips with "Clear all" and an optional "Add filter" bu
 
 ## When to use
 - Above lists and tables to show which filters are applied and let people drop them one by one.
-- When filters are discrete field/value pairs (Status · Open, Priority · High).
+- When filters are discrete field/value pairs (Status · Available, City · Athens).
 - `FilterMenu` is also exported on its own when you only need the add-filter morphing menu.
 - Use **SearchField** for free-text search, and **ChipGroup** for a fixed set of toggleable options.
 
@@ -12,16 +12,16 @@ A row of removable filter chips with "Clear all" and an optional "Add filter" bu
 ```js
 const { FilterToolbar } = window.Arcade;
 
-const [filters, setFilters] = useState([{ id: "status", label: "Status", value: "Open" }]);
+const [filters, setFilters] = useState([{ id: "status", label: "Status", value: "Available" }]);
 h(FilterToolbar, {
-  label: "Ticket filters",
+  label: "Listing filters",
   filters,
   onRemove: id => setFilters(f => f.filter(x => x.id !== id)),
   onClearAll: () => setFilters([]),
   addFilter: {
     fields: [
-      { id: "status", label: "Status", options: [{ value: "Open", hint: 42 }, { value: "Resolved", hint: 311 }] },
-      { id: "priority", label: "Priority", options: ["Urgent", "High", "Normal", "Low"] }
+      { id: "status", label: "Status", options: [{ value: "Available", hint: 214 }, { value: "Occupied", hint: 42 }] },
+      { id: "city", label: "City", options: ["Athens", "Thessaloniki", "Berlin", "Munich"] }
     ],
     // chip.id is the field id, so a second pick for a field replaces the first
     onAdd: chip => setFilters(f => [...f.filter(x => x.id !== chip.id), chip])
@@ -46,5 +46,3 @@ h(FilterToolbar, {
 - The menu is a dialog with arrow-key navigation (Up/Down, Home/End, Right/Left to enter and leave a field) and Escape to close.
 - The menu panel renders in place, not in a portal, so keep ancestors free of `overflow: hidden`, and leave room below the toolbar for it.
 - Chips enter and leave by growing/collapsing their slot; reduced motion makes changes instant.
-
-Source: arc-library `registry/components/filter-toolbar`

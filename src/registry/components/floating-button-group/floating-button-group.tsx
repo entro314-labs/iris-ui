@@ -7,7 +7,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useRedu
 import type { TargetAndTransition } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { Tooltip } from "@/registry/components/tooltip/tooltip";
-import styles from "./floating-button-group.module.css";
+import { cn } from "@/lib/utils";
 
 export type FloatingButtonGroupVariant = "muted" | "floating";
 export type FloatingButtonGroupSize = "sm" | "md";
@@ -67,9 +67,32 @@ const textOut: TargetAndTransition = { opacity: 0, y: -3, filter: `blur(${motion
 const fadeIn: TargetAndTransition = { opacity: 0 };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
 
+/* Separate soft buttons in a quiet tray, with real gaps between them. The tray always keeps its natural size and never wraps or
+   clips its buttons. The buttons stay transparent: one shared highlight moves underneath their content, so there is only ever one
+   moving surface. Corners are concentric with the tray. The muted tray is a translucent ink tint, not the hover colour, so it
+   still reads when it sits on a muted surface. */
+const groupClass = "group/fbg relative isolate inline-flex flex-none flex-nowrap items-center gap-(--fbg-gap) rounded-(--fbg-outer) border border-(--fbg-tray-edge) bg-(--fbg-tray) p-(--fbg-pad) font-body tracking-body text-ink-2 [-webkit-tap-highlight-color:transparent] [--fbg-gap:4px] [--fbg-h:36px] [--fbg-highlight-press:color-mix(in_oklab,var(--ink)_12%,transparent)] [--fbg-highlight:color-mix(in_oklab,var(--ink)_7%,transparent)] [--fbg-on:color-mix(in_oklab,var(--control-on)_12%,transparent)] [--fbg-outer:var(--radius-control)] [--fbg-pad-x:12px] [--fbg-pad:4px] [--fbg-radius:calc(var(--fbg-outer)-var(--fbg-pad)-1px)] [--fbg-rule:color-mix(in_oklab,var(--ink)_12%,transparent)] [--fbg-tray-edge:color-mix(in_oklab,var(--ink)_3%,transparent)] [--fbg-tray:color-mix(in_oklab,var(--ink)_4.5%,transparent)] dark:[--fbg-highlight-press:color-mix(in_oklab,var(--ink)_15%,transparent)] dark:[--fbg-highlight:color-mix(in_oklab,var(--ink)_9%,transparent)] dark:[--fbg-on:color-mix(in_oklab,var(--control-on)_16%,transparent)] dark:[--fbg-tray-edge:color-mix(in_oklab,var(--ink)_5%,transparent)] dark:[--fbg-tray:color-mix(in_oklab,var(--ink)_6%,transparent)]";
+const groupSizes: Record<FloatingButtonGroupSize, string> = {
+  sm: "[--fbg-gap:3px] [--fbg-h:30px] [--fbg-outer:calc(var(--radius-control)-3px)] [--fbg-pad-x:10px] [--fbg-pad:3px]",
+  md: "[--fbg-h:36px]",
+};
+/* Raised for overlays such as a selection toolbar: the floating layer shadow and a hairline edge. */
+const groupVariants: Record<FloatingButtonGroupVariant, string> = {
+  muted: "",
+  floating: "border-line bg-surface shadow-floating",
+};
+/* The highlight paints above the buttons' own backgrounds (a pressed tint) and below their content. */
+const highlightClass = "pointer-events-none absolute top-0 left-0 z-1 rounded-(--fbg-radius) bg-(--fbg-highlight) transition-[background-color] duration-fast ease-standard data-pressing:bg-(--fbg-highlight-press) data-pressing:duration-instant motion-reduce:[transition:color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear,opacity_var(--duration-instant)_linear]";
+/* Buttons are not positioned, so the highlight measures them against the tray and stacks above their background. */
+const itemClass = "m-0 inline-flex h-(--fbg-h) min-w-(--fbg-h) flex-none cursor-pointer touch-manipulation items-center justify-center rounded-(--fbg-radius) border-0 bg-transparent px-(--fbg-pad-x) leading-none font-medium whitespace-nowrap text-inherit select-none [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] aria-disabled:cursor-not-allowed aria-disabled:text-ink-3 aria-disabled:opacity-50 aria-pressed:bg-(--fbg-on) aria-pressed:not-aria-disabled:text-ink data-active:not-aria-disabled:text-ink data-icon:not-data-icon-only:pl-[calc(var(--fbg-pad-x)-2px)] data-icon-only:w-(--fbg-h) data-icon-only:p-0 group-aria-[orientation=vertical]/fbg:not-data-icon-only:justify-start group-aria-[orientation=vertical]/fbg:data-icon-only:self-center motion-reduce:[transition:color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear,opacity_var(--duration-instant)_linear]";
+/* Side tooltips for a column match the library tooltip, rising a few pixels away from the rail instead of up. Radix unmounts
+   when the exit animation ends, so a no-op keyframe (floating-button-group-tip-exit) times the exit while the transition does
+   the visual work. */
+const sideTipClass = "z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-4 py-3 font-body text-sm leading-body font-normal tracking-body text-page shadow-raised [--tip-x:-3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=left]:[--tip-x:3px] data-[state$=-open]:starting:opacity-0 data-[state$=-open]:starting:[transform:translateX(var(--tip-x))_scale(.97)] data-[state=closed]:animate-floating-button-group-tip-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:scale(.98)] data-[state=closed]:[transition:opacity_110ms_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:[transform:none] motion-reduce:[transition:opacity_90ms_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_90ms_linear]";
+
 function Phase({ children, reduced }: { children: ReactNode; reduced: boolean }) {
   const present = useIsPresent();
-  return <motion.span className={styles.phase} aria-hidden={present ? undefined : true} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard, ease: enter }}>{children}</motion.span>;
+  return <motion.span className="inline-flex items-center gap-1.5 whitespace-nowrap" aria-hidden={present ? undefined : true} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard, ease: enter }}>{children}</motion.span>;
 }
 
 /**
@@ -78,22 +101,22 @@ function Phase({ children, reduced }: { children: ReactNode; reduced: boolean })
  */
 function ItemBody({ label, icon, iconOnly, reserve, reduced }: { label: string; icon?: ReactNode; iconOnly: boolean; reserve: readonly string[]; reduced: boolean }) {
   const ghosts = iconOnly ? [] : Array.from(new Set([label, ...reserve]));
-  return <span className={styles.slot}>
-    {ghosts.map(text => <span key={text} className={styles.ghost} aria-hidden="true">
-      {icon ? <span className={styles.iconSpace} /> : null}
-      <span className={styles.text}>{text}</span>
+  return <span className="relative z-2 inline-grid items-center justify-items-center *:[grid-area:1/1] group-aria-[orientation=vertical]/fbg:justify-items-start">
+    {ghosts.map(text => <span key={text} className="pointer-events-none invisible inline-flex items-center gap-1.5 whitespace-nowrap" aria-hidden="true">
+      {icon ? <span className="block size-4 flex-none" /> : null}
+      <span className="block">{text}</span>
     </span>)}
     <AnimatePresence initial={false}>
       <Phase key={label} reduced={reduced}>
-        {icon ? <span className={styles.icon} aria-hidden="true">{icon}</span> : null}
-        {iconOnly ? null : <span className={styles.text}>{label}</span>}
+        {icon ? <span className="inline-flex flex-none [&_svg]:size-4 [&_svg]:[stroke-width:1.75]" aria-hidden="true">{icon}</span> : null}
+        {iconOnly ? null : <span className="block">{label}</span>}
       </Phase>
     </AnimatePresence>
   </span>;
 }
 
 function TipContent({ label, shortcut }: { label: string; shortcut?: string }) {
-  return <span className={styles.tip}>{label}{shortcut ? <kbd className={styles.kbd}>{shortcut}</kbd> : null}</span>;
+  return <span className="inline-flex items-baseline gap-3 whitespace-nowrap">{label}{shortcut ? <kbd className="font-[inherit] text-[color-mix(in_oklab,var(--page)_58%,var(--ink))] tabular-nums">{shortcut}</kbd> : null}</span>;
 }
 
 /** Side tooltips for a column. The library Tooltip opens above or below, which would cover the neighbouring button. */
@@ -101,7 +124,7 @@ function SideTip({ side, content, children }: { side: "left" | "right"; content:
   return <TooltipPrimitive.Root>
     <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content className={styles.sideTip} side={side} sideOffset={10} collisionPadding={12}>{content}</TooltipPrimitive.Content>
+      <TooltipPrimitive.Content className={sideTipClass} side={side} sideOffset={10} collisionPadding={12}>{content}</TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   </TooltipPrimitive.Root>;
 }
@@ -238,8 +261,9 @@ export function FloatingButtonGroup({ items, label, variant = "muted", size = "m
     setPressing(false);
   };
 
-  const classes = [styles.group, styles[variant], styles[size], vertical ? styles.vertical : "", className].filter(Boolean).join(" ");
+  const classes = cn(groupClass, groupSizes[size], groupVariants[variant], vertical && "flex-col items-stretch", className);
 
+  // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- toolbar pattern: focus moves between the buttons with a roving tabindex, so the container itself is not a tab stop
   const group = <div
     ref={tray}
     className={classes}
@@ -251,15 +275,15 @@ export function FloatingButtonGroup({ items, label, variant = "muted", size = "m
     onKeyDown={onKeyDown}
     onBlur={onBlur}
   >
-    <motion.span className={styles.highlight} data-pressing={pressing && activeId ? "" : undefined} style={{ x, y, width, height, opacity, scale }} aria-hidden="true" />
+    <motion.span className={highlightClass} data-pressing={pressing && activeId ? "" : undefined} style={{ x, y, width, height, opacity, scale }} aria-hidden="true" />
     {items.map((item, position) => {
-      if (!isAction(item)) return <span key={item.id ?? `separator-${position}`} className={styles.separator} role="separator" aria-orientation={vertical ? "horizontal" : "vertical"} />;
+      if (!isAction(item)) return <hr key={item.id ?? `separator-${position}`} className="mx-0.5 h-[calc(var(--fbg-h)*.5)] w-px flex-none border-0 self-center rounded-[1px] bg-(--fbg-rule) group-aria-[orientation=vertical]/fbg:mx-0 group-aria-[orientation=vertical]/fbg:my-0.5 group-aria-[orientation=vertical]/fbg:h-px group-aria-[orientation=vertical]/fbg:w-[calc(var(--fbg-h)*.5)]" aria-orientation={vertical ? "horizontal" : "vertical"} />;
       const { id, label: itemLabel, icon, onSelect, disabled = false, pressed, shortcut, reserveLabels = [] } = item;
       const iconOnly = !!icon && (item.iconOnly ?? groupIconOnly);
       const button = <button
         ref={node => { if (node) nodes.current.set(id, node); else nodes.current.delete(id); }}
         type="button"
-        className={styles.item}
+        className={cn(size === "sm" ? "text-xs" : "text-sm", itemClass)}
         data-fbg-item=""
         data-active={activeId === id ? "" : undefined}
         data-icon={icon ? "" : undefined}

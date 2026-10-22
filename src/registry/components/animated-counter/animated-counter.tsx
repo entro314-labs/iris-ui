@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue, type Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./animated-counter.module.css";
 
 export interface AnimatedCounterProps {
   value: number; label?: string; prefix?: string; suffix?: string; decimals?: number;
@@ -27,8 +26,8 @@ function partsFor(value: number, decimals: number, locale: string): Part[] {
   let fraction = 0;
   let order = 0;
   return parts.flatMap((part, index): Part[] => {
-    if (part.type === "integer") return [...part.value].map(char => ({ key: `i${--place}`, digit: Number(char), order: order++ }));
-    if (part.type === "fraction") return [...part.value].map(char => ({ key: `f${fraction++}`, digit: Number(char), order: order++ }));
+    if (part.type === "integer") return Array.from(part.value, char => ({ key: `i${--place}`, digit: Number(char), order: order++ }));
+    if (part.type === "fraction") return Array.from(part.value, char => ({ key: `f${fraction++}`, digit: Number(char), order: order++ }));
     return [{ key: part.type === "group" ? `g${place}` : part.type === "decimal" ? "d" : `${part.type}${index}`, text: part.value }];
   });
 }
@@ -40,12 +39,14 @@ function Glyph({ position, digit }: { position: MotionValue<number>; digit: numb
   const opacity = useTransform(offset, current => Math.max(0, 1 - Math.abs(current)));
   const visibility = useTransform(offset, current => Math.abs(current) >= 1 ? "hidden" : "visible");
   const filter = useTransform(offset, current => Math.abs(current) < .02 || Math.abs(current) >= 1 ? "none" : `blur(${(Math.abs(current) * motionTokens.blur.subtle).toFixed(2)}px)`);
-  return <motion.span className={styles.glyph} style={{ y, opacity, filter, visibility }}>{digit}</motion.span>;
+  return <motion.span className="absolute inset-x-0 inset-y-(--feather) text-center" style={{ y, opacity, filter, visibility }}>{digit}</motion.span>;
 }
 
 const presence = { initial: { width: 0, opacity: 0 }, animate: { width: "auto", opacity: 1 }, exit: { width: 0, opacity: 0 } };
 
-/** A digit wheel. It always turns in the direction the whole number moved, wrapping 9 → 0 like an odometer. */
+/** A digit wheel. It always turns in the direction the whole number moved, wrapping 9 → 0 like an odometer.
+ *  Its clipped window reaches a little past the line box and feathers out, so a turning digit fades at the edge instead of being cut.
+ *  Separators clip sideways only, so a comma keeps its tail. */
 function Column({ digit, direction, armed, delay, reduceMotion }: { digit: number; direction: number; armed: boolean; delay: number; reduceMotion: boolean }) {
   const position = useMotionValue(armed ? 0 : digit);
   const wheel = useRef({ digit: armed ? 0 : digit, target: armed ? 0 : digit, revealed: !armed });
@@ -58,8 +59,8 @@ function Column({ digit, direction, armed, delay, reduceMotion }: { digit: numbe
     else animate(position, state.target, state.revealed ? motionTokens.spring.smooth : { ...reveal, delay });
     state.revealed = true;
   }, [armed, delay, digit, direction, position, reduceMotion]);
-  return <motion.span className={styles.column} {...presence} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}>
-    <span className={styles.sizer}>0</span>
+  return <motion.span className="relative inline-block overflow-hidden [--feather:.16em] my-[calc(var(--feather)*-1)] py-(--feather) [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%_-_var(--feather)*1.5),transparent)]" {...presence} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}>
+    <span className="invisible">0</span>
     {DIGITS.map(item => <Glyph key={item} position={position} digit={item} />)}
   </motion.span>;
 }
@@ -74,17 +75,17 @@ export function AnimatedCounter({ value, label, prefix = "", suffix = "", decima
   const parts = partsFor(value, decimals, locale);
   const text = `${prefix}${parts.map(part => "text" in part ? part.text : part.digit).join("")}${suffix}`;
   const armed = animateOnView && !inView;
-  return <span ref={ref} className={styles.counter}>
-    {label && <span className={styles.label}><span className={styles.labelSwap}><AnimatePresence mode="popLayout" initial={false}><motion.span key={label} className={styles.labelText} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{label}</motion.span></AnimatePresence></span></span>}
-    <span className={styles.srOnly}>{text}</span>
-    <span className={styles.value} aria-hidden="true">
-      {prefix && <span className={styles.symbol}>{prefix}</span>}
+  return <span ref={ref} className="relative inline-flex flex-col font-display text-3xl leading-none font-medium tracking-display text-ink tabular-nums">
+    {label && <span className="mb-2 font-body text-xs leading-body font-normal tracking-body text-ink-3"><span className="relative block"><AnimatePresence mode="popLayout" initial={false}><motion.span key={label} className="inline-block" variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{label}</motion.span></AnimatePresence></span></span>}
+    <span className="sr-only">{text}</span>
+    <span className="inline-flex items-start whitespace-nowrap select-none" aria-hidden="true">
+      {prefix && <span className="inline-block overflow-x-clip">{prefix}</span>}
       <AnimatePresence initial={false}>
         {parts.map(part => "digit" in part
           ? <Column key={part.key} digit={part.digit} direction={direction} armed={armed} delay={Math.min(part.order * motionTokens.stagger.item, .25)} reduceMotion={reduceMotion} />
-          : <motion.span key={part.key} className={styles.symbol} {...presence} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}>{part.text}</motion.span>)}
+          : <motion.span key={part.key} className="inline-block overflow-x-clip" {...presence} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}>{part.text}</motion.span>)}
       </AnimatePresence>
-      {suffix && <span className={styles.symbol}>{suffix}</span>}
+      {suffix && <span className="inline-block overflow-x-clip">{suffix}</span>}
     </span>
   </span>;
 }

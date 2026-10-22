@@ -1,6 +1,6 @@
 # StreamText
 
-beautiful-ui's streaming text primitive: reveals characters quickly like a token stream, resolves the leading edge out of a soft blur, and keeps a caret that blinks once the text settles.
+Streams text in: reveals characters quickly like a token stream, resolves the leading edge out of a soft blur, and keeps a caret that blinks once the text settles.
 
 ## When to use
 - Rendering an assistant reply, a rewrite suggestion or a generated summary as it "arrives".
@@ -31,6 +31,4 @@ const { StreamText } = window.Arcade;
 ## Notes
 - It simulates streaming from a complete string; to render real tokens as they arrive, pass the growing string or remount with a `key`.
 - The partially streamed text is in the DOM as it reveals; wrap the container in a polite live region only if the reply should be announced, and consider announcing once on `onDone` instead.
-- Uses the global `.stream-tail` and `.stream-caret` styles from the Arcade stylesheet (caret colour `--ink`). Under reduced motion the tail blur is removed and the caret stops blinking; the character reveal itself still runs, so lower `tickMs` or render the full text directly if that matters.
-
-Source: beautiful-ui `components/atoms/StreamText.tsx`
+- Styles live on the component: the tail is a 1.6px blur with a fading mask, the caret is a 2px `--ink` bar with the `animate-stream-text-caret-blink` keyframes. Under reduced motion the tail blur is removed and the caret stops blinking; the character reveal itself still runs, so lower `tickMs` or render the full text directly if that matters.

@@ -7,7 +7,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, 
 import type { AnimationPlaybackControls, MotionValue, Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { useToday } from "@/lib/use-today";
-import styles from "./calendar.module.css";
+import { cn } from "@/lib/utils";
 
 export type CalendarDateMatcher = (date: Date) => boolean;
 
@@ -49,6 +49,17 @@ const serverSnapshot = () => false;
 export { useToday } from "@/lib/use-today";
 
 const { spring, duration, ease } = motionTokens;
+
+/* Quiet header controls: a fill on hover, a short press, and a spring release. */
+const headerButton = "grid h-8 place-items-center rounded-full bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:scale-[.96] not-aria-disabled:active:ease-standard not-aria-disabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] aria-disabled:cursor-default! aria-disabled:opacity-36 motion-reduce:transition-none motion-reduce:not-aria-disabled:active:scale-none";
+const weekGrid = "grid grid-cols-[repeat(7,minmax(0,1fr))] gap-x-1";
+/* The inner circle (::before) carries hover and press; the grid cell itself never moves, so the hit area stays put. */
+const dayClass = "group/day relative grid aspect-square w-full min-w-0 place-items-center rounded-[50%] bg-transparent p-0 text-sm leading-none tabular-nums [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard)_var(--number-delay,0ms)] before:absolute before:inset-0 before:rounded-[inherit] before:bg-transparent before:content-[''] before:[transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] enabled:active:before:scale-[.94] enabled:active:before:ease-standard enabled:active:before:[transition-duration:var(--duration-fast),100ms] disabled:cursor-default motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:enabled:active:before:scale-none";
+const dayNumberClass = "relative [transition:opacity_var(--duration-fast)_var(--ease-standard)_var(--number-delay,0ms),scale_var(--duration-spring)_var(--ease-spring)] group-[:active:enabled]/day:scale-[.94] group-[:active:enabled]/day:ease-standard group-[:active:enabled]/day:[transition-duration:var(--duration-fast),100ms] motion-reduce:transition-none motion-reduce:group-[:active:enabled]/day:scale-none";
+/* Today is a small dot under the number. It takes the number's colour, so it flips with it when the disc arrives. */
+const todayDot = "after:absolute after:top-[calc(100%+4px)] after:left-1/2 after:-ml-0.5 after:size-1 after:rounded-[50%] after:bg-current after:content-['']";
+/* The selected disc: hover deepens it and press scales the inner fill, so it never fights the glide. */
+const discFill = "absolute inset-0 rounded-[50%] bg-accent [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] group-has-[[aria-selected=true]:hover]/month:bg-accent-ink group-has-[[aria-selected=true]:active:enabled]/month:scale-[.94] group-has-[[aria-selected=true]:active:enabled]/month:ease-standard group-has-[[aria-selected=true]:active:enabled]/month:[transition-duration:var(--duration-fast),100ms] motion-reduce:transition-none motion-reduce:group-has-[[aria-selected=true]:active:enabled]/month:scale-none";
 /** Months sit side by side on one strip. Rapid clicks retarget the same spring, so the strip never queues or stacks panes. */
 const stripSpring = { type: "spring", visualDuration: 0.36, bounce: 0, restDelta: 0.002 } as const;
 const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth();
@@ -92,14 +103,17 @@ function SelectionDisc({ cell, reduced }: { cell: number; reduced: boolean }) {
     controls.push(animate(opacity, 1, reduced ? { duration: 0 } : { duration: duration.fast, ease: ease.enter }), animate(scale, 1, reduced ? { duration: 0 } : spring.snappy));
     return () => controls.forEach((control) => control.stop());
   }, [cell, visible, reduced, col, row, opacity, scale]);
-  return <motion.span className={styles.highlight} style={{ transform, opacity }} aria-hidden="true"><span className={styles.highlightFill} /></motion.span>;
+  return <motion.span className="pointer-events-none absolute top-0 left-0 aspect-square w-[calc((100%-24px)/7)] will-change-transform" style={{ transform, opacity }} aria-hidden="true"><span className={discFill} /></motion.span>;
 }
+
+/* Every pane shares one grid cell and has six weeks, so the height never changes. */
+const monthBody = "group/month relative min-w-0 will-change-transform [grid-area:1/1] inert:pointer-events-none";
 
 /** One month on the strip. Only the month being navigated to is focusable and exposed; the one sliding past is inert. */
 function MonthPane({ index, position, present, children }: { index: number; position: MotionValue<number>; present: boolean; children: ReactNode }) {
   const x = useTransform(position, (value) => `calc(${(index - value) * 100}% + ${(index - value) * 16}px)`);
   const opacity = useTransform(position, (value) => 1 - Math.min(1, Math.abs(index - value)) * 0.6);
-  return <motion.div className={styles.monthBody} style={{ x, opacity }} data-present={present || undefined} aria-hidden={present ? undefined : true} inert={!present}>{children}</motion.div>;
+  return <motion.div className={monthBody} style={{ x, opacity }} data-present={present || undefined} aria-hidden={present ? undefined : true} inert={!present}>{children}</motion.div>;
 }
 
 export function Calendar({
@@ -247,7 +261,6 @@ export function Calendar({
     if (todaySelectable && !sameDay(value, today)) onChange?.(today);
   };
 
-  const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
   // Six fixed weeks per month, so a day's cell is its distance from the first day on the grid.
   const cellOf = (paneMonth: Date) => {
     if (!value) return -1;
@@ -258,54 +271,58 @@ export function Calendar({
 
   const renderMonth = (paneMonth: Date, present: boolean) => <>
     <SelectionDisc cell={cellOf(paneMonth)} reduced={reducedMotion} />
-    <div className={styles.grid} role="grid" aria-label={formatter.format(paneMonth)}>
-    {makeWeeks(paneMonth).map((week) => <div key={dateKey(week[0]!)} className={styles.week} role="row">
+    <div className="grid gap-y-1" role="grid" aria-label={formatter.format(paneMonth)}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- weeks are CSS grid rows that the selected disc is positioned against; table layout would break that */}
+    {makeWeeks(paneMonth).map((week) => <div key={dateKey(week[0]!)} className={weekGrid} role="row">
       {week.map((date) => {
         const key = dateKey(date);
         const selected = sameDay(date, value);
         const isToday = sameDay(date, today);
+        const outside = !sameMonth(date, paneMonth);
+        const disabled = isDisabled(date);
         return <button
           key={key}
           type="button"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the day is the focusable grid cell of the ARIA date grid pattern
           role="gridcell"
           data-date={key}
           aria-label={date.toLocaleDateString(locale, { dateStyle: "full" })}
           aria-selected={selected}
           aria-current={isToday ? "date" : undefined}
           tabIndex={present && key === tabbableKey ? 0 : -1}
-          disabled={isDisabled(date)}
+          disabled={disabled}
           style={present ? numberDelay(key) : undefined}
-          className={cx(styles.day, !sameMonth(date, paneMonth) && styles.outside, selected && styles.selected, isToday && styles.today)}
+          className={cn(dayClass, (selected || isToday) && "font-medium", disabled ? "text-ink-3" : selected ? "text-on-accent" : outside ? "text-ink-3" : "text-ink", !selected && "enabled:hover:before:bg-hover")}
           onFocus={() => setFocusedDate(date)}
           onKeyDown={(event) => onDayKeyDown(event, date)}
           onClick={() => onChange?.(date)}
-        ><span className={styles.dayNumber}>{date.getDate()}</span></button>;
+        ><span className={cn(dayNumberClass, isToday && todayDot, disabled ? (outside ? "opacity-30" : "opacity-[.42]") : outside && !selected && "opacity-80")}>{date.getDate()}</span></button>;
       })}
     </div>)}
     </div>
   </>;
 
-  return <section className={cx(styles.calendar, className)} aria-labelledby={titleId}>
-      <div className={styles.header}>
-        <h2 id={titleId} className={styles.heading}>
-          <span className={styles.srOnly}>{monthLabel}</span>
-          <span className={styles.title} aria-hidden="true">
+  return <section className={cn("w-[min(100%,328px)] min-w-0 text-ink", className)} aria-labelledby={titleId}>
+      <div className="@container mb-3.5 grid min-h-[34px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+        <h2 id={titleId} className="m-0 min-w-0 font-body text-base leading-body font-medium tracking-body @max-[260px]:col-span-full">
+          <span className="sr-only">{monthLabel}</span>
+          <span className="grid leading-body" aria-hidden="true">
             <AnimatePresence initial={false} custom={direction}>
-              {month && <motion.span key={monthKey} className={styles.titleRow} custom={direction} variants={reducedMotion || !direction ? titleFade : titleSlide} initial="enter" animate="center" exit="exit">{monthLabel}</motion.span>}
+              {month && <motion.span key={monthKey} className="inline-block justify-self-start whitespace-nowrap tabular-nums [grid-area:1/1]" custom={direction} variants={reducedMotion || !direction ? titleFade : titleSlide} initial="enter" animate="center" exit="exit">{monthLabel}</motion.span>}
             </AnimatePresence>
           </span>
         </h2>
-        <span className={styles.srOnly} aria-live="polite">{direction ? monthLabel : ""}</span>
-        <div className={styles.navigation}>
-          {showToday && <button type="button" className={styles.todayButton} aria-disabled={todayIdle || undefined} aria-label={today ? `Today, ${today.toLocaleDateString(locale, { dateStyle: "full" })}` : "Today"} onClick={goToToday}>Today</button>}
-          <button type="button" className={styles.navButton} aria-label="Previous month" aria-disabled={previousDisabled || undefined} onClick={() => { if (!previousDisabled && previousMonth) changeMonth(previousMonth); }}><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-          <button type="button" className={styles.navButton} aria-label="Next month" aria-disabled={nextDisabled || undefined} onClick={() => { if (!nextDisabled && nextMonth) changeMonth(nextMonth); }}><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+        <span className="sr-only" aria-live="polite">{direction ? monthLabel : ""}</span>
+        <div className="-mr-1.5 inline-flex flex-[0_0_auto] items-center gap-0.5 @max-[260px]:col-span-full @max-[260px]:justify-self-end">
+          {showToday && <button type="button" className={cn(headerButton, "px-[11px] text-sm leading-none font-medium")} aria-disabled={todayIdle || undefined} aria-label={today ? `Today, ${today.toLocaleDateString(locale, { dateStyle: "full" })}` : "Today"} onClick={goToToday}>Today</button>}
+          <button type="button" className={cn(headerButton, "w-8")} aria-label="Previous month" aria-disabled={previousDisabled || undefined} onClick={() => { if (!previousDisabled && previousMonth) changeMonth(previousMonth); }}><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+          <button type="button" className={cn(headerButton, "w-8")} aria-label="Next month" aria-disabled={nextDisabled || undefined} onClick={() => { if (!nextDisabled && nextMonth) changeMonth(nextMonth); }}><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></button>
         </div>
       </div>
-      <div className={styles.weekdays} aria-hidden="true">{weekdays.map((day, index) => <span key={`${day}-${index}`}>{day.slice(0, 2)}</span>)}</div>
-      <div className={styles.monthViewport} ref={viewportRef}>
+      <div className={cn(weekGrid, "mb-1.5 text-center text-xs leading-6 font-medium text-ink-3 *:min-w-0 *:overflow-hidden")} aria-hidden="true">{weekdays.map((day, index) => <span key={`${day}-${index}`}>{day.slice(0, 2)}</span>)}</div>
+      <div className="relative grid overflow-hidden [contain:paint]" ref={viewportRef}>
         {month ? paneIndexes.map((index) => <MonthPane key={index} index={index} position={position} present={index === target}>{renderMonth(fromIndex(index), index === target)}</MonthPane>)
-          : <div className={styles.monthBody} aria-hidden="true"><div className={styles.grid}>{Array.from({ length: 6 }, (_, week) => <div key={week} className={styles.week}>{Array.from({ length: 7 }, (_, day) => <span key={day} className={styles.placeholderDay} />)}</div>)}</div></div>}
+          : <div className={monthBody} aria-hidden="true"><div className="grid gap-y-1">{Array.from({ length: 6 }, (_, week) => <div key={week} className={weekGrid}>{Array.from({ length: 7 }, (_, day) => <span key={day} className="aspect-square" />)}</div>)}</div></div>}
       </div>
     </section>;
 }

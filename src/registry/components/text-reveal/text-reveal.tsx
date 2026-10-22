@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, type CSSProperties } from "react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./text-reveal.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * Reveals a short headline or sentence once, as it mounts: each word rises out of its own clip while it sharpens from a soft blur.
@@ -11,6 +11,10 @@ import styles from "./text-reveal.module.css";
 export interface TextRevealProps { text: string; as?: "h1" | "h2" | "h3" | "p"; className?: string; id?: string; /** Seconds to wait before the first word rises. Defaults to 0. */ delay?: number }
 /** Total stagger stays under this many seconds, however long the text is. */
 const MAX_STAGGER = motionTokens.duration.considered;
+// Balance is important: the base stylesheet sets `p { text-wrap: pretty }` outside any layer, which would otherwise beat the utility.
+/** The clip hides the rise below the line through a feathered bottom edge, so a blurred word surfaces softly instead of being cut by a hard line.
+ *  Padding with matching negative margins leaves room for descenders and the blur without changing layout; the feather sits below the descenders, so resting words are never dimmed. */
+const clip = "inline-block align-top -mx-[.16em] -mt-[.1em] -mb-[.24em] px-[.16em] pt-[.1em] pb-[.24em] [mask-image:linear-gradient(#000_calc(100%_-_.18em),transparent)] motion-reduce:[mask-image:none]";
 
 export function TextReveal({ text, as = "h2", className, id, delay = 0 }: TextRevealProps) {
   const Tag = as;
@@ -22,11 +26,11 @@ export function TextReveal({ text, as = "h2", className, id, delay = 0 }: TextRe
   const spoken = text.replace(/\n/g, " ");
   // Headings take their accessible name from aria-label, so the sentence appears once in the DOM. A paragraph cannot be named, so it keeps a visually hidden copy.
   const named = as !== "p";
-  return <Tag id={id} aria-label={named ? spoken : undefined} className={[styles.reveal, className].filter(Boolean).join(" ")} style={{ "--reveal-blur": `${blur}px` } as CSSProperties}>
-    {named ? null : <span className={styles.srOnly}>{spoken}</span>}
-    {lines.map((words, lineIndex) => <Fragment key={lineIndex}><span className={styles.line} aria-hidden="true">{words.map((word, wordIndex) => {
+  return <Tag id={id} aria-label={named ? spoken : undefined} className={cn("m-0 max-w-[24ch] overflow-visible text-balance! text-ink", className)} style={{ "--reveal-blur": `${blur}px` } as CSSProperties}>
+    {named ? null : <span className="sr-only select-none">{spoken}</span>}
+    {lines.map((words, lineIndex) => <Fragment key={lineIndex}><span className="block" aria-hidden="true">{words.map((word, wordIndex) => {
       const position = index++;
-      return <Fragment key={`${word}-${position}`}><span className={styles.clip}><span className={styles.word} style={{ "--reveal-delay": `${delay + position * step + lineIndex * step}s` } as CSSProperties}>{word}</span></span>{wordIndex < words.length - 1 ? " " : null}</Fragment>;
+      return <Fragment key={`${word}-${position}`}><span className={clip}><span className="inline-block animate-text-reveal-word motion-reduce:animate-text-reveal-still" style={{ "--reveal-delay": `${delay + position * step + lineIndex * step}s` } as CSSProperties}>{word}</span></span>{wordIndex < words.length - 1 ? " " : null}</Fragment>;
     })}</span>{lineIndex < lines.length - 1 ? " " : null}</Fragment>)}
   </Tag>;
 }

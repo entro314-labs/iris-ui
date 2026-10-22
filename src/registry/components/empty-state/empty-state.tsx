@@ -4,7 +4,7 @@ import { isValidElement, useEffect, useLayoutEffect, useRef, type ReactNode } fr
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, type AnimationPlaybackControls, type HTMLMotionProps, type MotionProps, type TargetAndTransition, type Transition } from "motion/react";
 import { Folder } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./empty-state.module.css";
+import { cn } from "@/lib/utils";
 
 export interface EmptyStateProps {
   title: string;
@@ -64,8 +64,8 @@ function HeightFrame({ reduce, morphKey, children }: { reduce: boolean | null; m
     observer.observe(node);
     return () => { observer.disconnect(); controls?.stop(); };
   }, [height, reduce]);
-  return <motion.div ref={frame} className={styles.frame} style={{ height }}>
-    <div ref={content} className={styles.copy}>{children}</div>
+  return <motion.div ref={frame} className="w-full max-w-full" style={{ height }}>
+    <div ref={content} className="flow-root">{children}</div>
   </motion.div>;
 }
 
@@ -74,14 +74,15 @@ export function EmptyState({ title, description, action, icon, className, label 
   const glyph = icon ?? <Folder width={24} height={24} strokeWidth={1.5} />;
   const enter: Transition = reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
   const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: enter };
-  // The result of an action morphs in place: the icon crossfades and the copy rises in while the old copy leaves.
-  return <section className={[styles.root, className].filter(Boolean).join(" ")} aria-label={label}>
-    <div className={styles.icon} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={iconKey(glyph)} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{glyph}</Swap></AnimatePresence></div>
+  // The icon settles in once when the state first appears. The result of an action morphs in place: the icon crossfades and the copy rises in while the old copy leaves.
+  // Centered copy wraps into balanced lines, so a new description never leaves a single word hanging.
+  return <section className={cn("flex w-full flex-col items-center px-5 py-[clamp(var(--space-8),8vw,var(--space-12))] text-center", className)} aria-label={label}>
+    <div className="relative grid size-12 animate-empty-state-icon place-items-center rounded-panel border border-line bg-hover text-ink-2 motion-reduce:animate-none" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={iconKey(glyph)} className="grid place-items-center" initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{glyph}</Swap></AnimatePresence></div>
     <HeightFrame reduce={reduce} morphKey={`${title}\n${description}`}>
-      <h3><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></h3>
-      <p><AnimatePresence mode="popLayout" initial={false}><Swap key={description} className={styles.line} {...swap}>{description}</Swap></AnimatePresence></p>
+      <h3 className="relative mt-5 text-base leading-body font-medium text-ink"><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className="block text-balance" {...swap}>{title}</Swap></AnimatePresence></h3>
+      <p className="relative mx-auto mt-2 max-w-[18rem] text-sm leading-body text-ink-2"><AnimatePresence mode="popLayout" initial={false}><Swap key={description} className="block text-balance" {...swap}>{description}</Swap></AnimatePresence></p>
     </HeightFrame>
-    {action && <div className={styles.action}>{action}</div>}
+    {action && <div className="mt-5 flex flex-wrap justify-center gap-3">{action}</div>}
   </section>;
 }
 

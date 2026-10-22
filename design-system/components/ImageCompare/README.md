@@ -3,7 +3,7 @@
 Two images stacked in one frame with a draggable divider, so people can wipe between a before and an after.
 
 ## When to use
-- Showing what changed: a redesign, a photo edit, a model's output against the input.
+- Showing what changed: a revised floor plan, a redesign, a photo edit.
 - When the two images share the same framing and the difference is spatial.
 - Use **Carousel** for several unrelated images, and side-by-side images (two **Card** media) when people need to see both whole at once.
 
@@ -12,10 +12,10 @@ Two images stacked in one frame with a draggable divider, so people can wipe bet
 const { ImageCompare } = window.Arcade;
 
 h(ImageCompare, {
-  before: h("img", { src: "/shots/dashboard-v1.png", alt: "Previous dashboard" }),
-  after: h("img", { src: "/shots/dashboard-v2.png", alt: "Refreshed dashboard" }),
-  labels: ["Before", "After"],
-  label: "Reveal the refreshed dashboard",
+  before: h("img", { src: "/plans/kypseli-current.svg", alt: "Current floor plan" }),
+  after: h("img", { src: "/plans/kypseli-revised.svg", alt: "Revised floor plan" }),
+  labels: ["Current", "Revised"],
+  label: "Reveal the revised floor plan",
   aspectRatio: "16 / 9"
 });
 ```
@@ -36,5 +36,3 @@ h(ImageCompare, {
 - The divider is a focusable slider: arrow keys step 1% (Shift for 10%), Home/End reveal one side fully, double-clicking the handle springs it back to the middle.
 - Dragging follows 1:1 with a rubber-band past the edges; a press on the image springs the divider there. On touch it waits for a sideways drag so the page still scrolls.
 - Any element works for each side (`img`, `picture`, `video`, inline SVG).
-
-Source: arc-library `registry/components/image-compare`

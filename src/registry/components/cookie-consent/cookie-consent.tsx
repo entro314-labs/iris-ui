@@ -8,7 +8,7 @@ import { Cookie, X } from "lucide-react";
 import Button from "@/registry/components/button/button";
 import { Switch } from "@/registry/components/switch/switch";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./cookie-consent.module.css";
+import { cn } from "@/lib/utils";
 
 /** One group of cookies a visitor can allow or refuse. */
 export interface CookieCategory {
@@ -168,7 +168,7 @@ function Face({ id, width, side, reduced, focusOnMount, onSize, className, child
     if (!focusOnMount) return;
     ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true });
   }, [focusOnMount]);
-  return <motion.div {...rest} ref={ref} className={[styles.face, className].filter(Boolean).join(" ")} style={{ width }} data-face={id} data-side={side}
+  return <motion.div {...rest} ref={ref} className={cn("absolute bottom-0 left-0 box-border data-[side=center]:left-1/2 data-[side=center]:-translate-x-1/2 data-[side=right]:right-0 data-[side=right]:left-auto inert:pointer-events-none", className)} style={{ width }} data-face={id} data-side={side}
     variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone" inert={!present || undefined}>{children}</motion.div>;
 }
 
@@ -296,23 +296,24 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
   };
 
   const policyLink = policy ? policy.href
-    ? <a className={styles.policy} href={policy.href} onClick={policy.onClick}>{policy.label}</a>
-    : <button type="button" className={styles.policy} onClick={policy.onClick}>{policy.label}</button> : null;
+    ? <a className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none" href={policy.href} onClick={policy.onClick}>{policy.label}</a>
+    : <button type="button" className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none" onClick={policy.onClick}>{policy.label}</button> : null;
   const optional = categories.filter(category => !category.required);
   const allowedCount = optional.filter(category => draft[category.id]).length;
 
-  return <div ref={layerRef} className={[styles.layer, strategy === "absolute" ? styles.absolute : "", className].filter(Boolean).join(" ")} data-position={position}>
+  return <div ref={layerRef} className={cn("pointer-events-none fixed right-4 bottom-4 left-4 z-60 h-0 font-body tracking-body", strategy === "absolute" && "absolute z-5", className)} data-position={position}>
     <AnimatePresence>
-      {mode ? <motion.div key="surface" className={styles.surface} style={{ x, width, height, borderRadius: radius }}
+      {mode ? <motion.div key="surface" className="pointer-events-auto absolute bottom-0 left-0 origin-bottom overflow-hidden bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-floating)] will-change-[transform,width,height]" style={{ x, width, height, borderRadius: radius }}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: .98 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduced ? { duration: .16 } : { y: physical(.5, 0), scale: physical(.5, 0), opacity: { duration: .24, ease: enter } } }}
         exit={reduced ? { opacity: 0, transition: { duration: .12 } } : { opacity: 0, y: 12, scale: .96, transition: { duration: .18, ease: standard } }}>
         <AnimatePresence initial={false}>
           {mode === "bar" ? <Face key="bar" id="bar" width={widths.bar} side={align} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "bar"}
-            className={styles.bar} role="dialog" aria-modal={false} aria-label={labels.preferencesTitle} aria-describedby={messageId}>
-            <div className={styles.barInner} data-stack={widths.bar < STACK_BELOW || undefined}>
-              <p id={messageId} className={styles.message}>{labels.message}{policyLink ? <> {policyLink}</> : null}</p>
-              <div className={styles.barActions}>
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal surface that morphs between bar, panel and button; <dialog> would bring its own top layer and focus handling
+            className="@container py-2.5 pr-2.5 pl-[18px]" role="dialog" aria-modal={false} aria-label={labels.preferencesTitle} aria-describedby={messageId}>
+            <div className="group/inner flex items-center gap-4 data-stack:flex-col data-stack:items-stretch data-stack:gap-3 data-stack:pt-1.5 data-stack:pr-2" data-stack={widths.bar < STACK_BELOW || undefined}>
+              <p id={messageId} className="m-0 min-w-0 flex-[1_1_auto] text-(length:--text-sm) leading-body text-pretty text-ink-2">{labels.message}{policyLink ? <> {policyLink}</> : null}</p>
+              <div className="flex flex-none items-center gap-1.5 group-data-stack/inner:grid group-data-stack/inner:grid-cols-[auto_1fr_1fr] group-data-stack/inner:@max-[300px]:grid-cols-2 group-data-stack/inner:@max-[300px]:[&>:first-child]:order-1 group-data-stack/inner:@max-[300px]:[&>:first-child]:col-span-full">
                 <Button size="sm" variant="ghost" data-autofocus onClick={() => openPanel(true)}>{labels.customize}</Button>
                 <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>{labels.rejectAll}</Button>
                 <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>{labels.acceptAll}</Button>
@@ -321,37 +322,38 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
           </Face> : null}
 
           {mode === "panel" ? <Face key="panel" id="panel" width={widths.panel} side={panelSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "panel"}
-            className={styles.panel} role="dialog" aria-modal={false} aria-labelledby={titleId} aria-describedby={descriptionId} onKeyDown={onPanelKeyDown}>
-            <div className={styles.panelHead}>
-              <h2 id={titleId} className={styles.title} tabIndex={-1} data-autofocus>{labels.preferencesTitle}</h2>
-              <button type="button" className={styles.iconButton} aria-label={labels.close} onClick={() => closePanel(true)}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal surface that morphs between bar, panel and button; <dialog> would bring its own top layer and focus handling
+            className="@container grid gap-3 p-[18px]" role="dialog" aria-modal={false} aria-labelledby={titleId} aria-describedby={descriptionId} onKeyDown={onPanelKeyDown}>
+            <div className="-mt-1 -mb-1.5 flex items-center justify-between gap-3">
+              <h2 id={titleId} className="m-0 text-(length:--text-base) leading-body font-medium" tabIndex={-1} data-autofocus>{labels.preferencesTitle}</h2>
+              <button type="button" className="-mr-2 inline-grid size-8 flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none" aria-label={labels.close} onClick={() => closePanel(true)}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>
             </div>
-            <p id={descriptionId} className={styles.description}>{labels.preferencesDescription}{policyLink ? <> {policyLink}</> : null}</p>
-            <ul className={styles.list}>
+            <p id={descriptionId} className="m-0 text-(length:--text-sm) leading-body text-pretty text-ink-2">{labels.preferencesDescription}{policyLink ? <> {policyLink}</> : null}</p>
+            <ul className="-mx-1.5 my-0 grid max-h-[var(--cookie-consent-list-max,min(46vh,300px))] list-none overflow-y-auto overscroll-contain p-0 [scrollbar-width:thin]">
               {categories.map(category => {
                 const switchId = `${uid}-${category.id}`, hintId = `${switchId}-hint`;
-                return <li key={category.id} className={styles.row}>
-                  <div className={styles.rowText}>
-                    <label htmlFor={category.required ? undefined : switchId} className={styles.rowLabel}>{category.label}</label>
-                    {category.description ? <p id={hintId} className={styles.rowHint}>{category.description}</p> : null}
+                return <li key={category.id} className="flex items-center justify-between gap-4 border-t border-line-soft px-1.5 py-2.5 first:border-t-0">
+                  <div className="grid min-w-0 gap-0.5">
+                    <label htmlFor={category.required ? undefined : switchId} className="text-(length:--text-sm) leading-body font-medium text-ink [&[for]]:cursor-pointer">{category.label}</label>
+                    {category.description ? <p id={hintId} className="m-0 text-(length:--text-xs) leading-body text-ink-3">{category.description}</p> : null}
                   </div>
                   {category.required
-                    ? <span className={styles.always}>{labels.alwaysOn}</span>
+                    ? <span className="flex-none text-(length:--text-xs) whitespace-nowrap text-ink-3">{labels.alwaysOn}</span>
                     : <Switch id={switchId} aria-describedby={category.description ? hintId : undefined} checked={!!draft[category.id]}
                       onCheckedChange={checked => setDraft(current => ({ ...current, [category.id]: checked }))} />}
                 </li>;
               })}
             </ul>
-            <div className={styles.panelActions}>
+            <div className="grid grid-cols-[1fr_1fr] gap-1.5 border-t border-line-soft pt-2 @min-[340px]:grid-cols-[auto_auto_1fr]">
               <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>{labels.rejectAll}</Button>
               <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>{labels.acceptAll}</Button>
-              <Button size="sm" variant="primary" className={styles.save} onClick={() => choose("save")} aria-describedby={`${uid}-count`}>{labels.save}</Button>
-              <span id={`${uid}-count`} className={styles.srOnly}>{`${allowedCount} of ${optional.length} optional categories allowed`}</span>
+              <Button size="sm" variant="primary" className="col-span-full @min-[340px]:col-auto" onClick={() => choose("save")} aria-describedby={`${uid}-count`}>{labels.save}</Button>
+              <span id={`${uid}-count`} className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">{`${allowedCount} of ${optional.length} optional categories allowed`}</span>
             </div>
           </Face> : null}
 
-          {mode === "chip" ? <Face key="chip" id="chip" width={CHIP} side={chipSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "chip"} className={styles.chipFace}>
-            <button type="button" className={styles.chip} aria-label={labels.reopen} aria-haspopup="dialog" data-autofocus onClick={() => openPanel(true)}>
+          {mode === "chip" ? <Face key="chip" id="chip" width={CHIP} side={chipSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "chip"} className="h-11">
+            <button type="button" className="grid size-11 cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none" aria-label={labels.reopen} aria-haspopup="dialog" data-autofocus onClick={() => openPanel(true)}>
               <Cookie size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </Face> : null}

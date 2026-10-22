@@ -15,9 +15,9 @@ const words = (s) => s.split(' ').map((text) => ({ text }));
 
 h(StreamingText, {
   loop: false,
-  content: [...words('Support volume fell 18% after the help center launch.'), { text: '', cite: true }, ...words('Search now resolves two in three mobile sessions.')],
-  sources: [{ name: 'Weekly ticket digest', domain: 'tickets.example.com', href: '/sources/tickets', image: '/icons/tickets.svg' }],
-  followUps: ['Which articles deflect the most tickets'],
+  content: [...words('Six sources cover the ECB story, and five agree on the rate path.'), { text: '', cite: true }, ...words('One quotes an older inflation figure.')],
+  sources: [{ name: 'Wire', domain: 'wire.example', href: '/sources/wire', image: '/icons/wire.svg' }],
+  followUps: ['Which source disagrees on inflation'],
   labels: { sources: '6 sources' },
   onFollowUp: (text) => ask(text),
 });
@@ -26,10 +26,10 @@ h(StreamingText, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `content` | `{ text: string; cite?: boolean }[]` | demo answer | Tokens streamed about every 55ms. A token with `cite: true` renders an inline chip for `sources[0]`. |
-| `sources` | `{ name: string; domain: string; href: string; image: string }[]` | 3 demo sources | Shown in the inline chip (the first one only), the avatar stack and the expandable list. `image` is a small square icon URL. |
+| `content` | `{ text: string; cite?: boolean }[]` | an Entrolytics answer about weekly traffic | Tokens streamed about every 55ms. A token with `cite: true` renders an inline chip for `sources[0]`. |
+| `sources` | `{ name: string; domain: string; href: string; image: string }[]` | 3 demo sources | Shown in the inline chip (the first one only), the avatar stack and the expandable list. `image` is a small square icon URL, rendered through the provider's image component (`ArcadeProvider`), a plain `<img>` by default. |
 | `followUps` | `string[]` | 2 demo prompts | Follow-up buttons shown once the stream completes. |
-| `labels` | `Partial<{ sources: string; followUps: string }>` | `10 sources` / `Follow-ups` | Sources toggle label and the follow-ups heading. |
+| `labels` | `Partial<{ sources: string; followUps: string }>` | `3 sources` / `Follow-ups` | Sources toggle label and the follow-ups heading. |
 | `loop` | `boolean` | `true` | Restarts the stream after a 3.4s hold. Set it to `false` in a real thread. |
 | `fill` | `boolean` | `false` | Fills the parent's width instead of the 380px measure and the minimum height. |
 | `onDone` | `() => void` | — | Called when the stream finishes (only when `loop` is `false`). |
@@ -37,10 +37,8 @@ h(StreamingText, {
 | `variant` | `string` | — | Accepted for gallery parity. It has no effect. |
 
 ## Notes
-- The default sources include a real third-party domain (`trends.google.com`). Always pass your own `sources`.
+- The default sources are placeholders on `.example` domains with `#` links. Pass your own `sources`.
 - Source links open in a new tab (`target="_blank"`, `rel="noreferrer"`).
 - The action icons (copy, retry, thumbs up and down) are decorative buttons with `aria-label="Action"` and no handlers. Wire them up or relabel them before shipping.
 - The sources toggle has `aria-expanded`. Actions and follow-ups stay non-interactive (`pointer-events: none`) until the stream completes.
 - Reads `--ink`, `--ink-2`, `--ink-3`, `--inset`, `--hover`, `--hover-2`, `--line` and `--canvas`.
-
-Source: beautiful-ui `components/primitives/StreamingText.tsx`

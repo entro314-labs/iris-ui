@@ -5,7 +5,7 @@ A Radix checkbox with an optional label and description, whose check morphs into
 ## When to use
 - Independent on/off choices inside a form that is saved later.
 - "Select all" rows, using `checked="indeterminate"` for partial selections.
-- For settings that apply immediately use `ArcSwitch`; for one choice out of several use `RadioGroup`.
+- For settings that apply immediately use `Switch`; for one choice out of several use `RadioGroup`.
 
 ## Usage
 ```js
@@ -13,8 +13,8 @@ const { Checkbox } = window.Arcade;
 function Notify() {
   const [on, setOn] = React.useState(true);
   return h(Checkbox, {
-    label: "Email me when a run finishes",
-    description: "Sent to the address on your profile.",
+    label: "Email me when a backup fails",
+    description: "Sent to the owners of the organization.",
     checked: on,
     onCheckedChange: setOn,
   });
@@ -34,6 +34,4 @@ function Notify() {
 ## Notes
 - Space toggles; the hit area is a full `--control-height-md` square around the 18px box.
 - The fill scales in on a snappy spring and the mark draws itself; reduced motion makes both instant.
-- Reads `--control-on`, `--control-glyph`, `--border-strong`, `--surface`, `--radius-control`.
-
-Source: arc-library `registry/components/checkbox`
+- Reads `--control-on`, `--control-glyph`, `--line-strong`, `--surface`, `--radius-control`.

@@ -12,13 +12,13 @@ A steps indicator that shows where someone is in a multi-step flow, what is done
 const { Stepper } = window.Arcade;
 
 h(Stepper, {
-  label: 'Workspace setup',
+  label: 'New listing',
   current: step,
   onStepSelect: setStep,
   steps: [
-    { id: 'account', label: 'Account', description: 'Name and region' },
-    { id: 'source', label: 'Data source', description: 'Connect a drive' },
-    { id: 'launch', label: 'Launch', error: step === 2 && failed ? 'Checks failed' : undefined }
+    { id: 'details', label: 'Listing', description: 'Title, size and rent' },
+    { id: 'verify', label: 'Verification', description: 'Name verified with eID' },
+    { id: 'publish', label: 'Publish', error: step === 2 && failed ? 'Photos missing' : undefined }
   ]
 });
 ```
@@ -39,6 +39,4 @@ h(Stepper, {
 ## Notes
 - The current step has `aria-current="step"` and changes are announced through a polite live region. With `onStepSelect`, arrow keys move between completed steps (RTL aware).
 - Markers morph between number, check, and alert, and connectors fill on a spring; reduced motion updates instantly.
-- Reads `--accent`, `--danger`, `--surface`, `--foreground`, `--text-muted`, `--radius-pill`.
-
-Source: arc-library `registry/components/stepper`
+- Reads `--accent`, `--accent-tint`, `--accent-ink`, `--on-accent`, `--red`, `--surface`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`.

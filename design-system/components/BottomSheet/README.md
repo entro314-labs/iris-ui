@@ -3,22 +3,22 @@
 A sheet that rises from the bottom edge, rests at one or more heights (detents), and follows the finger when dragged.
 
 ## When to use
-- Secondary tasks on mobile or narrow layouts where a peek is useful before committing to the full view: run lists, share options, filters.
+- Secondary tasks on mobile or narrow layouts where a peek is useful before committing to the full view: backup lists, share options, filters.
 - Content people may want to glance at, then pull up to read in full.
 - Not for interruptions that need a decision: use `Dialog`. On wide layouts prefer a side `Drawer`.
 
 ## Usage
 ```js
-const { BottomSheet, BottomSheetClose, ArcButton } = window.Arcade;
+const { BottomSheet, BottomSheetClose, Button } = window.Arcade;
 
 h(BottomSheet, {
-  trigger: h(ArcButton, { variant: 'secondary' }, 'View runs'),
-  title: 'Scheduled runs',
-  description: '6 runs today.',
+  trigger: h(Button, { variant: 'secondary' }, 'View backups'),
+  title: 'Backups for notdocs',
+  description: '6 restore points.',
   detents: [0.45, 0.92]
 },
-  runList,
-  h(BottomSheetClose, { asChild: true }, h(ArcButton, null, 'Done'))
+  backupList,
+  h(BottomSheetClose, { asChild: true }, h(Button, null, 'Done'))
 );
 ```
 
@@ -44,5 +44,3 @@ h(BottomSheet, {
 - Collapsing scrolls the body back to the top so the peek always shows the start.
 - Reduced motion jumps between detents instead of springing.
 - Detents are relative to the viewport, so inside an embedded preview the sheet sizes to that frame.
-
-Source: arc-library `registry/components/bottom-sheet`

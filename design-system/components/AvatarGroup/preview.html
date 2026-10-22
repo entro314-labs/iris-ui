@@ -14,19 +14,19 @@
 <script>
   var A = window.Arcade, h = React.createElement;
   var team = [
-    { name: 'Maya Lindqvist', status: 'online' },
-    { name: 'Jonah Reyes' },
-    { name: 'Priya Natarajan', status: 'online' },
-    { name: 'Tomás Okafor' },
-    { name: 'Ellen Park' },
-    { name: 'Sami Haddad' },
-    { name: 'Wren Calloway' }
+    { name: 'Katerina Vlachou', status: 'online' },
+    { name: 'Stelios Antoniou' },
+    { name: 'Nefeli Kontou', status: 'online' },
+    { name: 'Tomasz Wrona' },
+    { name: 'Clara Weiss' },
+    { name: 'Noor Haddad' },
+    { name: 'Henrik Aas' }
   ];
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Default — 4 visible, rest folded'),
-        h(A.AvatarGroup, { members: team, label: 'Design reviewers' })
+        h(A.AvatarGroup, { members: team, label: 'North ridge team' })
       ),
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Small, max 3'),
@@ -34,7 +34,7 @@
       ),
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Large, all shown'),
-        h(A.AvatarGroup, { members: team.slice(0, 3), size: 'lg', label: 'Owners' })
+        h(A.AvatarGroup, { members: team.slice(0, 3), size: 'lg', label: 'Expedition leads' })
       )
     );
   }

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Landing pages" height=3180 width=960 page=true subtitle="Gallery landing page — beautiful-ui's site layout" -->
+<!-- @dsCard group="Landing pages" height=3180 width=960 page=true subtitle="Gallery landing page — a rail and numbered live sections" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>LandingGallery — preview</title>
@@ -69,38 +69,38 @@
   }
   var totalRuns = series.reduce(function (s, p) { return s + p.values.runs; }, 0);
   var questions = [
-    { q: 'Which workspace should I sync first?', type: 'radio', options: ['Product (412 docs)', 'Support (1,280 docs)', 'Sales (96 docs)'] },
-    { q: 'Which sources can I read?', type: 'check', options: ['Help center', 'Shared drives', 'Ticket history'] }
+    { q: 'Which spec should I draft first?', type: 'radio', options: ['Search (12 tasks)', 'Seat-based pricing (4 tasks)', 'Agent connections (7 tasks)'] },
+    { q: 'Which sources can I read?', type: 'check', options: ['Roadmap page', 'Decision records', 'Task history'] }
   ];
   var tasks = [
-    { key: 'verify', label: 'Verified workspace members', amount: '48 seats', status: 'done', details: [{ label: 'Matched SSO identities', meta: '48/48' }] },
-    { key: 'index', label: 'Index the help center', amount: '412 articles', status: 'running', step: 2, details: [{ label: 'Embedding chunks', meta: '68%' }] },
-    { key: 'draft', label: 'Draft renewal emails', amount: '2 messages', status: 'sequence', step: 3, details: [{ label: 'Northwind renewal reminder', meta: 'draft' }] }
+    { key: 'verify', label: 'Verified the notdocs backup', amount: '3.1 GiB', status: 'done', details: [{ label: 'Checksums matched', meta: '2/2' }] },
+    { key: 'index', label: 'Index the notdocs workspace', amount: '412 pages', status: 'running', step: 2, details: [{ label: 'Embedding chunks', meta: '68%' }] },
+    { key: 'draft', label: 'Draft release notes', amount: '2 entries', status: 'sequence', step: 3, details: [{ label: 'Postgres 18, first class', meta: 'draft' }] }
   ];
   function words(s) { return s.split(' ').map(function (t) { return { text: t }; }); }
-  var answer = words('Support volume fell 18% after the new help center launched, mostly from password and billing questions.').concat([{ text: '', cite: true }]).concat(words('Search now resolves two in three sessions on mobile.'));
+  var answer = words('Wake time on CapyDB cells fell to 308 ms at p50 after the pooler moved onto each node.').concat([{ text: '', cite: true }]).concat(words('Cold starts above 1 s now happen in fewer than 1 in 50 connections.'));
   function mark(fill) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="' + fill + '"/><rect x="16" y="22" width="32" height="6" rx="3" fill="#fff"/><rect x="16" y="34" width="22" height="6" rx="3" fill="#fff"/></svg>'); }
   var sources = [
-    { name: 'Weekly ticket digest', domain: 'tickets.example.com', href: '#', image: mark('#6f7f97') },
-    { name: 'Help center analytics', domain: 'analytics.example.com', href: '#', image: mark('#8796ab') },
-    { name: 'Search logs', domain: 'logs.example.com', href: '#', image: mark('#5c6b82') }
+    { name: 'Wake time benchmark', domain: 'capydb.dev', href: '#', image: mark('#6f7f97') },
+    { name: 'Pooler release notes', domain: 'capydb.dev', href: '#', image: mark('#8796ab') },
+    { name: 'Connection logs', domain: 'logs.capydb.dev', href: '#', image: mark('#5c6b82') }
   ];
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* ── sections ── */
   var SECTIONS = [
-    { id: 'thinking', title: 'Thinking', caption: 'Expandable traces: steps, reasoning, search, code.', demo: function () { return h(A.ThinkingState, { variant: 'Steps', rows: [{ primary: 'Reading the onboarding brief' }, { primary: 'Checking workspace permissions' }, { primary: 'Drafting the first sync plan', secondary: '3 sources' }] }); } },
-    { id: 'streaming', title: 'Streaming answer', caption: 'Words arrive as tokens do, with inline citations.', demo: function () { return h(A.StreamingText, { content: answer, sources: sources, followUps: ['Which articles deflect the most tickets'], labels: { sources: '3 sources' }, loop: false }); } },
+    { id: 'thinking', title: 'Thinking', caption: 'Expandable traces: steps, reasoning, search, code.', demo: function () { return h(A.ThinkingState, { variant: 'Steps', rows: [{ primary: 'Reading the cell metrics for shop' }, { primary: 'Checking the pooler settings' }, { primary: 'Drafting the wake time summary', secondary: '3 sources' }] }); } },
+    { id: 'streaming', title: 'Streaming answer', caption: 'Words arrive as tokens do, with inline citations.', demo: function () { return h(A.StreamingText, { content: answer, sources: sources, followUps: ['Which cells wake slowest'], labels: { sources: '3 sources' }, loop: false }); } },
     { id: 'approval', title: 'Approval card', caption: 'Human-in-the-loop questions the agent asks before acting.', demo: function () { return h(A.ApprovalCard, { questions: questions }); } },
     { id: 'tools', title: 'Tool chips', caption: 'What each tool call did, with diffs on hover.', demo: function () { return h(A.ToolChips); } },
     { id: 'tasks', title: 'Task rows', caption: 'Long-running work as a live checklist.', demo: function () { return h(A.TaskRows, { variant: 'Capsules', rows: tasks }); } },
     { id: 'metrics', title: 'Line chart', caption: 'Ranges redraw against the previous period.', wide: true, demo: function () {
-        return h('div', { className: 'ax-chart' }, h('span', { className: 'ax-kicker' }, 'Agent runs, last 30 days'), h('span', { className: 'ax-fig' }, totalRuns.toLocaleString('en-US')),
+        return h('div', { className: 'ax-chart' }, h('span', { className: 'ax-kicker' }, 'Agent runs in notdocs, last 30 days'), h('span', { className: 'ax-fig' }, totalRuns.toLocaleString('en-US')),
           h(A.LineChart, { label: 'Daily agent runs', data: series, series: [{ key: 'runs', label: 'Runs' }, { key: 'previous', label: 'Previous 30 days', dashed: true }], unit: 'runs', height: 180 })); } },
     { id: 'confirm', title: 'Confirm in place', caption: 'Destructive actions ask, act and offer undo without a dialog.', demo: function () {
-        return h('div', { className: 'ax-row' }, h(A.ConfirmMorph, { label: 'Delete project', prompt: 'Delete Halden redesign?', onConfirm: function () { return wait(1100); }, onUndo: function () { return wait(700); } }),
+        return h('div', { className: 'ax-row' }, h(A.ConfirmMorph, { label: 'Delete preview', prompt: 'Delete preview pr-142?', onConfirm: function () { return wait(1100); }, onUndo: function () { return wait(700); } }),
           h(A.ConfirmMorph, { label: 'Archive 12 files', defaultState: 'done', doneLabel: 'Archived 12 files', resultTimeout: 0, onUndo: function () { return wait(700); } })); } },
-    { id: 'prompt', title: 'Prompt bar', caption: 'The composer: attachments, model picker, commands.', demo: function () { return h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask about your workspace' }); } }
+    { id: 'prompt', title: 'Prompt bar', caption: 'The composer: attachments, model picker, commands.', demo: function () { return h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask about your CapyDB cells' }); } }
   ];
 
   function Section(s, i) {
@@ -123,11 +123,11 @@
   function Page() {
     return h('main', { className: 'ax-main' },
       h('aside', { className: 'ax-rail' },
-        h('div', { className: 'ax-brand' }, h('span', { className: 'ax-word' }, 'Arcade'), h('span', { className: 'ax-ver' }, 'v1.0')),
+        h('div', { className: 'ax-brand' }, h('span', { className: 'ax-word' }, 'Arcade'), h('span', { className: 'ax-ver' }, 'v0.1')),
         h('h1', { className: 'ax-h1' }, 'Interface pieces for products that think out loud.'),
         h('div', { className: 'ax-navwrap' }, h('p', { className: 'ax-navhead' }, 'Components'),
           h('nav', { className: 'ax-nav' }, SECTIONS.map(function (s, i) { return h('a', { key: s.id, href: '#' + s.id, className: i === 0 ? 'is-on' : '' }, h('span', null, String(i + 1).padStart(2, '0')), s.title); }))),
-        h('div', { className: 'ax-railfoot' }, h('b', null, '172 components, one token set'), h('p', null, 'Every card on this page is live. Copy the bundle, keep the tokens.'),
+        h('div', { className: 'ax-railfoot' }, h('b', null, '164 components, one token set'), h('p', null, 'Every card on this page is live. Install any of them with the shadcn CLI.'),
           h('button', { className: 'ax-pill', type: 'button' }, 'Read the brand book', h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, h('path', { d: 'M5 12h14M13 6l6 6-6 6' }))))),
       h('div', { style: { minWidth: 0 } },
         SECTIONS.map(Section),

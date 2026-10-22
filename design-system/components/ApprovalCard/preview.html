@@ -1,4 +1,4 @@
-<!-- @dsCard group="AI interface" height=336 -->
+<!-- @dsCard group="AI interface" height=339 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>ApprovalCard — preview</title>
@@ -15,9 +15,9 @@
 <script>
   var A = window.Arcade, h = React.createElement;
 
-  var workspace = { q: 'Which workspace should I sync first?', type: 'radio', options: ['Product (412 docs)', 'Support (1,280 docs)', 'Sales (96 docs)'] };
-  var sources = { q: 'Which sources can I read?', type: 'check', options: ['Help center', 'Shared drives', 'Ticket history'] };
-  var notify = { q: 'How should I tell the team?', type: 'radio', options: ['Post in the launch channel', 'Email the owners', 'Don’t notify anyone'] };
+  var story = { q: 'Which story should I draft first?', type: 'radio', options: ['Greek bond yields', 'ECB rate signals', 'Ferry strike'] };
+  var formats = { q: 'Which formats should I compose?', type: 'check', options: ['Quick brief', 'Full story', 'Digest block'] };
+  var signoff = { q: 'Who signs off before it runs?', type: 'radio', options: ['Desk editor', 'Managing editor', 'Editor-in-chief'] };
 
   function Cell(label, child) {
     return h('div', { className: 'ax-cell' },
@@ -27,8 +27,8 @@
 
   function Demo() {
     return h(React.Fragment, null,
-      Cell('Single choice — picking an answer advances', h(A.ApprovalCard, { questions: [workspace, sources, notify] })),
-      Cell('Multi-select — waits for Continue', h(A.ApprovalCard, { questions: [sources, workspace, notify] }))
+      Cell('Single choice — picking an answer advances', h(A.ApprovalCard, { questions: [story, formats, signoff] })),
+      Cell('Multi-select — waits for Continue', h(A.ApprovalCard, { questions: [formats, story, signoff] }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

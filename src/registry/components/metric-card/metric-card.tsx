@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
-import styles from "./metric-card.module.css";
+import { cn } from "@/lib/utils";
 export interface MetricCardProps { label: string; value: number; suffix?: string; context: string; change?: string }
 
 /** Copy that holds a number enters from the side it moved toward: a larger value rises from below, a smaller one drops from above. */
@@ -12,7 +12,8 @@ const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.3 
 const fade: Variants = { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } }, gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } } };
 const amountIn = (text: string) => Number(text.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/)?.[0] ?? NaN);
 
-/** New copy rises in while the old copy leaves; `morph` springs the wrapper to the new text's width instead of letting it snap. */
+/** New copy rises in while the old copy leaves; `morph` springs the wrapper to the new text's width instead of letting it snap.
+ *  The outgoing copy is popped out of flow, so the wrapper never holds both widths. */
 function Swap({ text, morph = false, block = false }: { text: string; morph?: boolean; block?: boolean }) {
   const reduceMotion = !!useReducedMotion();
   const sizer = useRef<HTMLSpanElement>(null);
@@ -34,17 +35,17 @@ function Swap({ text, morph = false, block = false }: { text: string; morph?: bo
     observer.observe(node);
     return () => observer.disconnect();
   }, [morph, reduceMotion, width]);
-  return <motion.span className={block ? styles.swapBlock : styles.swap} style={morph ? { width } : undefined}>
-    {morph && <span ref={sizer} className={styles.sizer} aria-hidden="true">{text}</span>}
-    <AnimatePresence mode="popLayout" initial={false} custom={shown.direction}><motion.span key={text} className={styles.text} custom={shown.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{text}</motion.span></AnimatePresence>
+  return <motion.span className={cn("relative max-w-full", block ? "block" : "inline-flex overflow-x-clip align-top whitespace-nowrap")} style={morph ? { width } : undefined}>
+    {morph && <span ref={sizer} className="pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap" aria-hidden="true">{text}</span>}
+    <AnimatePresence mode="popLayout" initial={false} custom={shown.direction}><motion.span key={text} className={block ? "block" : "inline-block"} custom={shown.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{text}</motion.span></AnimatePresence>
   </motion.span>;
 }
 
 export function MetricCard({ label, value, suffix, context, change }: MetricCardProps) {
   const reduceMotion = !!useReducedMotion();
-  return <article className={styles.card}>
-    <div className={styles.top}><span><Swap text={label} block /></span><AnimatePresence initial={false}>{change && <motion.small key="change" data-trend={/^[+]/.test(change) ? "up" : /^[-−]/.test(change) ? "down" : undefined} initial={{ opacity: 0, scale: reduceMotion ? 1 : .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : .96, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}><Swap text={change} morph /></motion.small>}</AnimatePresence></div>
+  return <article className="min-w-0 rounded-surface border border-line bg-surface p-6 shadow-resting max-[380px]:p-4">
+    <div className="mb-8 flex items-center justify-between gap-3 max-[380px]:mb-6 max-[380px]:flex-wrap max-[380px]:items-start"><span className="text-sm/[inherit] text-ink-2"><Swap text={label} block /></span><AnimatePresence initial={false}>{change && <motion.small key="change" className="inline-flex flex-none rounded-full border border-line px-2 py-[3px] text-sm/[inherit] text-ink-2 tabular-nums transition-[color,background-color] duration-fast ease-standard data-trend:border-transparent data-[trend=down]:bg-[color-mix(in_oklab,var(--red)_11%,transparent)] data-[trend=down]:text-red data-[trend=up]:bg-[color-mix(in_oklab,var(--green)_11%,transparent)] data-[trend=up]:text-green" data-trend={/^[+]/.test(change) ? "up" : /^[-−]/.test(change) ? "down" : undefined} initial={{ opacity: 0, scale: reduceMotion ? 1 : .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : .96, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}><Swap text={change} morph /></motion.small>}</AnimatePresence></div>
     <AnimatedCounter value={value} suffix={suffix} animateOnView />
-    <p><Swap text={context} block /></p>
+    <p className="mt-4 text-sm leading-body text-ink-3"><Swap text={context} block /></p>
   </article>;
 }

@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useRedu
 import type { Transition, Variants } from "motion/react";
 import { ArrowLeft, Bold, Check, Code, Heading1, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Pilcrow, Quote, SquareCode, Strikethrough, Unlink } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./rich-text-editor.module.css";
+import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------------------------------------
  * Markdown and HTML. Small, dependency free converters for the subset the editor writes.
@@ -35,6 +35,7 @@ function inlineMarkdown(text: string) {
   out = out.replace(/~~(?=\S)([\s\S]*?\S)~~/g, "<s>$1</s>");
   out = out.replace(/(^|[^\w*])\*(?=\S)([^*]*?\S)\*(?!\*)/g, "$1<em>$2</em>");
   out = out.replace(/(^|[^\w_])_(?=\S)([^_]*?\S)_(?![\w_])/g, "$1<em>$2</em>");
+  // oxlint-disable-next-line no-control-regex -- NUL marks the code spans set aside above; typed text never contains it
   return out.replace(/\u0000(\d+)\u0000/g, (_, index: string) => `<code>${codes[Number(index)]}</code>`);
 }
 
@@ -620,6 +621,29 @@ const faceVariants: Variants = {
 };
 const fadeVariants: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: .14 } }, gone: { opacity: 0, transition: { duration: .1 } } };
 
+/**
+ * The writing surface. Everything inside is plain semantic HTML, styled here so pasted and typed content look the same.
+ * Block spacing between top-level blocks: headings open 1.1em above (none as the first block), anything right after a heading
+ * sits .45em below it, other blocks .6em apart, while paragraphs and lists add none of their own and a divider keeps 1.1em on both sides.
+ * List markers are set explicitly: app resets that strip list styles would otherwise leave lists unmarked.
+ */
+const EDITOR = [
+  "min-h-32 py-0.5 text-base leading-[1.65] whitespace-pre-wrap text-ink caret-accent outline-none [overflow-wrap:break-word] [word-break:break-word] selection:bg-[color-mix(in_oklab,var(--accent)_22%,transparent)]",
+  "[&>:not(h1,h2,h3)+:not(p,ul,ol,h1,h2,h3,hr)]:mt-[.6em] [&>:not(h1,h2,h3)+:is(h1,h2,h3)]:mt-[1.1em] [&>:is(h1,h2,h3)+:not(ul,ol,hr)]:mt-[.45em]",
+  "[&_:is(h1,h2,h3)]:font-medium [&_:is(h1,h2,h3)]:tracking-[-.02em] [&_h1]:text-2xl/[1.25] [&_h2]:text-xl/[1.25] [&_h3]:text-lg/[1.25]",
+  "[&_strong]:font-semibold [&_s]:text-ink-2 [&_s]:decoration-1",
+  "[&_a]:cursor-text [&_a]:text-accent-ink [&_a]:underline [&_a]:decoration-[color:color-mix(in_oklab,var(--accent)_45%,transparent)] [&_a]:decoration-1 [&_a]:underline-offset-3",
+  "[&_code]:rounded-chip [&_code]:bg-hover [&_code]:px-[.38em] [&_code]:py-[.12em] [&_code]:text-[.86em] [&_code]:[font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
+  "[&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3.5 [&_blockquote]:text-ink-2",
+  "[&_:is(ul,ol)]:pl-[1.45em] [&_ul]:list-disc [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_li]:pl-[.2em] [&_li+li]:mt-[.2em] [&_li>:is(ul,ol)]:mt-[.2em] [&_li]:marker:text-ink-3 [&_ol>li]:marker:[font-variant-numeric:tabular-nums]",
+  "[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/[1.6] [&_pre]:whitespace-pre [&_pre]:[tab-size:2] [&_pre]:[font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
+  "[&_hr]:my-[1.1em] [&_hr]:h-px [&_hr]:border-0 [&_hr]:bg-line",
+].join(" ");
+/** Placeholders: the whole document when empty, and a quiet hint on the empty line holding the caret. */
+const HINT = "focus:[&_[data-hint]]:before:pointer-events-none focus:[&_[data-hint]]:before:float-left focus:[&_[data-hint]]:before:h-0 focus:[&_[data-hint]]:before:text-ink-3";
+const PLACEHOLDER = "[&>:first-child]:before:pointer-events-none [&>:first-child]:before:float-left [&>:first-child]:before:h-0 [&>:first-child]:before:text-ink-3 [&>:first-child]:before:content-(--placeholder)";
+const TOOL = "grid size-8 flex-none cursor-pointer place-items-center rounded-[11px] border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:scale-92 aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:hover:bg-accent-tint aria-pressed:hover:text-accent-ink [&[aria-pressed=true]:focus-visible:not(:hover)]:bg-hover [&[aria-pressed=true]:focus-visible:not(:hover)]:text-ink";
+
 /** A toolbar face reports its natural size while current, so the shared surface can spring to it. */
 function Face({ direction, reduced, onSize, children }: { direction: number; reduced: boolean; onSize: (width: number, height: number) => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -634,11 +658,11 @@ function Face({ direction, reduced, onSize, children }: { direction: number; red
     observer.observe(node);
     return () => observer.disconnect();
   }, [onSize, present]);
-  return <motion.div ref={ref} className={styles.face} custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone" inert={!present || undefined}>{children}</motion.div>;
+  return <motion.div ref={ref} className="absolute top-0 left-0 w-max inert:pointer-events-none" custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone" inert={!present || undefined}>{children}</motion.div>;
 }
 
 function ToolButton({ label, pressed, shortcut, onPress, children }: { label: string; pressed: boolean; shortcut?: string; onPress: () => void; children: ReactNode }) {
-  return <button type="button" className={styles.tool} aria-label={label} aria-pressed={pressed} title={shortcut ? `${label} (${shortcut})` : label} onMouseDown={event => event.preventDefault()} onClick={onPress}>{children}</button>;
+  return <button type="button" className={TOOL} aria-label={label} aria-pressed={pressed} title={shortcut ? `${label} (${shortcut})` : label} onMouseDown={event => event.preventDefault()} onClick={onPress}>{children}</button>;
 }
 
 /**
@@ -1457,13 +1481,15 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
   const optionId = (index: number) => `${uid}-slash-${index}`;
   const cssVars = { "--placeholder": JSON.stringify(placeholder), "--hint": JSON.stringify(blockHint) } as CSSProperties;
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
+  return <div ref={rootRef} className={cn("@container relative w-full font-body tracking-body text-ink", className)} style={style}>
     <div
       ref={editorRef}
-      className={styles.editor}
+      className={cn(EDITOR, readOnly && "caret-transparent", HINT, empty ? cn(PLACEHOLDER, "focus:[&_[data-hint]]:before:content-(--placeholder)") : "focus:[&_[data-hint]]:before:content-(--hint)")}
+      tabIndex={readOnly ? undefined : 0}
       style={cssVars}
       contentEditable={!readOnly}
       suppressContentEditableWarning
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a rich text surface; a textarea holds only plain text
       role="textbox"
       aria-multiline="true"
       aria-label={ariaLabel}
@@ -1479,7 +1505,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       onPointerDown={() => { dragging.current = true; }}
       onCompositionEnd={() => { record("type", true); emit(); }}
     />
-    <span className={styles.srOnly} aria-live="polite">{announce}</span>
+    <span className="sr-only" aria-live="polite">{announce}</span>
 
     <AnimatePresence>
       {toolbarOpen && <motion.div
@@ -1487,7 +1513,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         data-toolbar={uid}
         role="toolbar"
         aria-label="Formatting"
-        className={styles.toolbar}
+        className={cn("absolute z-40 -translate-x-1/2 overflow-hidden rounded-[16px] border border-line bg-surface shadow-floating", bar.below ? "translate-y-0" : "-translate-y-full")}
         data-below={bar.below || undefined}
         style={{ left: tx, top: ty, width: tw, height: th, visibility: toolbarVisibility, transformOrigin: bar.below ? "50% 0" : "50% 100%" }}
         initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .94, y: bar.below ? -4 : 4 }}
@@ -1498,25 +1524,26 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       >
         <AnimatePresence initial={false} custom={direction}>
           {face === "format" ? <Face key="format" direction={direction} reduced={reduced} onSize={onFaceSize}>
-            <div className={styles.row}>
+            <div className="flex items-center gap-0.5 p-1">
               <ToolButton label="Bold" pressed={formats.bold} shortcut="⌘B" onPress={() => toggleMark("bold")}><Bold {...icon} /></ToolButton>
               <ToolButton label="Italic" pressed={formats.italic} shortcut="⌘I" onPress={() => toggleMark("italic")}><Italic {...icon} /></ToolButton>
               <ToolButton label="Strikethrough" pressed={formats.strike} shortcut="⌘⇧X" onPress={() => toggleMark("strike")}><Strikethrough {...icon} /></ToolButton>
               <ToolButton label="Inline code" pressed={formats.code} shortcut="⌘E" onPress={() => toggleMark("code")}><Code {...icon} /></ToolButton>
               <ToolButton label={formats.link ? "Edit link" : "Link"} pressed={!!formats.link} shortcut="⌘K" onPress={openLink}><Link {...icon} /></ToolButton>
-              <span className={styles.blockTools}>
-              <span className={styles.divider} aria-hidden="true" />
+              {/* Narrow editors keep the inline marks; block types stay one slash away. */}
+              <span className="flex items-center gap-0.5 @max-[330px]:hidden">
+              <span className="mx-1 h-[18px] w-px bg-line" aria-hidden="true" />
               <ToolButton label="Heading 1" pressed={formats.block === "h1"} onPress={() => run(() => applyBlock("h1"))}><Heading1 {...icon} /></ToolButton>
               <ToolButton label="Heading 2" pressed={formats.block === "h2"} onPress={() => run(() => applyBlock("h2"))}><Heading2 {...icon} /></ToolButton>
               <ToolButton label="Quote" pressed={formats.block === "blockquote"} onPress={() => run(() => applyBlock("blockquote"))}><Quote {...icon} /></ToolButton>
               </span>
             </div>
           </Face> : <Face key="link" direction={direction} reduced={reduced} onSize={onFaceSize}>
-            <form className={styles.linkRow} onSubmit={event => { event.preventDefault(); applyLink(); }}>
-              <button type="button" className={styles.tool} aria-label="Back to formatting" onClick={() => closeLink()}><ArrowLeft {...icon} /></button>
+            <form className="flex items-center gap-0.5 p-1" onSubmit={event => { event.preventDefault(); applyLink(); }}>
+              <button type="button" className={TOOL} aria-label="Back to formatting" onClick={() => closeLink()}><ArrowLeft {...icon} /></button>
               <input
                 ref={linkInputRef}
-                className={styles.linkInput}
+                className="h-8 w-[min(15rem,60vw)] min-w-0 border-0 bg-transparent px-2 text-sm/[inherit] text-ink outline-none placeholder:text-ink-3"
                 value={linkDraft}
                 onChange={event => setLinkDraft(event.target.value)}
                 onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeLink(); } }}
@@ -1526,8 +1553,8 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                 autoComplete="off"
                 spellCheck={false}
               />
-              {formats.link && <button type="button" className={styles.tool} aria-label="Remove link" onClick={() => applyLink(true)}><Unlink {...icon} /></button>}
-              <button type="submit" className={styles.apply} aria-label="Apply link" data-ready={!!linkDraft.trim() || undefined}><Check size={16} strokeWidth={2} aria-hidden="true" /></button>
+              {formats.link && <button type="button" className={TOOL} aria-label="Remove link" onClick={() => applyLink(true)}><Unlink {...icon} /></button>}
+              <button type="submit" className={cn("grid size-8 flex-none cursor-pointer place-items-center rounded-[11px] border-0 p-0 [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-92", linkDraft.trim() ? "bg-accent text-on-accent" : "bg-hover text-ink-3")} aria-label="Apply link" data-ready={!!linkDraft.trim() || undefined}><Check size={16} strokeWidth={2} aria-hidden="true" /></button>
             </form>
           </Face>}
         </AnimatePresence>
@@ -1538,7 +1565,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       {slashOpen && slash && <motion.div
         key={`${slash.offset}-${slash.y}`}
         ref={slashPanel}
-        className={styles.slash}
+        className={cn("absolute z-40 w-60 max-w-[calc(100%-8px)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[18px] border border-line bg-surface shadow-floating [scrollbar-width:none]", slash.above && "-translate-y-full")}
         data-above={slash.above || undefined}
         style={{ left: slash.x, top: slash.y, height: panelHeight, maxHeight: slashMax, transformOrigin: slash.above ? "16px 100%" : "16px 0" }}
         initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: slash.above ? 4 : -4 }}
@@ -1547,14 +1574,16 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         transition={reduced ? { duration: duration.fast } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enter } }}
         onMouseDown={event => event.preventDefault()}
       >
-        <div ref={panelBody} className={styles.slashBody}>
-          <ul ref={listRef} id={`${uid}-slash`} role="listbox" aria-label="Blocks" className={styles.slashList}>
-            <motion.li aria-hidden="true" className={styles.slashHighlight} style={{ y: hy, height: hh }} />
-            {slashResults.map((item, index) => <li key={item.type} id={optionId(index)} role="option" aria-selected={index === slashIndex} data-index={index} className={styles.slashOption}
+        <div ref={panelBody} className="p-1.5">
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the editor owns focus and points into this listbox */}
+          <ul ref={listRef} id={`${uid}-slash`} role="listbox" aria-label="Blocks" className="relative m-0 grid list-none p-0">
+            <motion.li aria-hidden="true" className="pointer-events-none absolute top-0 right-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh }} />
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant and the editor handles the keys; <option> only works inside <select> */}
+            {slashResults.map((item, index) => <li key={item.type} id={optionId(index)} role="option" aria-selected={index === slashIndex} data-index={index} className="relative flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[12px] px-2.5 text-sm/[inherit] text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard aria-selected:text-ink"
               onPointerMove={() => { if (index !== slashIndex) setSlashActive(index); }} onClick={() => chooseSlash(item)}>
-              <span className={styles.slashIcon}>{item.icon}</span>
-              <span className={styles.slashLabel}>{item.label}</span>
-              {item.hint && <kbd className={styles.slashHint}>{item.hint}</kbd>}
+              <span className="grid w-5 flex-none place-items-center">{item.icon}</span>
+              <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
+              {item.hint && <kbd className="flex-none text-xs/[inherit] text-ink-3 [font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]">{item.hint}</kbd>}
             </li>)}
           </ul>
         </div>

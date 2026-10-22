@@ -17,19 +17,20 @@ export type SearchListLabels = {
   emptyHint: string;
 };
 
+/* notdocs: documents and actions in one workspace */
 const ITEMS: SearchItem[] = [
-  "Forecast summer demand",
-  "Find waffle cone suppliers",
-  "Compare seasonal flavors",
-  "Draft flavor launch plan",
-  "Check cold-chain status",
-  "Audit sugar costs",
-  "Retire low sellers",
+  "Open the roadmap",
+  "Write the first spec",
+  "Connect an agent",
+  "Show tasks in doing",
+  "List accepted decisions",
+  "View page history",
+  "Create a project token",
 ];
 
 const LABELS: SearchListLabels = {
-  placeholder: "Search flavors…",
-  ariaLabel: "Search flavors",
+  placeholder: "Search documents…",
+  ariaLabel: "Search documents",
   emptyTitle: "No results found",
   emptyHint: "Adjust your search to try again",
 };
@@ -70,8 +71,7 @@ export default function SearchList({
               type="button"
               onClick={() => setQuery("")}
               className="flex size-6 items-center justify-center rounded-full text-ink-3
-                transition-colors duration-100 hover:bg-line/70 hover:text-ink"
-              style={{ animation: "fade-in 150ms ease-out both" }}
+                animate-search-list-clear-in transition-colors duration-100 hover:bg-line/70 hover:text-ink"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -82,7 +82,7 @@ export default function SearchList({
 
         {/* results / empty state */}
         {empty ? (
-          <div className="flex flex-col items-center justify-center gap-1 px-4 py-8" style={{ animation: "fade-in 250ms ease-out both" }}>
+          <div className="flex animate-search-list-empty-in flex-col items-center justify-center gap-1 px-4 py-8">
             <span className="mb-1.5 flex size-8 items-center justify-center rounded-control bg-inset text-ink-3 shadow-hairline">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <circle cx="11" cy="11" r="7" />
@@ -101,8 +101,7 @@ export default function SearchList({
                   data-menu-row
                   type="button"
                   onClick={() => setQuery(item)}
-                  className="relative z-10 flex h-8 w-full items-center rounded-[6px] px-2 text-left text-[13px] text-ink"
-                  style={{ animation: "fade-in 200ms ease-out both" }}
+                  className="relative z-10 flex h-8 w-full animate-search-list-row-in items-center rounded-[6px] px-2 text-left text-[13px] text-ink"
                 >
                   {item}
                 </button>

@@ -3,7 +3,7 @@
 A small automation canvas with a Trigger step and an If/Else condition step on a dotted grid, joined by a curved connector.
 
 ## When to use
-- Show the shape of an agent workflow (when X happens, check Y) inside a reply or an onboarding screen.
+- Show the shape of an agent workflow (when a session moves to review, check its purpose and checks) inside a reply or an onboarding screen.
 - Use it as a lightweight, draggable illustration of trigger → condition logic.
 - Not for a real workflow editor with arbitrary nodes and edges. Not for ordered progress — use `Stepper` or `Timeline`.
 
@@ -11,7 +11,7 @@ A small automation canvas with a Trigger step and an If/Else condition step on a
 ```js
 const { Flowchart } = window.Arcade;
 
-// Renders the built-in Trigger → If/Else example and fills its parent's width.
+// Renders the built-in identity-review example (Trigger → If/Else) and fills its parent's width.
 h('div', { style: { width: 480 } }, h(Flowchart));
 ```
 
@@ -27,5 +27,3 @@ h('div', { style: { width: 480 } }, h(Flowchart));
 - The condition chips open dropdown menus. Clicking outside closes them.
 - The canvas fills its parent's width and sizes its height from the measured nodes. Give the parent an explicit width (the gallery uses 480px).
 - The Trigger and If/Else hues are fixed purple and amber, mixed into `--surface`/`--page` with `color-mix`, so they adapt to both themes. Also reads `--page`, `--line-strong`, `--field` and `--hover-2`.
-
-Source: beautiful-ui `components/primitives/Flowchart.tsx`

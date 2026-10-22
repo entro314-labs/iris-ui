@@ -1,5 +1,3 @@
-import { avatar, type PersonId } from "@/lib/media";
-
 export interface CtaAction {
   label: string;
   /** Renders a link. */
@@ -9,34 +7,42 @@ export interface CtaAction {
   confirmedLabel?: string;
 }
 
+/** Sample copy for notdocs, a workspace of markdown pages, tasks and decisions that lives in your git repository. */
 export const ctaCopy = {
   centered: {
-    title: "Start building in minutes",
-    description: "Set up a workspace, invite your team, and ship the first project this week. Free for 14 days.",
-    primary: { label: "Start free trial", confirmedLabel: "Trial started" },
-    secondary: { label: "Talk to sales", confirmedLabel: "We'll email you" },
-    note: "No credit card required",
+    title: "Keep your docs where your code is",
+    description: "Connect a repository, write the first spec, and let your agents edit the same files. Free for 1 seat.",
+    primary: { label: "Start for free", confirmedLabel: "Organization created" },
+    secondary: { label: "Compare plans", confirmedLabel: "Plans opened" },
+    note: "Solo €12/month, Team €39/month",
   },
   split: {
-    title: "Your team, set up before lunch",
-    description: "Import your projects, bring everyone in, and keep working the way you already do.",
-    primary: { label: "Create a workspace", confirmedLabel: "Workspace created" },
-    secondary: { label: "Book a demo", confirmedLabel: "Demo requested" },
-    points: ["Import from any tracker in one step", "Single sign-on and audit logs included", "Cancel anytime from settings"],
+    title: "Your project, set up before lunch",
+    description: "Connect a repository, bring your team in, and let agents work on the same markdown files you do.",
+    primary: { label: "Create an organization", confirmedLabel: "Organization created" },
+    secondary: { label: "Read the docs", confirmedLabel: "Docs opened" },
+    points: ["Pages, tasks and decisions are markdown files", "Agents edit over MCP and a CLI", "One history, nothing to sync"],
   },
   banner: {
-    title: "Workflows are here",
-    description: "Automate handoffs between teams with no code.",
-    primary: { label: "See how it works", confirmedLabel: "Opened" },
+    title: "The workspace fits a phone",
+    description: "Version 1.5.0 also adds print preview.",
+    primary: { label: "See the changelog", confirmedLabel: "Opened" },
   },
 } satisfies Record<string, { title: string; description: string; primary: CtaAction; secondary?: CtaAction; note?: string; points?: string[] }>;
 
-/** Faces for the social proof line in the centered variant. */
-export const ctaFaces = (["sofia-ramirez", "nathan-cole", "chloe-nguyen", "tyler-hayes"] as PersonId[]).map(id => avatar(id));
+/** A flat initials avatar as an inline SVG, so the samples need no portrait files. */
+function initials(name: string) {
+  const letters = name.split(" ").map(part => part[0]).join("");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#d3d9e3'/><text x='20' y='25' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='600' fill='#4a5263'>${letters}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
 
-/** Sample content for the split variant's setup card. */
+/** Faces for the social proof line in the centered variant. */
+export const ctaFaces = ["Katerina Vlachou", "Stelios Antoniou", "Nefeli Kontou", "Tomasz Wrona"].map(initials);
+
+/** Sample content for the split variant's setup card: a notdocs project being set up. */
 export const ctaSetup = {
-  workspace: "Northwind",
-  steps: ["Create workspace", "Import 214 issues", "Invite 4 teammates"],
-  faces: (["emma-collins", "marcus-johnson", "jasmine-brooks", "daniel-kim"] as PersonId[]).map(id => avatar(id)),
+  workspace: "Launch site",
+  steps: ["Write the first spec", "Connect an agent", "Invite 4 teammates"],
+  faces: ["Nefeli Kontou", "Tomasz Wrona", "Clara Weiss", "Henrik Aas"].map(initials),
 };

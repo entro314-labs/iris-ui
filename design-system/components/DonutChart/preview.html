@@ -16,30 +16,30 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
-  var sources = [
-    { key: 'search', label: 'Search', value: 42180 },
-    { key: 'direct', label: 'Direct', value: 23840 },
-    { key: 'referral', label: 'Referral', value: 11920 },
-    { key: 'email', label: 'Email', value: 6410 },
-    { key: 'social', label: 'Social', value: 3260 },
-    { key: 'ads', label: 'Paid ads', value: 1190 },
-    { key: 'partners', label: 'Partners', value: 870 }
+  var projects = [
+    { key: 'myroomie', label: 'myroomie', value: 6.8 },
+    { key: 'entrolytics', label: 'entrolytics', value: 5.5 },
+    { key: 'shop', label: 'shop', value: 4.2 },
+    { key: 'notdocs', label: 'notdocs', value: 3.1 },
+    { key: 'meltemi-site', label: 'meltemi-site', value: 0.4 },
+    { key: 'blog', label: 'blog', value: 0.3 },
+    { key: 'ephemeral-7f3a91c2', label: 'ephemeral-7f3a91c2', value: 0.1 }
   ];
-  var models = [
-    { key: 'fast', label: 'Fast model', value: 18420 },
-    { key: 'reasoning', label: 'Reasoning model', value: 8150 },
-    { key: 'embed', label: 'Embeddings', value: 3610 }
+  var credits = [
+    { key: 'chat', label: 'Chat', value: 1236 },
+    { key: 'summary', label: 'Daily summary', value: 610 },
+    { key: 'connections', label: 'Smart Connections', value: 354 }
   ];
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Legend beside the ring · small parts grouped into Other'),
         h('div', { className: 'ax-panel ax-wide' },
-          h(A.DonutChart, { label: 'Visits by source, September', data: sources, unit: 'visits', totalLabel: 'Visits' }))),
+          h(A.DonutChart, { label: 'Storage by project, CapyDB', data: projects, unit: 'GiB', totalLabel: 'Storage', formatValue: function (v) { return v.toFixed(1); } }))),
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Compact · selected segment, no legend'),
         h('div', { className: 'ax-panel ax-small' },
-          h(A.DonutChart, { label: 'Spend by model', data: models, size: 176, thickness: 20, legend: false, defaultActiveKey: 'reasoning', formatValue: function (v) { return '$' + v.toLocaleString('en-US'); }, totalLabel: 'Spend' })))
+          h(A.DonutChart, { label: 'Anasa AI credits by feature, October', data: credits, size: 176, thickness: 20, legend: false, defaultActiveKey: 'summary', unit: 'credits', totalLabel: 'Credits' })))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

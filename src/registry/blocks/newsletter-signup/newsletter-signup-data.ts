@@ -1,4 +1,4 @@
-import { avatar, photo, type PersonId, type PhotoId } from "@/lib/media";
+import { photo, type PhotoId } from "@/lib/media";
 
 /** One story teased in an issue. `image` is a small square-cropped thumbnail. */
 export interface NewsletterStory {
@@ -30,66 +30,66 @@ const story = (title: string, image: PhotoId, minutes: number): NewsletterStory 
 
 export const newsletterCopy = {
   inline: {
-    title: "Five minutes on interface craft, every Friday",
-    description: "Three links worth your time and one short essay on the details that make software feel right.",
+    title: "Five minutes on humane work design, every Friday",
+    description: "One short essay and three notes on software that adapts to changing capacity, from the Kumbatio team.",
   },
   card: {
-    title: "Get the next issue on Friday",
-    description: "Three links and one short essay on interface craft. Five minutes, once a week.",
+    title: "Get the next letter on Friday",
+    description: "One essay and three notes on working with your energy, not against it. Five minutes, once a week.",
   },
   privacy: "No tracking pixels. Unsubscribe with one click.",
   privacyLink: { label: "Privacy policy", href: "#privacy" },
 };
 
-/** Sample publication. Dates follow a Friday send; images come from `public/media/photos`. */
+/** Sample publication: the Kumbatio letter. Dates follow a Friday send; thumbnails are the flat placeholders in `@/lib/media`. */
 export const newsletterPublication: NewsletterPublication = {
-  name: "Margins",
+  name: "Kumbatio notes",
   upcoming: {
     number: 149,
-    date: "Friday, October 2",
-    subject: "Designing for the second visit, not the first",
+    date: "Friday, 2 Oct",
+    subject: "Rest is empty, never an alarm",
     stories: [
-      story("Empty states that invite a first step", "reading-chair", 5),
-      story("Texture without noise, from a ceramics studio", "stacked-bowls", 4),
-      story("How a concert hall seats two thousand people", "concert-hall", 7),
+      story("What a screen shows when the level is Rest", "kumbatio-levels", 5),
+      story("Deferral as a strategy, not a failure", "meltemi-inbox", 4),
+      story("Five levels, one shared library", "anasa-note", 7),
     ],
   },
   recent: [
     {
       number: 148,
-      date: "Friday, September 25",
-      subject: "Why the best settings pages feel quiet",
+      date: "Friday, 25 Sep",
+      subject: "Reading a day as a demand ledger",
       stories: [
-        story("What a sunroom teaches about contrast", "sunroom", 4),
-        story("The case for a single accent color", "ceramic-lamp", 3),
-        story("Lisbon tram signs and wayfinding at scale", "lisbon-tram", 6),
+        story("A reply-all thread of 41 asks for 40 min", "meltemi-inbox", 4),
+        story("Counting attention in minutes, not messages", "kumbatio-levels", 3),
+        story("Why a shipping notice still costs 2 min", "meltemi-inbox", 6),
       ],
     },
     {
       number: 147,
-      date: "Friday, September 18",
-      subject: "Springs that settle instead of bounce",
+      date: "Friday, 18 Sep",
+      subject: "Interfaces that show less on a Low day",
       stories: [
-        story("Reading the ridge line of an animation curve", "mountain-ridges", 5),
-        story("A table lamp and the warmth of dark mode", "table-lamp", 3),
-        story("Curves in architecture and in corners", "curved-facade", 4),
+        story("The ui-visibility strategy in practice", "mpath-board", 5),
+        story("Notifications that wait for a fuller day", "kumbatio-levels", 3),
+        story("Interaction forgiveness and the undo window", "notdocs-spec", 4),
       ],
     },
     {
       number: 146,
-      date: "Friday, September 11",
-      subject: "Copy that sounds like a person",
+      date: "Friday, 11 Sep",
+      subject: "Productive hours fit inside work hours",
       stories: [
-        story("Error messages that take the blame", "glass-carafe", 4),
-        story("Writing buttons as verbs", "home-office", 3),
-        story("Tone of voice at the dinner table", "salmon-dinner", 5),
+        story("ph ≤ wh, explained on one page", "kumbatio-levels", 4),
+        story("Planning at Peak, reviewing at Low", "mpath-board", 3),
+        story("Demand admission for mixed-neurotype teams", "notdocs-spec", 5),
       ],
     },
   ],
 };
 
-/** Readers shown under the stack and in the card. */
-export const newsletterReaders = {
-  count: 12480,
-  faces: (["jasmine-brooks", "daniel-kim", "ava-mitchell"] as PersonId[]).map(id => avatar(id)),
+/** Readers shown under the stack and in the card. No faces by default; pass image URLs to show up to three. */
+export const newsletterReaders: { count: number; faces: string[] } = {
+  count: 1240,
+  faces: [],
 };

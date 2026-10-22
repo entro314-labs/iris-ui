@@ -13,25 +13,25 @@ An "us versus them" feature table with a sticky header, a highlighted column for
 const { ComparisonTable } = window.Arcade;
 
 h(ComparisonTable, {
-  title: 'How Arcade compares',
+  title: 'How notdocs compares',
   columns: [
-    { id: 'arcade', name: 'Arcade', caption: '$18 per seat', highlight: true },
-    { id: 'chat', name: 'Generic chat tools', caption: '$20 per seat' },
+    { id: 'notdocs', name: 'notdocs', caption: '€12/month on Solo', highlight: true },
+    { id: 'wiki', name: 'Wiki app', caption: 'Pages in its database' },
   ],
-  sections: [{ id: 'answers', title: 'Answers', rows: [
-    { id: 'sources', feature: 'Cites the exact passage', values: { arcade: true, chat: false } },
-    { id: 'perms', feature: 'Respects permissions', hint: 'People only see what they could open', values: { arcade: true, chat: { value: 'partial', note: 'Admin only' } } },
+  sections: [{ id: 'documents', title: 'Documents', rows: [
+    { id: 'files', feature: 'Markdown files in your repo', values: { notdocs: true, wiki: false } },
+    { id: 'views', feature: 'Board, table and calendar views', hint: 'Query blocks inside any page', values: { notdocs: true, wiki: { value: 'partial', note: 'Tables only' } } },
   ] }],
-  cta: { label: 'Start free trial', href: '/signup' },
+  cta: { label: 'Start for free', href: '/sign-up' },
 });
 ```
 
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` / `description` | `string` | sample copy about "Relay" | Heading and supporting text. |
+| `title` / `description` | `string` | sample copy about CapyDB | Heading and supporting text. |
 | `columns` | `ComparisonColumn[]` | 4 sample columns | `{ id, name, caption?, highlight? }`. The `highlight` column is your product: tinted band, CTA, always visible on phones. |
-| `sections` | `ComparisonSection[]` | 3 sample sections | `{ id, title, rows: { id, feature, hint?, values: Record<columnId, ComparisonValue> }[] }`. |
+| `sections` | `ComparisonSection[]` | 4 sample sections | `{ id, title, rows: { id, feature, hint?, values: Record<columnId, ComparisonValue> }[] }`. |
 | `differencesOnly` / `defaultDifferencesOnly` / `onDifferencesOnlyChange` | `boolean` | `false` | Hide rows where every visible column has the same value. |
 | `compareWith` / `onCompareWithChange` | `string` | first other column | Competitor shown beside yours in the stacked phone layout. |
 | `cta` | `{ label, href?, onClick?, doneLabel? }` | none | Call to action at the foot of your column. |
@@ -43,8 +43,6 @@ h(ComparisonTable, {
 A `ComparisonValue` is `true` (included), `false` (not included), `"partial"`, a string printed as text, or `{ value, note }` to add a small note under the mark.
 
 ## Notes
-- Pass your own `columns` and `sections`; the defaults describe a fictional product named "Relay" against generic categories.
+- Pass your own `columns` and `sections`; the defaults compare CapyDB with generic kinds of Postgres hosting, not real products.
 - Marks have text equivalents for screen readers and a legend explains them.
 - Rows hidden by the differences switch collapse their height; reduced motion removes the animation.
-
-Source: arc-library `registry/blocks/comparison-table`

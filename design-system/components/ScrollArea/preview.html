@@ -13,24 +13,24 @@
   .ax-item:first-child { border-top: 0; }
   .ax-item span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .ax-chips { display: flex; gap: 8px; padding: 0 14px; width: max-content; }
-  .ax-chip { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-muted); font: 500 13px/1.4 var(--font-body); color: var(--ink-2); white-space: nowrap; }
+  .ax-chip { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--hover); font: 500 13px/1.4 var(--font-body); color: var(--ink-2); white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
-  var events = ['Deploy started', 'Build cached', 'Tests passed', 'Migration applied', 'Canary at 5%', 'Canary at 25%', 'Error rate normal', 'Canary at 100%', 'Deploy finished', 'Cache warmed', 'Alerts re-enabled', 'Release notes sent'];
-  var tags = ['Summaries', 'Translation', 'Code review', 'Classification', 'Extraction', 'Search', 'Agents', 'Evaluations', 'Fine-tuning', 'Embeddings'];
+  var events = ['Project created', 'Provisioning', 'Ready', 'Preview pr-142 created', 'Importing', 'Import completed', 'Backup started', 'Backup completed', 'Backup verified', 'Paused when idle', 'Resuming', 'Woke in 308 ms'];
+  var tags = ['Recent documents', 'Downloads', 'Screenshots', 'PDFs', 'Images', 'Recent code', 'Large files', 'Duplicates', 'Saved Searches', 'Locations'];
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Vertical · maxHeight 240'),
         h('div', { className: 'ax-box' },
-          h(A.ScrollArea, { maxHeight: 240, label: 'Deploy log', scrollbars: 'always' },
+          h(A.ScrollArea, { maxHeight: 240, label: 'Project log', scrollbars: 'always' },
             events.map(function (e, i) { return h('div', { className: 'ax-item', key: e }, e, h('span', null, '14:' + String(2 + i * 3).padStart(2, '0'))); })))),
       h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Horizontal · edge fades show overflow'),
         h('div', { className: 'ax-box ax-wide' },
-          h(A.ScrollArea, { orientation: 'horizontal', label: 'Use cases' },
+          h(A.ScrollArea, { orientation: 'horizontal', label: 'Collections' },
             h('div', { className: 'ax-chips' }, tags.map(function (t) { return h('span', { className: 'ax-chip', key: t }, t); })))))
     );
   }

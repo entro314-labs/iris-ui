@@ -11,21 +11,19 @@ An inline loader for long-running agent work: a 3×3 pixel-grid animation, a shi
 ```js
 const { LoadingState } = window.Arcade;
 
-h(LoadingState, { variant: 'Drive', label: 'Indexing workspace' });
-h(LoadingState, { variant: 'Orbit', label: 'Running evals' });
+h(LoadingState, { variant: 'Drive', label: 'Scanning ~/Documents' });
+h(LoadingState, { variant: 'Orbit', label: 'Clustering stories' });
 ```
 
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `"Churning"` (`"Subway surfing"` for Surfer) | The shimmering status text. Pass your own. |
+| `label` | `string` | `"Clustering stories"` (`"Transcribing the recording"` for Surfer) | The shimmering status text. Pass your own. |
 | `variant` | `"Drive" \| "Dots" \| "Orbit" \| "Surfer"` | `"Drive"` | Grid pattern. `Surfer` adds a video card below the Drive loader. |
-| `videoSrc` | `string` | remote `subway-surfers-min.mp4` | Video for the `Surfer` variant only. |
+| `videoSrc` | `string` | — | Video for the `Surfer` variant's card: muted, looping, autoplaying. |
 
 ## Notes
-- Avoid `Surfer` in product UI. By default it streams a meme gameplay video from a third-party blob host. If the video fails, it shows "Video unavailable". Pass your own `videoSrc` if you need a media card.
-- The root has `role="status"`. The timer counts up from mount in tenths of a second (`12.4s`, then `1m 3.2s`) and restarts when the component remounts.
-- The bundle's global reduced-motion rule stops the grid and the label shimmer, but the timer keeps ticking.
+- `Surfer` needs a `videoSrc`. Without one, or if the video fails to load, its card shows the loader and "Video unavailable".
+- The root is an `<output>` (`role="status"` on the `Surfer` wrapper, which holds block content). The timer counts up from mount in tenths of a second (`12.4s`, then `1m 3.2s`) and restarts when the component remounts.
+- The bundle's global reduced-motion rule stops the grid on its dim frame and stops the label shimmer, but the timer keeps ticking.
 - The grid cells use `--ink` at low opacity. The label shimmer runs between `--ink-3` and `--ink`, and the timer uses `--font-code` in `--ink-3`.
-
-Source: beautiful-ui `components/primitives/LoadingState.tsx`

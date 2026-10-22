@@ -44,35 +44,19 @@ colors = [
  C("tooltip-fg", "oklch(0.976 0.002 247.839)", "oklch(0.964 0.002 247.839)", "Text on `tooltip-bg` (14:1 / 17:1)."),
  C("tooltip-muted", "oklch(0.731 0.008 260.731)", "oklch(0.731 0.008 260.731)", "Secondary text on `tooltip-bg` (6.3:1 / 7.9:1)."),
  C("tooltip-border", "oklch(0.356 0.007 264.474)", "oklch(0.308 0.006 258.354)", "Edge of the tooltip card."),
- # arc semantic layer -> aliases
- C("background", "{page}", None, "arc-library's name for the page. Alias of `page` — arc components read it (primary-button label colour, overlays)."),
- C("surface-raised", "{surface}", None, "arc's floating layers (menus, popovers, sheets). Alias of `surface`; elevation comes from `shadow-floating`."),
- C("surface-muted", "{hover}", None, "arc's quiet fill: secondary-button hover, segmented tracks, skeletons. Alias of `hover` so it stays distinct from `surface` in both themes."),
- C("foreground", "{ink}", None, "arc's primary text. Alias of `ink`."),
- C("text-secondary", "{ink-2}", None, "arc's supporting text. Alias of `ink-2`."),
- C("text-muted", "{ink-3}", None, "arc's hint text. Alias of `ink-3` — inherits its 2.7:1 caveat: hints and placeholders only."),
- C("border", "{line}", None, "arc's default edge. Alias of `line`."),
- C("border-subtle", "{line-soft}", None, "arc's faint separators. Alias of `line-soft`."),
- C("border-strong", "{line-strong}", None, "arc's emphasized edges and field hover borders. Alias of `line-strong`."),
- C("accent-strong", "{accent-ink}", None, "arc's deeper accent (text on tints, focus outline base). Alias of `accent-ink`."),
- C("accent-subtle", "{accent-tint}", None, "arc's accent wash (selected rows, active chips). Alias of `accent-tint`."),
- C("accent-foreground", "{on-accent}", None, "arc's text on an accent fill. Alias of `on-accent`."),
- C("success", "{green}", None, "arc's success status. Alias of `green`; always paired with a label."),
- C("warning", "{orange}", None, "arc's warning status. Alias of `orange`; always paired with a label."),
- C("danger", "{red}", None, "arc's destructive status. Alias of `red`; always paired with a label."),
- C("control-on", "{ink}", None, "Fill of a chosen selection control (switch track, checkbox, radio). `ink`, as beautiful-ui's switch does — neutral, not blue."),
+ C("control-on", "{ink}", None, "Fill of a chosen selection control (switch track, checkbox, radio). `ink` — neutral, not blue."),
  C("control-glyph", "{surface}", "{page}", "The check or dot drawn on `control-on` (16:1 light / 16:1 dark)."),
  C("control-track", "{line-strong}", None, "OFF track of switches and sliders."),
- C("control-track-hover", "oklch(86% 0 0)", "oklch(37% 0 0)", "OFF track on hover (arc's neutral value, kept exact)."),
+ C("control-track-hover", "oklch(86% 0 0)", "oklch(37% 0 0)", "OFF track on hover."),
  C("control-thumb", "oklch(100% 0 0)", "oklch(97% 0 0)", "Switch/slider thumb at rest: white in both themes so it reads on any track."),
  C("control-thumb-on", "oklch(100% 0 0)", "{page}", "Thumb on an ON track: white on the dark `ink` track in light; dark on the near-white ON track in dark."),
- C("control-fill", "{control-on}", "oklch(62% 0 0)", "Slider range fill. Same as `control-on`, except dark where a mid grey keeps the thumb distinct (arc's value)."),
+ C("control-fill", "{control-on}", "oklch(62% 0 0)", "Slider range fill. Same as `control-on`, except dark where a mid grey keeps the thumb distinct."),
  # charts
- C("series-1", "#1f7dcf", "#55adff", "Chart series 1 — every arc chart's first series. Blue, in step with `accent`."),
- C("series-2", "#7128a5", "#9c37be", "Chart series 2. arc's validated set: every pair clears CVD ΔE 9."),
+ C("series-1", "#1f7dcf", "#55adff", "Chart series 1 — every chart's first series. Blue, in step with `accent`."),
+ C("series-2", "#7128a5", "#9c37be", "Chart series 2. The four series are a validated set: every pair clears CVD ΔE 9."),
  C("series-3", "#e58f00", "#e66e00", "Chart series 3."),
  C("series-4", "#009e84", "#00a861", "Chart series 4."),
- # arc brand gradient stops (used by site header/footer blocks)
+ # soft gradient wash (site header/footer blocks)
  C("gradient-from", "oklch(90% .045 300)", "oklch(38% .05 300)", "Lavender stop of the soft gradient wash used by the SiteHeader/SiteFooter blocks; text on it `ink`."),
  C("gradient-to", "oklch(92% .045 65)", "oklch(40% .045 60)", "Peach stop of the same wash."),
 ]
@@ -84,20 +68,20 @@ shadows = [
  C("shadow-hairline", f"0 0 0 1px {LINE_L}", f"0 0 0 1px {LINE_D}", "A 1px `line` ring with no lift — the segmented-control thumb, flat tiles."),
  C("shadow-btn", f"0 0 0 1px {LS_L}, {SX}", "0 0 0 1px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.3)", "Secondary button: `line-strong` ring + xs lift. In dark the ring turns a faint white edge."),
  C("shadow-card", f"0 0 0 1px {LINE_L}, {SS}", "0 0 0 1px oklch(1 0 0 / 0.11), 0 1px 2px oklch(0 0 0 / 0.2), 0 2px 6px oklch(0 0 0 / 0.2)", "Cards: hairline ring baked into the shadow, so no separate border."),
- C("shadow-raised", f"0 0 0 1px {LINE_L}, {SM}", "0 0 0 1px oklch(1 0 0 / 0.13), 0 2px 10px oklch(0 0 0 / 0.22)", "Raised panels and hovered cards. arc's components also read this name."),
+ C("shadow-raised", f"0 0 0 1px {LINE_L}, {SM}", "0 0 0 1px oklch(1 0 0 / 0.13), 0 2px 10px oklch(0 0 0 / 0.22)", "Raised panels and hovered cards."),
  C("shadow-overlay", f"0 0 0 1px {LINE_L}, {SL}", "0 0 0 1px oklch(1 0 0 / 0.15), 0 8px 28px oklch(0 0 0 / 0.34)", "Menus, popovers, dialogs, the prompt bar."),
  C("shadow-inset-field", "inset 0 1px 2px oklch(0 0 0 / 0.12)", "inset 0 1px 2px oklch(0 0 0 / 0.4)", "Pressed-in fields: OTP cells, toggles' wells."),
- C("shadow-resting", SX, "0 1px 2px oklch(0 0 0 / 0.3)", "arc's resting lift (button hover). Set to beautiful-ui's smooth xs — no ring, because arc components draw their own border."),
- C("shadow-floating", SL, "0 8px 28px oklch(0 0 0 / 0.34)", "arc's floating layers (menus, popovers, sheets). beautiful-ui's smooth lg stack — no ring, arc draws the border."),
- C("control-thumb-shadow", "0 0 0 .5px oklch(0% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .14), 0 2px 6px oklch(0% 0 0 / .06)", "0 0 0 .5px oklch(0% 0 0 / .3), 0 1px 2px oklch(0% 0 0 / .35), 0 2px 6px oklch(0% 0 0 / .2)", "Switch and slider thumbs (arc's value)."),
+ C("shadow-resting", SX, "0 1px 2px oklch(0 0 0 / 0.3)", "Resting lift without a ring (button hover), for elements that draw their own border."),
+ C("shadow-floating", SL, "0 8px 28px oklch(0 0 0 / 0.34)", "Floating layers that draw their own border (menus, popovers, sheets): the smooth lg stack without a ring."),
+ C("control-thumb-shadow", "0 0 0 .5px oklch(0% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .14), 0 2px 6px oklch(0% 0 0 / .06)", "0 0 0 .5px oklch(0% 0 0 / .3), 0 1px 2px oklch(0% 0 0 / .35), 0 2px 6px oklch(0% 0 0 / .2)", "Switch and slider thumbs."),
 ]
 S = lambda n, v, u: {"name": n, "value": v, "usage": u}
-spacing = [S("space-1", ".25rem", "4px — icon-to-label gaps inside chips."), S("space-2", ".5rem", "8px — gap between controls in a row."), S("space-3", ".75rem", "12px — card padding for small primitives (beautiful's `primitive-card-pad`)."), S("space-4", "1rem", "16px — default card and dialog padding."), S("space-5", "1.25rem", "20px — section padding on mobile (gallery rail)."), S("space-6", "1.5rem", "24px — gaps between cards."), S("space-8", "2rem", "32px — block padding on landing sections."), S("space-10", "2.5rem", "40px."), S("space-12", "3rem", "48px — gap above a section heading."), S("space-16", "4rem", "64px — landing section rhythm."), S("space-20", "5rem", "80px."), S("space-24", "6rem", "96px — hero top padding.")]
-radius = [S("radius-chip", "6px", "Chips, tags, kbd, small icon tiles."), S("radius-control", "8px", "Buttons that aren't pills, inputs, menu items, segmented thumbs. arc's controls read it too (beautiful-ui's 8px replaces arc's 18px)."), S("radius-card", "10px", "Cards and tables."), S("radius-window", "14px", "Windows, dialogs, the prompt bar, landing-page frames."), S("radius-panel", "10px", "arc's menus, popovers and panels — set equal to `radius-card` so arc layers match beautiful cards."), S("radius-surface", "14px", "arc's large surfaces (sheets, hero frames) — equal to `radius-window`."), S("radius-pill", "9999px", "Pills: beautiful-ui's default button shape, badges, switches, segmented controls.")]
-fontsize = [S("text-xs", ".75rem", "12px — arc captions, badges, table meta."), S("text-sm", ".875rem", "14px — arc controls and body in components."), S("text-base", "1rem", "16px — arc field text on touch, long-form body."), S("text-lg", "1.125rem", "18px — card titles in blocks."), S("text-xl", "1.375rem", "22px — small display titles."), S("text-2xl", "1.75rem", "28px — section titles."), S("text-3xl", "2.25rem", "36px — landing section headings (Geist)."), S("text-4xl", "3.25rem", "52px — hero headings on tablet+."), S("text-5xl", "4.5rem", "72px — the largest hero heading.")]
-leading = [S("leading-display", "1.1", "Line height for Geist display headings."), S("leading-body", "1.4", "Line height for arc component text (beautiful body copy uses 1.5).")]
-tracking = [S("tracking-display", "-.03em", "Display headings: tight, Geist."), S("tracking-body", "-.01em", "Interface text — the same -0.01em beautiful-ui sets on body.")]
-controls = [S("control-height-sm", "2rem", "32px — compact controls. Arcade tightens arc's 36px toward beautiful-ui's 27–32px pills."), S("control-height-md", "2.25rem", "36px — default arc field and button height (arc: 44px)."), S("control-height-lg", "2.5rem", "40px — large CTA controls on landing pages (arc: 50px).")]
+spacing = [S("space-1", ".25rem", "4px — icon-to-label gaps inside chips."), S("space-2", ".5rem", "8px — gap between controls in a row."), S("space-3", ".75rem", "12px — card padding for small components."), S("space-4", "1rem", "16px — default card and dialog padding."), S("space-5", "1.25rem", "20px — section padding on mobile (gallery rail)."), S("space-6", "1.5rem", "24px — gaps between cards."), S("space-8", "2rem", "32px — block padding on landing sections."), S("space-10", "2.5rem", "40px."), S("space-12", "3rem", "48px — gap above a section heading."), S("space-16", "4rem", "64px — landing section rhythm."), S("space-20", "5rem", "80px."), S("space-24", "6rem", "96px — hero top padding.")]
+radius = [S("radius-chip", "6px", "Chips, tags, kbd, small icon tiles."), S("radius-control", "8px", "Buttons, inputs, menu items, segmented thumbs."), S("radius-card", "10px", "Cards and tables."), S("radius-window", "14px", "Windows, dialogs, the prompt bar, landing-page frames."), S("radius-panel", "10px", "Menus, popovers and panels — equal to `radius-card`."), S("radius-surface", "14px", "Large surfaces (sheets, hero frames) — equal to `radius-window`."), S("radius-pill", "9999px", "Pills: badges, switches, segmented controls, chips.")]
+fontsize = [S("text-xs", ".75rem", "12px — captions, badges, table meta."), S("text-sm", ".875rem", "14px — controls and body in components."), S("text-base", "1rem", "16px — field text on touch, long-form body."), S("text-lg", "1.125rem", "18px — card titles in blocks."), S("text-xl", "1.375rem", "22px — small display titles."), S("text-2xl", "1.75rem", "28px — section titles."), S("text-3xl", "2.25rem", "36px — landing section headings (Geist)."), S("text-4xl", "3.25rem", "52px — hero headings on tablet+."), S("text-5xl", "4.5rem", "72px — the largest hero heading.")]
+leading = [S("leading-display", "1.1", "Line height for Geist display headings."), S("leading-body", "1.4", "Line height for component text (body copy uses 1.5).")]
+tracking = [S("tracking-display", "-.03em", "Display headings: tight, Geist."), S("tracking-body", "-.01em", "Interface text — the same -0.01em the body uses.")]
+controls = [S("control-height-sm", "2rem", "32px — compact controls."), S("control-height-md", "2.25rem", "36px — default field and button height."), S("control-height-lg", "2.5rem", "40px — large calls to action on landing pages.")]
 fam = {"body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif", "display": "\"Geist Variable\", Geist, \"Inter Variable\", ui-sans-serif, system-ui, sans-serif", "code": "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", monospace"}
 def st(name, size, lh, w, ls=None, sample=None, usage=None, family=None):
     d = {"name": name, "fontSize": size, "lineHeight": lh, "fontWeight": w}
@@ -121,12 +105,12 @@ types = {
     st("display-3", "28px", 1.1, 500, "-0.03em", "Plans that grow with you", "Block titles, pricing headers (`text-2xl`)."),
     st("display-4", "22px", 1.1, 500, "-0.03em", "Frequently asked", "Small display titles inside blocks (`text-xl`).")]},
   {"name": "Interface", "family": "body", "styles": [
-    st("title", "21px", 1.375, 600, "-0.02em", "Beautiful UI for AI-native interfaces.", "App page titles and the gallery rail headline."),
+    st("title", "21px", 1.375, 600, "-0.02em", "Interfaces that think out loud.", "App page titles and the gallery rail headline."),
     st("heading", "17px", 1.4, 600, "-0.01em", "Approve this change?", "Card and dialog titles."),
-    st("body-lg", "16px", 1.4, 400, "-0.01em", "Every primitive is one self-contained file.", "arc field text and long-form body (`text-base`)."),
+    st("body-lg", "16px", 1.4, 400, "-0.01em", "Every component installs as plain source.", "Field text and long-form body (`text-base`)."),
     st("body", "14px", 1.5, 400, "-0.01em", "Streaming answers render word by word as tokens arrive.", "Default interface text — what `body` is set in."),
-    st("label", "13px", 1.4, 500, "-0.01em", "Run tool", "Buttons, tabs, menu items, segmented options: the most common size in beautiful-ui."),
-    st("label-sm", "12.5px", 1.4, 500, "-0.01em", "Built by Turbo", "Compact labels, nav rows, chip text."),
+    st("label", "13px", 1.4, 500, "-0.01em", "Run tool", "Buttons, tabs, menu items, segmented options: the most common interface size."),
+    st("label-sm", "12.5px", 1.4, 500, "-0.01em", "Synced 2 minutes ago", "Compact labels, nav rows, chip text."),
     st("small", "12px", 1.5, 400, "-0.01em", "Updated 2 minutes ago", "Metadata, footers, table meta."),
     st("caption", "11.5px", 1.4, 500, "-0.005em", "3 sources", "Pills, counts, tool-chip captions."),
     st("micro", "10.5px", 1.3, 500, "0", "BETA", "Tiny status tags and chart ticks; uppercase only with `ink-2` or stronger.")]},
@@ -140,11 +124,11 @@ tokens = {
  "spacing": {"tokens": spacing},
  "radius": {"tokens": radius},
  "shadow": {"tokens": shadows},
- "fontSize": {"note": "arc-library's text scale, read by its components as `var(--text-*)`. Tailwind's own `text-*` utilities used by beautiful-ui keep Tailwind's sizes.", "tokens": fontsize},
+ "fontSize": {"note": "The text scale behind the `text-*` utilities.", "tokens": fontsize},
  "lineHeight": {"tokens": leading},
  "letterSpacing": {"tokens": tracking},
- "controlHeight": {"note": "Heights of arc fields and buttons. Arcade's own choice: tightened toward beautiful-ui's density.", "tokens": controls},
- "meta": {"source": "github", "repo": "slev12397/beautiful-ui + kuratlielia/arc-library", "ref": "beautiful-ui main@44a274e; arc-library main@d2db2a9", "paths": {"tokens": ["beautiful-ui: app/globals.css", "arc-library: registry/foundation.css"], "fonts": ["@fontsource-variable/inter, geist, jetbrains-mono (latin subsets)"], "assets": [], "docs": ["beautiful-ui: README.md", "arc-library: README.md", "uiarc.dev/components/*/markdown"]}, "components": {"beautiful-ui": "components/atoms/*, components/primitives/*", "arc-library": "registry/components/*, registry/blocks/*"}, "synced": datetime.date.today().isoformat(), "blend": "beautiful-ui is the visual base (values); arc-library's semantic names are aliased onto it."}
+ "controlHeight": {"note": "Heights of fields and buttons (`h-control-*`).", "tokens": controls},
+ "meta": {"synced": datetime.date.today().isoformat(), "fonts": "@fontsource-variable/inter, geist, jetbrains-mono (latin subsets)", "css": "src/styles/tokens.css is generated from this file (pnpm tokens)"}
 }
 import os
 json.dump(tokens, open("design-system/tokens.json", "w"), indent=1, ensure_ascii=False)

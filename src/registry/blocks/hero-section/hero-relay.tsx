@@ -3,23 +3,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Check, Database, Minus, Split } from "lucide-react";
+import { Check, FolderOpen, Inbox, Minus, ScanFace, ShieldCheck, Split, Webhook } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
 import { motionTokens } from "@/lib/motion-tokens";
-import { ActionLink } from "./hero-content";
+import { cn } from "@/lib/utils";
+import { ActionLink, heroDescription, heroScreen, heroShell, heroTitle } from "./hero-content";
 import type { HeroAction } from "./hero-content";
 import { ease, heroGroup, heroRise, useHeroReducedMotion } from "./hero-motion";
-import shell from "./hero-section.module.css";
-import styles from "./hero-relay.module.css";
 
-type NodeId = "trigger" | "lookup" | "branch" | "slack" | "linear" | "warehouse";
+type NodeId = "trigger" | "checks" | "policy" | "queue" | "case" | "webhook";
 type Status = "idle" | "running" | "done" | "skipped";
 
-/** Sample events. Each one runs the same workflow; the branch decides which actions it reaches. */
+/** Sample OpsisID sessions. Each one runs the same flow; the policy table decides whether a person reviews it. */
 const EVENTS = [
-  { customer: "Northwind Labs", amount: "$4,800", plan: "Enterprise, 212 seats", routed: true, issue: "ONB-482", total: 412, ms: { lookup: 118, branch: 2, slack: 164, linear: 231, warehouse: 58 } },
-  { customer: "Tidepool", amount: "$240", plan: "Team, 9 seats", routed: false, issue: "", total: 171, ms: { lookup: 96, branch: 1, slack: 0, linear: 0, warehouse: 61 } },
-  { customer: "Halcyon Health", amount: "$12,600", plan: "Enterprise, 540 seats", routed: true, issue: "ONB-483", total: 436, ms: { lookup: 131, branch: 2, slack: 149, linear: 244, warehouse: 66 } },
+  { purpose: "rental_lister", country: "GR", checks: "3 passed, 1 running", decision: "Review: property link", routed: true, caseId: "Case 482", total: 412, ms: { checks: 118, policy: 2, queue: 164, case: 231, webhook: 58 } },
+  { purpose: "rental_seeker", country: "PL", checks: "Email and phone passed", decision: "Approved at level 0", routed: false, caseId: "", total: 171, ms: { checks: 96, policy: 1, queue: 0, case: 0, webhook: 61 } },
+  { purpose: "aml_cdd", country: "GR", checks: "Sanctions check passed", decision: "Review: decision case", routed: true, caseId: "Case 483", total: 436, ms: { checks: 131, policy: 2, queue: 149, case: 244, webhook: 66 } },
 ] as const;
 type RelayEvent = (typeof EVENTS)[number];
 
@@ -29,12 +28,12 @@ type RelayEvent = (typeof EVENTS)[number];
  */
 const PHASES = [900, 420, 380, 640, 380, 360, 440, 760, 2800];
 const DONE = PHASES.length - 1;
-const STEPS: Record<NodeId, [start: number, end: number]> = { trigger: [1, 2], lookup: [3, 4], branch: [5, 6], slack: [7, 8], linear: [7, 8], warehouse: [7, 8] };
-const ACTIONS = ["slack", "linear", "warehouse"] as const;
+const STEPS: Record<NodeId, [start: number, end: number]> = { trigger: [1, 2], checks: [3, 4], policy: [5, 6], queue: [7, 8], case: [7, 8], webhook: [7, 8] };
+const ACTIONS = ["queue", "case", "webhook"] as const;
 
 function statusOf(id: NodeId, phase: number, event: RelayEvent): Status {
   const [start, end] = STEPS[id];
-  if ((id === "slack" || id === "linear") && !event.routed && phase >= 6) return "skipped";
+  if ((id === "queue" || id === "case") && !event.routed && phase >= 6) return "skipped";
   return phase < start ? "idle" : phase < end ? "running" : "done";
 }
 
@@ -43,21 +42,21 @@ type Box = { x: number; y: number; w: number; h: number };
 const LAYOUTS = {
   wide: {
     width: 640, height: 524, summary: 480,
-    nodes: { trigger: { x: 170, y: 0, w: 300, h: 60 }, lookup: { x: 170, y: 112, w: 300, h: 60 }, branch: { x: 170, y: 224, w: 300, h: 60 }, slack: { x: 0, y: 356, w: 200, h: 84 }, linear: { x: 220, y: 356, w: 200, h: 84 }, warehouse: { x: 440, y: 356, w: 200, h: 84 } } as Record<NodeId, Box>,
+    nodes: { trigger: { x: 170, y: 0, w: 300, h: 60 }, checks: { x: 170, y: 112, w: 300, h: 60 }, policy: { x: 170, y: 224, w: 300, h: 60 }, queue: { x: 0, y: 356, w: 200, h: 84 }, case: { x: 220, y: 356, w: 200, h: 84 }, webhook: { x: 440, y: 356, w: 200, h: 84 } } as Record<NodeId, Box>,
   },
   narrow: {
     width: 344, height: 316, summary: 0,
-    nodes: { trigger: { x: 0, y: 0, w: 344, h: 52 }, lookup: { x: 0, y: 78, w: 344, h: 52 }, branch: { x: 0, y: 156, w: 344, h: 52 }, slack: { x: 0, y: 244, w: 108, h: 72 }, linear: { x: 118, y: 244, w: 108, h: 72 }, warehouse: { x: 236, y: 244, w: 108, h: 72 } } as Record<NodeId, Box>,
+    nodes: { trigger: { x: 0, y: 0, w: 344, h: 52 }, checks: { x: 0, y: 78, w: 344, h: 52 }, policy: { x: 0, y: 156, w: 344, h: 52 }, queue: { x: 0, y: 244, w: 108, h: 72 }, case: { x: 118, y: 244, w: 108, h: 72 }, webhook: { x: 236, y: 244, w: 108, h: 72 } } as Record<NodeId, Box>,
   },
 };
 type Layout = (typeof LAYOUTS)[keyof typeof LAYOUTS];
 
 const EDGES: { from: NodeId; to: NodeId; phase: number }[] = [
-  { from: "trigger", to: "lookup", phase: 2 },
-  { from: "lookup", to: "branch", phase: 4 },
-  { from: "branch", to: "slack", phase: 6 },
-  { from: "branch", to: "linear", phase: 6 },
-  { from: "branch", to: "warehouse", phase: 6 },
+  { from: "trigger", to: "checks", phase: 2 },
+  { from: "checks", to: "policy", phase: 4 },
+  { from: "policy", to: "queue", phase: 6 },
+  { from: "policy", to: "case", phase: 6 },
+  { from: "policy", to: "webhook", phase: 6 },
 ];
 
 function edgePath(layout: Layout, from: NodeId, to: NodeId) {
@@ -68,12 +67,15 @@ function edgePath(layout: Layout, from: NodeId, to: NodeId) {
 }
 
 const RESULTS: Record<(typeof ACTIONS)[number], (event: RelayEvent) => string> = {
-  slack: event => `Sent in ${event.ms.slack} ms`,
-  linear: event => `${event.issue} in ${event.ms.linear} ms`,
-  warehouse: event => `Saved in ${event.ms.warehouse} ms`,
+  queue: event => `Queued in ${event.ms.queue} ms`,
+  case: event => `${event.caseId} in ${event.ms.case} ms`,
+  webhook: event => `Delivered in ${event.ms.webhook} ms`,
 };
 
-const logo = (name: string) => <span className={styles.logo} aria-hidden="true" style={{ display: "grid", placeItems: "center", borderRadius: 6, background: "var(--surface-muted)", color: "var(--text-secondary)", font: "600 11px/1 var(--font-body)", backgroundImage: "none" }}>{name[0]!.toUpperCase()}</span>;
+const glyph = "text-ink-2";
+const STATUS_LABEL: Record<Status, string> = { idle: "Waiting", running: "Running", done: "Done", skipped: "Skipped" };
+const mono = "font-code";
+const spinner = "block size-[13px] flex-none animate-[spin_.7s_linear_infinite] rounded-full border-[1.5px] border-[color-mix(in_oklab,var(--accent)_22%,transparent)] border-t-accent motion-reduce:animate-none";
 
 export interface HeroRelayProps {
   primaryAction?: HeroAction;
@@ -83,12 +85,12 @@ export interface HeroRelayProps {
 }
 
 /**
- * Split hero, one full screen: the copy beside a live workflow graph on a dotted canvas. Sample Stripe events arrive on their
- * own and run the workflow node by node; the data draws along each edge, the branch decides which actions run, and every step
- * reports its time. "Send test event" runs the next sample at once. The run pauses off screen, and under reduced motion each
+ * Split hero, one full screen: the copy beside a live flow graph on a dotted canvas. Sample OpsisID sessions arrive on their
+ * own and run the flow node by node; the data draws along each edge, the policy table decides which actions run, and every step
+ * reports its time. "Send test session" runs the next sample at once. The run pauses off screen, and under reduced motion each
  * event shows its finished run without playing.
  */
-export function HeroRelay({ primaryAction = { label: "Start building", doneLabel: "Workspace created" }, secondaryAction = { label: "Read the docs", doneLabel: "Opening docs" }, animateIn = true, className }: HeroRelayProps) {
+export function HeroRelay({ primaryAction = { label: "Ask for a quote", doneLabel: "Request sent" }, secondaryAction = { label: "Read the docs", doneLabel: "Opening docs" }, animateIn = true, className }: HeroRelayProps) {
   const item = heroRise;
   const reduced = useHeroReducedMotion();
   const root = useRef<HTMLElement>(null);
@@ -143,40 +145,48 @@ export function HeroRelay({ primaryAction = { label: "Start building", doneLabel
   const narrow = mode === "narrow";
 
   // Reduced motion: Motion skips every transform (rise, tilt entrance); opacity still fades briefly.
-  return <MotionConfig reducedMotion="user"><section ref={root} className={[shell.hero, shell.screen, styles.hero, className].filter(Boolean).join(" ")}>
-    <div className={styles.inner}>
-      <motion.div className={styles.copy} variants={heroGroup} initial={animateIn ? "hidden" : false} animate="shown">
-        <motion.h1 variants={item} className={[shell.title, styles.title].join(" ")}>Every event, handled in milliseconds</motion.h1>
-        <motion.p variants={item} className={[shell.description, styles.description].join(" ")}>Relay turns webhooks from Stripe, GitHub and Postgres into typed workflows with retries, branches and a trace of every run. Write steps in TypeScript, or wire them on the canvas.</motion.p>
-        <motion.div variants={item} className={styles.actions}>
+  // The whole hero is a workflow canvas: a dot grid fills the screen, strongest behind the graph, and the copy sits on its quiet side.
+  return <MotionConfig reducedMotion="user"><section ref={root} className={cn(
+    heroShell, heroScreen,
+    "isolate grid items-center bg-[color-mix(in_oklab,var(--accent)_2%,var(--page))]",
+    "[--dot:color-mix(in_oklab,var(--ink)_13%,transparent)] [--node-shadow:0_1px_1px_rgb(20_24_40/.04),0_8px_24px_-12px_rgb(20_24_40/.14)] [--wire:color-mix(in_oklab,var(--ink)_17%,transparent)]",
+    "dark:[--dot:color-mix(in_oklab,var(--ink)_17%,transparent)] dark:[--node-shadow:inset_0_1px_0_color-mix(in_oklab,var(--ink)_7%,transparent),0_12px_32px_-14px_rgb(0_0_0/.7)] dark:[--wire:color-mix(in_oklab,var(--ink)_20%,transparent)]",
+    "before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(circle_at_1px_1px,var(--dot)_1px,transparent_1.5px)] before:bg-[length:22px_22px] before:content-[''] before:[mask-image:radial-gradient(70%_80%_at_72%_52%,#000_30%,transparent_85%)] @max-[900px]/hero:before:[mask-image:radial-gradient(90%_60%_at_50%_78%,#000_30%,transparent_85%)]",
+    className,
+  )}>
+    <div className="mx-auto box-border grid w-full max-w-[1320px] grid-cols-[minmax(0,.92fr)_minmax(0,1fr)] items-center gap-16 px-10 pt-[clamp(88px,12svh,120px)] pb-12 @max-[900px]/hero:grid-cols-[minmax(0,1fr)] @max-[900px]/hero:gap-10 @max-[560px]/hero:gap-8 @max-[560px]/hero:px-4 @max-[560px]/hero:pt-20 @max-[560px]/hero:pb-6">
+      <motion.div className="grid justify-items-start gap-5 text-left @max-[560px]/hero:gap-4" variants={heroGroup} initial={animateIn ? "hidden" : false} animate="shown">
+        <motion.h1 variants={item} className={cn("text-[length:clamp(2.5rem,1.2rem+4.6cqi,4.5rem)]", heroTitle, "max-w-[12ch]")}>Identity checks, decided by your policy</motion.h1>
+        <motion.p variants={item} className={cn(heroDescription, "max-w-[500px]")}>OpsisID verifies people by eID or by ID document and selfie, then your policy table decides. Cases that need a person go to your review queue, and every decision returns by signed webhook.</motion.p>
+        <motion.div variants={item} className="mt-3 flex flex-wrap gap-3 @max-[560px]/hero:mt-1 @max-[560px]/hero:w-full @max-[560px]/hero:*:flex-auto">
           <ActionLink action={primaryAction} kind="primary" />
           <ActionLink action={secondaryAction} kind="secondary" />
         </motion.div>
-        <motion.p variants={item} className={styles.fine}>Free for 10,000 runs a month. No card needed.</motion.p>
+        <motion.p variants={item} className="m-0 text-(length:--text-sm) text-ink-3">EU only. A model never decides a case.</motion.p>
       </motion.div>
 
       <motion.div
-        className={styles.canvas}
+        className="grid min-w-0 justify-items-center gap-4 @max-[560px]/hero:gap-3"
         initial={animateIn ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: ease.enter, delay: .28 }}
       >
-        <div className={styles.toolbar}>
-          <span className={styles.file}><i className={styles.live} data-on={visible || reduced || undefined} aria-hidden="true" />on-invoice-paid.ts</span>
-          <Button variant="secondary" size="sm" onClick={sendTest}>Send test event</Button>
+        <div className="flex w-[min(100%,640px)] items-center justify-between gap-3">
+          <span className={cn("inline-flex min-w-0 items-center gap-2 text-[13px] text-ink-2", mono)}><i className="size-[7px] flex-none rounded-full bg-ink-3 transition-[background-color] duration-standard ease-standard data-on:bg-green motion-reduce:transition-none" data-on={visible || reduced || undefined} aria-hidden="true" />policy 2026-10-14.1</span>
+          <Button variant="secondary" size="sm" onClick={sendTest}>Send test session</Button>
         </div>
-        <div ref={stage} className={styles.stage} style={{ height: layout.height * scale }}>
-          <div className={styles.graph} role="group" aria-label={`Relay workflow, sample run for ${event.customer}`} style={{ width: layout.width, height: layout.height, transform: `scale(${scale})` }}>
-            <svg className={styles.edges} width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
+        <div ref={stage} className="relative w-[min(100%,640px)]" style={{ height: layout.height * scale }}>
+          <figure className="absolute top-0 left-1/2 m-0 origin-top -translate-x-1/2" aria-label={`OpsisID flow, sample session for ${event.purpose}`} style={{ width: layout.width, height: layout.height, transform: `scale(${scale})` }}>
+            <svg className="absolute inset-0 overflow-visible" width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
               {EDGES.map(edge => {
                 const d = edgePath(layout, edge.from, edge.to);
                 const skipped = status(edge.to) === "skipped";
                 const lit = phase >= edge.phase && !skipped;
                 return <g key={`${edge.from}-${edge.to}`}>
-                  <path d={d} className={styles.wire} data-skipped={skipped || undefined} />
+                  <path d={d} className={cn("fill-none stroke-(--wire) stroke-[1.25]", skipped && "opacity-70 [stroke-dasharray:3_4]")} data-skipped={skipped || undefined} />
                   <motion.path
                     d={d}
-                    className={styles.flow}
+                    className="fill-none stroke-accent stroke-[1.75] [stroke-linecap:round]"
                     initial={false}
                     animate={{ pathLength: lit ? 1 : 0, opacity: lit ? 1 : 0 }}
                     transition={lit && !reduced ? { pathLength: { duration: PHASES[edge.phase]! / 1000, ease: ease.inOut }, opacity: { duration: .08 } } : { duration: 0 }}
@@ -185,37 +195,37 @@ export function HeroRelay({ primaryAction = { label: "Start building", doneLabel
               })}
             </svg>
 
-            <RelayNode box={layout.nodes.trigger} status={status("trigger")} icon={logo("stripe-color")} title="Invoice paid" sub={`${event.customer}, ${event.amount}`} />
-            <RelayNode box={layout.nodes.lookup} status={status("lookup")} icon={logo("hubspot-color")} title="Find account in HubSpot" sub={status("lookup") === "done" ? event.plan : "Plan, seats and owner"} meta={`${event.ms.lookup} ms`} />
-            <RelayNode box={layout.nodes.branch} status={status("branch")} icon={<Split size={17} strokeWidth={1.75} className={styles.glyph} aria-hidden="true" />} title="Amount over $1,000" sub={status("branch") === "done" ? event.routed ? "Yes, alert the team" : "No, record only" : "Condition"} meta={`${event.ms.branch} ms`} />
+            <RelayNode box={layout.nodes.trigger} status={status("trigger")} icon={<ScanFace size={16} strokeWidth={1.75} className={glyph} aria-hidden="true" />} title="Session submitted" sub={`${event.purpose}, ${event.country}`} />
+            <RelayNode box={layout.nodes.checks} status={status("checks")} icon={<ShieldCheck size={16} strokeWidth={1.75} className={glyph} aria-hidden="true" />} title="Run the checks" sub={status("checks") === "done" ? event.checks : "Email, phone, name and ID"} meta={`${event.ms.checks} ms`} />
+            <RelayNode box={layout.nodes.policy} status={status("policy")} icon={<Split size={17} strokeWidth={1.75} className={glyph} aria-hidden="true" />} title="Policy table" sub={status("policy") === "done" ? event.decision : "Decision"} meta={`${event.ms.policy} ms`} />
             {ACTIONS.map(id => {
               const s = status(id);
               const copy = {
-                slack: { icon: logo("slack-color"), title: narrow ? "Slack" : "Post to #revenue", waiting: "Slack" },
-                linear: { icon: logo("linear-color"), title: narrow ? "Linear" : "Create Linear issue", waiting: "Onboarding team" },
-                warehouse: { icon: <Database size={16} strokeWidth={1.75} className={styles.glyph} aria-hidden="true" />, title: narrow ? "Warehouse" : "Save to warehouse", waiting: "Postgres" },
+                queue: { icon: <Inbox size={16} strokeWidth={1.75} className={glyph} aria-hidden="true" />, title: narrow ? "Queue" : "Add to review queue", waiting: "Rentals GR" },
+                case: { icon: <FolderOpen size={16} strokeWidth={1.75} className={glyph} aria-hidden="true" />, title: narrow ? "Case" : "Open a case", waiting: "Reviewer" },
+                webhook: { icon: <Webhook size={16} strokeWidth={1.75} className={glyph} aria-hidden="true" />, title: narrow ? "Webhook" : "Send signed webhook", waiting: "Opsisid-Signature" },
               }[id];
               const sub = s === "skipped" ? "Skipped" : s === "done" ? narrow ? `${event.ms[id]} ms` : RESULTS[id](event) : s === "running" ? "Running" : narrow ? "Waiting" : copy.waiting;
               return <RelayNode key={id} box={layout.nodes[id]} compact status={s} icon={copy.icon} title={copy.title} sub={sub} />;
             })}
 
-            {!narrow && <div className={styles.summary} style={{ top: layout.summary, width: layout.width }}>
-              <span className={styles.event}><code>invoice.paid</code><span>Run <span className={styles.num}>{run.count.toLocaleString("en-US")}</span></span></span>
+            {!narrow && <div className="absolute left-0 flex h-11 items-center justify-between gap-3 border-t border-line-soft px-0.5 text-[13px] text-ink-3" style={{ top: layout.summary, width: layout.width }}>
+              <span className="inline-flex items-center gap-3"><code className={cn("rounded-chip border border-line-soft bg-surface px-[7px] py-px text-(length:--text-xs) text-ink-2", mono)}>{event.purpose}</code><span>Session <span className="tabular-nums">{run.count.toLocaleString("en-US")}</span></span></span>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={phase === DONE ? `done-${run.count}` : phase === 0 ? "waiting" : "running"}
-                  className={styles.result}
+                  className={cn("inline-flex items-center gap-[7px]", phase === DONE && "text-ink [&_svg]:text-green")}
                   data-done={phase === DONE || undefined}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: motionTokens.duration.fast, ease: ease.standard }}
                 >
-                  {phase === DONE ? <><Check size={14} strokeWidth={2} aria-hidden="true" /><span>Completed in <span className={styles.num}>{event.total} ms</span></span></> : phase === 0 ? "Waiting for the next event" : <><i className={styles.spinner} aria-hidden="true" />Running</>}
+                  {phase === DONE ? <><Check size={14} strokeWidth={2} aria-hidden="true" /><span>Completed in <span className="tabular-nums">{event.total} ms</span></span></> : phase === 0 ? "Waiting for the next event" : <><i className={spinner} aria-hidden="true" />Running</>}
                 </motion.span>
               </AnimatePresence>
             </div>}
-          </div>
+          </figure>
         </div>
       </motion.div>
     </div>
@@ -223,26 +233,39 @@ export function HeroRelay({ primaryAction = { label: "Start building", doneLabel
 }
 
 function RelayNode({ box, status, icon, title, sub, meta, compact = false }: { box: Box; status: Status; icon: ReactNode; title: string; sub: string; meta?: string; compact?: boolean }) {
-  return <div className={styles.node} data-status={status} data-compact={compact || undefined} style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
-    <span className={styles.icon}>{icon}</span>
-    <span className={styles.text}>
-      <strong>{title}</strong>
-      <small>{sub}</small>
+  // A node: what the step is, what it found, and its state. The running step takes the accent; compact nodes (the three
+  // actions) put the icon and state on top and the name and its result under them.
+  return <div
+    className={cn(
+      "absolute flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3.5 text-[13px] leading-[1.3] shadow-(--node-shadow) transition-[border-color,opacity,background-color] duration-standard ease-standard motion-reduce:transition-none",
+      status === "running" && "border-[color-mix(in_oklab,var(--accent)_70%,var(--line))] bg-[color-mix(in_oklab,var(--accent)_4%,var(--surface))]",
+      status === "skipped" && "opacity-50 shadow-none",
+      compact && "grid grid-cols-[1fr_auto] grid-rows-[auto_auto] content-center gap-x-1 gap-y-2 px-3.5 @max-[560px]/hero:gap-y-1.5 @max-[560px]/hero:px-2.5",
+    )}
+    data-status={status}
+    data-compact={compact || undefined}
+    style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+  >
+    <span className="grid size-5 flex-none place-items-center">{icon}</span>
+    <span className={cn("grid min-w-0 flex-1", compact && "col-span-full")}>
+      <strong className="truncate font-medium">{title}</strong>
+      <small className="truncate text-(length:--text-xs) text-ink-3">{sub}</small>
     </span>
-    <span className={styles.state}>
+    <span className={cn("grid flex-none justify-items-end", compact && "col-start-2 row-start-1")}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={status}
-          className={styles.stateInner}
+          className="inline-flex items-center gap-1.5"
           initial={{ opacity: 0, scale: .6 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: .6 }}
           transition={motionTokens.spring.snappy}
         >
-          {status === "running" ? <i className={styles.spinner} role="img" aria-label="Running" />
-            : status === "done" ? <>{meta && <span className={styles.meta}>{meta}</span>}<Check size={14} strokeWidth={2} className={styles.check} role="img" aria-label="Done" /></>
-            : status === "skipped" ? <Minus size={14} strokeWidth={2} className={styles.skip} role="img" aria-label="Skipped" />
-            : <i className={styles.pending} role="img" aria-label="Waiting" />}
+          {status === "running" ? <i className={spinner} aria-hidden="true" />
+            : status === "done" ? <>{meta && <span className="text-(length:--text-xs) text-ink-3 tabular-nums">{meta}</span>}<Check size={14} strokeWidth={2} className="text-green" aria-hidden="true" /></>
+            : status === "skipped" ? <Minus size={14} strokeWidth={2} className="text-ink-3" aria-hidden="true" />
+            : <i className="block size-2.5 rounded-full border-[1.5px] border-(--wire)" aria-hidden="true" />}
+          <span className="sr-only">{STATUS_LABEL[status]}</span>
         </motion.span>
       </AnimatePresence>
     </span>

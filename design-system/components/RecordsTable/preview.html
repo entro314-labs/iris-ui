@@ -15,18 +15,18 @@
 <script>
   var A = window.Arcade, h = React.createElement;
 
-  // Tags reuse the component's built-in palette names (B2B, B2C, Wholesale, Imports, Local, Seasonal, Catering).
+  // FundDaddy firms (fictional); tags use the component's stage and focus palette.
   var rows = [
-    { id: 'northwind', name: 'Northwind Logistics — Rotterdam', tags: ['B2B', 'Imports'], last: '2 days ago', strength: 'strong', website: 'northwind.example.com' },
-    { id: 'halden', name: 'Halden Health — Oslo', tags: ['B2B', 'Local'], last: '9 days ago', strength: 'strong', website: 'halden.example.com' },
-    { id: 'quill', name: 'Quill Studio — Lisbon', tags: ['B2C', 'Seasonal'], last: '3 weeks ago', strength: 'weak', website: 'quill.example.com' },
-    { id: 'brightline', name: 'Brightline Freight — Chicago', tags: ['B2B', 'Wholesale'], last: '15 days ago', strength: 'weak', website: 'brightline.example.com' },
-    { id: 'fernway', name: 'Fernway Travel — Auckland', tags: ['B2C', 'Catering'], last: '2 months ago', strength: 'veryweak', website: 'fernway.example.com' },
-    { id: 'ostra', name: 'Ostra Foods — Gdansk', tags: ['Wholesale', 'Imports'], last: 'over 1 year ago', strength: 'veryweak' },
-    { id: 'meridian', name: 'Meridian Labs — Toronto', tags: ['B2B', 'Local', 'Seasonal'], last: '4 days ago', strength: 'strong', website: 'meridian.example.com' },
-    { id: 'larkspur', name: 'Larkspur Media — Austin', tags: ['B2C'], last: 'No contact', strength: 'none', website: 'larkspur.example.com' },
-    { id: 'tidewater', name: 'Tidewater Energy — Perth', tags: ['B2B', 'Wholesale'], last: '5 months ago', strength: 'veryweak', website: 'tidewater.example.com' },
-    { id: 'kestrel', name: 'Kestrel Robotics — Munich', tags: ['B2B', 'Imports'], last: '18 days ago', strength: 'weak', website: 'kestrel.example.com' }
+    { id: 'halcyon-ridge', name: 'Halcyon Ridge Ventures — Berlin', tags: ['Seed', 'SaaS'], last: '2 days ago', strength: 'strong', website: 'halcyonridge.example' },
+    { id: 'aegean-seed', name: 'Aegean Seed Partners — Athens', tags: ['Seed', 'B2B'], last: '9 days ago', strength: 'strong', website: 'aegeanseed.example' },
+    { id: 'northlight', name: 'Northlight Angels — Copenhagen', tags: ['Pre-seed', 'Climate'], last: '3 weeks ago', strength: 'weak', website: 'northlight.example' },
+    { id: 'kiln-street', name: 'Kiln Street Labs — Amsterdam', tags: ['Pre-seed', 'Generalist'], last: '15 days ago', strength: 'weak', website: 'kilnstreet.example' },
+    { id: 'ferrovia', name: 'Ferrovia Growth — Milan', tags: ['Growth', 'Fintech'], last: '2 months ago', strength: 'veryweak', website: 'ferrovia.example' },
+    { id: 'morrow', name: 'Morrow Corporate Ventures — Paris', tags: ['Series A', 'Mobility'], last: 'over 1 year ago', strength: 'veryweak' },
+    { id: 'quayside', name: 'Quayside Fund — Dublin', tags: ['Series A', 'AI/ML', 'DevTools'], last: '4 days ago', strength: 'strong', website: 'quayside.example' },
+    { id: 'saltmarsh', name: 'Saltmarsh Seed — Lisbon', tags: ['Pre-seed'], last: 'No contact', strength: 'none', website: 'saltmarsh.example' },
+    { id: 'pebble-coast', name: 'Pebble Coast Capital — Porto', tags: ['Seed', 'Fintech'], last: '5 months ago', strength: 'veryweak', website: 'pebblecoast.example' },
+    { id: 'ironleaf', name: 'Ironleaf Partners — Munich', tags: ['Series A', 'Mobility'], last: '18 days ago', strength: 'weak', website: 'ironleaf.example' }
   ];
 
   function Demo() {

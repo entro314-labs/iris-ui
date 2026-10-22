@@ -26,8 +26,8 @@
   function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
   function Demo() {
     return h(React.Fragment, null,
-      group('Message actions — point at an icon to expand it', h(A.ExpandingButtonGroup, {
-        label: 'Message actions',
+      group('Letter actions — point at an icon to expand it', h(A.ExpandingButtonGroup, {
+        label: 'Letter actions',
         items: [
           { id: 'reply', label: 'Reply', icon: ic(REPLY) },
           { id: 'archive', label: 'Archive', doneLabel: 'Archived', icon: ic(ARCHIVE), onSelect: function () { return wait(500); } },
@@ -37,7 +37,7 @@
         ]
       })),
       group('Small, a different action at rest', h(A.ExpandingButtonGroup, {
-        label: 'Response actions', size: 'sm', defaultExpanded: 'regenerate',
+        label: 'Draft actions', size: 'sm', defaultExpanded: 'regenerate',
         items: [
           { id: 'copy', label: 'Copy', doneLabel: 'Copied', icon: ic(COPY) },
           { id: 'edit', label: 'Edit', icon: ic(EDIT) },

@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./waffle-chart.module.css";
+import { cn } from "@/lib/utils";
 
 export interface WaffleCategory {
   /** Stable identity. Cells keep following their category when the data changes, so a new dataset flows instead of repainting. */
@@ -52,6 +52,9 @@ const GAP = 3;
 const SHADES = [40, 20, 30, 14];
 /** A second, colour-free channel: neutral categories cycle through square, round, and framed cells, so neighbours differ in shape as well as lightness. */
 const SHAPES = ["square", "round", "framed"] as const;
+/** Shape is the colour-free second channel: a cell morphs between these as it changes category. */
+const cellShape = { square: "", round: "rounded-[50%]", framed: "[--inner:inset_0_0_0_2.5px_var(--cell),inset_0_0_0_3.25px_var(--surface)]" } as const;
+const swatchShape = { square: "", round: "rounded-[50%]", framed: "shadow-[inset_0_0_0_2px_var(--cell),inset_0_0_0_3px_var(--surface)]" } as const;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
@@ -164,7 +167,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
     if (item.color) return item.color;
     if (key === accent) return "var(--series-1)";
     const rank = data.filter(entry => entry.key !== accent).findIndex(entry => entry.key === key);
-    return rank < 3 ? `var(--series-${rank + 2})` : `color-mix(in oklab, var(--foreground) ${SHADES[(rank - 3) % SHADES.length]}%, var(--surface))`;
+    return rank < 3 ? `var(--series-${rank + 2})` : `color-mix(in oklab, var(--ink) ${SHADES[(rank - 3) % SHADES.length]}%, var(--surface))`;
   };
 
   const shapeOf = (key: string | null) => {
@@ -241,10 +244,12 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
   const shownX = reduced ? tipX : glideX, shownY = reduced ? tipY : glideY;
   const settle = reduced ? { duration: 0 } : spring.morph;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} data-legend={legend || undefined}>
-    <div className={styles.body}>
-    <div className={styles.board}>
-      <div ref={grid} className={styles.grid} style={{ height: height || undefined, aspectRatio: height ? undefined : `${columns} / ${rows}` }} data-active={active ? true : undefined}
+  return <figure ref={figure} className={cn("@container relative m-0 min-w-0 font-body tracking-body text-ink", className)} aria-label={label} data-legend={legend || undefined}>
+    <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-6", legend && "@min-[420px]:grid-cols-[minmax(0,232px)_minmax(0,1fr)] @min-[420px]:gap-6")}>
+    <div className="min-w-0">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys */}
+      <div ref={grid} className="relative mx-auto w-full max-w-[300px] cursor-default touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]" style={{ height: height || undefined, aspectRatio: height ? undefined : `${columns} / ${rows}` }} data-active={active ? true : undefined}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a focusable chart widget; <fieldset> would add form semantics
         role="group" tabIndex={empty ? -1 : 0} aria-roledescription="waffle chart" aria-label={`${label}. ${count} cells. Use arrow keys to move between cells, Page Up and Page Down to jump between categories.`}
         onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={event => { if (event.pointerType !== "mouse") setPointer(null); }} onPointerCancel={() => setPointer(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setPointer(null); }}
         onKeyDown={onKeyDown} onBlur={() => setPointer(null)} onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setPointer(current => current ?? pointAt(0)); }}>
@@ -256,7 +261,8 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
           const shown = inView || reduced;
           // A travelling cell dips while it flies, so the flow reads as cells lifting out of one block and landing in another.
           const dip = travel ? [1, .62 + (version % 2) * .001, 1] : 1;
-          return <motion.span key={cell.id} className={styles.cell} aria-hidden="true"
+          // Each cell is one unit. Its colour changes mid-flight with the same stagger as its travel; outside the active category it steps back.
+          return <motion.span key={cell.id} className={cn("absolute top-0 left-0 rounded-[22%] bg-(--cell) shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", cellShape[shapeOf(cell.key)], active && !on && "opacity-26! [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-standard)_var(--ease-standard)]", pointer?.slot === cell.slot && "[--outer:0_0_0_2px_var(--surface),0_0_0_3.5px_color-mix(in_oklab,var(--ink)_55%,transparent)]")} aria-hidden="true"
             data-on={on || undefined} data-cursor={pointer?.slot === cell.slot || undefined} data-empty={cell.key === null || undefined} data-shape={shapeOf(cell.key)}
             style={{ width: size, height: size, "--cell": colorOf(cell.key), "--delay": `${delay}s` } as CSSProperties}
             initial={reduced ? false : { x, y, scale: .4, opacity: 0 }}
@@ -268,31 +274,32 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
             }} />;
         })}
       </div>
-      {!empty && <motion.div ref={tip} className={styles.tooltip} data-shown={pointer ? true : undefined} style={{ x: shownX, y: shownY }} aria-hidden="true">
-        <p className={styles.tipRow}>
-          <span className={styles.tipSwatch} data-shape={shapeOf(reading?.key ?? null)} style={{ "--cell": colorOf(reading?.key ?? null) } as CSSProperties} />
-          <span className={styles.tipName}>{reading?.label ?? ""}</span>
-          <span className={styles.tipValue}>{reading ? `${share(reading).toFixed(decimals)}%` : ""}</span>
+      {!empty && <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[150px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-2 shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", pointer ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} data-shown={pointer ? true : undefined} style={{ x: shownX, y: shownY }} aria-hidden="true">
+        <p className="m-0 flex min-w-0 items-center gap-2 text-sm leading-[1.3]">
+          <span className={cn("size-[10px] flex-none rounded-[3px] bg-(--cell) transition-[background-color] duration-fast ease-standard motion-reduce:transition-none", swatchShape[shapeOf(reading?.key ?? null)])} data-shape={shapeOf(reading?.key ?? null)} style={{ "--cell": colorOf(reading?.key ?? null) } as CSSProperties} />
+          <span className="min-w-0 flex-1 truncate text-ink-2">{reading?.label ?? ""}</span>
+          <span className="ml-2 flex-none font-medium tabular-nums">{reading ? `${share(reading).toFixed(decimals)}%` : ""}</span>
         </p>
-        <p className={styles.tipMeta}>{reading ? format(reading.value, reading) : ""}</p>
+        <p className="my-0 mr-0 ml-[18px] text-xs leading-body whitespace-nowrap text-ink-3 tabular-nums">{reading ? format(reading.value, reading) : ""}</p>
       </motion.div>}
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
+      {empty && <p className="m-0 grid min-h-40 place-items-center text-(length:--text-sm) text-ink-3">{emptyLabel}</p>}
     </div>
-    {legend && !empty && <ul className={styles.legend} aria-label={`${label} categories`} onPointerLeave={() => setPreview(null)}>
+    {/* The legend doubles as the reading: each share rolls to its new value. Below the side-by-side layout it reads as one list that shares the grid's measure, its row padding hanging outside so swatches and shares line up with the cell edges. */}
+    {legend && !empty && <ul className="m-0 grid min-w-0 list-none grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-2 gap-y-0.5 p-0 @min-[420px]:grid-cols-[minmax(0,1fr)] [@container(max-width:419px)]:mx-[max(-10px,calc((100%-320px)/2))] [@container(max-width:419px)]:grid-cols-[minmax(0,1fr)]" aria-label={`${label} categories`} onPointerLeave={() => setPreview(null)}>
       {data.map(item => <li key={item.key}>
-        <button type="button" className={styles.item} aria-pressed={pinned === item.key} data-on={active === item.key || undefined} data-dim={(active !== null && active !== item.key) || undefined}
+        <button type="button" className={cn("grid min-h-9 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-[12px] border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:[transform:scale(.98)] motion-reduce:transition-none", active === item.key || pinned === item.key ? "text-ink" : "text-ink-2", active === item.key && "bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]", active !== null && active !== item.key && "opacity-50")} aria-pressed={pinned === item.key} data-on={active === item.key || undefined} data-dim={(active !== null && active !== item.key) || undefined}
           onClick={() => setPinned(pinned === item.key ? null : item.key)}
           onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(item.key); }} onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(item.key); }} onBlur={() => setPreview(null)}>
-          <span className={styles.swatch} data-shape={shapeOf(item.key)} style={{ "--cell": colorOf(item.key) } as CSSProperties} aria-hidden="true" />
-          <span className={styles.itemLabel}>{item.label}</span>
-          <span className={styles.itemShare}><Rolling value={share(item)} decimals={decimals} reduced={reduced} /></span>
+          <span className={cn("size-[10px] rounded-[3px] bg-(--cell)", swatchShape[shapeOf(item.key)])} data-shape={shapeOf(item.key)} style={{ "--cell": colorOf(item.key) } as CSSProperties} aria-hidden="true" />
+          <span className="min-w-0 truncate">{item.label}</span>
+          <span className="min-w-[3.2em] text-right text-(length:--text-base) font-medium text-ink tabular-nums"><Rolling value={share(item)} decimals={decimals} reduced={reduced} /></span>
         </button>
       </li>)}
     </ul>}
     </div>
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
-    <p className={styles.srOnly}>{summary}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
+    <p className="sr-only">{summary}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">Category</th><th scope="col">Value</th><th scope="col">Share</th><th scope="col">Cells</th></tr></thead>
       <tbody>{data.map((item, index) => <tr key={item.key}><th scope="row">{item.label}</th><td>{format(item.value, item)}</td><td>{share(item).toFixed(decimals)}%</td><td>{counts[index]}</td></tr>)}</tbody>

@@ -9,7 +9,7 @@ for m in re.finditer(r'export \{ ([^}]+) \} from "\./([^"]+)";', idx):
         specs.append((mm.group(1), mm.group(2) or mm.group(1)))
     mods.append((m.group(2), specs))
 cards = {c["name"] for c in json.load(open("dist/bundle/cards.json"))}
-out = ["/* Arcade — component types. Documentation only (not type-checked); generated from the TypeScript sources of beautiful-ui and arc-library.",
+out = ["/* Arcade — component types. Documentation only (not type-checked); generated from the TypeScript sources in src/registry.",
        " * Every component is on window.Arcade. Card components carry a `<Name>Props` type. */",
        "import type * as React from \"react\";", "import type { ReactNode, CSSProperties, HTMLAttributes, ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes, ComponentPropsWithoutRef, ComponentProps, Ref, RefObject, ElementType, KeyboardEvent, MouseEvent, PointerEvent, ChangeEvent, FocusEvent, FormEvent, ComponentType, Dispatch, SetStateAction, ImgHTMLAttributes, AnchorHTMLAttributes, SVGProps, JSX } from \"react\";", ""]
 defined = set()
@@ -64,8 +64,7 @@ for path, specs in mods:
             if re.match(r"^\w+$", typ) and typ != a + "Props":
                 t += f"export type {a}Props = {typ};\n"
     defined |= set(re.findall(r"^export (?:declare )?(?:interface|type|function|const|class) (\w+)", t, re.M))
-    origin = "beautiful-ui" if path.startswith("components/") else "arc-library"
-    out.append(f"// ── {', '.join(a for _, a in specs)} · {origin} {path.replace('registry/', 'registry/')}.tsx")
+    out.append(f"// ── {', '.join(a for _, a in specs)} · src/{path}.tsx")
     out.append(t.strip() + "\n")
 s = "\n".join(out)
 open("dist/bundle/index.d.ts", "w").write(s)

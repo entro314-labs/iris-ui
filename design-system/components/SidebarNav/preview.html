@@ -22,13 +22,13 @@
   var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
 
   var recents = [
-    { id: 'records', label: 'Supplier records' },
-    { id: 'todos', label: 'Urgent to-dos this morning' },
-    { id: 'ticket', label: 'Pricing page ticket' },
-    { id: 'workload', label: 'Workload summary' },
-    { id: 'offboard', label: 'Off-board a vendor' },
-    { id: 'restock', label: 'Batch reorder function' },
-    { id: 'edits', label: 'Propose catalog edits' }
+    { id: 'bond-yields', label: 'Greek bond yields conflicts' },
+    { id: 'queue', label: 'Review queue this morning' },
+    { id: 'ferry', label: 'Ferry strike quick brief' },
+    { id: 'workload', label: 'Desk workload summary' },
+    { id: 'source', label: 'Retire a stale source' },
+    { id: 'digest', label: 'Friday digest block' },
+    { id: 'ecb', label: 'Localize the ECB draft' }
   ];
 
   // Second instance: press the collapse control once mounted to show the icon rail.
@@ -43,8 +43,8 @@
 
   function Main() {
     return h('div', { className: 'ax-main' },
-      h('h2', null, 'Workload summary'),
-      h('p', null, 'Open tickets are down 9% this week. Two vendors are waiting on a reply from operations.'),
+      h('h2', null, 'Desk workload summary'),
+      h('p', null, 'Seven stories wait in review this morning: 1 urgent, 2 high and 2 sensitive. Myrto Lekka has the bond yields story.'),
       h('div', { className: 'ax-line', style: { width: '80%' } }),
       h('div', { className: 'ax-line', style: { width: '64%' } }),
       h('div', { className: 'ax-line', style: { width: '72%' } }));
@@ -55,7 +55,7 @@
       h('div', { className: 'ax-cell ax-grow' },
         h('div', { className: 'ax-label' }, 'Expanded — hover rows to see the gliding highlight'),
         h('div', { className: 'ax-shell' },
-          h('div', { className: 'ax-side' }, h(A.SidebarNav, { fill: true, recents: recents, activeTitle: 'Workload summary' })),
+          h('div', { className: 'ax-side' }, h(A.SidebarNav, { fill: true, recents: recents, activeTitle: 'Desk workload summary' })),
           h(Main))),
       h('div', { className: 'ax-cell' },
         h('div', { className: 'ax-label' }, 'Collapsed rail'),

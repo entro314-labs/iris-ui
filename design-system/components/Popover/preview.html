@@ -17,14 +17,14 @@
   var A = window.Arcade, h = React.createElement;
   function Demo() {
     return h(A.Popover, { defaultOpen: true },
-      h(A.PopoverTrigger, { asChild: true }, h(A.ArcButton, { variant: 'secondary' }, 'Share thread')),
+      h(A.PopoverTrigger, { asChild: true }, h(A.Button, { variant: 'secondary' }, 'Share page')),
       h(A.PopoverContent, null,
         h('div', { className: 'ax-pop' },
-          h('div', null, h('h4', null, 'Share thread'), h('p', null, 'Anyone in Northwind with the link can view.')),
-          h(A.Input, { label: 'Invite by email', placeholder: 'name@northwind.io' }),
+          h('div', null, h('h4', null, 'Share “Roadmap”'), h('p', null, 'People in your organization with the link can view.')),
+          h(A.Input, { label: 'Invite by email', placeholder: 'name@studio.example' }),
           h('div', { className: 'ax-actions' },
-            h(A.PopoverClose, { asChild: true }, h(A.ArcButton, { variant: 'ghost', size: 'sm' }, 'Cancel')),
-            h(A.ArcButton, { variant: 'primary', size: 'sm' }, 'Send invite')
+            h(A.PopoverClose, { asChild: true }, h(A.Button, { variant: 'ghost', size: 'sm' }, 'Cancel')),
+            h(A.Button, { variant: 'primary', size: 'sm' }, 'Send invite')
           )
         )
       )

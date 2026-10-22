@@ -11,17 +11,17 @@ A squarified treemap of a hierarchy: click a tile to drill in and the children g
 ```js
 const { Treemap } = window.Arcade;
 
-const data = { id: 'all', label: 'All regions', children: [
-  { id: 'na', label: 'North America', children: [
-    { id: 'us', label: 'United States', value: 18400, color: 24 },
-    { id: 'ca', label: 'Canada', value: 2350, color: 19 }
+const data = { id: 'gr', label: 'Greece', children: [
+  { id: 'attica', label: 'Attica', children: [
+    { id: 'kypseli', label: 'Kypseli', value: 241, color: 390 },
+    { id: 'pangrati', label: 'Pangrati', value: 212, color: 420 }
   ] },
-  { id: 'eu', label: 'Europe', children: [
-    { id: 'de', label: 'Germany', value: 4120, color: 28 }
+  { id: 'crete', label: 'Crete', children: [
+    { id: 'heraklion', label: 'Heraklion', value: 164, color: 360 }
   ] }
 ] };
 
-h(Treemap, { data, label: 'ARR by region', colorLabel: 'Growth', formatColor: v => '+' + v + '%' });
+h(Treemap, { data, label: 'MyRoomie listings by area', colorLabel: 'Median rent', formatColor: v => '€' + v + '/month' });
 ```
 
 ## Props
@@ -36,11 +36,11 @@ h(Treemap, { data, label: 'ARR by region', colorLabel: 'Growth', formatColor: v 
 | `focus` / `defaultFocus` / `onFocusChange` | `string` / callback | root | Id of the node that fills the view. |
 | `height` | `number` | `420` | Tile area height in px. |
 | `emptyLabel` | `string` | `"No data yet"` | Shown when every value is zero. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: arrow keys move to the nearest tile in that direction, Home/End go to the first or last tile, Enter/Space zooms in, Escape/Backspace zooms out one level.
 - Accessibility: tiles form a focusable group; the breadcrumb is a `nav` marking the current level; a polite live region announces path, value, share of parent and shading; a hidden table lists every node.
 - Small tiles hide their labels; they are still reachable by hover, keyboard and the hidden table.
 - Use stable ids so a new size measure morphs tiles instead of rebuilding them. Colours come from `--series-1…4`. Comfortable up to a few hundred nodes.
-
-Source: arc-library `registry/components/treemap`

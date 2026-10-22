@@ -13,15 +13,15 @@ A blog index with a featured post, a category filter, a grid of post cards, pagi
 const { BlogGrid } = window.Arcade;
 
 h(BlogGrid, {
-  title: 'Journal',
-  description: 'Product news, design notes and engineering deep dives.',
+  title: 'The notdocs blog',
+  description: 'Release notes, design decisions and engineering write-ups.',
   categories: ['Product', 'Design', 'Engineering', 'Company'],
   posts: [{
-    id: 'citations', featured: true, category: 'Product', date: '2026-10-14', readTime: 6,
-    author: { name: 'Maya Okafor', role: 'Product lead', avatar: '/people/maya.jpg' },
-    title: 'Why every answer now shows its sources',
-    excerpt: 'We stopped asking people to trust the model.',
-    image: { src: '/covers/citations.jpg', alt: 'Answer card with a highlighted source' },
+    id: 'files-in-your-repo', featured: true, category: 'Product', date: '2026-10-06', readTime: 7,
+    author: { name: 'Katerina Vlachou', role: 'Product lead', avatar: '/people/katerina.jpg' },
+    title: 'Your workspace is a folder in your repo',
+    excerpt: 'Pages, tasks and decisions are markdown files, and nothing syncs.',
+    image: { src: '/covers/files-in-your-repo.jpg', alt: 'A document tree beside its markdown file' },
     body: ['First paragraph.', 'Second paragraph.'],
   }],
   pageSize: 6,
@@ -32,8 +32,8 @@ h(BlogGrid, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` / `description` | `string` | "Journal", sample line | Heading and supporting text. |
-| `posts` | `BlogPost[]` | 13 sample posts | `{ id, title, excerpt, category, date (ISO), readTime (minutes), author: { name, avatar?, role? }, image?: { src, alt }, body?: string[], featured? }`. |
+| `title` / `description` | `string` | "Blog", sample line | Heading and supporting text. |
+| `posts` | `BlogPost[]` | 13 sample notdocs posts | `{ id, title, excerpt, category, date (ISO), readTime (minutes), author: { name, avatar?, role? }, image?: { src, alt }, body?: string[], featured? }`. |
 | `categories` | `string[]` | Product, Design, Engineering, Company | Filter labels in order; "All" is added in front. |
 | `category` / `defaultCategory` / `onCategoryChange` | `string` | `"All"` | Active category (controlled / uncontrolled). |
 | `page` / `defaultPage` / `onPageChange` | `number` | `1` | One-based page (controlled / uncontrolled). |
@@ -44,9 +44,7 @@ h(BlogGrid, {
 | `className` | `string` | none | Extra class on the section. |
 
 ## Notes
-- Always pass `posts`: the defaults use sample photos and portraits under `/media/` that are not shipped with Arcade, so they would render as broken images.
+- The default posts are a sample notdocs blog with one flat inline SVG cover and no portraits; pass your own `posts`.
 - An author without `avatar` shows a plain placeholder circle (no initials).
 - The reader morphs the card image into the article header (shared layout); reduced motion replaces the morph with a fade.
 - Dates are formatted from the ISO string; posts are sorted newest first.
-
-Source: arc-library `registry/blocks/blog-grid`

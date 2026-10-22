@@ -9,7 +9,7 @@ import { ArrowRight, BookOpen, Boxes, ChevronDown, History, LayoutTemplate, Menu
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { motionTokens } from "@/lib/motion-tokens";
 import { photo } from "@/lib/media";
-import styles from "./site-header.module.css";
+import { cn } from "@/lib/utils";
 
 export type SiteHeaderVariant = "simple" | "centered" | "mega";
 
@@ -104,35 +104,34 @@ const faceVariants: Variants = {
 };
 const fadeVariants: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: motionTokens.duration.fast } }, gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
 
-export function ArcMark(_props: { className?: string }) {
-  return null; /* Arcade: no logo mark yet — the brand name is set in plain type */
-}
+
+const sheetRow = "flex min-h-13 w-full cursor-pointer items-center justify-between gap-3 bg-transparent px-1 text-left text-base/[inherit] font-medium text-ink no-underline [-webkit-tap-highlight-color:transparent]";
 
 const ICON = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
-const curvedFacade = photo("curved-facade");
+const brandBookImage = photo("notdocs-spec");
 
 export const siteHeaderExampleItems: SiteHeaderItem[] = [
   {
-    value: "product", label: "Product",
+    value: "library", label: "Library",
     links: [
-      { label: "Components", description: "140 interactive React components", icon: <Boxes {...ICON} /> },
-      { label: "Blocks", description: "Complete sections, ready to ship", icon: <PanelsTopLeft {...ICON} /> },
-      { label: "Templates", description: "Starter sites with every page", icon: <LayoutTemplate {...ICON} /> },
-      { label: "Themes", description: "Tune color, radius, and motion", icon: <Palette {...ICON} /> },
+      { label: "Components", description: "Inputs, overlays, charts and data display", icon: <Boxes {...ICON} /> },
+      { label: "Blocks", description: "Headers, heroes, pricing and footers", icon: <PanelsTopLeft {...ICON} /> },
+      { label: "AI interface", description: "Composers, sources and agent runs", icon: <MessagesSquare {...ICON} /> },
+      { label: "Tokens", description: "Colour, radius, type and motion", icon: <Palette {...ICON} /> },
     ],
-    feature: { title: "What's new in 2.4", description: "Site headers, footers, and hero sections.", image: { src: curvedFacade.src, alt: curvedFacade.alt } },
+    feature: { title: "Brand book", description: "Principles, writing rules, colour and motion.", image: { src: brandBookImage.src, alt: brandBookImage.alt } },
   },
   {
-    value: "resources", label: "Resources",
+    value: "guides", label: "Guides",
     links: [
-      { label: "Documentation", description: "Install, theme, and compose", icon: <BookOpen {...ICON} /> },
-      { label: "Guides", description: "Patterns for real product work", icon: <Route {...ICON} /> },
-      { label: "Changelog", description: "Every release, week by week", icon: <History {...ICON} /> },
-      { label: "Community", description: "Questions, answers, and showcases", icon: <MessagesSquare {...ICON} /> },
+      { label: "Install", description: "Add any item with the shadcn CLI", icon: <Route {...ICON} /> },
+      { label: "Writing rules", description: "Sentence case, short and literal", icon: <BookOpen {...ICON} /> },
+      { label: "Card guidelines", description: "When to use each piece, with its props", icon: <LayoutTemplate {...ICON} /> },
+      { label: "Changelog", description: "Every release and what it changed", icon: <History {...ICON} /> },
     ],
   },
-  { value: "pricing", label: "Pricing" },
-  { value: "customers", label: "Customers" },
+  { value: "registry", label: "Registry" },
+  { value: "brand", label: "Brand book" },
 ];
 
 function useScrolled(threshold: number, container?: RefObject<HTMLElement | null>) {
@@ -163,7 +162,7 @@ function Face({ direction, reduced, onHeight, children }: { direction: number; r
     observer.observe(node);
     return () => observer.disconnect();
   }, [present, onHeight]);
-  return <motion.div ref={ref} className={styles.face} data-face="" data-leaving={present ? undefined : ""} inert={!present} custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone">
+  return <motion.div ref={ref} className={cn("relative p-3", !present && "pointer-events-none absolute top-0 right-0 left-0")} data-face="" data-leaving={present ? undefined : ""} inert={!present} custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone">
     {children}
   </motion.div>;
 }
@@ -183,14 +182,14 @@ function Destination({ link, onChoose, children, ...rest }: DestinationProps) {
  */
 export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function SiteHeader({
   variant = "mega",
-  brand = { name: "Arcade" },
+  brand = { name: "Iris UI" },
   items = siteHeaderExampleItems,
   current: currentProp,
   defaultCurrent,
   onCurrentChange,
   onNavigate,
-  secondaryAction = { label: "Sign in" },
-  primaryAction = { label: "Get Arcade" },
+  secondaryAction = { label: "Install" },
+  primaryAction = { label: "Browse components" },
   sticky = true,
   scrollContainer,
   scrollThreshold = 8,
@@ -210,10 +209,11 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
   const rootRef = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement | HTMLAnchorElement>());
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const openTimer = useRef<number | undefined>(undefined), closeTimer = useRef<number | undefined>(undefined);
   const focusFirst = useRef(false);
   const hasPanels = variant === "mega";
+  const centered = variant === "centered";
   const openItem = open ? items.find(item => item.value === open.value) : undefined;
 
   const setRefs = useCallback((node: HTMLElement | null) => {
@@ -323,7 +323,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
   function onTriggerKeyDown(event: ReactKeyboardEvent, value: string) {
     if (event.key === "ArrowDown") { event.preventDefault(); focusFirst.current = true; openPanel(value); if (open?.value === value) panelRef.current?.querySelector<HTMLElement>("[data-panel-link]")?.focus(); }
   }
-  function onPanelKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+  function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
     const unique = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-face]:not([data-leaving]) [data-panel-link]"));
     if (!unique.length) return;
@@ -339,33 +339,48 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
 
   const actionNode = (action: SiteHeaderAction, kind: "secondary" | "primary", extra = "") => {
     const onClick = () => { action.onClick?.(); if (action.href) onNavigate?.({ label: action.label, href: action.href }); closeMenu(); };
-    const cls = `${styles.action} ${styles[kind]} ${extra}`;
+    const cls = cn(
+      "inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-transparent px-3.5 text-sm/[inherit] font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent] transition-[transform,background-color,opacity] duration-fast ease-standard active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-none",
+      kind === "secondary" ? "bg-transparent text-ink-2 hover:bg-hover hover:text-ink" : "bg-ink text-page hover:opacity-90",
+      extra,
+    );
     return action.href ? <a className={cls} href={action.href} onClick={onClick}>{action.label}</a> : <button type="button" className={cls} onClick={onClick}>{action.label}</button>;
   };
 
-  const brandNode = <Destination link={{ label: brand.name, href: brand.href }} className={styles.brand} onChoose={() => { onNavigate?.({ label: brand.name, href: brand.href }); close(); closeMenu(); }}>
-    {brand.mark ?? <ArcMark className={styles.brandMark} />}<span>{brand.name}</span>
+  const brandNode = <Destination link={{ label: brand.name, href: brand.href }} className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] py-2 pr-2 text-base/[inherit] font-medium text-ink no-underline" onChoose={() => { onNavigate?.({ label: brand.name, href: brand.href }); close(); closeMenu(); }}>
+    {brand.mark}<span>{brand.name}</span>
   </Destination>;
 
   return <header
     ref={setRefs}
-    className={[styles.header, sticky ? styles.sticky : "", className].filter(Boolean).join(" ")}
+    className={cn(
+      "relative z-20 @container/site-header border-b border-transparent bg-transparent font-body tracking-body text-ink transition-[background-color,border-color,box-shadow] duration-standard ease-standard motion-reduce:transition-none",
+      sticky && "sticky top-0",
+      (scrolled || menuOpen || !!open) && "border-line bg-page shadow-resting",
+      className,
+    )}
     data-variant={variant}
     data-scrolled={scrolled || menuOpen || !!open ? "" : undefined}
   >
-    <div className={styles.inner} onPointerLeave={onRegionPointerLeave} onPointerEnter={onRegionPointerEnter}>
-      <div className={styles.bar}>
-        <div className={styles.brandSlot}>{brandNode}</div>
+    <div className="relative mx-auto max-w-[1200px] px-6 @max-[760px]/site-header:px-4" onPointerLeave={onRegionPointerLeave} onPointerEnter={onRegionPointerEnter}>
+      <div className={cn("flex h-16 items-center gap-2", centered && "grid grid-cols-[1fr_auto_1fr] @max-[760px]/site-header:flex")}>
+        <div className="flex min-w-0">{brandNode}</div>
         <LayoutGroup id={id}>
-          <nav className={styles.nav} aria-label={label} onKeyDown={onNavKeyDown} onPointerLeave={() => setHovered(null)}>
-            <ul className={styles.navList}>
+          {/* Arrow keys and the hover pill are handled here for every item at once; the events come from the focusable items inside. */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- delegated from the item buttons and links */}
+          <nav className={cn("ml-4 min-w-0 @max-[760px]/site-header:hidden", centered && "m-0")} aria-label={label} onKeyDown={onNavKeyDown} onPointerLeave={() => setHovered(null)}>
+            <ul className={cn("flex items-center gap-0.5", centered && "rounded-full border border-line bg-hover p-[3px]")}>
               {items.map(item => {
                 const isCurrent = current === item.value;
                 const withPanel = hasPanels && !!item.links?.length;
                 const isOpen = open?.value === item.value;
                 const panelId = `${id}-panel`;
                 const common = {
-                  className: styles.navItem,
+                  className: cn(
+                    "relative isolate inline-flex h-9 cursor-pointer items-center gap-1 rounded-[12px] px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 no-underline [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none",
+                    centered && "h-8 rounded-full px-3.5",
+                    (isCurrent || isOpen) && "text-ink",
+                  ),
                   "data-nav-item": "",
                   "data-current": isCurrent ? "" : undefined,
                   "data-open": isOpen ? "" : undefined,
@@ -373,10 +388,10 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                   onFocus: () => setHovered(null),
                 };
                 const decorations = <>
-                  {hovered === item.value && variant !== "centered" && <motion.span key={`hover-${variant}`} layoutId={`hover-${variant}`} className={styles.hover} transition={reduced ? { duration: 0 } : GLIDE} aria-hidden="true" />}
-                  {isCurrent && <motion.span key={`current-${variant}`} layoutId={`current-${variant}`} className={styles.indicator} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
+                  {hovered === item.value && variant !== "centered" && <motion.span key={`hover-${variant}`} layoutId={`hover-${variant}`} className="absolute inset-0 -z-1 rounded-[inherit] bg-hover" transition={reduced ? { duration: 0 } : GLIDE} aria-hidden="true" />}
+                  {isCurrent && <motion.span key={`current-${variant}`} layoutId={`current-${variant}`} className={cn("absolute right-3 bottom-1 left-3 h-0.5 rounded-[2px] bg-accent", withPanel && "right-[calc(0.75rem+18px)]", centered && "inset-0 -z-1 h-auto rounded-[inherit] border border-line bg-surface shadow-resting")} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
                 </>;
-                return <li key={item.value} className={styles.navCell}>
+                return <li key={item.value} className="flex">
                   {withPanel
                     ? <button
                         {...common}
@@ -388,8 +403,8 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                         onKeyDown={event => onTriggerKeyDown(event, item.value)}
                       >
                         {decorations}
-                        <span className={styles.navLabel}>{item.label}</span>
-                        <ChevronDown className={styles.chevron} size={14} strokeWidth={2} aria-hidden="true" />
+                        <span className="relative">{item.label}</span>
+                        <ChevronDown className={cn("text-ink-3 transition-transform duration-standard ease-standard motion-reduce:transition-none", isOpen && "rotate-180")} size={14} strokeWidth={2} aria-hidden="true" />
                       </button>
                     : <Destination
                         link={item}
@@ -398,19 +413,19 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                         onChoose={() => choose({ label: item.label, href: item.href, section: item.value }, item.value)}
                       >
                         {decorations}
-                        <span className={styles.navLabel}>{item.label}</span>
+                        <span className="relative">{item.label}</span>
                       </Destination>}
                 </li>;
               })}
             </ul>
           </nav>
         </LayoutGroup>
-        <div className={styles.actions}>
-          {secondaryAction && actionNode(secondaryAction, "secondary", styles.wideOnly)}
+        <div className={cn("ml-auto flex items-center gap-2", centered && "justify-self-end")}>
+          {secondaryAction && actionNode(secondaryAction, "secondary", "@max-[760px]/site-header:hidden")}
           {primaryAction && actionNode(primaryAction, "primary")}
-          <button ref={menuButtonRef} type="button" className={styles.menuButton} aria-expanded={menuOpen} aria-controls={`${id}-sheet`} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true); }}>
+          <button ref={menuButtonRef} type="button" className="relative hidden size-10 cursor-pointer place-items-center rounded-[12px] bg-transparent text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard active:bg-hover @max-[760px]/site-header:grid" aria-expanded={menuOpen} aria-controls={`${id}-sheet`} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true); }}>
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.span key={menuOpen ? "close" : "open"} className={styles.menuIcon} initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: menuOpen ? -45 : 45, scale: .8 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, rotate: menuOpen ? 45 : -45, scale: .8 }} transition={reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }}>
+              <motion.span key={menuOpen ? "close" : "open"} className="grid place-items-center" initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: menuOpen ? -45 : 45, scale: .8 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, rotate: menuOpen ? 45 : -45, scale: .8 }} transition={reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }}>
                 {menuOpen ? <X size={20} strokeWidth={1.75} aria-hidden="true" /> : <Menu size={20} strokeWidth={1.75} aria-hidden="true" />}
               </motion.span>
             </AnimatePresence>
@@ -419,12 +434,11 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       </div>
 
       {hasPanels && <AnimatePresence>
-        {openItem?.links && <motion.div
+        {openItem?.links && <motion.section
           key="panel"
           id={`${id}-panel`}
           ref={panelRef}
-          className={styles.panel}
-          role="region"
+          className="absolute top-[calc(100%-4px)] right-6 left-6 origin-top overflow-hidden rounded-panel border border-line bg-surface shadow-floating @max-[760px]/site-header:hidden"
           aria-label={openItem.label}
           onKeyDown={onPanelKeyDown}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: .985 }}
@@ -434,68 +448,68 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
         >
           <AnimatePresence initial={false} custom={open?.direction ?? 0}>
             <Face key={openItem.value} direction={open?.direction ?? 0} reduced={reduced} onHeight={onHeight}>
-              <div className={styles.faceGrid} data-featured={openItem.feature ? "" : undefined}>
-                <ul className={styles.panelLinks}>
+              <div className={cn("grid gap-2", openItem.feature && "grid-cols-[minmax(0,1fr)_minmax(200px,260px)]")} data-featured={openItem.feature ? "" : undefined}>
+                <ul className="grid grid-cols-2 gap-0.5">
                   {openItem.links.map(link => <li key={link.label}>
-                    <Destination link={link} className={styles.panelLink} data-panel-link="" onChoose={() => choose({ label: link.label, href: link.href, section: openItem.value }, openItem.value)}>
-                      {link.icon && <span className={styles.panelIcon}>{link.icon}</span>}
-                      <span className={styles.panelText}><span>{link.label}</span>{link.description && <span>{link.description}</span>}</span>
+                    <Destination link={link} className="flex size-full cursor-pointer items-start gap-3 rounded-[16px] bg-transparent p-3 text-left text-ink no-underline transition-[background-color] duration-fast ease-standard hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none" data-panel-link="" onChoose={() => choose({ label: link.label, href: link.href, section: openItem.value }, openItem.value)}>
+                      {link.icon && <span className="mt-0.5 flex flex-none text-ink-2">{link.icon}</span>}
+                      <span className="grid min-w-0 gap-0.5"><span className="text-sm/[inherit] font-medium">{link.label}</span>{link.description && <span className="text-sm/[inherit] text-ink-3">{link.description}</span>}</span>
                     </Destination>
                   </li>)}
                 </ul>
-                {openItem.feature && <Destination link={{ label: openItem.feature.title, href: openItem.feature.href }} className={styles.feature} data-panel-link="" onChoose={() => choose({ label: openItem.feature!.title, href: openItem.feature!.href, section: openItem.value }, openItem.value)}>
-                  {openItem.feature.image && <span className={styles.featureImage}><Image src={openItem.feature.image.src} alt={openItem.feature.image.alt} fill sizes="260px" /></span>}
-                  <span className={styles.featureTitle}>{openItem.feature.title}<ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></span>
-                  {openItem.feature.description && <span className={styles.featureText}>{openItem.feature.description}</span>}
+                {openItem.feature && <Destination link={{ label: openItem.feature.title, href: openItem.feature.href }} className="group/feature grid cursor-pointer content-start gap-1.5 rounded-[18px] bg-hover px-2 pt-2 pb-3 text-left text-ink no-underline" data-panel-link="" onChoose={() => choose({ label: openItem.feature!.title, href: openItem.feature!.href, section: openItem.value }, openItem.value)}>
+                  {openItem.feature.image && <span className="relative mb-1 block aspect-[16/10] overflow-hidden rounded-[12px] bg-line"><Image className="object-cover transition-transform duration-considered ease-standard group-hover/feature:scale-103 motion-reduce:transition-none" src={openItem.feature.image.src} alt={openItem.feature.image.alt} fill sizes="260px" /></span>}
+                  <span className="inline-flex items-center gap-1.5 px-1 text-sm/[inherit] font-medium">{openItem.feature.title}<ArrowRight className="text-ink-3 transition-transform duration-fast ease-standard group-hover/feature:translate-x-0.5 motion-reduce:transition-none" size={14} strokeWidth={2} aria-hidden="true" /></span>
+                  {openItem.feature.description && <span className="px-1 text-sm/[inherit] text-ink-3">{openItem.feature.description}</span>}
                 </Destination>}
               </div>
             </Face>
           </AnimatePresence>
-        </motion.div>}
+        </motion.section>}
       </AnimatePresence>}
     </div>
 
     <AnimatePresence>
       {menuOpen && <>
-        <motion.div key="scrim" className={styles.scrim} onClick={() => closeMenu()} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: standard }} aria-hidden="true" />
+        <motion.div key="scrim" className="absolute top-full right-0 left-0 h-dvh bg-[oklch(0%_0_0/.16)] @min-[760px]/site-header:hidden" onClick={() => closeMenu()} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: standard }} aria-hidden="true" />
         <motion.div
           key="sheet"
           id={`${id}-sheet`}
-          className={styles.sheet}
+          className="absolute top-full right-0 left-0 overflow-hidden border-b border-line bg-page @min-[760px]/site-header:hidden"
           initial={reduced ? { opacity: 0 } : { height: 0 }}
           animate={reduced ? { opacity: 1 } : { height: "auto" }}
           exit={reduced ? { opacity: 0 } : { height: 0, transition: SHRINK }}
           transition={reduced ? { duration: 0 } : GROW}
         >
-          <nav className={styles.sheetInner} aria-label={label}>
-            <ul className={styles.sheetList}>
+          <nav className="max-h-[var(--site-header-sheet-max,calc(100dvh-65px))] overflow-y-auto overscroll-contain px-4 pt-2 pb-5" aria-label={label}>
+            <ul>
               {items.map((item, index) => {
                 const isCurrent = current === item.value;
                 const group = !!item.links?.length && variant === "mega";
                 const isExpanded = expanded === item.value;
                 const rowMotion = { initial: reduced ? false : { opacity: 0, y: -6 }, animate: { opacity: 1, y: 0 }, transition: { duration: motionTokens.duration.standard, ease: enter, delay: reduced ? 0 : .04 + index * motionTokens.stagger.item } } as const;
-                return <motion.li key={item.value} className={styles.sheetItem} {...rowMotion}>
+                return <motion.li key={item.value} className="border-b border-line-soft" {...rowMotion}>
                   {group ? <>
-                    <button type="button" className={styles.sheetRow} data-current={isCurrent ? "" : undefined} aria-expanded={isExpanded} aria-controls={`${id}-group-${item.value}`} onClick={() => setExpanded(isExpanded ? null : item.value)}>
-                      <span>{item.label}</span><ChevronDown className={styles.sheetChevron} size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <button type="button" className={sheetRow} data-current={isCurrent ? "" : undefined} aria-expanded={isExpanded} aria-controls={`${id}-group-${item.value}`} onClick={() => setExpanded(isExpanded ? null : item.value)}>
+                      <span>{item.label}</span><ChevronDown className={cn("text-ink-3 transition-transform duration-standard ease-standard motion-reduce:transition-none", isExpanded && "rotate-180")} size={18} strokeWidth={1.75} aria-hidden="true" />
                     </button>
                     <AnimatePresence initial={false}>
-                      {isExpanded && <motion.div key="group" id={`${id}-group-${item.value}`} className={styles.sheetGroup} initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={reduced ? { opacity: 1 } : { height: "auto", opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
-                        <ul>{item.links!.map(link => <li key={link.label}>
-                          <Destination link={link} className={styles.sheetLink} onChoose={() => choose({ label: link.label, href: link.href, section: item.value }, item.value)}>
+                      {isExpanded && <motion.div key="group" id={`${id}-group-${item.value}`} className="overflow-hidden" initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={reduced ? { opacity: 1 } : { height: "auto", opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
+                        <ul className="grid pb-3">{item.links!.map(link => <li key={link.label}>
+                          <Destination link={link} className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[12px] bg-transparent px-2 text-left text-sm/[inherit] text-ink-2 no-underline active:bg-hover active:text-ink" onChoose={() => choose({ label: link.label, href: link.href, section: item.value }, item.value)}>
                             {link.icon}<span>{link.label}</span>
                           </Destination>
                         </li>)}</ul>
                       </motion.div>}
                     </AnimatePresence>
-                  </> : <Destination link={item} className={styles.sheetRow} data-current={isCurrent ? "" : undefined} aria-current={isCurrent ? "page" : undefined} onChoose={() => choose({ label: item.label, href: item.href, section: item.value }, item.value)}>
-                    <span>{item.label}</span>{isCurrent && <span className={styles.sheetDot} aria-hidden="true" />}
+                  </> : <Destination link={item} className={sheetRow} data-current={isCurrent ? "" : undefined} aria-current={isCurrent ? "page" : undefined} onChoose={() => choose({ label: item.label, href: item.href, section: item.value }, item.value)}>
+                    <span>{item.label}</span>{isCurrent && <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
                   </Destination>}
                 </motion.li>;
               })}
             </ul>
-            {(secondaryAction || primaryAction) && <motion.div className={styles.sheetActions} initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionTokens.duration.standard, ease: enter, delay: reduced ? 0 : .04 + items.length * motionTokens.stagger.item }}>
-              {secondaryAction && actionNode(secondaryAction, "secondary")}
+            {(secondaryAction || primaryAction) && <motion.div className="mt-5 grid grid-cols-2 gap-2" initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionTokens.duration.standard, ease: enter, delay: reduced ? 0 : .04 + items.length * motionTokens.stagger.item }}>
+              {secondaryAction && actionNode(secondaryAction, "secondary", "border-line")}
               {primaryAction && actionNode(primaryAction, "primary")}
             </motion.div>}
           </nav>
@@ -508,33 +522,33 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
 SiteHeader.displayName = "SiteHeader";
 
 const variantOptions = [{ value: "mega", label: "Mega menu" }, { value: "simple", label: "Simple" }, { value: "centered", label: "Centered" }];
-const pageLabels: Record<string, string> = { product: "Product", resources: "Resources", pricing: "Pricing", customers: "Customers" };
+const pageLabels: Record<string, string> = { library: "Library", guides: "Guides", registry: "Registry", brand: "Brand book" };
 
 /** Preview: the header inside a small scrolling page, with a switch between its three layouts. */
 export function SiteHeaderBlock({ variant: initial = "mega" }: { variant?: SiteHeaderVariant }) {
   const [variant, setVariant] = useState<SiteHeaderVariant>(initial);
-  const [current, setCurrent] = useState("product");
+  const [current, setCurrent] = useState("library");
   const [last, setLast] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  return <div className={styles.preview}>
+  return <div className="grid w-full justify-items-center gap-4">
     <SegmentedControl label="Header layout" options={variantOptions} value={variant} onValueChange={value => setVariant(value as SiteHeaderVariant)} />
-    <div className={styles.frame} ref={scrollRef}>
+    <div className="relative @container h-[520px] w-full overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-page [--site-header-sheet-max:calc(520px-67px)]" ref={scrollRef}>
       <SiteHeader
         variant={variant}
         current={current}
         onCurrentChange={setCurrent}
         onNavigate={destination => setLast(destination.label)}
         scrollContainer={scrollRef}
-        secondaryAction={{ label: "Sign in", onClick: () => setLast("Sign in") }}
-        primaryAction={{ label: "Get Arcade", onClick: () => setLast("Get Arcade") }}
+        secondaryAction={{ label: "Install", onClick: () => setLast("Install") }}
+        primaryAction={{ label: "Browse components", onClick: () => setLast("Browse components") }}
       />
-      <div className={styles.page}>
-        <div className={styles.pageHero}>
-          <h2>{pageLabels[current] ?? "Arcade"}</h2>
-          <p className={styles.srOnly} aria-live="polite">{last ? `Opened ${last}` : ""}</p>
+      <div className="-mt-[65px]">
+        <div className="grid justify-items-center gap-3 bg-(image:--gradient-soft) px-6 pt-32 pb-18 text-center @max-[520px]:px-4 @max-[520px]:pt-28 @max-[520px]:pb-14">
+          <h2 className="font-display text-3xl leading-display font-medium tracking-display">{pageLabels[current] ?? "Iris UI"}</h2>
+          <p className="sr-only" aria-live="polite">{last ? `Opened ${last}` : ""}</p>
         </div>
-        <div className={styles.pageRows} aria-hidden="true">
-          {Array.from({ length: 6 }, (_, index) => <div key={index} className={styles.pageRow}><span /><span /><span /></div>)}
+        <div className="grid gap-3 p-6" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => <div key={index} className="grid grid-cols-3 gap-3 @max-[520px]:grid-cols-1">{[0, 1, 2].map(cell => <span key={cell} className={cn("h-30 rounded-[16px] bg-hover", cell > 0 && "@max-[520px]:hidden")} />)}</div>)}
         </div>
       </div>
     </div>

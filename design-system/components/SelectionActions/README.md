@@ -13,9 +13,9 @@ const { SelectionActions } = window.Arcade;
 
 h(SelectionActions, {
   text: {
-    lead: 'Usage-based billing goes live on March 3. ',
-    original: 'Customers who are currently on one of the legacy plans will keep paying their current price up until their next renewal date.',
-    rewrite: 'Legacy-plan customers keep today’s price until their next renewal.',
+    lead: 'Custom domains: a change shows at once. ',
+    original: 'Before this release, a change to a custom domain could take several minutes before it showed up on the public site.',
+    rewrite: 'Before, a custom domain change took minutes to reach the public site.',
   },
   onAction: (action) => track('selection_action', action),
 });
@@ -24,7 +24,7 @@ h(SelectionActions, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `text` | `Partial<{ lead: string; original: string; rewrite: string }>` | demo passage | `lead` is plain text before the selection, `original` is the highlighted selection, and `rewrite` is the text streamed in after an action runs. |
+| `text` | `Partial<{ lead: string; original: string; rewrite: string }>` | an Anasa daily note | `lead` is plain text before the selection, `original` is the highlighted selection, and `rewrite` is the text streamed in after an action runs. |
 | `actions` | `{ primary: SelectionAction[]; more: SelectionAction[] }` with `SelectionAction = { id: string; icon: ReactNode; action?: string; busyLabel?: string }` | Explain, Improve; then Shorten, Tone, Grammar | `primary` actions are always visible, and `more` expand behind the chevron. Omit `action` for a no-op button. `busyLabel` is the gerund shown while it runs. |
 | `labels` | `Partial<{ keep: string; discard: string; placeholder: string }>` | `Keep`, `Discard`, `Describe edits` | Bar copy. |
 | `onAction` | `(action: string) => void` | — | Called with the action name whenever an edit runs. |
@@ -35,5 +35,3 @@ h(SelectionActions, {
 - The bar positions itself under the last line of the selection, centred on the selection, and follows reflow while text streams in. Give it about 48px of room below the passage (it reserves `pb-12`).
 - The default icons come from `iconoir-react`. Pass your own `icon` nodes in `actions` to match another set.
 - Reads `--surface`, `--accent`, `--accent-tint`, `--ink`, `--canvas` and the overlay shadow. Width changes animate with the Web Animations API.
-
-Source: beautiful-ui `components/primitives/SelectionActions.tsx`

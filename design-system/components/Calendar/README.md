@@ -10,7 +10,7 @@ A month grid with a gliding selection disc, sliding month strip, keyboard naviga
 ## Usage
 ```js
 const { Calendar } = window.Arcade;
-function Schedule() {
+function ViewingDay() {
   const [date, setDate] = React.useState(new Date(2026, 9, 14));
   return h(Calendar, {
     value: date,
@@ -37,6 +37,4 @@ function Schedule() {
 - Days are `role="gridcell"` buttons with full-date `aria-label`s and a roving tab stop. Arrows move by day/week, Home/End to week edges, PageUp/PageDown by month (Shift for a year); keyboard moves skip blocked days.
 - Every month shows six weeks so the height never changes. Month changes are announced in a polite live region.
 - Without `value` or `month`, the first render waits for the client's today, so server and client markup agree. Reduced motion lands months and the disc in place.
-- Width is `min(100%, 328px)`. Reads `--accent`, `--accent-strong`, `--accent-foreground`, `--foreground`, `--text-muted`, `--surface-muted`.
-
-Source: arc-library `registry/components/calendar`
+- Width is `min(100%, 328px)`. Reads `--accent`, `--accent-ink`, `--on-accent`, `--ink`, `--ink-2`, `--ink-3`, `--hover`.

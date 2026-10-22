@@ -13,13 +13,13 @@ const { HoverCard, HoverCardProfile } = window.Arcade;
 
 h(HoverCard, {
   content: h(HoverCardProfile, {
-    name: 'Maya Lindqvist',
-    role: 'Product designer, Payments',
-    bio: 'Owns checkout and billing flows.',
-    stats: [{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }],
-    meta: 'Stockholm · 4:12 PM local time'
+    name: 'Katerina Vlachou',
+    role: 'Product lead, notdocs',
+    bio: 'Owns the roadmap and the activation experiment.',
+    stats: [{ label: 'Tasks', value: 12 }, { label: 'Decisions', value: 6 }],
+    meta: 'Athens · 16:12 local time'
   })
-}, h('button', { type: 'button' }, '@Maya Lindqvist'));
+}, h('button', { type: 'button' }, '@Katerina Vlachou'));
 ```
 
 ## Props
@@ -50,6 +50,4 @@ h(HoverCard, {
 - One hover card is open at a time per page. Moving to another trigger within 300 ms opens it almost at once.
 - Keyboard focus (`:focus-visible`) opens the card immediately; Escape dismisses it. The trigger gets `aria-describedby` pointing at the card (`role="tooltip"`). A click or Enter opens without the wait; on touch a tap toggles.
 - The card grows from the trigger edge on a spring; reduced motion uses a fade only.
-- Reads `--surface-raised`, `--border`, `--foreground`, `--text-secondary`, `--text-muted`, shadow and radius tokens.
-
-Source: arc-library `registry/components/hover-card`
+- Reads `--surface`, `--line`, `--ink`, `--ink-2`, `--ink-3`, shadow and radius tokens.

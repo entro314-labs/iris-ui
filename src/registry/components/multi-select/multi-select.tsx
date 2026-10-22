@@ -5,7 +5,7 @@ import type { Variants } from "motion/react";
 import { ChevronDown, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./multi-select.module.css";
+import { cn } from "@/lib/utils";
 
 export interface MultiSelectOption {
   value: string;
@@ -25,6 +25,14 @@ export interface MultiSelectProps {
   disabled?: boolean;
   className?: string;
 }
+
+/* The trigger anchors the menu, so press feedback stays in colour; it never scales. */
+const triggerClass = "group/trigger relative flex min-h-control-md w-full items-center gap-2 rounded-control border border-line bg-surface py-[5px] pr-[11px] pl-3 text-left text-(length:--text-sm) text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] enabled:hover:border-line-strong enabled:hover:bg-hover enabled:active:border-line-strong enabled:active:bg-hover aria-expanded:border-line-strong aria-expanded:bg-hover disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+/* The slot clips while its width springs open or closed; the chip keeps its natural width so the label never re-truncates mid-flight. */
+const slotClass = "flex min-w-0 flex-[0_1_auto] overflow-hidden";
+const chipClass = "mr-[5px] box-border max-w-36 flex-[0_0_auto] overflow-hidden rounded-full bg-hover px-2 py-1 text-(length:--text-xs) text-ellipsis whitespace-nowrap text-ink shadow-[inset_0_0_0_1px_var(--line-soft)] transition-[background-color] duration-fast ease-standard group-aria-expanded/trigger:bg-surface group-hover/trigger:group-enabled/trigger:bg-surface motion-reduce:transition-none";
+/* Arrow keys move the highlight often, so it changes almost instantly. Selection is shown by the check, not by weight, so labels never reflow. */
+const optionClass = "flex min-h-[38px] w-full items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-[11px] text-left text-(length:--text-sm) text-ink [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover disabled:cursor-not-allowed disabled:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
 
 const enter = motionTokens.ease.enter;
 const standard = motionTokens.ease.standard;
@@ -53,7 +61,7 @@ const roll: Variants = {
 
 /** A check that draws itself when an option is picked and retracts when it is removed. */
 function CheckMark({ reduce }: { reduce: boolean | null }) {
-  return <svg className={styles.check} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg className="flex-[0_0_auto]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <motion.path d="M4 12.5 9 17.5 20 6.5" initial={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} exit={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }} transition={reduce ? { duration: motionTokens.duration.instant } : { pathLength: { duration: motionTokens.duration.standard, ease: enter }, opacity: { duration: motionTokens.duration.instant } }} />
   </svg>;
 }
@@ -105,35 +113,40 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
   };
   const reduce = useReducedMotion();
 
-  return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")}>
-    <span id={labelId} className={styles.label}>{label}</span>
-    <div className={styles.control}><button type="button" className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => setOpen((current) => !current)} onKeyDown={onKeyDown}>
-      <span id={valueId} className={styles.srOnly}>{selected.length ? selected.map(labelFor).join(", ") : placeholder}</span>
-      <span className={styles.value} aria-hidden="true">
+  return <div ref={rootRef} className={cn("relative grid min-w-0 gap-2", className)}>
+    <span id={labelId} className="text-sm leading-body font-medium">{label}</span>
+    <div className="relative min-w-0"><button type="button" className={triggerClass} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => setOpen((current) => !current)} onKeyDown={onKeyDown}>
+      <span id={valueId} className="sr-only">{selected.length ? selected.map(labelFor).join(", ") : placeholder}</span>
+      <span className="relative flex min-h-[26px] min-w-0 flex-1 items-center overflow-hidden" aria-hidden="true">
         <AnimatePresence initial={false}>
-          {visible.map((item) => <motion.span key={`chip-${item.value}`} className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={styles.chip} variants={reduce ? chipStill : chip}>{item.label}</motion.span></motion.span>)}
-          {remaining > 0 && <motion.span key="more" className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={styles.more} variants={reduce ? chipStill : chip}>+<span className={styles.count}><AnimatePresence initial={false} custom={countDirection}><motion.span key={remaining} custom={countDirection} variants={reduce ? fade : roll} initial="hidden" animate="shown" exit="gone">{remaining}</motion.span></AnimatePresence></span></motion.span></motion.span>}
-          {!selected.length && <motion.span key="placeholder" className={styles.placeholder} variants={fade} initial="hidden" animate="shown" exit="gone">{placeholder}</motion.span>}
+          {visible.map((item) => <motion.span key={`chip-${item.value}`} className={slotClass} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={chipClass} variants={reduce ? chipStill : chip}>{item.label}</motion.span></motion.span>)}
+          {remaining > 0 && <motion.span key="more" className={cn(slotClass, "shrink-0")} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={cn(chipClass, "inline-flex text-ink-2 tabular-nums")} variants={reduce ? chipStill : chip}>+<span className="inline-grid *:[grid-area:1/1]"><AnimatePresence initial={false} custom={countDirection}><motion.span key={remaining} custom={countDirection} variants={reduce ? fade : roll} initial="hidden" animate="shown" exit="gone">{remaining}</motion.span></AnimatePresence></span></motion.span></motion.span>}
+          {!selected.length && <motion.span key="placeholder" className="absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-ink-3" variants={fade} initial="hidden" animate="shown" exit="gone">{placeholder}</motion.span>}
         </AnimatePresence>
       </span>
-      <ChevronDown className={styles.chevron} size={16} aria-hidden="true" />
+      {/* The chevron stays pinned to the trailing edge; a selection only reserves room for the clear button beside it, so nothing jumps. */}
+      <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", selected.length > 0 && "ml-[26px]", open && "rotate-180")} size={16} aria-hidden="true" />
     </button>
-    <AnimatePresence initial={false}>{selected.length > 0 && !disabled && <motion.button type="button" aria-label="Clear selections" className={styles.clear} onClick={clear}
+    <AnimatePresence initial={false}>{selected.length > 0 && !disabled && <motion.button type="button" aria-label="Clear selections" className="absolute top-0 right-9 bottom-0 my-auto grid size-[22px] place-items-center rounded-full border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink motion-reduce:transition-none" onClick={clear}
       initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }}
       animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } } }}
       exit={{ opacity: 0, ...(reduce ? {} : { scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }), transition: { duration: motionTokens.duration.instant, ease: standard } }}
       whileTap={{ scale: reduce ? 1 : 0.96, transition: { duration: motionTokens.duration.instant, ease: standard } }}><X size={14} aria-hidden="true" /></motion.button>}</AnimatePresence>
     <AnimatePresence initial={false}>
-      {open && <motion.div id={`${id}-listbox`} className={styles.menu} role="listbox" aria-label={label} aria-multiselectable="true"
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom multi-select listbox: <select multiple> cannot show the drawn checks or animate open */}
+      {open && <motion.div id={`${id}-listbox`} className="absolute top-[calc(100%+8px)] right-0 left-0 z-80 origin-top overflow-hidden rounded-panel border border-line bg-surface p-[5px] shadow-floating will-change-[transform,opacity]" role="listbox" aria-label={label} aria-multiselectable="true"
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
         exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
-        {options.map((option, index) => <button type="button" role="option" aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
+        {options.map((option, index) => <button
+          type="button"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
+          role="option" aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={optionClass} data-active={activeIndex === index} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
           <span>{option.label}</span><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence>
         </button>)}
       </motion.div>}
     </AnimatePresence>
     </div>
-    {description && <span className={styles.description}>{description}</span>}
+    {description && <span className="text-(length:--text-xs) text-ink-3">{description}</span>}
   </div>;
 }

@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./timeline.module.css";
+import { cn } from "@/lib/utils";
 
 export interface TimelineEvent {
   id: string;
@@ -14,7 +14,7 @@ export interface TimelineEvent {
   at: string | number;
   /** Who did it, shown first in the foreground color. */
   actor?: string;
-  /** What happened, completing the actor: "merged Checkout redesign into main". */
+  /** What happened, completing the actor: "created preview database pr-142 from shop". */
   title: string;
   /** Short context under the title, such as a pull request or a build. */
   meta?: string;
@@ -77,9 +77,9 @@ const RevealClock = createContext<Clock | null>(null);
 
 /** Text that changes in place: the new value rises in from a soft blur while the old one lifts away a little faster. */
 function RiseText({ text, reduced, direction = 1 }: { text: string; reduced: boolean; direction?: number }) {
-  return <span className={styles.rise} aria-hidden="true">
+  return <span className="relative inline-flex" aria-hidden="true">
     <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-      <motion.span key={text} className={styles.riseLine} custom={direction}
+      <motion.span key={text} className="inline-block whitespace-nowrap" custom={direction}
         variants={{
           from: (dir: number) => reduced ? { opacity: 0 } : { opacity: 0, y: `${.3 * dir}em`, filter: `blur(${motionTokens.blur.soft}px)` },
           to: { opacity: 1, y: "0em", filter: "blur(0px)" },
@@ -94,9 +94,9 @@ function RiseText({ text, reduced, direction = 1 }: { text: string; reduced: boo
 function RollingCount({ value, reduced }: { value: number; reduced: boolean }) {
   const [state, setState] = useState({ value, direction: 1 });
   if (state.value !== value) setState({ value, direction: value > state.value ? 1 : -1 });
-  const chars = [...String(value)];
-  return <span className={styles.rolling} aria-hidden="true">
-    {chars.map((char, index) => <span key={chars.length - index} className={styles.place}><RiseText text={char} reduced={reduced} direction={state.direction} /></span>)}
+  const chars = String(value).split("");
+  return <span className="inline-flex" aria-hidden="true">
+    {chars.map((char, index) => <span key={chars.length - index} className="relative inline-flex overflow-clip [overflow-clip-margin:.15em]"><RiseText text={char} reduced={reduced} direction={state.direction} /></span>)}
   </span>;
 }
 
@@ -117,7 +117,7 @@ function relative(time: number, now: number) {
 /** A day's section. A new day opens from nothing and pushes the older days down; it clips only while it grows. */
 function DaySection({ id, fresh, reduced, children }: { id: string; fresh: boolean; reduced: boolean; children: ReactNode }) {
   const [entering, setEntering] = useState(fresh);
-  return <motion.section className={styles.group} aria-labelledby={id} data-entering={entering || undefined}
+  return <motion.section className={cn("relative", entering && "overflow-clip")} aria-labelledby={id} data-entering={entering || undefined}
     initial={fresh ? { height: 0, opacity: 0 } : false} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: reduced ? motionTokens.duration.instant : motionTokens.duration.exit, ease: standard } }}
     transition={reduced ? { duration: .15 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: enter } }}
     onAnimationComplete={() => setEntering(false)}>
@@ -140,30 +140,37 @@ function TimelineRow({ row, last, expanded, onToggle, timeLabel, timeFull }: { r
   const tone = row.avatar ? undefined : row.tone ?? "neutral";
   const Trigger = row.detail ? "button" : "div";
 
-  return <motion.li className={styles.item} data-entering={entering || undefined}
+  return <motion.li className={cn("relative pl-[calc(var(--marker)+var(--space-2))]", entering && "overflow-clip")} data-entering={entering || undefined}
     initial={fresh ? { height: 0 } : false} animate={{ height: "auto" }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: .1 } : { height: { ...motionTokens.spring.smooth, visualDuration: .3 }, opacity: { duration: .12 } } }}
     transition={reduced ? { duration: 0 } : motionTokens.spring.smooth} onAnimationComplete={() => setEntering(false)}
     onViewportEnter={() => setRevealDelay(current => current ?? clock.schedule())} viewport={{ once: true, amount: .2 }}>
-    <motion.span className={styles.marker} data-tone={tone} aria-hidden="true" initial={{ scale: .4, opacity: 0 }} animate={shown ? { scale: 1, opacity: 1 } : undefined} transition={pop}>
+    {/* A person's portrait sits on a hairline ring; a system event is a quiet node with its icon. */}
+    <motion.span className={cn(
+      "absolute top-(--marker-top) left-0 z-1 grid size-(--marker) place-items-center rounded-full text-ink-2 [&_svg]:size-3.5 [&_svg]:stroke-2",
+      "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-[color-mix(in_oklab,var(--ink)_10%,transparent)] after:content-['']",
+      tone === "success" ? "bg-[color-mix(in_oklab,var(--green)_12%,var(--surface))] text-green" : tone === "danger" ? "bg-[color-mix(in_oklab,var(--red)_12%,var(--surface))] text-red" : tone && "bg-surface",
+    )} data-tone={tone} aria-hidden="true" initial={{ scale: .4, opacity: 0 }} animate={shown ? { scale: 1, opacity: 1 } : undefined} transition={pop}>
       {/* eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic */}
-      {row.avatar ? <img src={row.avatar} alt="" width={28} height={28} decoding="async" /> : row.icon}
+      {row.avatar ? <img className="block size-full rounded-[inherit] object-cover" src={row.avatar} alt="" width={28} height={28} decoding="async" /> : row.icon}
     </motion.span>
-    {!last && <motion.span className={styles.segment} aria-hidden="true" initial={{ scaleY: 0 }} animate={shown ? { scaleY: 1 } : undefined} transition={draw} />}
-    <motion.div className={styles.content} initial={fresh ? (reduced ? { opacity: 0 } : { opacity: 0, y: -10, filter: `blur(${motionTokens.blur.soft}px)` }) : false} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+    {/* The line runs from just under this marker to just above the next one and draws downward from its top. */}
+    {!last && <motion.span className="absolute top-[calc(var(--marker-top)_+_var(--marker)_+_var(--line-gap))] bottom-[calc(var(--line-gap)_-_var(--marker-top))] left-[calc(var(--marker)/2_-_.5px)] w-px origin-[50%_0] bg-line-strong" aria-hidden="true" initial={{ scaleY: 0 }} animate={shown ? { scaleY: 1 } : undefined} transition={draw} />}
+    <motion.div className="min-w-0" initial={fresh ? (reduced ? { opacity: 0 } : { opacity: 0, y: -10, filter: `blur(${motionTokens.blur.soft}px)` }) : false} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       transition={reduced ? { duration: .15 } : { y: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: enter, delay: .05 }, filter: { duration: motionTokens.duration.standard, ease: enter, delay: .05 } }}>
-      <Trigger className={styles.trigger} {...(row.detail ? { type: "button" as const, "data-timeline-trigger": "", "aria-expanded": expanded, "aria-controls": expanded ? detailId : undefined, onClick: onToggle } : {})}>
-        <span className={styles.text}>
-          <span className={styles.title}>{row.actor && <span className={styles.actor}>{row.actor}</span>}{row.actor ? " " : ""}{row.title}</span>
-          {row.meta && <span className={styles.meta}>{row.meta}</span>}
+      <Trigger className={cn("m-0 grid w-full items-start gap-x-3 rounded-control border-0 bg-transparent p-3 text-left [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard max-[420px]:gap-x-2 max-[420px]:px-2 motion-reduce:transition-none", row.detail ? "cursor-pointer grid-cols-[minmax(0,1fr)_auto_16px] hover:bg-hover active:bg-hover" : "grid-cols-[minmax(0,1fr)_auto]")} {...(row.detail ? { type: "button" as const, "data-timeline-trigger": "", "aria-expanded": expanded, "aria-controls": expanded ? detailId : undefined, onClick: onToggle } : {})}>
+        <span className="grid min-w-0 gap-0.5">
+          <span className="text-(length:--text-sm) leading-[20px] text-ink-2">{row.actor && <span className="font-medium text-ink">{row.actor}</span>}{row.actor ? " " : ""}{row.title}</span>
+          {row.meta && <span className="text-(length:--text-xs) leading-body text-ink-3">{row.meta}</span>}
         </span>
-        <time className={styles.time} dateTime={new Date(row.time).toISOString()} title={timeFull}><RiseText text={timeLabel} reduced={reduced} /><span className={styles.srOnly}>{timeFull}</span></time>
-        {row.detail && <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>}
+        {/* Times keep a steady column, so "9m" becoming "10m" never rewraps the title beside it. */}
+        <time className="flex min-w-[2.75rem] justify-end text-(length:--text-xs) leading-[20px] whitespace-nowrap text-ink-3 tabular-nums" dateTime={new Date(row.time).toISOString()} title={timeFull}><RiseText text={timeLabel} reduced={reduced} /><span className="sr-only">{timeFull}</span></time>
+        {row.detail && <motion.span className="grid h-5 place-items-center text-ink-3" aria-hidden="true" initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>}
       </Trigger>
       <AnimatePresence initial={false}>
-        {expanded && row.detail && <motion.div key="detail" id={detailId} className={styles.detail}
+        {expanded && row.detail && <motion.div key="detail" id={detailId} className="overflow-clip [overflow-clip-margin:4px]"
           initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0, transition: reduced ? { duration: 0 } : { ...motionTokens.spring.smooth, visualDuration: .28 } }}
           transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}>
-          <motion.div className={styles.detailInner} initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          <motion.div className="px-3 pb-4 text-(length:--text-sm) leading-body text-ink-2 max-[420px]:px-2" initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }} transition={reduced ? { duration: .15 } : { duration: motionTokens.duration.standard, ease: enter, delay: .06 }}>{row.detail}</motion.div>
         </motion.div>}
       </AnimatePresence>
@@ -174,6 +181,7 @@ function TimelineRow({ row, last, expanded, onToggle, timeLabel, timeFull }: { r
 export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US", maxHeight, scrollToNew = true, defaultExpanded = [], headingLevel = 3, className }: TimelineProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
+  const Heading = `h${headingLevel}` as const;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(() => new Set(defaultExpanded));
 
@@ -247,17 +255,22 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
   }
 
   return <RevealClock.Provider value={clock}>
-    <div className={[styles.root, className].filter(Boolean).join(" ")} role="region" aria-label={label}>
-      <div ref={scrollerRef} className={styles.scroller} data-scrolls={scrolls || undefined} style={scrolls ? { "--timeline-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as CSSProperties : undefined} onKeyDown={onKeyDown}>
+    {/* Geometry: a 28px marker column, the line centred under it, and rows whose first text line centres on the marker. */}
+    <section className={cn("relative grid min-w-0 text-ink [--line-gap:4px] [--marker-top:8px] [--marker:28px]", className)} aria-label={label}>
+      {/* Inserting at the top pushes the rows down instead of the browser holding the scroll position still. While more
+          updates wait below (data-more, set from the scroll handler), the last visible row fades into the edge instead of being cut. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- delegated arrow-key movement between the row buttons inside; the scroller itself is not a control */}
+      <div ref={scrollerRef} className={cn("min-w-0 [overflow-anchor:none]", scrolls && "max-h-(--timeline-height) overflow-y-auto overscroll-contain [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_var(--timeline-feather)),transparent)] transition-[--timeline-feather] duration-standard ease-standard data-more:[--timeline-feather:36px] motion-reduce:duration-instant")} data-scrolls={scrolls || undefined} style={scrolls ? { "--timeline-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as CSSProperties : undefined} onKeyDown={onKeyDown}>
         {/* Presence starts enabled so markers keep their hidden first frame; rows and days present at mount opt out of entering themselves. */}
         <div ref={trackRef}><AnimatePresence>
           {groups.map(group => <DaySection key={group.day} id={`${id}-${group.day}`} fresh={!initialDays.has(group.day)} reduced={reduced}>
-            <div className={styles.day} role="heading" aria-level={headingLevel} id={`${id}-${group.day}`}>
+            {/* Day labels stay pinned while their updates scroll under them. Set --timeline-surface when the feed sits on another surface. */}
+            <Heading className="sticky top-0 z-2 m-0 flex items-baseline justify-between gap-3 bg-[var(--timeline-surface,var(--surface))] py-2 pr-3 pl-0 text-(length:--text-sm) leading-body font-medium text-ink" id={`${id}-${group.day}`}>
               <span>{group.label}</span>
-              <span className={styles.count} aria-hidden="true"><RollingCount value={group.rows.length} reduced={reduced} /> {group.rows.length === 1 ? "update" : "updates"}</span>
-              <span className={styles.srOnly}>{`, ${group.rows.length} ${group.rows.length === 1 ? "update" : "updates"}`}</span>
-            </div>
-            <ol className={styles.list}>
+              <span className="text-(length:--text-xs) font-normal text-ink-3 tabular-nums" aria-hidden="true"><RollingCount value={group.rows.length} reduced={reduced} /> {group.rows.length === 1 ? "update" : "updates"}</span>
+              <span className="sr-only">{`, ${group.rows.length} ${group.rows.length === 1 ? "update" : "updates"}`}</span>
+            </Heading>
+            <ol className="mb-3 list-none p-0">
               <AnimatePresence>
                 {group.rows.map((row, index) => {
                   const today = group.label === "Today" && now - row.time < 12 * HOUR;
@@ -270,8 +283,9 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
           </DaySection>)}
         </AnimatePresence></div>
       </div>
-      <span className={styles.srOnly} role="status">{known.announcement}</span>
-    </div>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+      <span className="sr-only" role="status">{known.announcement}</span>
+    </section>
   </RevealClock.Provider>;
 }
 

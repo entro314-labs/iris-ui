@@ -36,14 +36,14 @@
       group('Primary, menu open', h('div', { ref: ref }, h(A.SplitButton, {
         label: 'Publish', icon: ic(ROCKET),
         actions: [
-          { label: 'Schedule for later', icon: ic(CLOCK) },
-          { label: 'Publish to staging', icon: ic(EYE) },
+          { label: 'Schedule for 14:00', icon: ic(CLOCK) },
+          { label: 'Send back to review', icon: ic(EYE) },
           { label: 'Discard draft', icon: ic(TRASH), destructive: true }
         ]
       }))),
       group('Secondary — label morphs', h(A.SplitButton, {
         variant: 'secondary', label: copied ? 'Copied' : 'Copy page', icon: copied ? ic(CHECK) : ic(COPY), onClick: copy,
-        actions: [{ label: 'Copy as Markdown' }, { label: 'Copy link' }, { label: 'Export PDF', disabled: true }]
+        actions: [{ label: 'Copy as Markdown' }, { label: 'Copy link' }, { label: 'Save as PDF', disabled: true }]
       })),
       group('Disabled', h(A.SplitButton, { label: 'Merge', disabled: true, actions: [{ label: 'Squash and merge' }] }))
     );

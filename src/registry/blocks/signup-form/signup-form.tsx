@@ -7,7 +7,7 @@ import { Checkbox } from "@/registry/components/checkbox/checkbox";
 import { Input } from "@/registry/components/input/input";
 import { PasswordField } from "@/registry/components/password-field/password-field";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./signup-form.module.css";
+import { cn } from "@/lib/utils";
 
 export interface SignupDetails {
   name: string;
@@ -31,10 +31,17 @@ type Field = "name" | "email" | "password";
 type Step = "form" | "done";
 type StepCustom = { direction: number; reduce: boolean };
 
+/* Shared class strings. Container steps follow the `signup` container at 380 px. */
+const stepClass = "grid min-w-0 p-8 @max-[380px]/signup:px-5 @max-[380px]/signup:py-6";
+const headingClass = "mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance [&_h2]:[outline:none] @max-[380px]/signup:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2";
+const textButtonClass = "cursor-pointer p-0 text-ink-2 underline decoration-line-strong underline-offset-3 transition-[color,text-decoration-color] duration-fast ease-standard hover:text-ink hover:decoration-current motion-reduce:transition-none";
+/** Lit meter bars take the tone of the score: weak red, fair orange, good accent, strong green. */
+const meterTone: Partial<Record<number, string>> = { 1: "bg-red", 2: "bg-orange", 4: "bg-green" };
+
 const providers: Provider[] = ["Google", "Apple", "GitHub"];
 /** The official four-colour Google "G"; Apple and GitHub ship monochrome marks, drawn in currentColor. */
 function GoogleLogo() {
-  return <svg className={styles.providerMark} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+  return <svg className="flex-none" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
@@ -181,8 +188,8 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     setStatus(`Opening ${provider}`);
     onProvider?.(provider);
     timers.current.push(window.setTimeout(() => {
-      if (!name.trim()) setName("Jasmine Brooks");
-      if (!email.trim()) setEmail("jasmine@northwind.studio");
+      if (!name.trim()) setName("Dafni Rokka");
+      if (!email.trim()) setEmail("dafni@mail.example");
       finish(provider);
     }, 900));
   }
@@ -204,63 +211,63 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
   const firstName = name.trim().split(/\s+/)[0] || "there";
 
   return (
-    <section className={styles.block} aria-label="Create an Arcade account">
-      <motion.div className={styles.viewport} style={{ height }}>
-        <div ref={track} className={styles.track}>
+    <section className="w-[min(100%,432px)] min-w-0 overflow-hidden rounded-surface border border-line bg-surface font-body tracking-body text-ink @container/signup [@media(max-width:480px)]:rounded-panel" aria-label="Create a MyRoomie account">
+      <motion.div className="overflow-hidden" style={{ height }}>
+        <div ref={track} className="relative">
           <AnimatePresence mode="popLayout" initial={false} custom={custom}>
             {step === "form" ? (
-              <motion.div key="form" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                <div className={styles.heading}><h2>Create your account</h2><p>Start with your work email. You can invite your team after.</p></div>
-                <div className={styles.sso} role="group" aria-label="Sign up with">
-                  {providers.map(provider => <Button key={provider} type="button" variant="secondary" className={styles.ssoButton} aria-label={`Sign up with ${provider}`} loading={busy === provider} aria-disabled={(!!busy && busy !== provider) || undefined} onClick={() => continueWith(provider)}>
-                    {provider === "Google" ? <GoogleLogo /> : <svg className={styles.providerMark} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={monoMarks[provider]} /></svg>}{provider}
+              <motion.div key="form" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                <div className={headingClass}><h2>Create your account</h2><p>Find a room or a flatmate. You can set up your profile after.</p></div>
+                <fieldset className="grid min-w-0 grid-cols-3 gap-2" aria-label="Sign up with">
+                  {providers.map(provider => <Button key={provider} type="button" variant="secondary" className="min-w-0 px-2 @max-[380px]/signup:gap-1.5 @max-[380px]/signup:text-xs" aria-label={`Sign up with ${provider}`} loading={busy === provider} aria-disabled={(!!busy && busy !== provider) || undefined} onClick={() => continueWith(provider)}>
+                    {provider === "Google" ? <GoogleLogo /> : <svg className="flex-none" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={monoMarks[provider]} /></svg>}{provider}
                   </Button>)}
-                </div>
-                <div className={styles.divider}>or</div>
-                <form onSubmit={event => void submit(event)} noValidate className={styles.form}>
-                  <Input ref={nameRef} label="Full name" name="name" autoComplete="name" placeholder="Jasmine Brooks" value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name) markTouched("name"); }} error={visibleError("name")} readOnly={!!busy} />
-                  <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email) markTouched("email"); }} error={visibleError("email")} readOnly={!!busy} />
-                  <div className={styles.passwordGroup}>
+                </fieldset>
+                <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">or</div>
+                <form onSubmit={event => void submit(event)} noValidate className="grid gap-4">
+                  <Input ref={nameRef} label="Full name" name="name" autoComplete="name" placeholder="Dafni Rokka" value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name) markTouched("name"); }} error={visibleError("name")} readOnly={!!busy} />
+                  <Input ref={emailRef} label="Email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email) markTouched("email"); }} error={visibleError("email")} readOnly={!!busy} />
+                  <div className="grid min-w-0">
                     <PasswordField ref={passwordRef} label="Password" name="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} onBlur={() => { if (password) markTouched("password"); }} aria-invalid={passwordError ? true : undefined} aria-describedby={feedbackId} readOnly={!!busy} />
-                    <div className={styles.feedback}>
-                      <span id={feedbackId} className={styles.feedbackText} data-error={passwordError ? true : undefined} role={passwordError ? "alert" : undefined}>
+                    <div className="mt-2 flex min-h-[18px] items-center justify-between gap-3 text-xs leading-body">
+                      <span id={feedbackId} className={cn("relative min-w-0 flex-1 *:block", passwordError ? "text-red" : "text-ink-3")} data-error={passwordError ? true : undefined} role={passwordError ? "alert" : undefined}>
                         <AnimatePresence mode="popLayout" initial={false}><motion.span key={feedback.key} {...swap(reduce)}>{feedback.text}</motion.span></AnimatePresence>
                       </span>
-                      <span className={styles.meter} data-level={score} aria-hidden="true">{[1, 2, 3, 4].map(bar => <span key={bar} data-on={bar <= score || undefined} />)}</span>
+                      <span className="flex flex-none gap-[3px]" data-level={score} aria-hidden="true">{[1, 2, 3, 4].map(bar => <span key={bar} className={cn("h-[3px] w-5 rounded-full transition-[background-color] duration-fast ease-standard motion-reduce:transition-none @max-[380px]/signup:w-3.5", bar <= score ? meterTone[score] ?? "bg-accent" : "bg-line")} data-on={bar <= score || undefined} />)}</span>
                     </div>
                   </div>
-                  <div className={styles.updates}><Checkbox label="Email me product updates" checked={productUpdates} onCheckedChange={checked => setProductUpdates(checked === true)} disabled={!!busy} /></div>
+                  <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)_-_18px)/-2)]"><Checkbox label="Email me product updates" checked={productUpdates} onCheckedChange={checked => setProductUpdates(checked === true)} disabled={!!busy} /></div>
                   <AnimatePresence initial={false}>
-                    {shownError && <motion.div key="error" className={styles.row} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
-                      <p className={styles.submitError} role="alert">{shownError}</p>
+                    {shownError && <motion.div key="error" className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
+                      <p className="m-0 text-xs leading-body text-red" role="alert">{shownError}</p>
                     </motion.div>}
                   </AnimatePresence>
-                  <Button className={styles.wide} type="submit" loading={busy === "form"}>Create account</Button>
+                  <Button className="w-full" type="submit" loading={busy === "form"}>Create account</Button>
                 </form>
-                <p className={styles.legal}>By creating an account you agree to the <button type="button" className={styles.textButton} onClick={() => setStatus("Terms open in your app")}>Terms</button> and <button type="button" className={styles.textButton} onClick={() => setStatus("Privacy policy opens in your app")}>Privacy policy</button>.</p>
+                <p className="mx-0 mt-4 mb-0 text-xs leading-body text-pretty text-ink-3">By creating an account you agree to the <button type="button" className={textButtonClass} onClick={() => setStatus("Terms open in your app")}>Terms</button> and <button type="button" className={textButtonClass} onClick={() => setStatus("Privacy policy opens in your app")}>Privacy policy</button>.</p>
               </motion.div>
             ) : (
-              <motion.div key="done" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                <svg className={styles.success} viewBox="0 0 48 48" aria-hidden="true">
+              <motion.div key="done" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                <svg className="mb-6 block size-12 overflow-visible text-green" viewBox="0 0 48 48" aria-hidden="true">
                   <g transform="rotate(-90 24 24)"><motion.circle cx="24" cy="24" r="22.25" fill="none" stroke="currentColor" strokeWidth="1.5" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.considered, ease: motionTokens.ease.inOut, delay: .16 }, opacity: { duration: motionTokens.duration.instant, delay: .16 } }} /></g>
                   <motion.path d="M15.5 24.5l5.5 5.5 11.5-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.standard + .08, ease: motionTokens.ease.enter, delay: .5 }, opacity: { duration: motionTokens.duration.instant, delay: .5 } }} />
                 </svg>
-                <div className={styles.heading}><h2 ref={doneRef} tabIndex={-1}>Welcome, {firstName}</h2><p>Your account is ready. We sent a confirmation to <span className={styles.address}>{email.trim()}</span>.</p></div>
-                <dl className={styles.details}>
+                <div className={headingClass}><h2 ref={doneRef} tabIndex={-1}>Welcome, {firstName}</h2><p>Your account is ready. We sent a confirmation to <span className="text-ink [overflow-wrap:anywhere]">{email.trim()}</span>.</p></div>
+                <dl className="mx-0 mt-0 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
                   <div><dt>Signed up with</dt><dd>{method}</dd></div>
                   <div><dt>Product updates</dt><dd>{productUpdates ? "On" : "Off"}</dd></div>
                 </dl>
-                <Button type="button" variant="secondary" className={styles.wide} onClick={reset}>Start over</Button>
+                <Button type="button" variant="secondary" className="w-full" onClick={reset}>Start over</Button>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </motion.div>
 
-      <footer className={styles.footer}>
-        <p className={styles.srOnly} role="status" aria-live="polite">{status}</p>
-        <span className={styles.status} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><motion.span key={status} {...swap(reduce)}>{status}</motion.span></AnimatePresence></span>
-        <span className={styles.switch}>Have an account? <button type="button" className={styles.textButton} onClick={() => setStatus("Sign in opens in your app")}>Sign in</button></span>
+      <footer className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-8 py-3 text-xs leading-body text-ink-3 @max-[380px]/signup:px-5">
+        <output className="sr-only" aria-live="polite">{status}</output>
+        <span className="relative block min-w-0 flex-[1_1_12rem] *:block *:overflow-hidden *:text-ellipsis *:whitespace-nowrap" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><motion.span key={status} {...swap(reduce)}>{status}</motion.span></AnimatePresence></span>
+        <span className="whitespace-nowrap text-ink-2">Have an account? <button type="button" className={cn(textButtonClass, "font-medium text-ink decoration-transparent")} onClick={() => setStatus("Sign in opens in your app")}>Sign in</button></span>
       </footer>
     </section>
   );

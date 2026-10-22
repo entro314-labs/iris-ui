@@ -22,11 +22,11 @@
   function Demo() {
     return h(React.Fragment, null,
       group('At rest — press to ask in place', h('div', { className: 'ax-row' },
-        h(A.ConfirmMorph, { label: 'Delete project', icon: ic(TRASH), prompt: 'Delete Halden redesign?', onConfirm: function () { return wait(1100); }, onUndo: function () { return wait(700); } }),
-        h(A.ConfirmMorph, { label: 'Revoke access', icon: ic(KEY), tone: 'neutral', confirmLabel: 'Revoke', pendingLabel: 'Revoking', doneLabel: 'Access revoked', confirmMode: 'countdown', countdown: 3, onConfirm: function () { return wait(700); } })
+        h(A.ConfirmMorph, { label: 'Delete project', icon: ic(TRASH), prompt: 'Delete project blog?', onConfirm: function () { return wait(1100); }, onUndo: function () { return wait(700); } }),
+        h(A.ConfirmMorph, { label: 'Rotate credentials', icon: ic(KEY), tone: 'neutral', confirmLabel: 'Rotate', pendingLabel: 'Rotating', doneLabel: 'Credentials rotated', confirmMode: 'countdown', countdown: 3, onConfirm: function () { return wait(700); } })
       )),
-      group('Confirming', h(A.ConfirmMorph, { label: 'Discard draft', prompt: 'Discard 3 unsaved changes?', confirmLabel: 'Discard', pendingLabel: 'Discarding', doneLabel: 'Discarded', defaultState: 'confirming', confirmTimeout: 0, cancelOnOutsidePress: false, onConfirm: function () { return wait(900); } })),
-      group('Done, with undo', h(A.ConfirmMorph, { label: 'Archive 12 files', defaultState: 'done', doneLabel: 'Archived 12 files', resultTimeout: 0, onUndo: function () { return wait(700); } }))
+      group('Confirming', h(A.ConfirmMorph, { label: 'Discard draft', prompt: 'Discard 3 unsaved edits?', confirmLabel: 'Discard', pendingLabel: 'Discarding', doneLabel: 'Discarded', defaultState: 'confirming', confirmTimeout: 0, cancelOnOutsidePress: false, onConfirm: function () { return wait(900); } })),
+      group('Done, with undo', h(A.ConfirmMorph, { label: 'Archive 12 tasks', defaultState: 'done', doneLabel: 'Archived 12 tasks', resultTimeout: 0, onUndo: function () { return wait(700); } }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

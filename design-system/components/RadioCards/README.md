@@ -3,7 +3,7 @@
 Selectable option cards with a sliding selection ring, description and price slots, and radio-group keyboard behaviour.
 
 ## When to use
-- Choosing one plan, shipping speed, region or setup path where each option needs a line of explanation or a price.
+- Choosing one plan, workspace, verification method or setup path where each option needs a line of explanation or a price.
 - Disabling an option while still explaining why (`disabledReason`).
 - Not for short, label-only choices; use `RadioGroup` or `SegmentedControl`.
 - Not for selecting several options; use `Checkbox` or `ChipGroup`.
@@ -13,14 +13,14 @@ Selectable option cards with a sliding selection ring, description and price slo
 const { RadioCards } = window.Arcade;
 
 h(RadioCards, {
-  'aria-label': 'Shipping speed',
-  name: 'shipping',
+  'aria-label': 'Workspace',
+  name: 'workspace',
   layout: 'list',
-  defaultValue: 'standard',
+  defaultValue: 'hot-desk',
   options: [
-    { value: 'standard', label: 'Standard', description: '4 to 6 business days', meta: 'Free' },
-    { value: 'express', label: 'Express', description: '2 business days', meta: '$12' },
-    { value: 'overnight', label: 'Overnight', meta: '$29', disabled: true, disabledReason: 'Not available for this address' }
+    { value: 'hot-desk', label: 'Hot desk', description: 'Any free desk, booked by the day', meta: '€10/day' },
+    { value: 'dedicated', label: 'Dedicated desk', description: 'Your own desk, booked by the month', meta: '€145/month' },
+    { value: 'meeting', label: 'Meeting room', meta: '€25/hour', disabled: true, disabledReason: 'Fully booked today' }
   ]
 });
 ```
@@ -43,6 +43,4 @@ h(RadioCards, {
 - Keyboard: a single tab stop on the selected (or first enabled) card; arrows move and select, wrapping and reversing in RTL; Home/End; Enter or Space selects.
 - Each card is a `radio` labelled by its label and described by its description or `disabledReason`. Selection shows as a ring and a filled dot, not colour alone.
 - Reduced motion makes the ring and dot jump to their final state.
-- The ring and dot read `--control-on` and `--control-glyph`; cards read `--surface`, `--border` and `--border-strong`.
-
-Source: arc-library `registry/components/radio-cards`
+- The ring and dot use the theme's `control-on` and `control-glyph`; cards use `surface`, `hover`, `line` and `line-strong`.

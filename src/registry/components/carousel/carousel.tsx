@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, motionValue, useMotionValue, useReduc
 import type { AnimationPlaybackControls, MotionValue, TargetAndTransition } from "motion/react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./carousel.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * A row of slides people browse by dragging, flicking, a trackpad swipe, the arrow keys, or the controls below it. Use it for a short,
@@ -33,6 +33,9 @@ export interface CarouselProps {
   autoplay?: boolean;
   className?: string;
 }
+
+/** Play and the arrows. Only the press scales, on a faster curve than the release. */
+const control = "grid size-control-sm flex-none cursor-pointer place-items-center rounded-full border border-line bg-surface p-0 text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:not-aria-disabled:bg-hover active:not-aria-disabled:[transform:scale(.97)] active:not-aria-disabled:[transition:transform_100ms_var(--ease-standard)] aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50 motion-reduce:transition-none motion-reduce:[transform:none] motion-reduce:active:not-aria-disabled:transition-none motion-reduce:active:not-aria-disabled:[transform:none]";
 
 type Drag = { pointer: number; startX: number; startY: number; origin: number; from: number; locked: "x" | "y" | null; caught: boolean; samples: [number, number][] };
 
@@ -292,36 +295,42 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
 
   const rootStyle = { "--carousel-slide": slideSize, "--carousel-start": startIndex } as CSSProperties;
 
-  return <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={rootStyle} aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}
+  // The root is the size container, so slide widths, centering padding, and the control row all share one measure. It needs a definite width.
+  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the carousel region delegates arrow, Home and End keys from its viewport and tabs
+  return <section ref={rootRef} className={cn("@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 [--carousel-gap:var(--space-4)]", className)} style={rootStyle} aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}
     onFocus={event => setFocusPaused(event.target !== playRef.current && event.target.matches(":focus-visible"))}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false); }}>
-    <div ref={viewportRef} className={styles.viewport} role="group" aria-label="Slides" tabIndex={0} data-dragging={dragging || undefined}
+    {/* Only the horizontal axis clips, so focus rings inside the active slide are never cut off at the top or bottom. */}
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the slide viewport is a focusable drag surface moved with the arrow keys; <fieldset> would add form semantics */}
+    <div ref={viewportRef} className="relative min-w-0 cursor-grab touch-pan-y overflow-x-clip overflow-y-visible rounded-panel [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:4px] data-dragging:cursor-grabbing" role="group" aria-label="Slides" tabIndex={0} data-dragging={dragging || undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => finish(event, false)} onPointerCancel={event => finish(event, true)}
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}
       onClickCapture={event => { if (swallowClick.current) { event.preventDefault(); event.stopPropagation(); swallowClick.current = false; } }}
       onDragStart={event => event.preventDefault()}>
-      <motion.div ref={trackRef} className={styles.track} style={{ x }}>
+      {/* Side padding centers the first and last slides; before hydration the start slide is placed with CSS so nothing moves on first paint. */}
+      <motion.div ref={trackRef} className="flex gap-(--carousel-gap) px-[calc((100cqw_-_var(--carousel-slide))/2)] select-none not-data-measured:[translate:calc(var(--carousel-start)_*_-1_*_(var(--carousel-slide)_+_var(--carousel-gap)))_0]" style={{ x }}>
         {slides.map((slide, i) => <Slide key={isValidElement(slide) && slide.key != null ? slide.key : i} id={`${id}-slide-${i}`} index={i} progress={progress} active={i === index} label={slideLabel(i, count)}>{slide}</Slide>)}
       </motion.div>
     </div>
-    {count > 1 && <div className={styles.controls}>
-      {canRotate && <button ref={playRef} type="button" className={styles.control} aria-label={playing ? "Pause slide rotation" : "Start slide rotation"} onClick={toggleRotation}>
-        <span className={styles.iconSlot}><AnimatePresence initial={false}>
-          <motion.span key={playing ? "pause" : "play"} className={styles.icon} initial={reduced ? { opacity: 0 } : iconIn} animate={iconRest} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : iconOut} transition={reduced ? { duration: motionTokens.duration.instant } : iconEnter}>
+    {/* Controls line up with the edges of the centered slide; on phone widths the row tightens so play, indicators, and arrows still fit beside a narrow slide. */}
+    {count > 1 && <div className="flex min-w-0 items-center gap-2 px-[calc((100cqw_-_var(--carousel-slide))/2)] @max-[340px]:gap-1 @max-[340px]:px-[max(0px,calc((100cqw_-_var(--carousel-slide))/2_-_var(--space-2)))]">
+      {canRotate && <button ref={playRef} type="button" className={control} aria-label={playing ? "Pause slide rotation" : "Start slide rotation"} onClick={toggleRotation}>
+        <span className="grid size-4 place-items-center"><AnimatePresence initial={false}>
+          <motion.span key={playing ? "pause" : "play"} className="col-start-1 row-start-1 grid place-items-center" initial={reduced ? { opacity: 0 } : iconIn} animate={iconRest} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : iconOut} transition={reduced ? { duration: motionTokens.duration.instant } : iconEnter}>
             {playing ? <Pause size={15} strokeWidth={1.75} fill="currentColor" aria-hidden="true" /> : <Play size={15} strokeWidth={1.75} fill="currentColor" aria-hidden="true" />}
           </motion.span>
         </AnimatePresence></span>
       </button>}
-      <div className={styles.tabs} role="tablist" aria-label="Choose a slide">
+      <div className="flex min-w-0 items-center" role="tablist" aria-label="Choose a slide">
         {slides.map((_, i) => <Dot key={i} index={i} last={last} progress={progress} drain={drains[i]!} selected={i === index} label={slideLabel(i, count)} controls={`${id}-slide-${i}`}
           tabRef={node => { tabRefs.current[i] = node; }} onSelect={() => select(i)} />)}
       </div>
-      <div className={styles.arrows}>
-        <button type="button" className={styles.control} aria-label="Previous slide" aria-disabled={index === 0} onClick={() => { if (target.current > 0) select(target.current - 1); }}><ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" /></button>
-        <button type="button" className={styles.control} aria-label="Next slide" aria-disabled={index === last} onClick={() => { if (target.current < last) select(target.current + 1); }}><ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" /></button>
+      <div className="ml-auto flex flex-none gap-2 @max-[340px]:gap-1">
+        <button type="button" className={control} aria-label="Previous slide" aria-disabled={index === 0} onClick={() => { if (target.current > 0) select(target.current - 1); }}><ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" /></button>
+        <button type="button" className={control} aria-label="Next slide" aria-disabled={index === last} onClick={() => { if (target.current < last) select(target.current + 1); }}><ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" /></button>
       </div>
     </div>}
-    <span className={styles.visuallyHidden} aria-live="polite" aria-atomic="true">{announcement}</span>
+    <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
   </section>;
 }
 
@@ -329,17 +338,18 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
 function Slide({ id, index, progress, active, label, children }: { id: string; index: number; progress: MotionValue<number>; active: boolean; label: string; children: ReactNode }) {
   const scale = useTransform(progress, [index - 1, index, index + 1], [SCALE, 1, SCALE]);
   const opacity = useTransform(progress, [index - 1, index, index + 1], [DIM, 1, DIM]);
-  return <motion.div id={id} className={styles.slide} role="tabpanel" aria-roledescription="slide" aria-label={label} inert={!active} style={{ scale, opacity }}>{children}</motion.div>;
+  return <motion.div id={id} className="min-w-0 flex-[0_0_var(--carousel-slide)] origin-center will-change-[transform,opacity] [&_img]:[-webkit-user-drag:none]" role="tabpanel" aria-roledescription="slide" aria-label={label} inert={!active} style={{ scale, opacity }}>{children}</motion.div>;
 }
 
 /** Each indicator grows toward a pill as the track nears its slide, so the pill hands over continuously instead of hopping. */
 function Dot({ index, last, progress, drain, selected, label, controls, tabRef, onSelect }: { index: number; last: number; progress: MotionValue<number>; drain: MotionValue<number>; selected: boolean; label: string; controls: string; tabRef: Ref<HTMLButtonElement>; onSelect: () => void }) {
   const emphasis = useTransform(progress, value => Math.max(0, 1 - Math.abs(clamp(value, 0, last) - index)));
   const width = useTransform(emphasis, value => DOT + (PILL - DOT) * value);
-  return <button ref={tabRef} type="button" role="tab" className={styles.tab} aria-selected={selected} aria-controls={controls} aria-label={label} tabIndex={selected ? 0 : -1} onClick={onSelect}>
-    <motion.span className={styles.dot} style={{ width }} aria-hidden="true">
-      <motion.span className={styles.dotFill} style={{ opacity: emphasis }} />
-      <motion.span className={styles.dotDrain} style={{ scaleX: drain }} />
+  return <button ref={tabRef} type="button" role="tab" className="group/tab grid h-control-sm flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent px-[5px] [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:-4px] @max-[340px]:px-1" aria-selected={selected} aria-controls={controls} aria-label={label} tabIndex={selected ? 0 : -1} onClick={onSelect}>
+    {/* Resting dots use the strong border color; the fill fades in as the pill forms, and the drain covers it from the right while rotation runs. */}
+    <motion.span className="relative block size-1.5 overflow-hidden rounded-full bg-line-strong transition-[background-color] duration-fast ease-standard group-hover/tab:bg-ink-3 motion-reduce:transition-none" style={{ width }} aria-hidden="true">
+      <motion.span className="absolute inset-0 bg-ink" style={{ opacity: emphasis }} />
+      <motion.span className="absolute inset-0 origin-right bg-line-strong" style={{ scaleX: drain }} />
     </motion.span>
   </button>;
 }

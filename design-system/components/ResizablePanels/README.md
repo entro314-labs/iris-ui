@@ -46,6 +46,4 @@ h('div', { style: { height: 420 } },
 - The group needs a definite height from its parent.
 - Each divider is a focusable `separator`: arrow keys resize, Home and End jump to the limits, Enter hides or restores a collapsible pane, and a double-click resets the layout.
 - Dividers follow the pointer 1:1 and resist past limits. Reduced motion removes the settle animations.
-- Reads `--border`, `--border-strong`, `--surface`, `--foreground`, `--text-secondary`, `--shadow-resting`.
-
-Source: arc-library `registry/components/resizable-panels`
+- Reads `--line`, `--line-strong`, `--surface`, `--ink`, `--ink-2`, `--shadow-resting`.

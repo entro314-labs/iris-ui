@@ -17,10 +17,10 @@ const { ContextMenu } = window.Arcade;
     { id: "rename", label: "Rename", icon: <PencilIcon size={15} />, onSelect: rename },
     { id: "duplicate", label: "Duplicate", icon: <CopyIcon size={15} />, onSelect: duplicate },
     { id: "pin", label: "Pin to sidebar", checked: pinned, onSelect: togglePin },
-    { id: "delete", label: "Delete file", icon: <TrashIcon size={15} />, destructive: true, onSelect: remove },
+    { id: "delete", label: "Delete document", icon: <TrashIcon size={15} />, destructive: true, onSelect: remove },
   ]}
 >
-  <FileCard file={file} />
+  <DocumentCard document={doc} />
 </ContextMenu>
 ```
 
@@ -36,5 +36,3 @@ const { ContextMenu } = window.Arcade;
 - Inside the menu: ArrowUp/ArrowDown, Home and End move between items, Escape closes, and selecting an item returns focus to the target.
 - The menu portals to `<body>`, is measured before paint and clamped 8px inside the viewport, and scales in from the pointer. Reopening at a new point fades the old menu out in place.
 - Reduced motion replaces the scale with an instant fade.
-
-Source: arc-library `registry/components/context-menu`

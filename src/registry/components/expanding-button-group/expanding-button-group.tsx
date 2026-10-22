@@ -5,7 +5,7 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode 
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import type { TargetAndTransition, Transition, Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./expanding-button-group.module.css";
+import { cn } from "@/lib/utils";
 
 export type ExpandingButtonGroupSize = "sm" | "md";
 export type ExpandingButtonGroupTone = "neutral" | "danger";
@@ -44,6 +44,16 @@ export interface ExpandingButtonGroupProps {
 }
 
 /** Geometry per size. The icon keeps the same left inset collapsed and expanded, so it never moves while the label is revealed. */
+/* A flat pill on the surface. Geometry comes from the component as --ebg-* variables, so the measured widths and the CSS agree. */
+const groupClass = "relative isolate inline-flex max-w-full flex-none items-center gap-0.5 rounded-full border border-line bg-surface p-(--ebg-pad) [--ebg-end:14px] [--ebg-gap:7px] [--ebg-h:36px] [--ebg-icon:16px] [--ebg-pad:3px] [--ebg-start:10px]";
+/* The box never scales: its width is the animation, so a press answers with the icon and with colour. The label overflows to the
+   right of the icon and the clipped width reveals it. min-width keeps the spring's settle from pinching a collapsed button. A
+   confirmation carries its meaning on the check, with a faint tint behind the whole button. Before the first measurement (the
+   server render), the expanded action takes its natural width, which is exactly the width the spring later targets, so hydration
+   never moves anything. */
+const itemClass = "group/item relative inline-flex h-(--ebg-h) min-w-(--ebg-h) flex-none cursor-pointer touch-manipulation items-center justify-start gap-(--ebg-gap) overflow-clip rounded-full border-0 bg-transparent pl-(--ebg-start) leading-none font-medium tracking-body whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-standard)_var(--ease-standard)] aria-busy:cursor-progress aria-disabled:cursor-not-allowed aria-disabled:text-ink-3 aria-disabled:opacity-50 data-expanded:bg-hover data-expanded:text-ink data-[tone=danger]:data-expanded:not-aria-disabled:bg-[color-mix(in_oklab,var(--red)_10%,var(--surface))] data-[tone=danger]:data-expanded:not-aria-disabled:text-red data-[state=done]:not-data-[tone=danger]:bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] aria-disabled:data-expanded:bg-hover aria-disabled:data-expanded:text-ink-2 data-unmeasured:data-expanded:w-auto! data-unmeasured:data-expanded:pe-(--ebg-end) motion-reduce:[transition:color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear] dark:data-[tone=danger]:data-expanded:not-aria-disabled:bg-[color-mix(in_oklab,var(--red)_14%,var(--surface))] dark:data-[state=done]:not-data-[tone=danger]:bg-[color-mix(in_oklab,var(--green)_14%,var(--surface))]";
+const iconClass = "relative grid size-(--ebg-icon) flex-none place-items-center [transition:transform_320ms_var(--ease-spring)] group-aria-busy/item:animate-expanding-button-group-busy group-[:active:not([aria-disabled=true])]/item:[transform:scale(.86)] group-[:active:not([aria-disabled=true])]/item:duration-[90ms] group-[:active:not([aria-disabled=true])]/item:ease-standard group-[[data-state=done]:not([data-tone=danger])]/item:text-green motion-reduce:[transform:none] motion-reduce:transition-none motion-reduce:group-aria-busy/item:animate-none motion-reduce:group-aria-busy/item:opacity-60 motion-reduce:group-[:active:not([aria-disabled=true])]/item:[transform:none] motion-reduce:group-[:active:not([aria-disabled=true])]/item:transition-none";
+
 const metrics = {
   sm: { height: 28, icon: 14, start: 7, gap: 5, end: 11 },
   md: { height: 36, icon: 16, start: 10, gap: 7, end: 14 },
@@ -138,7 +148,7 @@ function Item({ item, size, expanded, done, busy, tabStop, reduced, onPointerDow
   const word = showDone ? item.doneLabel! : item.label;
   return <motion.button
     type="button"
-    className={styles.item}
+    className={cn(size === "sm" ? "text-xs" : "text-sm", itemClass)}
     style={{ width }}
     data-ebg-item=""
     data-id={item.id}
@@ -154,19 +164,19 @@ function Item({ item, size, expanded, done, busy, tabStop, reduced, onPointerDow
     onClick={() => onClick(item)}
     onFocus={event => onFocus(item, event)}
   >
-    <span className={styles.icon} aria-hidden="true">
+    <span className={iconClass} aria-hidden="true">
       <AnimatePresence initial={false}>
-        <motion.span key={showDone ? "done" : "icon"} className={styles.glyph} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? instant : iconEnter}>
+        <motion.span key={showDone ? "done" : "icon"} className="grid size-full place-items-center [grid-area:1/1] [&_svg]:size-full [&_svg]:[stroke-width:1.75]" initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? instant : iconEnter}>
           {showDone ? <DrawnCheck reduced={reduced} /> : item.icon}
         </motion.span>
       </AnimatePresence>
     </span>
-    <motion.span className={styles.label} aria-hidden="true" variants={reduced ? reducedLabelVariants : labelVariants} initial={false} animate={expanded ? "shown" : "hidden"}>
+    <motion.span className="inline-grid flex-none items-center justify-items-start" aria-hidden="true" variants={reduced ? reducedLabelVariants : labelVariants} initial={false} animate={expanded ? "shown" : "hidden"}>
       <AnimatePresence initial={false}>
-        <motion.span key={word} className={styles.word} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={reduced ? instant : textEnter}>{word}</motion.span>
+        <motion.span key={word} className="[grid-area:1/1] whitespace-nowrap" initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={reduced ? instant : textEnter}>{word}</motion.span>
       </AnimatePresence>
-      <span ref={labelRef} className={styles.sizer}>{item.label}</span>
-      {item.doneLabel ? <span ref={doneRef} className={styles.sizer}>{item.doneLabel}</span> : null}
+      <span ref={labelRef} className="pointer-events-none invisible [grid-area:1/1] whitespace-nowrap">{item.label}</span>
+      {item.doneLabel ? <span ref={doneRef} className="pointer-events-none invisible [grid-area:1/1] whitespace-nowrap">{item.doneLabel}</span> : null}
     </motion.span>
   </motion.button>;
 }
@@ -335,12 +345,13 @@ export function ExpandingButtonGroup({ items, label, size = "md", defaultExpande
   const m = metrics[size];
   const vars = { "--ebg-h": `${m.height}px`, "--ebg-icon": `${m.icon}px`, "--ebg-start": `${m.start}px`, "--ebg-gap": `${m.gap}px`, "--ebg-end": `${m.end}px`, ...style } as CSSProperties;
 
+  // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- toolbar pattern: focus moves between the buttons with a roving tabindex, so the container itself is not a tab stop
   return <div
     ref={root}
     role="toolbar"
     aria-label={label}
     aria-orientation="horizontal"
-    className={[styles.group, styles[size], className].filter(Boolean).join(" ")}
+    className={cn(groupClass, className)}
     style={vars}
     onKeyDown={onKeyDown}
     onBlur={onBlur}
@@ -360,7 +371,7 @@ export function ExpandingButtonGroup({ items, label, size = "md", defaultExpande
       onClick={onItemClick}
       onFocus={onItemFocus}
     />)}
-    <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+    <output className="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)] [clip-path:inset(50%)]" aria-live="polite">{announcement}</output>
   </div>;
 }
 

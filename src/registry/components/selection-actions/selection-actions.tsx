@@ -20,6 +20,7 @@ import {
   TextBox,
   Xmark,
 } from "iconoir-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/registry/components/button/button";
 import { Shimmer } from "@/registry/components/shimmer/shimmer";
 import { StreamText } from "@/registry/components/stream-text/stream-text";
@@ -32,11 +33,12 @@ import { StreamText } from "@/registry/components/stream-text/stream-text";
  * tokens.
  * ───────────────────────────────────────────────────────── */
 
-const LEAD = "Pistachio holds the top slot all weekend. ";
+/* an Anasa daily note */
+const LEAD = "Morning pages go in the daily note. ";
 const PICKED =
-  "Churn it first thing Saturday so the batch has time to firm up before the afternoon rush.";
+  "Write three pages before checking anything else, so that the day starts with your own thoughts first.";
 const REWRITE =
-  "Churn pistachio first thing Saturday so the batch has time to fully firm before the afternoon rush.";
+  "Write three pages before checking anything, so the day starts with your own thoughts.";
 
 /* The passage: lead-in text, the selected `original`, and the streamed `rewrite`. */
 export type SelectionText = {
@@ -338,18 +340,15 @@ export default function SelectionActions({
               resolve to a 14px radius, preserving the concentric curve. */}
           <div
             ref={barRef}
-            className="flex h-9 w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 overflow-hidden rounded-full bg-surface p-1 font-sans font-normal text-ink shadow-overlay"
+            className={cn(
+              "flex h-9 w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 overflow-hidden rounded-full bg-surface p-1 font-sans font-normal text-ink shadow-overlay",
+              visible && "animate-selection-actions-bar-in",
+            )}
             style={{
               width:
                 mode === "idle" && hasPrompt && typingWidth
                   ? typingWidth
                   : undefined,
-              ...(visible
-                ? {
-                    animation:
-                      "pop-in 220ms cubic-bezier(0.23,1,0.32,1) both",
-                  }
-                : {}),
             }}
           >
             <div
@@ -364,10 +363,7 @@ export default function SelectionActions({
             >
             {busy && (
               <span className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap px-2.5 text-[12.5px] font-normal text-ink-2">
-                <span
-                  className="size-3 shrink-0 rounded-full border-[1.5px] border-line-strong border-t-ink-2"
-                  style={{ animation: "spin 700ms linear infinite" }}
-                />
+                <span className="size-3 shrink-0 animate-selection-actions-spin rounded-full border-[1.5px] border-line-strong border-t-ink-2" />
                 {mode === "thinking" ? (
                   <Shimmer className="text-[12.5px] font-normal">
                     {busyLabel}…

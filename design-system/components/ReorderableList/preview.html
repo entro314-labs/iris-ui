@@ -15,14 +15,14 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   function Demo() {
     var s = useState([
-      { id: 'intake', title: 'Intake form', detail: 'Collect company size and use case' },
-      { id: 'workspace', title: 'Create workspace', detail: 'Name, region and default model' },
-      { id: 'invite', title: 'Invite teammates', detail: 'Optional, can be skipped' },
-      { id: 'connect', title: 'Connect a data source', detail: 'Postgres, BigQuery or CSV upload' }
+      { id: 'legal', title: 'Legal pages', detail: 'Reached' },
+      { id: 'beta', title: 'Beta invites', detail: 'Reached' },
+      { id: 'pricing', title: 'Pricing page', detail: 'In progress, due 4 Nov 2026' },
+      { id: 'notes', title: 'Launch notes', detail: 'Not reached' }
     ]), items = s[0], setItems = s[1];
     return h('div', { className: 'ax-col' },
-      h('span', { className: 'ax-label' }, 'Onboarding steps — drag the handle or use arrow keys'),
-      h(A.ReorderableList, { items: items, onReorder: setItems, label: 'Onboarding steps' })
+      h('span', { className: 'ax-label' }, 'Public launch milestones. Drag the handle or use the arrow keys'),
+      h(A.ReorderableList, { items: items, onReorder: setItems, label: 'Public launch milestones' })
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

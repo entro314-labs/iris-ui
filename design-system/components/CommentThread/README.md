@@ -3,7 +3,7 @@
 A threaded discussion with nested replies, reactions, @mentions, inline edit and delete, and a resolve action that folds the thread into a chip.
 
 ## When to use
-- Review comments anchored to an object: a design frame, a headline, a document section.
+- Review comments anchored to an object: a story draft, a design frame, a document section.
 - When discussions need replies, mentions and a clear "resolved" end state.
 - Use **ChatThread** for real-time messaging, and **Timeline** for a read-only log of activity.
 
@@ -11,14 +11,14 @@ A threaded discussion with nested replies, reactions, @mentions, inline edit and
 ```js
 const { CommentThread } = window.Arcade;
 
-const me = { id: "ellen", name: "Ellen Park" };
+const me = { id: "myrto", name: "Myrto Lekka" };
 h(CommentThread, {
-  title: "Hero headline",
+  title: "Greek bond yields story",
   currentUser: me,
-  people: [me, maya, jonah],
+  people: [me, nefeli, stelios],
   defaultComments: [
-    { id: "c1", author: maya, createdAt: "2h", body: "Can we lead with the outcome?",
-      replies: [{ id: "c2", author: jonah, createdAt: "1h", body: "Agree. @Ellen Park does it fit at tablet width?" }] }
+    { id: "c1", author: nefeli, createdAt: "2h", body: "Draft is on the desk with 2 conflicts on the yield figure.",
+      replies: [{ id: "c2", author: stelios, createdAt: "1h", body: "@Myrto Lekka which figure do we run?" }] }
   ],
   onCommentsChange: (next, event) => api.sync(event)
 });
@@ -44,5 +44,3 @@ h(CommentThread, {
 - A deleted comment that still has replies stays as a quiet placeholder. Replies collapse behind "Hide replies".
 - Reaction counts roll and the thread morphs into its resolved chip; reduced motion swaps instantly.
 - Forwards a ref to the root element.
-
-Source: arc-library `registry/components/comment-thread`

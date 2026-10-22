@@ -3,8 +3,8 @@
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue, type Variants } from "motion/react";
 import { Minus, Plus } from "lucide-react";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./number-field.module.css";
 
 /** Text shown beside the number. A function receives the value, so a unit can follow it: `n => n === 1 ? " seat" : " seats"`. */
 export type NumberFieldAffix = string | ((value: number) => string);
@@ -40,6 +40,13 @@ export interface NumberFieldProps {
 
 export type NumberFieldSize = "sm" | "md" | "lg";
 
+/** Per size: control height, stepper button size, shell inset, type size, and default width. Set --number-field-width to resize the shell. */
+const SIZES: Record<NumberFieldSize, string> = {
+  sm: "[--nf-height:var(--control-height-sm)] [--nf-step:28px] [--nf-inset:3px] [--nf-text:var(--text-sm)] [--nf-width:var(--number-field-width,164px)]",
+  md: "[--nf-height:var(--control-height-md)] [--nf-step:34px] [--nf-inset:3px] [--nf-text:var(--text-base)] [--nf-width:var(--number-field-width,196px)]",
+  lg: "[--nf-height:var(--control-height-lg)] [--nf-step:40px] [--nf-inset:4px] [--nf-text:var(--text-lg)] [--nf-width:var(--number-field-width,228px)]",
+};
+
 type Source = "button" | "key" | "scrub" | "type";
 type Part = { key: string; digit: number } | { key: string; text: string };
 
@@ -62,7 +69,7 @@ const kick = (() => { const root = (2 * Math.PI) / (spring.morph.visualDuration 
 const decimalsOf = (value: number) => (String(value).split(".")[1] ?? "").length;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
 const affixText = (affix: NumberFieldAffix | undefined, value: number) => typeof affix === "function" ? affix(value) : affix ?? "";
-/** iOS style resistance: travel past a limit gives less and less, and never more than `limit` pixels. */
+/** Rubber-band resistance: travel past a limit gives less and less, and never more than `limit` pixels. */
 const rubber = (distance: number, limit = 10) => Math.sign(distance) * (1 - 1 / (Math.abs(distance) * .55 / limit + 1)) * limit;
 
 /** Split a formatted number into columns keyed by place value, so 9 → 10 keeps the ones column the ones column. */
@@ -71,8 +78,8 @@ function partsOf(value: number, format: Intl.NumberFormat): Part[] {
   let place = parts.reduce((count, part) => count + (part.type === "integer" ? part.value.length : 0), 0);
   let fraction = 0;
   return parts.flatMap((part, index): Part[] => {
-    if (part.type === "integer") return [...part.value].map(char => ({ key: `i${--place}`, digit: Number(char) }));
-    if (part.type === "fraction") return [...part.value].map(char => ({ key: `f${fraction++}`, digit: Number(char) }));
+    if (part.type === "integer") return Array.from(part.value).map(char => ({ key: `i${--place}`, digit: Number(char) }));
+    if (part.type === "fraction") return Array.from(part.value).map(char => ({ key: `f${fraction++}`, digit: Number(char) }));
     return [{ key: part.type === "group" ? `g${place}` : part.type === "decimal" ? "d" : part.type === "minusSign" ? "m" : `${part.type}${index}`, text: part.value }];
   });
 }
@@ -99,7 +106,7 @@ function Glyph({ position, digit }: { position: MotionValue<number>; digit: numb
   const opacity = useTransform(position, current => Math.max(0, 1 - Math.abs(offset(current)) ** 1.5 * 1.1));
   const visibility = useTransform(position, current => Math.abs(offset(current)) >= 1 ? "hidden" : "visible");
   const filter = useTransform(position, current => { const distance = Math.abs(offset(current)); return distance < .02 || distance >= 1 ? "none" : `blur(${(distance * blur.soft * .75).toFixed(2)}px)`; });
-  return <motion.span className={styles.glyph} style={{ y, opacity, filter, visibility }}>{digit}</motion.span>;
+  return <motion.span className={"absolute inset-x-0 inset-y-(--feather) text-center"} style={{ y, opacity, filter, visibility }}>{digit}</motion.span>;
 }
 
 /** An odometer wheel. It turns the way the whole number moved, wraps 9 → 0, and retargets mid spin when steps arrive quickly. */
@@ -118,13 +125,13 @@ function Wheel({ digit, direction, instant }: { digit: number; direction: number
     if (instant || reduced) position.jump(state.target);
     else animate(position, state.target, spring.snappy);
   }, [digit, direction, instant, position, reduced]);
-  return <><span className={styles.sizer}>0</span>{DIGITS.map(item => <Glyph key={item} position={position} digit={item} />)}</>;
+  return <><span className={"invisible"}>0</span>{DIGITS.map(item => <Glyph key={item} position={position} digit={item} />)}</>;
 }
 
 function Digits({ value, format, direction, instant }: { value: number; format: Intl.NumberFormat; direction: number; instant: boolean }) {
   const reduced = useReducedMotion();
   const variants = instant ? cut : reduced ? still : slot;
-  return <AnimatePresence initial={false} custom={direction}>{partsOf(value, format).map(part => <motion.span key={part.key} className={"digit" in part ? styles.column : styles.symbol} custom={direction} variants={variants} initial="enter" animate="center" exit="exit">
+  return <AnimatePresence initial={false} custom={direction}>{partsOf(value, format).map(part => <motion.span key={part.key} className={"digit" in part ? "relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] my-[calc(var(--feather)*-1)] py-(--feather) [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%_-_var(--feather)*1.5),transparent)] [mask-repeat:repeat-x] [mask-clip:no-clip]" : "inline-block overflow-x-clip whitespace-pre"} custom={direction} variants={variants} initial="enter" animate="center" exit="exit">
     {"digit" in part ? <Wheel digit={part.digit} direction={direction} instant={instant} /> : part.text}
   </motion.span>)}</AnimatePresence>;
 }
@@ -132,7 +139,7 @@ function Digits({ value, format, direction, instant }: { value: number; format: 
 /** Prefix and suffix characters are keyed by position, so "seat" → "seats" only opens the new "s" and the rest holds still. */
 function AffixText({ text, direction, className }: { text: string; direction: number; className?: string }) {
   const reduced = useReducedMotion();
-  return <span className={className}><AnimatePresence initial={false} custom={direction}>{[...text].map((char, index) => <motion.span key={`${index}:${char}`} className={styles.char} custom={direction} variants={reduced ? still : slot} initial="enter" animate="center" exit="exit">{char}</motion.span>)}</AnimatePresence></span>;
+  return <span className={className}><AnimatePresence initial={false} custom={direction}>{Array.from(text).map((char, index) => <motion.span key={`${index}:${char}`} className="inline-block overflow-x-clip whitespace-pre" custom={direction} variants={reduced ? still : slot} initial="enter" animate="center" exit="exit">{char}</motion.span>)}</AnimatePresence></span>;
 }
 
 const numberIn = (word?: string) => { const digits = word?.replace(/[^\d.-]/g, ""); return digits && /\d/.test(digits) && Number.isFinite(Number(digits)) ? Number(digits) : null; };
@@ -164,9 +171,9 @@ function WordSlot({ word, direction }: { word: string; direction: number }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  return <motion.span className={styles.wordSlot} style={{ width }}>
-    <span ref={sizerRef} className={styles.wordSizer}>{word}</span>
-    <AnimatePresence initial={false} mode="popLayout" custom={direction}><motion.span key={word} className={styles.word} custom={direction} variants={reduced ? wordFade : wordRise} initial="enter" animate="center" exit="exit">{word}</motion.span></AnimatePresence>
+  return <motion.span className={"relative inline-block align-top whitespace-pre"} style={{ width }}>
+    <span ref={sizerRef} className={"absolute top-0 left-0 invisible whitespace-pre"}>{word}</span>
+    <AnimatePresence initial={false} mode="popLayout" custom={direction}><motion.span key={word} className={"inline-block whitespace-pre"} custom={direction} variants={reduced ? wordFade : wordRise} initial="enter" animate="center" exit="exit">{word}</motion.span></AnimatePresence>
   </motion.span>;
 }
 
@@ -177,7 +184,7 @@ function MotionText({ text }: { text: string }) {
   const directions = trail.text === text ? trail.directions : directionsBetween(trail.text, text);
   const words = text.split(" ");
   // Spaces live between the slots, so a word that is still opening its width never runs into the next one.
-  return <><span className={styles.srOnly}>{text}</span><span className={styles.words} aria-hidden="true">{words.map((word, index) => <Fragment key={index}>{index > 0 && " "}<WordSlot word={word} direction={directions[index] ?? 1} /></Fragment>)}</span></>;
+  return <><span className={"sr-only"}>{text}</span><span className={"relative block"} aria-hidden="true">{words.map((word, index) => <Fragment key={index}>{index > 0 && " "}<WordSlot word={word} direction={directions[index] ?? 1} /></Fragment>)}</span></>;
 }
 
 /** Helper copy: the row opens its height on a spring, then the words settle in. */
@@ -197,7 +204,7 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return <motion.span className={styles.messageSlot} initial={{ height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.instant } } }} transition={reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.fast } }}>
+  return <motion.span className={"block overflow-hidden"} initial={{ height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.instant } } }} transition={reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.fast } }}>
     <motion.span ref={copyRef} id={id} className={className} initial={reduced ? false : { y: "0.35em", filter: `blur(${blur.soft}px)` }} animate={{ y: 0, filter: "blur(0px)" }} transition={{ duration: reduced ? 0 : duration.standard, ease: enterEase }}><MotionText text={text} /></motion.span>
   </motion.span>;
 }
@@ -205,7 +212,7 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
 /** The limit note rises in from the side it guards (up for a maximum, down for a minimum) and fades out in place. */
 function LimitNote({ id, edge, text }: { id: string; edge: 1 | -1 | 0; text: string }) {
   const reduced = useReducedMotion();
-  return <AnimatePresence initial={false}>{edge !== 0 && <motion.span key="limit" id={id} className={styles.limit}
+  return <AnimatePresence initial={false}>{edge !== 0 && <motion.span key="limit" id={id} className={"flex-none text-(color:--nf-limit) text-xs font-medium leading-body tracking-body tabular-nums whitespace-nowrap"}
     initial={reduced ? { opacity: 0 } : { opacity: 0, y: `${edge * .45}em`, filter: `blur(${blur.subtle}px)` }}
     animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
     exit={{ opacity: 0, transition: { duration: reduced ? duration.instant : duration.standard, ease: exitEase } }}
@@ -219,10 +226,23 @@ function StepButton({ toward, label, disabled, controls, limit, pressed, iconRef
   const Icon = toward > 0 ? Plus : Minus;
   // A limit dims the button but keeps it focusable, so a press there strains the value instead of dropping focus.
   // Mouse presses keep focus where it was: an open draft commits with the step, and the stepper never steals the ring.
-  return <button type="button" className={styles.step} disabled={disabled} aria-controls={controls} aria-label={`${toward > 0 ? "Increase" : "Decrease"} ${label}`} aria-disabled={limit || undefined} data-pressed={pressed || undefined}
+  const enabled = !disabled && !limit;
+  return <button type="button" className={cn(
+    // Radius steps in by the shell's inset, so the pressed fill sits concentric with the shell.
+    "grid size-(--nf-step) flex-[0_0_var(--nf-step)] cursor-pointer touch-manipulation place-items-center rounded-[calc(var(--radius-control)-var(--nf-inset)-1px)] border-0 bg-transparent p-0 text-ink-2 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-standard)_var(--ease-standard)] motion-reduce:[transition:opacity_var(--duration-instant)_linear,border-color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear]",
+    enabled && !pressed && "hover:bg-hover hover:text-ink",
+    !pressed && "focus-visible:bg-hover focus-visible:text-ink focus-visible:outline-none",
+    // Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats.
+    enabled && "active:bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] active:text-ink active:[transition:background-color_60ms_linear,color_60ms_linear] motion-safe:active:[&_svg]:[transform:scale(.82)] motion-safe:active:[&_svg]:[transition:transform_90ms_var(--ease-standard)]",
+    enabled && pressed && "bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] text-ink [transition:background-color_60ms_linear,color_60ms_linear] motion-safe:[&_svg]:[transform:scale(.82)] motion-safe:[&_svg]:[transition:transform_90ms_var(--ease-standard)]",
+    // At a limit the button dims and refuses, but stays in the tab order; pressing it strains the value toward the limit and it shakes once.
+    limit && "cursor-not-allowed opacity-[.32]",
+    limit && (toward > 0 ? "group-data-[strain=max]/control:text-(color:--nf-limit) group-data-[strain=max]/control:opacity-60 group-data-[strain=max]/control:[transition:opacity_60ms_linear,color_60ms_linear]" : "group-data-[strain=min]/control:text-(color:--nf-limit) group-data-[strain=min]/control:opacity-60 group-data-[strain=min]/control:[transition:opacity_60ms_linear,color_60ms_linear]"),
+    "disabled:cursor-not-allowed disabled:opacity-35",
+  )} disabled={disabled} aria-controls={controls} aria-label={`${toward > 0 ? "Increase" : "Decrease"} ${label}`} aria-disabled={limit || undefined} data-pressed={pressed || undefined}
     onPointerDown={event => { if (event.button === 0) onPress(); }} onPointerUp={onRelease} onPointerLeave={onRelease} onPointerCancel={onRelease}
     onMouseDown={event => event.preventDefault()} onClick={event => { if (event.detail === 0) onActivate(); }} onContextMenu={event => event.preventDefault()}>
-    <span ref={iconRef} className={styles.icon}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
+    <span ref={iconRef} className="grid place-items-center [&_svg]:[transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[&_svg]:[transition:none]"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
   </button>;
 }
 
@@ -448,30 +468,40 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
   const noteText = !noteEdge ? "" : typeof limitHint === "function" ? limitHint(noteEdge > 0 ? "max" : "min", noteLimit) : `${noteEdge > 0 ? "Max" : "Min"} ${spoken(noteLimit)}`;
   const describedBy = [hintId, outside && limitHint ? limitId : undefined].filter(Boolean).join(" ") || undefined;
 
-  return <div className={styles.field} data-size={size}>
-    <div className={styles.head}>
-      <label htmlFor={inputId} className={styles.label} data-scrub={(scrub && !disabled) || undefined} onPointerDown={onScrubStart} onPointerMove={onScrubMove} onPointerUp={onScrubEnd} onPointerCancel={onScrubEnd} onClick={event => { if (suppressClick.current) { event.preventDefault(); suppressClick.current = false; } }}>{label}</label>
+  return <div className={cn("group/field grid min-w-0 [--nf-limit:color-mix(in_oklab,var(--orange)_72%,var(--ink))] dark:[--nf-limit:color-mix(in_oklab,var(--orange)_88%,var(--ink))]", SIZES[size])} data-size={size}>
+    {/* The label row matches the control's width, so the limit note sits over the stepper it answers. */}
+    <div className="mb-2 flex w-[min(100%,var(--nf-width))] items-baseline justify-between gap-3">
+      {/* The label doubles as the scrub handle (a drag sideways changes the value); keyboard users step with the arrows on the spinbutton. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the click handler only swallows the click that ends a drag */}
+      <label htmlFor={inputId} className={cn("min-w-0", size === "sm" ? "text-xs" : "text-sm", "leading-body font-medium tracking-body text-ink data-scrub:cursor-ew-resize data-scrub:touch-pan-y data-scrub:select-none")} data-scrub={(scrub && !disabled) || undefined} onPointerDown={onScrubStart} onPointerMove={onScrubMove} onPointerUp={onScrubEnd} onPointerCancel={onScrubEnd} onClick={event => { if (suppressClick.current) { event.preventDefault(); suppressClick.current = false; } }}>{label}</label>
       <LimitNote id={limitId} edge={noteEdge} text={noteText} />
     </div>
-    <div ref={controlRef} className={styles.control} data-scrubbing={scrubbing || undefined} data-disabled={disabled || undefined} data-warn={outside ? (outside > 0 ? "max" : "min") : undefined}>
+    <div ref={controlRef} className={cn(
+      // A hairline shell. Focus darkens the border only; a typed value past a limit tints it with the warning role instead, calm rather than alarming.
+      "group/control flex min-h-(--nf-height) w-[min(100%,var(--nf-width))] items-center gap-0.5 rounded-control border border-line bg-surface p-(--nf-inset) [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-standard)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:[transition:opacity_var(--duration-instant)_linear,border-color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear]",
+      outside ? "border-[color-mix(in_oklab,var(--orange)_55%,var(--line))] bg-[color-mix(in_oklab,var(--orange)_5%,var(--surface))] has-[input:focus]:border-[color-mix(in_oklab,var(--orange)_80%,var(--line))]"
+        : cn("hover:border-line-strong group-has-[[data-scrub]:hover]/field:border-line-strong has-[input:focus]:border-ink", scrubbing && "border-ink"),
+      disabled && "bg-hover opacity-50",
+    )} data-scrubbing={scrubbing || undefined} data-disabled={disabled || undefined} data-warn={outside ? (outside > 0 ? "max" : "min") : undefined}>
       <StepButton {...stepper(-1)} iconRef={minusIcon} onPress={() => startHold(-1, step, "button")} onRelease={stopHold} onActivate={() => { commitDraft(); nudge(-1, 1, "button"); }} />
-      <div className={styles.valueWrap} onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }} onClick={event => { if (!disabled && event.target !== inputRef.current) { inputRef.current?.focus(); inputRef.current?.select(); } }}>
-        <motion.span ref={groupRef} className={styles.value} style={{ x, y: bumpY }}>
-          <AffixText text={affixText(prefix, shown)} direction={direction} className={styles.affix} />
-          <span className={styles.number}>
-            <span className={styles.display} data-hidden={editing || undefined} aria-hidden="true"><Digits value={shown} format={format} direction={direction} instant={editing} /></span>
-            {editing && <span className={styles.mirror} aria-hidden="true">{draft}</span>}
-            <input ref={inputRef} id={inputId} className={styles.input} type="text" role="spinbutton" inputMode={min < 0 ? "text" : decimals || maxFraction ? "decimal" : "numeric"} autoComplete="off" spellCheck={false}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- widens the input's pointer target; the input itself takes focus and keys */}
+      <div className={cn("relative flex min-w-0 flex-1 cursor-text items-center justify-center self-stretch", disabled && "cursor-not-allowed")} onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }} onClick={event => { if (!disabled && event.target !== inputRef.current) { inputRef.current?.focus(); inputRef.current?.select(); } }}>
+        <motion.span ref={groupRef} className="inline-flex items-center text-(length:--nf-text) leading-body font-medium tracking-body whitespace-nowrap text-ink tabular-nums [transition:color_var(--duration-standard)_var(--ease-standard)] motion-reduce:group-data-strain/control:text-(color:--nf-limit) motion-reduce:group-data-strain/control:[transition:none]" style={{ x, y: bumpY }}>
+          <AffixText text={affixText(prefix, shown)} direction={direction} className={"inline-flex font-normal text-ink-2"} />
+          <span className={"relative inline-grid items-center"}>
+            <span className={"inline-flex [grid-area:1/1] data-hidden:absolute data-hidden:top-0 data-hidden:left-0 data-hidden:invisible"} data-hidden={editing || undefined} aria-hidden="true"><Digits value={shown} format={format} direction={direction} instant={editing} /></span>
+            {editing && <span className={"[grid-area:1/1] whitespace-pre"} aria-hidden="true">{draft}</span>}
+            <input ref={inputRef} id={inputId} className={"absolute top-0 left-0 z-1 m-0 h-full w-[calc(100%+1em)] border-0 bg-transparent p-0 text-left [font:inherit] leading-[inherit] tracking-[inherit] [font-variant-numeric:inherit] text-transparent caret-ink outline-none selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] selection:text-transparent focus-visible:outline-none disabled:cursor-not-allowed"} type="text" role="spinbutton" inputMode={min < 0 ? "text" : decimals || maxFraction ? "decimal" : "numeric"} autoComplete="off" spellCheck={false}
               value={editing ? draft : format.format(current)} disabled={disabled} aria-describedby={describedBy} aria-invalid={outside ? true : undefined} aria-valuenow={current} aria-valuetext={spoken(current)}
               aria-valuemin={Number.isFinite(min) ? min : undefined} aria-valuemax={max < Number.MAX_SAFE_INTEGER ? max : undefined}
               onChange={event => onChange(event.currentTarget.value)} onKeyDown={onKeyDown} onKeyUp={event => { if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(event.key)) stopHold(); }} onBlur={() => { stopHold(); commitDraft(); }} />
           </span>
-          <AffixText text={affixText(suffix, shown)} direction={direction} className={styles.affix} />
+          <AffixText text={affixText(suffix, shown)} direction={direction} className={"inline-flex font-normal text-ink-2"} />
         </motion.span>
       </div>
       <StepButton {...stepper(1)} iconRef={plusIcon} onPress={() => startHold(1, step, "button")} onRelease={stopHold} onActivate={() => { commitDraft(); nudge(1, 1, "button"); }} />
     </div>
-    <FieldMessage id={hintId} text={description} className={styles.hint} />
-    <span className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</span>
+    <FieldMessage id={hintId} text={description} className={"block pt-2 text-xs leading-body tracking-body text-ink-3 tabular-nums"} />
+    <span className={"sr-only"} aria-live="polite" aria-atomic="true">{announcement}</span>
   </div>;
 }

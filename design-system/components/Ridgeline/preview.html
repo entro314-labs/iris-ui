@@ -17,30 +17,30 @@
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var rand = rng(19);
   function normal() { var u = 1 - rand(), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
-  // Response times in ms: log-normal per region; one region is bimodal because a share of its traffic crosses an ocean.
-  function sample(median, spread, n, slowShare, slowMedian) {
+  // FairRent scores (0–100) per country: roughly normal around each country's typical score. The Netherlands is bimodal because a share of its scored rents sit well above market.
+  function sample(median, spread, n, highShare, highMedian) {
     var out = [];
     for (var i = 0; i < n; i++) {
-      var m = slowShare && rand() < slowShare ? slowMedian : median;
-      out.push(Math.round(m * Math.exp(spread * normal())));
+      var m = highShare && rand() < highShare ? highMedian : median;
+      out.push(Math.max(0, Math.min(100, Math.round(m + spread * normal()))));
     }
     return out;
   }
   var series = [
-    { id: 'use1', label: 'IAD', values: sample(92, 0.22, 240) },
-    { id: 'usw2', label: 'SFO', values: sample(108, 0.24, 240) },
-    { id: 'euw1', label: 'DUB', values: sample(124, 0.2, 240) },
-    { id: 'euc1', label: 'FRA', values: sample(131, 0.26, 240) },
-    { id: 'apse1', label: 'SIN', values: sample(168, 0.18, 240, 0.35, 262) },
-    { id: 'apne1', label: 'NRT', values: sample(182, 0.23, 240) },
-    { id: 'sae1', label: 'GRU', values: sample(214, 0.25, 240) }
+    { id: 'ro', label: 'RO', values: sample(72, 9, 240) },
+    { id: 'pt', label: 'PT', values: sample(68, 10, 240) },
+    { id: 'pl', label: 'PL', values: sample(64, 9, 240) },
+    { id: 'gr', label: 'GR', values: sample(62, 11, 240) },
+    { id: 'nl', label: 'NL', values: sample(61, 8, 240, 0.35, 34) },
+    { id: 'ie', label: 'IE', values: sample(35, 10, 240) },
+    { id: 'fr', label: 'FR', values: sample(25, 9, 240) }
   ];
   function Demo() {
     return h('div', { className: 'ax-panel' },
       h('div', null,
-        h('div', { className: 'ax-title' }, 'API response time by region'),
-        h('div', { className: 'ax-sub' }, 'Edge region by airport code · 240 sampled requests each, Oct 21, 2026')),
-      h(A.Ridgeline, { series: series, label: 'API response time by region', unit: ' ms', domain: [0, 400], rowHeight: 30 }));
+        h('div', { className: 'ax-title' }, 'FairRent scores by country'),
+        h('div', { className: 'ax-sub' }, 'Country code · 240 scored rents each, 21 Oct 2026')),
+      h(A.Ridgeline, { series: series, label: 'FairRent scores by country', domain: [0, 100], rowHeight: 30 }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>

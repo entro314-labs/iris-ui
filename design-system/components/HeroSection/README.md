@@ -1,6 +1,6 @@
 # HeroSection
 
-A landing page hero that renders your own headline, description, actions, install line and media in a centered, split or minimal layout, or, without a title, one of three designed full-screen samples.
+A landing page hero that renders your own headline, description, actions, command line and media in a centered, split or minimal layout, or, without a title, one of three designed full-screen samples.
 
 ## When to use
 - The first section of a landing page, with your own copy: pass `title` and the layout you want.
@@ -14,14 +14,14 @@ const { HeroSection } = window.Arcade;
 
 h(HeroSection, {
   variant: 'split',
-  title: 'Answers your team can trust',
-  description: 'Arcade reads your docs, tickets and code, then answers with sources.',
-  announcement: { label: 'New: shared prompt libraries', href: '/changelog' },
-  primaryAction: { label: 'Start free trial', href: '/signup' },
-  secondaryAction: { label: 'Book a demo', doneLabel: 'Demo requested' },
-  install: [{ label: 'npm', command: 'npm install @arcade/sdk' }],
-  meta: ['v3.8', 'SOC 2 Type II'],
-  media: h(ProductShot),
+  title: 'Deep search for your Mac',
+  description: 'Moria reads file names, the text inside documents, PDFs, code and images into its own local index.',
+  announcement: { label: 'Agents can search it too, over MCP', href: '/changelog' },
+  primaryAction: { label: 'Download for Mac', href: '/download' },
+  secondaryAction: { label: 'See the query operators', doneLabel: 'Opening the docs' },
+  install: [{ label: 'mcp', command: 'moria mcp' }],
+  meta: ['Requires macOS 26', '0 bytes to the cloud'],
+  media: h(SearchPreview),
 });
 ```
 
@@ -33,16 +33,16 @@ h(HeroSection, {
 | `description` | `string` | none | Supporting paragraph. |
 | `announcement` | `HeroAction \| null` | none | A small pill link above the headline. |
 | `primaryAction` / `secondaryAction` | `HeroAction \| null` | none | `{ label, href?, onClick?, external?, doneLabel? }`. With `href` it renders a link; with `doneLabel` and no `href` the button confirms in place for a moment. |
-| `install` | `{ label, command }[] \| null` | none | Install commands; the first is shown with a `$` prompt and a copy button. |
+| `install` | `{ label, command }[] \| null` | none | Commands to copy; the first is shown with a `$` prompt and a copy button. |
 | `media` | `ReactNode` | none | A visual beside your content in the split layout. |
-| `meta` | `string[]` | none | Small facts under the content, such as version and licence. |
+| `meta` | `string[]` | none | Small facts under the content, such as version and requirements. |
+| `highlight` | `string` | none | Kept for compatibility; highlighted phrases render as plain text. |
 | `animateIn` | `boolean` | `true` | Plays the staggered entrance once on mount. |
 | `className` | `string` | none | Extra class on the section. |
 
 ## Notes
 - With your own `title` the hero keeps its natural height; the designed samples fill one full screen (100svh).
-- Prefer passing `title`. The designed samples carry their own fictional products (Lumen, Relay, Cadence) and copy that names third-party services; see `HeroLumen`, `HeroRelay` and `HeroCadence`.
+- Prefer passing `title`. The designed samples carry their own sample products and copy (Entrolytics in `HeroLumen`, OpsisID in `HeroRelay`, Anasa in `HeroCadence`).
+- Buttons are `Button` at size `lg` (40 px); link actions are 36 px.
 - The `HeroSectionBlock` demo wrapper adds a floating variant switcher over the hero; use `HeroSection` directly in product pages.
-- Headline and description use the display and body type tokens; the entrance is a stagger of rise and fade. Under reduced motion only the opacity fades.
-
-Source: arc-library `registry/blocks/hero-section`
+- The section is a size container named `hero`, so the layout follows the space it has rather than the viewport. Headline and description use the display and body type tokens; the entrance is a stagger of rise and fade. Under reduced motion only the opacity fades.

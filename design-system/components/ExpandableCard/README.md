@@ -11,8 +11,8 @@ A summary card whose header button grows the card in width and height to reveal 
 ```js
 const { ExpandableCard } = window.Arcade;
 
-h(ExpandableCard, { title: 'Knowledge sync', description: 'Healthy · last run 3 hours ago', width: 400, expandedWidth: 520 },
-  h('p', null, 'Embeds every file in the shared drive so agents can cite sources.')
+h(ExpandableCard, { title: 'Webhook deliveries', description: 'Healthy · last delivery 3 min ago', width: 400, expandedWidth: 520 },
+  h('p', null, 'Decisions go back by signed webhook, with an Opsisid-Signature header on every delivery.')
 );
 ```
 
@@ -31,6 +31,4 @@ h(ExpandableCard, { title: 'Knowledge sync', description: 'Healthy · last run 3
 - The whole header is a button with `aria-expanded` / `aria-controls`; Escape inside an open card closes it and returns focus to the header. Closed details are `inert`.
 - Width and height animate on one non-overshooting spring (real size, not scale, so text never stretches); details fade in after the box makes room. Reduced motion snaps.
 - Expansion is uncontrolled only; there is no `expanded` prop.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--text-muted`.
-
-Source: arc-library `registry/components/expandable-card`
+- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`.

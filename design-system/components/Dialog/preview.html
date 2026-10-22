@@ -17,13 +17,13 @@
   function Demo() {
     var s = useState(''), name = s[0], setName = s[1];
     return h(A.Dialog, { defaultOpen: true },
-      h(A.DialogTrigger, { asChild: true }, h(A.ArcButton, { variant: 'secondary' }, 'Archive project')),
-      h(A.DialogContent, { title: 'Archive “Atlas onboarding”?', description: 'Members lose edit access. You can restore it from Settings for 30 days.' },
+      h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: 'secondary' }, 'Delete project')),
+      h(A.DialogContent, { title: 'Delete project “blog”?', description: 'Deleting removes the project and its database cell.' },
         h('div', { className: 'ax-body' },
-          h(A.Input, { label: 'Type the project name to confirm', placeholder: 'Atlas onboarding', value: name, onChange: function (e) { setName(e.target.value); } }),
+          h(A.Input, { label: 'Type the project name to confirm', placeholder: 'blog', value: name, onChange: function (e) { setName(e.target.value); } }),
           h('div', { className: 'ax-actions' },
-            h(A.DialogClose, { asChild: true }, h(A.ArcButton, { variant: 'ghost' }, 'Cancel')),
-            h(A.ArcButton, { variant: 'danger', disabled: name !== 'Atlas onboarding' }, 'Archive project')
+            h(A.DialogClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
+            h(A.Button, { variant: 'danger', disabled: name !== 'blog' }, 'Delete project')
           )
         )
       )

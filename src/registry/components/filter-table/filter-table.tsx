@@ -18,26 +18,31 @@ export type FilterTableLabels = {
 const FILTERS: { key: "all" | Status; label: string; dot?: string; count: number }[] = [
   { key: "all", label: "All", count: 5 },
   { key: "todo", label: "To do", dot: "#f09a2f", count: 2 },
-  { key: "progress", label: "In Progress", dot: "#16a6c7", count: 2 },
+  { key: "progress", label: "In progress", dot: "#16a6c7", count: 2 },
   { key: "done", label: "Completed", dot: "#25a878", count: 1 },
 ];
 
 const ROWS: TableRow[] = [
-  { task: "Restock mango sorbet", date: "Dec 03", status: "todo", owner: "Mango Moon Gelato" },
-  { task: "Churn black sesame", date: "Sep 22", status: "progress", owner: "Kumo Creamery" },
-  { task: "Print summer menu", date: "Jan 02", status: "todo", owner: "Coral Coast Sorbet" },
-  { task: "Taste-test batch 42", date: "Nov 08", status: "progress", owner: "Maple Orbit" },
-  { task: "Order waffle cones", date: "Apr 14", status: "done", owner: "Aurora Scoops" },
+  { task: "Write the first spec", date: "18 Sep", status: "todo", owner: "Katerina Vlachou" },
+  { task: "Add login", date: "22 Sep", status: "progress", owner: "Katerina Vlachou" },
+  { task: "Connect an agent", date: "24 Sep", status: "todo", owner: "Stelios Antoniou" },
+  { task: "Move pricing page to EUR", date: "29 Sep", status: "progress", owner: "Nefeli Kontou" },
+  { task: "Ship the changelog", date: "22 Sep", status: "done", owner: "Tomasz Wrona" },
 ];
 
 const LABELS: FilterTableLabels = {
-  columns: { task: "Task name", date: "Date", status: "Status", owner: "Advisor" },
+  columns: { task: "Task name", date: "Date", status: "Status", owner: "Owner" },
 };
 
+/* Each pill tints one base hue (--tag-base) against the surface: soft pastel with a matching border in light, a
+ * richer fill with brighter text in dark. */
+const PILL_TINT =
+  "border-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] bg-[color-mix(in_srgb,var(--tag-base)_20%,var(--surface))] text-[color-mix(in_srgb,var(--tag-base)_92%,var(--ink))] dark:bg-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:text-[color-mix(in_srgb,var(--tag-base)_86%,white)]";
+
 const PILLS: Record<Status, { label: string; cls: string }> = {
-  todo: { label: "To do", cls: "filter-status-todo" },
-  progress: { label: "In Progress", cls: "filter-status-progress" },
-  done: { label: "Completed", cls: "filter-status-done" },
+  todo: { label: "To do", cls: "[--tag-base:oklch(0.757_0.153_66.401)]" },
+  progress: { label: "In progress", cls: "[--tag-base:oklch(0.671_0.118_219.351)]" },
+  done: { label: "Completed", cls: "[--tag-base:oklch(0.652_0.131_162.865)]" },
 };
 
 export default function FilterTable({
@@ -83,10 +88,10 @@ export default function FilterTable({
       </div>
 
       {/* table */}
-      <div
+      <section
         aria-label="Scrollable task table"
         className="overflow-x-auto rounded-card bg-surface shadow-card"
-        role="region"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the table scrolls sideways; a focusable region lets keyboard users scroll it
         tabIndex={0}
         style={{ scrollbarWidth: "none" }}
       >
@@ -124,7 +129,7 @@ export default function FilterTable({
                     <span className="flex items-center border-r border-[var(--grid-line)] px-3 py-2">
                       <span
                         className={`inline-flex h-[23px] shrink-0 items-center whitespace-nowrap rounded-[8px] border px-[7px]
-                          text-[13px] font-medium ${pill.cls}`}
+                          text-[13px] font-medium ${PILL_TINT} ${pill.cls}`}
                       >
                         {pill.label}
                       </span>
@@ -138,7 +143,7 @@ export default function FilterTable({
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

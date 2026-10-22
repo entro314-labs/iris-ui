@@ -13,16 +13,16 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
   var PEOPLE = [
-    { id: 'u1', name: 'Maya Chen', role: 'Design lead' },
-    { id: 'u2', name: 'Theo Park', role: 'Platform engineer' },
-    { id: 'u3', name: 'Inès Duarte', role: 'Research' },
-    { id: 'u4', name: 'Sam Okafor', role: 'Support lead' },
-    { id: 'u5', name: 'Lena Vogel', role: 'Product manager' }
+    { id: 'u1', name: 'Myrto Lekka', role: 'Desk editor' },
+    { id: 'u2', name: 'Katerina Vlachou', role: 'Managing editor' },
+    { id: 'u3', name: 'Nefeli Kontou', role: 'Reporter' },
+    { id: 'u4', name: 'Stelios Antoniou', role: 'Producer' },
+    { id: 'u5', name: 'Giulia Ferri', role: 'Analyst' }
   ];
   var CHANNELS = [
-    { id: 'c1', name: 'launch', description: 'Release planning', members: 14 },
-    { id: 'c2', name: 'design-review', description: 'Weekly critique', members: 9 },
-    { id: 'c3', name: 'support', description: 'Escalations', members: 22 }
+    { id: 'c1', name: 'evening-desk', description: 'Aegean evening desk', members: 9 },
+    { id: 'c2', name: 'review-queue', description: 'Stories in review', members: 7 },
+    { id: 'c3', name: 'wire', description: 'Wire sources', members: 15 }
   ];
   /* Builds a value whose mention offsets line up with the text. */
   function compose(parts) {
@@ -35,7 +35,7 @@
     });
     return { text: text, mentions: mentions };
   }
-  var START = compose(['The pricing copy is ready. ', { kind: 'person', id: 'u1', label: 'Maya Chen' }, ' can you sign off before we post in ', { kind: 'channel', id: 'c1', label: 'launch' }, '? Also looping in']);
+  var START = compose(['The yield story has 2 conflicts. ', { kind: 'person', id: 'u1', label: 'Myrto Lekka' }, ' can you hold it for ', { kind: 'channel', id: 'c1', label: 'evening-desk' }, '? Also looping in']);
   function Demo() {
     var ref = useRef(null);
     var s = useState(START), value = s[0], setValue = s[1];
@@ -44,7 +44,7 @@
       return function () { clearTimeout(id); };
     }, []);
     return h(A.MentionInput, {
-      ref: ref, 'aria-label': 'Comment', placeholder: 'Write a comment, @ to mention',
+      ref: ref, 'aria-label': 'Review note', placeholder: 'Write a review note, @ to mention',
       people: PEOPLE, channels: CHANNELS, value: value, onChange: setValue,
       submitOnEnter: true, onSubmit: function () { setValue({ text: '', mentions: [] }); },
       minRows: 2, placement: 'bottom', maxSuggestions: 4

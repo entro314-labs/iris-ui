@@ -3,8 +3,8 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import { AnimatedCounter } from "@/registry/components/animated-counter/animated-counter";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./billing-toggle.module.css";
 
 export interface BillingToggleOption {
   value: string;
@@ -48,16 +48,19 @@ const still: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transitio
  */
 function StableSwap({ text, candidates, reduced, className }: { text: string; candidates: string[]; reduced: boolean; className?: string }) {
   return (
-    <span className={[styles.swap, className].filter(Boolean).join(" ")}>
-      {[...new Set(candidates)].map(candidate => <span key={candidate} className={styles.swapSizer} aria-hidden="true">{candidate}</span>)}
+    <span className={cn("relative inline-grid justify-items-center overflow-y-clip [overflow-clip-margin:2px]", className)}>
+      {[...new Set(candidates)].map(candidate => <span key={candidate} className="invisible [grid-area:1/1]" aria-hidden="true">{candidate}</span>)}
       <AnimatePresence initial={false}>
-        <motion.span key={text} className={styles.swapText} variants={reduced ? still : swap} initial="hidden" animate="shown" exit="gone">{text}</motion.span>
+        <motion.span key={text} className="inline-block [grid-area:1/1]" variants={reduced ? still : swap} initial="hidden" animate="shown" exit="gone">{text}</motion.span>
       </AnimatePresence>
     </span>
   );
 }
 
 type Thumb = { x: number; width: number };
+
+/** One thumb for the whole track; its position and width are measured from the selected option. */
+const THUMB = "pointer-events-none absolute -z-1 rounded-full bg-surface shadow-[0_0_0_1px_var(--line-soft),0_1px_2px_oklch(0%_0_0/.06),0_2px_6px_oklch(0%_0_0/.04)] dark:shadow-[0_0_0_1px_var(--line),inset_0_1px_0_oklch(100%_0_0/.05),0_1px_2px_oklch(0%_0_0/.3)]";
 
 /**
  * A billing period switch. One thumb glides between the options on a critically damped spring, and
@@ -95,10 +98,15 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
   };
 
   return (
-    <div ref={rootRef} role="radiogroup" aria-label={label} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size}>
+    <div ref={rootRef} role="radiogroup" aria-label={label} className={cn(
+      // Override --billing-accent on any ancestor to recolor the savings note.
+      size === "lg" ? "[--bt-h:42px] [--bt-pad:4px] text-base" : "[--bt-h:34px] [--bt-pad:3px] text-sm",
+      "relative isolate inline-flex max-w-full items-center rounded-full border border-line-soft bg-hover p-(--bt-pad) font-body leading-none tracking-body [--bt-accent:var(--billing-accent,var(--green))]",
+      className,
+    )} data-size={size}>
       {thumb ? (
         <motion.span
-          className={styles.thumb}
+          className={cn(THUMB, "top-(--bt-pad) bottom-(--bt-pad) left-0 will-change-[transform,width]")}
           aria-hidden="true"
           initial={false}
           animate={{ x: thumb.x, width: thumb.width }}
@@ -110,23 +118,33 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
         const badgeText = selected ? option.activeBadge ?? option.badge : option.badge;
         const candidates = [option.badge, option.activeBadge].filter((text): text is string => !!text);
         return (
+          // A button keeps the label and savings badge inside one focusable option; the role and arrow keys follow the radio pattern.
           <button
             key={option.value}
             ref={node => { refs.current[index] = node; }}
             type="button"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- option with a badge, see above
             role="radio"
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
-            className={styles.option}
+            className={cn(
+              "group/option relative inline-flex h-(--bt-h) min-w-0 items-center rounded-full border-0 bg-transparent [font:inherit] tracking-[inherit] whitespace-nowrap [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard",
+              size === "lg" ? (badgeText ? "pr-1.5 pl-[18px]" : "px-[18px]") : (badgeText ? "pr-[5px] pl-[14px]" : "px-[14px]"),
+              selected ? "cursor-default text-ink" : "cursor-pointer text-ink-3 hover:text-ink-2",
+            )}
             data-selected={selected || undefined}
             onClick={() => onValueChange(option.value)}
             onKeyDown={event => onKeyDown(event, index)}
           >
-            {selected && !thumb ? <span className={styles.thumbStatic} aria-hidden="true" /> : null}
-            <span className={styles.content}>
-              <span className={styles.label}>{option.label}</span>
+            {selected && !thumb ? <span className={cn(THUMB, "inset-0")} aria-hidden="true" /> : null}
+            <span className={cn("relative inline-flex items-center gap-2 transition-transform duration-fast ease-standard motion-reduce:transition-none", !selected && "group-active/option:scale-[.97]")}>
+              <span className="font-medium">{option.label}</span>
               {badgeText ? (
-                <span className={styles.badge} data-active={selected || undefined}>
+                // The savings note: quiet until its option is chosen, then it takes the accent tint.
+                <span className={cn(
+                  "inline-flex h-[calc(var(--bt-h)-10px)] items-center rounded-full px-2 text-xs leading-none font-medium tabular-nums transition-[background-color,color] duration-standard ease-standard motion-reduce:transition-none",
+                  selected ? "bg-[color-mix(in_oklab,var(--bt-accent)_13%,transparent)] text-[color-mix(in_oklab,var(--bt-accent)_88%,var(--ink))] dark:bg-[color-mix(in_oklab,var(--bt-accent)_18%,transparent)] dark:text-(color:--bt-accent)" : "bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] text-ink-2",
+                )} data-active={selected || undefined}>
                   <StableSwap text={badgeText} candidates={candidates} reduced={reduced} />
                 </span>
               ) : null}
@@ -164,36 +182,36 @@ export function BillingPrice({ amount, currency = "$", period, was, decimals = 0
   }, [period]);
 
   return (
-    <span className={[styles.price, className].filter(Boolean).join(" ")}>
-      <span className={styles.amount}>
-        <span className={styles.currency}>{currency}</span>
-        <span className={styles.counter}><AnimatedCounter value={amount} decimals={decimals} /></span>
+    <span className={cn("inline-flex min-w-0 flex-wrap items-end gap-x-[10px] gap-y-1", className)}>
+      <span className="inline-flex items-start font-display text-3xl leading-none font-normal tracking-display text-ink tabular-nums">
+        <span className="mt-[.12em] mr-[.04em] text-[.55em] text-ink-2">{currency}</span>
+        <span className="inline-flex [&>span]:[font:inherit]! [&>span]:tracking-[inherit]!"><AnimatedCounter value={amount} decimals={decimals} /></span>
       </span>
-      <span className={styles.aside}>
+      <span className="inline-flex items-baseline pb-[.3em] text-sm leading-body whitespace-nowrap text-ink-3">
         <AnimatePresence initial={false}>
           {showWas ? (
             <motion.span
               key="was"
-              className={styles.wasSlot}
+              className="inline-block overflow-x-clip"
               initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
               animate={{ opacity: 1, width: "auto" }}
               exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, width: 0, transition: { ...clip, opacity: { duration: duration.fast } } }}
               transition={reduced ? { duration: duration.fast } : { ...clip, opacity: { duration: duration.standard, ease: [...ease.enter] } }}
             >
-              <del className={styles.was}>{currency}{was.toFixed(decimals)}</del>
+              <del className="inline-block pr-1.5 text-ink-3 tabular-nums decoration-1">{currency}{was.toFixed(decimals)}</del>
             </motion.span>
           ) : null}
         </AnimatePresence>
         {period ? (
           <motion.span
-            className={styles.period}
+            className="relative inline-block overflow-x-clip [overflow-clip-margin:2px]"
             initial={false}
             animate={periodWidth === null ? undefined : { width: periodWidth }}
             transition={reduced ? { duration: 0 } : clip}
           >
-            <span ref={periodRef} className={styles.periodSizer} aria-hidden="true">{period}</span>
+            <span ref={periodRef} className="invisible inline-block" aria-hidden="true">{period}</span>
             <AnimatePresence initial={false}>
-              <motion.span key={period} className={styles.periodText} variants={reduced ? still : swap} initial="hidden" animate="shown" exit="gone">{period}</motion.span>
+              <motion.span key={period} className="absolute top-0 left-0 inline-block" variants={reduced ? still : swap} initial="hidden" animate="shown" exit="gone">{period}</motion.span>
             </AnimatePresence>
           </motion.span>
         ) : null}

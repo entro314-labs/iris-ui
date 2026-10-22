@@ -17,15 +17,15 @@
 
   // Keep 2 / 2 / 1 rows per status: the chip counts are fixed in the component.
   var rows = [
-    { task: 'Migrate webhooks', date: 'Dec 03', status: 'todo', owner: 'Priya Nair' },
-    { task: 'Retrain classifier', date: 'Sep 22', status: 'progress', owner: 'Marcus Lee' },
-    { task: 'Draft pricing page', date: 'Jan 02', status: 'todo', owner: 'Elena Ortiz' },
-    { task: 'Audit SSO sessions', date: 'Nov 08', status: 'progress', owner: 'Sam Okafor' },
-    { task: 'Ship usage alerts', date: 'Apr 14', status: 'done', owner: 'Lina Park' }
+    { task: 'Write the first spec', date: '18 Sep', status: 'todo', owner: 'Katerina Vlachou' },
+    { task: 'Add login', date: '22 Sep', status: 'progress', owner: 'Katerina Vlachou' },
+    { task: 'Connect an agent', date: '24 Sep', status: 'todo', owner: 'Stelios Antoniou' },
+    { task: 'Move pricing page to EUR', date: '29 Sep', status: 'progress', owner: 'Nefeli Kontou' },
+    { task: 'Ship the changelog', date: '22 Sep', status: 'done', owner: 'Tomasz Wrona' }
   ];
   var labels = { columns: { task: 'Task name', date: 'Date', status: 'Status', owner: 'Owner' } };
 
-  // Second instance: press the "In Progress" chip once mounted to show the filter collapsing rows.
+  // Second instance: press the "In progress" chip once mounted to show the filter collapsing rows.
   function Filtered() {
     var ref = useRef(null);
     useEffect(function () {
@@ -44,7 +44,7 @@
   function Demo() {
     return h(React.Fragment, null,
       Cell('All tasks', h(A.FilterTable, { rows: rows, labels: labels })),
-      Cell('Filtered to In Progress', h(Filtered))
+      Cell('Filtered to In progress', h(Filtered))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

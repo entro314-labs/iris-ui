@@ -5,7 +5,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./tree-view.module.css";
+import { cn } from "@/lib/utils";
 
 export interface TreeNode {
   id: string;
@@ -45,13 +45,14 @@ function flatten(nodes: TreeNode[], expanded: ReadonlySet<string>, depth = 1, pa
   ]);
 }
 
-function fileTone(label: string, classNames: Record<string, string>) {
+/** File glyphs take a hue from their extension, mixed toward ink so they stay legible in both themes. */
+function fileTone(label: string) {
   const name = label.toLowerCase();
-  if (name.endsWith(".tsx") || name.endsWith(".ts")) return classNames.typescript;
-  if (name.endsWith(".css")) return classNames.stylesheet;
-  if (name.endsWith(".md")) return classNames.markdown;
-  if (name.endsWith(".json")) return classNames.json;
-  return classNames.file;
+  if (name.endsWith(".tsx") || name.endsWith(".ts")) return "text-[color-mix(in_oklab,#3178c6_78%,var(--ink))]";
+  if (name.endsWith(".css")) return "text-[color-mix(in_oklab,#8b6ace_73%,var(--ink))]";
+  if (name.endsWith(".md")) return "text-[color-mix(in_oklab,#38896b_74%,var(--ink))]";
+  if (name.endsWith(".json")) return "text-[color-mix(in_oklab,#c48637_78%,var(--ink))]";
+  return "text-ink-3";
 }
 
 /** Same markup with or without reduced motion, so the server render always hydrates cleanly; only the transition changes. */
@@ -59,7 +60,7 @@ function FolderIcon({ open, reduced }: { open: boolean; reduced: boolean }) {
   return <AnimatePresence initial={false} mode="popLayout">
     <motion.span
       key={open ? "open" : "closed"}
-      className={styles.folderGlyph}
+      className="absolute inset-0 grid place-items-center"
       initial={reduced ? false : { opacity: 0, scale: .6, filter: blur(motionTokens.blur.subtle) }}
       animate={{ opacity: 1, scale: 1, filter: blur(0) }}
       exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, scale: .6, filter: blur(motionTokens.blur.subtle), transition: fadeOut }}
@@ -76,7 +77,7 @@ function FolderIcon({ open, reduced }: { open: boolean; reduced: boolean }) {
 function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }) {
   const present = useIsPresent();
   if (!present) return null;
-  return <motion.span aria-hidden="true" layoutId={layoutId} className={styles.selection} transition={reduced ? still : motionTokens.spring.morph} />;
+  return <motion.span aria-hidden="true" layoutId={layoutId} className="absolute inset-0 z-0 rounded-[10px] bg-hover" transition={reduced ? still : motionTokens.spring.morph} />;
 }
 
 export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree" }: TreeViewProps) {
@@ -142,7 +143,7 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
     }
   }
 
-  return <div className={styles.tree} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
+  return <div className="block w-full min-w-0 overflow-hidden rounded-[16px] border border-line bg-surface px-2 pt-1.5 pb-2 text-ink" role="tree" aria-label={ariaLabel} aria-multiselectable="false">
     <AnimatePresence initial={false} mode="sync">
       {visible.map((item, index) => {
         const hasChildren = Boolean(item.node.children?.length);
@@ -152,7 +153,8 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
         const delay = openedIndex >= 0 && index > openedIndex ? Math.min(index - openedIndex - 1, 7) * motionTokens.stagger.item : 0;
         return <motion.div
           key={item.node.id}
-          className={styles.row}
+          // Rows clip only while their height animates (Motion sets overflow), so the selection can glide between them unclipped.
+          className="relative flow-root h-[38px] min-w-0"
           layout={reduced ? false : "position"}
           initial={reduced ? false : { height: 0, opacity: 0, x: -6, overflow: "hidden" }}
           animate={{ height: rowHeight, opacity: 1, x: 0, pointerEvents: "auto", transitionEnd: { overflow: "visible" }, transition: reduced ? still : { height: motionTokens.spring.smooth, opacity: { ...fadeIn, delay }, x: { ...motionTokens.spring.smooth, delay } } }}
@@ -162,7 +164,8 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
           <button
             ref={element => { if (element) refs.current.set(item.node.id, element); else refs.current.delete(item.node.id); }}
             type="button"
-            className={styles.item}
+            // Selection changes color only; a heavier weight would reflow the label.
+            className="relative mt-0.5 flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent pr-2.5 pl-[calc(10px+(var(--tree-depth)-1)*18px)] text-left text-(length:--text-sm) leading-none text-ink-2 outline-none transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink aria-selected:text-ink motion-reduce:transition-none"
             role="treeitem"
             aria-level={item.depth}
             aria-posinset={item.position}
@@ -178,22 +181,23 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
             {isSelected && <Selection layoutId={selectionLayoutId} reduced={reduced} />}
             {item.depth > 1 && <motion.span
               aria-hidden="true"
-              className={styles.branch}
+              className="pointer-events-none absolute top-1 bottom-1 left-[calc(16.5px+(var(--tree-depth)-2)*18px)] z-1 w-px origin-top bg-line"
               initial={reduced ? false : { opacity: 0, scaleY: 0 }}
               animate={{ opacity: 1, scaleY: 1 }}
               transition={reduced ? still : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay }}
             />}
             <motion.span
-              className={styles.disclosure}
+              className="relative z-1 grid h-4 w-3.5 flex-[0_0_14px] place-items-center text-ink-3"
               aria-hidden="true"
               initial={false}
               animate={{ rotate: isExpanded ? 90 : 0 }}
               transition={reduced ? still : motionTokens.spring.snappy}
             >{hasChildren ? <ChevronRight size={14} strokeWidth={1.9} /> : null}</motion.span>
-            <span className={[styles.icon, hasChildren ? styles.folder : fileTone(item.node.label, styles)].join(" ")} aria-hidden="true">
+            <span className={cn("relative z-1 grid size-4 flex-[0_0_16px] place-items-center transition-[color] duration-fast ease-standard motion-reduce:transition-none", hasChildren ? (isExpanded || isSelected ? "text-ink" : "text-ink-2") : fileTone(item.node.label))} aria-hidden="true">
               {item.node.icon ?? (hasChildren ? <FolderIcon open={isExpanded} reduced={reduced} /> : <File size={16} strokeWidth={1.7} />)}
             </span>
-            <span className={styles.label}>{item.node.label}</span>
+            {/* Its own line height: the row sets 1, and the clipped box (needed for the ellipsis) would cut descenders like g. */}
+            <span className="relative z-1 min-w-0 truncate leading-[1.45]">{item.node.label}</span>
           </button>
         </motion.div>;
       })}

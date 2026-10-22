@@ -12,29 +12,29 @@
 <script>
   var A = window.Arcade, h = React.createElement;
   var rows = [
-    { id: 'p1', name: 'Checkout redesign', owner: 'Maya Lindqvist', status: 'Live', runs: 1284, cost: 412.5 },
-    { id: 'p2', name: 'Support triage agent', owner: 'Jonah Reyes', status: 'In review', runs: 932, cost: 288.1 },
-    { id: 'p3', name: 'Invoice parser', owner: 'Priya Natarajan', status: 'Live', runs: 4410, cost: 96.4 },
-    { id: 'p4', name: 'Churn forecast', owner: 'Tomás Okafor', status: 'Paused', runs: 210, cost: 18.75 },
-    { id: 'p5', name: 'Release notes writer', owner: 'Ellen Park', status: 'Failing', runs: 57, cost: 4.2 }
+    { id: 'shop', name: 'shop', plan: 'Ship', state: 'Ready', storage: 4.2, connections: 18, limit: 30 },
+    { id: 'api', name: 'api', plan: 'Ship', state: 'Ready', storage: 2.6, connections: 11, limit: 30 },
+    { id: 'myroomie', name: 'myroomie', plan: 'Ship', state: 'Backing up', storage: 6.8, connections: 21, limit: 30 },
+    { id: 'blog', name: 'blog', plan: 'Vibe', state: 'Paused', storage: 0.3, connections: 0, limit: 15 },
+    { id: 'notdocs', name: 'notdocs', plan: 'Ship', state: 'Ready', storage: 3.1, connections: 12, limit: 30 }
   ];
-  var tones = { 'Live': 'success', 'In review': 'info', 'Paused': 'neutral', 'Failing': 'danger' };
+  var tones = { 'Ready': 'success', 'Backing up': 'info', 'Paused': 'neutral' };
   var columns = [
     { key: 'name', label: 'Project', sortable: true },
-    { key: 'owner', label: 'Owner', sortable: true },
-    { key: 'status', label: 'Status', sortable: true, render: function (v) { return h(A.Badge, { tone: tones[v], size: 'sm' }, v); } },
-    { key: 'runs', label: 'Runs', sortable: true, numeric: true, render: function (v) { return v.toLocaleString('en-US'); } },
-    { key: 'cost', label: 'Cost', sortable: true, numeric: true, render: function (v) { return '$' + v.toFixed(2); } }
+    { key: 'plan', label: 'Plan', sortable: true },
+    { key: 'state', label: 'State', sortable: true, render: function (v) { return h(A.Badge, { tone: tones[v], size: 'sm' }, v); } },
+    { key: 'storage', label: 'Storage', sortable: true, numeric: true, render: function (v) { return v.toFixed(1) + ' GiB'; } },
+    { key: 'connections', label: 'Connections', sortable: true, numeric: true, render: function (v, row) { return v + ' of ' + row.limit; } }
   ];
   function Demo() {
     return h(A.SortableDataTable, {
       rows: rows,
       columns: columns,
       rowKey: 'id',
-      caption: 'Projects this month',
-      defaultSort: { key: 'runs', direction: 'desc' },
+      caption: 'Projects',
+      defaultSort: { key: 'storage', direction: 'desc' },
       selectable: true,
-      defaultSelectedKeys: ['p2'],
+      defaultSelectedKeys: ['api'],
       itemName: { one: 'project', other: 'projects' }
     });
   }

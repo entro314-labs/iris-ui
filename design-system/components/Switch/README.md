@@ -1,36 +1,31 @@
 # Switch
 
-A small on/off toggle with an ink track and a sliding white thumb, for settings that apply immediately.
+A Radix switch whose thumb stretches under a press and glides to the other side, for settings that take effect immediately.
 
 ## When to use
-- Turning a setting on or off where the change takes effect right away (web search, memory, notifications).
-- Settings lists, with the visible title and description beside the switch.
-- Not for choices submitted later with a form; use `Checkbox`.
-- Not for choosing between two named modes; use `SegmentedControl`.
+- Instant on/off settings: pausing an idle project, notifications, feature flags.
+- Lists of preferences where each row applies without a Save button.
+- Not for choices applied only when a form is submitted; use `Checkbox`. Not for choosing between two named views; use `SegmentedControl`.
 
 ## Usage
 ```js
 const { Switch } = window.Arcade;
-
-const [on, setOn] = useState(true);
-h('div', { className: 'setting-row' },
-  h('span', null, 'Web search'),
-  h(Switch, { checked: on, onChange: setOn, label: 'Web search' })
-);
+function PauseWhenIdle() {
+  const [on, setOn] = React.useState(true);
+  return h(Switch, { label: "Pause the project when idle", checked: on, onCheckedChange: setOn });
+}
 ```
 
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` | `boolean` | required | Current state (controlled). |
-| `onChange` | `(checked: boolean) => void` | required | Called with the next state on click. |
-| `label` | `string` | – | Accessible name (`aria-label`). It is not rendered visibly. |
+| `label` | `string` | – | Text after the track, inside the button; also used as `aria-label` when none is given. |
+| `checked / defaultChecked` | `boolean` | – / `false` | Controlled or initial state. |
+| `onCheckedChange` | `(checked: boolean) => void` | – | Called on toggle. |
+| `disabled` | `boolean` | – | Dims to 50% and blocks input. |
+| `...props` | `Radix Switch.Root props` | – | `name`, `value`, `required`, `id`, `className`, `ref`, pointer and key handlers (composed, not replaced). |
 
 ## Notes
-- Renders a `button` with `role="switch"` and `aria-checked`; Space and Enter toggle it. Always pass `label`, and show the visible text yourself.
-- There is no `disabled` prop.
-- 40 x 24px. The track is `ink` when on and `line-strong` when off; the thumb is always white. In dark theme the on-track is light, so the thumb reads as a subtle shift rather than a contrast jump.
-- The thumb slides with a 200ms transform transition and has no reduced-motion override.
-- This is beautiful-ui's atom. arc-library's version is available separately as `ArcSwitch`.
-
-Source: beautiful-ui `components/atoms/Switch.tsx`
+- `role="switch"` from Radix; Space and Enter toggle. The thumb stretches on pointer down or Space and does not stretch a second time on release.
+- The travel is critically damped (no overshoot); reduced motion removes the stretch and the travel animation.
+- Fixed 42 x 24px track, so nothing around the switch shifts. Reads `--control-track`, `--control-track-hover`, `--control-on`, `--control-thumb`, `--control-thumb-on` and the thumb shadow.

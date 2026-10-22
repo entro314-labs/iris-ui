@@ -17,20 +17,20 @@
     var s = useState(0), key = s[0], setKey = s[1];
     // When dismissed, bring the banner back after a moment so the preview never ends empty.
     return h(A.CtaSection, { key: key, variant: 'banner',
-      title: 'Shared prompt libraries are here',
-      description: 'Save a prompt once and reuse it in every workspace.',
-      primaryAction: { label: 'See how it works', confirmedLabel: 'Opened' },
+      title: 'The workspace fits a phone',
+      description: 'notdocs 1.5.0 also adds print preview, to print or save as PDF.',
+      primaryAction: { label: 'See the changelog', confirmedLabel: 'Opened' },
       onDismiss: function () { setTimeout(function () { setKey(key + 1); }, 1200); } });
   }
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-label' }, 'variant="centered" · faces hidden with faces={[]}'),
       h('div', { className: 'ax-frame' }, h(A.CtaSection, { variant: 'centered',
-        title: 'Give your team answers they can check',
-        description: 'Connect your first source, invite your team, and see cited answers in minutes. Free for 14 days.',
-        primaryAction: { label: 'Start free trial', confirmedLabel: 'Trial started' },
-        secondaryAction: { label: 'Talk to sales', confirmedLabel: "We'll email you" },
-        note: 'No credit card required', faces: [] })),
+        title: 'Keep your docs where your code is',
+        description: 'Connect a repository, write the first spec, and let your agents edit the same files. Free for 1 seat.',
+        primaryAction: { label: 'Start for free', confirmedLabel: 'Organization created' },
+        secondaryAction: { label: 'Compare plans', confirmedLabel: 'Plans opened' },
+        note: 'Solo €12/month, Team €39/month', faces: [] })),
       h('div', { className: 'ax-label' }, 'variant="banner" · dismissible'),
       h('div', { className: 'ax-frame' }, h(Banner))
     );

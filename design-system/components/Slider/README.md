@@ -3,22 +3,24 @@
 A single-value or range slider with a rolling readout, value bubble, optional marks and rubber-band resistance at the limits.
 
 ## When to use
-- Picking a value by feel within known bounds: temperature, price ranges, budgets.
+- Picking a value by feel within known bounds: storage, rent ranges, rate limits.
 - Ranges: pass a `[low, high]` pair for two thumbs.
 - For exact entry use `NumberField`; for a playful control with detents and stretch use `ElasticSlider`.
 
 ## Usage
 ```js
 const { Slider } = window.Arcade;
-function PriceFilter() {
-  const [range, setRange] = React.useState([20, 80]);
+function RentFilter() {
+  const [range, setRange] = React.useState([380, 620]);
   return h(Slider, {
-    label: "Price",
+    label: "Monthly rent",
     value: range,
     onValueChange: setRange,
-    step: 5,
-    format: (v) => `$${v}`,
-    thumbLabels: ["Minimum price", "Maximum price"],
+    min: 200,
+    max: 2000,
+    step: 10,
+    format: (v) => `€${v.toLocaleString("en-US")}`,
+    thumbLabels: ["Minimum rent", "Maximum rent"],
   });
 }
 ```
@@ -42,7 +44,6 @@ function PriceFilter() {
 
 ## Notes
 - Thumbs are `role="slider"` with `aria-valuenow/min/max/text`; arrows step, PageUp/PageDown and Shift take `largeStep`, Home/End jump. Pointer focus stays quiet (no ring or bubble until a key is used).
-- Release momentum can carry the thumb a little; dragging past a limit stretches with iOS-style resistance. Reduced motion removes springs and the digit roll.
-- The root fills its container width. Reads `--control-track`, `--control-fill`, `--control-glyph`, `--text-secondary`.
-
-Source: arc-library `registry/components/slider`
+- Release momentum can carry the thumb a little; dragging past a limit stretches with rubber-band resistance. Reduced motion removes springs and the digit roll.
+- The root fills its container width. Set `--slider-thumb` (22px) and `--slider-track` (6px) on it, for example through `className`, to resize.
+- Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout and `ink-3` for mark labels.

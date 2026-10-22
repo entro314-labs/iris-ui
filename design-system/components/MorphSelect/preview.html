@@ -19,11 +19,11 @@
   function av(initials) { return h('span', { className: 'ax-av' }, initials); }
   function dot(tone) { return h('span', { className: 'ax-dot', style: { background: 'var(--' + tone + ')' } }); }
   var PEOPLE = [
-    { value: 'maya', label: 'Maya Chen', meta: 'Design', icon: av('MC') },
-    { value: 'theo', label: 'Theo Park', meta: 'Platform', icon: av('TP') },
-    { value: 'ines', label: 'Inès Duarte', meta: 'Research', icon: av('ID') },
-    { value: 'sam', label: 'Sam Okafor', meta: 'Support', icon: av('SO') },
-    { value: 'lena', label: 'Lena Vogel', meta: 'Away', icon: av('LV'), disabled: true }
+    { value: 'katerina', label: 'Katerina Vlachou', meta: 'Available', icon: av('KV') },
+    { value: 'stelios', label: 'Stelios Antoniou', meta: 'Deep focus', icon: av('SA') },
+    { value: 'nefeli', label: 'Nefeli Kontou', meta: 'Thinking', icon: av('NK') },
+    { value: 'tomasz', label: 'Tomasz Wrona', meta: 'Available', icon: av('TW') },
+    { value: 'clara', label: 'Clara Weiss', meta: 'Away', icon: av('CW'), disabled: true }
   ];
   var ZONES = [
     { label: 'Europe', options: [{ value: 'london', label: 'London', meta: 'UTC+0' }, { value: 'zurich', label: 'Zurich', meta: 'UTC+1', keywords: 'switzerland' }, { value: 'helsinki', label: 'Helsinki', meta: 'UTC+2' }] },
@@ -36,7 +36,7 @@
   ];
   function Demo() {
     var ref = useRef(null);
-    var a = useState('theo'), who = a[0], setWho = a[1];
+    var a = useState('stelios'), who = a[0], setWho = a[1];
     var b = useState('zurich'), zone = b[0], setZone = b[1];
     useEffect(function () {
       var id = setTimeout(function () { var t = ref.current && ref.current.querySelector('button[role="combobox"]'); if (t) t.click(); }, 150);
@@ -47,7 +47,7 @@
       group('Grouped, searchable above eight options', h(A.MorphSelect, { label: 'Time zone', items: ZONES, value: zone, onValueChange: setZone })),
       group('Empty and disabled', h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
         h(A.MorphSelect, { label: 'Priority', items: PRIORITY, placeholder: 'Set priority' }),
-        h(A.MorphSelect, { label: 'Workspace', items: [{ value: 'northwind', label: 'Northwind' }], defaultValue: 'northwind', disabled: true })))
+        h(A.MorphSelect, { label: 'Team', items: [{ value: 'north-ridge', label: 'North ridge team' }], defaultValue: 'north-ridge', disabled: true })))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

@@ -11,20 +11,24 @@ A small data table that plays an AI-proposed edit (removed rows tinted red, one 
 ```js
 const { DiffTable } = window.Arcade;
 
-// The demo data is the only fully supported data set (see Notes).
-h(DiffTable);
+h(DiffTable); // the built-in preview cleanup
+
+h(DiffTable, {
+  rows: [
+    { key: 'pr-131', id: 'pr-131', dept: 'Preview', email: 'nefeli', removed: true },
+    { key: 'shop', id: 'shop', dept: 'Production', email: 'katerina', removed: false },
+  ],
+});
 ```
 
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `rows` | `{ key: string; id: string; dept: string; email: string; removed: boolean }[]` | 3 demo rows | Rows in the table body. `id`, `dept` and `email` fill the three columns, and `removed: true` marks a row for removal. |
+| `rows` | `{ key: string; id: string; dept: string; email: string; removed: boolean }[]` | 3 CapyDB projects | Rows in the table body. `id`, `dept` and `email` fill the Project, Kind and Owner columns, and `removed: true` marks a row for removal. `key` must be unique. |
 | `variant` | `string` | — | Accepted for gallery parity. It has no effect. |
 
 ## Notes
-- This is mostly a fixed demo. The header ("Proposed menu cleanup"), the column labels (Flavor, Category, Supplier), the added row (Pistachio / Seasonal / maple-orbit) and the toggle state are all hard-coded. The toggles are keyed to `rocky`, `bubblegum` and `pistachio`. Custom `rows` with other keys render but are not marked as included and cannot be toggled. Category dots exist only for `Classic`, `Retro` and `Seasonal`.
+- The header ("Proposed preview cleanup"), the column labels (Project, Kind, Owner) and the added row (pr-157 / Preview / katerina) are fixed. Every row with `removed: true` starts included and toggles on its own. Kind dots exist for `Production`, `Preview` and `Ephemeral`; other values render without a dot colour.
 - The proposed edit plays once (about 450ms) and settles on the finished diff.
 - Changed rows are focusable and toggle with Enter or Space. The added row has `role="checkbox"` with `aria-checked`.
 - Reads `--surface`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--red`/`--red-tint`, `--green`/`--green-tint` and the accent `Button`.
-
-Source: beautiful-ui `components/primitives/DiffTable.tsx`

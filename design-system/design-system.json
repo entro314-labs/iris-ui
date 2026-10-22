@@ -30,8 +30,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-10-22T12:51:35Z",
-  "via": "GitHub · slev12397/beautiful-ui@44a274e + kuratlielia/arc-library@d2db2a9",
-  "note": "Created Arcade: beautiful-ui tokens as the base, arc-library aliased onto them; 172 live components and blocks, 2 landing pages, cover."
+  "at": "2026-10-22T18:00:00Z",
+  "via": "arcade repository",
+  "note": "One design system: components restyled with Tailwind on the Arcade tokens, duplicates merged, demo content from our products."
  }
 }

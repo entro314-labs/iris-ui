@@ -3,11 +3,11 @@
 import { useId, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
-import styles from "./logo-marquee.module.css";
+import { cn } from "@/lib/utils";
 
 export interface LogoMarqueeBrand {
   name: string;
-  /** Monochrome SVG, drawn as a mask in the text color. */
+  /** Monochrome SVG, drawn as a mask in the text color. Pass an empty string for a name-only wordmark. */
   icon: string;
   /** Single brand color for the mark in color tone. Leave out for brands whose mark is black or white. */
   color?: string;
@@ -25,17 +25,20 @@ export interface LogoMarqueeProps {
   tone?: LogoMarqueeTone;
 }
 
-const exampleBrands: LogoMarqueeBrand[] = ["Northwind", "Halden", "Quill", "Brightline", "Fernway", "Ostra", "Kestrel"].map(name => ({ name, icon: "" }));
+const exampleBrands: LogoMarqueeBrand[] = ["CapyDB", "notdocs", "MyRoomie", "ErmisAI", "Anasa", "Entrolytics", "OpsisID"].map(name => ({ name, icon: "" }));
+
+/* Below 640 px of container width the section tightens: one column intro, smaller type and marks. */
+const markClass = "block size-[22px] flex-none @max-[640px]/logos:size-5";
 
 function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarqueeTone }) {
-  if (!brand.icon && !brand.colorIcon) return null; /* Arcade: name-only brands */
+  if (!brand.icon && !brand.colorIcon) return null; // a name-only brand is its own wordmark
   if (tone === "color" && brand.colorIcon) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img className={styles.brandMark} src={brand.colorIcon} alt="" width={22} height={22} draggable={false} />;
+    // oxlint-disable-next-line nextjs/no-img-element -- brand SVGs come from the consumer and may be on any origin, which next/image would reject
+    return <img className={cn(markClass, "object-contain")} src={brand.colorIcon} alt="" width={22} height={22} draggable={false} />;
   }
   return (
     <span
-      className={styles.brandMark}
+      className={cn(markClass, "bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]")}
       style={{ maskImage: `url("${brand.icon}")`, WebkitMaskImage: `url("${brand.icon}")`, color: tone === "color" ? brand.color : undefined }}
       aria-hidden="true"
     />
@@ -44,11 +47,21 @@ function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarquee
 
 function BrandList({ brands, tone, duplicate = false }: { brands: LogoMarqueeBrand[]; tone: LogoMarqueeTone; duplicate?: boolean }) {
   return (
-    <ul className={styles.brandList} aria-label={duplicate ? undefined : "Illustrative tool logos"} aria-hidden={duplicate || undefined}>
+    // Under reduced motion the row stops, so the copy that closes the loop goes away and the names wrap and centre.
+    <ul
+      className={cn(
+        "m-0 flex flex-none list-none items-center gap-x-14 p-0 pr-14 @max-[640px]/logos:gap-x-10 @max-[640px]/logos:pr-10",
+        "motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-5 motion-reduce:px-6",
+        duplicate && "motion-reduce:hidden",
+      )}
+      aria-label={duplicate ? undefined : "Brands"}
+      aria-hidden={duplicate || undefined}
+    >
       {brands.map((brand, index) => (
-        <li className={styles.brand} key={`${brand.name}-${index}`}>
+        // In color tone the marks carry the brand color and the names read at full contrast.
+        <li className={cn("inline-flex flex-none items-center gap-2.5 whitespace-nowrap", tone === "color" ? "text-ink" : "text-ink-2")} key={`${brand.name}-${index}`}>
           <BrandMark brand={brand} tone={tone} />
-          <span className={styles.brandName}>{brand.name}</span>
+          <span className="text-lg/[inherit] font-medium tracking-body @max-[640px]/logos:text-base/[inherit]">{brand.name}</span>
         </li>
       ))}
     </ul>
@@ -56,8 +69,8 @@ function BrandList({ brands, tone, duplicate = false }: { brands: LogoMarqueeBra
 }
 
 export function LogoMarquee({
-  title = "Good work moves between tools",
-  description = "From the first idea to the final handoff, a familiar set of tools stays close to the work.",
+  title = "Products from one studio",
+  description = "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
   brands = exampleBrands,
   tone = "color",
 }: LogoMarqueeProps) {
@@ -65,30 +78,39 @@ export function LogoMarquee({
   const [paused, setPaused] = useState(false);
 
   return (
-    <section className={styles.section} data-tone={tone} aria-labelledby={titleId}>
-      <div className={styles.intro}>
-        <h2 id={titleId}>{title}</h2>
-        <p>{description}</p>
+    <section
+      className="@container/logos w-full min-w-0 overflow-hidden rounded-surface border border-line bg-surface font-body text-sm leading-body tracking-body text-ink"
+      data-tone={tone}
+      aria-labelledby={titleId}
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] items-end gap-12 px-10 pt-10 pb-9 @max-[640px]/logos:grid-cols-1 @max-[640px]/logos:gap-3 @max-[640px]/logos:px-5 @max-[640px]/logos:pt-7 @max-[640px]/logos:pb-6">
+        <h2 id={titleId} className="m-0 max-w-[540px] font-display text-3xl leading-display font-normal tracking-display text-balance @max-[640px]/logos:text-2xl">{title}</h2>
+        <p className="mx-0 mt-0 mb-[3px] max-w-[36ch] text-base leading-body text-pretty text-ink-2 @max-[640px]/logos:text-sm">{description}</p>
       </div>
 
-      <div className={styles.marquee} role="region" aria-label="Illustrative tool logos">
-        <div className={`${styles.track}${paused ? ` ${styles.paused}` : ""}`}>
+      <section className="group/marquee relative overflow-hidden border-y border-line-soft py-8 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] @max-[640px]/logos:py-6" aria-label="Brands">
+        {/* Hovering the row holds it still, so a name can be read. */}
+        <div className={cn(
+          "flex w-max animate-logo-marquee-travel will-change-transform group-hover/marquee:[animation-play-state:paused]",
+          "motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center motion-reduce:will-change-auto",
+          paused && "[animation-play-state:paused]",
+        )}>
           <BrandList brands={brands} tone={tone} />
           <BrandList brands={brands} tone={tone} duplicate />
         </div>
-      </div>
+      </section>
 
-      <div className={styles.footer}>
+      <div className="flex items-center justify-end gap-4 px-4 py-2.5 @max-[640px]/logos:px-3 motion-reduce:hidden">
         <Button
           variant="ghost"
           size="sm"
-          className={styles.motionButton}
+          className="text-ink-2 enabled:hover:text-ink-2"
           aria-label={paused ? "Play logo motion" : "Pause logo motion"}
           onClick={() => setPaused((value) => !value)}
         >
           {paused ? <><Play size={16} strokeWidth={1.75} aria-hidden="true" />Play</> : <><Pause size={16} strokeWidth={1.75} aria-hidden="true" />Pause</>}
         </Button>
-        <span className={styles.motionStatus} aria-live="polite">
+        <span className="sr-only" aria-live="polite">
           {paused ? "Motion paused" : ""}
         </span>
       </div>

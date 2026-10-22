@@ -5,7 +5,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import { X as Xmark } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./tag-input.module.css";
+import { cn } from "@/lib/utils";
 
 export interface TagInputProps {
   label: string;
@@ -17,11 +17,19 @@ export interface TagInputProps {
   id?: string;
 }
 
+const srOnly = "absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
+/* The shell animates its height to the content box, which carries the wrapping rows. The ring contracts onto the border on focus. */
+const controlClass = "box-content overflow-hidden rounded-control border border-line bg-surface shadow-[0_0_0_6px_transparent] [transition:border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)] focus-within:border-ink focus-within:shadow-[0_0_0_3px_var(--focus-ring)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong motion-reduce:transition-none";
+const tagClass = "relative box-border inline-flex min-h-7 cursor-default items-center gap-[3px] rounded-full border border-line bg-hover py-0 pr-1 pl-[9px] text-(length:--text-sm) whitespace-nowrap text-ink";
+/* A resting tag is not a stacking context (its filter ends at none), so its label and button sit above the ring while its fill
+   stays below. Quick press, spring release. */
+const removeClass = "relative z-2 grid size-[22px] place-items-center rounded-[50%] border-0 bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_1.5px_var(--focus-ring)] focus-visible:outline-none active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:[transform:none]";
+
 /** Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain copy. */
 function MotionText({ text }: { text: string }) {
   const reduced = useReducedMotion();
   const words = text.split(" ");
-  return <><span className={styles.srOnly}>{text}</span><span className={styles.words} aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${word}`} className={styles.word}
+  return <><span className={srOnly}>{text}</span>{/* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */}<span className="relative block" aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${word}`} className="inline-block whitespace-pre"
     initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
     exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.35em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
     transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{index < words.length - 1 ? `${word} ` : word}</motion.span>)}</AnimatePresence></span></>;
@@ -45,7 +53,7 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
     return () => observer.disconnect();
   }, []);
   // Reduced motion mounts the row at full height: a zero-duration open would still paint one collapsed frame.
-  return <motion.span className={styles.messageSlot} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } } }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
+  return <motion.span className="block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height, opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } } }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
     <motion.span ref={copyRef} id={id} className={className} initial={reduced ? false : { y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ y: 0, filter: "blur(0px)" }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}><MotionText text={text} /></motion.span>
   </motion.span>;
 }
@@ -128,23 +136,26 @@ export function TagInput({ label, value, defaultValue = [], onValueChange, place
   }
   const move = reduced ? { duration: 0 } : motionTokens.spring.morph;
   const glide = reduced ? { duration: 0 } : motionTokens.spring.smooth;
-  return <div className={styles.field}>
-    <label htmlFor={inputId}>{label}</label>
-    <motion.div ref={scope} className={styles.control} initial={false} animate={{ height }} transition={glide}>
-      <div ref={contentRef} className={styles.content} onClick={event => { if (event.target === event.currentTarget) inputRef.current?.focus(); }}>
-        <span ref={ringRef} className={styles.ring} aria-hidden="true" />
-        <AnimatePresence initial={false}>{!draft && !tags.length && <motion.span key="placeholder" className={styles.placeholder} aria-hidden="true"
+  return <div className="grid w-full min-w-0">
+    <label htmlFor={inputId} className="mb-2 text-(length:--text-sm) font-medium">{label}</label>
+    <motion.div ref={scope} className={controlClass} initial={false} animate={{ height }} transition={glide}>
+      {/* Equal 7px padding makes one row fill the minimum height exactly, so existing tags hold their line when a second row opens.
+          A click on the empty area is a pointer shortcut to the input, which is itself the keyboard target. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only shortcut; keyboard users are already in the input */}
+      <div ref={contentRef} className="relative box-border flex min-h-[calc(var(--control-height-md)-2px)] cursor-text flex-wrap content-start items-center gap-1.5 p-[7px]" onClick={event => { if (event.target === event.currentTarget) inputRef.current?.focus(); }}>
+        <span ref={ringRef} className="pointer-events-none absolute top-0 left-0 z-1 box-border rounded-full border border-accent bg-accent-tint opacity-0" aria-hidden="true" />
+        <AnimatePresence initial={false}>{!draft && !tags.length && <motion.span key="placeholder" className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-3 text-(length:--text-sm) whitespace-nowrap text-ink-3" aria-hidden="true"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: 0 } }}
           transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{placeholder}</motion.span>}</AnimatePresence>
-        <AnimatePresence initial={false} mode="popLayout">{tags.map(tag => <motion.span layout={reduced ? false : "position"} className={styles.tag} key={tag} data-tag={tag} data-picked={tag === active || undefined}
+        <AnimatePresence initial={false} mode="popLayout">{tags.map(tag => <motion.span layout={reduced ? false : "position"} className={tagClass} key={tag} data-tag={tag} data-picked={tag === active || undefined}
           onMouseDown={event => onTagPointer(event)} onClick={event => onTagPointer(event, tag)}
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
-          transition={reduced ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.morph, layout: move, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}><span className={styles.tagLabel}>{tag}</span><button type="button" onClick={() => remove(tag)} aria-label={`Remove ${tag}`}><Xmark width={14} height={14} aria-hidden="true" /></button></motion.span>)}</AnimatePresence>
-        <motion.input layout={reduced ? false : "position"} transition={{ layout: move }} ref={inputRef} id={inputId} value={draft} onChange={event => { setDraft(event.currentTarget.value); setPicked(null); }} onKeyDown={onKeyDown} onBlur={() => { add(); setPicked(null); }} placeholder={tags.length ? "" : placeholder} aria-describedby={hintId} />
+          transition={reduced ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.morph, layout: move, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}><span className="relative z-2">{tag}</span><button type="button" className={cn(removeClass, tag === active && "text-ink")} onClick={() => remove(tag)} aria-label={`Remove ${tag}`}><Xmark width={14} height={14} aria-hidden="true" /></button></motion.span>)}</AnimatePresence>
+        <motion.input className="box-border min-h-7 min-w-20 flex-[1_1_100px] border-0 bg-transparent px-[5px] py-0 text-(length:--text-sm) text-ink outline-none placeholder:text-transparent" layout={reduced ? false : "position"} transition={{ layout: move }} ref={inputRef} id={inputId} value={draft} onChange={event => { setDraft(event.currentTarget.value); setPicked(null); }} onKeyDown={onKeyDown} onBlur={() => { add(); setPicked(null); }} placeholder={tags.length ? "" : placeholder} aria-describedby={hintId} />
       </div>
     </motion.div>
-    <span className={styles.srOnly} aria-live="polite">{notice}</span>
-    <FieldMessage id={hintId} text={description} className={styles.hint} />
+    <span className={srOnly} aria-live="polite">{notice}</span>
+    <FieldMessage id={hintId} text={description} className="block pt-2 text-xs leading-body text-ink-3" />
   </div>;
 }

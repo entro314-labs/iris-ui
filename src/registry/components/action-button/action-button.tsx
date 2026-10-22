@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { TargetAndTransition, Variants } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./action-button.module.css";
+import { cn } from "@/lib/utils";
 
 export interface ActionButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "onDrag" | "onDragEnd" | "onDragStart" | "onAnimationStart"> {
   label: string;
@@ -63,7 +63,7 @@ function useMorphWidth(content: RefObject<HTMLElement | null>, key: string, redu
 
 /** The success tick draws itself from its short stroke, the way a hand would write it. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {
-  return <svg className={styles.statusIcon} width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+  return <svg className="text-current" width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     <motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay: .05 }, opacity: { duration: .05, delay: .05 } }} />
   </svg>;
 }
@@ -72,10 +72,10 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
 function SwapText({ text, reduced }: { text: string; reduced: boolean }) {
   const sizerRef = useRef<HTMLSpanElement>(null);
   const width = useMorphWidth(sizerRef, text, reduced);
-  return <motion.span className={styles.morph} style={{ width }} aria-hidden="true">
-    <span ref={sizerRef} className={styles.sizer}>{text}</span>
+  return <motion.span className="relative inline-grid min-w-0 justify-items-start data-morphing:[clip-path:inset(-.6em_0_-.6em_-.3em)]" style={{ width }} aria-hidden="true">
+    <span ref={sizerRef} className="invisible [grid-area:1/1] whitespace-pre">{text}</span>
     <AnimatePresence initial={false}>
-      <motion.span key={text} className={styles.label} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : labelOut} transition={labelIn}>{text}</motion.span>
+      <motion.span key={text} className="[grid-area:1/1] whitespace-pre" initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : labelOut} transition={labelIn}>{text}</motion.span>
     </AnimatePresence>
   </motion.span>;
 }
@@ -107,13 +107,13 @@ export function ActionButton({ label, successLabel = "Saved", pendingLabel = "Sa
   const arrow = state === "idle";
 
   // Pending stays focusable (aria-disabled instead of disabled), so a keyboard user keeps focus through the whole save.
-  return <motion.button {...props} ref={buttonRef} tabIndex={props.tabIndex ?? 0} type={props.type ?? "button"} className={[styles.button, className].filter(Boolean).join(" ")} disabled={disabled} aria-disabled={pending ? true : props["aria-disabled"]} aria-busy={pending} data-state={state} onClick={run} custom={buttonRef} variants={pressVariants} whileTap={reduceMotion || disabled || pending ? undefined : "pressed"} transition={motionTokens.spring.snappy}>
-    <span className={styles.content} aria-hidden="true">
+  return <motion.button {...props} ref={buttonRef} tabIndex={props.tabIndex ?? 0} type={props.type ?? "button"} className={cn("relative inline-flex min-h-control-md cursor-pointer items-center justify-center overflow-hidden rounded-control border border-ink bg-ink px-5 text-sm leading-body font-medium text-page [-webkit-tap-highlight-color:transparent] transition-[background,border-color,color,box-shadow,opacity] duration-fast ease-standard enabled:hover:shadow-resting disabled:cursor-not-allowed disabled:not-data-[state=pending]:opacity-70 data-[state=pending]:cursor-progress motion-reduce:transition-none", className)} disabled={disabled} aria-disabled={pending ? true : props["aria-disabled"]} aria-busy={pending} data-state={state} onClick={run} custom={buttonRef} variants={pressVariants} whileTap={reduceMotion || disabled || pending ? undefined : "pressed"} transition={motionTokens.spring.snappy}>
+    <span className="inline-flex min-h-5 items-center justify-center gap-2 whitespace-nowrap" aria-hidden="true">
       <SwapText text={text} reduced={reduceMotion} />
-      <span className={styles.iconSlot}><AnimatePresence initial={false}><motion.span key={state} className={styles.phase} initial={reduceMotion ? fadeIn : arrow ? arrowIn : iconIn} animate={iconRest} exit={reduceMotion ? fadeOut : arrow ? arrowOut : iconOut} transition={reduceMotion ? { duration: motionTokens.duration.instant } : iconEnter}>{pending ? <span className={styles.spinner} /> : state === "success" ? <DrawnCheck reduced={reduceMotion} /> : <ArrowRight className={styles.arrow} width={17} height={17} />}</motion.span></AnimatePresence></span>
+      <span className="grid size-[17px] flex-[0_0_17px] place-items-center"><AnimatePresence initial={false}><motion.span key={state} className="[grid-area:1/1] grid size-[17px] place-items-center" initial={reduceMotion ? fadeIn : arrow ? arrowIn : iconIn} animate={iconRest} exit={reduceMotion ? fadeOut : arrow ? arrowOut : iconOut} transition={reduceMotion ? { duration: motionTokens.duration.instant } : iconEnter}>{pending ? <span className="inline-block size-4 animate-[spin_.7s_linear_infinite] rounded-full border-[1.5px] border-current border-r-transparent motion-reduce:animate-none" /> : state === "success" ? <DrawnCheck reduced={reduceMotion} /> : <ArrowRight className="flex-none" width={17} height={17} />}</motion.span></AnimatePresence></span>
     </span>
-    <span className={styles.visuallyHidden}>{label}</span>
-    <span className={styles.visuallyHidden} role="status">{state === "pending" ? pendingLabel : state === "success" ? successLabel : ""}</span>
+    <span className="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]">{label}</span>
+    <output className="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]" aria-live="polite">{state === "pending" ? pendingLabel : state === "success" ? successLabel : ""}</output>
   </motion.button>;
 }
 

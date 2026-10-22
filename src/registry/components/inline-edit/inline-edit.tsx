@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { TargetAndTransition, Variants } from "motion/react";
 import { Check, CircleAlert, Pencil, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./inline-edit.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * Click-to-edit text for names and short fields that are read far more often than they change, such as a project name or its description.
@@ -64,6 +64,7 @@ const fadeIn: TargetAndTransition = { opacity: 0 };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
 /** Scale rides the spring; opacity and blur tween so the blur never overshoots below zero. */
 const iconEnter = { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter }, filter: { duration: motionTokens.duration.fast, ease: enter } };
+const actionButton = "grid size-7 flex-none cursor-pointer place-items-center rounded-full border border-transparent p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-96 motion-reduce:transition-none";
 
 /** The tick draws itself from its short stroke, the way a hand would write it. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {
@@ -89,10 +90,10 @@ function Reveal({ id, message, reduced }: { id: string; message: { key: string; 
     observer.observe(node, { box: "border-box" });
     return () => { observer.disconnect(); height.stop(); };
   }, [height, reduced]);
-  return <motion.span className={styles.reveal} style={{ height }}>
-    <span ref={inner} id={id} className={styles.revealInner} aria-live="polite">
+  return <motion.span className="block overflow-hidden" style={{ height }}>
+    <span ref={inner} id={id} className="relative block" aria-live="polite">
       <AnimatePresence mode="popLayout" initial={false} custom={1}>
-        {message && <motion.span key={message.key} className={styles.message} data-tone={message.tone} custom={1} variants={reduced ? textFade : textMotion} initial="enter" animate="rest" exit="exit">{message.node}</motion.span>}
+        {message && <motion.span key={message.key} className={cn("flex items-start gap-1.5 pt-1.5 pr-(--pad-x) pb-1 pl-[calc(var(--pad-x)+1px)] text-xs leading-body font-normal", message.tone === "error" ? "text-red" : "text-ink-2")} data-tone={message.tone} custom={1} variants={reduced ? textFade : textMotion} initial="enter" animate="rest" exit="exit">{message.node}</motion.span>}
       </AnimatePresence>
     </span>
   </motion.span>;
@@ -302,27 +303,45 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
 
   const noun = label.toLowerCase();
   const message = error
-    ? { key: `error:${error}`, tone: "error" as const, node: <><CircleAlert className={styles.messageIcon} size={14} strokeWidth={2} aria-hidden="true" /><span>{error}</span></> }
+    ? { key: `error:${error}`, tone: "error" as const, node: <><CircleAlert className="mt-0.5 flex-none text-red" size={14} strokeWidth={2} aria-hidden="true" /><span>{error}</span></> }
     : failed && !editing
-      ? { key: `failed:${failed}`, tone: "failed" as const, node: <><CircleAlert className={styles.messageIcon} size={14} strokeWidth={2} aria-hidden="true" /><span>{`Couldn’t save “${failed}”, so the last saved ${noun} is back.`} <button type="button" className={styles.retry} onClick={retry}>Try again</button></span></> }
+      ? { key: `failed:${failed}`, tone: "failed" as const, node: <><CircleAlert className="mt-0.5 flex-none text-red" size={14} strokeWidth={2} aria-hidden="true" /><span>{`Couldn’t save “${failed}”, so the last saved ${noun} is back.`} <button type="button" className="ml-0.5 cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 hover:decoration-current" onClick={retry}>Try again</button></span></> }
       : null;
   const slot = editing ? "edit" : phase;
   const describedBy = (hint: string) => [hint, message ? messageId : null].filter(Boolean).join(" ");
   const fieldProps = {
-    className: styles.control, value: draft, onChange, onKeyDown, placeholder, "aria-label": label, "aria-invalid": error ? true : undefined,
+    className: cn(
+      "absolute top-0 left-0 z-2 m-0 box-border size-full resize-none overflow-hidden rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left leading-(--leading) [word-spacing:inherit] normal-case indent-0 caret-ink outline-none [-webkit-tap-highlight-color:transparent] placeholder:text-ink-3 placeholder:opacity-100 focus-visible:outline-none",
+      multiline && "whitespace-pre-wrap [overflow-wrap:break-word]",
+    ),
+    value: draft, onChange, onKeyDown, placeholder, "aria-label": label, "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy(editHintId), autoComplete: "off", spellCheck: variant === "body",
   };
 
-  return <div ref={root} className={[styles.root, className].filter(Boolean).join(" ")} data-variant={variant} data-multiline={multiline || undefined} data-editing={editing || undefined}
+  // The box sits a border and padding outside the text, so the text lines up with the content around it and the hover surface reaches past it.
+  // Whole-pixel line heights: an input centres its text by rounding, so a fractional line would sit the field a pixel below the display.
+  return <div ref={root} className={cn(
+    "relative grid min-w-0 ms-[calc(-1*(var(--pad-x)+1px))] font-body tracking-body [--pad-x:8px]",
+    variant === "title" ? "[--leading:round(var(--text-xl)*1.3,2px)] [--pad-y:3px]" : "[--leading:round(var(--text-sm)*1.5,1px)] [--pad-y:5px]",
+    className,
+  )} data-variant={variant} data-multiline={multiline || undefined} data-editing={editing || undefined}
     data-phase={phase} data-invalid={error ? "" : undefined} data-flash={flash ?? undefined} onBlur={onBlur}>
-    <Tag className={styles.line}>
-      <motion.span ref={box} className={styles.box} style={multiline ? { height: boxHeight } : undefined}>
-        {/* The text stays in flow while editing, hidden and mirroring the draft, so it sizes the box and can roll back with motion on Escape. */}
-        <button ref={display} type="button" className={styles.display} onClick={onDisplayClick} tabIndex={editing ? -1 : undefined}
+    {/* Room for the actions is reserved in every state, so the text never rewraps when editing starts. Inter at every size here: a heading host keeps its semantics but not the display face. */}
+    <Tag className={cn("m-0 block min-w-0 font-body leading-(--leading) tracking-body", multiline ? "pe-[38px]" : "pe-[66px]", variant === "title" ? "text-xl font-medium text-ink" : "text-sm font-normal text-ink-2")}>
+      <motion.span ref={box} className={cn("group/box relative max-w-full align-top", multiline ? "block" : "inline-block")} style={multiline ? { height: boxHeight } : undefined}>
+        {/* The text stays in flow while editing, hidden and mirroring the draft, so it sizes the box and can roll back with motion on Escape. Display and field share every metric: border, padding, font, and line height. */}
+        <button ref={display} type="button" data-display="" className={cn(
+          "peer relative z-1 m-0 box-border block max-w-full cursor-text rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left leading-(--leading) [word-spacing:inherit] normal-case indent-0 [-webkit-tap-highlight-color:transparent] aria-disabled:cursor-progress",
+          multiline && "w-full",
+          editing && "invisible",
+          // While editing, a single line keeps a little extra room, so the next character never has to wait for the box.
+          editing && !multiline && "min-w-[5em] pe-[calc(var(--pad-x)+16px)]",
+        )} onClick={onDisplayClick} tabIndex={editing ? -1 : undefined}
           aria-label={`${label}: ${shown || placeholder}`} aria-describedby={describedBy(displayHintId)} aria-disabled={saving || undefined}>
-          <span className={styles.layer} data-empty={layerText ? undefined : ""}>
+          {/* An optimistic save shows the new text at once, a little quieter until the save lands; then it settles to full strength. */}
+          <span className={cn("relative block transition-opacity duration-standard ease-standard motion-reduce:transition-none", !layerText && "text-ink-3", saving && "opacity-50 duration-fast")} data-empty={layerText ? undefined : ""}>
             <AnimatePresence mode="popLayout" initial={false} custom={layer.direction}>
-              <motion.span key={layer.key} data-layer={layer.key} className={styles.text} custom={layer.direction} variants={reduced ? textFade : textMotion} initial="enter" animate="rest" exit="exit">
+              <motion.span key={layer.key} data-layer={layer.key} className={cn("block", multiline ? "overflow-visible whitespace-pre-wrap [overflow-wrap:break-word]" : "overflow-hidden text-ellipsis whitespace-pre")} custom={layer.direction} variants={reduced ? textFade : textMotion} initial="enter" animate="rest" exit="exit">
                 {/* A zero-width space keeps the line box, so an empty field never collapses. */}
                 {(layerText || placeholder || "\u200b") + (multiline && editing ? "\u200b" : "")}
               </motion.span>
@@ -332,18 +351,27 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
         {editing && (multiline
           ? <textarea ref={node => { control.current = node; }} {...fieldProps} rows={1} enterKeyHint="done" />
           : <input ref={node => { control.current = node; }} {...fieldProps} type="text" enterKeyHint="done" />)}
-        <motion.span ref={frame} className={styles.frame} style={multiline ? undefined : { width: frameWidth }}>
-          <span className={styles.slot}>
+        {/* The frame is the only surface: a hover tint at rest, a bordered field while editing, a soft danger wash when a save fails. The wash leaves slowly, without any movement, once the message has been read. */}
+        <motion.span ref={frame} className={cn(
+          "pointer-events-none absolute top-0 bottom-0 left-0 z-0 box-border rounded-control border border-transparent bg-transparent [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)]",
+          multiline && "right-0",
+          !saving && "peer-hover:bg-hover",
+          editing && (error ? "border-red bg-surface shadow-[0_0_0_3px_color-mix(in_oklab,var(--red)_24%,transparent)]" : "border-ink bg-surface shadow-[0_0_0_3px_var(--focus-ring)]"),
+          flash === "on" && "border-[color-mix(in_oklab,var(--red)_30%,transparent)] bg-[color-mix(in_oklab,var(--red)_9%,transparent)]",
+          flash === "off" && "[transition:background-color_var(--duration-considered)_var(--ease-standard),border-color_var(--duration-considered)_var(--ease-standard),box-shadow_var(--duration-considered)_var(--ease-standard)]",
+        )} style={multiline ? undefined : { width: frameWidth }}>
+          {/* The slot rides on the frame's edge, so it follows the width morph instead of jumping to the new width. */}
+          <span className={cn("pointer-events-auto absolute grid min-h-7", multiline ? "top-0 left-[calc(100%+8px)] mt-[calc(var(--pad-y)+var(--leading)/2-13px)]" : "top-1/2 left-[calc(100%+6px)] -mt-3.5")}>
             <AnimatePresence initial={false}>
-              <motion.span key={slot} className={styles.slotItem} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
-                {slot === "edit" ? <span className={styles.actions}>
-                  <button type="button" className={styles.save} aria-label={`Save ${noun}`} onPointerDown={event => event.preventDefault()} onClick={() => submit("button")}><Check size={15} strokeWidth={2} aria-hidden="true" /></button>
-                  <button type="button" className={styles.cancel} aria-label="Cancel editing" onPointerDown={event => event.preventDefault()} onClick={cancel}><X size={15} strokeWidth={2} aria-hidden="true" /></button>
+              <motion.span key={slot} className="col-start-1 row-start-1 grid min-h-7 items-center justify-items-start" initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
+                {slot === "edit" ? <span className={cn("flex gap-1", multiline && "flex-col")}>
+                  <button type="button" className={cn(actionButton, "bg-ink text-page hover:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))]")} aria-label={`Save ${noun}`} onPointerDown={event => event.preventDefault()} onClick={() => submit("button")}><Check size={15} strokeWidth={2} aria-hidden="true" /></button>
+                  <button type="button" className={cn(actionButton, "border-line bg-surface text-ink-2 hover:border-line-strong hover:bg-hover hover:text-ink")} aria-label="Cancel editing" onPointerDown={event => event.preventDefault()} onClick={cancel}><X size={15} strokeWidth={2} aria-hidden="true" /></button>
                 </span>
-                  : slot === "saving" ? <span className={styles.spinner} aria-hidden="true" />
-                  : slot === "saved" ? <span className={styles.saved} aria-hidden="true"><DrawnCheck reduced={reduced} /></span>
-                  : slot === "failed" ? <CircleAlert className={styles.failedIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-                  : <Pencil className={styles.pencil} size={14} strokeWidth={1.75} aria-hidden="true" onClick={() => startEdit(shown.length)} />}
+                  : slot === "saving" ? <span className="ml-0.5 block size-3.5 animate-inline-edit-spin rounded-full border-[1.5px] border-ink-3 border-r-transparent motion-reduce:animate-none motion-reduce:border-t-transparent motion-reduce:border-r-ink-3" aria-hidden="true" />
+                  : slot === "saved" ? <span className="ml-px grid place-items-center text-green" aria-hidden="true"><DrawnCheck reduced={reduced} /></span>
+                  : slot === "failed" ? <CircleAlert className="ml-px text-red" size={16} strokeWidth={1.75} aria-hidden="true" />
+                  : <Pencil className="ml-0.5 cursor-pointer text-ink-3 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-fast pointer-fine:ease-standard motion-reduce:transition-none pointer-fine:group-has-[[data-display]:hover]/box:opacity-100 pointer-fine:group-has-[[data-display]:focus-visible]/box:opacity-100 pointer-fine:hover:opacity-100" size={14} strokeWidth={1.75} aria-hidden="true" onClick={() => startEdit(shown.length)} />}
               </motion.span>
             </AnimatePresence>
           </span>
@@ -351,9 +379,9 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
       </motion.span>
     </Tag>
     <Reveal id={messageId} message={message} reduced={reduced} />
-    <span id={displayHintId} className={styles.srOnly}>Activate to edit.</span>
-    <span id={editHintId} className={styles.srOnly}>{multiline ? "Enter saves, Shift+Enter adds a line break, Escape cancels." : "Enter saves, Escape cancels."}</span>
-    <span className={styles.srOnly} role="status">{announcement}</span>
+    <span id={displayHintId} className="sr-only">Activate to edit.</span>
+    <span id={editHintId} className="sr-only">{multiline ? "Enter saves, Shift+Enter adds a line break, Escape cancels." : "Enter saves, Escape cancels."}</span>
+    <output className="sr-only">{announcement}</output>
   </div>;
 }
 

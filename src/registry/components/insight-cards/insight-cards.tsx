@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 const formatPercent = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
-const formatMoney = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
+const formatCount = (v: number) => Math.round(v).toLocaleString("en-US");
 /* anchor the snapshot to *call* time (inside each card's mount-time memo) —
  * a module-load constant goes stale, and once the points age past the chart
  * window the canvas renders empty */
@@ -101,10 +101,10 @@ function chartIndexFromPointer(event: React.PointerEvent<HTMLDivElement>, pointC
 
 function ChartTooltip({ rows }: { rows: { label: string; value: string; color: string }[] }) {
   return (
-    <div className="insight-chart-tooltip">
+    <div className="flex items-center gap-3 whitespace-nowrap rounded-control border border-line-strong bg-tooltip-bg px-[9px] py-[5px] text-[11.5px] tabular-nums text-tooltip-fg shadow-overlay">
       {rows.map((row) => (
-        <span key={row.label} className="insight-chart-tooltip-item">
-          <span className="insight-chart-tooltip-dot" style={{ background: row.color }} />
+        <span key={row.label} className="inline-flex items-center gap-1.5">
+          <span className="size-2 flex-[0_0_8px] rounded-full" style={{ background: row.color }} />
           {row.value}
         </span>
       ))}
@@ -125,18 +125,18 @@ export type CompareSeries = {
 
 const COMPARE_SERIES: CompareSeries[] = [
   {
-    name: "Mint Chip",
+    name: "capydb.dev",
     values: [-2.9, -3.4, -3.05, -3.86, -3.52, -4.1, -3.82, -4.41],
-    sub: "-$2,377.66",
+    sub: "-2,378 visitors",
     tone: "red",
     dot: "bg-orange",
     color: "#f68f3c",
     tooltipColor: "var(--orange)",
   },
   {
-    name: "Pistachio",
+    name: "notdocs.dev",
     values: [0.22, 0.58, 0.42, 0.91, 0.76, 1.08, 0.96, 1.15],
-    sub: "+$617.22",
+    sub: "+617 visitors",
     tone: "green",
     dot: "bg-accent",
     color: "#3d9aff",
@@ -192,7 +192,7 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
           </span>
         </div>
         <div
-          className="insight-chart-stage relative h-[166px]"
+          className="relative h-[166px] overflow-hidden [@media(hover:none)_and_(pointer:coarse)]:touch-pan-y"
           onPointerDown={(event) => setHoverIndex(chartIndexFromPointer(event, pointCount))}
           onPointerMove={(event) => setHoverIndex(chartIndexFromPointer(event, pointCount))}
           onPointerLeave={() => setHoverIndex(null)}
@@ -215,8 +215,8 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
             formatValue={formatPercent}
           />
           {hoverIndex !== null && <>
-            <span className="insight-chart-cursor" style={{ left: `${(hoverIndex / (pointCount - 1)) * 100}%` }} />
-            <span className="insight-chart-tooltip-anchor" style={{ left: `${Math.min(Math.max((hoverIndex / (pointCount - 1)) * 100, 28), 72)}%` }}>
+            <span className="pointer-events-none absolute inset-y-0 z-4 w-px bg-ink opacity-26" style={{ left: `${(hoverIndex / (pointCount - 1)) * 100}%` }} />
+            <span className="pointer-events-none absolute top-2 z-5 -translate-x-1/2" style={{ left: `${Math.min(Math.max((hoverIndex / (pointCount - 1)) * 100, 28), 72)}%` }}>
               <ChartTooltip rows={series.map((s, i) => ({ label: s.name, value: formatPercent(points[i][hoverIndex].value), color: s.tooltipColor }))} />
             </span>
           </>}
@@ -226,7 +226,8 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
   );
 }
 
-/* content shape for the anomaly card's two toggled metric series */
+/* content shape for the anomaly card's two toggled metric series: `spend` is
+ * plotted as pageviews and `usage` as events */
 export type AnomalyData = {
   spend: number[];
   usage: number[];
@@ -237,7 +238,7 @@ const ANOMALY_DATA: AnomalyData = {
   usage: [18, 19, 17, 21, 22, 58, 81, 96],
 };
 
-/* 2 — anomaly: bars with threshold + big spent value */
+/* 2 — anomaly: a pageview spike against its alert line + the week's total */
 function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
   const dark = useDarkMode();
   const [metric, setMetric] = useState<"spend" | "usage">("spend");
@@ -253,15 +254,16 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
 
   const data = metric === "spend" ? spend : usage;
   const value = data.at(-1)?.value ?? (metric === "spend" ? 2112 : 96);
-  const threshold = metric === "spend" ? "$2,112" : "82 kWh";
-  const moneyLabel = formatMoney(spend.at(-1)?.value ?? 2112);
+  const threshold = metric === "spend" ? "2,000 pageviews" : "82 events";
+  const format = (v: number) => (metric === "spend" ? `${formatCount(v)} pageviews` : `${Math.round(v)} events`);
+  const totalLabel = formatCount(spend.at(-1)?.value ?? 2112);
 
   return (
     <div className="min-h-[278px] rounded-card bg-surface p-3 shadow-hairline">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-          High freezer spend
+          Pageview spike
         </span>
         <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">
           Snapshot
@@ -270,11 +272,7 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
       <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
         <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
           <span className="text-[11px] text-ink-3 tabular-nums">
-            {hoverIndex !== null
-              ? metric === "spend"
-                ? formatMoney(data[hoverIndex].value)
-                : `${Math.round(data[hoverIndex].value)} kWh`
-              : `${threshold} threshold`}
+            {hoverIndex !== null ? format(data[hoverIndex].value) : `Alert at ${threshold}`}
           </span>
           <span className="flex rounded-full bg-field p-0.5">
             {(["spend", "usage"] as const).map((item) => (
@@ -287,13 +285,13 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
                   metric === item ? "bg-surface text-ink shadow-btn" : "text-ink-3 hover:text-ink-2"
                 }`}
               >
-                {item === "spend" ? "Spend" : "Usage"}
+                {item === "spend" ? "Pageviews" : "Events"}
               </button>
             ))}
           </span>
         </div>
         <div
-          className="insight-chart-stage relative h-[166px]"
+          className="relative h-[166px] overflow-hidden [@media(hover:none)_and_(pointer:coarse)]:touch-pan-y"
           onPointerDown={(event) => setHoverIndex(chartIndexFromPointer(event, data.length))}
           onPointerMove={(event) => setHoverIndex(chartIndexFromPointer(event, data.length))}
           onPointerLeave={() => setHoverIndex(null)}
@@ -315,22 +313,22 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
             lineWidth={2.25}
             cursor="crosshair"
             padding={{ top: 34, right: 0, bottom: 22, left: 0 }}
-            formatValue={(v) => (metric === "spend" ? formatMoney(v) : `${Math.round(v)} kWh`)}
+            formatValue={format}
           />
           {hoverIndex !== null && <>
-            <span className="insight-chart-cursor" style={{ left: `${(hoverIndex / (data.length - 1)) * 100}%` }} />
-            <span className="insight-chart-tooltip-anchor" style={{ left: `${Math.min(Math.max((hoverIndex / (data.length - 1)) * 100, 28), 72)}%` }}>
-              <ChartTooltip rows={[{ label: metric === "spend" ? "Spend" : "Usage", value: metric === "spend" ? formatMoney(data[hoverIndex].value) : `${Math.round(data[hoverIndex].value)} kWh`, color: "var(--red)" }]} />
+            <span className="pointer-events-none absolute inset-y-0 z-4 w-px bg-ink opacity-26" style={{ left: `${(hoverIndex / (data.length - 1)) * 100}%` }} />
+            <span className="pointer-events-none absolute top-2 z-5 -translate-x-1/2" style={{ left: `${Math.min(Math.max((hoverIndex / (data.length - 1)) * 100, 28), 72)}%` }}>
+              <ChartTooltip rows={[{ label: metric === "spend" ? "Pageviews" : "Events", value: format(data[hoverIndex].value), color: "var(--red)" }]} />
             </span>
           </>}
         </div>
       </div>
       <div className="mt-1.5 flex items-baseline gap-2">
         <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
-          {moneyLabel} spent
+          {totalLabel} pageviews
         </span>
-        <Mono tone="red">+$1,834.66</Mono>
-        <span className="text-[11px] text-ink-3">vs 3 months</span>
+        <Mono tone="red">+1,835</Mono>
+        <span className="text-[11px] text-ink-3">vs 4-week average</span>
       </div>
     </div>
   );
@@ -347,12 +345,12 @@ export type AllocationSegment = {
 };
 
 const ALLOCATION_SEGMENTS: AllocationSegment[] = [
-  { name: "VAN", label: "Vanilla", pct: 72.5, amount: "$51,785", cls: "bg-orange", tone: "text-orange" },
-  { name: "CHOC", label: "Chocolate", pct: 22.8, amount: "$16,278", cls: "bg-line-strong", tone: "text-ink-2" },
-  { name: "MINT", label: "Mint", pct: 4.7, amount: "$3,357", cls: "bg-line", tone: "text-ink-3" },
+  { name: "Desktop", label: "Desktop", pct: 62, amount: "11,309 visitors", cls: "bg-orange", tone: "text-orange" },
+  { name: "Mobile", label: "Mobile", pct: 33.3, amount: "6,074 visitors", cls: "bg-line-strong", tone: "text-ink-2" },
+  { name: "Tablet", label: "Tablet", pct: 4.7, amount: "857 visitors", cls: "bg-line", tone: "text-ink-3" },
 ];
 
-/* 3 — allocation: hero number + segmented bar + legend */
+/* 3 — allocation: hero number + segmented bar + legend (visitors by device) */
 function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: AllocationSegment[] }) {
   const [selected, setSelected] = useState(segments[0].name);
   const active = segments.find((segment) => segment.name === selected) ?? segments[0];
@@ -361,15 +359,16 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
     <div className="min-h-[278px] rounded-card bg-surface p-3 shadow-hairline">
       <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink">
         <span className="flex size-3.5 items-center justify-center rounded-full bg-orange text-[8px] font-bold text-white">
-          V
+          D
         </span>
-        Vanilla allocation
+        Desktop share
       </span>
       <span className="mt-1 block text-[20px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
         {active.amount}
       </span>
       <div
         className="mt-3 flex h-9 gap-0.5 overflow-hidden rounded-full bg-field p-0.5"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- one flex track of toggle buttons; a fieldset would add form semantics and min-content sizing
         role="group"
         aria-label="Allocation segments"
       >
@@ -418,7 +417,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
       <div className="mt-3 min-h-16 rounded-control bg-inset px-2.5 py-2 shadow-hairline">
         <span className={`block text-[11.5px] font-medium ${active.tone}`}>{active.label}</span>
         <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">
-          Contribution snapshot across current inventory value. Segment selection changes the inspected group without moving the card.
+          Share of this week’s 18,240 visitors. Selecting a segment changes the inspected group without moving the card.
         </span>
       </div>
     </div>
@@ -438,34 +437,34 @@ const PAGES: InsightPage[] = [
     key: "compare",
     prose: (
       <>
-        The worst performer in your <Entity name="Creamery" tone="bg-orange" /> is
-        Rocky Road — down <Mono tone="red">-6%</Mono> or <Mono tone="red">-$2,453.44</Mono>.
+        The weakest website this week is <Entity name="capydb.dev" tone="bg-orange" /> — down{" "}
+        <Mono tone="red">-4.41%</Mono> or <Mono tone="red">-2,378</Mono> visitors.
       </>
     ),
     Card: CompareCard,
-    pill: "Should I rebalance flavors?",
+    pill: "Which pages lost visitors?",
   },
   {
     key: "anomaly",
     prose: (
       <>
-        Unusually high freezer bill on <span className="font-medium text-ink">Dec 13</span> —{" "}
-        <Mono tone="red">+$1,834.66</Mono> above your average.
+        Unusually high traffic on <span className="font-medium text-ink">13 Oct</span> —{" "}
+        <Mono tone="red">+1,835</Mono> pageviews above your average.
       </>
     ),
     Card: AnomalyCard,
-    pill: "Get tips on cutting freezer costs",
+    pill: "Show where the visits came from",
   },
   {
     key: "allocation",
     prose: (
       <>
-        You’re heavily invested in <Entity name="Vanilla" tone="bg-orange" /> — it’s{" "}
-        <span className="font-medium text-ink">72.5%</span> of your case.
+        Most visits come from <Entity name="Desktop" tone="bg-orange" /> — it’s{" "}
+        <span className="font-medium text-ink">62%</span> of this week’s traffic.
       </>
     ),
     Card: AllocationCard,
-    pill: "If we look at seasonals, what changes?",
+    pill: "If we look at mobile, what changes?",
   },
 ];
 

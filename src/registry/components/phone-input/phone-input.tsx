@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { Transition, Variants } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./phone-input.module.css";
+import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------------------------------------
  * Country table. Patterns format the national significant number (no trunk prefix); `#` is a digit.
@@ -95,7 +95,7 @@ const capDigits = (entry: PhoneCountry, digits: string) => digits.slice(0, split
 const onlyDigits = (text: string) => text.replace(/\D/g, "");
 
 /** Regional indicator letters. Platforms without flag glyphs show the two letters, which still read. */
-export const flagOf = (iso: string) => String.fromCodePoint(...[...iso.toUpperCase()].map(char => 0x1f1e6 + char.charCodeAt(0) - 65));
+export const flagOf = (iso: string) => String.fromCodePoint(...iso.toUpperCase().split("").map(char => 0x1f1e6 + char.charCodeAt(0) - 65));
 
 function splitTrunk(entry: PhoneCountry, digits: string): [string, string] {
   return entry.trunk && digits.startsWith(entry.trunk) ? [entry.trunk, digits.slice(entry.trunk.length)] : ["", digits];
@@ -122,7 +122,7 @@ export function formatNational(entry: PhoneCountry, digits: string) {
   const body = applyPattern(rest, pattern);
   if (!trunk) return body;
   if (!rest) return trunk;
-  return trunk + (/^#/.test(pattern) ? "" : " ") + body;
+  return trunk + (pattern.startsWith("#") ? "" : " ") + body;
 }
 
 export type PhoneStatus = "empty" | "incomplete" | "valid" | "too-long";
@@ -246,16 +246,21 @@ function caretAfterDigits(text: string, count: number) {
 
 function MessageRow({ id, text, tone }: { id: string; text: string; tone: "hint" | "error" }) {
   const reduced = useReducedFlag();
-  return <motion.span className={styles.messageSlot} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+  // The row's space is padding inside the clipped slot, so the height animates from a true zero.
+  return <motion.span className="relative block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
     exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } } }}
     transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}>
     <AnimatePresence initial={false} mode="popLayout">
-      <motion.span key={text} id={id} className={tone === "error" ? styles.error : styles.hint} role={tone === "error" ? "alert" : undefined}
+      <motion.span key={text} id={id} className={cn("block pt-2 text-xs leading-body", tone === "error" ? "text-red" : "text-ink-3")} role={tone === "error" ? "alert" : undefined}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         exit={{ opacity: 0, transition: { duration: .1 } }} transition={{ duration: reduced ? .12 : motionTokens.duration.standard, ease: enterEase }}>{text}</motion.span>
     </AnimatePresence>
   </motion.span>;
 }
+
+/** Flags draw from the colour emoji fonts before the body font. */
+const flagClass = "inline-grid w-5 flex-none place-items-center [font-family:'Apple_Color_Emoji','Segoe_UI_Emoji','Noto_Color_Emoji',var(--font-body)] text-[17px] leading-none font-normal";
+const groupClass = "grid gap-0.5 [&+&]:mt-1";
 
 type Row = { key: string; entry: PhoneCountry };
 type Section = { key: string; label?: string; rows: Row[] };
@@ -588,26 +593,30 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const rootStyle = { "--pi-closed-r": `${CLOSED_RADIUS}px` } as CSSProperties;
 
   const face = (entry: PhoneCountry) => <>
-    <span className={styles.flag} aria-hidden="true">{flagOf(entry.iso)}</span>
-    <span className={styles.dial}>+{entry.dial}</span>
+    <span className={flagClass} aria-hidden="true">{flagOf(entry.iso)}</span>
+    <span className="tabular-nums">+{entry.dial}</span>
   </>;
 
-  return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")} style={rootStyle} data-open={open || undefined} data-disabled={disabled || undefined} onBlur={onRootBlur}>
-    <label htmlFor={inputId} className={hideLabel ? styles.srOnly : styles.label}>{label}</label>
+  // No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead.
+  return <div ref={rootRef} className={cn("group/field relative grid min-w-0 font-body tracking-body [--pi-h:var(--control-height-md)] [--pi-panel-w:320px] data-open:z-30", className)} style={rootStyle} data-open={open || undefined} data-disabled={disabled || undefined} onBlur={onRootBlur}>
+    <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-2 justify-self-start text-sm leading-body font-medium text-ink"}>{label}</label>
 
-    <div ref={controlRef} className={styles.control} data-invalid={invalid || undefined}>
-      <motion.div className={styles.anchor} style={{ width: anchorW }}>
+    {/* The shell matches the labeled input: one border, one radius, and a quiet border change on hover and focus. */}
+    <div ref={controlRef} className="relative box-border flex h-(--pi-h) min-w-0 rounded-control border border-line-strong bg-surface transition-[border-color] duration-fast ease-standard hover:not-data-invalid:border-ink has-[input[type=tel]:focus]:border-ink data-invalid:not-has-[input[type=tel]:focus]:border-red group-data-disabled/field:bg-hover group-data-disabled/field:opacity-50 motion-reduce:duration-0" data-invalid={invalid || undefined}>
+      {/* The anchor holds the closed button's place and springs to a new width when the calling code changes length. */}
+      <motion.div className="relative h-full flex-none after:absolute after:top-2.5 after:right-0 after:bottom-2.5 after:w-px after:bg-line after:transition-opacity after:duration-fast after:ease-standard after:content-[''] group-data-open/field:after:opacity-0" style={{ width: anchorW }}>
         {/* Sizes the closed button: same padding and content, so the width spring has a target before anything moves. */}
-        <span ref={measureRef} className={`${styles.trigger} ${styles.measure}`} aria-hidden="true">{face(current)}</span>
+        <span ref={measureRef} className="box-border flex items-center text-sm/[inherit] font-medium whitespace-nowrap pointer-events-none invisible h-[calc(var(--pi-h)_-_2px)] w-max pr-9 pl-3" aria-hidden="true">{face(current)}</span>
 
-        <motion.div className={styles.shape} style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
-          <div className={styles.lid}>
-            <button ref={triggerRef} type="button" className={styles.trigger} disabled={disabled} inert={open || undefined} tabIndex={open ? -1 : 0}
+        {/* One material for both states. Open, it steps out over the shell's own border so the two edges never double up. */}
+        <motion.div className="absolute top-0 left-0 z-2 overflow-clip bg-surface [transition:box-shadow_var(--duration-considered)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] after:pointer-events-none after:absolute after:inset-0 after:z-3 after:rounded-[inherit] after:border after:border-line after:opacity-0 after:transition-opacity after:duration-fast after:ease-standard after:content-[''] group-data-open/field:[translate:-1px_-1px] group-data-open/field:bg-surface group-data-open/field:shadow-floating group-data-open/field:after:opacity-100 group-data-disabled/field:bg-transparent motion-reduce:duration-0 motion-reduce:after:duration-0 contrast-more:after:border-line-strong" style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
+          <div className="absolute top-0 right-0 left-0 z-1 h-[calc(var(--pi-h)_-_2px)]">
+            <button ref={triggerRef} type="button" className="box-border flex items-center text-sm/[inherit] font-medium whitespace-nowrap absolute inset-y-[3px] right-auto left-[3px] m-0 h-auto w-[calc(100%_-_6px)] cursor-pointer touch-manipulation rounded-[calc(var(--radius-control)_-_4px)] border-0 bg-transparent pr-[33px] pl-[9px] text-left text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:not-group-data-open/field:not-group-data-disabled/field:bg-hover focus-visible:bg-hover active:enabled:bg-hover disabled:cursor-not-allowed" disabled={disabled} inert={open || undefined} tabIndex={open ? -1 : 0}
               aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-label={`Country, ${current.name} +${current.dial}`}
               onClick={() => (open ? close("trigger") : openList())} onKeyDown={onTriggerKeyDown}>
-              <span className={styles.slot} data-hidden={open || undefined}>
+              <span className="relative block h-full min-w-0 flex-1 data-hidden:opacity-0 data-hidden:transition-opacity data-hidden:duration-instant data-hidden:ease-standard motion-reduce:duration-0" data-hidden={open || undefined}>
                 <AnimatePresence initial={false} custom={roll}>
-                  <motion.span key={current.iso} className={styles.layer} custom={roll} variants={reduced ? layerFade : layerVariants} initial="enter" animate="rest" exit="exit"
+                  <motion.span key={current.iso} className="absolute inset-0 flex items-center gap-1.5" custom={roll} variants={reduced ? layerFade : layerVariants} initial="enter" animate="rest" exit="exit"
                     transition={reduced ? { duration: .12 } : { y: GLIDE, opacity: { duration: .2, ease: enterEase }, filter: { duration: .22, ease: enterEase } }}>
                     {face(current)}
                   </motion.span>
@@ -615,68 +624,75 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
               </span>
             </button>
 
-            <motion.div className={styles.searchRow} inert={!open || undefined} initial={false}
+            {/* Search takes the lid's place while the list is open. */}
+            <motion.div className="absolute inset-0 flex items-center gap-2 pr-0.5 pl-[13px] [&[inert]]:pointer-events-none" inert={!open || undefined} initial={false}
               animate={open ? { opacity: 1, filter: "blur(0px)" } : { opacity: 0, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
               transition={open ? { duration: .18, ease: enterEase, delay: reduced ? 0 : .05 } : { duration: .1, ease: standardEase }}>
-              <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-              <input ref={searchRef} className={styles.search} type="text" role="combobox" aria-label="Search countries or calling codes" aria-expanded={open} aria-controls={listId}
+              <Search className="flex-none text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
+              <input ref={searchRef} className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-sm/[inherit] tracking-body text-ink outline-none placeholder:text-ink-3" type="text" role="combobox" aria-label="Search countries or calling codes" aria-expanded={open} aria-controls={listId}
                 aria-autocomplete="list" aria-activedescendant={open && activeKey ? optionId(activeKey) : undefined} placeholder="Country or code" value={query}
                 autoComplete="off" spellCheck={false} onChange={event => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
               <AnimatePresence initial={false}>
-                {query && <motion.button key="clear" type="button" className={styles.clear} aria-label="Clear search" onPointerDown={event => event.preventDefault()}
+                {query && <motion.button key="clear" type="button" className="grid size-6 flex-none cursor-pointer place-items-center rounded-full border-0 bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]" aria-label="Clear search" onPointerDown={event => event.preventDefault()}
                   onClick={() => { onQuery(""); searchRef.current?.focus(); }}
                   initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6, transition: { duration: .1 } }} transition={reduced ? { duration: 0 } : GLIDE}>
                   <X size={14} strokeWidth={1.75} aria-hidden="true" />
                 </motion.button>}
               </AnimatePresence>
-              <button type="button" className={styles.closeHit} aria-label="Close country list" onClick={() => close("trigger")} />
+              {/* Sits over the shared chevron, so the chevron closes the list. */}
+              <button type="button" className="size-9 flex-none cursor-pointer rounded-full border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]" aria-label="Close country list" onClick={() => close("trigger")} />
             </motion.div>
 
-            <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}>
+            <motion.span className="pointer-events-none absolute top-1/2 right-3 -mt-2 grid size-4 place-items-center text-ink-3" aria-hidden="true" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}>
               <ChevronDown size={16} strokeWidth={1.75} />
             </motion.span>
           </div>
 
-          <motion.div ref={listFaceRef} className={styles.listFace} inert={!open || undefined} aria-hidden={!open || undefined} initial={false}
+          {/* The list hangs under the lid at its final width, so rows never reflow while the surface springs open. */}
+          <motion.div ref={listFaceRef} className="absolute top-[calc(var(--pi-h)_-_2px)] left-0 box-border w-(--pi-panel-w) px-1.5 pb-1.5 before:absolute before:top-0 before:right-3.5 before:left-3.5 before:h-px before:bg-line-soft before:content-[''] [&[inert]]:pointer-events-none" inert={!open || undefined} aria-hidden={!open || undefined} initial={false}
             animate={open ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: reduced ? 0 : -6, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
             transition={open ? { y: GROW, opacity: { duration: .2, ease: enterEase, delay: reduced ? 0 : .04 }, filter: { duration: .22, ease: enterEase, delay: .04 } } : { duration: .1, ease: standardEase }}>
-            <div ref={scrollRef} className={styles.scroll}>
-              <div id={listId} className={styles.options} role="listbox" aria-label="Countries">
-                <motion.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
+            <div ref={scrollRef} className="max-h-[280px] overflow-y-auto overscroll-contain pt-1.5 [scrollbar-width:thin]">
+              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled, grouped listbox with a sliding highlight; <select> and <datalist> cannot render it */}
+              <div id={listId} className="relative grid gap-0.5" role="listbox" aria-label="Countries">
+                <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[16px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
                 {sections.map(section => {
                   const body = section.rows.map(row => {
                     const selected = row.entry.iso === current.iso;
-                    return <div key={row.key} id={optionId(row.key)} role="option" aria-selected={selected} className={styles.option} data-active={row.key === activeKey || undefined}
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant; the search field handles the keys, and <option> only works inside <select>
+                    return <div key={row.key} id={optionId(row.key)} role="option" aria-selected={selected} className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[16px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink" data-active={row.key === activeKey || undefined}
                       ref={node => { if (node) rowRefs.current.set(row.key, node); else rowRefs.current.delete(row.key); }}
                       onPointerMove={event => { if (event.pointerType === "mouse" && row.key !== activeKey) setActive(row.key); }}
                       onPointerDown={event => event.preventDefault()} onClick={() => pick(row.entry)}>
-                      <span className={styles.flag} aria-hidden="true">{flagOf(row.entry.iso)}</span>
-                      <span className={styles.name}>{row.entry.name}</span>
-                      <span className={styles.meta}>+{row.entry.dial}</span>
-                      <span className={styles.check} data-on={selected || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
+                      <span className={flagClass} aria-hidden="true">{flagOf(row.entry.iso)}</span>
+                      <span className="min-w-0 flex-1 truncate font-medium">{row.entry.name}</span>
+                      <span className="flex-none text-xs/[inherit] text-ink-3 tabular-nums">+{row.entry.dial}</span>
+                      <span className="grid size-4 flex-none place-items-center text-ink opacity-0 [transform:scale(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:opacity-100 data-on:[transform:none] motion-reduce:duration-0" data-on={selected || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
                     </div>;
                   });
                   return section.label
-                    ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={styles.group}>
-                      <div id={`${uid}-${section.key}`} className={styles.groupLabel} role="presentation">{section.label}</div>{body}
+                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a labelled group of options inside an ARIA listbox; <optgroup> only works inside <select>
+                    ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={groupClass}>
+                      <div id={`${uid}-${section.key}`} className="px-2.5 pt-2 pb-1 text-xs/[inherit] text-ink-3" role="presentation">{section.label}</div>{body}
                     </div>
-                    : <div key={section.key} role="presentation" className={styles.group}>{body}</div>;
+                    : <div key={section.key} role="presentation" className={groupClass}>{body}</div>;
                 })}
-                {rows.length === 0 && <p className={styles.empty}>No countries match “{query.trim()}”</p>}
+                {rows.length === 0 && <p className="m-0 px-2.5 pt-3 pb-3.5 text-sm/[inherit] text-ink-3">No countries match “{query.trim()}”</p>}
               </div>
             </div>
           </motion.div>
         </motion.div>
       </motion.div>
 
-      <div className={styles.numberWrap}>
-        <span className={styles.guide} aria-hidden="true"><span className={styles.guideTyped}>{formatted}</span>{guide}</span>
-        <input ref={inputRef} id={inputId} className={styles.number} type="tel" inputMode="tel" autoComplete="tel" value={formatted} disabled={disabled} required={required}
+      {/* The number and its guide share one box. The guide paints the typed part invisibly, then the rest of the example faintly after it. */}
+      <div className="relative flex min-w-0 flex-1 items-center">
+        <span className="pointer-events-none absolute inset-0 box-border flex items-center overflow-hidden pr-9 pl-3 text-sm leading-body tracking-body whitespace-pre text-[color-mix(in_oklab,var(--ink-3)_72%,transparent)] tabular-nums" aria-hidden="true"><span className="invisible">{formatted}</span>{guide}</span>
+        <input ref={inputRef} id={inputId} className="relative z-1 m-0 box-border size-full min-w-0 rounded-[0_var(--radius-control)_var(--radius-control)_0] border-0 bg-transparent pr-9 pl-3 text-sm leading-body tracking-body text-ink tabular-nums outline-none disabled:cursor-not-allowed" type="tel" inputMode="tel" autoComplete="tel" value={formatted} disabled={disabled} required={required}
           aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-label={hideLabel ? label : undefined}
           onChange={event => onNumberChange(event.currentTarget)} onKeyDown={onNumberKeyDown} onPaste={onPaste}
           onBlur={event => { setTouched(digits.length > 0); onBlur?.(event); }} />
         <AnimatePresence initial={false}>
-          {showCheck && <motion.span key="ok" className={styles.valid} aria-hidden="true"
+          {showCheck && <motion.span key="ok" className="pointer-events-none absolute top-1/2 right-3 z-1 -mt-[9px] grid size-[18px] place-items-center text-green" aria-hidden="true"
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .6, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, scale: reduced ? 1 : .8, transition: { duration: .1 } }} transition={reduced ? { duration: .12 } : motionTokens.spring.snappy}>
             <Check size={16} strokeWidth={2} />
@@ -688,7 +704,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     <AnimatePresence initial={false}>{description && !message && <MessageRow key="hint" id={hintId} text={description} tone="hint" />}</AnimatePresence>
     <AnimatePresence initial={false}>{message && <MessageRow key="error" id={errorId} text={message} tone="error" />}</AnimatePresence>
     {name && <input type="hidden" name={name} value={e164} />}
-    <span className={styles.srOnly} role="status" aria-live="polite">{announcement || (showCheck ? `Valid ${current.name} number` : "")}</span>
+    <output className="sr-only" aria-live="polite">{announcement || (showCheck ? `Valid ${current.name} number` : "")}</output>
   </div>;
 });
 

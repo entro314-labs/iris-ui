@@ -16,13 +16,14 @@
   var A = window.Arcade, h = React.createElement;
 
   // Row keys matter: "index" is the row the timeline auto-expands.
+  // docs-bot@agent working through a notdocs project.
   var rows = [
-    { key: 'verify', label: 'Verified workspace members', amount: '48 seats', status: 'done',
-      details: [{ label: 'Matched SSO identities', meta: '48/48' }, { label: 'Flagged inactive seats', meta: '3' }] },
-    { key: 'index', label: 'Index the help center', amount: '412 articles', status: 'running', step: 2,
-      details: [{ label: 'Reading article exports', meta: '3 files' }, { label: 'Embedding chunks', meta: '68%' }] },
-    { key: 'draft', label: 'Draft renewal emails', amount: '2 messages', status: 'sequence', step: 3,
-      details: [{ label: 'Northwind renewal reminder', meta: 'draft' }, { label: 'Halden seat true-up', meta: 'draft' }] }
+    { key: 'verify', label: 'Checked open tasks', amount: '38 tasks', status: 'done',
+      details: [{ label: 'Matched owners', meta: '38/38' }, { label: 'Flagged blocked tasks', meta: '3' }] },
+    { key: 'index', label: 'Index the project', amount: '214 documents', status: 'running', step: 2,
+      details: [{ label: 'Reading markdown files', meta: '3 folders' }, { label: 'Building semantic search', meta: '68%' }] },
+    { key: 'draft', label: 'Draft meeting notes', amount: '2 documents', status: 'sequence', step: 3,
+      details: [{ label: 'Weekly sync, 16 Sep', meta: 'draft' }, { label: 'Changelog launch brief', meta: 'draft' }] }
   ];
 
   function Cell(label, child) {

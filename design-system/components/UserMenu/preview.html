@@ -23,11 +23,11 @@
     var s = useState('available'), status = s[0], setStatus = s[1];
     var t = useState('system'), theme = t[0], setTheme = t[1];
     return h('div', { className: 'ax-bar' },
-      h('span', { className: 'ax-word' }, 'Arcade'),
-      h('div', { className: 'ax-nav' }, h('span', null, 'Projects'), h('span', null, 'Reports'), h('span', null, 'Team')),
+      h('span', { className: 'ax-word' }, 'notdocs'),
+      h('div', { className: 'ax-nav' }, h('span', null, 'Pages'), h('span', null, 'Tasks'), h('span', null, 'Decisions')),
       h(A.UserMenu, {
         defaultOpen: true, showName: true,
-        user: { name: 'Maya Chen', email: 'maya@northwind.io', plan: 'Pro' },
+        user: { name: 'Katerina Vlachou', email: 'katerina@studio.example', plan: 'Team' },
         status: status, onStatusChange: setStatus,
         theme: theme, onThemeChange: setTheme,
         items: [

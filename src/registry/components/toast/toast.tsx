@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, type AnimationPlaybackControls, type HTMLMotionProps, type MotionProps, type PanInfo, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./toast.module.css";
 export interface ToastProps { title: string; description?: string; open?: boolean; onOpenChange?: (open: boolean) => void; duration?: number; }
 
 const subscribeHydration = () => () => {};
@@ -50,8 +49,9 @@ function HeightFrame({ reduce, morphKey, children }: { reduce: boolean | null; m
     observer.observe(node);
     return () => { observer.disconnect(); controls?.stop(); };
   }, [height, reduce]);
-  return <motion.div ref={frame} className={styles.frame} style={{ height }}>
-    <div ref={content} className={styles.copy}>{children}</div>
+  return <motion.div ref={frame} className="block min-w-0 flex-1" style={{ height }}>
+    {/* The top padding centers the title's first line on the 30px status icon. */}
+    <div ref={content} className="relative grid min-w-0 gap-0.5 pt-[0.3125rem]">{children}</div>
   </motion.div>;
 }
 
@@ -116,7 +116,8 @@ export default function Toast({ title, description, open = true, onOpenChange, d
       {visible && <motion.div
         key="toast"
         ref={surface}
-        className={styles.toast}
+        className="flex w-[min(100%,26rem)] min-w-0 items-start gap-3 rounded-panel border border-line bg-[color-mix(in_oklab,var(--surface)_94%,var(--page))] py-3.5 pr-3.5 pl-4 tracking-body text-ink shadow-floating"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the status holds block content (icon, copy column, close button), which <output> does not allow
         role="status"
         aria-live="polite"
         aria-atomic="true"
@@ -131,18 +132,18 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         dragMomentum={false}
         onDragEnd={handleDragEnd}
       >
-        <span className={styles.icon} aria-hidden="true">
+        <span className="grid size-[1.875rem] flex-[0_0_auto] place-items-center rounded-full border border-[color-mix(in_oklab,var(--green)_24%,var(--line))] bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] text-green" aria-hidden="true">
           <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
             <motion.path d="M4 12.5l5 5L20 6.5" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay: .12 }} />
           </svg>
         </span>
         {/* The copy column follows its content height, so a longer message grows the toast instead of snapping it. */}
         <HeightFrame reduce={reduce} morphKey={`${title}\n${description ?? ""}`}>
-          <strong className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></strong>
-          <AnimatePresence mode="popLayout" initial={false}>{description ? <Swap key={description} className={styles.description} {...swap}>{description}</Swap> : null}</AnimatePresence>
+          <strong className="relative block min-w-0 text-(length:--text-sm) leading-body font-medium"><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className="block overflow-hidden text-ellipsis whitespace-nowrap" {...swap}>{title}</Swap></AnimatePresence></strong>
+          <AnimatePresence mode="popLayout" initial={false}>{description ? <Swap key={description} className="block text-(length:--text-sm) leading-body text-ink-2" {...swap}>{description}</Swap> : null}</AnimatePresence>
         </HeightFrame>
         <button
-          className={styles.close}
+          className="-mt-px mr-[-0.125rem] mb-0 ml-0 grid size-8 flex-[0_0_auto] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
           type="button"
           aria-label="Dismiss notification"
           onClick={() => dismiss(0)}

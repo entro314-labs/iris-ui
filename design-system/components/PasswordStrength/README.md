@@ -3,9 +3,9 @@
 A new-password field with a four-step meter, a live rule checklist and a strength word that updates as you type.
 
 ## When to use
-- Sign-up, reset and change-password flows where people choose a new password.
+- Sign-up, reset and change-password flows where people choose a new password, such as creating a CapyDB or notdocs account.
 - Gating a submit button on a minimum strength via `onValueChange`.
-- Not for signing in with an existing password; use `Input` with `type="password"`.
+- Not for signing in with an existing password; use `PasswordField`.
 - Not for one-time codes; use `OtpInput`.
 
 ## Usage
@@ -39,6 +39,4 @@ h(PasswordStrength, {
 ## Notes
 - The meter exposes a 0–4 value and a text label; the rules list and any error are linked to the input. A live status region announces strength and rules met. The reveal button reports its pressed state.
 - Reduced motion (checked after hydration) removes the shake, segment wave and rolling counters.
-- The meter tone follows the level: `--danger` (weak), `--warning` (fair), `--success` (good, strong). The field reads `--surface`, `--border-strong` and `--radius-control`.
-
-Source: arc-library `registry/components/password-strength`
+- The meter tone follows the level: `red` (too short, weak), `orange` (fair), `green` (good, strong). The field uses the theme's `surface`, `line-strong` and `rounded-control`; `className` goes to the input.

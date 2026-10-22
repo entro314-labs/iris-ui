@@ -14,7 +14,7 @@ const ROWS = [
 export const WORLD = { columns: 80, rows: 30, west: -168, east: 192, north: 76, south: -56 } as const;
 
 /** Land cells as a flat row-major array of booleans. */
-export const worldLand: boolean[] = ROWS.flatMap(row => [...row].flatMap(digit => {
+export const worldLand: boolean[] = ROWS.flatMap(row => row.split("").flatMap(digit => {
   const bits = parseInt(digit, 16);
   return [8, 4, 2, 1].map(bit => (bits & bit) !== 0);
 }));

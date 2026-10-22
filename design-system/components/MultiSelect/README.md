@@ -3,22 +3,22 @@
 A dropdown that picks several values and shows them as chips with a rolling "+N" overflow count.
 
 ## When to use
-- Choosing several values from a known list: teams, channels, labels, permissions.
+- Choosing several values from a known list: checks, languages, labels, permissions.
 - When the field must stay one line tall; `maxVisible` chips show and the rest collapse into a count.
 - For free-form values use `TagInput`; for one value use `Select` or `Combobox`; for a few visible toggles use `Checkbox` rows.
 
 ## Usage
 ```js
 const { MultiSelect } = window.Arcade;
-function Teams() {
-  const [value, setValue] = React.useState(["design", "engineering"]);
+function SessionChecks() {
+  const [value, setValue] = React.useState(["email", "phone"]);
   return h(MultiSelect, {
-    label: "Share with teams",
+    label: "Session checks",
     options: [
-      { value: "design", label: "Design" },
-      { value: "engineering", label: "Engineering" },
-      { value: "research", label: "Research" },
-      { value: "legal", label: "Legal", disabled: true },
+      { value: "email", label: "Email" },
+      { value: "phone", label: "Phone" },
+      { value: "identity", label: "Identity" },
+      { value: "property", label: "Property link (rentals only)", disabled: true },
     ],
     value,
     onValueChange: setValue,
@@ -43,6 +43,4 @@ function Teams() {
 - The trigger is a button with `aria-haspopup="listbox"`; Enter/Space open and toggle, ArrowUp/Down move the highlight, Escape closes. Options use `role="option"` and `aria-selected`.
 - A clear button appears when anything is selected. A pointer down outside closes the menu. There is no `open` prop.
 - The menu renders inline, absolutely positioned under the trigger, so leave room below it.
-- Reads `--surface`, `--surface-muted`, `--surface-raised`, `--border`, `--shadow-floating`, `--radius-panel`.
-
-Source: arc-library `registry/components/multi-select`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--line-soft`, `--shadow-floating`, `--radius-panel`.

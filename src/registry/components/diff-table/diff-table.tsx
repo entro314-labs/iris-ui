@@ -13,7 +13,7 @@ import { Button } from "@/registry/components/button/button";
 function useStage(steps: number[]) {
   const [stage, setStage] = useState(0);
   useEffect(() => {
-    if (stage >= steps.length) return;
+    if (stage >= steps.length) return undefined;
     const t = setTimeout(() => setStage((s) => s + 1), steps[stage]);
     return () => clearTimeout(t);
   }, [stage, steps]);
@@ -31,15 +31,18 @@ export type DiffRow = {
 };
 
 const ROWS: DiffRow[] = [
-  { key: "rocky", id: "Rocky Road", dept: "Classic", email: "aurora-scoops", removed: true },
-  { key: "bubblegum", id: "Bubblegum", dept: "Retro", email: "kumo-creamery", removed: true },
-  { key: "mint", id: "Mint Chip", dept: "Classic", email: "maple-orbit", removed: false },
+  { key: "pr-131", id: "pr-131", dept: "Preview", email: "nefeli", removed: true },
+  { key: "pr-142", id: "pr-142", dept: "Preview", email: "stelios", removed: true },
+  { key: "shop", id: "shop", dept: "Production", email: "katerina", removed: false },
 ];
 
+/* the row the proposed edit adds, shown below the table body once the diff settles */
+const ADDED = { key: "pr-157", id: "pr-157", dept: "Preview", email: "katerina" };
+
 const DOT: Record<string, string> = {
-  Classic: "bg-accent",
-  Retro: "bg-ink-3",
-  Seasonal: "bg-orange",
+  Production: "bg-accent",
+  Preview: "bg-orange",
+  Ephemeral: "bg-ink-3",
 };
 
 function IncludedMark({ included, tone }: { included: boolean; tone: "red" | "green" }) {
@@ -71,10 +74,14 @@ export default function DiffTable({
   const tinted = stage >= 1;
   const settled = stage >= 2;
   const [accepted, setAccepted] = useState(false);
-  const [edits, setEdits] = useState<Record<string, boolean>>({ rocky: true, bubblegum: true, pistachio: true });
+  // every proposed change starts included; each changed row toggles its own entry
+  const [edits, setEdits] = useState<Record<string, boolean>>(() => ({
+    ...Object.fromEntries(rows.filter((row) => row.removed).map((row) => [row.key, true])),
+    [ADDED.key]: true,
+  }));
 
-  const removals = ["rocky", "bubblegum"].filter((key) => edits[key]).length;
-  const additions = edits.pistachio ? 1 : 0;
+  const removals = rows.filter((row) => row.removed && edits[row.key]).length;
+  const additions = edits[ADDED.key] ? 1 : 0;
   const showAdded = settled;
 
   const toggleEdit = (key: string) => setEdits((current) => ({ ...current, [key]: !current[key] }));
@@ -82,8 +89,8 @@ export default function DiffTable({
   return (
     <div className="w-full max-w-95">
       <div className="relative overflow-hidden rounded-card bg-surface shadow-card">
-        <div className="primitive-card-bar flex items-center justify-between border-b border-line">
-          <span className="text-[12.5px] font-medium text-ink">Proposed menu cleanup</span>
+        <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
+          <span className="text-[12.5px] font-medium text-ink">Proposed preview cleanup</span>
           {settled && !accepted && <span className="text-[11px] text-ink-3">Click changed rows to toggle</span>}
         </div>
 
@@ -95,8 +102,8 @@ export default function DiffTable({
           </colgroup>
           <thead>
             <tr className="border-b border-line">
-              {["Flavor", "Category", "Supplier"].map((h) => (
-                <th key={h} className="primitive-table-cell text-[12px] font-medium text-ink-3">
+              {["Project", "Kind", "Owner"].map((h) => (
+                <th key={h} className="px-3 py-2.5 text-[12px] font-medium text-ink-3">
                   {h}
                 </th>
               ))}
@@ -124,12 +131,13 @@ export default function DiffTable({
                   style={{ background: out ? "var(--red-tint)" : undefined }}
                 >
                   <td
-                    className="primitive-table-cell text-[13px] font-medium tabular-nums transition-colors duration-200"
+                    className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
                     style={{ color: out ? "var(--red)" : "var(--ink)" }}
                   >
                     {row.id}
                   </td>
-                  <td className="primitive-table-cell">
+                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the pill's text sits deeper than the rule looks */}
+                  <td className="px-3 py-2.5">
                     <span
                       className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-inset px-2 text-[11.5px] font-medium shadow-hairline transition-opacity duration-200"
                       style={{ opacity: out ? 0.55 : 1 }}
@@ -139,7 +147,7 @@ export default function DiffTable({
                     </span>
                   </td>
                   <td
-                    className="primitive-table-cell text-[12.5px] whitespace-nowrap transition-colors duration-200"
+                    className="px-3 py-2.5 text-[12.5px] whitespace-nowrap transition-colors duration-200"
                     style={{
                       color: out ? "var(--red)" : "var(--ink-2)",
                       textDecorationLine: out ? "line-through" : "none",
@@ -156,6 +164,7 @@ export default function DiffTable({
             })}
             {/* added row */}
             <tr>
+              {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the row toggle inside carries its own aria-label */}
               <td colSpan={3} className="p-0">
                 <div
                   className="grid transition-[grid-template-rows,opacity] duration-200"
@@ -167,35 +176,36 @@ export default function DiffTable({
                 >
                   <div className="overflow-hidden">
                     <div
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the whole added row is the toggle, laid out as a grid of cells, which a native checkbox cannot be
                       role="checkbox"
                       tabIndex={accepted ? -1 : 0}
-                      aria-checked={edits.pistachio}
-                      aria-label="Include adding Pistachio"
-                      onClick={accepted ? undefined : () => toggleEdit("pistachio")}
+                      aria-checked={edits[ADDED.key]}
+                      aria-label={`Include adding ${ADDED.id}`}
+                      onClick={accepted ? undefined : () => toggleEdit(ADDED.key)}
                       onKeyDown={accepted ? undefined : (event) => {
                         if (event.key === "Enter" || event.key === " ") {
                           event.preventDefault();
-                          toggleEdit("pistachio");
+                          toggleEdit(ADDED.key);
                         }
                       }}
                       className={`grid grid-cols-[34%_30%_36%] items-center border-t border-line transition-[background-color,filter,opacity] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent ${
                         accepted ? "" : "cursor-pointer hover:brightness-[0.985]"
                       }`}
-                      style={{ background: edits.pistachio ? "var(--green-tint)" : undefined }}
+                      style={{ background: edits[ADDED.key] ? "var(--green-tint)" : undefined }}
                     >
-                      <span className="primitive-table-cell text-[13px] font-medium tabular-nums transition-colors duration-200" style={{ color: edits.pistachio ? "var(--green)" : "var(--ink-3)" }}>
-                        Pistachio
+                      <span className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200" style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}>
+                        {ADDED.id}
                       </span>
-                      <span className="primitive-table-cell">
+                      <span className="px-3 py-2.5">
                         <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-surface px-2 text-[11.5px] font-medium shadow-hairline">
                           <span className="size-1.5 rounded-full bg-green" />
-                          <span className="text-ink-2">Seasonal</span>
+                          <span className="text-ink-2">{ADDED.dept}</span>
                         </span>
                       </span>
-                      <span className="primitive-table-cell text-[13px] transition-colors duration-200" style={{ color: edits.pistachio ? "var(--green)" : "var(--ink-3)" }}>
+                      <span className="px-3 py-2.5 text-[13px] transition-colors duration-200" style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}>
                         <span className="flex items-center justify-between gap-2">
-                          <span className="min-w-0 truncate">maple-orbit</span>
-                          <IncludedMark included={edits.pistachio} tone="green" />
+                          <span className="min-w-0 truncate">{ADDED.email}</span>
+                          <IncludedMark included={edits[ADDED.key]} tone="green" />
                         </span>
                       </span>
                     </div>
@@ -209,7 +219,7 @@ export default function DiffTable({
         {/* footer — the summary follows the row-level selection */}
         {settled && (
           <div
-            className="primitive-card-footer flex min-h-11 items-center justify-between border-t border-line"
+            className="flex min-h-11 items-center justify-between border-t border-line p-2.5"
             style={{ animation: "fade-up 180ms cubic-bezier(0.23,1,0.32,1) both" }}
           >
             {accepted ? (

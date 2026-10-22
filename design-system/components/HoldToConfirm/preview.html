@@ -28,7 +28,7 @@
         h('span', { className: 'ax-hint', 'aria-live': 'polite' }, holding ? 'Keep holding' : done ? 'Resets in a moment' : 'Press and hold for 1.2s')
       )),
       group('Accent, neutral, confirmed, disabled', h('div', { className: 'ax-row' },
-        h(A.HoldToConfirm, { label: 'Hold to send to 1,204 people', confirmedLabel: 'Sent', icon: ic(SEND), onConfirm: function () {} }),
+        h(A.HoldToConfirm, { label: 'Hold to send to 812 outlets', confirmedLabel: 'Sent', icon: ic(SEND), onConfirm: function () {} }),
         h(A.HoldToConfirm, { label: 'Hold to rotate key', confirmedLabel: 'Key rotated', icon: ic(KEY), tone: 'neutral', duration: 1600, onConfirm: function () {} }),
         h(A.HoldToConfirm, { label: 'Hold to archive', confirmedLabel: 'Archived', confirmed: true, onConfirm: function () {} }),
         h(A.HoldToConfirm, { label: 'Hold to delete', tone: 'danger', disabled: true, onConfirm: function () {} })

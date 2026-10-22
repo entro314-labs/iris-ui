@@ -8,8 +8,8 @@ import GlideMenu from "@/registry/components/glide-menu/glide-menu";
  * APPROVAL CARD (human-in-the-loop)
  * One question at a time. The stack slides vertically as you
  * move between questions (the card's height animates to fit),
- * the step counter rolls like an odometer, and the footer uses
- * pill actions — a quiet Skip and a dark Continue with a ⏎.
+ * the step counter rolls like an odometer, and the footer has
+ * a quiet Skip and an accent Continue (Enter in the free-text row).
  * Single-choice answers auto-advance; multi-select waits.
  * ───────────────────────────────────────────────────────── */
 
@@ -21,19 +21,19 @@ export type ApprovalQuestion = {
 
 const QUESTIONS: ApprovalQuestion[] = [
   {
-    q: "How many flavors should we launch?",
+    q: "Which story should I draft first?",
     type: "radio",
-    options: ["Three (core line)", "Five (full case)", "Just one hero"],
+    options: ["Greek bond yields", "ECB rate signals", "Ferry strike"],
   },
   {
-    q: "Which mix-ins should we stock?",
+    q: "Which formats should I compose?",
     type: "check",
-    options: ["Chocolate chips", "Waffle bits", "Sprinkles"],
+    options: ["Quick brief", "Full story", "Digest block"],
   },
   {
-    q: "Which market do we enter first?",
+    q: "Who signs off before it runs?",
     type: "radio",
-    options: ["Food trucks", "Grocery freezers", "Scoop shops"],
+    options: ["Desk editor", "Managing editor", "Editor-in-chief"],
   },
 ];
 
@@ -66,7 +66,7 @@ function RollingDigits({ value }: { value: string }) {
   const [dir, setDir] = useState<"up" | "down">("up");
 
   useEffect(() => {
-    if (prevRef.current === value) return;
+    if (prevRef.current === value) return undefined;
     const from = prevRef.current;
     prevRef.current = value;
     const fromN = parseInt(from, 10);
@@ -280,11 +280,11 @@ export default function ApprovalCard({
           type="button"
           aria-label="Dismiss"
           onClick={() => setOpen(false)}
-          className="primitive-icon-button absolute right-2.5 top-2.5 z-10 text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+          className="inline-flex size-7 items-center justify-center rounded-control absolute right-2.5 top-2.5 z-10 text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
         >
           <Ico size={14} sw={2.2} path={<path d="M18 6L6 18M6 6l12 12" />} />
         </button>
-        <div className="primitive-card-pad">
+        <div className="p-3">
           {/* the question itself is the heading */}
           <div
             className="overflow-hidden"
@@ -379,7 +379,7 @@ export default function ApprovalCard({
         </div>
 
         {/* footer — step nav (rolling counter) + pill actions */}
-        <div className="primitive-card-footer flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 p-2.5">
           <div className="flex items-center gap-1 text-ink-3">
             <button
               type="button"

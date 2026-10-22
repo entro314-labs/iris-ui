@@ -5,14 +5,14 @@ A small monospace token for code values such as field names, IDs and flags, set 
 ## When to use
 - Naming a column, property, env var or identifier inside prose or an agent's explanation (`updated_at`).
 - Highlighting the one token that matters with the `accent` tone, or a destructive/deprecated one with `orange`.
-- Use **ValuePill** for plain values (dates, amounts), **EntityChip** for people and records, **Badge** for status, and **ArcCodeBlock** for more than one token.
+- Use **ValuePill** for plain values (dates, amounts), **EntityChip** for people and records, **Badge** for status, and **CodeBlock** for more than one token.
 
 ## Usage
 ```js
 const { Chip } = window.Arcade;
 
 h("p", null,
-  "Grouped invoices by ", h(Chip, { tone: "accent" }, "customer_id"),
+  "Grouped connections by ", h(Chip, { tone: "accent" }, "project_id"),
   " and sorted by ", h(Chip, null, "updated_at"), "."
 );
 ```
@@ -28,5 +28,3 @@ h("p", null,
 - Renders a native `<code>` element, so assistive tech and copy/paste treat it as code. It has no interactive behaviour.
 - 12px `--font-code` (JetBrains Mono), 6px radius, tight padding; aligned to sit on the text baseline.
 - The neutral tone is deliberately quiet on light surfaces; use `accent` when the token needs to stand out.
-
-Source: beautiful-ui `components/atoms/Chip.tsx`

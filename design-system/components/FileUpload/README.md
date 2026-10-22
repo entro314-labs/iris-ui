@@ -35,8 +35,6 @@ h(FileUpload, {
 
 ## Notes
 - Uploads start only for files added through the dropzone or picker; files passed in through `value` show as ready.
-- Keyboard: Enter or Space on the dropzone opens the picker; Tab reaches each row's retry and remove buttons. After a removal, focus moves to a neighbouring remove button or back to the dropzone.
+- Keyboard: the dropzone is a native button, so Enter or Space opens the picker; Tab reaches each row's retry and remove buttons. After a removal, focus moves to a neighbouring remove button or back to the dropzone.
 - A polite live region announces added, rejected, uploaded, failed and removed files; retry and remove labels include the file name.
 - Reduced motion makes progress jump and turns height and blur transitions into fades.
-
-Source: arc-library `registry/components/file-upload`

@@ -3,7 +3,7 @@
 A small rounded pill with an optional leading dot that labels the state of a run, deployment, or record.
 
 ## When to use
-- Status columns in tables and lists: Deployed, Running, Needs review, Failed, Draft.
+- Status columns in tables and lists: Ready, Backing up, Verification pending, Failed, Paused.
 - Inline state next to a title or in a `TextRow` value.
 - Not for counts or categories without a state meaning: use `Badge` or `Chip`. Not for messages that need explanation: use `Alert`.
 
@@ -11,9 +11,9 @@ A small rounded pill with an optional leading dot that labels the state of a run
 ```js
 const { StatusPill } = window.Arcade;
 
-h(StatusPill, { tone: 'green' }, 'Deployed');
+h(StatusPill, { tone: 'green' }, 'Ready');
 h(StatusPill, { tone: 'red' }, 'Failed');
-h(StatusPill, { tone: 'neutral', dot: false }, '3 of 8 complete');
+h(StatusPill, { tone: 'neutral', dot: false }, '18 of 30 connections');
 ```
 
 ## Props
@@ -27,6 +27,4 @@ h(StatusPill, { tone: 'neutral', dot: false }, '3 of 8 complete');
 ## Notes
 - Static text, no role. Colour is never the only signal: the label carries the meaning.
 - Tones map to `--green-tint` / `--green`, `--orange-tint` / `--orange`, `--red-tint` / `--red`, `--accent-tint` / `--accent-ink`, and `--inset` / `--ink-2` for neutral (which sits close to the page colour in light mode, so use it on a surface).
-- 24px tall, `--radius-pill`, 13px medium text.
-
-Source: beautiful-ui `components/atoms/StatusPill.tsx`
+- 24px tall, fully rounded, 13px medium text.

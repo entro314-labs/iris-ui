@@ -12,25 +12,25 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
-  var ellen = { id: 'ellen', name: 'Ellen Park' };
-  var maya = { id: 'maya', name: 'Maya Lindqvist' };
-  var jonah = { id: 'jonah', name: 'Jonah Reyes' };
-  var priya = { id: 'priya', name: 'Priya Natarajan' };
+  var myrto = { id: 'myrto', name: 'Myrto Lekka' };
+  var nefeli = { id: 'nefeli', name: 'Nefeli Kontou' };
+  var stelios = { id: 'stelios', name: 'Stelios Antoniou' };
+  var ioanna = { id: 'ioanna', name: 'Ioanna Sarri' };
   var comments = [
-    { id: 'c1', author: maya, createdAt: '2h',
-      body: 'Can we lead with the outcome instead of the feature? Something like "Close the month in two days".',
+    { id: 'c1', author: nefeli, createdAt: '2h',
+      body: 'Draft is on the desk. Signal 74, developing, with 2 conflicts on the yield figure from the second source.',
       replies: [
-        { id: 'c2', author: jonah, createdAt: '1h', body: 'Agree. @Ellen Park does that still fit on one line at tablet width?' },
-        { id: 'c3', author: ellen, createdAt: '45m', edited: true, body: 'It wraps to two lines at 768px. Trimming to "Close the month faster" keeps it on one.' }
+        { id: 'c2', author: stelios, createdAt: '1h', body: 'One source says 3.1 %, the other 3.4 %. @Myrto Lekka which one do we run?' },
+        { id: 'c3', author: myrto, createdAt: '45m', edited: true, body: 'Second source contradicts the yield figure; holding for the 14:00 update.' }
       ] },
-    { id: 'c4', author: priya, createdAt: '20m', body: 'Legal is fine with either version as long as we drop "guaranteed".' }
+    { id: 'c4', author: ioanna, createdAt: '20m', body: 'Fine to approve once the figure matches the ministry release.' }
   ];
   function Demo() {
     return h('div', { className: 'ax-col' },
       h(A.CommentThread, {
-        title: 'Hero headline',
-        currentUser: ellen,
-        people: [ellen, maya, jonah, priya],
+        title: 'Greek bond yields story',
+        currentUser: myrto,
+        people: [myrto, nefeli, stelios, ioanna],
         defaultComments: comments
       })
     );

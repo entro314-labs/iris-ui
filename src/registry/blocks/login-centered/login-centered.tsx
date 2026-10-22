@@ -7,7 +7,7 @@ import { Button } from "@/registry/components/button/button";
 import { Input } from "@/registry/components/input/input";
 import { OtpInput } from "@/registry/components/otp-input/otp-input";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./login-centered.module.css";
+import { cn } from "@/lib/utils";
 
 type Step = "passkey" | "email" | "code" | "done";
 type Mode = "sign-in" | "sign-up";
@@ -28,6 +28,16 @@ export interface LoginCenteredProps {
   className?: string;
 }
 type StepCustom = { direction: number; reduce: boolean };
+
+/* Shared class strings. Container steps follow the `login-centered` container: 520 px and 400 px. */
+const ringBase = "fill-none stroke-1 motion-reduce:[transform:none]";
+const ringClass = `${ringBase} [transform:translate(calc(var(--dx,0px)*var(--k,1)),calc(var(--dy,0px)*var(--k,1)))]`;
+const axisClass = `${ringBase} stroke-line-soft [transform:translate(var(--dx,0px),var(--dy,0px))]`;
+const barClass = "flex min-w-0 items-center justify-between gap-4 px-6 @max-[520px]/login-centered:px-4";
+const stepClass = "grid min-w-0 p-8 @max-[520px]/login-centered:p-6 @max-[400px]/login-centered:px-5";
+const headingClass = "mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance @max-[400px]/login-centered:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2";
+const addressClass = "text-ink [overflow-wrap:anywhere]";
+const textButtonClass = "relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-full px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none";
 
 const RESEND_SECONDS = 30;
 /** The official four-colour Google "G"; Apple and GitHub ship monochrome marks, drawn in currentColor. */
@@ -78,15 +88,15 @@ function RollingTime({ seconds, reduce }: { seconds: number; reduce: boolean }) 
   if (shown.seconds !== seconds) setShown({ seconds, direction: seconds < shown.seconds ? 1 : -1 });
   const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const transition: Transition = reduce ? { duration: 0 } : { y: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast }, filter: { duration: motionTokens.duration.fast } };
-  return <span className={styles.time}>{text.split("").map((character, index) => <span key={index} className={styles.timeColumn}>
+  return <span className="inline-flex tabular-nums">{text.split("").map((character, index) => <span key={index} className="relative inline-flex justify-center *:inline-block">
     <AnimatePresence initial={false} mode="popLayout" custom={shown.direction}><motion.span key={character} custom={shown.direction} variants={roll} initial="enter" animate="center" exit="exit" transition={transition}>{character}</motion.span></AnimatePresence>
   </span>)}</span>;
 }
 
 /** Two rings leave the fingerprint while the device is asked, then stop on their own. */
 function PasskeyPulse({ reduce }: { reduce: boolean }) {
-  return <span className={styles.pulse}>
-    {!reduce && [0, 1].map(index => <motion.span key={index} className={styles.pulseRing} initial={{ scale: .7, opacity: 0 }} animate={{ scale: [.7, 2.1], opacity: [.6, 0] }} transition={{ duration: 1.2, ease: [...motionTokens.ease.standard], delay: index * .6 }} />)}
+  return <span className="relative inline-grid place-items-center">
+    {!reduce && [0, 1].map(index => <motion.span key={index} className="pointer-events-none absolute -inset-0.5 rounded-full border-[1.5px] border-current" initial={{ scale: .7, opacity: 0 }} animate={{ scale: [.7, 2.1], opacity: [.6, 0] }} transition={{ duration: 1.2, ease: [...motionTokens.ease.standard], delay: index * .6 }} />)}
     <FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />
   </span>;
 }
@@ -153,7 +163,7 @@ function useDrift(reduce: boolean) {
   return { style: { "--dx": dx, "--dy": dy } as MotionStyle, onPointerMove, onPointerLeave };
 }
 
-export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEmail = "maya@northwind.studio", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
+export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEmail = "katerina@studio.example", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
   const reduce = !!useReducedMotion();
   const [step, setStep] = useState<Step>("passkey");
   const [mode, setMode] = useState<Mode>("sign-in");
@@ -196,6 +206,7 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     if (target === "passkey") passkeyRef.current?.focus();
     if (target === "email") emailRef.current?.focus();
     if (target === "done") doneRef.current?.focus();
+    if (view === "code") codeRef.current?.querySelector("input")?.focus();
   }, [view]);
 
   function later(run: () => void, ms: number) { timers.current.push(window.setTimeout(run, ms)); }
@@ -353,75 +364,75 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
   const passkeyLabel = passkey === "waiting" ? <><PasskeyPulse reduce={reduce} />Waiting for your device</> : passkey === "verified" ? <><Check size={16} strokeWidth={2} aria-hidden="true" />Passkey verified</> : <><FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />Sign in with passkey</>;
 
   return (
-    <section className={[styles.screen, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
-      <motion.div className={styles.backdrop} style={drift.style} aria-hidden="true">
-        <svg className={styles.lines}>
+    <section className={cn("relative isolate grid w-full min-w-0 grid-rows-[var(--bar)_minmax(0,1fr)_var(--bar)] self-stretch justify-self-stretch overflow-hidden bg-page font-body tracking-body text-ink [--bar:64px] @container/login-centered", fullScreen ? "min-h-dvh rounded-[0] border-0" : "min-h-[640px] rounded-panel border border-line", className)} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
+      <motion.div className="pointer-events-none absolute inset-0 -z-1 [mask-image:radial-gradient(ellipse_72%_78%_at_50%_50%,#000_38%,transparent_100%)]" style={drift.style} aria-hidden="true">
+        <svg className="absolute inset-0 size-full overflow-visible">
           <svg x="50%" y="50%" overflow="visible">
-            <line className={styles.axis} x1="-2400" x2="2400" y1="0" y2="0" />
-            <line className={styles.axis} x1="0" x2="0" y1="-2400" y2="2400" />
-            {rings.map(ring => <circle key={ring.r} className={ring.major ? `${styles.ring} ${styles.ringMajor}` : styles.ring} r={ring.r} cx="0" cy="0" style={{ "--k": ring.k } as CSSProperties} />)}
+            <line className={axisClass} x1="-2400" x2="2400" y1="0" y2="0" />
+            <line className={axisClass} x1="0" x2="0" y1="-2400" y2="2400" />
+            {rings.map(ring => <circle key={ring.r} className={cn(ringClass, ring.major ? "stroke-line" : "stroke-line-soft")} r={ring.r} cx="0" cy="0" style={{ "--k": ring.k } as CSSProperties} />)}
           </svg>
         </svg>
       </motion.div>
 
-      <header className={styles.bar}>
-        <span className={styles.mark}>Arcade</span>
-        <p className={styles.switch}>
-          <span className={styles.switchPrompt}>{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden={option !== mode || undefined} initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Have an account?" : "No account?"}</motion.span>)}</span>
-          <button type="button" className={styles.switchButton} aria-label={signingUp ? "Sign in" : "Sign up"} onClick={switchMode}>{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden="true" initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Sign in" : "Sign up"}</motion.span>)}</button>
+      <header className={barClass}>
+        <span className="inline-flex items-center gap-2 text-base/none font-medium [&_svg]:text-accent">Polaris</span>
+        <p className="m-0 inline-flex min-w-0 items-center gap-1 text-sm leading-body whitespace-nowrap text-ink-2">
+          <span className="relative inline-grid justify-items-end *:[grid-area:1/1]">{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden={option !== mode || undefined} initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Have an account?" : "No account?"}</motion.span>)}</span>
+          <button type="button" className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-full px-3 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2" aria-label={signingUp ? "Sign in" : "Sign up"} onClick={switchMode}>{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden="true" initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Sign in" : "Sign up"}</motion.span>)}</button>
         </p>
       </header>
 
-      <div className={styles.stage}>
-        <div className={styles.card}>
-          <motion.div className={styles.viewport} style={{ height }}>
-            <div ref={track} className={styles.track}>
+      <div className="grid min-w-0 place-items-center px-4 py-6 @max-[520px]/login-centered:p-4 @max-[400px]/login-centered:px-3">
+        <div className="w-[min(100%,420px)] min-w-0 overflow-hidden rounded-surface border border-line bg-surface shadow-resting @max-[520px]/login-centered:rounded-panel">
+          <motion.div className="overflow-hidden" style={{ height }}>
+            <div ref={track} className="relative">
               <AnimatePresence mode="popLayout" initial={false} custom={custom}>
-                {step === "passkey" && <motion.div key="passkey" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={styles.heading}><h2>Sign in to Arcade</h2><p>Use the passkey saved on this device. No password needed.</p></div>
-                  <div className={styles.actions}>
-                    <Button ref={passkeyRef} type="button" className={styles.wide} aria-busy={passkey === "waiting" || undefined} aria-disabled={passkey !== "idle" || !!busy || undefined} onClick={startPasskey}>{passkeyLabel}</Button>
-                    <Button type="button" variant="secondary" className={styles.wide} aria-disabled={passkey === "verified" || !!busy || undefined} onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}>{passkey === "waiting" ? "Cancel" : <><Mail size={16} strokeWidth={1.75} aria-hidden="true" />Use email instead</>}</Button>
+                {step === "passkey" && <motion.div key="passkey" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                  <div className={headingClass}><h2>Sign in to Polaris</h2><p>Use the passkey saved on this device to open Launch desk. No password needed.</p></div>
+                  <div className="grid gap-3">
+                    <Button ref={passkeyRef} type="button" className="w-full" aria-busy={passkey === "waiting" || undefined} aria-disabled={passkey !== "idle" || !!busy || undefined} onClick={startPasskey}>{passkeyLabel}</Button>
+                    <Button type="button" variant="secondary" className="w-full" aria-disabled={passkey === "verified" || !!busy || undefined} onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}>{passkey === "waiting" ? "Cancel" : <><Mail size={16} strokeWidth={1.75} aria-hidden="true" />Use email instead</>}</Button>
                   </div>
-                  <div className={styles.divider}>or</div>
-                  <div className={styles.sso} role="group" aria-label="Single sign-on">
-                    {providers.map(provider => <Button key={provider} type="button" variant="secondary" className={styles.ssoButton} aria-label={`Continue with ${provider}`} aria-disabled={passkey !== "idle" || (!!busy && busy !== provider) || undefined} loading={busy === provider} onClick={() => signInWith(provider)}>{provider === "Google" ? <GoogleLogo /> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={providerMarks[provider]} /></svg>}{provider}</Button>)}
-                  </div>
+                  <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">or</div>
+                  <fieldset className="grid min-w-0 grid-cols-3 gap-2" aria-label="Single sign-on">
+                    {providers.map(provider => <Button key={provider} type="button" variant="secondary" className="min-w-0 px-2 @max-[400px]/login-centered:gap-1.5 @max-[400px]/login-centered:px-1 @max-[400px]/login-centered:text-xs" aria-label={`Continue with ${provider}`} aria-disabled={passkey !== "idle" || (!!busy && busy !== provider) || undefined} loading={busy === provider} onClick={() => signInWith(provider)}>{provider === "Google" ? <GoogleLogo /> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={providerMarks[provider]} /></svg>}{provider}</Button>)}
+                  </fieldset>
                 </motion.div>}
 
-                {step === "email" && <motion.div key={`email-${mode}`} className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={styles.heading}>{signingUp ? <><h2>Create your account</h2><p>Enter your work email. We will send a code to confirm it.</p></> : <><h2>Sign in with email</h2><p>We will send a 6 digit code to your inbox.</p></>}</div>
-                  <form className={styles.form} onSubmit={submitEmail} noValidate>
+                {step === "email" && <motion.div key={`email-${mode}`} className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                  <div className={headingClass}>{signingUp ? <><h2>Create your account</h2><p>Enter your work email. We will send a code to confirm it.</p></> : <><h2>Sign in with email</h2><p>We will send a 6 digit code to your inbox.</p></>}</div>
+                  <form className="grid gap-4" onSubmit={submitEmail} noValidate>
                     <Input ref={emailRef} label={signingUp ? "Work email" : "Email"} type="email" name="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} readOnly={busy === "email"} error={emailError} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email.trim()) setTouched(true); }} />
-                    <Button type="submit" className={styles.wide} loading={busy === "email"}>{signingUp ? "Create account" : "Send code"}</Button>
+                    <Button type="submit" className="w-full" loading={busy === "email"}>{signingUp ? "Create account" : "Send code"}</Button>
                   </form>
-                  {!signingUp && <button type="button" className={styles.textButton} onClick={switchToPasskey}><FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />Use a passkey instead</button>}
+                  {!signingUp && <button type="button" className={textButtonClass} onClick={switchToPasskey}><FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />Use a passkey instead</button>}
                 </motion.div>}
 
-                {step === "code" && <motion.div key="code" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={styles.heading}><h2>Check your email</h2><p>Enter the code sent to <span className={styles.address}>{account}</span>. <button type="button" className={styles.inlineButton} onClick={changeEmail}>Change</button></p></div>
-                  <form className={styles.form} onSubmit={event => { event.preventDefault(); verify(code); }} noValidate>
-                    <div ref={codeRef}><OtpInput label="Verification code" description={`Demo code: ${demoCode}`} value={code} onChange={changeCode} error={codeError} autoFocus /></div>
-                    <Button type="submit" className={styles.wide} loading={busy === "code"} aria-disabled={verified || undefined}>{verified ? <><Check size={16} strokeWidth={2} aria-hidden="true" />Verified</> : signingUp ? "Verify and create account" : "Verify"}</Button>
+                {step === "code" && <motion.div key="code" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                  <div className={headingClass}><h2>Check your email</h2><p>Enter the code sent to <span className={addressClass}>{account}</span>. <button type="button" className="cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none" onClick={changeEmail}>Change</button></p></div>
+                  <form className="grid gap-4" onSubmit={event => { event.preventDefault(); verify(code); }} noValidate>
+                    <div ref={codeRef}><OtpInput label="Verification code" description={`Demo code: ${demoCode}`} value={code} onChange={changeCode} error={codeError} /></div>
+                    <Button type="submit" className="w-full" loading={busy === "code"} aria-disabled={verified || undefined}>{verified ? <><Check size={16} strokeWidth={2} aria-hidden="true" />Verified</> : signingUp ? "Verify and create account" : "Verify"}</Button>
                   </form>
-                  <button type="button" className={styles.textButton} aria-disabled={resendIn > 0 || verified || undefined} aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"} onClick={resend}>
+                  <button type="button" className={textButtonClass} aria-disabled={resendIn > 0 || verified || undefined} aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"} onClick={resend}>
                     <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span key={resendIn > 0 ? "wait" : "ready"} className={styles.resendLabel} {...swap(reduce)}>{resendIn > 0 ? <>Resend code in <RollingTime seconds={resendIn} reduce={reduce} /></> : "Resend code"}</motion.span>
+                      <motion.span key={resendIn > 0 ? "wait" : "ready"} className="inline-flex items-baseline gap-[.3em] whitespace-nowrap" {...swap(reduce)}>{resendIn > 0 ? <>Resend code in <RollingTime seconds={resendIn} reduce={reduce} /></> : "Resend code"}</motion.span>
                     </AnimatePresence>
                   </button>
                 </motion.div>}
 
-                {step === "done" && <motion.div key="done" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <svg className={styles.success} viewBox="0 0 48 48" aria-hidden="true">
+                {step === "done" && <motion.div key="done" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                  <svg className="mb-6 block size-12 overflow-visible text-green" viewBox="0 0 48 48" aria-hidden="true">
                     <g transform="rotate(-90 24 24)"><motion.circle cx="24" cy="24" r="22.25" fill="none" stroke="currentColor" strokeWidth="1.5" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.considered, ease: [...motionTokens.ease.inOut], delay: .16 }, opacity: { duration: motionTokens.duration.instant, delay: .16 } }} /></g>
                     <motion.path d="M15.5 24.5l5.5 5.5 11.5-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.standard + .08, ease: [...motionTokens.ease.enter], delay: .52 }, opacity: { duration: motionTokens.duration.instant, delay: .52 } }} />
                   </svg>
-                  <div className={styles.heading}><h2 ref={doneRef} tabIndex={-1}>{signingUp ? "Welcome to Arcade" : "Welcome back"}</h2><p>{signingUp ? "Your account is ready. " : "You are signed in as "}<span className={styles.address}>{account}</span>{signingUp ? "" : "."}</p></div>
-                  <dl className={styles.details}>
+                  <div className={headingClass}><h2 ref={doneRef} tabIndex={-1}>{signingUp ? "Welcome to Polaris" : "Welcome back"}</h2><p>{signingUp ? "Your account is ready. " : "You are signed in to Launch desk as "}<span className={addressClass}>{account}</span>{signingUp ? "" : "."}</p></div>
+                  <dl className="mx-0 -mt-2 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
                     <div><dt>Method</dt><dd>{method}</dd></div>
                     <div><dt>This device</dt><dd>Remembered for 30 days</dd></div>
                   </dl>
-                  <Button type="button" variant="secondary" className={styles.wide} onClick={signOut}>Sign out</Button>
+                  <Button type="button" variant="secondary" className="w-full" onClick={signOut}>Sign out</Button>
                 </motion.div>}
               </AnimatePresence>
             </div>
@@ -429,10 +440,10 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
         </div>
       </div>
 
-      <footer className={styles.foot}>
-        <p className={styles.srOnly} role="status" aria-live="polite">{status}</p>
-        <span className={styles.status} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><motion.span key={status} {...swap(reduce)}>{status}</motion.span></AnimatePresence></span>
-        <nav className={styles.legal} aria-label="Legal">
+      <footer className={cn(barClass, "text-xs leading-body text-ink-3")}>
+        <output className="sr-only" aria-live="polite">{status}</output>
+        <span className="relative block min-w-0 flex-1 *:block *:overflow-hidden *:text-ellipsis *:whitespace-nowrap" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><motion.span key={status} {...swap(reduce)}>{status}</motion.span></AnimatePresence></span>
+        <nav className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-full [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none" aria-label="Legal">
           <a href={termsHref} onClick={openLegal(termsHref, "Terms")}>Terms</a>
           <a href={privacyHref} onClick={openLegal(privacyHref, "Privacy policy")}>Privacy</a>
         </nav>

@@ -9,14 +9,14 @@ A keyboard-driven search surface for actions and pages, with grouped results, ic
 
 ## Usage
 ```js
-const { CommandPalette, Dialog, DialogContent } = window.Arcade;
+const { CommandPalette } = window.Arcade;
 
 h(CommandPalette, {
   items: [
-    { id: 'new-chat', label: 'New conversation', group: 'Actions', shortcut: '⌘ N' },
-    { id: 'keys', label: 'API keys', description: 'Create and rotate keys', group: 'Navigate', keywords: ['token'] }
+    { id: 'new-page', label: 'New page', group: 'Actions', shortcut: '⌘ N' },
+    { id: 'tokens', label: 'Project tokens', description: 'Create and rotate tokens', group: 'Navigate', keywords: ['mcp', 'cli'] }
   ],
-  placeholder: 'Search commands and pages',
+  placeholder: 'Search documents and commands',
   onSelect: item => run(item.id),
   autoFocus: true
 });
@@ -37,6 +37,4 @@ h(CommandPalette, {
 - Search matches label, description, group, and keywords. Up/Down/Home/End move the highlight, Enter runs it (or the top match after typing), Escape clears the query and then calls `onClose`. The input uses `aria-activedescendant` over a `listbox`.
 - It listens for ⌘K / Ctrl+K on the document and focuses its search field, so mount only one palette at a time.
 - Filtering glides rows into place when they move a short distance and snaps for long jumps; the frame height morphs. Reduced motion removes the glide.
-- Reads `--surface`, `--surface-muted`, `--border`, `--border-subtle`, `--foreground`, `--text-muted`.
-
-Source: arc-library `registry/components/command-palette`
+- Reads `--surface`, `--hover`, `--line`, `--line-soft`, `--ink`, `--ink-3`.

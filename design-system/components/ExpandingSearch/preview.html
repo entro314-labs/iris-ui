@@ -18,14 +18,14 @@
 <script>
   var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
   var ITEMS = [
-    { id: 'p1', title: 'Q3 launch plan', group: 'Projects', meta: 'Updated today', keywords: ['roadmap'] },
-    { id: 'p2', title: 'Pricing page refresh', group: 'Projects', meta: 'Maya Chen' },
-    { id: 'p3', title: 'Agent evals', group: 'Projects', meta: 'Updated 2 days ago' },
-    { id: 'd1', title: 'Launch checklist', group: 'Docs', meta: 'Edited by Theo Park' },
-    { id: 'd2', title: 'Plan limits and quotas', group: 'Docs', meta: 'Billing' },
-    { id: 'd3', title: 'Motion tokens', group: 'Docs', keywords: ['spring', 'easing'] }
+    { id: 't1', title: 'Add login', group: 'Tasks', meta: 'Doing · p1 · Katerina Vlachou' },
+    { id: 't2', title: 'Move pricing page to EUR', group: 'Tasks', meta: 'Review · p2 · Nefeli Kontou' },
+    { id: 't3', title: 'Connect an agent', group: 'Tasks', meta: 'Todo', keywords: ['mcp'] },
+    { id: 'd1', title: 'Seat-based pricing', group: 'Documents', meta: 'Decision · accepted' },
+    { id: 'd2', title: 'Changelog launch', group: 'Documents', meta: 'Launch · ready' },
+    { id: 'd3', title: 'Roadmap', group: 'Documents', meta: 'Page', keywords: ['plan'] }
   ];
-  var RECENT = [ITEMS[0], ITEMS[4]];
+  var RECENT = [ITEMS[0], ITEMS[3]];
   function typeInto(input, text) {
     var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     setter.call(input, text);
@@ -36,12 +36,12 @@
     useEffect(function () {
       var root = ref.current;
       var t1 = setTimeout(function () { var b = root.querySelector('button[aria-label]'); if (b) b.click(); }, 120);
-      var t2 = setTimeout(function () { var i = root.querySelector('input[role="combobox"]'); if (i) typeInto(i, 'la'); }, 520);
+      var t2 = setTimeout(function () { var i = root.querySelector('input[role="combobox"]'); if (i) typeInto(i, 'pri'); }, 520);
       return function () { clearTimeout(t1); clearTimeout(t2); };
     }, []);
     return h('div', { className: 'ax-bar', ref: ref },
-      h('div', { className: 'ax-left' }, h('span', { className: 'ax-brand' }, 'Arcade'), h('nav', { className: 'ax-nav' }, h('span', null, 'Projects'), h('span', null, 'Docs'))),
-      h('div', { className: 'ax-search' }, h(A.ExpandingSearch, { label: 'Search projects and docs', items: ITEMS, suggestions: RECENT, expandedWidth: 360 }))
+      h('div', { className: 'ax-left' }, h('span', { className: 'ax-brand' }, 'notdocs'), h('nav', { className: 'ax-nav' }, h('span', null, 'Board'), h('span', null, 'Documents'))),
+      h('div', { className: 'ax-search' }, h(A.ExpandingSearch, { label: 'Search tasks and documents', items: ITEMS, suggestions: RECENT, expandedWidth: 360 }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('span', { className: 'ax-label' }, 'Expanded with a query, grouped results'), h(Demo)));

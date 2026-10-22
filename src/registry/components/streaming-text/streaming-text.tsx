@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ProvidedImage } from "@/lib/provider";
+import { cn } from "@/lib/utils";
+
+/* a 1px ring that keeps a favicon's edge visible on either theme */
+const avatarRing = "shadow-[0_0_0_1px_oklch(0.21_0.034_263.436/0.1)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.08)]";
 
 /* ─────────────────────────────────────────────────────────
  * STREAMING TEXT
@@ -14,37 +19,39 @@ const HOLD_MS = 3400;
 /* one streamed word, or a `cite` placeholder that renders an inline source chip */
 export type StreamingToken = { text: string; cite?: boolean };
 
+/* an Entrolytics answer about the week's traffic */
 const TOKENS: StreamingToken[] = [
-  ..."Pistachio is your fastest-growing flavor — sales are up 23% this month and margins beat vanilla by 8 points."
+  ..."The /pricing page on capydb.dev drew 4,210 visitors this week — more than any other page, and 62% of them on desktop."
     .split(" ")
     .map((text) => ({ text })),
   { text: "", cite: true },
-  ..."Stone-fruit flavors are trending in the same range."
+  ..."The getting-started docs follow with 2,980 visitors."
     .split(" ")
     .map((text) => ({ text })),
 ];
 
 const FOLLOW_UPS = [
-  "Which flavors sell best in winter",
-  "Compare gelato and soft serve margins",
+  "Which pages lead on mobile",
+  "Compare capydb.dev and notdocs.dev visitors",
 ];
 
+/* flat, neutral report marks drawn inline, so nothing loads from the network */
 const SOURCE_IMAGES = {
-  scoop:
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f7a5f'/%3E%3Cpath d='M20 36c0 7 5.4 12 12 12s12-5 12-12H20Z' fill='%23fff'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23bff3dd'/%3E%3Cpath d='M24 24c4-7 13-7 17 0' fill='none' stroke='%231f7a5f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E",
-  trends:
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6fec'/%3E%3Cpath d='M15 43 27 31l8 7 14-18' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='20' r='5' fill='%23bfe0ff'/%3E%3C/svg%3E",
-  market:
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e56d24'/%3E%3Cpath d='M17 45V25h8v20h-8Zm11 0V16h8v29h-8Zm11 0V30h8v15h-8Z' fill='%23fff'/%3E%3Cpath d='M16 49h32' stroke='%23ffd6b8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E",
+  pages:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236f7f97'/%3E%3Crect x='16' y='20' width='32' height='6' rx='3' fill='%23fff'/%3E%3Crect x='16' y='31' width='24' height='6' rx='3' fill='%23fff'/%3E%3Crect x='16' y='42' width='28' height='6' rx='3' fill='%23fff'/%3E%3C/svg%3E",
+  trend:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238796ab'/%3E%3Cpath d='M16 44 28 32l8 7 12-15' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+  funnel:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235c6b82'/%3E%3Cpath d='M17 45V25h8v20h-8Zm11 0V16h8v29h-8Zm11 0V30h8v15h-8Z' fill='%23fff'/%3E%3C/svg%3E",
 };
 
 /* one cited source rendered as an inline chip and in the sources list */
 export type StreamingSource = { name: string; domain: string; href: string; image: string };
 
 const SOURCES: StreamingSource[] = [
-  { name: "Scoop Data", domain: "scoopdata.io", href: "https://scoopdata.io/", image: SOURCE_IMAGES.scoop },
-  { name: "Trends Index", domain: "trends.google.com", href: "https://trends.google.com/trends/", image: SOURCE_IMAGES.trends },
-  { name: "Market Basket", domain: "marketbasket.io", href: "https://marketbasket.io/", image: SOURCE_IMAGES.market },
+  { name: "Top pages", domain: "pages.example", href: "#", image: SOURCE_IMAGES.pages },
+  { name: "Weekly visitors", domain: "visitors.example", href: "#", image: SOURCE_IMAGES.trend },
+  { name: "Signup funnel", domain: "funnels.example", href: "#", image: SOURCE_IMAGES.funnel },
 ];
 
 function sourceImage(source: StreamingSource) {
@@ -58,12 +65,11 @@ function SourceChip({ source }: { source?: StreamingSource }) {
       href={source.href}
       target="_blank"
       rel="noreferrer"
-      className="ml-0 mr-1 inline-flex h-4.5 translate-y-[-1px] items-center gap-1 rounded-[5px]
+      className="ml-0 mr-1 inline-flex h-4.5 translate-y-[-1px] animate-streaming-text-cite-in items-center gap-1 rounded-[5px]
         bg-inset pr-[3px] pl-[3px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline
         transition-colors duration-150 hover:bg-hover hover:text-ink"
-      style={{ animation: "pop-in 250ms cubic-bezier(0.23,1,0.32,1) both" }}
     >
-      <img src={sourceImage(source)} alt="" className="source-avatar size-3 rounded-[3px]" />
+      <ProvidedImage src={sourceImage(source)} alt="" width={12} height={12} className={cn("size-3 rounded-[3px]", avatarRing)} />
       <span>{source.domain}</span>
     </a>
   );
@@ -84,7 +90,7 @@ export type StreamingLabels = {
 };
 
 const DEFAULT_LABELS: StreamingLabels = {
-  sources: "10 sources",
+  sources: "3 sources",
   followUps: "Follow-ups",
 };
 
@@ -147,8 +153,7 @@ export default function StreamingText({
         )}
         {!done && (
           <span
-            className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-ink"
-            style={{ animation: "fade-in 150ms ease-out both" }}
+            className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 animate-streaming-text-caret-in rounded-full bg-ink"
           />
         )}
       </p>
@@ -179,11 +184,13 @@ export default function StreamingText({
         >
           <span className="flex -space-x-1">
             {sources.map((source) => (
-              <img
+              <ProvidedImage
                 key={source.domain}
                 src={sourceImage(source)}
                 alt=""
-                className="source-avatar size-3.5 rounded-full bg-surface shadow-[0_0_0_1.5px_var(--canvas)]"
+                width={14}
+                height={14}
+                className={cn("size-3.5 rounded-full bg-surface", avatarRing)}
               />
             ))}
           </span>
@@ -207,10 +214,10 @@ export default function StreamingText({
                 href={source.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+                className="group/source flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
               >
-                <img src={sourceImage(source)} alt="" className="source-avatar size-4 rounded-[4px]" />
-                <span className="animated-underline">{source.name}</span>
+                <ProvidedImage src={sourceImage(source)} alt="" width={16} height={16} className={cn("size-4 rounded-[4px]", avatarRing)} />
+                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-[280ms] after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">{source.name}</span>
                 <span className="ml-auto font-mono text-[10.5px] text-ink-3">{source.domain}</span>
               </a>
             ))}
@@ -229,14 +236,11 @@ export default function StreamingText({
             <button
               key={text}
               onClick={() => onFollowUp?.(text, i)}
-              className="-mx-1.5 flex items-center gap-2 rounded-[7px] border-b border-line
-                px-1.5 py-1.5 text-left text-[12.5px] text-ink transition-colors
-                duration-100 hover:bg-hover-2"
-              style={
-                done
-                  ? { animation: `fade-up 350ms cubic-bezier(0.23,1,0.32,1) ${i * 90}ms both` }
-                  : { opacity: 0 }
-              }
+              className={cn(
+                "-mx-1.5 flex items-center gap-2 rounded-[7px] border-b border-line px-1.5 py-1.5 text-left text-[12.5px] text-ink transition-colors duration-100 hover:bg-hover-2",
+                done ? "animate-streaming-text-follow-up-in" : "opacity-0",
+              )}
+              style={done ? { animationDelay: `${i * 90}ms` } : undefined}
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                 <path d="M9 10l-5 5 5 5" />

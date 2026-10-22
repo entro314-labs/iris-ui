@@ -854,9 +854,9 @@ Fictional people for avatars, assignees, authors, senders and comment threads. N
 | Name | Initials | Based in | Role | Fits |
 |---|---|---|---|---|
 | Katerina Vlachou | KV | Athens | Product lead | notdocs owner, mpath expedition lead, Polaris admin |
-| Stelios Antoniou | SM | Athens | Backend engineer | CapyDB projects, notdocs specs, incident threads |
+| Stelios Antoniou | SA | Athens | Backend engineer | CapyDB projects, notdocs specs, incident threads |
 | Nefeli Kontou | NK | Athens | Product designer | comments, Entropost sender, design reviews |
-| Myrto Lekka | MA | Athens | Desk editor | ErmisAI review queue, Press Hub campaigns |
+| Myrto Lekka | ML | Athens | Desk editor | ErmisAI review queue, Press Hub campaigns |
 | Thanos Galanis | TG | Thessaloniki | Property manager | MyRoomie buildings, maintenance, viewings |
 | Ioanna Sarri | IS | Athens | Compliance reviewer | OpsisID review queue and cases |
 | Dafni Rokka | DR | Patras | Student, room seeker | MyRoomie listings, RoomieRadr results |

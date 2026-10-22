@@ -16,18 +16,18 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 
   function Demo() {
-    var n = useState('Northwind Labs'), name = n[0], setName = n[1];
-    var e = useState('dana@northwind'), email = e[0], setEmail = e[1];
-    var emailError = email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Enter a full address, like name@company.com' : undefined;
+    var n = useState('Bright double room in Pangrati'), name = n[0], setName = n[1];
+    var e = useState('thanos@kypseli'), email = e[0], setEmail = e[1];
+    var emailError = email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Enter a full address, like name@example.com' : undefined;
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'With description'),
-        h(A.Input, { label: 'Workspace name', value: name, maxLength: 40, onChange: function (ev) { setName(ev.target.value); }, description: name.length + ' of 40 characters' })),
+        h(A.Input, { label: 'Listing title', value: name, maxLength: 60, onChange: function (ev) { setName(ev.target.value); }, description: name.length + ' of 60 characters' })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Error'),
-        h(A.Input, { label: 'Billing email', type: 'email', value: email, onChange: function (ev) { setEmail(ev.target.value); }, error: emailError })),
+        h(A.Input, { label: 'Contact email', type: 'email', value: email, onChange: function (ev) { setEmail(ev.target.value); }, error: emailError })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder'),
-        h(A.Input, { label: 'Project slug', placeholder: 'e.g. support-agent' })),
+        h(A.Input, { label: 'Monthly rent', placeholder: 'e.g. €420' })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.Input, { label: 'Organization ID', defaultValue: 'org_7Hq2kV9x', disabled: true }))
+        h(A.Input, { label: 'Listing ID', defaultValue: 'lst_7Hq2kV9x', disabled: true }))
     );
   }
 

@@ -7,7 +7,7 @@
       "name": "foundation",
       "type": "registry:style",
       "title": "Arcade foundation",
-      "description": "Arcade's tokens (colour, surface, ink, line, radius, shadow, spacing, type) in light and dark, the Tailwind v4 theme that maps them to utilities, motion variables, keyboard focus rules, keyframes and the Inter, Geist and JetBrains Mono fonts. Requires Tailwind v4: import components/arcade/styles/foundation.css after tailwindcss.",
+      "description": "Arcade's tokens (colour, surface, ink, line, radius, shadow, spacing, type) in light and dark, the Tailwind v4 theme that maps them to utilities, motion variables, keyboard focus rules, keyframes and the Inter, Geist and JetBrains Mono fonts. Requires Tailwind v4: import components/arcade/styles/foundation.css after tailwindcss. strict.css (optional, imported before foundation.css) removes Tailwind's default palette, shadows and radii.",
       "categories": [
         "foundation"
       ],
@@ -31,6 +31,10 @@
         },
         {
           "path": "src/styles/animations.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/strict.css",
           "type": "registry:file"
         }
       ],
@@ -137,7 +141,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "Class names",
-      "description": "cn(): clsx plus tailwind-merge, taught Arcade's theme names.",
+      "description": "Cn(): clsx plus tailwind-merge, taught Arcade's theme names.",
       "categories": [
         "foundation"
       ],
@@ -2895,7 +2899,7 @@
       "name": "site-footer",
       "type": "registry:block",
       "title": "Site footer",
-      "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading Arc mark.",
+      "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading brand wordmark.",
       "categories": [
         "blocks"
       ],
@@ -3117,7 +3121,7 @@
       "name": "shimmer",
       "type": "registry:ui",
       "title": "Shimmer",
-      "description": "beautiful-ui's shimmering label — a soft gradient that sweeps across inline text to signal the agent is processing.",
+      "description": "A shimmering label: a soft gradient that sweeps across inline text to signal the agent is processing.",
       "categories": [
         "atoms"
       ],
@@ -3153,7 +3157,7 @@
       "name": "stream-text",
       "type": "registry:ui",
       "title": "Stream text",
-      "description": "beautiful-ui's streaming text primitive: reveals characters quickly like a token stream, resolves the leading edge out of a soft blur, and keeps a caret that blinks once the text settles.",
+      "description": "Streaming text: reveals characters quickly like a token stream, resolves the leading edge out of a soft blur, and keeps a caret that blinks once the text settles.",
       "categories": [
         "atoms"
       ],
@@ -3261,7 +3265,7 @@
       "name": "code-block",
       "type": "registry:component",
       "title": "Code block",
-      "description": "A line-numbered listing and a unified diff.",
+      "description": "Source code with a filename, copy and collapse, or a unified diff of changed lines.",
       "categories": [
         "ai-interface"
       ],

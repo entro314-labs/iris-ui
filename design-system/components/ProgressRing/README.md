@@ -26,5 +26,3 @@ h(ProgressRing, { progress: 0.6, tone: 'accent', size: 32 }, '3');
 - Purely visual: it has no progressbar role or label. Put the meaning in nearby text (for example "3 of 5 steps") or wrap it with `role="img"` and an `aria-label`.
 - The arc eases to new values over 400 ms via a CSS transition.
 - Reads `--line` for the track and `--orange`, `--green`, `--red`, or `--accent` for the arc.
-
-Source: beautiful-ui `components/atoms/ProgressRing.tsx`

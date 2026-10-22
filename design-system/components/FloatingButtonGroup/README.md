@@ -43,5 +43,3 @@ const { FloatingButtonGroup } = window.Arcade;
 - `shortcut` is only a hint in the tooltip; the component does not bind keys.
 - `reserveLabels` keeps an item at the width of its widest label, so "Share" to "Copied" never moves its neighbours.
 - Reduced motion removes the gliding highlight.
-
-Source: arc-library `registry/components/floating-button-group`

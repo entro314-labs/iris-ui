@@ -14,15 +14,15 @@
   var A = window.Arcade, h = React.createElement;
   function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
   var steps = [
-    { id: 'workspace', title: 'Create your workspace', description: 'Name it and pick a region for your data.' },
-    { id: 'invite', title: 'Invite your team', description: 'Teammates join with their work email.', actionLabel: 'Send invites', onAction: function () { return wait(900); } },
-    { id: 'connect', title: 'Connect a knowledge source', description: 'Sync a drive or wiki so answers can cite it.', actionLabel: 'Connect drive', onAction: function () { return wait(1200); } },
-    { id: 'key', title: 'Create an API key', description: 'Use it to call the assistant from your own app.', actionLabel: 'Create key', onAction: function () { return wait(700); } },
-    { id: 'prompt', title: 'Run your first prompt', description: 'Try a template or write your own.' }
+    { id: 'project', title: 'Create a project', description: 'Name it and pick Postgres 16, 17 or 18.' },
+    { id: 'connection', title: 'Copy the pooled connection string', description: 'Paste it into your app or your coding agent.', actionLabel: 'Copy string', onAction: function () { return wait(900); } },
+    { id: 'preview', title: 'Create a preview database', description: 'A clone of 256 MB is ready in about 10 s.', actionLabel: 'Create preview', onAction: function () { return wait(1200); } },
+    { id: 'backup', title: 'Check your first backup', description: 'Nightly backups run at 02:00 and are verified.', actionLabel: 'View backups', onAction: function () { return wait(700); } },
+    { id: 'invite', title: 'Invite your team', description: 'Teammates share the organization and its billing.' }
   ];
   function Demo() {
     return h('div', { className: 'ax-wrap' },
-      h(A.OnboardingChecklist, { title: 'Get started with Arcade', doneTitle: 'Your workspace is ready', steps: steps, defaultCompleted: ['workspace'] }));
+      h(A.OnboardingChecklist, { title: 'Get started with CapyDB', doneTitle: 'Your project is ready', steps: steps, defaultCompleted: ['project'] }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>

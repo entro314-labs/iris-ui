@@ -12,8 +12,8 @@ A compact inspector card in which an agent (or a person) adjusts a design elemen
 const { FineTuneCard } = window.Arcade;
 
 h(FineTuneCard, {
-  labels: { title: 'Upgrade banner' },
-  options: ['Banner', 'Card', 'Inline'],
+  labels: { title: 'Listing card' },
+  options: ['Room', 'Studio', 'Apartment'],
   fields: [
     { key: 'width', label: 'W', value: 324, min: 40, max: 999 },
     { key: 'height', label: 'H', value: 96, min: 24, max: 999 },
@@ -28,8 +28,8 @@ h(FineTuneCard, {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `fields` | `{ key: string; label: string; value: number; min: number; max: number; step?: number; suffix?: string }[]` | W, H, Radius, Opacity | Scrubbable number fields, laid out two per row. `value` is the initial value. A field is highlighted while it differs from `value`. |
-| `options` | `string[]` | `["Seasonal", "Classic", "Limited"]` | Choices in the Type dropdown. |
-| `labels` | `Partial<{ title, layout, type, placeholder, adjust, edited }>` | `Flavor card`, `Layout`, `Type`, `Select type`, `Adjust`, `Edited` | Card copy. `adjust` is the shimmering header label before any edit, and `edited` replaces it after one. |
+| `options` | `string[]` | `["Room", "Studio", "Apartment"]` | Choices in the Type dropdown. |
+| `labels` | `Partial<{ title, layout, type, placeholder, adjust, edited }>` | `Listing card`, `Layout`, `Type`, `Select type`, `Adjust`, `Edited` | Card copy. `adjust` is the shimmering header label before any edit, and `edited` replaces it after one. |
 | `onChange` | `(state: { segment: number; values: Record<string, number>; type: string }) => void` | — | Called with the full state after every edit. |
 | `variant` | `string` | — | Accepted for gallery parity. It has no effect. |
 
@@ -38,5 +38,3 @@ h(FineTuneCard, {
 - The layout segmented control (row, column, grid) has `aria-pressed` buttons with `aria-label`s. Its value is reported as `segment` (0–2).
 - The Type menu opens upward from the footer and uses `GlideMenu` for its hover highlight.
 - The card is 240px wide at most. Reads `--surface`, `--field`, `--inset`, `--accent`, `--accent-tint`, `--accent-ink`, `--green`, `--line` and the ink tokens.
-
-Source: beautiful-ui `components/primitives/FineTuneCard.tsx`

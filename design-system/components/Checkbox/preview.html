@@ -18,10 +18,10 @@
   function Demo() {
     var a = useState(true), b = useState(false), c = useState('indeterminate');
     return h('div', { className: 'ax-list' },
-      h(A.Checkbox, { label: 'Email me when a run finishes', description: 'Sent to the address on your profile.', checked: a[0], onCheckedChange: a[1] }),
-      h(A.Checkbox, { label: 'Share anonymous usage data', checked: b[0], onCheckedChange: b[1] }),
-      h(A.Checkbox, { label: 'Select all projects', description: '3 of 7 selected', checked: c[0], onCheckedChange: c[1] }),
-      h(A.Checkbox, { label: 'Require SSO for every member', description: 'Available on the Enterprise plan.', disabled: true })
+      h(A.Checkbox, { label: 'Email me when a backup fails', description: 'Sent to the owners of the organization.', checked: a[0], onCheckedChange: a[1] }),
+      h(A.Checkbox, { label: 'Pause projects when idle', checked: b[0], onCheckedChange: b[1] }),
+      h(A.Checkbox, { label: 'Select all projects', description: '3 of 9 selected', checked: c[0], onCheckedChange: c[1] }),
+      h(A.Checkbox, { label: 'Point-in-time restore', description: 'Available on the Ship plan.', disabled: true })
     );
   }
 

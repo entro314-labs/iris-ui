@@ -13,7 +13,7 @@ A full-page, passkey-first login screen: a centered card on a quiet ring backdro
 const { LoginCentered } = window.Arcade;
 
 h(LoginCentered, {
-  demoEmail: 'maya@northwind.studio',
+  demoEmail: 'katerina@studio.example',
   demoCode: '482913',
   termsHref: '/terms',
   privacyHref: '/privacy',
@@ -26,7 +26,7 @@ h(LoginCentered, {
 |---|---|---|---|
 | `demoCode` | `string` | `"482913"` | The code the simulated email contains. |
 | `fullScreen` | `boolean` | `false` | Fill the viewport (100dvh, no frame) when the block is the whole page. Otherwise it is a framed 640 px tall screen that fills its container's width. |
-| `demoEmail` | `string` | `"maya@northwind.studio"` | The account a simulated passkey or single sign-on resolves to. |
+| `demoEmail` | `string` | `"katerina@studio.example"` | The account a simulated passkey or single sign-on resolves to. |
 | `termsHref` | `string` | `"#terms"` | Link for Terms in the bottom bar. |
 | `privacyHref` | `string` | `"#privacy"` | Link for Privacy in the bottom bar. |
 | `onSignIn` | `(email: string, method: "Passkey" \| "Email code" \| "Google" \| "Apple" \| "GitHub", mode: "sign-in" \| "sign-up") => void` | none | Called once the simulated sign in or sign up succeeds. |
@@ -35,7 +35,6 @@ h(LoginCentered, {
 ## Notes
 - The whole flow is simulated (passkey prompt, email, code check, providers); fork the block to call your auth backend.
 - Steps: passkey, email, code (with resend countdown), done. The top bar switch flips between sign in and sign up wording without leaving the page. Focus moves to each step's field or heading.
-- Hard-coded copy, no prop to override: the top bar shows the word "Arcade" in plain type (no icon), the passkey heading reads "Sign in to Arcade" and the sign-up done heading reads "Welcome to Arcade". The provider row always shows the official Google, Apple and GitHub marks; there is no prop to change or hide them.
+- Hard-coded copy, no prop to override: the sample product is Polaris with the workspace Launch desk. The top bar shows the word "Polaris" in plain type (no icon), the passkey heading reads "Sign in to Polaris" and the sign-up done heading reads "Welcome to Polaris". Fork the block to put your product name there. The provider row always shows the official Google, Apple and GitHub marks; there is no prop to change or hide them.
+- Focus moves to the code field when the code step opens. Status changes are announced through a polite live region.
 - Under reduced motion the ring backdrop stays still and steps cross-fade only.
-
-Source: arc-library `registry/blocks/login-centered`

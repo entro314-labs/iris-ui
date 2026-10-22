@@ -12,8 +12,8 @@ A compact, circular identity marker that shows a person's photo or their initial
 ```js
 const { Avatar } = window.Arcade;
 
-h(Avatar, { name: "Maya Lindqvist", size: "md", status: "online" });
-// <Avatar name="Jonah Reyes" src={user.photoUrl} size="lg" />
+h(Avatar, { name: "Katerina Vlachou", size: "md", status: "online" });
+h(Avatar, { name: "Stelios Antoniou", src: member.photoUrl, size: "lg" });
 ```
 
 ## Props
@@ -28,7 +28,5 @@ h(Avatar, { name: "Maya Lindqvist", size: "md", status: "online" });
 ## Notes
 - Rendered as `role="img"` with `aria-label` "Name" or "Name, online"; the initials are `aria-hidden`.
 - A photo that is still downloading fades in from a soft blur; cached photos show at once. The presence dot springs in and out, and both are instant under `prefers-reduced-motion`.
-- Reads `--border`, `--surface-muted`, `--foreground`, `--radius-pill`, `--text-xs`.
-- Images go through the library's `ArcImage` wrapper, so in a Next.js setup they follow the app's image provider.
-
-Source: arc-library `registry/components/avatar`
+- Reads `--line`, `--hover`, `--ink`, `--surface`, `--green`, `--ink-3`, `--text-xs`.
+- Photos render through `ProvidedImage`, so inside an `ArcadeProvider` they use the app's image component (such as next/image); without one they are a plain `<img>`.

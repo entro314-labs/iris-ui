@@ -3,7 +3,7 @@
 A currency amount field with live digit grouping, a currency menu, quick-add chips and minor-unit output.
 
 ## When to use
-- Budgets, top-ups, prices, payouts and spend caps.
+- Rents, budgets, prices and cheque sizes, such as a MyRoomie listing's monthly rent.
 - When you store amounts as integers in minor units (cents, yen) and want formatting handled for you.
 - Not for unitless numbers or design values; use `ScrubInput` or `Input`.
 
@@ -11,13 +11,14 @@ A currency amount field with live digit grouping, a currency menu, quick-add chi
 ```js
 const { MoneyInput } = window.Arcade;
 
-const [cents, setCents] = useState(1500);
+const [cents, setCents] = useState(42000);
 h(MoneyInput, {
-  label: 'Amount',
-  name: 'amount',
+  label: 'Monthly rent',
+  name: 'rent',
   value: cents,                 // minor units; null is empty
   onValueChange: setCents,
-  currencies: ['USD'],          // one code hides the menu
+  defaultCurrency: 'EUR',
+  currencies: ['EUR'],          // one code hides the menu
   min: 100,
   max: 100000,
   quickAdd: [5, 10, 20]         // major units
@@ -33,7 +34,7 @@ h(MoneyInput, {
 | `onValueChange` | `(value, details) => void` | – | Minor units plus `{ currency, major, formatted }` details. |
 | `currency` / `defaultCurrency` | `string` | – / `"USD"` | Controlled or initial ISO 4217 code. |
 | `onCurrencyChange` | `(currency) => void` | – | Fires on a menu pick; the amount carries over. |
-| `currencies` | `string[]` | USD, EUR, GBP, JPY, CAD, AUD, CHF, INR | Codes in the menu; one code hides it. |
+| `currencies` | `string[]` | USD, EUR, GBP, JPY, CAD, AUD, CHF, INR | Codes in the menu; one code hides it. It does not pick the currency, so pass `currency` or `defaultCurrency` with it. |
 | `min` | `number` | – | Lowest amount (minor units), checked on blur. |
 | `max` | `number` | – | Highest amount (minor units); typing past it is refused with a nudge. |
 | `quickAdd` | `number[]` | `[10, 50, 100]` | Major-unit chips; `[]` hides them. |
@@ -47,5 +48,4 @@ h(MoneyInput, {
 - The input is a spinbutton with a full currency value text; animated digits are hidden from assistive technology so readers and autofill get plain text.
 - Long amounts scale down to keep the field width stable.
 - Reduced motion removes the rolling digits, shakes and springs.
-
-Source: arc-library `registry/components/money-input`
+- `--money-input-height` (default 76px) sets the shell height; the menu opens 8px below it. Styled with the theme's `surface`, `line-strong`, `ink`, `red` (error) and `orange` (range flash) and `rounded-panel`.

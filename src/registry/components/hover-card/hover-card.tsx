@@ -5,7 +5,7 @@ import type { FocusEvent, HTMLAttributes, PointerEvent, ReactElement, ReactNode 
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useMotionValue, usePresence, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./hover-card.module.css";
+import { cn } from "@/lib/utils";
 
 const OPEN_DELAY = 500;
 const CLOSE_DELAY = 140;
@@ -25,12 +25,12 @@ let closedAt = -Infinity;
 const listeners = new Set<() => void>();
 /** One hover card is open at a time on the page. While one is open, or just after it closes, the next one opens without waiting and only fades. */
 const cards = {
-  subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
   get: () => snapshot,
   server: () => IDLE,
   warm: () => snapshot.id !== null || performance.now() - closedAt < SKIP_WINDOW,
-  open(id: string) { if (snapshot.id === id) return; snapshot = { id, instant: cards.warm() }; listeners.forEach(listener => listener()); },
-  close(id: string) { if (snapshot.id !== id) return; snapshot = IDLE; closedAt = performance.now(); listeners.forEach(listener => listener()); },
+  open: (id: string) => { if (snapshot.id === id) return; snapshot = { id, instant: cards.warm() }; listeners.forEach(listener => listener()); },
+  close: (id: string) => { if (snapshot.id !== id) return; snapshot = IDLE; closedAt = performance.now(); listeners.forEach(listener => listener()); },
 };
 
 /**
@@ -87,11 +87,12 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface({ inst
     const fade = isPresent
       ? animate(opacity, 1, { duration: reduced ? .15 : still ? .09 : .16, ease: enter })
       : animate(opacity, 0, { duration: reduced ? .1 : .12, ease: standard });
-    if (!isPresent) fade.then(() => { if (!cancelled) safeToRemove?.(); });
+    if (!isPresent) void fade.then(() => { if (!cancelled) safeToRemove?.(); });
     return () => { cancelled = true; unsubscribe(); controls.stop(); fade.stop(); };
   }, [isPresent, still, reduced, progress, x, y, scale, opacity, safeToRemove]);
 
-  return <motion.div {...props} ref={setRef} className={[styles.card, className].filter(Boolean).join(" ")} style={{ ...style, x, y, scale, opacity }}>
+  // A floating layer, so it earns the floating shadow. Transforms pivot on the placed origin, the corner nearest the trigger.
+  return <motion.div {...props} ref={setRef} className={cn("z-60 box-border w-[18.5rem] max-w-[min(18.5rem,var(--radix-popover-content-available-width,calc(100vw_-_24px)))] origin-(--radix-popover-content-transform-origin) rounded-panel border border-line bg-surface p-4 font-body tracking-body text-ink shadow-floating outline-none", className)} style={{ ...style, x, y, scale, opacity }}>
     {children}
   </motion.div>;
 });
@@ -185,20 +186,24 @@ function Portrait({ src }: { src: string }) {
   return <img ref={image} src={src} alt="" width={48} height={48} decoding="async" onLoad={event => { delete event.currentTarget.dataset.loading; }} />;
 }
 
+/** The portrait circle. Any image inside it (a URL or your own element) fills it; one still downloading fades in from a soft blur. */
+const avatarClass = "relative grid size-12 flex-none place-items-center overflow-hidden rounded-full border border-line bg-hover text-(length:--text-sm) font-medium text-ink [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:transition-[opacity,filter] [&_img]:duration-standard [&_img]:ease-enter [&_img[data-loading]]:[filter:blur(4px)] [&_img[data-loading]]:opacity-0 [&_img[data-loading]]:transition-none motion-reduce:[&_img]:transition-none motion-reduce:[&_img[data-loading]]:[filter:none]";
+
 export function HoverCardProfile({ name, role, avatar, bio, stats = [], meta }: HoverCardProfileProps) {
   const reduced = useReducedMotion() ?? false;
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join("");
   const settle = (order: number) => reduced ? {} : { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, transition: { duration: motionTokens.duration.standard, ease: enter, delay: .04 + order * motionTokens.stagger.item } };
-  return <div className={styles.profile}>
-    <motion.div className={styles.head} {...settle(0)}>
-      <span className={styles.avatar} aria-hidden="true">{typeof avatar === "string" ? <Portrait src={avatar} /> : avatar ?? <span className={styles.initials}>{initials}</span>}</span>
-      <span className={styles.identity}><span className={styles.name}>{name}</span>{role && <span className={styles.role}>{role}</span>}</span>
+  return <div className="grid gap-3">
+    <motion.div className="flex min-w-0 items-center gap-3" {...settle(0)}>
+      <span className={avatarClass} aria-hidden="true">{typeof avatar === "string" ? <Portrait src={avatar} /> : avatar ?? <span>{initials}</span>}</span>
+      <span className="grid min-w-0"><span className="truncate text-base leading-body font-medium text-ink">{name}</span>{role && <span className="truncate text-sm leading-body text-ink-2">{role}</span>}</span>
     </motion.div>
-    {bio && <motion.p className={styles.bio} {...settle(1)}>{bio}</motion.p>}
-    {stats.length > 0 && <motion.dl className={styles.stats} {...settle(2)}>
-      {stats.map(stat => <div key={stat.label} className={styles.stat}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
+    {bio && <motion.p className="m-0 text-sm leading-body text-ink-2" {...settle(1)}>{bio}</motion.p>}
+    {/* Numbers lead and labels follow, while the markup keeps label then value for screen readers. */}
+    {stats.length > 0 && <motion.dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 border-t border-line-soft pt-3" {...settle(2)}>
+      {stats.map(stat => <div key={stat.label} className="flex flex-col-reverse"><dt className="text-xs leading-body text-ink-3">{stat.label}</dt><dd className="m-0 text-base leading-body font-medium text-ink tabular-nums">{stat.value}</dd></div>)}
     </motion.dl>}
-    {meta && <motion.div className={styles.meta} {...settle(3)}>{meta}</motion.div>}
+    {meta && <motion.div className="flex items-center gap-1.5 text-xs leading-body text-ink-3 [&_svg]:flex-none" {...settle(3)}>{meta}</motion.div>}
   </div>;
 }
 

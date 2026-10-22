@@ -5,8 +5,8 @@ A chat or support thread with grouped messages, day separators, reactions, read 
 ## When to use
 - Person-to-person messaging, support conversations and team threads inside a product.
 - When delivery state, read receipts and who is typing matter.
-- `ArcChatComposer` is exported separately for a stand-alone message box (autosizing, attachments by button, paste or drop).
-- Use **CommentThread** for threaded, resolvable discussion on an object, and beautiful-ui's **ChatComposer** / **PromptBar** for AI prompt input.
+- Its composer is exported separately as `ChatComposer` for a stand-alone message box (autosizing, attachments by button, paste or drop).
+- Use **CommentThread** for threaded, resolvable discussion on an object, and **ChatPanel** / **PromptBar** for AI prompt input.
 
 ## Usage
 ```js
@@ -14,15 +14,15 @@ const { ChatThread } = window.Arcade;
 
 h("div", { style: { height: 480 } },          // the thread fills its container
   h(ChatThread, {
-    label: "Pricing launch thread",
-    participants: [{ id: "me", name: "Ellen Park" }, { id: "maya", name: "Maya Lindqvist", avatar: mayaUrl }],
+    label: "Launch desk thread",
+    participants: [{ id: "me", name: "Giulia Ferri" }, { id: "katerina", name: "Katerina Vlachou", avatar: katerinaUrl }],
     currentUserId: "me",
     defaultMessages: [
-      { id: "m1", authorId: "maya", text: "The pricing page is ready for a look.", createdAt: "2026-10-22T14:48:00Z" },
+      { id: "m1", authorId: "katerina", text: "The Q3 launch post for LinkedIn is in review.", createdAt: "2026-10-22T14:48:00Z" },
       { id: "m2", authorId: "me", text: "Reading it now.", createdAt: "2026-10-22T14:52:00Z", status: "read" }
     ],
-    readBy: { maya: "m2" },
-    typing: ["maya"],
+    readBy: { katerina: "m2" },
+    typing: ["katerina"],
     onSend: ({ text, files }) => api.send(text, files)
   })
 );
@@ -46,8 +46,6 @@ h("div", { style: { height: 480 } },          // the thread fills its container
 
 ## Notes
 - The message list is a `role="log"`; typing and new messages are announced politely. Enter sends, Shift+Enter adds a line; the reaction picker supports arrow keys and Escape.
-- The root is `height: 100%`: give the parent a fixed height. Incoming bubbles use `--surface-muted`, which is close to `--surface` in dark mode; seat the thread on `--background` (page) rather than a raised surface for clearer bubbles. The list stays pinned to the newest message and shows a "new messages" pill when something lands out of view.
+- The root is `height: 100%`: give the parent a fixed height. Incoming bubbles use `hover` in light mode and `surface` in dark mode; in dark mode seat the thread on `page` rather than `surface` so they stand out. The list stays pinned to the newest message and shows a "new messages" pill when something lands out of view.
 - Forwards a ref with `scrollToBottom(smooth?)` and `focusComposer()`.
 - Motion (bubbles, receipts, the send button morph) is reduced to fades under `prefers-reduced-motion`.
-
-Source: arc-library `registry/components/chat-thread`

@@ -19,15 +19,15 @@
   function Demo() {
     return h(React.Fragment, null,
       h(Group, { label: 'Tones' },
-        h(A.StatusPill, { tone: 'green' }, 'Deployed'),
-        h(A.StatusPill, { tone: 'accent' }, 'Running'),
-        h(A.StatusPill, { tone: 'orange' }, 'Needs review'),
+        h(A.StatusPill, { tone: 'green' }, 'Ready'),
+        h(A.StatusPill, { tone: 'accent' }, 'Backing up'),
+        h(A.StatusPill, { tone: 'orange' }, 'Verification pending'),
         h(A.StatusPill, { tone: 'red' }, 'Failed'),
-        h(A.StatusPill, { tone: 'neutral' }, 'Draft')
+        h(A.StatusPill, { tone: 'neutral' }, 'Paused')
       ),
       h(Group, { label: 'Without dot' },
-        h(A.StatusPill, { tone: 'green', dot: false }, '99.98% uptime'),
-        h(A.StatusPill, { tone: 'neutral', dot: false }, '3 of 8 complete')
+        h(A.StatusPill, { tone: 'green', dot: false }, '4.2 GiB of 10 GiB'),
+        h(A.StatusPill, { tone: 'neutral', dot: false }, '18 of 30 connections')
       )
     );
   }

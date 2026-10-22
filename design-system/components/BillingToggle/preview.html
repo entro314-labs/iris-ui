@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=280 -->
+<!-- @dsCard group="Inputs" height=304 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>BillingToggle — preview</title>
@@ -25,10 +25,10 @@
       group('With a price that rolls', h('div', { className: 'ax-plan' },
         h(A.BillingToggle, { value: period, onValueChange: setPeriod, options: [
           { value: 'monthly', label: 'Monthly' },
-          { value: 'yearly', label: 'Yearly', badge: 'Save 20%', activeBadge: 'You save $48' }
+          { value: 'yearly', label: 'Yearly', badge: 'Save 33%', activeBadge: 'You save €19.89' }
         ] }),
-        h('div', null, h('div', { className: 'ax-plan-name' }, 'Pro'), h('div', { className: 'ax-plan-sub' }, 'Unlimited projects, priority models and shared agents.')),
-        h(A.BillingPrice, { amount: yearly ? 16 : 20, was: yearly ? 20 : undefined, period: yearly ? 'per month, billed yearly' : 'per month' })
+        h('div', null, h('div', { className: 'ax-plan-name' }, 'Anasa Cloud'), h('div', { className: 'ax-plan-sub' }, '400 AI credits a month and 5 GiB of storage for your vault.')),
+        h(A.BillingPrice, { amount: yearly ? 3.33 : 4.99, was: yearly ? 4.99 : undefined, currency: '€', decimals: 2, period: yearly ? 'per month, billed yearly' : 'per month' })
       )),
       group('Default options, large', h(A.BillingToggle, { size: 'lg', value: p2, onValueChange: setP2 }))
     );

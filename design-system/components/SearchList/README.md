@@ -12,10 +12,10 @@ A compact command-search panel: a field, a live-filtered result list with a glid
 const { SearchList } = window.Arcade;
 
 h(SearchList, {
-  items: ['Summarize this week’s tickets', 'Find churn-risk accounts', 'Draft release notes', 'Compare plan usage'],
+  items: ['Invoice-2026-09.pdf', 'Lease notes.md', 'lease-template.docx', 'Deposit receipt.pdf'],
   labels: {
-    placeholder: 'Search commands…',
-    ariaLabel: 'Search commands',
+    placeholder: 'Search files…',
+    ariaLabel: 'Search files',
     emptyTitle: 'No results found',
     emptyHint: 'Adjust your search to try again',
   },
@@ -25,7 +25,7 @@ h(SearchList, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `string[]` | 7 demo commands | The searchable entries. Each string is also its React key, so keep them unique. |
+| `items` | `string[]` | 7 notdocs documents and actions | The searchable entries. Each string is also its React key, so keep them unique. |
 | `labels` | `{ placeholder: string; ariaLabel: string; emptyTitle: string; emptyHint: string }` | demo copy | Field and empty-state copy. This is a whole object, not a partial: pass all four keys. |
 | `variant` | `string` | — | Accepted for gallery parity. It has no effect. |
 
@@ -35,5 +35,3 @@ h(SearchList, {
 - Clicking a result writes it into the field. There is no selection callback, so fork or wrap the component to act on a pick.
 - The clear button (×) has an `aria-label`. Results are buttons inside a `GlideMenu`, so the highlight follows both hover and focus.
 - The panel is at most 288px wide with a 248px minimum height. Reads `--surface`, `--line`, `--hover`, `--inset`, `--ink` and `--ink-3`.
-
-Source: beautiful-ui `components/primitives/SearchList.tsx`

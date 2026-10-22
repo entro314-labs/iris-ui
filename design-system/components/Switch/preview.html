@@ -1,41 +1,28 @@
-<!-- @dsCard group="Inputs" height=285 -->
+<!-- @dsCard group="Inputs" height=220 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Switch — preview</title>
 <style>
   body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-row { display: flex; gap: 24px; align-items: center; }
-  .ax-list { width: 360px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .ax-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; }
-  .ax-item + .ax-item { border-top: 1px solid var(--line); }
-  .ax-title { font: 500 13.5px/1.35 var(--font-body); color: var(--ink); }
-  .ax-sub { font: 400 12.5px/1.4 var(--font-body); color: var(--ink-3); }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-list { display: grid; gap: 4px; justify-items: start; }
 </style>
 </head>
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState;
-  function Setting(props) {
-    var s = useState(props.on), on = s[0], setOn = s[1];
-    return h('div', { className: 'ax-item' },
-      h('div', null, h('div', { className: 'ax-title' }, props.title), h('div', { className: 'ax-sub' }, props.sub)),
-      h(A.Switch, { checked: on, onChange: setOn, label: props.title }));
-  }
+
   function Demo() {
-    var a = useState(true), x = a[0], setX = a[1];
-    var b = useState(false), y = b[0], setY = b[1];
-    return h(React.Fragment, null,
-      h('span', { className: 'ax-label' }, 'On and off'),
-      h('div', { className: 'ax-row' }, h(A.Switch, { checked: x, onChange: setX, label: 'Auto-save' }), h(A.Switch, { checked: y, onChange: setY, label: 'Offline mode' })),
-      h('span', { className: 'ax-label' }, 'In a settings list'),
-      h('div', { className: 'ax-list' },
-        h(Setting, { title: 'Web search', sub: 'Let the assistant browse for sources', on: true }),
-        h(Setting, { title: 'Memory', sub: 'Remember preferences across chats', on: false }))
+    var a = useState(true), b = useState(false);
+    return h('div', { className: 'ax-list' },
+      h(A.Switch, { label: 'Pause the project when idle', checked: a[0], onCheckedChange: a[1] }),
+      h(A.Switch, { label: 'Confirm before destructive work', checked: b[0], onCheckedChange: b[1] }),
+      h(A.Switch, { label: 'Verified TLS (always on)', defaultChecked: true, disabled: true }),
+      h(A.Switch, { label: 'Postgres 19 beta', disabled: true })
     );
   }
+
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>
 </body>

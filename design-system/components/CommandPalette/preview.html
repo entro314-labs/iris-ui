@@ -24,15 +24,15 @@
     return h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: paths[name] }));
   }
   var items = [
-    { id: 'new-chat', label: 'New conversation', group: 'Actions', icon: Icon('plus'), shortcut: '⌘ N' },
-    { id: 'new-doc', label: 'Create document', description: 'Start from a blank page', group: 'Actions', icon: Icon('file'), shortcut: '⌘ D' },
-    { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: Icon('user'), keywords: ['member', 'share'] },
-    { id: 'settings', label: 'Workspace settings', group: 'Navigate', icon: Icon('gear'), shortcut: '⌘ ,' },
-    { id: 'keys', label: 'API keys', description: 'Create and rotate keys', group: 'Navigate', icon: Icon('key') },
+    { id: 'new-page', label: 'New page', group: 'Actions', icon: Icon('plus'), shortcut: '⌘ N' },
+    { id: 'new-task', label: 'New task', description: 'Starts in todo', group: 'Actions', icon: Icon('file'), shortcut: '⌘ D' },
+    { id: 'agent', label: 'Connect an agent', group: 'Actions', icon: Icon('user'), keywords: ['mcp', 'cli'] },
+    { id: 'settings', label: 'Project settings', group: 'Navigate', icon: Icon('gear'), shortcut: '⌘ ,' },
+    { id: 'tokens', label: 'Project tokens', description: 'Create and rotate tokens', group: 'Navigate', icon: Icon('key') },
     { id: 'theme', label: 'Toggle dark mode', group: 'Preferences', icon: Icon('moon'), shortcut: '⇧ ⌘ L' }
   ];
   function Demo() {
-    return h('div', { className: 'ax-wrap' }, h(A.CommandPalette, { items: items, placeholder: 'Search commands and pages' }));
+    return h('div', { className: 'ax-wrap' }, h(A.CommandPalette, { items: items, placeholder: 'Search documents and commands' }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>

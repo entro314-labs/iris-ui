@@ -3,7 +3,7 @@
 A trail of links that shows where the current page sits in a hierarchy and lets people step back up it.
 
 ## When to use
-- Nested structures three or more levels deep: projects, folders, runs, settings sections.
+- Nested structures three or more levels deep: projects, folders, documents, settings sections.
 - Drill-down views held in local state, where each crumb is a button instead of a link.
 - Not for steps in a flow: use `Stepper`. Not as the only navigation on a page with a shallow hierarchy.
 
@@ -13,8 +13,8 @@ const { Breadcrumb } = window.Arcade;
 
 h(Breadcrumb, { items: [
   { label: 'Projects', href: '/projects' },
-  { label: 'Atlas', href: '/projects/atlas' },
-  { label: 'Run 482' }
+  { label: 'notdocs', href: '/projects/notdocs' },
+  { label: 'Seat-based pricing' }
 ] });
 ```
 
@@ -28,8 +28,6 @@ Each non-final crumb renders as a link when it has `href`, as a button when it h
 
 ## Notes
 - Renders `nav > ol`; the last crumb gets `aria-current="page"`. Separators are decorative chevrons hidden from assistive tech.
-- Links render through the Arc link component (a plain `<a>` by default), so a router link can be supplied by the Arc provider.
+- Links render through `ProvidedLink` (a plain `<a>` by default), so a router link can be supplied through the Iris UI provider.
 - Crumbs present on first render stay still; crumbs added later slide in from the previous one, and removed crumbs fade out. Reduced motion skips the movement.
-- Reads `--text-secondary`, `--text-muted`, `--accent-strong` (current page), `--border-strong`.
-
-Source: arc-library `registry/components/breadcrumb`
+- Reads `--ink-2`, `--ink-3`, `--accent-ink` (current page), `--line-strong`.

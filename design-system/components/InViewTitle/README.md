@@ -11,9 +11,9 @@ A section title that reveals itself once it scrolls into view, in one of five st
 ```jsx
 const { InViewTitle } = window.Arcade;
 
-<InViewTitle text="Everything your team shipped" />
-<InViewTitle variant="line" lines={["Plans that", "stay current"]} text="Plans that stay current" as="h3" />
-<InViewTitle variant="wipe" text="From draft to done" once={false} />
+<InViewTitle text="Every contact. One record." />
+<InViewTitle variant="line" lines={["One Postgres", "per cell"]} text="One Postgres per cell" as="h3" />
+<InViewTitle variant="wipe" text="One letter on stage" once={false} />
 ```
 
 ## Props
@@ -31,6 +31,4 @@ const { InViewTitle } = window.Arcade;
 - Reveals when 45% of the title is in view. Titles already above the viewport show immediately, and server-rendered titles appear on their own after 2.4s if scripts are slow.
 - The heading carries `aria-label={text}`; animated parts are `aria-hidden`.
 - Reduced motion shows the title at once with no transform, blur or mask.
-- Font size and weight come from your styles; colour defaults to `--foreground`.
-
-Source: arc-library `registry/components/in-view-title`
+- Font size and weight come from your styles; colour defaults to `--ink`.

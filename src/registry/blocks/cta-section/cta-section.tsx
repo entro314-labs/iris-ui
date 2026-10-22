@@ -7,8 +7,8 @@ import { ArrowRight, Check, X } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { motionTokens } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 import { ctaCopy, ctaFaces, ctaSetup, type CtaAction } from "./cta-section-data";
-import styles from "./cta-section.module.css";
 
 export type { CtaAction } from "./cta-section-data";
 export type CtaVariant = "centered" | "split" | "banner";
@@ -38,17 +38,36 @@ type Bezier = [number, number, number, number];
 const enter = [...motionTokens.ease.enter] as Bezier;
 const standard = [...motionTokens.ease.standard] as Bezier;
 
+/* Container breakpoints of the `cta` container, matching the old 860 px and 560 px steps. */
+const title = "m-0 font-display text-[length:clamp(1.875rem,1rem_+_3.4cqi,var(--text-4xl))] font-medium leading-display tracking-display text-balance";
+const description = "m-0 text-lg leading-body text-ink-2 text-pretty @max-[560px]/cta:text-base";
+const actions = "flex flex-wrap gap-3 @max-[560px]/cta:w-full @max-[560px]/cta:flex-col @max-[560px]/cta:*:w-full";
+/** The arrow leans forward while its action is hovered. */
+const arrowClass = "transition-transform duration-fast ease-standard group-hover/action:translate-x-[3px] motion-reduce:transition-none";
+/** Faces overlap a little and sit on a ring of the surface they rest on. */
+const faceImage = "-ml-1.5 block rounded-full border-2 border-surface object-cover";
+
 /** A link, a callback, or (with neither) a button that confirms in place, so previews always answer a click. */
 function Action({ action, variant, size = "lg", arrow }: { action: CtaAction; variant: "primary" | "secondary"; size?: "sm" | "md" | "lg"; arrow?: boolean }) {
   const [confirmed, setConfirmed] = useState(false);
   if (action.href) {
-    return <a className={styles.linkAction} data-variant={variant} data-size={size} href={action.href}>
-      {action.label}{arrow && <ArrowRight className={styles.arrow} size={16} strokeWidth={2} aria-hidden="true" />}
+    return <a
+      className={cn(
+        "group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-control border border-transparent px-5 text-sm/[inherit] font-medium no-underline",
+        "[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]",
+        size === "sm" && "h-control-sm px-3.5",
+        variant === "primary" ? "bg-ink text-page" : "border-line bg-surface text-ink",
+      )}
+      data-variant={variant}
+      data-size={size}
+      href={action.href}
+    >
+      {action.label}{arrow && <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />}
     </a>;
   }
   const simulated = !action.onClick;
   return <Button
-    className={styles.action}
+    className="group/action"
     variant={variant}
     size={size}
     aria-live={simulated ? "polite" : undefined}
@@ -56,9 +75,15 @@ function Action({ action, variant, size = "lg", arrow }: { action: CtaAction; va
   >
     {confirmed
       ? <><Check size={16} strokeWidth={2.25} aria-hidden="true" />{action.confirmedLabel ?? action.label}</>
-      : <>{action.label}{arrow && <ArrowRight className={styles.arrow} size={16} strokeWidth={2} aria-hidden="true" />}</>}
+      : <>{action.label}{arrow && <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />}</>}
   </Button>;
 }
+
+/** The setup card's two status words share one grid cell and cross-fade with a small rise. */
+const status = (on: boolean) => cn(
+  "[grid-area:1/1] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-enter),filter_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none",
+  on ? "opacity-100 [filter:blur(0)] [transform:none]" : "opacity-0 [filter:blur(2px)] [transform:translateY(4px)]",
+);
 
 /** A setup card that ticks through its steps once it scrolls into view. */
 function SetupVisual({ reduced }: { reduced: boolean }) {
@@ -67,6 +92,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
   const total = ctaSetup.steps.length;
   const [step, setStep] = useState(0);
   const shown = reduced ? total : step;
+  const ready = shown === total;
 
   useEffect(() => {
     if (!inView || reduced) return;
@@ -74,25 +100,39 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
     return () => timers.forEach(window.clearTimeout);
   }, [inView, reduced]);
 
-  return <div ref={ref} className={styles.setup} aria-hidden="true" data-done={shown === total ? "" : undefined}>
-    <div className={styles.setupHead}>
-      <span className={styles.workspaceMark}>{ctaSetup.workspace.charAt(0)}</span>
-      <span className={styles.setupTitle}>{ctaSetup.workspace}</span>
-      <span className={styles.setupStatus}>
-        <span data-shown={shown < total ? "" : undefined}>Setting up</span>
-        <span data-shown={shown === total ? "" : undefined}>Ready</span>
+  return <div ref={ref} className="w-[min(100%,360px)] overflow-hidden rounded-panel border border-line bg-surface shadow-raised" aria-hidden="true" data-done={ready ? "" : undefined}>
+    <div className="flex items-center gap-2.5 px-[18px] pt-4 pb-3.5">
+      <span className="grid size-7 flex-none place-items-center rounded-control bg-ink text-sm/[inherit] font-medium text-page">{ctaSetup.workspace.charAt(0)}</span>
+      <span className="text-sm/[inherit] font-medium">{ctaSetup.workspace}</span>
+      <span className="ml-auto inline-grid justify-items-end text-xs/[inherit] text-ink-3">
+        <span className={status(!ready)} data-shown={!ready ? "" : undefined}>Setting up</span>
+        <span className={cn(status(ready), ready && "font-medium text-green")} data-shown={ready ? "" : undefined}>Ready</span>
       </span>
     </div>
-    <div className={styles.progress}><span style={{ transform: `scaleX(${shown / total})` }} /></div>
-    <ol className={styles.steps}>
+    <div className="mx-[18px] h-0.5 overflow-hidden rounded-[1px] bg-line"><span className="block h-full origin-left bg-green transition-transform duration-considered ease-(--ease-in-out) motion-reduce:transition-none" style={{ transform: `scaleX(${shown / total})` }} /></div>
+    <ol className="m-0 grid list-none gap-0.5 px-2 pt-2.5 pb-3">
       {ctaSetup.steps.map((label, index) => {
         const done = index < shown;
-        return <li key={label} className={styles.step} data-done={done ? "" : undefined} data-active={index === shown ? "" : undefined}>
-          <span className={styles.stepMark}><Check size={12} strokeWidth={2.75} /></span>
-          <span className={styles.stepLabel}>{label}</span>
-          {index === total - 1 && <span className={styles.stepFaces}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {ctaSetup.faces.map((src, face) => <img key={src} src={src} alt="" width={22} height={22} style={{ transitionDelay: `${face * 60}ms` }} />)}
+        const active = index === shown;
+        return <li key={label} className={cn("flex min-h-11 items-center gap-3 rounded-[14px] px-2.5 text-sm/[inherit] transition-[color,background-color] duration-standard ease-standard motion-reduce:transition-none", active ? "bg-hover text-ink" : done ? "text-ink" : "text-ink-3")} data-done={done ? "" : undefined} data-active={active ? "" : undefined}>
+          <span className={cn(
+            "relative grid size-5 flex-none place-items-center rounded-full border-[1.5px] transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:transition-none",
+            done ? "border-solid border-green bg-green text-page" : active ? "border-solid border-ink-3 text-transparent" : "border-dashed border-line-strong text-transparent",
+          )}>
+            <Check className={cn("[transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", done ? "opacity-100 [transform:scale(1)]" : "opacity-0 [transform:scale(.5)]")} size={12} strokeWidth={2.75} />
+          </span>
+          <span className="min-w-0 truncate">{label}</span>
+          {index === total - 1 && <span className="ml-auto flex pl-1.5">
+            {/* oxlint-disable-next-line nextjs/no-img-element -- tiny inline SVG avatars; next/image adds nothing for data URIs */}
+            {ctaSetup.faces.map((src, face) => <img
+              key={src}
+              className={cn(faceImage, "size-[22px] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none", done || active ? "opacity-100 [transform:none]" : "opacity-0 [transform:translateX(-6px)_scale(.9)]")}
+              src={src}
+              alt=""
+              width={22}
+              height={22}
+              style={{ transitionDelay: `${face * 60}ms` }}
+            />)}
           </span>}
         </li>;
       })}
@@ -102,9 +142,9 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
 
 function Faces({ faces }: { faces: string[] }) {
   if (!faces.length) return null;
-  return <span className={styles.faces} aria-hidden="true">
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    {faces.slice(0, 4).map(src => <img key={src} src={src} alt="" width={26} height={26} />)}
+  return <span className="flex pl-1.5" aria-hidden="true">
+    {/* oxlint-disable-next-line nextjs/no-img-element -- avatar URLs come from the consumer and may be on any origin, which next/image would reject */}
+    {faces.slice(0, 4).map(src => <img key={src} className={cn(faceImage, "size-[26px]")} src={src} alt="" width={26} height={26} />)}
   </span>;
 }
 
@@ -114,8 +154,8 @@ function Faces({ faces }: { faces: string[] }) {
  */
 export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaSection({
   variant = "centered",
-  title,
-  description,
+  title: titleProp,
+  description: descriptionProp,
   primaryAction,
   secondaryAction,
   note,
@@ -129,28 +169,28 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
   const reduced = !!useReducedMotion();
   const [open, setOpen] = useState(true);
   const copy = ctaCopy[variant];
-  const heading = title ?? copy.title;
-  const text = description ?? copy.description;
+  const heading = titleProp ?? copy.title;
+  const text = descriptionProp ?? copy.description;
   const primary = primaryAction ?? copy.primary;
   const secondary = secondaryAction === null ? null : secondaryAction ?? ("secondary" in copy ? copy.secondary : undefined);
-  const classes = [styles.cta, className].filter(Boolean).join(" ");
+  const classes = cn("@container/cta bg-page font-body tracking-body text-ink", className);
 
   if (variant === "banner") {
     return <section ref={ref} className={classes} data-variant="banner" aria-labelledby={`${id}-title`}>
       <AnimatePresence initial={false} onExitComplete={onDismiss}>
         {open && <motion.div
           key="banner"
-          className={styles.bannerWrap}
+          className="overflow-hidden"
           exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, height: 0, transition: { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: standard } } }}
         >
-          <div className={styles.bannerPad}><div className={styles.banner}>
-            <p className={styles.bannerText}>
-              <strong id={`${id}-title`}>{heading}</strong>
-              <span>{text}</span>
+          <div className="mx-auto max-w-[calc(1120px_+_2*var(--space-8))] px-8 py-6 @max-[560px]/cta:p-4"><div className="flex items-center justify-between gap-4 rounded-[20px] border border-line bg-surface py-2.5 pr-2.5 pl-5 @max-[560px]/cta:flex-col @max-[560px]/cta:items-start @max-[560px]/cta:p-4">
+            <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-body">
+              <strong id={`${id}-title`} className="font-medium">{heading}</strong>
+              <span className="text-ink-2">{text}</span>
             </p>
-            <div className={styles.bannerActions}>
+            <div className="flex flex-none items-center gap-1 @max-[560px]/cta:w-full @max-[560px]/cta:justify-between">
               <Action action={primary} variant="primary" size="sm" arrow />
-              {onDismiss !== undefined && <button type="button" className={styles.dismiss} aria-label="Dismiss" onClick={() => setOpen(false)}>
+              {onDismiss !== undefined && <button type="button" className="grid size-control-sm cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]" aria-label="Dismiss" onClick={() => setOpen(false)}>
                 <X size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>}
             </div>
@@ -163,20 +203,20 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
   if (variant === "split") {
     const list = points ?? ctaCopy.split.points;
     return <section ref={ref} className={classes} data-variant="split" aria-labelledby={`${id}-title`}>
-      <div className={styles.split}>
-        <div className={styles.splitCopy}>
-          <h2 id={`${id}-title`} className={styles.title}>{heading}</h2>
-          <p className={styles.description}>{text}</p>
-          {list.length > 0 && <ul className={styles.points}>
-            {list.map(point => <li key={point}><Check size={16} strokeWidth={2} aria-hidden="true" />{point}</li>)}
+      <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-16 px-8 py-24 @max-[860px]/cta:grid-cols-[minmax(0,1fr)] @max-[860px]/cta:gap-10 @max-[860px]/cta:py-16 @max-[560px]/cta:px-4 @max-[560px]/cta:py-12">
+        <div className="grid justify-items-start gap-4">
+          <h2 id={`${id}-title`} className={title}>{heading}</h2>
+          <p className={description}>{text}</p>
+          {list.length > 0 && <ul className="mt-2 mb-0 grid list-none gap-2 p-0">
+            {list.map(point => <li key={point} className="flex items-center gap-3 text-sm/[inherit] text-ink-2"><Check className="flex-none text-green" size={16} strokeWidth={2} aria-hidden="true" />{point}</li>)}
           </ul>}
-          <div className={styles.actions}>
+          <div className={cn(actions, "mt-4")}>
             <Action action={primary} variant="primary" arrow />
             {secondary && <Action action={secondary} variant="secondary" />}
           </div>
         </div>
         <motion.div
-          className={styles.stage}
+          className="grid min-h-[380px] place-items-center rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_55%,var(--surface))] p-8 @max-[860px]/cta:min-h-[320px] @max-[560px]/cta:rounded-[28px] @max-[560px]/cta:p-5"
           initial={reduced ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: .35 }}
@@ -190,15 +230,15 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
 
   const small = note ?? ctaCopy.centered.note;
   return <section ref={ref} className={classes} data-variant="centered" aria-labelledby={`${id}-title`}>
-    <div className={styles.centeredWrap}>
-      <div className={styles.centered}>
-        <h2 id={`${id}-title`} className={styles.title}>{heading}</h2>
-        <p className={styles.description}>{text}</p>
-        <div className={styles.actions}>
+    <div className="mx-auto max-w-[1120px] px-8 py-16 @max-[560px]/cta:px-4 @max-[560px]/cta:py-10">
+      <div className="grid justify-items-center gap-4 rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_45%,var(--surface))] px-8 py-24 text-center @max-[560px]/cta:rounded-[28px] @max-[560px]/cta:px-5 @max-[560px]/cta:py-16">
+        <h2 id={`${id}-title`} className={cn(title, "max-w-[18ch]")}>{heading}</h2>
+        <p className={cn(description, "max-w-[34rem]")}>{text}</p>
+        <div className={cn(actions, "mt-4 justify-center")}>
           <Action action={primary} variant="primary" arrow />
           {secondary && <Action action={secondary} variant="secondary" />}
         </div>
-        {(small || faces.length > 0) && <p className={styles.note}><Faces faces={faces} />{small}</p>}
+        {(small || faces.length > 0) && <p className="mt-3 mb-0 inline-flex flex-wrap items-center justify-center gap-3 text-sm/[inherit] text-ink-3"><Faces faces={faces} />{small}</p>}
       </div>
     </div>
   </section>;
@@ -244,13 +284,13 @@ export function CtaSectionBlock() {
   const { content, height } = useFrameHeight(view, reduced);
   // The first layout appears as is; later layouts fade in while the frame springs to their height.
   const [changed, setChanged] = useState(false);
-  return <div className={styles.preview}>
+  return <div className="grid w-full justify-items-center gap-4">
     <SegmentedControl label="Call to action layout" options={variantOptions} value={variant} onValueChange={next => { setChanged(true); setVariant(next as CtaVariant); setDismissed(false); }} />
-    <motion.div className={styles.frame} style={{ height }}>
+    <motion.div className="w-full overflow-hidden rounded-[20px] border border-line bg-page" style={{ height }}>
       <div ref={content}>
         <motion.div key={view} initial={reduced || !changed ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionTokens.duration.standard, ease: standard }}>
           {showRestore
-            ? <div className={styles.restore}><Button variant="secondary" size="sm" onClick={() => setDismissed(false)}>Show the banner again</Button></div>
+            ? <div className="grid min-h-[104px] place-items-center p-6"><Button variant="secondary" size="sm" onClick={() => setDismissed(false)}>Show the banner again</Button></div>
             : <CtaSection variant={variant} onDismiss={variant === "banner" ? () => { setChanged(true); setDismissed(true); } : undefined} />}
         </motion.div>
       </div>

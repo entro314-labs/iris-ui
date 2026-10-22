@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, use
 import type { MotionValue } from "motion/react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./card-stack.module.css";
+import { cn } from "@/lib/utils";
 
 export type CardDecision = "left" | "right";
 
@@ -34,6 +34,15 @@ export interface CardStackProps<T> {
   renderEmpty?: (reset: () => void) => ReactNode;
   className?: string;
 }
+
+/** Keyboard focus on the stage outlines the top card (or the empty state) instead of the whole stage. */
+const stageFocus = "group-focus-visible/stage:[outline:2px_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] group-focus-visible/stage:outline-offset-3";
+const control = "inline-flex min-h-control-md cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface px-4 text-sm leading-body font-medium whitespace-nowrap text-ink transition-[background-color,border-color,color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-aria-disabled:bg-hover active:not-aria-disabled:bg-hover aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 motion-reduce:transition-none [&_svg]:flex-none";
+/** The approving action follows the selected accent. On the narrowest screens Undo keeps its icon and its accessible name, so all three controls stay on one row. */
+const tones = {
+  primary: "border-accent bg-accent text-on-accent hover:not-aria-disabled:border-accent-ink hover:not-aria-disabled:bg-accent-ink active:not-aria-disabled:border-accent-ink active:not-aria-disabled:bg-accent-ink",
+  quiet: "border-transparent bg-transparent text-ink-2 hover:not-aria-disabled:text-ink max-[22.5rem]:w-control-md max-[22.5rem]:p-0",
+} as const;
 
 type Point = { x: number; y: number };
 type Exit = Point & { tilt: number };
@@ -213,10 +222,13 @@ function StackCard({ id, depth, decision, returnFrom, interactive, zIndex, label
   }
 
   const flying = decision !== null;
-  return <motion.div className={styles.slot} style={{ zIndex, scale, y: lower, opacity: presence }} aria-hidden={interactive ? undefined : true} inert={!interactive}>
+  // Cards returning to the back of the stack carry no verdict.
+  const stamp = cn("pointer-events-none absolute top-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-2.5 text-sm/[inherit] font-medium whitespace-nowrap text-ink", !interactive && !flying && "invisible");
+  return <motion.div className="pointer-events-none absolute inset-x-0 top-0 h-(--card-height) origin-bottom" style={{ zIndex, scale, y: lower, opacity: presence }} aria-hidden={interactive ? undefined : true} inert={!interactive}>
     <motion.div
       ref={cardRef}
-      className={styles.card}
+      // Resting cards sit flat on their borders; a card in the hand or in flight floats and casts a shadow.
+      className={cn("pointer-events-auto absolute inset-0 touch-pan-y rounded-surface select-none [-webkit-tap-highlight-color:transparent] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:opacity-0 before:shadow-floating before:transition-opacity before:duration-fast before:ease-standard before:content-[''] data-dragging:cursor-grabbing data-dragging:before:opacity-100 data-flying:before:opacity-100 motion-reduce:before:transition-none", interactive ? cn("cursor-grab", stageFocus) : "pointer-events-none")}
       style={{ x, y, rotate, opacity }}
       data-top={interactive ? "" : undefined}
       data-flying={flying ? "" : undefined}
@@ -227,19 +239,19 @@ function StackCard({ id, depth, decision, returnFrom, interactive, zIndex, label
       onPointerUp={up}
       onPointerCancel={up}
     >
-      <div className={styles.face}>
+      <div className="relative h-full overflow-hidden rounded-[inherit] border border-line bg-surface text-ink">
         {children}
-        <motion.span className={styles.shade} style={{ opacity: shade }} aria-hidden="true" />
+        <motion.span className="pointer-events-none absolute inset-0 bg-[oklch(0%_0_0/.035)] dark:bg-[oklch(0%_0_0/.22)]" style={{ opacity: shade }} aria-hidden="true" />
       </div>
-      <motion.span className={styles.stamp} data-side="right" style={{ opacity: keep }} aria-hidden="true"><Check size={16} strokeWidth={2} />{labels.right}</motion.span>
-      <motion.span className={styles.stamp} data-side="left" style={{ opacity: pass }} aria-hidden="true"><X size={16} strokeWidth={2} />{labels.left}</motion.span>
+      <motion.span className={cn(stamp, "left-4 border-[color-mix(in_oklab,var(--green)_32%,var(--line))] bg-[color-mix(in_oklab,var(--green)_9%,var(--surface))] [&_svg]:text-green")} data-side="right" style={{ opacity: keep }} aria-hidden="true"><Check size={16} strokeWidth={2} />{labels.right}</motion.span>
+      <motion.span className={cn(stamp, "right-4 [&_svg]:text-ink-2")} data-side="left" style={{ opacity: pass }} aria-hidden="true"><X size={16} strokeWidth={2} />{labels.left}</motion.span>
     </motion.div>
   </motion.div>;
 }
 
 function Control({ children, onClick, disabled, reduced, tone }: { children: ReactNode; onClick: () => void; disabled: boolean; reduced: boolean; tone?: "primary" | "quiet" }) {
   // aria-disabled keeps focus on the button when the stack runs out, instead of dropping it to the page.
-  return <motion.button type="button" className={styles.control} data-tone={tone} aria-disabled={disabled || undefined} onClick={() => { if (!disabled) onClick(); }} whileTap={{ scale: reduced || disabled ? 1 : .97 }} transition={motionTokens.spring.snappy}>{children}</motion.button>;
+  return <motion.button type="button" className={cn(control, tone && tones[tone])} data-tone={tone} aria-disabled={disabled || undefined} onClick={() => { if (!disabled) onClick(); }} whileTap={{ scale: reduced || disabled ? 1 : .97 }} transition={motionTokens.spring.snappy}>{children}</motion.button>;
 }
 
 /** Renders a custom empty state; the reset handler travels as a prop so render never touches the stack's refs. */
@@ -327,8 +339,9 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
   const rendered = items.filter(item => windowKeys.has(getKey(item)) || flying.includes(getKey(item)));
   const empty = position >= items.length && flying.length === 0;
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")}>
-    <div className={styles.stage} role="group" aria-roledescription="card stack" aria-label={label} aria-describedby={hintId} tabIndex={0} onKeyDown={key}>
+  return <div className={cn("grid w-full justify-items-center gap-5 font-body tracking-body [--card-height:19rem] [--stack-peek:24px] max-[26rem]:gap-4 max-[26rem]:[--card-height:17.5rem]", className)}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the stack is one focusable widget decided with the arrow keys; <fieldset> would add form semantics */}
+    <div className="group/stage relative isolate h-[calc(var(--card-height)_+_var(--stack-peek))] w-[min(100%,20rem)] outline-none focus-visible:[--focus-outline-width:0px]" role="group" aria-roledescription="card stack" aria-label={label} aria-describedby={hintId} tabIndex={0} onKeyDown={key}>
       {rendered.map(item => {
         const id = getKey(item), index = items.indexOf(item), decision = decided.get(id) ?? null;
         const depth = decision ? 0 : index - position;
@@ -351,21 +364,22 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
         >{renderCard(item)}</StackCard>;
       })}
       <AnimatePresence initial={false}>
-        {empty && <motion.div key="empty" className={styles.empty} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? reducedFade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
+        {empty && <motion.div key="empty" className={cn("absolute inset-x-0 top-0 grid h-(--card-height) place-content-center justify-items-center gap-3 rounded-surface border border-line bg-surface p-6 text-center", stageFocus)} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? reducedFade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
           {renderEmpty ? <EmptySlot render={renderEmpty} onReset={reset} /> : <>
-            <p className={styles.emptyTitle}>All cards reviewed</p>
-            <button type="button" className={styles.control} onClick={reset}><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />Start over</button>
+            <p className="m-0 text-base/[inherit] font-medium">All cards reviewed</p>
+            <button type="button" className={control} onClick={reset}><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />Start over</button>
           </>}
         </motion.div>}
       </AnimatePresence>
     </div>
-    <div className={styles.controls}>
+    <div className="flex flex-wrap justify-center gap-2 max-[26rem]:flex-nowrap">
       <Control onClick={() => decide("left")} disabled={!top} reduced={reduced}><X size={16} strokeWidth={1.75} aria-hidden="true" />{labels.left}</Control>
-      <Control onClick={undo} disabled={!history.length} reduced={reduced} tone="quiet"><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /><span className={styles.controlLabel}>Undo</span></Control>
+      <Control onClick={undo} disabled={!history.length} reduced={reduced} tone="quiet"><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /><span className="max-[22.5rem]:sr-only">Undo</span></Control>
       <Control onClick={() => decide("right")} disabled={!top} reduced={reduced} tone="primary"><Check size={16} strokeWidth={1.75} aria-hidden="true" />{labels.right}</Control>
     </div>
-    <p id={hintId} className={styles.srOnly}>Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes the last decision.</p>
-    <p className={styles.srOnly} role="status" aria-live="polite">{message}</p>
+    <p id={hintId} className="sr-only">Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes the last decision.</p>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+    <p className="sr-only" role="status" aria-live="polite">{message}</p>
   </div>;
 }
 

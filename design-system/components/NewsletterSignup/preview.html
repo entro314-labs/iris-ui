@@ -21,24 +21,24 @@
     return { number: n, date: date, subject: subject, stories: titles.map(function (t, i) { return { title: t[0], minutes: t[1], image: thumb(n + i) }; }) };
   }
   var publication = {
-    name: 'Arcade Notes',
-    upcoming: issue(42, 'Friday, October 23', 'Prompts that hold up after the demo', [['Writing prompts your teammates can reuse', 5], ['When an answer should say it does not know', 4], ['A checklist for connecting a new source', 6]]),
+    name: 'Kumbatio notes',
+    upcoming: issue(42, 'Friday, 23 Oct', 'Rest is empty, never an alarm', [['What a screen shows when the level is Rest', 5], ['Deferral as a strategy, not a failure', 4], ['Five levels, one shared library', 6]]),
     recent: [
-      issue(41, 'Friday, October 16', 'Citations people actually click', [['Showing the passage, not just the link', 4], ['Ranking sources by trust', 5], ['What we cut from the answer card', 3]]),
-      issue(40, 'Friday, October 9', 'Agents that ask before they act', [['Confirm steps without slowing people down', 5], ['Undo for actions in other apps', 4], ['Logs that read like a diary', 3]]),
-      issue(39, 'Friday, October 2', 'Measuring answer quality', [['Building an eval set from real tickets', 6], ['Grading with rubrics, not vibes', 4], ['Catching regressions before release', 5]])
+      issue(41, 'Friday, 16 Oct', 'Reading a day as a demand ledger', [['A reply-all thread of 41 asks for 40 min', 4], ['Counting attention in minutes', 5], ['Why a shipping notice still costs 2 min', 3]]),
+      issue(40, 'Friday, 9 Oct', 'Interfaces that show less on a Low day', [['The ui-visibility strategy in practice', 5], ['Notifications that wait for a fuller day', 4], ['Interaction forgiveness and undo', 3]]),
+      issue(39, 'Friday, 2 Oct', 'Productive hours fit inside work hours', [['ph \u2264 wh, explained on one page', 6], ['Planning at Peak, reviewing at Low', 4], ['Demand admission for mixed teams', 5]])
     ]
   };
   function Demo() {
     return h('div', { className: 'ax-frame' }, h(A.NewsletterSignup, {
       variant: 'inline',
-      title: 'Five minutes on building with AI, every Friday',
-      description: 'Three links worth your time and one short essay on making AI features people trust.',
+      title: 'Five minutes on humane work design, every Friday',
+      description: 'One short essay and three notes on software that adapts to changing capacity.',
       placeholder: 'you@company.com',
       buttonLabel: 'Subscribe',
       privacyNote: 'No tracking pixels. Unsubscribe with one click.',
       privacyLink: { label: 'Privacy policy', href: '#privacy' },
-      readers: { count: 8420, faces: [] },
+      readers: { count: 1240, faces: [] },
       publication: publication,
       onSubscribe: function () { return new Promise(function (r) { setTimeout(r, 700); }); }
     }));

@@ -18,21 +18,21 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
   var BINDINGS = [
-    { shortcut: 'mod+k', label: 'Open command menu' },
-    { shortcut: 'mod+shift+n', label: 'New chat' },
+    { shortcut: 'mod+k', label: 'Open command palette' },
+    { shortcut: 'mod+shift+n', label: 'New message' },
     { shortcut: 'mod+/', label: 'Toggle sidebar' }
   ];
   var GROUPS = [
-    { label: 'General', items: [{ label: 'Open command menu', shortcut: 'mod+k' }, { label: 'New chat', shortcut: 'mod+shift+n' }, { label: 'Toggle sidebar', shortcut: 'mod+/' }] },
-    { label: 'Editing', items: [{ label: 'Send message', shortcut: 'mod+enter', keywords: 'submit' }, { label: 'Insert code block', shortcut: 'mod+shift+c' }] }
+    { label: 'General', items: [{ label: 'Open command palette', shortcut: 'mod+k' }, { label: 'New message', shortcut: 'mod+shift+n' }, { label: 'Toggle sidebar', shortcut: 'mod+/' }] },
+    { label: 'Composing', items: [{ label: 'Send message', shortcut: 'mod+enter', keywords: 'submit' }, { label: 'Attach a file', shortcut: 'mod+shift+a' }] }
   ];
   function Demo() {
     var a = useState('mod+shift+k'), sc = a[0], setSc = a[1];
     var b = useState(null), sc2 = b[0], setSc2 = b[1];
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' },
-        group('Recorder with a value', h(A.ShortcutRecorder, { label: 'Ask the assistant', platform: 'mac', value: sc, onValueChange: function (v) { setSc(v); }, resetValue: 'mod+shift+k', bindings: BINDINGS, description: 'Works anywhere in the app.' })),
-        group('Empty', h(A.ShortcutRecorder, { label: 'Quick capture', platform: 'mac', value: sc2, onValueChange: function (v) { setSc2(v); }, bindings: BINDINGS, placeholder: 'Record shortcut' })),
+        group('Recorder with a value', h(A.ShortcutRecorder, { label: 'Move to Reply later', platform: 'mac', value: sc, onValueChange: function (v) { setSc(v); }, resetValue: 'mod+shift+k', bindings: BINDINGS, description: 'Works in every account.' })),
+        group('Empty', h(A.ShortcutRecorder, { label: 'Snooze conversation', platform: 'mac', value: sc2, onValueChange: function (v) { setSc2(v); }, bindings: BINDINGS, placeholder: 'Record shortcut' })),
         group('Kbd and ShortcutKeys', h('div', { className: 'ax-keys' },
           h('p', { className: 'ax-text' }, 'Press ', h(A.Kbd, { size: 'sm' }, 'Esc'), ' to close'),
           h(A.ShortcutKeys, { shortcut: 'mod+shift+p', platform: 'mac', size: 'sm' })))

@@ -25,25 +25,25 @@
     { key: '2026-08', label: 'August 2026', short: 'Aug' }
   ];
   var entries = [
-    { id: 'workspaces', month: '2026-10', date: 'Oct 14', iso: '2026-10-14', version: '3.8.0', kind: 'new', title: 'Shared prompt libraries', summary: 'Save prompts once and reuse them across every workspace in your org.',
-      details: ['Pin up to 40 prompts per library.', 'Edits sync to every workspace within a few seconds.', 'Admins can lock a prompt so only owners can change it.'],
-      media: { type: 'photo', src: art, width: 1200, height: 750, alt: 'Prompt library grid with pinned prompts', caption: 'The library view in a team workspace' } },
-    { id: 'citations', month: '2026-10', date: 'Oct 9', iso: '2026-10-09', version: '3.7.2', kind: 'improved', title: 'Citations open at the quoted line', summary: 'Clicking a source now scrolls the file to the exact passage the answer used.', details: ['Works for PDFs, docs and spreadsheets.', 'The passage stays highlighted for five seconds.'] },
-    { id: 'exports', month: '2026-10', date: 'Oct 2', iso: '2026-10-02', version: '3.7.1', kind: 'fixed', title: 'Long threads export in full', summary: 'Markdown exports no longer stop after the 200th message.', details: ['Affected threads can be exported again from the thread menu.'] },
-    { id: 'webhooks', month: '2026-09', date: 'Sep 22', iso: '2026-09-22', version: '3.7.0', kind: 'new', title: 'Run webhooks', summary: 'Receive a signed request each time an agent run finishes or fails.',
-      details: ['Every request carries a timestamped signature.', 'Failed deliveries retry with backoff for 24 hours.'],
-      media: { type: 'code', file: 'webhook.ts', code: "import { verify } from \"@arcade/node\";\n\nconst event = verify(body, headers, secret);\n\nif (event.type === \"run.completed\") {\n  await notify(event.data.run); // run_8Fq2Lx\n}" } },
-    { id: 'latency', month: '2026-09', date: 'Sep 10', iso: '2026-09-10', version: '3.6.0', kind: 'improved', title: 'First token arrives 40% sooner', summary: 'Streaming now starts while retrieval is still ranking sources.', details: ['Median time to first token dropped from 1.1 s to 0.65 s.'] },
-    { id: 'sso', month: '2026-08', date: 'Aug 28', iso: '2026-08-28', version: '3.5.3', kind: 'fixed', title: 'SSO sign in keeps your last workspace', summary: 'Signing in through your identity provider returns you to where you left off.', details: ['Previously it always opened the default workspace.'] },
-    { id: 'roles', month: '2026-08', date: 'Aug 12', iso: '2026-08-12', version: '3.5.0', kind: 'new', title: 'Custom roles', summary: 'Decide who can create agents, connect data and invite guests.', details: ['Start from Viewer, Editor or Admin and adjust.', 'Role changes are recorded in the audit log.'] }
+    { id: 'pitr', month: '2026-10', date: '14 Oct', iso: '2026-10-14', version: '1.6.0', kind: 'new', title: 'Point-in-time restore on Ship', summary: 'Restore a Ship project to any minute in the last 7 days.',
+      details: ['Pick a minute and restore the project to it.', 'The project shows Restoring until it accepts connections again.', 'Vibe projects keep their nightly backups.'],
+      media: { type: 'photo', src: art, width: 1200, height: 750, alt: 'Restore panel with a time picker', caption: 'Choosing a restore time for the shop project' } },
+    { id: 'pause', month: '2026-10', date: '9 Oct', iso: '2026-10-09', version: '1.5.2', kind: 'improved', title: 'Pause when idle, and confirmation before destructive work', summary: 'A project pauses after 5 min without connections, and delete and restore ask before they start.', details: ['A paused project wakes on the next connection, in 308 ms at p50.', 'Delete and restore wait for your confirmation.'] },
+    { id: 'labels', month: '2026-10', date: '2 Oct', iso: '2026-10-02', version: '1.5.1', kind: 'fixed', title: 'Restore points keep their label', summary: 'A restore point taken before a migration no longer loses its name once verified.', details: ['Affected restore points were renamed back on 2 Oct.'] },
+    { id: 'tls', month: '2026-09', date: '22 Sep', iso: '2026-09-22', version: '1.5.0', kind: 'new', title: 'Verified TLS, warm previews, and published benchmarks', summary: 'Connections verify the server certificate, previews start warm, and the numbers are public.',
+      details: ['Both connection strings use sslmode=verify-full.', 'A 1 GB preview is ready in 15.6 s.'],
+      media: { type: 'code', file: '.env', code: "# Pooled, for the app\nDATABASE_URL=\"postgres://app:****@shop.capydb.example:6432/shop?sslmode=verify-full\"\n\n# Direct, for migrations\nDIRECT_URL=\"postgres://app:****@shop.capydb.example:5432/shop?sslmode=verify-full\"" } },
+    { id: 'pg18', month: '2026-09', date: '10 Sep', iso: '2026-09-10', version: '1.4.0', kind: 'improved', title: 'Postgres 18, first class', summary: 'New projects can run Postgres 18 next to 16 and 17, which stays the default.', details: ['Postgres 19 is available in beta.'] },
+    { id: 'resume', month: '2026-08', date: '28 Aug', iso: '2026-08-28', version: '1.3.3', kind: 'fixed', title: 'Paused projects resume on the first query', summary: 'A query to a paused project no longer failed while its cell was resuming.', details: ['The first query now waits for the wake instead of failing.'] },
+    { id: 'cells', month: '2026-08', date: '12 Aug', iso: '2026-08-12', version: '1.3.0', kind: 'new', title: 'One Postgres per cell', summary: 'Every project now runs in its own isolated database cell.', details: ['Each cell has its own direct and pooled connection strings.', 'Backups and restore points belong to one project.'] }
   ];
   function Demo() {
     return h(A.ChangelogFeed, {
       entries: entries,
       months: months,
       title: 'Changelog',
-      subtitle: 'Arcade 3.8 shipped on October 14, 2026',
-      endNote: 'That is everything since Arcade 3.5 in August.'
+      subtitle: 'CapyDB 1.6 shipped on 14 Oct 2026',
+      endNote: 'That is everything since CapyDB 1.3 in August.'
     });
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

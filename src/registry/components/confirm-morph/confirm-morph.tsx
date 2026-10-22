@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useMoti
 import type { AnimationPlaybackControls, MotionValue, Transition, Variants } from "motion/react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./confirm-morph.module.css";
+import { cn } from "@/lib/utils";
 
 /** Where the control is in its life: resting, asking, working, finished, or failed. */
 export type ConfirmMorphState = "idle" | "confirming" | "pending" | "done" | "error";
@@ -112,6 +112,15 @@ const reducedPart: Variants = { hidden: { opacity: 1 }, shown: { opacity: 1 } };
 
 type FaceKey = ConfirmMorphState | "counting";
 
+/* Shared by Cancel/Undo/Retry and the coloured answer: a small pill inside the pill. Keyboard focus reads through fill, never a ring. */
+const answerBase = "relative inline-flex h-[calc(var(--control-height-sm)-8px)] flex-none cursor-pointer touch-manipulation items-center justify-center rounded-full border-0 px-3 font-medium transition-[background-color,color] duration-fast ease-standard motion-reduce:duration-0";
+const secondaryClass = cn(answerBase, "bg-transparent text-ink-2 group-data-[face=done]/face:text-ink group-data-[face=error]/face:text-ink hover:not-active:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:not-active:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] focus-visible:text-ink active:bg-[color-mix(in_oklab,var(--ink)_11%,transparent)] active:text-ink active:duration-0");
+/* The only coloured thing in the control: danger for a destructive answer, the accent for a reversible one. In hold mode the
+   label stays unselectable so a long press never opens the selection callout. */
+const confirmClass = cn(answerBase, "overflow-clip bg-[color-mix(in_oklab,var(--red)_13%,transparent)] text-red hover:not-active:bg-[color-mix(in_oklab,var(--red)_18%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--red)_20%,transparent)] active:bg-[color-mix(in_oklab,var(--red)_22%,transparent)] active:duration-0 contrast-more:bg-[color-mix(in_oklab,var(--red)_22%,transparent)] group-data-[mode=hold]/cm:select-none group-data-[mode=hold]/cm:[-webkit-touch-callout:none] group-data-[tone=neutral]/cm:bg-accent group-data-[tone=neutral]/cm:text-on-accent group-data-[tone=neutral]/cm:hover:not-active:bg-accent-ink group-data-[tone=neutral]/cm:focus-visible:bg-accent-ink group-data-[tone=neutral]/cm:active:bg-accent-ink");
+const statusClass = "gap-2 pr-2.5 pl-3 font-medium text-ink tabular-nums [&>svg]:flex-none group-data-[face=counting]/face:pr-1.5 group-data-[face=counting]/face:text-ink-2 group-data-[face=pending]/face:ps-3 group-data-[face=pending]/face:pe-4 group-data-[face=pending]/face:text-ink-2 group-[[data-face=done]:not(:has(button))]/face:pr-3.5";
+const statusTextClass = "inline-flex items-baseline gap-[.25em]";
+
 function Face({ id, reduced, onSize, children, labelledBy }: { id: FaceKey; reduced: boolean; onSize: (id: FaceKey, width: number) => void; children: ReactNode; labelledBy?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const present = useIsPresent();
@@ -126,37 +135,37 @@ function Face({ id, reduced, onSize, children, labelledBy }: { id: FaceKey; redu
     observer.observe(node);
     return () => observer.disconnect();
   }, [id, onSize, present]);
-  return <motion.div ref={ref} className={styles.face} data-face={id} role={labelledBy ? "group" : undefined} aria-labelledby={labelledBy}
+  return <motion.div ref={ref} className="group/face flex h-full flex-none items-center gap-0.5 px-1 whitespace-nowrap data-[face=idle]:p-0 [&[inert]]:pointer-events-none [&[inert]]:absolute [&[inert]]:start-0 [&[inert]]:top-0" data-face={id} role={labelledBy ? "group" : undefined} aria-labelledby={labelledBy}
     variants={reduced ? reducedFace : faceVariants} initial="hidden" animate="shown" exit="gone" inert={!present || undefined}>{children}</motion.div>;
 }
 
 function Part({ reduced, className, children }: { reduced: boolean; className?: string; children: ReactNode }) {
-  return <motion.span className={[styles.part, className].filter(Boolean).join(" ")} variants={reduced ? reducedPart : partVariants}>{children}</motion.span>;
+  return <motion.span className={cn("inline-flex h-full items-center", className)} variants={reduced ? reducedPart : partVariants}>{children}</motion.span>;
 }
 
 /** A success disc that pops in with a tick drawing across it, the moment the action lands. */
 function Check({ reduced }: { reduced: boolean }) {
-  return <svg className={styles.check} viewBox="0 0 18 18" fill="none" aria-hidden="true">
-    <motion.circle className={styles.checkDisc} cx="9" cy="9" r="8" style={{ transformOrigin: "9px 9px" }}
+  return <svg className="size-[18px]" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+    <motion.circle className="fill-green" cx="9" cy="9" r="8" style={{ transformOrigin: "9px 9px" }}
       initial={reduced ? false : { scale: .5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ scale: physical(motionTokens.spring.snappy), opacity: { duration: .12 } }} />
-    <motion.path className={styles.checkTick} d="M5.6 9.3 7.8 11.4 12.4 6.7" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"
+    <motion.path className="stroke-page" d="M5.6 9.3 7.8 11.4 12.4 6.7" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"
       initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .3, ease: enter, delay: .14 }} />
   </svg>;
 }
 
 /** A ring that drains with the countdown. */
 function Ring({ progress }: { progress: MotionValue<number> }) {
-  return <svg className={styles.ring} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <circle className={styles.ringTrack} cx="8" cy="8" r="6.25" strokeWidth="1.75" />
-    <motion.circle className={styles.ringFill} cx="8" cy="8" r="6.25" strokeWidth="1.75" strokeLinecap="round" style={{ pathLength: progress, rotate: -90, transformOrigin: "8px 8px" }} />
+  return <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <circle className="stroke-line" cx="8" cy="8" r="6.25" strokeWidth="1.75" />
+    <motion.circle className="stroke-red group-data-[tone=neutral]/cm:stroke-accent" cx="8" cy="8" r="6.25" strokeWidth="1.75" strokeLinecap="round" style={{ pathLength: progress, rotate: -90, transformOrigin: "8px 8px" }} />
   </svg>;
 }
 
 /** Seconds that swap in place: the old digit fades up and out, the new one rises in, on tabular figures so the width holds. */
 function Seconds({ value, reduced }: { value: number; reduced: boolean }) {
-  return <span className={styles.seconds}>
+  return <span className="inline-grid min-w-[1ch] text-ink tabular-nums">
     <AnimatePresence initial={false} mode="popLayout">
-      <motion.span key={value} className={styles.digit}
+      <motion.span key={value} className="[grid-area:1/1]"
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: `blur(${blur.subtle}px)` }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: `blur(${blur.subtle}px)` }}
@@ -258,7 +267,7 @@ export function ConfirmMorph({
     const now = width.get();
     if (now === "auto") width.jump(from);
     const token = ++flight.current;
-    animate(width, w, w > (typeof now === "number" ? now : from) ? GROW : SHRINK).then(() => { if (token === flight.current) width.jump("auto"); });
+    void animate(width, w, w > (typeof now === "number" ? now : from) ? GROW : SHRINK).then(() => { if (token === flight.current) width.jump("auto"); });
   }, [reduced, width]);
 
   /* The timeout runs as an invisible clock. A pointer resting on the control holds it, and so does a hidden tab. */
@@ -277,7 +286,7 @@ export function ConfirmMorph({
     drain.jump(1);
     const control = animate(drain, 0, { duration: timeout / 1000, ease: "linear" });
     clock.current = control;
-    control.then(() => { if (clock.current === control) { clock.current = null; expire.current(); } });
+    void control.then(() => { if (clock.current === control) { clock.current = null; expire.current(); } });
     sync();
     return () => { if (clock.current === control) clock.current = null; control.stop(); };
   }, [drain, state, sync, timeout]);
@@ -297,7 +306,7 @@ export function ConfirmMorph({
     if (!counting) return;
     remaining.jump(1);
     const control = animate(remaining, 0, { duration: countdown, ease: "linear" });
-    control.then(() => { void performRef.current("confirm"); });
+    void control.then(() => { void performRef.current("confirm"); });
     return () => control.stop();
   }, [counting, countdown, remaining]);
 
@@ -309,7 +318,7 @@ export function ConfirmMorph({
     if (holding.current) return;
     const control = animate(hold, 1, { duration: holdDuration / 1000 * (1 - hold.get()), ease: "linear" });
     holding.current = control;
-    control.then(() => {
+    void control.then(() => {
       if (holding.current !== control) return;
       holding.current = null;
       void perform("confirm");
@@ -386,59 +395,60 @@ export function ConfirmMorph({
   const shownPrompt = prompt ?? <>{label}?</>;
   const shownCountdown = countdownLabel ?? `${pendingLabel} in`;
   const confirmButton = confirmMode === "hold"
-    ? <button type="button" className={styles.confirm} data-autofocus aria-describedby={holdHintId}
+    ? <button type="button" className={confirmClass} data-autofocus aria-describedby={holdHintId}
       onPointerDown={holdPointer} onPointerUp={releaseHold} onPointerCancel={releaseHold} onLostPointerCapture={releaseHold}
       onKeyDown={event => holdKeys(event, true)} onKeyUp={event => holdKeys(event, false)} onBlur={releaseHold} onContextMenu={event => event.preventDefault()}>
       <span>{confirmLabel}</span>
-      <motion.span className={styles.fill} style={{ clipPath: fillClip }} aria-hidden="true"><span>{confirmLabel}</span></motion.span>
+      <motion.span className="pointer-events-none absolute inset-0 inline-flex items-center justify-center bg-red text-page group-data-[tone=neutral]/cm:bg-accent-ink group-data-[tone=neutral]/cm:text-on-accent" style={{ clipPath: fillClip }} aria-hidden="true"><span>{confirmLabel}</span></motion.span>
     </button>
-    : <button type="button" className={styles.confirm} data-autofocus onClick={answer} onKeyDown={event => { if (event.repeat) event.preventDefault(); }}>{confirmLabel}</button>;
+    : <button type="button" className={confirmClass} data-autofocus onClick={answer} onKeyDown={event => { if (event.repeat) event.preventDefault(); }}>{confirmLabel}</button>;
 
   const face = (() => {
     switch (faceKey) {
       case "confirming": return <>
-        <Part reduced={reduced} className={styles.prompt}><span id={promptId}>{shownPrompt}</span></Part>
-        <Part reduced={reduced}><button type="button" className={styles.secondary} onClick={cancel}>{cancelLabel}</button></Part>
+        <Part reduced={reduced} className="max-w-64 overflow-hidden pr-2 pl-3 font-medium text-ink tabular-nums [&>span]:overflow-hidden [&>span]:text-ellipsis"><span id={promptId}>{shownPrompt}</span></Part>
+        <Part reduced={reduced}><button type="button" className={secondaryClass} onClick={cancel}>{cancelLabel}</button></Part>
         <Part reduced={reduced}>{confirmButton}</Part>
-        {confirmMode === "hold" && <span id={holdHintId} className={styles.srOnly}>Press and hold</span>}
+        {confirmMode === "hold" && <span id={holdHintId} className="sr-only">Press and hold</span>}
       </>;
       case "counting": return <>
-        <Part reduced={reduced} className={styles.status}>
+        <Part reduced={reduced} className={statusClass}>
           <Ring progress={remaining} />
-          <span className={styles.statusText}>{shownCountdown} <Seconds value={seconds} reduced={reduced} /></span>
+          <span className={statusTextClass}>{shownCountdown} <Seconds value={seconds} reduced={reduced} /></span>
         </Part>
-        <Part reduced={reduced}><button type="button" className={styles.secondary} onClick={cancel}>{cancelLabel}</button></Part>
+        <Part reduced={reduced}><button type="button" className={secondaryClass} onClick={cancel}>{cancelLabel}</button></Part>
       </>;
-      case "pending": return <Part reduced={reduced} className={styles.status}>
-        <LoaderCircle className={styles.spinner} size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span className={styles.statusText}>{working === "undo" ? undoingLabel : pendingLabel}</span>
+      case "pending": return <Part reduced={reduced} className={statusClass}>
+        <LoaderCircle className="animate-[spin_.7s_linear_infinite] motion-reduce:[animation-duration:1.6s]" size={16} strokeWidth={1.75} aria-hidden="true" />
+        <span className={statusTextClass}>{working === "undo" ? undoingLabel : pendingLabel}</span>
       </Part>;
       case "done": return <>
-        <Part reduced={reduced} className={styles.status}><Check reduced={reduced} /><span className={styles.statusText}>{doneLabel}</span></Part>
-        {onUndo && <Part reduced={reduced}><button type="button" className={styles.secondary} data-autofocus onClick={() => void perform("undo")}>{undoLabel}</button></Part>}
+        <Part reduced={reduced} className={statusClass}><Check reduced={reduced} /><span className={statusTextClass}>{doneLabel}</span></Part>
+        {onUndo && <Part reduced={reduced}><button type="button" className={secondaryClass} data-autofocus onClick={() => void perform("undo")}>{undoLabel}</button></Part>}
       </>;
       case "error": return <>
-        <Part reduced={reduced} className={styles.status}><CircleAlert className={styles.alert} size={16} strokeWidth={1.75} aria-hidden="true" /><span className={styles.statusText}>{errorLabel}</span></Part>
-        <Part reduced={reduced}><button type="button" className={styles.secondary} data-autofocus onClick={() => void perform(working)}>{retryLabel}</button></Part>
+        <Part reduced={reduced} className={statusClass}><CircleAlert className="text-red" size={16} strokeWidth={1.75} aria-hidden="true" /><span className={statusTextClass}>{errorLabel}</span></Part>
+        <Part reduced={reduced}><button type="button" className={secondaryClass} data-autofocus onClick={() => void perform(working)}>{retryLabel}</button></Part>
       </>;
-      default: return <Part reduced={reduced}><button type="button" className={styles.trigger} data-autofocus disabled={disabled}
+      default: return <Part reduced={reduced}><button type="button" className="group/trig inline-flex h-full cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent pr-4 pl-3.5 font-medium text-ink transition-[background-color,color] duration-fast ease-standard hover:enabled:not-active:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] enabled:active:bg-[color-mix(in_oklab,var(--ink)_9%,transparent)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-ink-3 motion-reduce:duration-0" data-autofocus disabled={disabled}
         onClick={() => { setAnnouncement(typeof shownPrompt === "string" ? shownPrompt : ""); go("confirming"); }}>
-        {icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
+        {icon && <span className="grid size-4 place-items-center text-ink-2 group-disabled/trig:text-inherit group-disabled/trig:opacity-70 [&>svg]:size-4" aria-hidden="true">{icon}</span>}
         <span>{label}</span>
       </button></Part>;
     }
   })();
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-state={state} data-face={faceKey} data-tone={tone} data-mode={confirmMode}
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the root is not a control; it catches Escape and pointer presence from the buttons inside it
+  return <div ref={rootRef} className={cn("group/cm relative inline-flex max-w-full min-w-0 align-middle font-body text-sm leading-5 tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent] [&_:focus]:outline-none", className)} data-state={state} data-face={faceKey} data-tone={tone} data-mode={confirmMode}
     data-disabled={disabled || undefined} tabIndex={-1} onKeyDown={onKeyDown} aria-busy={state === "pending" || undefined}
     onPointerEnter={() => { holds.current.hover = true; sync(); }} onPointerLeave={() => { holds.current.hover = false; sync(); }}
     onPointerCancel={() => { holds.current.hover = false; sync(); }}>
-    <motion.div className={styles.surface} style={{ width }}>
+    <motion.div className="relative flex h-control-sm max-w-full justify-start overflow-clip rounded-full bg-surface shadow-resting transition-[background-color,box-shadow] duration-standard ease-standard after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line after:transition-[border-color] after:duration-standard after:ease-standard after:content-[''] group-[[data-disabled][data-state=idle]]/cm:shadow-none group-[[data-disabled][data-state=idle]]/cm:after:border-line-soft motion-reduce:duration-0 motion-reduce:after:duration-0 contrast-more:after:border-line-strong" style={{ width }}>
       <AnimatePresence initial={false}>
         <Face key={faceKey} id={faceKey} reduced={reduced} onSize={onFaceSize} labelledBy={faceKey === "confirming" ? promptId : undefined}>{face}</Face>
       </AnimatePresence>
     </motion.div>
-    <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+    <output className="sr-only" aria-live="polite">{announcement}</output>
   </div>;
 }
 

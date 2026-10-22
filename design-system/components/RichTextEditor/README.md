@@ -14,9 +14,9 @@ const { RichTextEditor } = window.Arcade;
 
 const [doc, setDoc] = useState(null);
 h(RichTextEditor, {
-  'aria-label': 'Post body',
-  placeholder: 'Write your update',
-  defaultMarkdown: '# Release notes\n\n- Faster search\n- New **dark** theme',
+  'aria-label': 'Changelog entry',
+  placeholder: 'Write the changelog entry',
+  defaultMarkdown: '# notdocs 1.5.0\n\n- Print or save any page as PDF\n- The workspace fits a phone',
   onChange: setDoc      // { html, markdown, text, empty }
 });
 ```
@@ -43,5 +43,3 @@ A ref exposes `focus`, `getHTML`, `getMarkdown`, `getText`, `setHTML`, `setMarkd
 - The surface is a labelled multiline textbox; the toolbar's toggle buttons report pressed state and keep the selection on click; a polite live region announces formatting and undo.
 - The editor has no frame of its own; place it inside a bordered surface or card.
 - Reduced motion makes toolbar position and size changes jump and menus fade without scale.
-
-Source: arc-library `registry/components/rich-text-editor`

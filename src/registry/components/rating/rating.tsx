@@ -6,7 +6,7 @@ import { Star } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import type { Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./rating.module.css";
+import { cn } from "@/lib/utils";
 
 export interface RatingProps {
   label: string;
@@ -43,6 +43,11 @@ const popVelocity = 9;
 /** Commits closer together than this pop only the chosen star, so held arrow keys stay calm. */
 const waveGap = 260;
 const still = { duration: 0 } as const;
+/** Each cell is wider than its star; the stars' negative inline margin lines the first star up with the label. */
+const sizes = { sm: "[--cell:28px] [--glyph:18px]", md: "[--cell:36px] [--glyph:24px]", lg: "[--cell:44px] [--glyph:30px]" } as const;
+/** The radio covers the cell; with half stars a second radio takes the leading half. */
+const hit = "absolute inset-0 m-0 cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] focus-visible:outline-none disabled:cursor-default";
+const layer = "grid [grid-area:1/1] [&_svg]:size-(--glyph)";
 
 /** Changed words roll in the direction the value moved; unchanged words stay put. */
 const wordMotion: Variants = {
@@ -53,10 +58,10 @@ const wordMotion: Variants = {
 
 function RollingText({ text, direction, reduced }: { text: string; direction: number; reduced: boolean }) {
   const words = text.split(/(\s+)/);
-  return <span className={styles.roll}>
-    <span className={styles.srOnly}>{text}</span>
+  return <span className="relative block">
+    <span className="sr-only">{text}</span>
     <span aria-hidden="true"><AnimatePresence mode="popLayout" initial={false} custom={direction}>
-      {words.map((word, index) => <motion.span key={`${index}:${word}`} className={styles.word} custom={direction} variants={wordMotion} initial={reduced ? false : "enter"} animate="center" exit={reduced ? undefined : "exit"}>{word}</motion.span>)}
+      {words.map((word, index) => <motion.span key={`${index}:${word}`} className="inline-block whitespace-pre" custom={direction} variants={wordMotion} initial={reduced ? false : "enter"} animate="center" exit={reduced ? undefined : "exit"}>{word}</motion.span>)}
     </AnimatePresence></span>
   </span>;
 }
@@ -90,11 +95,12 @@ function StarGlyph({ fill, kept, delay, soft, pressed, pop, reduced }: GlyphProp
     targets.current.pop = popKey;
     if (!reduced) animate(scale, 1, { ...popSpring, velocity: popVelocity, delay: popDelay });
   }, [popKey, popDelay, reduced, scale]);
-  return <motion.span className={styles.lift} initial={false} animate={{ scale: pressed && !reduced ? .86 : soft ? .9 : 1 }} transition={reduced ? still : motionTokens.spring.snappy} aria-hidden="true">
-    <motion.span className={styles.pop} style={{ scale }}>
-      <span className={styles.base}><Star strokeWidth={1.75} /></span>
-      <motion.span className={styles.kept} style={{ clipPath: keptClip }}><Star strokeWidth={1.75} /></motion.span>
-      <motion.span className={styles.fill} style={{ clipPath: fillClip }}><Star strokeWidth={1.75} /></motion.span>
+  return <motion.span className="pointer-events-none grid size-(--glyph)" initial={false} animate={{ scale: pressed && !reduced ? .86 : soft ? .9 : 1 }} transition={reduced ? still : motionTokens.spring.snappy} aria-hidden="true">
+    <motion.span className="pointer-events-none grid size-(--glyph)" style={{ scale }}>
+      {/* Once a value shows, empty stars soften from an outline into a quiet solid, so a partly filled star reads as one shape. */}
+      <span className={cn(layer, "[&_svg]:fill-transparent [&_svg]:stroke-line-strong [&_svg]:transition-[fill,stroke] [&_svg]:duration-standard [&_svg]:ease-standard group-data-rated/stars:[&_svg]:fill-line group-data-rated/stars:[&_svg]:stroke-line motion-reduce:[&_svg]:transition-none")}><Star strokeWidth={1.75} /></span>
+      <motion.span className={cn(layer, "text-[color-mix(in_oklab,var(--orange)_30%,transparent)] [&_svg]:fill-current [&_svg]:stroke-current")} style={{ clipPath: keptClip }}><Star strokeWidth={1.75} /></motion.span>
+      <motion.span className={cn(layer, "text-orange [&_svg]:fill-current [&_svg]:stroke-current")} style={{ clipPath: fillClip }}><Star strokeWidth={1.75} /></motion.span>
     </motion.span>
   </motion.span>;
 }
@@ -234,8 +240,9 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
     key={next}
     ref={node => { radios.current[Math.round(next / step) - 1] = node; }}
     type="button"
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- star cells stack a half-star and a whole-star hit area over one glyph; native radios cannot be laid out that way, and the radiogroup keys are implemented here
     role="radio"
-    className={[styles.hit, half ? styles.half : ""].filter(Boolean).join(" ")}
+    className={half ? `${hit} z-1 end-1/2 rounded-e-none` : hit}
     aria-checked={currentValue === next}
     aria-label={spokenFor(next)}
     tabIndex={interactive && next === tabStop ? 0 : -1}
@@ -244,12 +251,12 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
     onKeyDown={event => onKeyDown(event, next)}
   />;
 
-  return <div className={[styles.field, styles[size], className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
-    <span id={labelId} className={styles.label}>{label}</span>
-    <div className={styles.row}>
+  return <div className={cn("group/rating grid min-w-0 justify-items-start gap-1.5", className)} data-disabled={disabled || undefined}>
+    <span id={labelId} className="text-sm leading-body font-medium tracking-body text-ink">{label}</span>
+    <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5">
       <div
         ref={group}
-        className={styles.stars}
+        className={cn("group/stars mx-[calc((var(--glyph)_-_var(--cell))/2)] inline-flex touch-pan-y gap-0.5 select-none group-data-disabled/rating:opacity-50", sizes[size])}
         role={readOnly ? "img" : "radiogroup"}
         aria-labelledby={readOnly ? undefined : labelId}
         aria-label={readOnly ? `${label}: ${currentValue > 0 ? `${currentValue} out of ${max}` : emptyLabel}` : undefined}
@@ -266,7 +273,7 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
           const fill = Math.max(0, Math.min(1, displayValue - index));
           const order = sweep.to > sweep.from ? index - Math.floor(sweep.from) : Math.ceil(sweep.from) - 1 - index;
           const popping = pulsing && index < Math.ceil(pulsing.value) && (pulsing.wave || index === Math.ceil(pulsing.value) - 1);
-          return <span key={`${generatedId}-${index}`} ref={node => { cells.current[index] = node; }} className={styles.cell}>
+          return <span key={`${generatedId}-${index}`} ref={node => { cells.current[index] = node; }} className="relative grid size-(--cell) flex-none place-items-center rounded-[calc(var(--radius-control)_-_6px)]">
             <StarGlyph
               fill={fill}
               kept={Math.max(0, Math.min(1, currentValue - index))}
@@ -281,13 +288,13 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
           </span>;
         })}
       </div>
-      {showValue && <span className={styles.value} aria-hidden="true" data-empty={displayValue === 0 || undefined}>
-        {[0, ...steps].map(next => <span key={next} className={styles.sizer}>{textFor(next)}</span>)}
+      {showValue && <span className="inline-grid text-sm leading-body tracking-body whitespace-nowrap text-ink-2 tabular-nums transition-[color] duration-fast ease-standard *:[grid-area:1/1] data-empty:text-ink-3 group-data-disabled/rating:opacity-50 motion-reduce:transition-none" aria-hidden="true" data-empty={displayValue === 0 || undefined}>
+        {[0, ...steps].map(next => <span key={next} className="invisible">{textFor(next)}</span>)}
         <RollingText text={textFor(displayValue)} direction={direction} reduced={reduced} />
       </span>}
     </div>
-    {description && <span id={descriptionId} className={styles.description}><RollingText text={description} direction={direction} reduced={reduced} /></span>}
-    {!readOnly && <span className={styles.srOnly} aria-live="polite">{announcement}</span>}
+    {description && <span id={descriptionId} className="text-xs leading-body tracking-body text-ink-3 tabular-nums"><RollingText text={description} direction={direction} reduced={reduced} /></span>}
+    {!readOnly && <span className="sr-only" aria-live="polite">{announcement}</span>}
     {name && <input type="hidden" name={name} value={currentValue} />}
   </div>;
 }

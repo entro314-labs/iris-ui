@@ -17,30 +17,30 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   var nodes = [
-    { id: 'app', label: 'app', children: [
-      { id: 'app/dashboard', label: 'dashboard', children: [
-        { id: 'app/dashboard/page.tsx', label: 'page.tsx' },
-        { id: 'app/dashboard/usage-chart.tsx', label: 'usage-chart.tsx' },
-        { id: 'app/dashboard/dashboard.module.css', label: 'dashboard.module.css' }
+    { id: 'apps', label: 'apps', children: [
+      { id: 'apps/web', label: 'web', children: [
+        { id: 'apps/web/page.tsx', label: 'page.tsx' },
+        { id: 'apps/web/document-view.tsx', label: 'document-view.tsx' },
+        { id: 'apps/web/globals.css', label: 'globals.css' }
       ] },
-      { id: 'app/settings', label: 'settings', children: [
-        { id: 'app/settings/page.tsx', label: 'page.tsx' }
+      { id: 'apps/cli', label: 'cli', children: [
+        { id: 'apps/cli/index.ts', label: 'index.ts' }
       ] },
-      { id: 'app/layout.tsx', label: 'layout.tsx' }
+      { id: 'apps/tsconfig.json', label: 'tsconfig.json' }
     ] },
-    { id: 'lib', label: 'lib', children: [
-      { id: 'lib/api.ts', label: 'api.ts' },
-      { id: 'lib/format.ts', label: 'format.ts' }
+    { id: 'docs', label: 'docs', children: [
+      { id: 'docs/roadmap.md', label: 'roadmap.md' },
+      { id: 'docs/seat-based-pricing.md', label: 'seat-based-pricing.md' }
     ] },
     { id: 'package.json', label: 'package.json' },
-    { id: 'README.md', label: 'README.md' }
+    { id: 'CHANGELOG.md', label: 'CHANGELOG.md' }
   ];
   function Demo() {
-    var s = useState('app/dashboard/usage-chart.tsx'), sel = s[0], setSel = s[1];
+    var s = useState('apps/web/document-view.tsx'), sel = s[0], setSel = s[1];
     return h('div', { className: 'ax-col' },
-      h('span', { className: 'ax-label' }, 'Project files — arrow keys move, Enter opens'),
+      h('span', { className: 'ax-label' }, 'notdocs repository — arrow keys move, Enter opens'),
       h('div', { className: 'ax-tree' },
-        h(A.TreeView, { nodes: nodes, defaultExpandedIds: ['app', 'app/dashboard'], onSelect: function (n) { setSel(n.id); }, 'aria-label': 'Project files' })
+        h(A.TreeView, { nodes: nodes, defaultExpandedIds: ['apps', 'apps/web'], onSelect: function (n) { setSel(n.id); }, 'aria-label': 'notdocs repository' })
       ),
       h('div', { className: 'ax-sel' }, 'Selected: ', h('code', null, sel))
     );

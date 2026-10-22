@@ -34,8 +34,8 @@
       )),
       group('Bounded, with a track', h('div', { className: 'ax-col' },
         h(A.ScrubInput, { label: 'Opacity', value: op, onValueChange: setOp, min: 0, max: 100, unit: '%' }),
-        h(A.ScrubInput, { label: 'Temperature', defaultValue: 0.7, min: 0, max: 2, step: 0.1, precision: 2 }),
-        h(A.ScrubInput, { label: 'Max tokens', defaultValue: 4096, min: 256, max: 8192, step: 256, disabled: true })
+        h(A.ScrubInput, { label: 'Storage', defaultValue: 4.2, min: 0, max: 10, step: 0.1, precision: 2, unit: 'GiB' }),
+        h(A.ScrubInput, { label: 'Connections', defaultValue: 18, min: 0, max: 30, disabled: true })
       ))
     );
   }

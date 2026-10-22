@@ -15,13 +15,13 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
   function Demo() {
-    var a = useState(125000), budget = a[0], setBudget = a[1];
-    var b = useState(1500), tip = b[0], setTip = b[1];
-    var c = useState(500000), cap = c[0], setCap = c[1];
+    var a = useState(42000), rent = a[0], setRent = a[1];
+    var b = useState(12000), capacity = b[0], setCapacity = b[1];
+    var c = useState(30000000), cheque = c[0], setCheque = c[1];
     return h(React.Fragment, null,
-      group('Currency menu and quick add', h(A.MoneyInput, { label: 'Monthly budget', name: 'budget', value: budget, onValueChange: setBudget, description: 'Usage stops when the budget is reached.' })),
-      group('Single currency, custom chips', h(A.MoneyInput, { label: 'Credit top-up', value: tip, onValueChange: setTip, currencies: ['USD'], min: 500, max: 100000, quickAdd: [5, 10, 20] })),
-      group('Over the limit', h(A.MoneyInput, { label: 'Spend cap', value: cap, onValueChange: setCap, currencies: ['EUR'], quickAdd: [], error: 'Caps above €2,000 need an admin.' }))
+      group('Currency menu and quick add', h(A.MoneyInput, { label: 'Monthly rent', name: 'rent', defaultCurrency: 'EUR', value: rent, onValueChange: setRent, description: 'Shown on the listing as €420/month.' })),
+      group('Single currency, custom chips', h(A.MoneyInput, { label: 'Monthly AI capacity', value: capacity, onValueChange: setCapacity, defaultCurrency: 'EUR', currencies: ['EUR'], min: 500, max: 100000, quickAdd: [5, 10, 20] })),
+      group('Over the limit', h(A.MoneyInput, { label: 'Cheque size', value: cheque, onValueChange: setCheque, currencies: ['USD'], quickAdd: [], error: 'The angel band stops at $250K.' }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

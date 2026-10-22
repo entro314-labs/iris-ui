@@ -1,36 +1,36 @@
 # Button
 
-beautiful-ui's pill button — the core action style of Arcade's AI-interface surfaces, with six variants and three compact sizes.
+The core action control: seven variants, four sizes, a loading state that keeps focus, and a label that crossfades when it changes.
 
 ## When to use
-- Actions inside AI surfaces built from beautiful-ui primitives: approval cards, recommendation cards, agent screens, selection toolbars.
-- `accent` for the one AI-forward action ("Ask Arcade"), `success` for approve, `quiet` for dense action rows that should stay transparent until hovered.
-- For general app chrome (forms, dialogs, page headers) with loading and label morphing, use `ArcButton`. For async save actions with built-in feedback, use `ActionButton`.
+- `primary` for the one main action of a view, `secondary` for alternatives, `ghost` and `quiet` for low-emphasis actions in dense rows, `danger` for destructive actions.
+- `accent` for the one AI-forward action ("Draft with Polaris"), `success` for approving.
+- When a label changes after a press ("Restore" to "Restored"): the width springs to the new label instead of snapping.
+- For an action that runs async work and confirms itself, use `ActionButton`; for a main action with a menu of alternatives, use `SplitButton`; for copying a value, use `CopyButton`.
 
 ## Usage
-```jsx
+```js
 const { Button } = window.Arcade;
-
-<div style={{ display: "flex", gap: 8 }}>
-  <Button variant="quiet" size="sm">Dismiss</Button>
-  <Button variant="secondary" size="sm">Review plan</Button>
-  <Button variant="success" size="sm" onClick={approve}>Approve</Button>
-</div>
+function DeleteBar({ deleting, onDelete }) {
+  return h('div', { style: { display: 'flex', gap: 8 } },
+    h(Button, { variant: 'ghost' }, 'Cancel'),
+    h(Button, { variant: 'danger', loading: deleting, onClick: onDelete }, 'Delete project')
+  );
+}
 ```
 
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `"primary" \| "secondary" \| "ghost" \| "accent" \| "success" \| "quiet"` | `"secondary"` | `primary` is ink-filled; `secondary` is a raised surface; `ghost` a soft fill; `accent`/`success` coloured fills; `quiet` transparent until hover. |
-| `size` | `"xs" \| "sm" \| "md"` | `"md"` | `xs` 28px compact toolbar pill, `sm` 27px canonical action pill, `md` roomy pill with symmetric padding. |
-| `className` | `string` | — | Merged with the variant classes. |
-| `children` | `ReactNode` | — | Label, optionally with an inline SVG icon (gap is built in). |
-| `...props` | `ButtonHTMLAttributes` | — | Any native button attribute. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "quiet" \| "accent" \| "success" \| "danger"` | `"primary"` | Visual weight. `primary` is ink-filled, `secondary` outlined on the surface, `ghost` and `quiet` transparent until hovered, `accent` and `success` coloured fills, `danger` outlined with a red label. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Height 28 / 32 / 36 / 40px; `xs` also uses smaller type. |
+| `loading` | `boolean` | `false` | Shows a spinner over the label, sets `aria-busy`, and swallows clicks while keeping focus. |
+| `disabled` | `boolean` | – | Native disabled. Outlined variants keep their shape and fade only the label. |
+| `children` | `ReactNode` | – | Label text and/or inline SVG icons. An icon-only child is treated as an icon for the morph. |
+| `...props` | `ButtonHTMLAttributes` | – | Any native button attribute (`type`, `onClick`, `aria-*`). The ref is forwarded to the `<button>`. |
 
 ## Notes
-- A plain `<button>`: native keyboard behaviour; add `aria-label` for icon-only use. Set `type="button"` inside forms.
-- Press feedback is a CSS `active:scale-[0.96]` with a 150ms transition; disabled sets 50% opacity and `pointer-events: none`.
-- Colours come from beautiful-ui tokens (`--ink`, `--canvas`, `--surface`, `--hover`, `--accent`, `--green`, `--shadow-btn`), so it follows both themes.
-- `buttonVariants` (class-variance-authority) is exported from the source file for styling links as buttons.
-
-Source: beautiful-ui `components/atoms/Button.tsx`
+- Loading uses `aria-disabled` rather than `disabled`, so a keyboard user keeps focus through an async action; it also announces as busy.
+- Icon-only buttons need an `aria-label`. Set `type="button"` inside forms.
+- Press scale is driven by Motion and is skipped for reduced motion, while loading or disabled, and for buttons that anchor a popup (`aria-haspopup`, `data-state`, `role="combobox"`), so menus never measure a shrunken trigger.
+- Reads `--ink`, `--page`, `--surface`, `--hover`, `--line`, `--accent`, `--green`, `--red`, `--radius-control` and the control heights.

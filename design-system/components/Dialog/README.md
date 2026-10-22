@@ -3,19 +3,19 @@
 A centered modal surface for decisions and short forms that need full attention before work continues.
 
 ## When to use
-- Confirming a destructive or irreversible action (archive, delete, revoke).
+- Confirming a destructive or irreversible action (delete, revoke, restore over current data).
 - Short focused forms (rename, invite one person) that should block the page until done.
 - Not for side editing that benefits from seeing the page: use `Drawer`. Not for lightweight contextual controls: use `Popover`.
 
 ## Usage
 ```js
-const { Dialog, DialogTrigger, DialogContent, DialogClose, ArcButton } = window.Arcade;
+const { Dialog, DialogTrigger, DialogContent, DialogClose, Button } = window.Arcade;
 
 h(Dialog, null,
-  h(DialogTrigger, { asChild: true }, h(ArcButton, { variant: 'secondary' }, 'Archive project')),
-  h(DialogContent, { title: 'Archive “Atlas onboarding”?', description: 'You can restore it for 30 days.' },
-    h(DialogClose, { asChild: true }, h(ArcButton, { variant: 'ghost' }, 'Cancel')),
-    h(ArcButton, { variant: 'danger' }, 'Archive project')
+  h(DialogTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Delete project')),
+  h(DialogContent, { title: 'Delete project “blog”?', description: 'Deleting removes the project and its database cell.' },
+    h(DialogClose, { asChild: true }, h(Button, { variant: 'ghost' }, 'Cancel')),
+    h(Button, { variant: 'danger' }, 'Delete project')
   )
 );
 ```
@@ -45,6 +45,4 @@ h(Dialog, null,
 - Focus moves into the dialog on open (the close button by default; redirect it with `onOpenAutoFocus`), is trapped while open, and returns to the trigger. Escape and an overlay click close it. The close button is labelled "Close dialog".
 - Opens with an 8px rise and slight scale on a spring; closing is shorter. Reduced motion uses a plain fade.
 - Portals to `body` and covers the viewport with an overlay.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--text-lg`, radius and shadow tokens.
-
-Source: arc-library `registry/components/dialog`
+- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--text-lg`, `--radius-surface` and `--shadow-floating`.

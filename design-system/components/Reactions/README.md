@@ -23,7 +23,7 @@ const options = [
   options={options}
   value={reactions}
   onValueChange={(next, change) => { setReactions(next); api.react(postId, change); }}
-  label="Reactions to this post"
+  label="Reactions to this comment"
 />
 ```
 
@@ -42,5 +42,3 @@ const options = [
 - The add button anchors the picker and answers a press with colour, never scale. The picker opens above the bar (`side="top"`), so leave room or let it collide-flip.
 - Icons get an impulse "kick" on react; counts roll in the direction they moved. Reduced motion uses fades only.
 - No emoji are required: any lucide-style icon component works, which keeps reactions on-brand.
-
-Source: arc-library `registry/components/reactions`

@@ -9,13 +9,13 @@ A temporary panel that slides in from any edge for focused side work, such as ed
 
 ## Usage
 ```js
-const { Drawer, DrawerTrigger, DrawerContent, DrawerClose, ArcButton, Input } = window.Arcade;
+const { Drawer, DrawerTrigger, DrawerContent, DrawerClose, Button, Input } = window.Arcade;
 
 h(Drawer, null,
-  h(DrawerTrigger, { asChild: true }, h(ArcButton, { variant: 'secondary' }, 'Edit key')),
-  h(DrawerContent, { title: 'Edit API key', description: 'Changes apply to new requests within a minute.', side: 'right' },
-    h(Input, { label: 'Name', defaultValue: 'Production' }),
-    h(DrawerClose, { asChild: true }, h(ArcButton, { variant: 'ghost' }, 'Cancel'))
+  h(DrawerTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Edit token')),
+  h(DrawerContent, { title: 'Edit project token', description: 'Agents use this token to edit the project over MCP and the CLI.', side: 'right' },
+    h(Input, { label: 'Name', defaultValue: 'claude-code@agent' }),
+    h(DrawerClose, { asChild: true }, h(Button, { variant: 'ghost' }, 'Cancel'))
   )
 );
 ```
@@ -48,13 +48,11 @@ h(Drawer, null,
 const { useDrawerItem } = window.Arcade;
 const shown = useDrawerItem(selectedKey); // selectedKey is null once closed
 h(Drawer, { open: selectedKey != null, onOpenChange: open => { if (!open) setSelectedKey(null); } },
-  shown && h(DrawerContent, { title: shown.name }, h(KeyForm, { apiKey: shown })));
+  shown && h(DrawerContent, { title: shown.name }, h(TokenForm, { token: shown })));
 ```
 
 ## Notes
 - Built on Radix Dialog: focus is trapped and returned to the trigger, Escape closes, and the title and description are wired to `aria-labelledby` / `aria-describedby`. The close button is labelled "Close drawer".
 - The header is a drag handle: dragging past a third of the panel or flicking toward the edge dismisses it; shorter drags spring back.
 - Reduced motion swaps the slide for a short fade and disables dragging.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--shadow-*` and the radius tokens.
-
-Source: arc-library `registry/components/drawer`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--shadow-floating` and `--radius-control`.

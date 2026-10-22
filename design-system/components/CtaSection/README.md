@@ -14,15 +14,15 @@ const { CtaSection } = window.Arcade;
 
 h(CtaSection, {
   variant: 'centered',
-  title: 'Give your team answers they can check',
-  description: 'Connect your first source and see cited answers in minutes.',
-  primaryAction: { label: 'Start free trial', href: '/signup' },
-  secondaryAction: { label: 'Talk to sales', href: '/contact' },
-  note: 'No credit card required',
+  title: 'Keep your docs where your code is',
+  description: 'Connect a repository, write the first spec, and let your agents edit the same files.',
+  primaryAction: { label: 'Start for free', href: '/signup' },
+  secondaryAction: { label: 'Compare plans', href: '/pricing' },
+  note: 'Solo €12/month, Team €39/month',
   faces: [], // or up to 4 avatar URLs
 });
 
-h(CtaSection, { variant: 'banner', title: 'Shared prompt libraries are here', primaryAction: { label: 'See how it works', href: '/changelog' }, onDismiss: () => save('banner-dismissed') });
+h(CtaSection, { variant: 'banner', title: 'The workspace fits a phone', primaryAction: { label: 'See the changelog', href: '/changelog' }, onDismiss: () => save('banner-dismissed') });
 ```
 
 ## Props
@@ -32,16 +32,16 @@ h(CtaSection, { variant: 'banner', title: 'Shared prompt libraries are here', pr
 | `title` / `description` | `string` | per variant sample copy | Heading and supporting line. |
 | `primaryAction` | `CtaAction` | per variant | `{ label, href?, onClick?, confirmedLabel? }`. With no `href` or `onClick`, the button confirms in place with `confirmedLabel`. |
 | `secondaryAction` | `CtaAction \| null` | per variant | Not shown in the banner. `null` hides it. |
-| `note` | `string` | none | Small print under the actions in `centered`. |
-| `faces` | `string[]` | 4 sample portraits | Avatar image URLs beside the note in `centered`. Pass `[]` to hide them. |
+| `note` | `string` | sample line | Small print under the actions in `centered`. |
+| `faces` | `string[]` | 4 sample initials avatars | Avatar image URLs beside the note in `centered` (at most 4 show). Pass `[]` to hide them. |
 | `points` | `string[]` | 3 sample points | Benefit lines in `split`. |
 | `visual` | `ReactNode` | setup card | Replaces the split variant's self-completing setup card. |
 | `onDismiss` | `() => void` | none | Banner only: shows a dismiss button and is called after the banner closes its gap. |
 | `className` | `string` | none | Extra class. |
 
 ## Notes
-- Pass `faces={[]}` (or your own image URLs): the default faces point at `/media/people/*.jpg`, which are not shipped with Arcade and render as broken images.
-- The default `split` setup card ("Northwind" workspace) also shows four sample portraits from `/media/people/` that cannot be overridden; pass your own `visual` when you use `split`. The preview therefore shows `centered` and `banner`.
+- The sample copy is for notdocs, a markdown workspace that lives in a git repository. Pass your own `title`, `description`, actions and `note`, and `faces={[]}` or your own image URLs: the default faces are flat initials avatars drawn as inline SVG.
+- The default `split` setup card (a notdocs project, "Launch site", ticking through "Write the first spec", "Connect an agent" and "Invite 4 teammates") cannot be edited; pass your own `visual` when you use `split`. The preview shows `centered` and `banner`.
+- Buttons without `href` or `onClick` confirm in place and announce the new label (`aria-live`); links keep native navigation. The arrow on the primary action leans forward on hover.
+- Reads the `ink`, `ink-2`, `ink-3`, `line`, `surface`, `hover` and `green` tokens; the layout follows its own width (container queries at 860 and 560 px).
 - The banner animates its own height to zero when dismissed so content below closes the gap; under reduced motion it disappears without animating.
-
-Source: arc-library `registry/blocks/cta-section`

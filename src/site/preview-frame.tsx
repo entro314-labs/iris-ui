@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "./theme";
-import styles from "./docs.module.css";
+import { ui } from "@/site/ui";
 
 /**
  * A card's live preview in an iframe, in the page's current theme. Cards whose marker sets a layout width (full-width
@@ -20,7 +20,7 @@ export function PreviewFrame({ card, height, width }: { card: string; height: nu
     return () => observer.disconnect();
   }, [width]);
   return (
-    <div ref={box} className={styles.frame} style={{ height: height * scale }}>
+    <div ref={box} className={ui.frame} style={{ height: height * scale }}>
       <iframe
         title={`${card} preview`}
         src={`/preview/${card}?theme=${theme}`}

@@ -13,14 +13,14 @@ const { ShortcutRecorder, ShortcutList, ShortcutKeys, Kbd } = window.Arcade;
 
 const [shortcut, setShortcut] = useState('mod+shift+k'); // "mod" is ⌘ on Mac, Ctrl elsewhere
 h(ShortcutRecorder, {
-  label: 'Ask the assistant',
+  label: 'Move to Reply later',
   value: shortcut,
   onValueChange: (next, { replaced }) => { setShortcut(next); /* unbind replaced?.label */ },
-  bindings: [{ shortcut: 'mod+k', label: 'Open command menu' }]
+  bindings: [{ shortcut: 'mod+k', label: 'Open command palette' }]
 });
 
 h(ShortcutList, { label: 'Keyboard shortcuts', groups: [
-  { label: 'General', items: [{ label: 'New chat', shortcut: 'mod+shift+n' }] }
+  { label: 'General', items: [{ label: 'New message', shortcut: 'mod+shift+n' }] }
 ] });
 h(ShortcutKeys, { shortcut: 'mod+shift+p', size: 'sm' });
 h(Kbd, { size: 'sm' }, 'Esc');
@@ -46,12 +46,10 @@ h(Kbd, { size: 'sm' }, 'Esc');
 
 **ShortcutKeys**: `shortcut` (required), `platform`, `pressed` (held key ids), `size: "sm" | "md"`, `className`.
 
-**Kbd** (alias `ShortcutKbd`): `children` (required), `pressed`, `size: "sm" | "md"`, plus HTML attributes.
+**ShortcutKbd** (also exported as the deprecated alias `Kbd`): `children` (required), `pressed`, `size: "sm" | "md"`, plus HTML attributes.
 
 ## Notes
 - Keyboard: Enter or Space starts recording; Escape cancels; Backspace/Delete clears; Tab stops without capturing Tab. In the list search, Escape clears the query.
 - The recorder is a button with `aria-pressed` while recording; status and conflicts go through a polite live region and real buttons. `ShortcutKeys` gives a spoken label.
 - `highlightPressed` adds window key listeners; turn it off for very long lists. The list switches to two columns at 520px.
 - Reduced motion removes scale, stagger and height springs, leaving fades.
-
-Source: arc-library `registry/components/shortcut-recorder`

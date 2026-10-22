@@ -25,8 +25,8 @@
       h('div', { className: 'ax-panel' },
         h(A.EmptyState, {
           title: 'No projects yet',
-          description: 'Create a project to start collecting runs, prompts and evaluations in one place.',
-          action: h(A.ArcButton, { size: 'sm' }, 'New project')
+          description: 'Create a project to get its own Postgres database cell and connection strings.',
+          action: h(A.Button, { size: 'sm' }, 'New project')
         })
       ),
       h('div', { className: 'ax-panel' },
@@ -34,14 +34,14 @@
           ? h(A.EmptyState, {
               icon: h(CheckIcon),
               title: 'Filters cleared',
-              description: 'Showing all 248 conversations again.',
-              action: h(A.ArcButton, { size: 'sm', variant: 'ghost', onClick: function () { setDone(false); } }, 'Undo')
+              description: 'Showing all 214 documents again.',
+              action: h(A.Button, { size: 'sm', variant: 'ghost', onClick: function () { setDone(false); } }, 'Undo')
             })
           : h(A.EmptyState, {
               icon: h(SearchIcon),
-              title: 'No results for “refund policy”',
-              description: 'Try a broader term or clear the filters to search every conversation.',
-              action: h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () { setDone(true); } }, 'Clear filters')
+              title: 'No documents match “launch checklist”',
+              description: 'Try a broader term or clear the filters to search every document in the project.',
+              action: h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setDone(true); } }, 'Clear filters')
             })
       )
     );

@@ -4,20 +4,20 @@ A fieldset of card-style radio rows where one highlight glides to the chosen opt
 
 ## When to use
 - One choice from 2 to 6 options that benefit from being visible together, especially with descriptions (plans, modes, lengths).
-- For a compact inline switch between views use `ArcSegmentedControl`; for long lists use `Select`.
+- For a compact inline switch between views use `SegmentedControl`; for long lists use `Select`.
 
 ## Usage
 ```js
 const { RadioGroup } = window.Arcade;
 function Plan() {
-  const [plan, setPlan] = React.useState("team");
+  const [plan, setPlan] = React.useState("ship");
   return h(RadioGroup, {
     label: "Plan",
     value: plan,
     onValueChange: setPlan,
     options: [
-      { value: "starter", label: "Starter", description: "One workspace, community support." },
-      { value: "team", label: "Team", description: "Shared projects and usage reports." },
+      { value: "vibe", label: "Vibe", description: "$3.99/mo, one project, 2 GiB of storage." },
+      { value: "ship", label: "Ship", description: "$15.99/mo, 3 projects, 7-day restore." },
     ],
   });
 }
@@ -35,6 +35,4 @@ function Plan() {
 ## Notes
 - Uses native `input type="radio"`, so arrow keys and form submission work as usual.
 - The highlight springs between rows (`spring.morph`) and the dot pops in; reduced motion places both instantly. Before hydration the checked row is styled by CSS so there is no flash.
-- Reads `--control-on`, `--border`, `--border-strong`, `--radius-control`.
-
-Source: arc-library `registry/components/radio-group`
+- Reads `--control-on`, `--control-glyph`, `--line`, `--line-strong`, `--radius-control`.

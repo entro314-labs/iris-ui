@@ -20,20 +20,20 @@
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Tones — neutral, green, orange, red, accent'),
         h('div', { className: 'ax-row' },
-          h(A.ValuePill, null, 'Oct 24'),
-          h(A.ValuePill, { tone: 'green' }, '+12.4%'),
-          h(A.ValuePill, { tone: 'orange' }, '3 days late'),
-          h(A.ValuePill, { tone: 'red' }, '$1,240 overdue'),
-          h(A.ValuePill, { tone: 'accent' }, 'Pro plan')
+          h(A.ValuePill, null, '22 Oct'),
+          h(A.ValuePill, { tone: 'green' }, '7-day restore'),
+          h(A.ValuePill, { tone: 'orange' }, '18 h left'),
+          h(A.ValuePill, { tone: 'red' }, '$15.99 overdue'),
+          h(A.ValuePill, { tone: 'accent' }, 'Ship plan')
         )
       ),
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Inline in running text'),
         h('p', { className: 'ax-prose' },
-          'Renewal is due on ', h(A.ValuePill, null, 'Nov 3'),
-          ' for the ', h(A.ValuePill, { tone: 'accent' }, 'Pro plan'),
-          '. Usage is up ', h(A.ValuePill, { tone: 'green' }, '+12.4%'),
-          ' this month, with ', h(A.ValuePill, { tone: 'red' }, '$1,240'), ' still unpaid.')
+          'Renewal is due on ', h(A.ValuePill, null, '3 Nov'),
+          ' for the ', h(A.ValuePill, { tone: 'accent' }, 'Ship plan'),
+          '. Storage is at ', h(A.ValuePill, { tone: 'green' }, '4.2 GiB'),
+          ' of 10 GiB, with ', h(A.ValuePill, { tone: 'red' }, '$15.99'), ' still unpaid.')
       )
     );
   }

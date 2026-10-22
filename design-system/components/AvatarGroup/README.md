@@ -12,14 +12,14 @@ An overlapping stack of avatars that shows a team or set of contributors in a sm
 const { AvatarGroup } = window.Arcade;
 
 h(AvatarGroup, {
-  label: "Design reviewers",
+  label: "North ridge team",
   max: 4,
   members: [
-    { name: "Maya Lindqvist", status: "online" },
-    { name: "Jonah Reyes" },
-    { name: "Priya Natarajan", src: "/people/priya.jpg" },
-    { name: "Tomás Okafor" },
-    { name: "Ellen Park" }
+    { name: "Katerina Vlachou", status: "online" },
+    { name: "Stelios Antoniou" },
+    { name: "Nefeli Kontou", src: "/people/nefeli.jpg" },
+    { name: "Tomasz Wrona" },
+    { name: "Clara Weiss" }
   ]
 });
 ```
@@ -35,6 +35,4 @@ h(AvatarGroup, {
 ## Notes
 - Renders `role="group"` with `aria-label`; each avatar has its own label, and hovering one lifts it and shows the name in a small tip.
 - People joining or leaving open or close their slot so the stack slides; the "+N" count rolls up or down in the direction it changed. All motion is instant under reduced motion.
-- Reads `--surface-muted`, `--text-secondary`, `--foreground`, `--background`, `--radius-pill`.
-
-Source: arc-library `registry/components/avatar-group`
+- Reads `--hover`, `--ink-2`, `--ink`, `--page`, `--surface`, `--line`, `--line-strong`.

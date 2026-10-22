@@ -16,12 +16,12 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 
   function Demo() {
-    var s = useState(['onboarding', 'billing', 'beta']);
+    var s = useState(['focus', 'reading', 'garden']);
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'With tags'),
-        h(A.TagInput, { label: 'Labels', value: s[0], onValueChange: s[1], description: 'Press Enter or comma to add a label.' })),
+        h(A.TagInput, { label: 'Tags', value: s[0], onValueChange: s[1], description: 'Press Enter or comma to add a tag.' })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Empty'),
-        h(A.TagInput, { label: 'Notify on failure', placeholder: 'Add an email and press Enter' }))
+        h(A.TagInput, { label: 'Tags for Morning pages', placeholder: 'Add a tag and press Enter' }))
     );
   }
 

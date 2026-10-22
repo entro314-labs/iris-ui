@@ -14,7 +14,7 @@ export type StatVisual =
 export interface Stat {
   /** The final number. The band counts up to it. */
   value: number;
-  /** Text before the number, such as "$". */
+  /** Text before the number, such as "€". */
   prefix?: string;
   /** Text after the number, such as "%", "ms", or "+". */
   suffix?: string;
@@ -31,37 +31,34 @@ export interface Stat {
   visual?: StatVisual;
 }
 
-/** 90 days of uptime, oldest first: two short incidents, 11 minutes on day 52 and 1 minute on day 24. */
-const uptimeDays = Array.from({ length: 90 }, (_, day) => day === 51 ? 99.24 : day === 23 ? 99.93 : 100);
+/** 90 days of feed health, oldest first: the share of sources fetched each day, with two days of failed fetches. */
+const feedDays = Array.from({ length: 90 }, (_, day) => day === 51 ? 99.24 : day === 23 ? 99.93 : 100);
 
-/** 35 edge regions as [longitude, latitude]. */
-const regions: [number, number][] = [
-  [-122.4, 37.8], [-118.2, 34], [-96.8, 32.8], [-87.6, 41.9], [-77.5, 39], [-74, 40.7], [-79.4, 43.7], [-99.1, 19.4],
-  [-74.1, 4.7], [-77, -12], [-46.6, -23.5], [-70.7, -33.4], [-58.4, -34.6],
-  [-0.1, 51.5], [-6.3, 53.3], [2.35, 48.9], [4.9, 52.4], [8.7, 50.1], [18, 59.3], [-3.7, 40.4], [9.2, 45.5], [21, 52.2],
-  [3.4, 6.5], [28, -26.2], [36.8, -1.3], [55.3, 25.3], [34.8, 32.1],
-  [72.9, 19.1], [103.8, 1.35], [114.2, 22.3], [139.7, 35.7], [127, 37.6], [106.8, -6.2], [151.2, -33.9], [174.8, -36.8],
+/** The countries of ErmisAI's 10 article languages as [longitude, latitude]. */
+const languages: [number, number][] = [
+  [-0.1, 51.5], [23.7, 38], [12.5, 41.9], [-3.7, 40.4], [-9.1, 38.7], [21, 52.2], [18, 59.3], [12.6, 55.7], [10.75, 59.9], [24.9, 60.2],
 ];
 
+/** Sample stats: one week on an ErmisAI newsroom desk. */
 export const stats: Stat[] = [
   {
-    value: 2_334_000, notation: "compact", decimals: 1, label: "Deploys in the last 12 months",
-    detail: "Across 12,400 teams", context: "Up from 1.4M the year before",
-    visual: { kind: "trend", values: [141, 148, 139, 162, 171, 184, 196, 203, 221, 238, 257, 274] },
+    value: 46, label: "Stories on the desk today",
+    detail: "Aegean evening desk", context: "18 of 20 delivered, 3 queued",
+    visual: { kind: "trend", values: [31, 28, 35, 40, 33, 38, 42, 37, 44, 39, 41, 46] },
   },
   {
-    value: 99.99, decimals: 2, suffix: "%", label: "API uptime over 90 days",
-    detail: "Measured every 30 seconds", context: "12 minutes down, 11 of them on July 14",
-    visual: { kind: "uptime", days: uptimeDays },
+    value: 342, label: "Sources monitored",
+    detail: "Of 350 on the Pro plan", context: "Two days with failed fetches in 90 days",
+    visual: { kind: "uptime", days: feedDays },
   },
   {
-    value: 38, suffix: "ms", label: "Median response time",
-    detail: "At the edge, worldwide", context: "p95 is 96 ms, down from 141 ms",
-    visual: { kind: "distribution", bins: [2, 8, 18, 26, 15, 10, 7, 5, 3, 2, 1.5, 1, .8, .7, .5, .3], max: 160, marker: 38 },
+    value: 2, suffix: "min", label: "From signal to draft",
+    detail: "Median across today's stories", context: "The desk decides what runs",
+    visual: { kind: "distribution", bins: [3, 9, 17, 22, 16, 11, 8, 5, 4, 3, 2, 1.5, 1, .8, .6, .4], max: 8, marker: 2 },
   },
   {
-    value: 35, label: "Edge regions on six continents",
-    detail: "Most people are under 20 ms away", context: "Eight added this year, including Lagos",
-    visual: { kind: "map", points: regions },
+    value: 10, label: "Article languages",
+    detail: "Read and written on one desk", context: "Greek, Italian and Polish among them",
+    visual: { kind: "map", points: languages },
   },
 ];

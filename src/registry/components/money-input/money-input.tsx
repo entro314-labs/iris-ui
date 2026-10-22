@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { Transition, Variants } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./money-input.module.css";
+import { cn } from "@/lib/utils";
 
 export interface MoneyInputDetails {
   currency: string;
@@ -132,7 +132,7 @@ function partsOf(draft: string, digits: number, symbols: { group: string; decima
   const parts: Part[] = [];
   const intDigits = whole || "0";
   const ghostInt = !whole;
-  [...intDigits].forEach((char, index) => {
+  intDigits.split("").forEach((char, index) => {
     const place = intDigits.length - 1 - index;
     parts.push({ key: `i${place}`, char, ghost: ghostInt });
     if (place > 0 && place % 3 === 0) parts.push({ key: `g${place}`, char: symbols.group, ghost: ghostInt });
@@ -163,10 +163,10 @@ function Glyphs({ parts, direction, instant, reduced }: { parts: Part[]; directi
   const columnVariants = instant || reduced ? columnCut : column;
   const glyphVariants = instant ? glyphCut : reduced ? glyphFade : glyph;
   return <AnimatePresence initial={false} custom={direction}>
-    {parts.map(part => <motion.span key={part.key} className={styles.column} data-ghost={part.ghost || undefined} custom={direction} variants={columnVariants} initial="enter" animate="center" exit="exit">
-      <span className={styles.sizer}>{part.char}</span>
+    {parts.map(part => <motion.span key={part.key} className="relative inline-block overflow-x-visible overflow-y-clip [--feather:.18em] -my-(--feather) py-(--feather) [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.4),#000_calc(100%_-_var(--feather)_*_1.4),transparent)] transition-[color] duration-standard ease-standard data-ghost:text-[color-mix(in_oklab,var(--ink-3)_55%,transparent)] motion-reduce:duration-0" data-ghost={part.ghost || undefined} custom={direction} variants={columnVariants} initial="enter" animate="center" exit="exit">
+      <span className="invisible whitespace-pre">{part.char}</span>
       <AnimatePresence initial={false} custom={direction}>
-        <motion.span key={part.char} className={styles.glyph} custom={direction} variants={glyphVariants} initial="enter" animate="center" exit="exit">{part.char}</motion.span>
+        <motion.span key={part.char} className="absolute inset-x-0 inset-y-(--feather) text-center whitespace-pre" custom={direction} variants={glyphVariants} initial="enter" animate="center" exit="exit">{part.char}</motion.span>
       </AnimatePresence>
     </motion.span>)}
   </AnimatePresence>;
@@ -187,10 +187,10 @@ function SymbolSlot({ symbol, reduced }: { symbol: string; reduced: boolean }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  return <motion.span className={styles.symbol} style={{ width }} aria-hidden="true">
-    <span ref={sizerRef} className={styles.symbolSizer}>{symbol}</span>
+  return <motion.span className="relative mr-[.06em] inline-block whitespace-pre text-ink-2 last:mr-0 last:ml-[.18em]" style={{ width }} aria-hidden="true">
+    <span ref={sizerRef} className="invisible absolute top-0 left-0 whitespace-pre">{symbol}</span>
     <AnimatePresence initial={false} mode="popLayout">
-      <motion.span key={symbol} className={styles.symbolGlyph} initial={reduced ? { opacity: 0 } : { opacity: 0, y: ".4em", filter: `blur(${blur.soft}px)` }}
+      <motion.span key={symbol} className="inline-block whitespace-pre" initial={reduced ? { opacity: 0 } : { opacity: 0, y: ".4em", filter: `blur(${blur.soft}px)` }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: reduced ? 0 : "-.3em", transition: { duration: duration.instant } }}
         transition={reduced ? { duration: duration.instant } : { y: spring.snappy, opacity: { duration: duration.fast }, filter: { duration: duration.exit } }}>{symbol}</motion.span>
     </AnimatePresence>
@@ -314,7 +314,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   function applyRaw(raw: string, caret: number) {
     const result = sanitize(raw, caret);
     // A refused keystroke keeps the caret where it was: one significant character before where the browser left it.
-    if (!result) { pendingCaret.current = Math.max(0, [...raw.slice(0, caret)].filter(char => isSignificant(char, symbols.decimal) || char === ".").length - 1); rerender(); return; }
+    if (!result) { pendingCaret.current = Math.max(0, raw.slice(0, caret).split("").filter(char => isSignificant(char, symbols.decimal) || char === ".").length - 1); rerender(); return; }
     const nextMinor = toMinor(result.draft, info.digits);
     if (max !== undefined && nextMinor !== null && nextMinor > max) {
       pendingCaret.current = Math.max(0, result.before - 1);
@@ -478,17 +478,20 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   const instant = source === "type";
   const chips = quickAdd.filter(amount => amount > 0);
 
-  return <div className={[styles.field, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
-    <label htmlFor={inputId} className={hideLabel ? styles.srOnly : styles.label}>{label}</label>
+  // No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead.
+  return <div className={cn("group/field grid min-w-0 font-body tracking-body", className)} data-disabled={disabled || undefined}>
+    <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-2 justify-self-start text-sm leading-body font-medium text-ink"}>{label}</label>
 
-    <div className={styles.control} data-invalid={invalid || undefined} data-focused={focused || undefined}>
-      <div ref={wrapRef} className={styles.amountWrap} onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }}
+    {/* One tall shell: the amount on the left, the currency on the right. Set --money-input-height to resize it. */}
+    <div className="relative box-border flex h-(--money-input-height,76px) min-w-0 items-center gap-2 rounded-panel border border-line-strong bg-surface pr-2 pl-[18px] transition-[border-color] duration-fast ease-standard hover:not-data-invalid:border-ink data-focused:not-data-invalid:border-ink data-invalid:border-red group-data-disabled/field:bg-hover group-data-disabled/field:opacity-50 motion-reduce:duration-0 [@media(max-width:420px)]:pl-3.5" data-invalid={invalid || undefined} data-focused={focused || undefined}>
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut: clicking beside the digits focuses the input, which is itself in the tab order */}
+      <div ref={wrapRef} className="relative flex h-full min-w-0 flex-1 cursor-text items-center overflow-hidden group-data-disabled/field:cursor-not-allowed" onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }}
         onClick={event => { if (!disabled && event.target !== inputRef.current) { const input = inputRef.current; input?.focus(); input?.setSelectionRange(input.value.length, input.value.length); } }}>
-        <motion.div ref={groupRef} className={styles.group} style={{ scale, x: bumpX }}>
+        <motion.div ref={groupRef} className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/[1.2] font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/[1.2]" style={{ scale, x: bumpX }}>
           {info.position === "prefix" && <SymbolSlot symbol={info.symbol} reduced={reduced} />}
-          <span className={styles.number}>
-            <span className={styles.mirror} aria-hidden="true" data-empty={!draft || undefined}><Glyphs parts={parts} direction={direction} instant={instant} reduced={reduced} /></span>
-            <input ref={inputRef} id={inputId} className={styles.input} type="text" role="spinbutton" inputMode={info.digits ? "decimal" : "numeric"} autoComplete="off" spellCheck={false}
+          <span className="relative inline-flex">
+            <span className="inline-flex" aria-hidden="true" data-empty={!draft || undefined}><Glyphs parts={parts} direction={direction} instant={instant} reduced={reduced} /></span>
+            <input ref={inputRef} id={inputId} className="absolute top-0 left-0 z-1 m-0 h-full w-[calc(100%+.5em)] border-0 bg-transparent p-0 leading-[inherit] text-transparent caret-ink outline-none [font-kerning:none] [font-variant-numeric:inherit] selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] selection:text-transparent disabled:cursor-not-allowed" type="text" role="spinbutton" inputMode={info.digits ? "decimal" : "numeric"} autoComplete="off" spellCheck={false}
               value={display} disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-label={hideLabel ? label : undefined}
               aria-valuenow={minor === null ? undefined : minor / pow10(info.digits)} aria-valuetext={minor === null ? "Empty" : money(minor)}
               aria-valuemin={min === undefined ? undefined : min / pow10(info.digits)} aria-valuemax={max === undefined ? undefined : max / pow10(info.digits)}
@@ -500,53 +503,58 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
         </motion.div>
       </div>
 
-      {canSwitch ? <div ref={menuRef} className={styles.menuAnchor}>
-        <button ref={menuButtonRef} type="button" className={styles.currencyButton} disabled={disabled} aria-haspopup="listbox" aria-expanded={menuOpen} aria-controls={`${uid}-currencies`}
+      {canSwitch ? <div ref={menuRef} className="relative flex-none">
+        <button ref={menuButtonRef} type="button" className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent pr-2 pl-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:enabled:bg-hover active:enabled:bg-hover data-open:bg-hover disabled:cursor-not-allowed" disabled={disabled} aria-haspopup="listbox" aria-expanded={menuOpen} aria-controls={`${uid}-currencies`}
           aria-label={`Currency, ${info.name}`} data-open={menuOpen || undefined} onClick={() => (menuOpen ? closeMenu(true) : openMenu())}
           onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); openMenu(); } }}>
-          <span className={styles.code}>{code}</span>
-          <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: menuOpen ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>
+          <span className="tabular-nums">{code}</span>
+          <motion.span className="grid size-4 place-items-center text-ink-3" aria-hidden="true" initial={false} animate={{ rotate: menuOpen ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>
         </button>
         <AnimatePresence>
-          {menuOpen && <motion.div key="menu" className={styles.menu}
+          {/* The menu grows out of the currency button's corner and opens 8px below the shell, whatever its height. */}
+          {menuOpen && <motion.div key="menu" className="absolute top-[calc(100%_+_var(--drop))] -right-2 z-30 box-border w-[min(256px,calc(100vw_-_2rem))] origin-[calc(100%_-_44px)_calc(var(--drop)_*_-1_-_18px)] rounded-panel border border-line bg-surface p-1.5 shadow-floating [--drop:calc((var(--money-input-height,76px)_-_36px)_/_2_+_var(--space-2))]"
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: -4, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
             exit={reduced ? { opacity: 0, transition: { duration: duration.instant } } : { opacity: 0, scale: .97, y: -2, filter: `blur(${blur.subtle}px)`, transition: { duration: duration.instant, ease: standardEase } }}
             transition={reduced ? { duration: duration.instant } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enterEase }, filter: { duration: duration.fast, ease: enterEase } }}>
-            <div ref={listRef} id={`${uid}-currencies`} className={styles.list} role="listbox" tabIndex={-1} aria-label="Currency" aria-activedescendant={`${uid}-cur-${activeCode}`} onKeyDown={onMenuKeyDown}>
-              <motion.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
-              {options.map(option => <div key={option.code} id={`${uid}-cur-${option.code}`} role="option" aria-selected={option.code === code} className={styles.option}
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled listbox with a sliding highlight; <select> and <datalist> cannot render it */}
+            <div ref={listRef} id={`${uid}-currencies`} className="relative grid max-h-[288px] gap-0.5 overflow-y-auto overscroll-contain outline-none [scrollbar-width:thin]" role="listbox" tabIndex={-1} aria-label="Currency" aria-activedescendant={`${uid}-cur-${activeCode}`} onKeyDown={onMenuKeyDown}>
+              <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[14px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
+              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant; the listbox handles the keys, and <option> only works inside <select> */}
+              {options.map(option => <div key={option.code} id={`${uid}-cur-${option.code}`} role="option" aria-selected={option.code === code} className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[14px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
                 data-active={option.code === activeCode || undefined} ref={node => { if (node) optionRefs.current.set(option.code, node); else optionRefs.current.delete(option.code); }}
                 onPointerMove={event => { if (event.pointerType === "mouse" && option.code !== activeCode) setActiveCode(option.code); }}
                 onPointerDown={event => event.preventDefault()} onClick={() => chooseCurrency(option)}>
-                <span className={styles.optionSymbol} aria-hidden="true">{option.symbol}</span>
-                <span className={styles.optionCode}>{option.code}</span>
-                <span className={styles.optionName}>{option.name}</span>
-                <span className={styles.check} data-on={option.code === code || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
+                <span className="w-[22px] flex-none text-center text-ink-3" aria-hidden="true">{option.symbol}</span>
+                <span className="flex-none font-medium tabular-nums">{option.code}</span>
+                <span className="min-w-0 flex-1 truncate text-xs/[inherit] text-ink-3">{option.name}</span>
+                <span className="grid size-4 flex-none place-items-center text-ink opacity-0 [transform:scale(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:opacity-100 data-on:[transform:none] motion-reduce:duration-0" data-on={option.code === code || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
               </div>)}
             </div>
           </motion.div>}
         </AnimatePresence>
-      </div> : <span className={styles.codeStatic}>{code}</span>}
+      </div> : <span className="flex-none px-2.5 text-sm/[inherit] font-medium text-ink-2">{code}</span>}
     </div>
 
-    {(chips.length > 0 || range) && <div className={styles.toolbar}>
-      {chips.length > 0 && <div className={styles.chips} role="group" aria-label="Quick add">
+    {/* Quick add chips and the allowed range share one row under the shell. */}
+    {(chips.length > 0 || range) && <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a wrapping row of buttons, not form fields; a fieldset would need a legend */}
+      {chips.length > 0 && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick add">
         {chips.map(amount => {
           const add = amount * pow10(info.digits);
           const atMax = max !== undefined && (minor ?? 0) >= max;
-          return <button key={amount} type="button" className={styles.chip} disabled={disabled} aria-disabled={atMax || undefined} aria-controls={inputId}
+          return <button key={amount} type="button" className="h-[30px] cursor-pointer touch-manipulation rounded-full border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:[transform:scale(.96)] active:enabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:[transform:none]" disabled={disabled} aria-disabled={atMax || undefined} aria-controls={inputId}
             aria-label={`Add ${info.whole.format(amount)}`} onClick={() => nudge(add, "chip")}>+{info.whole.format(amount)}</button>;
         })}
       </div>}
-      {range && <span id={rangeId} className={styles.range} data-flash={limitFlash > 0 || undefined}>{range}</span>}
+      {range && <span id={rangeId} className="text-xs/[inherit] text-ink-3 tabular-nums transition-[color] duration-standard ease-standard data-flash:text-orange data-flash:duration-instant motion-reduce:duration-0" data-flash={limitFlash > 0 || undefined}>{range}</span>}
     </div>}
 
     <AnimatePresence initial={false}>
-      {(message || description) && <motion.span key="message" className={styles.messageSlot} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+      {(message || description) && <motion.span key="message" className="relative block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
         exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.instant } } }}
         transition={reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.fast } }}>
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.span key={message ?? description} id={message ? errorId : hintId} className={message ? styles.error : styles.hint} role={message ? "alert" : undefined}
+          <motion.span key={message ?? description} id={message ? errorId : hintId} className={cn("block pt-2 text-xs leading-body", message ? "text-red" : "text-ink-3")} role={message ? "alert" : undefined}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={{ duration: reduced ? duration.instant : duration.standard, ease: enterEase }}>{message ?? description}</motion.span>
         </AnimatePresence>
@@ -554,7 +562,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     </AnimatePresence>
 
     {name && <input type="hidden" name={name} value={minor ?? ""} />}
-    <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+    <output className="sr-only" aria-live="polite">{announcement}</output>
   </div>;
 });
 

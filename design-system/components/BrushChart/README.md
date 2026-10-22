@@ -12,13 +12,13 @@ A dense time series with an overview strip: drag a window to zoom, resize it by 
 ```js
 const { BrushChart } = window.Arcade;
 
-function ActiveUsers({ days }) {        // [{ date: epochMs, value: 18240 }, ...] ascending
+function ActiveUsers({ days }) {        // [{ date: epochMs, value: 3240 }, ...] ascending
   const last = days[days.length - 1].date;
   const [range, setRange] = React.useState([days[days.length - 90].date, last]);
   return h(BrushChart, {
-    data: days, label: 'Daily active users', unit: 'users',
+    data: days, label: 'MyRoomie daily active users', unit: 'users',
     range, onRangeChange: setRange,
-    annotations: [{ date: Date.UTC(2026, 2, 24), label: 'v2', description: 'Offline mode and shared spaces' }]
+    annotations: [{ date: Date.UTC(2026, 2, 24), label: 'Profile Boost', description: 'Profile Boost from €2.99/week' }]
   });
 }
 ```
@@ -37,10 +37,10 @@ function ActiveUsers({ days }) {        // [{ date: epochMs, value: 18240 }, ...
 | `minSpan` | `number` | 7 days | Smallest window in ms. |
 | `height` / `overviewHeight` | `number` | `240` / `52` | Main plot and overview strip heights. |
 | `emptyLabel` | `string` | `"No data yet"` | Shown with fewer than two points. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: on the plot, Left/Right move the crosshair. On the window, Left/Right pan a tenth (Shift or Page keys pan half), `+`/`-` zoom around the centre. On a handle, Left/Right move that edge one point (Shift: ten). Home/End go to the ends; Escape or `0` resets to the whole series.
 - Accessibility: the window and both handles are sliders with dates in `aria-valuetext`; the plot is a focusable group whose readings include any event that day; a hidden table lists the points in the window. Markers carry a text label, not colour alone.
-- Reads `--series-1` for the line and area, `--border` and `--border-strong` for the grid.
-
-Source: arc-library `registry/components/brush-chart`
+- Reads `--series-1` for the line and area, `--series-2` for event markers, `--line` and `--line-strong` for the grid.

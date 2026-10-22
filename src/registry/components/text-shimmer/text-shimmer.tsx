@@ -3,13 +3,18 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react"
 import { AnimatePresence, animate, motion, useInView, useMotionValue, usePageInView, useReducedMotion, useTransform } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./text-shimmer.module.css";
+import { cn } from "@/lib/utils";
 const subscribeHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 /** Half width of the highlight band in em, and a bell shaped falloff as [offset, strength] stops. */
 const band = 2.2;
 const falloff = [[-1, 0], [-.5, .5], [-.2, .9], [0, 1], [.2, .9], [.5, .5], [1, 0]] as const;
+/** The band is the current text color; the resting base leans toward muted text. Override with --text-shimmer-highlight and --text-shimmer-base. */
+const colors = "[--ts-highlight:var(--text-shimmer-highlight,currentColor)] [--ts-base:var(--text-shimmer-base,color-mix(in_oklab,currentColor_12%,var(--ink-3)))]";
+/** The label paints its text with the band. While the line springs to a new width it keeps its own line, so it never rewraps mid morph.
+ *  Without color-mix or under forced colors it falls back to plain text. */
+const label = "inline-block max-w-full bg-no-repeat bg-clip-text [-webkit-text-fill-color:transparent] selection:[-webkit-text-fill-color:currentColor] group-data-sizing/stage:max-w-none group-data-sizing/stage:whitespace-nowrap not-supports-[color:color-mix(in_oklab,red,blue)]:bg-none! not-supports-[color:color-mix(in_oklab,red,blue)]:[-webkit-text-fill-color:currentColor] forced-colors:bg-none! forced-colors:[-webkit-text-fill-color:currentColor]";
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 /** Paints the band at sweep position `t` (0 sits left of the text, 1 right of it) over a base that is `settle` of the way to solid. */
@@ -99,10 +104,10 @@ export function TextShimmer({ children, active = true, duration = 1.8, as = "spa
     return () => observer.disconnect();
   }, []);
 
-  return <Tag id={id} className={[styles.shimmer, className].filter(Boolean).join(" ")} data-state={active ? "active" : "idle"} aria-busy={active || undefined}>
-    <span ref={ref} className={styles.stage}>
+  return <Tag id={id} className={cn(colors, className)} data-state={active ? "active" : "idle"} aria-busy={active || undefined}>
+    <span ref={ref} className="group/stage relative inline-block max-w-full">
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={children} className={styles.label} style={{ backgroundImage }}
+        <motion.span key={children} className={label} style={{ backgroundImage }}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, y: "0em", filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, y: "-0.24em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}

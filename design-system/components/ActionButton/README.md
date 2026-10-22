@@ -5,18 +5,18 @@ A compact button for frequent actions that runs async work and confirms in place
 ## When to use
 - Save, publish, deploy or sync actions that take a moment and should confirm themselves without a toast.
 - Frequent toolbar or form-footer actions where the result is obvious from the label ("Saved", "Deployed").
-- For a plain action with no pending/success phases, use `ArcButton`. For destructive actions that need a confirmation step, use `ConfirmMorph` or `HoldToConfirm`.
+- For a plain action with no pending/success phases, use `Button`. For destructive actions that need a confirmation step, use `ConfirmMorph` or `HoldToConfirm`.
 
 ## Usage
 ```jsx
 const { ActionButton } = window.Arcade;
 
 <ActionButton
-  label="Save changes"
-  pendingLabel="Saving"
-  successLabel="Saved"
-  onAction={() => api.saveDraft(draft)}
-  onActionError={error => toast.error("Could not save")}
+  label="Create preview"
+  pendingLabel="Creating"
+  successLabel="Created"
+  onAction={() => api.createPreview("shop")}
+  onActionError={error => toast.error("Could not create the preview database")}
 />
 ```
 
@@ -34,8 +34,6 @@ const { ActionButton } = window.Arcade;
 
 ## Notes
 - Exposes `data-state="idle" | "pending" | "success"` for styling hooks.
-- Pending stays focusable (`aria-disabled`, `aria-busy`), and a visually hidden `role="status"` region announces the pending and success labels.
+- Pending stays focusable (`aria-disabled`, `aria-busy`), and a visually hidden live region (`<output>`) announces the pending and success labels.
 - Repeated presses while pending are ignored.
 - Reduced motion swaps the slide, blur and drawn-check animations for instant fades.
-
-Source: arc-library `registry/components/action-button`

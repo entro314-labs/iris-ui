@@ -12,8 +12,8 @@ A label-left, value-right row with an optional quiet meta value, the basic build
 const { TextRow, StatusPill } = window.Arcade;
 
 h('div', null,
-  h(TextRow, { label: 'Duration', value: '42.8 s', meta: '+6%' }),
-  h(TextRow, { label: 'Status', value: h(StatusPill, { tone: 'green' }, 'Completed') })
+  h(TextRow, { label: 'Created in', value: '10.2 s', meta: '256 MB' }),
+  h(TextRow, { label: 'Status', value: h(StatusPill, { tone: 'green' }, 'Ready') })
 );
 ```
 
@@ -22,7 +22,7 @@ h('div', null,
 |---|---|---|---|
 | `label` | `ReactNode` | — | Required. Left-hand label in secondary ink. |
 | `value` | `ReactNode` | — | Required. Right-aligned value, medium weight with tabular numbers. |
-| `meta` | `ReactNode` | — | Quiet trailing text after the value (a delta, a unit, "of 32k"). |
+| `meta` | `ReactNode` | — | Quiet trailing text after the value (a delta, a unit, "of 10 GiB"). |
 | `className` | `string` | — | Extra classes on the row. |
 
 ## Notes
@@ -30,5 +30,3 @@ h('div', null,
 - Minimum height 44px with 8px vertical padding, so rows align in a rhythm across cards.
 - Plain markup with no list semantics; wrap a set in a `dl` or a labelled container if the relationship matters for assistive tech.
 - Reads `--ink`, `--ink-2`, `--ink-3`.
-
-Source: beautiful-ui `components/atoms/TextRow.tsx`

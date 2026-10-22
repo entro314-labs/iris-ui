@@ -3,24 +3,24 @@
 A bordered surface that groups a title, description, optional media and a footer byline/action, and can open into a larger "quick look".
 
 ## When to use
-- Browsable collections: projects, templates, articles, case studies.
+- Browsable collections: listings, documents, notes, projects.
 - When each item has a little more than one line of content plus an owner or action.
 - Pass `details` when people need more context without leaving the grid; the card grows into a dialog and morphs back.
 - Use **MetricCard** for a single number, a table (**SortableDataTable**) when items must be compared side by side, and **Dialog** for unrelated modal content.
 
 ## Usage
 ```js
-const { Card, Avatar, ArcButton } = window.Arcade;
+const { Card, Avatar, Button } = window.Arcade;
 
 h(Card, {
-  title: "Onboarding checklist",
-  description: "A five-step flow from invite to first report.",
-  media: h("img", { src: cover, alt: "" }),
-  avatar: h(Avatar, { name: "Maya Lindqvist", size: "sm" }),
-  meta: "Maya Lindqvist",
-  status: "Updated 2h ago",
-  action: h(ArcButton, { size: "sm", variant: "secondary" }, "Open"),
-  details: h(ProjectFacts)   // optional quick look
+  title: "Bright double room in Pangrati",
+  description: "A 14 m² room in Athens at €420/month. Viewing on Thursday at 18:30.",
+  media: h("img", { src: floorPlan, alt: "Floor plan of the flat" }),
+  avatar: h(Avatar, { name: "Thanos Galanis", size: "sm" }),
+  meta: "Thanos Galanis",
+  status: "Updated today",
+  action: h(Button, { size: "sm", variant: "secondary" }, "View"),
+  details: h(ListingFacts)   // optional quick look
 });
 ```
 
@@ -41,7 +41,5 @@ h(Card, {
 ## Notes
 - The quick look is a Radix Dialog (focus trapped, Escape closes, title and description wired up) and portals to `body`.
 - The surface, media, title and byline travel on one spring; under reduced motion the dialog simply fades.
-- Long `status` text truncates on a single line; keep it short ("Updated 2h ago").
-- Reads `--surface`, `--border`, `--border-strong`, `--shadow-raised`, `--radius-panel`, `--radius-surface`.
-
-Source: arc-library `registry/components/card`
+- Long `status` text truncates on a single line; keep it short ("Updated today").
+- Uses the theme's `surface`, `line`, `line-strong`, `shadow-raised`, `shadow-floating`, `rounded-panel` and `rounded-surface`.

@@ -13,7 +13,7 @@ const { GlideMenu } = window.Arcade;
 
 h('div', { className: 'menu' },
   h(GlideMenu, { className: 'menu-list' },
-    h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Rename chat'),
+    h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Rename document'),
     h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Move to project'),
     h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Delete')));
 // .menu-row { position: relative; z-index: 1; }  — rows must sit above the highlight
@@ -32,5 +32,3 @@ h('div', { className: 'menu' },
 - Give rows `position: relative` and a `z-index` above the highlight, and avoid opaque row backgrounds. Otherwise the layer is hidden.
 - The highlight animates `top` and `height` over 220ms. The bundle's global reduced-motion rule shortens this to near zero.
 - The default highlight reads `--hover`. Pass your own class (for example one using `--accent-tint`) for an emphasised list.
-
-Source: beautiful-ui `components/primitives/GlideMenu.tsx`

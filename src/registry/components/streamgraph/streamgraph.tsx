@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./streamgraph.module.css";
+import { cn } from "@/lib/utils";
 
 export interface StreamgraphSeries {
   /** Stable identity. A layer keeps its place and color across data changes, so switching datasets morphs it. */
@@ -72,7 +72,7 @@ const PAD = 10, GAP = 14;
 /** Neutral steps by layer. Stacked from the centre out, neighbours always sit at least ten steps apart; the accent is kept for the layer in focus. */
 /** The first four layers take the chart series in order (the first in the accent); later layers fall back to neutral steps that alternate in lightness. */
 const SHADES = [30, 18, 24, 14];
-const colorOf = (item: StreamgraphSeries, index: number) => item.color ?? (index < 4 ? `var(--series-${index + 1})` : `color-mix(in oklab, var(--foreground) ${SHADES[(index - 4) % SHADES.length]}%, var(--surface))`);
+const colorOf = (item: StreamgraphSeries, index: number) => item.color ?? (index < 4 ? `var(--series-${index + 1})` : `color-mix(in oklab, var(--ink) ${SHADES[(index - 4) % SHADES.length]}%, var(--surface))`);
 /** The first layer sits in the middle of the stream and the rest alternate above and below it; a flat baseline stacks them in order. */
 function stackOrder(count: number, mode: StreamgraphProps["offset"]) {
   const order = Array.from({ length: count }, (_, index) => index);
@@ -85,7 +85,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 /** Resamples values onto the shared grid with monotone cubic tangents, so curves never swing past the data or below zero. */
 function resample(raw: number[]): number[] {
   const values = raw.map(value => Math.max(0, value || 0));
-  const out = new Array<number>(N);
+  const out = Array.from({ length: N }, () => 0);
   if (!values.length) return out.fill(0);
   if (values.length === 1) return out.fill(values[0]!);
   const last = values.length - 1;
@@ -103,7 +103,7 @@ function resample(raw: number[]): number[] {
 
 /** The baseline under the stack. Wiggle follows Byron and Wattenberg, then removes its linear drift so the stream stays level. */
 function baseline(layers: number[][], mode: StreamgraphProps["offset"]): number[] {
-  const g = new Array<number>(N).fill(0);
+  const g = Array.from({ length: N }, () => 0);
   const totals = g.map((_, j) => layers.reduce((sum, layer) => sum + layer[j]!, 0));
   if (mode === "zero" || !layers.length) return g;
   if (mode === "silhouette") return totals.map(total => -total / 2);
@@ -188,10 +188,10 @@ export function Streamgraph({ data, series, label, unit = "", height = 260, offs
     const w = width.current;
     if (!w) return;
     const { series: order, offset: mode } = live.current;
-    const layers = order.map(line => { const shape = shapes.current.get(line.key); const p = presence.current.get(line.key)?.value ?? 1; return shape ? shape.map(value => value * p) : new Array<number>(N).fill(0); });
+    const layers = order.map(line => { const shape = shapes.current.get(line.key); const p = presence.current.get(line.key)?.value ?? 1; return shape ? shape.map(value => value * p) : Array.from({ length: N }, () => 0); });
     const stack = stackOrder(order.length, mode);
     const g = baseline(stack.map(i => layers[i]!), mode);
-    const lower: number[][] = new Array(order.length), upper: number[][] = new Array(order.length);
+    const lower = Array.from({ length: order.length }, (): number[] => []), upper = Array.from({ length: order.length }, (): number[] => []);
     let running = g.slice();
     for (const i of stack) { const layer = layers[i]!; lower[i] = running; running = running.map((value, j) => value + layer[j]!); upper[i] = running; }
     let lo = Infinity, hi = -Infinity;
@@ -249,7 +249,7 @@ export function Streamgraph({ data, series, label, unit = "", height = 260, offs
       if (!from || reduced) { shapes.current.set(key, to); continue; }
       moves.push({ key, from, to });
     }
-    for (const key of [...shapes.current.keys()]) if (!targets.has(key)) shapes.current.delete(key);
+    for (const key of shapes.current.keys()) if (!targets.has(key)) shapes.current.delete(key);
     morph.current?.stop();
     if (!moves.length) { paint(); return; }
     morph.current = animate(0, 1, { ...settle, onUpdate: t => { for (const move of moves) shapes.current.set(move.key, move.from.map((value, j) => value + (move.to[j]! - value) * t)); paint(); }, onComplete: () => { for (const move of moves) shapes.current.set(move.key, move.to); paint(); } });
@@ -353,41 +353,46 @@ export function Streamgraph({ data, series, label, unit = "", height = 260, offs
   const picks = axisPicks(data, plotWidth);
   const tipLeft = reduced ? tipX : tipSpringX, tipTop = reduced ? tipY : tipSpringY;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
-    {legend && series.length > 1 && <div className={styles.legend} role="group" aria-label={`${label} layers`} onPointerLeave={() => setLegendKey(null)}>
-      {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} data-active={activeKey === line.key || undefined} data-dim={(activeKey !== null && activeKey !== line.key) || undefined} onClick={() => toggle(line.key)}
+  return <figure ref={figure} className={cn("m-0 grid min-w-0 gap-4 font-body tracking-body text-ink", className)} aria-label={label}>
+    {/* Layer toggles: a rect swatch mirrors the area it names. Hover or focus previews that layer in the plot. */}
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- one flex track of toggle buttons; a fieldset would add form semantics and min-content sizing */}
+    {legend && series.length > 1 && <div className="-mx-2 flex min-w-0 flex-wrap gap-x-1 gap-y-0.5" role="group" aria-label={`${label} layers`} onPointerLeave={() => setLegendKey(null)}>
+      {series.map((line, at) => { const off = hidden.includes(line.key), lit = activeKey === line.key; return <button key={line.key} type="button" className={cn("inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none", off ? "text-ink-3" : lit ? "text-ink" : "text-ink-2", lit && "bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]", activeKey !== null && !lit && "opacity-56")} aria-pressed={!off} data-active={activeKey === line.key || undefined} data-dim={(activeKey !== null && activeKey !== line.key) || undefined} onClick={() => toggle(line.key)}
         onPointerEnter={event => { if (event.pointerType === "mouse") setLegendKey(line.key); }} onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setLegendKey(line.key); }} onBlur={() => setLegendKey(null)}
         style={{ "--series": colorOf(line, at) } as CSSProperties}>
-        <span className={styles.swatch} aria-hidden="true" />
-        <span className={styles.toggleLabel}>{line.label}</span>
-      </button>)}
+        <span className={cn("size-[10px] flex-none rounded-[3px] bg-(--series) [transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", off && "opacity-35 [transform:scale(.6)]")} aria-hidden="true" />
+        <span className={cn("whitespace-nowrap", off && "line-through decoration-[color-mix(in_oklab,currentColor_55%,transparent)] opacity-72")}>{line.label}</span>
+      </button>; })}
     </div>}
-    <div className={styles.chart} data-active={index !== null || undefined} data-layer={activeKey ? true : undefined}>
-      <div ref={plot} className={styles.plot} style={{ height }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="stream graph" aria-label={`${label}. Use left and right arrows to move through time, up and down to change layer.`}
+    <div className="relative grid min-w-0 grid-rows-[auto_26px]" data-active={index !== null || undefined} data-layer={activeKey ? true : undefined}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
+      <div ref={plot} className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]" style={{ height }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="stream graph" aria-label={`${label}. Use left and right arrows to move through time, up and down to change layer.`}
         onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={event => { if (event.pointerType !== "mouse") setHover(null); }} onPointerCancel={() => setHover(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setHover(null); }}
         onKeyDown={onKeyDown} onBlur={() => setHover(null)} onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setHover(current => current ?? { index: last, key: null, y: null }); }}>
-        <svg className={styles.svg} width="100%" height={height} aria-hidden="true" focusable="false">
-          {series.map((line, at) => <path key={line.key} ref={node => { if (node) paths.current.set(line.key, node); else paths.current.delete(line.key); }} className={styles.layer} data-active={activeKey === line.key || undefined} data-custom={line.color ? true : undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
-          <motion.line className={styles.crosshair} x1={0} x2={0} y1={0} y2={height} style={{ x: reduced ? cursor : cursorSpring }} />
-          {directLabels && series.map(line => <text key={line.key} ref={node => { if (node) labels.current.set(line.key, node); else labels.current.delete(line.key); }} className={styles.label} data-active={activeKey === line.key || undefined} data-custom={line.color ? true : undefined} data-hidden={hidden.includes(line.key) || undefined} data-dim={(activeKey !== null && activeKey !== line.key) || undefined} textAnchor="middle" dominantBaseline="central">{line.label}</text>)}
+        <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true" focusable="false">
+          {/* A 2px surface stroke is the gap between neighbouring layers. */}
+          {series.map((line, at) => <path key={line.key} ref={node => { if (node) paths.current.set(line.key, node); else paths.current.delete(line.key); }} className={cn("stroke-surface [stroke-width:2] [stroke-linejoin:round] [transition:opacity_var(--duration-fast)_var(--ease-standard),fill_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none", activeKey === line.key ? "fill-(--series)" : "fill-[color-mix(in_oklab,var(--series)_82%,var(--surface))]", activeKey && activeKey !== line.key && "opacity-34")} data-active={activeKey === line.key || undefined} data-custom={line.color ? true : undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
+          <motion.line className={cn("pointer-events-none stroke-ink [stroke-opacity:.5] [stroke-width:1] [shape-rendering:crispEdges] transition-opacity duration-instant ease-standard motion-reduce:transition-none", index !== null ? "opacity-100" : "opacity-0")} x1={0} x2={0} y1={0} y2={height} style={{ x: reduced ? cursor : cursorSpring }} />
+          {directLabels && series.map(line => <text key={line.key} ref={node => { if (node) labels.current.set(line.key, node); else labels.current.delete(line.key); }} className={cn("pointer-events-none fill-ink stroke-surface text-xs font-medium [paint-order:stroke] [stroke-linejoin:round] [stroke-opacity:.85] [stroke-width:3px] [transition:opacity_var(--duration-standard)_var(--ease-standard),fill_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", (hidden.includes(line.key) || (activeKey && activeKey !== line.key)) && "opacity-0!")} data-active={activeKey === line.key || undefined} data-custom={line.color ? true : undefined} data-hidden={hidden.includes(line.key) || undefined} data-dim={(activeKey !== null && activeKey !== line.key) || undefined} textAnchor="middle" dominantBaseline="central">{line.label}</text>)}
         </svg>
-        <motion.div ref={tip} className={styles.tooltip} style={{ x: tipLeft, y: tipTop }} aria-hidden="true">
-          <p className={styles.tipTitle}>{reading?.label ?? ""}</p>
-          {stackOrder(series.length, offset).reverse().map(at => series[at]!).filter(line => !hidden.includes(line.key)).map(line => <p key={line.key} className={styles.tipRow} data-active={activeKey === line.key || undefined} data-dim={(activeKey !== null && activeKey !== line.key) || undefined} style={{ "--series": colorOf(line, series.indexOf(line)) } as CSSProperties}>
-            <span className={styles.tipSwatch} />
-            <span className={styles.tipName}>{line.label}</span>
-            <span className={styles.tipValue}>{reading ? format(reading.values[line.key] ?? 0, line) : ""}</span>
+        <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(256px,100%)] min-w-[156px] gap-1 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", index !== null ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: tipLeft, y: tipTop }} aria-hidden="true">
+          <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">{reading?.label ?? ""}</p>
+          {stackOrder(series.length, offset).reverse().map(at => series[at]!).filter(line => !hidden.includes(line.key)).map(line => <p key={line.key} className={cn("m-0 flex min-w-0 items-center gap-2 text-sm leading-body transition-opacity duration-fast ease-standard motion-reduce:transition-none", activeKey !== null && activeKey !== line.key && "opacity-50")} data-active={activeKey === line.key || undefined} data-dim={(activeKey !== null && activeKey !== line.key) || undefined} style={{ "--series": colorOf(line, series.indexOf(line)) } as CSSProperties}>
+            <span className="h-[2.5px] w-[10px] flex-none rounded-[2px] bg-(--series)" />
+            <span className={cn("min-w-0 flex-1 truncate", activeKey === line.key ? "text-ink" : "text-ink-2")}>{line.label}</span>
+            <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">{reading ? format(reading.values[line.key] ?? 0, line) : ""}</span>
           </p>)}
         </motion.div>
-        {(empty || visible.length === 0) && <p className={styles.message}>{empty ? emptyLabel : "Choose a layer to show"}</p>}
+        {(empty || visible.length === 0) && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3">{empty ? emptyLabel : "Choose a layer to show"}</p>}
       </div>
-      <div className={styles.axis} aria-hidden="true">
-        {picks.map(at => { const share = last > 0 ? at / last : .5; const item = data[at]!; return <span key={`${item.key}`} className={styles.axisLabel} style={{ left: `${share * 100}%`, translate: `${-share * 100}% 0` }}>{item.axisLabel}</span>; })}
+      <div className="relative min-w-0" aria-hidden="true">
+        {/* New labels fade in from their starting style while the stream morphs to a new range, instead of popping in a single frame. */}
+        {picks.map(at => { const share = last > 0 ? at / last : .5; const item = data[at]!; return <span key={`${item.key}`} className="absolute top-2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums transition-opacity duration-standard ease-standard starting:opacity-0 motion-reduce:transition-none" style={{ left: `${share * 100}%`, translate: `${-share * 100}% 0` }}>{item.axisLabel}</span>; })}
       </div>
     </div>
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
-    <p className={styles.srOnly}>{summary}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
+    <p className="sr-only">{summary}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">{categoryLabel}</th>{series.map(line => <th key={line.key} scope="col">{line.label}</th>)}</tr></thead>
       <tbody>{data.map(item => <tr key={item.key}><th scope="row">{item.label}</th>{series.map(line => <td key={line.key}>{format(item.values[line.key] ?? 0, line)}</td>)}</tr>)}</tbody>

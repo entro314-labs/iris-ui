@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────
  * THINKING — expandable agent trace, four variants
@@ -34,6 +35,7 @@ type Row = {
   href?: string;
 };
 
+/* a CapyDB agent preparing a migration */
 const VARIANTS: Record<
   string,
   { active: string; done: string; rows: Row[]; query?: string }
@@ -42,37 +44,37 @@ const VARIANTS: Record<
     active: "Thinking",
     done: "Thought for 4 seconds",
     rows: [
-      { primary: "Reading flavor briefs" },
-      { primary: "Scanning supplier lists" },
-      { primary: "Comparing tasting notes", secondary: "6 flavors" },
-      { primary: "Writing the scoop report" },
+      { primary: "Reading the shop schema" },
+      { primary: "Checking connection limits" },
+      { primary: "Comparing restore points", secondary: "6 backups" },
+      { primary: "Writing the migration plan" },
     ],
   },
   Reasoning: {
     active: "Thinking",
     done: "Thought for 4 seconds",
     rows: [
-      { primary: "Summer demand spikes for stone-fruit flavors — peach and apricot lead." },
-      { primary: "I should check cone inventory before promoting a waffle-bowl special." },
+      { primary: "shop uses 18 of 30 connections, so a preview database still leaves headroom." },
+      { primary: "I should run migration 0042 on a preview before it touches production." },
     ],
   },
   Search: {
-    active: "Searching the web",
-    done: "Searched the web",
-    query: "best waffle cone supplier",
+    active: "Searching the docs",
+    done: "Searched the docs",
+    query: "point-in-time restore window",
     rows: [
-      { primary: "Joy Cone", secondary: "joycone.com", href: "https://joycone.com/fs_products/waffle-cones/" },
-      { primary: "WebstaurantStore", secondary: "webstaurantstore.com", href: "https://www.webstaurantstore.com/ice-cream-shop-supplies.html" },
-      { primary: "The Konery", secondary: "thekonery.com", href: "https://www.thekonery.com/" },
+      { primary: "Restore points and backups", secondary: "docs.capydb.example", href: "#" },
+      { primary: "Preview databases", secondary: "docs.capydb.example", href: "#" },
+      { primary: "Pause when idle", secondary: "changelog.capydb.example", href: "#" },
     ],
   },
   Coding: {
     active: "Running tools",
     done: "Ran 3 tools",
     rows: [
-      { primary: "Read", secondary: "flavors.ts", mono: true },
-      { primary: "Edit", secondary: "ChurnSchedule.tsx", mono: true, add: 74, del: 41 },
-      { primary: "Run", secondary: "npm run freeze", mono: true },
+      { primary: "Read", secondary: "schema.sql", mono: true },
+      { primary: "Edit", secondary: "0042_add_index.sql", mono: true, add: 74, del: 41 },
+      { primary: "Run", secondary: "npm run migrate", mono: true },
     ],
   },
 };
@@ -161,28 +163,17 @@ export default function ThinkingState({
             <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
           </svg>
         )}
-        <span role="status" className="contents">
+        <output className="contents">
           {working ? (
-            <span
-              className="bg-clip-text text-[13px] font-medium whitespace-nowrap text-transparent"
-              style={{
-                backgroundImage:
-                  "linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)",
-                backgroundSize: "200% 100%",
-                animation: "shimmer-text 1.4s linear infinite",
-              }}
-            >
+            <span className="animate-thinking-state-shimmer bg-[linear-gradient(90deg,var(--ink-3)_35%,var(--ink)_50%,var(--ink-3)_65%)] bg-size-[200%_100%] bg-clip-text text-[13px] font-medium whitespace-nowrap text-transparent">
               {v.active}
             </span>
           ) : (
-            <span
-              className="text-[13px] font-medium whitespace-nowrap text-ink-2"
-              style={{ animation: "fade-in 350ms ease-out both" }}
-            >
+            <span className="animate-thinking-state-done-in text-[13px] font-medium whitespace-nowrap text-ink-2">
               {v.done}
             </span>
           )}
-        </span>
+        </output>
         <svg
           width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
           className="transition-transform duration-300"
@@ -210,7 +201,7 @@ export default function ThinkingState({
             />
             <div ref={traceRef} className="flex flex-col gap-1 py-1">
             {v.query && (
-              <div className="flex h-6 items-center gap-2 px-1.5" style={{ animation: expanded ? "fade-up 300ms cubic-bezier(0.23,1,0.32,1) both" : undefined }}>
+              <div className={cn("flex h-6 items-center gap-2 px-1.5", expanded && "animate-thinking-state-query-in")}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" className="shrink-0">
                   <circle cx="11" cy="11" r="7" />
                   <path d="M21 21l-4.3-4.3" />
@@ -228,10 +219,17 @@ export default function ThinkingState({
                       <path d="M20 6L9 17l-5-5" />
                     </svg>
                   ) : (
-                    <span className="size-3 shrink-0 rounded-full border-[1.5px] border-line-strong border-t-ink-2" style={{ animation: "spin 700ms linear infinite" }} />
+                    <span className="size-3 shrink-0 animate-thinking-state-spin rounded-full border-[1.5px] border-line-strong border-t-ink-2" />
                   )
                 )}
-                <span className={`min-w-0 truncate text-[12.5px] ${variant === "Reasoning" ? "whitespace-normal leading-relaxed text-ink-2" : "font-medium text-ink"} ${variant === "Search" ? "animated-underline" : ""}`}>
+                <span
+                  className={cn(
+                    "min-w-0 truncate text-[12.5px]",
+                    variant === "Reasoning" ? "whitespace-normal leading-relaxed text-ink-2" : "font-medium text-ink",
+                    variant === "Search" &&
+                      "relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-[280ms] after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100",
+                  )}
+                >
                   {row.primary}
                 </span>
                 {row.secondary && (
@@ -247,8 +245,8 @@ export default function ThinkingState({
                 )}
                 </>
               );
-              const rowClass = "flex min-h-7 w-full items-center gap-2 rounded-[6px] px-1.5 py-0.5 text-left";
-              const animation = { animation: `fade-up 320ms cubic-bezier(0.23,1,0.32,1) ${i * 120}ms both` };
+              const rowClass = "flex min-h-7 w-full animate-thinking-state-row-in items-center gap-2 rounded-[6px] px-1.5 py-0.5 text-left";
+              const animation = { animationDelay: `${i * 120}ms` };
 
               if (variant === "Search") {
                 return (
@@ -257,7 +255,7 @@ export default function ThinkingState({
                     href={row.href}
                     target="_blank"
                     rel="noreferrer"
-                    className={`${rowClass} transition-colors duration-150 hover:bg-hover`}
+                    className={`group/source ${rowClass} transition-colors duration-150 hover:bg-hover`}
                     style={animation}
                   >
                     {content}
@@ -288,7 +286,7 @@ export default function ThinkingState({
               );
             })}
             {variant === "Search" && stage >= 3 && (
-              <span className="text-[12px] text-ink-3" style={{ animation: "fade-in 300ms ease-out both" }}>
+              <span className="animate-thinking-state-more-in text-[12px] text-ink-3">
                 +7 more
               </span>
             )}

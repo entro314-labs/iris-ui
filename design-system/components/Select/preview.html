@@ -15,26 +15,26 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 
-  var models = [
-    { value: 'fast', label: 'Fast' },
-    { value: 'balanced', label: 'Balanced' },
-    { value: 'capable', label: 'Most capable' },
-    { value: 'legacy', label: 'Legacy (retired)', disabled: true }
+  var formats = [
+    { value: 'brief', label: 'Quick brief' },
+    { value: 'story', label: 'Full story' },
+    { value: 'script', label: 'Broadcast script' },
+    { value: 'digest', label: 'Digest block' }
   ];
-  var regions = [
-    { value: 'us-east', label: 'US East' },
-    { value: 'eu-west', label: 'EU West' },
-    { value: 'ap-south', label: 'Asia Pacific' }
+  var purposes = [
+    { value: 'rental_seeker', label: 'Rental seeker' },
+    { value: 'rental_lister', label: 'Rental lister' },
+    { value: 'age_check', label: 'Age check' }
   ];
   function Demo() {
-    var m = useState('balanced'), model = m[0], setModel = m[1];
+    var m = useState('story'), format = m[0], setFormat = m[1];
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Open'),
-        h(A.Select, { label: 'Default model', options: models, value: model, onValueChange: setModel, defaultOpen: true })),
+        h(A.Select, { label: 'Format', options: formats, value: format, onValueChange: setFormat, defaultOpen: true })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'With description'),
-        h(A.Select, { label: 'Data region', options: regions, defaultValue: 'eu-west', description: 'Data stays in the region you choose.' })),
+        h(A.Select, { label: 'Purpose', options: purposes, defaultValue: 'rental_seeker', description: 'The policy table picks the checks.' })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder, disabled'),
-        h(A.Select, { label: 'Fallback model', options: models, placeholder: 'No fallback', disabled: true }))
+        h(A.Select, { label: 'Fallback format', options: formats, placeholder: 'No fallback', disabled: true }))
     );
   }
 

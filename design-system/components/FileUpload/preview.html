@@ -13,10 +13,10 @@
 <script>
   var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
   function sized(name, type, bytes) { return new File([new Uint8Array(bytes)], name, { type: type }); }
-  /* Simulated uploads: the brief finishes, the spreadsheet holds mid-way so the progress bar stays visible. */
+  /* Simulated uploads: the invoice finishes, the floor plan holds mid-way so the progress bar stays visible. */
   function fakeUpload(file, o) {
     return new Promise(function (resolve) {
-      var stop = file.name.indexOf('.csv') > -1 ? 64 : 100, pct = 0;
+      var stop = file.name.indexOf('.png') > -1 ? 64 : 100, pct = 0;
       var id = setInterval(function () {
         pct = Math.min(stop, pct + 16);
         o.onProgress(pct);
@@ -31,9 +31,9 @@
       var input = ref.current && ref.current.querySelector('input[type="file"]');
       if (!input || typeof DataTransfer === 'undefined') return;
       var dt = new DataTransfer();
-      dt.items.add(sized('Launch brief.pdf', 'application/pdf', 1258291));
-      dt.items.add(sized('Usage by team.csv', 'text/csv', 348160));
-      dt.items.add(sized('Screen recording.mov', 'video/quicktime', 26214400));
+      dt.items.add(sized('Invoice-2026-09.pdf', 'application/pdf', 186368));
+      dt.items.add(sized('cabin-plan.png', 'image/png', 94208));
+      dt.items.add(sized('Re: invoice #4417.emlx', 'message/rfc822', 24576));
       input.files = dt.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }, []);

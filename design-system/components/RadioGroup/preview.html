@@ -17,17 +17,17 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 
   function Demo() {
-    var p = useState('team'), l = useState('balanced');
+    var p = useState('ship'), l = useState('medium');
     return h('div', { className: 'ax-row' },
       h('div', { className: 'ax-cell ax-w1' }, h('span', { className: 'ax-label' }, 'With descriptions'),
         h(A.RadioGroup, { label: 'Plan', value: p[0], onValueChange: p[1], options: [
-          { value: 'starter', label: 'Starter', description: 'One workspace, community support.' },
-          { value: 'team', label: 'Team', description: 'Shared projects and usage reports.' },
-          { value: 'enterprise', label: 'Enterprise', description: 'SSO, audit logs and a named contact.' }
+          { value: 'vibe', label: 'Vibe', description: '$3.99/mo, one project, 2 GiB of storage.' },
+          { value: 'ship', label: 'Ship', description: '$15.99/mo, 3 projects, 7-day restore.' },
+          { value: 'business', label: 'Business', description: 'Contact us, unlimited projects.' }
         ] })),
       h('div', { className: 'ax-cell ax-w2' }, h('span', { className: 'ax-label' }, 'Labels only'),
-        h(A.RadioGroup, { label: 'Response length', value: l[0], onValueChange: l[1], options: [
-          { value: 'short', label: 'Short' }, { value: 'balanced', label: 'Balanced' }, { value: 'detailed', label: 'Detailed' }
+        h(A.RadioGroup, { label: 'Draft length', value: l[0], onValueChange: l[1], options: [
+          { value: 'short', label: 'Short' }, { value: 'medium', label: 'Medium' }, { value: 'long', label: 'Long' }
         ] }))
     );
   }

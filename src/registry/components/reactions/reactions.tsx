@@ -8,7 +8,20 @@ import type { AnimationPlaybackControls, TargetAndTransition, Transition, Varian
 import { Check, SmilePlus, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./reactions.module.css";
+import { cn } from "@/lib/utils";
+
+/* Compact pills: an icon and a tabular count. The viewer's own reactions take the accent and a filled glyph, so the state never
+   rests on colour alone. Pill and add button share one shape; a hovered or focused one rises above its neighbours for its tip. */
+const chipClass = "group/pill relative m-0 inline-flex h-8 flex-none cursor-pointer touch-manipulation items-center rounded-full border border-line bg-surface text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color,color] duration-fast ease-standard hover:z-2 hover:border-line-strong hover:bg-hover hover:text-ink focus-visible:z-2 motion-reduce:transition-none";
+const pillClass = cn(chipClass, "gap-1.5 pr-[11px] pl-[9px] text-sm leading-none font-medium tracking-body tabular-nums active:bg-hover aria-pressed:border-[color-mix(in_oklab,var(--accent)_45%,var(--line))] aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:hover:border-[color-mix(in_oklab,var(--accent)_65%,var(--line))] aria-pressed:hover:bg-[color-mix(in_oklab,var(--accent)_17%,var(--surface))] aria-pressed:hover:text-accent-ink aria-pressed:active:bg-[color-mix(in_oklab,var(--accent)_18%,var(--surface))]");
+/* The add button anchors the picker, so it answers a press with colour and never scales. */
+const addClass = cn(chipClass, "w-[38px] justify-center p-0 text-ink-3 active:bg-hover active:text-ink data-[state=open]:border-line-strong data-[state=open]:bg-hover data-[state=open]:text-ink");
+/* The label appears after a short hover (or keyboard focus on a pill). It floats, so it earns a quiet shadow. */
+const tipClass = "pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-1 rounded-full border border-line bg-surface px-[9px] py-[5px] text-xs leading-[1.2] font-normal tracking-body whitespace-nowrap text-ink opacity-0 shadow-raised [transform:translate(-50%,3px)] [transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/pill:opacity-100 group-hover/pill:[transform:translate(-50%,0)] group-hover/pill:delay-[.45s] motion-reduce:transition-none";
+const pillTipClass = cn(tipClass, "group-focus-visible/pill:opacity-100 group-focus-visible/pill:[transform:translate(-50%,0)] group-focus-visible/pill:delay-200");
+/* Chosen options carry a ring as well as the tint, so they never read as the hover highlight. */
+const optionClass = "relative grid size-10 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_45%,transparent)] aria-pressed:hover:text-accent-ink aria-pressed:[&_svg]:fill-[color-mix(in_oklab,currentColor_22%,transparent)] motion-reduce:transition-none";
+const glyphGridClass = "grid size-4 flex-none place-items-center";
 
 /**
  * A reaction bar for comments, posts, and release notes. Each pill shows one reaction and how many people chose it; the viewer's own reactions carry the accent.
@@ -86,10 +99,10 @@ function RollingCount({ value, reduced }: { value: number; reduced: boolean }) {
   const row = useRef<HTMLSpanElement>(null);
   const text = String(value);
   const width = useFollowSize(row, "width", text, reduced, motionTokens.spring.morph);
-  return <motion.span className={styles.count} style={{ width }} aria-hidden="true">
-    <span ref={row} className={styles.digits}>
+  return <motion.span className="inline-flex min-w-0" style={{ width }} aria-hidden="true">
+    <span ref={row} className="relative inline-flex w-max">
       <AnimatePresence mode="popLayout" initial={false} custom={roll.direction}>
-        {[...text].map((digit, index) => <motion.span key={`${text.length - index}:${digit}`} className={styles.digit} custom={roll.direction} variants={reduced ? digitStill : digitMotion}
+        {text.split("").map((digit, index) => <motion.span key={`${text.length - index}:${digit}`} className="inline-block" custom={roll.direction} variants={reduced ? digitStill : digitMotion}
           initial="enter" animate="center" exit="exit" transition={reduced ? { duration: 0 } : digitTransition}>{digit}</motion.span>)}
       </AnimatePresence>
     </span>
@@ -110,7 +123,7 @@ function KickIcon({ icon: Icon, pop, reduced }: { icon: LucideIcon; pop: number;
     animate(rotate, 0, { ...kick, velocity: rotate.getVelocity() - 420 });
   }, [pop, reduced, rotate, scale]);
   useEffect(() => () => { scale.stop(); rotate.stop(); }, [rotate, scale]);
-  return <motion.span className={styles.icon} style={{ scale, rotate }} aria-hidden="true"><Icon size={16} strokeWidth={1.75} /></motion.span>;
+  return <motion.span className={cn(glyphGridClass, "group-aria-pressed/pill:[&_svg]:fill-[color-mix(in_oklab,currentColor_22%,transparent)]")} style={{ scale, rotate }} aria-hidden="true"><Icon size={16} strokeWidth={1.75} /></motion.span>;
 }
 
 const rest: TargetAndTransition = { opacity: 1, scale: 1, y: 0, filter: blur(0) };
@@ -155,21 +168,22 @@ function Picker({ options, reacted, reduced, onPick }: { options: ReactionOption
   const option = options[active];
   const chosen = option ? reacted.has(option.id) : false;
   return <>
-    <div className={styles.options} role="toolbar" aria-label="Reactions" aria-orientation="horizontal" onKeyDown={onKeyDown} onPointerLeave={() => setHovered(null)}>
-      <motion.span className={styles.highlight} style={{ x }} aria-hidden="true" />
+    {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- toolbar pattern: focus moves between the options with a roving tabindex, so the container itself is not a tab stop */}
+    <div className="relative isolate flex gap-0.5" role="toolbar" aria-label="Reactions" aria-orientation="horizontal" onKeyDown={onKeyDown} onPointerLeave={() => setHovered(null)}>
+      <motion.span className="absolute top-0 left-0 -z-1 size-10 rounded-full bg-hover" style={{ x }} aria-hidden="true" />
       {options.map((item, index) => {
         const Icon = item.icon;
         const lit = index === active;
-        return <motion.button key={item.id} ref={node => { buttons.current[index] = node; }} type="button" className={styles.option} aria-label={item.label} aria-pressed={reacted.has(item.id)} tabIndex={index === focusIndex ? 0 : -1}
+        return <motion.button key={item.id} ref={node => { buttons.current[index] = node; }} type="button" className={optionClass} aria-label={item.label} aria-pressed={reacted.has(item.id)} tabIndex={index === focusIndex ? 0 : -1}
           onFocus={() => setFocusIndex(index)} onPointerMove={event => { if (event.pointerType === "mouse" && hovered !== index) setHovered(index); }} onClick={() => onPick(item.id)}
           initial={reduced ? fadeIn : iconIn} animate={rest} transition={reduced ? { duration: motionTokens.duration.fast } : { ...iconEnter, delay: .04 + index * motionTokens.stagger.item, opacity: { ...iconEnter.opacity, delay: .04 + index * motionTokens.stagger.item }, filter: { ...iconEnter.filter, delay: .04 + index * motionTokens.stagger.item } }}>
-          <motion.span className={styles.optionIcon} animate={{ scale: lit && !reduced ? 1.14 : 1, y: lit && !reduced ? -1 : 0 }} transition={motionTokens.spring.snappy}><Icon size={20} strokeWidth={1.75} aria-hidden="true" /></motion.span>
+          <motion.span className="grid place-items-center" animate={{ scale: lit && !reduced ? 1.14 : 1, y: lit && !reduced ? -1 : 0 }} transition={motionTokens.spring.snappy}><Icon size={20} strokeWidth={1.75} aria-hidden="true" /></motion.span>
         </motion.button>;
       })}
     </div>
-    <div className={styles.caption} aria-hidden="true">
+    <div className="relative flex h-[22px] items-center justify-center text-xs leading-none text-ink-2" aria-hidden="true">
       <AnimatePresence mode="popLayout" initial={false}>
-        {option && <motion.span key={`${option.id}:${chosen}`} className={styles.captionText} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}>
+        {option && <motion.span key={`${option.id}:${chosen}`} className="inline-flex items-center gap-1 whitespace-nowrap" initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}>
           {chosen && <Check size={12} strokeWidth={2} />}{option.label}
         </motion.span>}
       </AnimatePresence>
@@ -229,35 +243,36 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
     toggle(id);
   }
 
-  return <motion.div className={[styles.root, className].filter(Boolean).join(" ")} style={{ height }}>
-    <div ref={bar} className={styles.bar} role="group" aria-label={label}>
+  return <motion.div className={cn("relative min-w-0", className)} style={{ height }}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of reaction toggles is not a form fieldset; the group only names them */}
+    <div ref={bar} className="relative flex flex-wrap items-center gap-x-1.5 gap-y-2" role="group" aria-label={label}>
       <LayoutGroup id={groupId}>
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map(reaction => {
             const option = byId.get(reaction.id)!;
             const noun = reaction.count === 1 ? "reaction" : "reactions";
-            return <motion.button key={reaction.id} layout="position" type="button" className={styles.pill} data-reaction={reaction.id} aria-pressed={reaction.reacted}
+            return <motion.button key={reaction.id} layout="position" type="button" className={pillClass} data-reaction={reaction.id} aria-pressed={reaction.reacted}
               aria-label={`${option.label}, ${reaction.count} ${noun}${reaction.reacted ? ", including yours" : ""}`} onClick={() => toggle(reaction.id)}
               initial={reduced ? fadeIn : pillIn} animate={rest} exit={reduced ? fadeOut : pillOut} whileTap={{ scale: reduced ? 1 : .97 }}
               transition={reduced ? { duration: motionTokens.duration.fast, layout: { duration: 0 } } : pillTransition}>
               <KickIcon icon={option.icon} pop={pops[reaction.id] ?? 0} reduced={reduced} />
               <RollingCount value={reaction.count} reduced={reduced} />
-              <span className={styles.tip} aria-hidden="true">{option.label}</span>
+              <span className={pillTipClass} aria-hidden="true">{option.label}</span>
             </motion.button>;
           })}
         </AnimatePresence>
         <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
           {/* The add button anchors the picker, so it answers a press with colour and never scales. */}
           <PopoverPrimitive.Trigger asChild>
-            <motion.button ref={trigger} layout="position" transition={reduced ? { layout: { duration: 0 } } : { layout: motionTokens.spring.morph }} type="button" className={styles.add} aria-label="Add reaction">
-              <span className={styles.addIcon} aria-hidden="true">
+            <motion.button ref={trigger} layout="position" transition={reduced ? { layout: { duration: 0 } } : { layout: motionTokens.spring.morph }} type="button" className={addClass} aria-label="Add reaction">
+              <span className={glyphGridClass} aria-hidden="true">
                 <AnimatePresence initial={false}>
-                  <motion.span key={open ? "close" : "add"} className={styles.addGlyph} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
+                  <motion.span key={open ? "close" : "add"} className="grid place-items-center [grid-area:1/1]" initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
                     {open ? <X size={16} strokeWidth={1.75} /> : <SmilePlus size={16} strokeWidth={1.75} />}
                   </motion.span>
                 </AnimatePresence>
               </span>
-              {!open && <span className={styles.tip} aria-hidden="true">Add reaction</span>}
+              {!open && <span className={tipClass} aria-hidden="true">Add reaction</span>}
             </motion.button>
           </PopoverPrimitive.Trigger>
           <AnimatePresence>
@@ -265,11 +280,11 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
               {/* Focus returns by hand: at once after a pick or Escape, and not at all when people click away. */}
               <PopoverPrimitive.Content forceMount asChild side="top" align="center" sideOffset={8} collisionPadding={12} aria-label="Add a reaction"
                 onEscapeKeyDown={() => trigger.current?.focus()} onCloseAutoFocus={event => event.preventDefault()}>
-                <motion.div className={styles.picker} initial={reduced ? fadeIn : { opacity: 0, scale: .5, filter: blur(motionTokens.blur.soft) }} animate={rest}
+                <motion.div className="z-60 grid origin-(--radix-popover-content-transform-origin) gap-0.5 rounded-panel border border-line bg-surface p-[5px] font-body tracking-body text-ink shadow-floating outline-none data-[state=closed]:pointer-events-none" initial={reduced ? fadeIn : { opacity: 0, scale: .5, filter: blur(motionTokens.blur.soft) }} animate={rest}
                   exit={reduced ? fadeOut : { opacity: 0, scale: .9, filter: blur(motionTokens.blur.subtle), transition: { duration: motionTokens.duration.fast, ease: standard } }}
                   transition={reduced ? { duration: motionTokens.duration.fast } : { scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: standard }, filter: { duration: motionTokens.duration.fast, ease: enter } }}>
                   {/* An invisible arrow lets Radix place the transform origin on the trigger's centre, so the tray grows out of the button even when it shifts to stay on screen. */}
-                  <PopoverPrimitive.Arrow width={0} height={0} className={styles.arrow} />
+                  <PopoverPrimitive.Arrow width={0} height={0} className="invisible" />
                   <Picker options={options} reacted={reacted} reduced={reduced} onPick={pick} />
                 </motion.div>
               </PopoverPrimitive.Content>
@@ -278,7 +293,7 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
         </PopoverPrimitive.Root>
       </LayoutGroup>
     </div>
-    <span className={styles.srOnly} role="status">{announcement}</span>
+    <output className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]" aria-live="polite">{announcement}</output>
   </motion.div>;
 }
 

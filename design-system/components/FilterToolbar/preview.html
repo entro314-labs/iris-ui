@@ -15,17 +15,17 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   var fields = [
     { id: 'status', label: 'Status', options: [
-      { value: 'Open', hint: 42 }, { value: 'In progress', hint: 18 }, { value: 'Resolved', hint: 311 }, { value: 'Closed', hint: 96 }
+      { value: 'Available', hint: 214 }, { value: 'Verified', hint: 96 }, { value: 'Pending', hint: 18 }, { value: 'Occupied', hint: 42 }
     ] },
-    { id: 'priority', label: 'Priority', options: ['Urgent', 'High', 'Normal', 'Low'] },
-    { id: 'assignee', label: 'Assignee', options: ['Maya Lindqvist', 'Jonah Reyes', 'Priya Natarajan', 'Unassigned'] },
-    { id: 'channel', label: 'Channel', options: ['Email', 'Chat', 'API'] }
+    { id: 'city', label: 'City', options: ['Athens', 'Thessaloniki', 'Berlin', 'Munich'] },
+    { id: 'manager', label: 'Property manager', options: ['Thanos Galanis', 'Katerina Vlachou', 'Henrik Aas', 'Unassigned'] },
+    { id: 'type', label: 'Room', options: ['Private', 'Shared', 'Studio'] }
   ];
   function Demo() {
     var s = useState([
-      { id: 'status', label: 'Status', value: 'Open' },
-      { id: 'priority', label: 'Priority', value: 'High' },
-      { id: 'channel', label: 'Channel', value: 'Chat' }
+      { id: 'status', label: 'Status', value: 'Available' },
+      { id: 'city', label: 'City', value: 'Athens' },
+      { id: 'type', label: 'Room', value: 'Private' }
     ]), filters = s[0], setFilters = s[1];
     var ref = React.useRef(null);
     React.useEffect(function () {
@@ -43,9 +43,9 @@
       });
     }
     return h('div', { className: 'ax-col', ref: ref },
-      h('span', { className: 'ax-label' }, 'Support inbox — Add filter opens a field, then value, menu'),
+      h('span', { className: 'ax-label' }, 'MyRoomie listings — Add filter opens a field, then value, menu'),
       h(A.FilterToolbar, {
-        label: 'Ticket filters',
+        label: 'Listing filters',
         filters: filters,
         onRemove: function (id) { setFilters(function (cur) { return cur.filter(function (f) { return f.id !== id; }); }); },
         onClearAll: function () { setFilters([]); },

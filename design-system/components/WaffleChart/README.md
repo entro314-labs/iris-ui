@@ -12,14 +12,14 @@ A ten by ten unit chart where every cell is one percent of a whole, with a legen
 const { WaffleChart } = window.Arcade;
 
 h(WaffleChart, {
-  label: 'Ticket resolution, September 2026',
-  unit: 'tickets',
+  label: 'Duplicate pairs by outcome, September 2026',
+  unit: 'pairs',
   data: [
-    { key: 'assistant', label: 'Resolved by assistant', value: 1236 },
-    { key: 'agent', label: 'Handed to an agent', value: 804 },
-    { key: 'docs', label: 'Self-serve docs', value: 423 },
-    { key: 'eng', label: 'Escalated to engineering', value: 162 },
-    { key: 'open', label: 'Still open', value: 75 }
+    { key: 'auto', label: 'Auto merged', value: 418 },
+    { key: 'merged', label: 'Merged after review', value: 101 },
+    { key: 'rejected', label: 'Rejected', value: 59 },
+    { key: 'pending', label: 'Pending review', value: 23 },
+    { key: 'unmerged', label: 'Unmerged', value: 11 }
   ]
 });
 ```
@@ -37,6 +37,8 @@ h(WaffleChart, {
 | `legend` | `boolean` | `true` | Category list with rolling shares. |
 | `decimals` | `number` | `0` | Decimal places for shares. |
 | `emptyLabel` | `string` | `"No data"` | Shown when data is empty or sums to zero. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: Tab focuses the grid, then each legend item. Arrow keys move the reading cell, Page Up/Down jump between categories, Home/End go to the first or last filled cell, Escape clears; Enter/Space on a legend item pins or releases it.
@@ -44,5 +46,3 @@ h(WaffleChart, {
 - Order categories meaningfully; fill order is reading order. Set `accentKey` to the category the story is about.
 - The legend sits beside the grid when the figure is at least 420px wide, and below it otherwise.
 - Motion: cells dip, pop and stagger between datasets; reduced motion places them immediately.
-
-Source: arc-library `registry/components/waffle-chart`

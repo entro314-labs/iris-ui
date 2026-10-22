@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./skeleton.module.css";
+import { cn } from "@/lib/utils";
 
 export interface SkeletonProps {
   label?: string;
@@ -45,7 +45,7 @@ function HeightFrame({ className, busy, reduce, children }: { className?: string
     return () => { observer.disconnect(); controls?.stop(); };
   }, [height, reduce]);
   return <motion.div ref={frame} className={className} aria-busy={busy} style={{ height }}>
-    <div ref={content} className={styles.frame}>{children}</div>
+    <div ref={content} className="relative flow-root">{children}</div>
   </motion.div>;
 }
 
@@ -53,10 +53,10 @@ export function Skeleton({ label = "Loading content", lines = 3, avatar = false,
   const reduce = useReducedMotion();
   const count = Math.min(Math.max(Math.floor(lines), 1), 6);
   // Each block pulses a beat after the one above it, so the wait reads as one calm wave.
-  const placeholder = (extra?: string) => <div className={[styles.root, extra].filter(Boolean).join(" ")} role="status" aria-label={label} aria-busy="true">
-    {avatar && <span className={styles.avatar} aria-hidden="true" />}
-    <span className={styles.lines} aria-hidden="true">{Array.from({ length: count }, (_, index) => <span className={styles.line} style={{ "--index": index + (avatar ? 1 : 0) } as CSSProperties} key={index} />)}</span>
-  </div>;
+  const placeholder = (extra?: string) => <output className={cn("flex w-full min-w-0 items-start gap-4", extra)} aria-label={label} aria-busy="true">
+    {avatar && <span className="block flex-[0_0_auto] animate-skeleton-pulse bg-[color-mix(in_oklab,var(--line-strong)_38%,var(--surface))] motion-reduce:animate-none size-control-md rounded-full" aria-hidden="true" />}
+    <span className="grid flex-1 gap-3 pt-1" aria-hidden="true">{Array.from({ length: count }, (_, index) => <span className="block flex-[0_0_auto] animate-skeleton-pulse bg-[color-mix(in_oklab,var(--line-strong)_38%,var(--surface))] motion-reduce:animate-none h-3 w-full rounded-control first:h-4 first:w-[48%] last:w-[72%]" style={{ "--index": index + (avatar ? 1 : 0) } as CSSProperties} key={index} />)}</span>
+  </output>;
   if (children === undefined) return placeholder(className);
   return <HeightFrame className={className} busy={loading} reduce={reduce}>
     <AnimatePresence mode="popLayout" initial={false}>

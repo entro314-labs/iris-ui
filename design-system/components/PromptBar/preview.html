@@ -27,7 +27,7 @@
       setter.call(input, '/');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }, []);
-    return h('div', { ref: ref }, h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask about your workspace' }));
+    return h('div', { ref: ref }, h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask the desk' }));
   }
 
   function Cell(label, child, extra) {
@@ -41,8 +41,8 @@
       h('div', { className: 'ax-col' },
         Cell('Rounded — "/" opens commands', h(WithCommands), 'ax-menu-room')),
       h('div', { className: 'ax-col' },
-        Cell('Pill', h(A.PromptBar, { variant: 'Pill', demo: false, placeholder: 'Ask about your workspace' })),
-        Cell('Tall — hero sizing', h(A.PromptBar, { variant: 'Rounded', tall: true, demo: false, placeholder: 'What should the agent work on?' })))
+        Cell('Pill', h(A.PromptBar, { variant: 'Pill', demo: false, placeholder: 'Ask the desk' })),
+        Cell('Tall — hero sizing', h(A.PromptBar, { variant: 'Rounded', tall: true, demo: false, placeholder: 'What should Lyra draft?' })))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

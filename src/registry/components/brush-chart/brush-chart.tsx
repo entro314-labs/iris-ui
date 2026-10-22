@@ -3,7 +3,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./brush-chart.module.css";
+import { cn } from "@/lib/utils";
 
 export interface BrushChartDatum {
   /** A point in time, as a Date or epoch milliseconds. Points must be in ascending order. */
@@ -383,72 +383,80 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const announce = reading ? `${formatDate(new Date(reading.t))}, ${format(reading.value)}${eventAt ? `. ${eventAt.label}` : ""}` : "";
   const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
-    <div className={styles.chart} data-active={tipOn || undefined}>
-      <div ref={plot} className={styles.plot} style={{ height: plotH }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="chart" aria-label={`${label}, ${windowText}. Use left and right arrows to read values.`}
+  return <figure ref={figure} className={cn("m-0 grid min-w-0 font-body tracking-body text-ink", className)} aria-label={label}>
+    {/* Plot with a right-hand value axis, the date axis beneath, and the overview strip under both. Series colors come from the series tokens. */}
+    <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_28px_auto] gap-y-0" data-active={tipOn || undefined}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
+      <div ref={plot} className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [grid-area:1/1] [-webkit-tap-highlight-color:transparent]" style={{ height: plotH }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="chart" aria-label={`${label}, ${windowText}. Use left and right arrows to read values.`}
         onPointerMove={onPlotMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX)); } }}
         onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }}
         onKeyDown={onPlotKey} onBlur={() => setActive(null)} onDoubleClick={reset} onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setActive(current => current ?? to - 1); }}>
-        <svg className={styles.svg} width="100%" height={plotH} aria-hidden="true" focusable="false">
+        <svg className="block overflow-visible" width="100%" height={plotH} aria-hidden="true" focusable="false">
           <defs><clipPath id={`${uid}-plot`}><rect x={0} y={-8} width={Math.max(0, width * (reduced ? 1 : reveal))} height={plotH + 16} /></clipPath></defs>
-          {ticks.slice(1).map(value => <line key={value} className={styles.grid} x1={0} x2="100%" y1={Math.round(y(value)) + .5} y2={Math.round(y(value)) + .5} />)}
-          <line className={styles.baseline} x1={0} x2="100%" y1={plotH - .5} y2={plotH - .5} />
-          {inWindow.map(event => <line key={event.t} className={styles.eventRule} x1={Math.round(x(event.t)) + .5} x2={Math.round(x(event.t)) + .5} y1={TOP - 10} y2={plotH} data-active={shownEvent?.t === event.t || eventAt?.t === event.t || undefined} />)}
+          {ticks.slice(1).map(value => <line key={value} className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]" x1={0} x2="100%" y1={Math.round(y(value)) + .5} y2={Math.round(y(value)) + .5} />)}
+          <line className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]" x1={0} x2="100%" y1={plotH - .5} y2={plotH - .5} />
+          {/* Events: a hairline through the plot, a dot in the second chart series on top, and a label when there is room for it. */}
+          {inWindow.map(event => { const lit = shownEvent?.t === event.t || eventAt?.t === event.t; return <line key={event.t} className={cn("[stroke-width:1] [shape-rendering:crispEdges] transition-[stroke] duration-fast ease-standard motion-reduce:transition-none", lit ? "stroke-series-2" : "stroke-line-strong")} x1={Math.round(x(event.t)) + .5} x2={Math.round(x(event.t)) + .5} y1={TOP - 10} y2={plotH} data-active={lit || undefined} />; })}
           <g clipPath={`url(#${uid}-plot)`}>
-            <path className={styles.band} d={band} style={{ opacity: 1 - detail }} />
-            <path className={styles.area} d={area} style={{ opacity: detail }} />
-            <path className={styles.trend} d={trend} style={{ opacity: 1 - detail }} />
-            <path className={styles.line} d={line} style={{ opacity: detail }} />
+            <path className="fill-[color-mix(in_oklab,var(--series-1)_14%,transparent)] stroke-none" d={band} style={{ opacity: 1 - detail }} />
+            <path className="fill-[color-mix(in_oklab,var(--series-1)_10%,transparent)] stroke-none" d={area} style={{ opacity: detail }} />
+            <path className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]" d={trend} style={{ opacity: 1 - detail }} />
+            <path className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]" d={line} style={{ opacity: detail }} />
           </g>
-          <line className={styles.crosshair} x1={Math.round(cx) + .5} x2={Math.round(cx) + .5} y1={TOP - 10} y2={plotH} />
-          <circle className={styles.dot} cx={cx} cy={cy} r={4} />
+          <line className={cn("pointer-events-none stroke-ink [stroke-opacity:.45] [stroke-width:1] [shape-rendering:crispEdges] transition-opacity duration-instant ease-standard motion-reduce:transition-none", tipOn ? "opacity-100" : "opacity-0")} x1={Math.round(cx) + .5} x2={Math.round(cx) + .5} y1={TOP - 10} y2={plotH} />
+          <circle className={cn("pointer-events-none fill-series-1 stroke-surface [stroke-width:2] transition-opacity duration-instant ease-standard motion-reduce:transition-none", tipOn ? "opacity-100" : "opacity-0")} cx={cx} cy={cy} r={4} />
         </svg>
-        {inWindow.map(event => { const px = x(event.t), i = events.indexOf(event); return <span key={event.t} className={styles.event} style={{ left: px }} data-labelled={labelled.has(event.t) || undefined} data-flip={labelled.get(event.t) || undefined} data-active={shownEvent?.t === event.t || eventAt?.t === event.t || undefined} aria-hidden="true"
+        {inWindow.map(event => { const px = x(event.t), i = events.indexOf(event), flip = labelled.get(event.t), lit = shownEvent?.t === event.t || eventAt?.t === event.t; return <span key={event.t} className={cn("absolute top-[6px] box-border flex min-h-6 cursor-default items-center gap-[6px] border-0 bg-transparent text-(length:--text-xs) leading-none whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent]", flip ? "ml-0 translate-x-[calc(-100%+12px)] flex-row-reverse py-0 pr-0 pl-[6px]" : "-ml-3 py-0 pr-[6px] pl-0")} style={{ left: px }} data-labelled={labelled.has(event.t) || undefined} data-flip={flip || undefined} data-active={lit || undefined} aria-hidden="true"
           onPointerEnter={() => setHoverEvent(i)} onPointerLeave={() => setHoverEvent(null)} onPointerDown={event => event.stopPropagation()}>
-          <span className={styles.eventDot} />
-          <span className={styles.eventLabel}>{event.label}</span>
+          <span className={cn("grid size-6 flex-none place-items-center before:size-[7px] before:rounded-full before:bg-series-2 before:shadow-[0_0_0_2px_var(--surface)] before:content-[''] before:transition-transform before:duration-fast before:ease-standard motion-reduce:before:transition-none", lit && "before:[transform:scale(1.3)]")} />
+          <span className={cn("[transition:opacity_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", labelled.has(event.t) ? "opacity-100" : "opacity-0", lit && "text-ink")}>{event.label}</span>
         </span>; })}
-        <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
+        <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(220px,100%)] min-w-[132px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", tipOn ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
           {shownEvent ? <>
-            <p className={styles.tipTitle}>{formatDate(new Date(shownEvent.t))}</p>
-            <p className={styles.tipValue}>{shownEvent.label}</p>
-            {shownEvent.description && <p className={styles.tipNote}>{shownEvent.description}</p>}
+            <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">{formatDate(new Date(shownEvent.t))}</p>
+            <p className="m-0 text-base leading-body font-medium text-ink tabular-nums">{shownEvent.label}</p>
+            {shownEvent.description && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{shownEvent.description}</p>}
           </> : reading ? <>
-            <p className={styles.tipTitle}>{formatDate(new Date(reading.t))}</p>
-            <p className={styles.tipValue}>{format(reading.value)}</p>
-            {detail < 1 && index !== null && <p className={styles.tipNote}>{`${formatValue(Math.round(smooth[index]!.value))} seven day average`}</p>}
-            {change !== null && <p className={styles.tipNote}>{`${change >= 0 ? "+" : "\u2212"}${Math.abs(change * 100).toFixed(1)}% vs a week earlier`}</p>}
-            {eventAt && <p className={styles.tipEvent}><span className={styles.tipEventDot} />{eventAt.label}</p>}
+            <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">{formatDate(new Date(reading.t))}</p>
+            <p className="m-0 text-base leading-body font-medium text-ink tabular-nums">{format(reading.value)}</p>
+            {detail < 1 && index !== null && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{`${formatValue(Math.round(smooth[index]!.value))} seven day average`}</p>}
+            {change !== null && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{`${change >= 0 ? "+" : "\u2212"}${Math.abs(change * 100).toFixed(1)}% vs a week earlier`}</p>}
+            {eventAt && <p className="mx-0 mt-1 mb-0 flex items-center gap-[6px] text-xs leading-body text-ink"><span className="size-[7px] flex-none rounded-full bg-series-2" />{eventAt.label}</p>}
           </> : null}
         </motion.div>
-        {empty && <p className={styles.message}>{emptyLabel}</p>}
+        {empty && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3">{emptyLabel}</p>}
       </div>
-      <div className={styles.gutter} aria-hidden="true">
-        {ticks.map(value => <span key={value} className={styles.tick} style={{ top: y(value) }}>{formatTick(value)}</span>)}
+      <div className="relative min-w-0 [grid-area:1/2]" aria-hidden="true">
+        {ticks.map(value => <span key={value} className="pointer-events-none absolute left-[10px] -translate-y-1/2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums" style={{ top: y(value) }}>{formatTick(value)}</span>)}
       </div>
-      <div className={styles.axis} aria-hidden="true">
-        {xTicks.map(tick => { const px = x(tick.t); return <span key={tick.t} className={styles.axisLabel} style={{ left: px, translate: `${px < 24 ? 0 : px > width - 24 ? -100 : -50}% 0` }}>{tick.label}</span>; })}
+      <div className="relative min-w-0 [grid-area:2/1]" aria-hidden="true">
+        {xTicks.map(tick => { const px = x(tick.t); return <span key={tick.t} className="absolute top-[9px] text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums" style={{ left: px, translate: `${px < 24 ? 0 : px > width - 24 ? -100 : -50}% 0` }}>{tick.label}</span>; })}
       </div>
-      <div ref={strip} className={styles.strip} style={{ height: overviewHeight }} onPointerDown={onStripDown} onPointerMove={onStripMove} onPointerUp={onStripUp} onPointerCancel={() => { drag.current = null; }} onDoubleClick={reset}>
-        <svg className={styles.svg} width="100%" height={overviewHeight} aria-hidden="true" focusable="false">
+      {/* Overview: the whole history, with everything outside the window stepped back. */}
+      <div ref={strip} className="relative mt-2 min-w-0 cursor-crosshair touch-pan-y rounded-(--strip-radius) bg-[color-mix(in_oklab,var(--ink)_2.5%,transparent)] select-none [--strip-radius:10px] [grid-area:3/1] [-webkit-tap-highlight-color:transparent]" style={{ height: overviewHeight }} onPointerDown={onStripDown} onPointerMove={onStripMove} onPointerUp={onStripUp} onPointerCancel={() => { drag.current = null; }} onDoubleClick={reset}>
+        {/* The overview drawing is clipped to the strip's corners; the handles stay outside the clip so they can overhang the ends. */}
+        <svg className="block overflow-visible [clip-path:inset(0_round_var(--strip-radius))]" width="100%" height={overviewHeight} aria-hidden="true" focusable="false">
           <defs><clipPath id={`${uid}-window`}><rect x={wx0} y={-2} width={Math.max(0, wx1 - wx0)} height={overviewHeight + 4} /></clipPath></defs>
-          <path className={styles.overviewArea} d={overview.area} />
-          <path className={styles.overviewLine} d={overview.line} />
-          <g clipPath={`url(#${uid}-window)`}><path className={styles.overviewAreaIn} d={overview.area} /><path className={styles.overviewLineIn} d={overview.line} /></g>
-          {overview.marks.map(mark => <circle key={mark.t} className={styles.overviewEvent} cx={mark.x} cy={mark.y} r={2.5} />)}
+          <path className="fill-[color-mix(in_oklab,var(--ink)_4%,transparent)]" d={overview.area} />
+          <path className="fill-none stroke-[color-mix(in_oklab,var(--ink)_28%,var(--surface))] [stroke-width:1] [stroke-linejoin:round]" d={overview.line} />
+          <g clipPath={`url(#${uid}-window)`}><path className="fill-[color-mix(in_oklab,var(--series-1)_12%,transparent)]" d={overview.area} /><path className="fill-none stroke-series-1 [stroke-width:1] [stroke-linejoin:round]" d={overview.line} /></g>
+          {overview.marks.map(mark => <circle key={mark.t} className="fill-series-2 stroke-surface [stroke-width:1.5]" cx={mark.x} cy={mark.y} r={2.5} />)}
         </svg>
         {!empty && <>
-          <div className={styles.shade} data-edge="start" style={{ left: 0, width: Math.max(0, wx0) }} />
-          <div className={styles.shade} data-edge="end" style={{ left: wx1, right: 0 }} />
-          <div className={styles.window} style={{ left: wx0, width: Math.max(0, wx1 - wx0) }} role="slider" tabIndex={0} aria-label={`${label} window`} aria-roledescription="range window" aria-valuemin={first} aria-valuemax={lastT} aria-valuenow={Math.round(start)} aria-valuetext={windowText} onKeyDown={event => onHandleKey(event, "window")} />
-          <div className={styles.handle} style={{ left: wx0 }} role="slider" tabIndex={0} aria-label="Window start" aria-valuemin={first} aria-valuemax={Math.round(end)} aria-valuenow={Math.round(start)} aria-valuetext={shortDate.format(start)} onKeyDown={event => onHandleKey(event, "start")}><span className={styles.grip} /></div>
-          <div className={styles.handle} style={{ left: wx1 }} role="slider" tabIndex={0} aria-label="Window end" aria-valuemin={Math.round(start)} aria-valuemax={lastT} aria-valuenow={Math.round(end)} aria-valuetext={shortDate.format(end)} onKeyDown={event => onHandleKey(event, "end")}><span className={styles.grip} /></div>
+          <div className="pointer-events-none absolute top-0 bottom-0 rounded-l-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]" data-edge="start" style={{ left: 0, width: Math.max(0, wx0) }} />
+          <div className="pointer-events-none absolute top-0 bottom-0 rounded-r-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]" data-edge="end" style={{ left: wx1, right: 0 }} />
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the range window is drawn over the overview strip; <input type=range> cannot draw it */}
+          <div className="absolute top-0 bottom-0 cursor-grab rounded-(--strip-radius) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--series-1)_45%,transparent)] outline-none transition-shadow duration-fast ease-standard active:cursor-grabbing motion-reduce:transition-none" style={{ left: wx0, width: Math.max(0, wx1 - wx0) }} role="slider" tabIndex={0} aria-label={`${label} window`} aria-roledescription="range window" aria-valuemin={first} aria-valuemax={lastT} aria-valuenow={Math.round(start)} aria-valuetext={windowText} onKeyDown={event => onHandleKey(event, "window")} />
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a window handle drawn over the overview strip; <input type=range> cannot draw it */}
+          <div className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none" style={{ left: wx0 }} role="slider" tabIndex={0} aria-label="Window start" aria-valuemin={first} aria-valuemax={Math.round(end)} aria-valuenow={Math.round(start)} aria-valuetext={shortDate.format(start)} onKeyDown={event => onHandleKey(event, "start")}><span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" /></div>
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a window handle drawn over the overview strip; <input type=range> cannot draw it */}
+          <div className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none" style={{ left: wx1 }} role="slider" tabIndex={0} aria-label="Window end" aria-valuemin={Math.round(start)} aria-valuemax={lastT} aria-valuenow={Math.round(end)} aria-valuetext={shortDate.format(end)} onKeyDown={event => onHandleKey(event, "end")}><span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" /></div>
         </>}
       </div>
     </div>
-    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
-    <p className={styles.srOnly}>{summary}</p>
-    {!empty && <div className={styles.srOnly}><table>
+    <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
+    <p className="sr-only">{summary}</p>
+    {!empty && <div className="sr-only"><table>
       <caption>{`${label}, ${windowText}`}</caption>
       <thead><tr><th scope="col">Date</th><th scope="col">{label}</th><th scope="col">Event</th></tr></thead>
       <tbody>{points.slice(lowerBound(points, start), lowerBound(points, end + 1)).map(point => { const event = events.find(item => Math.abs(item.t - point.t) < DAY / 2); return <tr key={point.t}><th scope="row">{shortDate.format(point.t)}</th><td>{format(point.value)}</td><td>{event ? `${event.label}${event.description ? `. ${event.description}` : ""}` : ""}</td></tr>; })}</tbody>

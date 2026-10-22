@@ -3,19 +3,39 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown, FileCode2 } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
 import { CopyButton } from "../copy-button/copy-button";
-import styles from "./code-block.module.css";
+
+/** A run of code within a diff row; `change` gives it the word-level add or delete highlight. */
+export type CodePiece = { text: string; change?: "add" | "del" };
+/** One row of a unified diff: old and new line numbers, its kind, and its pieces. */
+export type DiffRow = {
+  old: number | null;
+  cur: number | null;
+  type: "ctx" | "add" | "del";
+  pieces: CodePiece[];
+};
+/** Text on the copy action, before and after copying. */
+export type CodeBlockLabels = { copy: string; copied: string };
 
 export interface CodeBlockProps {
   /** Source shown in the block and copied by the action. */
-  code: string;
+  code?: string;
+  /** The source as lines, when it is not one string. Ignored when `code` is set. */
+  lines?: string[];
+  /** Unified-diff rows. When set, the block shows the diff (with old and new line numbers) instead of the plain source. */
+  diff?: DiffRow[];
   /** File name displayed in the header. */
   filename?: string;
   /** Used for the header label and lightweight syntax highlighting. */
   language?: string;
   /** Collapse longer sources to this many lines, with a toggle that expands the rest in place. */
   maxLines?: number;
+  /** Text on the copy action. */
+  labels?: Partial<CodeBlockLabels>;
+  /** Called with the copied text after a successful copy. */
+  onCopy?: (text: string) => void;
 }
 
 type TokenKind = "comment" | "string" | "number" | "keyword" | "type" | "function" | "property" | "tag" | "punctuation";
@@ -24,6 +44,23 @@ const keywordPattern = /^(?:abstract|as|async|await|break|case|catch|class|const
 const literalPattern = /^(?:true|false|null|undefined|NaN|Infinity)$/;
 const typePattern = /^(?:Array|Boolean|Date|Error|Map|Number|Promise|Record|Set|String|ReactNode|HTMLElement|HTMLButtonElement|Event|unknown|never|void|any|boolean|number|string|object)$/;
 const tokenPattern = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$-]*\b|[{}[\]();,.<>:=+*/!?|&-]/g;
+
+/* Each role has contrast in both themes; color supports, but never replaces, source text. */
+const tokenClasses: Record<TokenKind, string> = {
+  comment: "text-ink-3 italic",
+  string: "text-[oklch(46%_.13_150)] dark:text-[oklch(77%_.15_150)]",
+  number: "text-[oklch(50%_.14_55)] dark:text-[oklch(80%_.14_75)]",
+  keyword: "text-[oklch(48%_.15_285)] dark:text-[oklch(78%_.16_285)]",
+  type: "text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]",
+  function: "text-[oklch(43%_.12_25)] dark:text-[oklch(80%_.13_25)]",
+  property: "text-[oklch(44%_.12_85)] dark:text-[oklch(79%_.12_85)]",
+  tag: "text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]",
+  punctuation: "text-ink-2",
+};
+
+/* Deleted rows carry a hatched bar, so the change still reads without colour. */
+const hatch = "repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)";
+const mono = "[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]";
 
 function normaliseLanguage(language: string) {
   return language.toLowerCase().replace(/^\./, "");
@@ -57,12 +94,34 @@ function highlight(code: string, language: string): ReactNode[] {
     if (cursor < index) parts.push(code.slice(cursor, index));
 
     const kind = tokenKind(value, code, index, language);
-    parts.push(kind ? <span className={styles[kind]} key={`${index}-${value}`}>{value}</span> : <Fragment key={`${index}-${value}`}>{value}</Fragment>);
+    parts.push(kind ? <span className={tokenClasses[kind]} key={`${index}-${value}`}>{value}</span> : <Fragment key={`${index}-${value}`}>{value}</Fragment>);
     cursor = index + value.length;
   }
 
   if (cursor < code.length) parts.push(code.slice(cursor));
   return parts;
+}
+
+/** The new side of a diff as plain text: context and added rows, in order. */
+function diffSource(rows: DiffRow[]) {
+  return rows.filter(row => row.type !== "del").map(row => row.pieces.map(piece => piece.text).join("")).join("\n");
+}
+
+/** A unified diff: one gutter (removals keep the old number, everything else shows the new one), a green or hatched red bar and row tint,
+ *  and word-level highlights on the pieces that changed. */
+function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
+  return <span className="block w-max min-w-full">
+    {rows.map((row, index) => {
+      const add = row.type === "add", del = row.type === "del";
+      return <span key={index} className={cn("relative grid grid-cols-[3rem_minmax(0,1fr)] pr-5", add && "bg-green-tint", del && "bg-red-tint")}>
+        {add || del ? <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: add ? "var(--green)" : hatch }} aria-hidden="true" /> : null}
+        <span className={cn("pr-4 text-right select-none", add ? "text-green" : del ? "text-red" : "text-ink-3")} aria-hidden="true">{(del ? row.old : row.cur) ?? ""}</span>
+        <span>{row.pieces.map((piece, at) => piece.change
+          ? <span key={at} className={cn("-mx-px rounded-[3px] px-0.5 [box-decoration-break:clone]", piece.change === "add" ? "bg-[color-mix(in_srgb,var(--green)_18%,transparent)]" : "bg-[color-mix(in_srgb,var(--red)_18%,transparent)]")}>{highlight(piece.text, language)}</span>
+          : <Fragment key={at}>{highlight(piece.text, language)}</Fragment>)}</span>
+      </span>;
+    })}
+  </span>;
 }
 
 const textEnter = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } as const;
@@ -71,9 +130,13 @@ const textExit = { duration: motionTokens.duration.instant, ease: [...motionToke
 /** Text that changes in place: the new words rise in with a soft blur while the old ones leave upward, faster. */
 function SwapText({ value, reduced }: { value: string; reduced: boolean }) {
   return <AnimatePresence initial={false}>
-    <motion.span key={value} className={styles.swapText} initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{value}</motion.span>
+    <motion.span key={value} className="block overflow-hidden text-ellipsis" initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{value}</motion.span>
   </AnimatePresence>;
 }
+
+/* Changing text stacks old and new words in one cell; reserve spans hold the widest label so the cell never snaps. */
+const swap = "inline-grid min-w-0 whitespace-nowrap [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0";
+const swapStack = "grid min-w-0 [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0";
 
 /** A new file name swaps in while its box follows the new width on a spring, then returns to auto so it can still truncate. */
 function FileName({ name, reduced }: { name: string; reduced: boolean }) {
@@ -96,18 +159,19 @@ function FileName({ name, reduced }: { name: string; reduced: boolean }) {
     const controls = animate(width, to, { ...motionTokens.spring.morph, onComplete: () => width.jump("auto") });
     return () => controls.stop();
   }, [name, reduced, width]);
-  return <motion.span className={`${styles.swap} ${styles.filename}`} style={{ width }}>
-    <span ref={sizer} className={styles.sizer} aria-hidden="true">{name}</span>
-    <span className={styles.swapStack} aria-hidden="true"><SwapText value={name} reduced={reduced} /></span>
-    <span className={styles.srOnly}>{name}</span>
+  return <motion.span className={cn(swap, "relative overflow-hidden text-ink")} style={{ width }}>
+    <span ref={sizer} className="pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap" aria-hidden="true">{name}</span>
+    <span className={swapStack} aria-hidden="true"><SwapText value={name} reduced={reduced} /></span>
+    <span className="sr-only">{name}</span>
   </motion.span>;
 }
 
-export function CodeBlock({ code, filename, language = "tsx", maxLines }: CodeBlockProps) {
+export function CodeBlock({ code, lines, diff, filename, language = "tsx", maxLines, labels, onCopy }: CodeBlockProps) {
   const displayLanguage = normaliseLanguage(language);
   const reduced = useReducedMotion() ?? false;
   const preId = useId();
-  const lineCount = code.split("\n").length;
+  const source = code ?? (lines ? lines.join("\n") : diff ? diffSource(diff) : "");
+  const lineCount = diff ? diff.length : source.split("\n").length;
   const collapsible = maxLines != null && maxLines > 0 && lineCount > maxLines;
   const [expanded, setExpanded] = useState(false);
   const open = !collapsible || expanded;
@@ -117,6 +181,8 @@ export function CodeBlock({ code, filename, language = "tsx", maxLines }: CodeBl
   const height = useMotionValue<number | string>(open ? "auto" : "var(--code-collapsed)");
   const target = useRef({ open, reduced });
   const settleRef = useRef<(instant: boolean) => void>(() => {});
+  const added = diff?.filter(row => row.type === "add").length ?? 0;
+  const removed = diff?.filter(row => row.type === "del").length ?? 0;
 
   // The source area follows its content on a spring: expanding, collapsing, and new code all resize smoothly.
   useLayoutEffect(() => {
@@ -143,29 +209,38 @@ export function CodeBlock({ code, filename, language = "tsx", maxLines }: CodeBl
   }, [height, maxLines]);
   useLayoutEffect(() => { target.current = { open, reduced }; settleRef.current(false); }, [open, reduced]);
   const expandLabels = [`Show all ${lineCount} lines`, "Show fewer lines"] as const;
+  const contentKey = diff ? JSON.stringify(diff) : source;
 
   return (
-    <section className={styles.block} aria-label={filename ? `${filename} source code` : `${displayLanguage} source code`} style={maxLines ? { "--code-lines": maxLines } as CSSProperties : undefined}>
-      <header className={styles.header}>
-        <div className={styles.file}>
+    <section className="w-full max-w-full min-w-0 overflow-hidden rounded-panel border border-line bg-surface" aria-label={filename ? `${filename} source code` : `${displayLanguage} source code`} style={maxLines ? { "--code-lines": maxLines } as CSSProperties : undefined}>
+      {/* On narrow screens the copy action collapses to its icon. */}
+      <header className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line-soft bg-surface py-2 pr-3 pl-4 max-[420px]:pl-3 max-[420px]:[&_button]:w-control-sm max-[420px]:[&_button]:px-0 max-[420px]:[&_button>span:last-of-type]:hidden">
+        {/* Baseline alignment keeps the smaller mono language label on the file name's baseline; the icon centres on its own. */}
+        <div className="flex min-w-0 items-baseline gap-2 font-body text-sm leading-body font-medium tracking-body text-ink-2 [&>svg]:flex-none [&>svg]:self-center [&>svg]:text-ink-3">
           <FileCode2 size={16} strokeWidth={1.75} aria-hidden="true" />
           <FileName name={filename ?? "Source code"} reduced={reduced} />
-          <span className={styles.language}>{displayLanguage}</span>
+          <span className={cn(mono, "flex-none text-xs/[inherit] font-normal text-ink-3 before:mr-2 before:text-line-strong before:content-['·']")}>{displayLanguage}</span>
         </div>
-        <CopyButton value={code} label="Copy code" />
+        <div className="flex flex-none items-center gap-3">
+          {diff ? <span className={cn(mono, "inline-flex items-center gap-2 text-xs tabular-nums")} aria-label={`${added} added, ${removed} removed`}><span className="text-green" aria-hidden="true">+{added}</span><span className="text-red" aria-hidden="true">−{removed}</span></span> : null}
+          <CopyButton value={source} label={labels?.copy ?? "Copy code"} copiedLabel={labels?.copied} onCopied={onCopy ? () => onCopy(source) : undefined} />
+        </div>
       </header>
-      <motion.div className={styles.viewport} style={{ height }}>
-        <pre ref={preRef} id={preId} className={styles.pre} tabIndex={0} aria-label="Selectable source code">
+      {/* The source area follows its content height on a spring. Before it measures, a collapsed block clips from CSS. */}
+      <motion.div className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)_*_var(--text-sm)_*_1.7_+_var(--space-5)_*_2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)_*_var(--text-xs)_*_1.7_+_var(--space-4)_*_2)]" style={{ height }}>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it */}
+        <pre ref={preRef} id={preId} className={cn("relative m-0 overflow-auto p-5 text-sm/[1.7] whitespace-pre text-ink [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] [font-variant-ligatures:none] [tab-size:2] max-[420px]:p-4 max-[420px]:text-xs/[1.7]", diff && "px-0 max-[420px]:px-0")} tabIndex={0} aria-label="Selectable source code">
           <AnimatePresence initial={false} mode="popLayout">
-            <motion.code key={code} className={styles.code} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{highlight(code, displayLanguage)}</motion.code>
+            {/* Block so new source can rise in with a transform; inline code ignores transforms. */}
+            <motion.code key={contentKey} className="block" initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{diff ? <DiffRows rows={diff} language={displayLanguage} /> : highlight(source, displayLanguage)}</motion.code>
           </AnimatePresence>
         </pre>
       </motion.div>
-      {collapsible && <button type="button" className={styles.expand} aria-expanded={expanded} aria-controls={preId} onClick={() => setExpanded(value => !value)}>
+      {collapsible && <button type="button" className="group/expand flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 border-t border-line-soft bg-surface px-4 text-sm/[inherit] font-medium text-ink-2 transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none" aria-expanded={expanded} aria-controls={preId} onClick={() => setExpanded(value => !value)}>
         {/* Both labels reserve the cell, so the chevron never moves when the words change. */}
-        <span className={styles.swap} aria-hidden="true">{expandLabels.map(text => <span key={text} className={styles.reserve}>{text}</span>)}<span className={styles.swapStack}><SwapText value={expandLabels[expanded ? 1 : 0]} reduced={reduced} /></span></span>
-        <span className={styles.srOnly}>{expandLabels[expanded ? 1 : 0]}</span>
-        <motion.span className={styles.chevron} aria-hidden="true" initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>
+        <span className={swap} aria-hidden="true">{expandLabels.map(text => <span key={text} className="invisible">{text}</span>)}<span className={swapStack}><SwapText value={expandLabels[expanded ? 1 : 0]} reduced={reduced} /></span></span>
+        <span className="sr-only">{expandLabels[expanded ? 1 : 0]}</span>
+        <motion.span className="grid flex-none place-items-center text-ink-3 group-hover/expand:text-ink" aria-hidden="true" initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>
       </button>}
     </section>
   );

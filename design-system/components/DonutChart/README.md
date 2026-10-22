@@ -12,15 +12,16 @@ A donut for a few parts of one whole, with a synced legend, small parts grouped 
 const { DonutChart } = window.Arcade;
 
 h(DonutChart, {
-  label: 'Visits by source, September',
-  unit: 'visits',
-  totalLabel: 'Visits',
+  label: 'Storage by project, CapyDB',
+  unit: 'GiB',
+  totalLabel: 'Storage',
+  formatValue: v => v.toFixed(1),
   data: [
-    { key: 'search', label: 'Search', value: 42180 },
-    { key: 'direct', label: 'Direct', value: 23840 },
-    { key: 'referral', label: 'Referral', value: 11920 },
-    { key: 'email', label: 'Email', value: 6410 },
-    { key: 'social', label: 'Social', value: 3260 }
+    { key: 'myroomie', label: 'myroomie', value: 6.8 },
+    { key: 'entrolytics', label: 'entrolytics', value: 5.5 },
+    { key: 'shop', label: 'shop', value: 4.2 },
+    { key: 'notdocs', label: 'notdocs', value: 3.1 },
+    { key: 'api', label: 'api', value: 2.6 }
   ]
 });
 ```
@@ -42,11 +43,11 @@ h(DonutChart, {
 | `legendAction` | `"toggle" \| "select"` | `"toggle"` | Legend click shows/hides or pins a segment. |
 | `legend` | `boolean` | `true` | The synced legend. |
 | `emptyLabel` | `string` | `"No data yet"` | Centre text when the total is zero. |
+| `className` | `string` | — | Class on the root `figure`. |
+| `ref` | `Ref<HTMLElement>` | — | Forwarded to the root `figure`. |
 
 ## Notes
 - Keyboard: the legend is the keyboard path. Arrow keys move between rows (looping), Home/End jump, Enter/Space toggles or pins, Escape clears the pin. Without a legend the ring takes focus and arrows walk the segments.
 - Accessibility: legend rows are buttons with `aria-pressed` and a label giving value, share and grouped members; show/hide changes are announced with the new total. The ring and centre readout are hidden; a hidden summary and table list every part.
 - Layout gotcha: the legend sits beside the ring only when an ancestor is an inline-size container at least 460px wide (the figure's own `@container` rule cannot query itself). Give the wrapper `container-type: inline-size`, as the preview does; otherwise the legend stacks below the ring.
 - Keep keys stable across datasets so arcs morph in place.
-
-Source: arc-library `registry/components/donut-chart`

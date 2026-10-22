@@ -20,13 +20,13 @@
     { from: 90, tone: 'danger', label: 'Critical' }
   ];
   var cards = [
-    ['Default · accent', { label: 'Seats in use', value: 46, max: 60, detail: '46 of 60 seats' }],
-    ['Thresholds · healthy', { label: 'Vector storage', value: 38, detail: '19 of 50 GB', thresholds: health }],
-    ['Thresholds · warning', { label: 'Disk usage', value: 72, detail: '360 of 500 GB', thresholds: health }],
-    ['Thresholds · critical', { label: 'Monthly token quota', value: 9.4, max: 10, detail: '9.4M of 10M tokens', thresholds: [
+    ['Default · accent', { label: 'Connections', value: 18, max: 30, detail: '18 of 30 connections' }],
+    ['Thresholds · healthy', { label: 'Storage', value: 26, detail: '2.6 of 10 GiB', thresholds: health }],
+    ['Thresholds · warning', { label: 'Monthly pageviews', value: 71, detail: '17,750 of 25,000', thresholds: health }],
+    ['Thresholds · critical', { label: 'AI credits', value: 376, max: 400, detail: '376 of 400 credits', thresholds: [
       { from: 0, tone: 'success', label: 'On track' },
-      { from: 7.5, tone: 'warning', label: 'Nearing limit' },
-      { from: 9, tone: 'danger', label: 'Almost out' }
+      { from: 300, tone: 'warning', label: 'Nearing limit' },
+      { from: 360, tone: 'danger', label: 'Almost out' }
     ] }]
   ];
   function Demo() {

@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
  *            two fronts are always in flight
  *   Dots   — same wavefront, circular cells
  *   Orbit  — a comet lapping the grid perimeter
- *   Surfer — the Drive loader paired with a meme video below
+ *   Surfer — the Drive loader paired with a video card below
  *
  * Paired with a shimmering label and a live elapsed timer
  * in mono tabular figures. Reduced motion freezes the grid
@@ -49,11 +49,12 @@ function LoaderGrid({
       {delays.map((delay, index) => (
         <span
           key={index}
-          className={`size-[4px] bg-ink ${round ? "rounded-full" : "rounded-[1px]"}`}
-          style={{
-            opacity: delay === null ? 0.07 : 0.15,
-            animation: delay === null ? "none" : `pixel-on ${dur}ms ease-in-out ${delay}ms infinite`,
-          }}
+          className={`size-[4px] bg-ink ${round ? "rounded-full" : "rounded-[1px]"} ${delay === null ? "" : "animate-loading-state-pixel-on"}`}
+          style={
+            delay === null
+              ? { opacity: 0.07 }
+              : { opacity: 0.15, animationDuration: `${dur}ms`, animationDelay: `${delay}ms` }
+          }
         />
       ))}
     </span>
@@ -74,11 +75,9 @@ function useElapsed() {
 export default function LoadingState({
   label,
   variant = "Drive",
-  /** the meme feed for the Surfer variant; hosted on Vercel Blob so it plays in
-   *  production (the local /public/subway-surfers.mp4 stays gitignored).
-   *  Heavily compressed (288px, 20fps, no audio → ~265 KB, from 1.1 MB) to keep
-   *  Blob data transfer down. */
-  videoSrc = "https://95dnc2a95qgwt9ff.public.blob.vercel-storage.com/subway-surfers-min.mp4",
+  /** the video for the Surfer variant's card; without one (or if it fails to
+   *  load) the card shows the loader and "Video unavailable" */
+  videoSrc,
 }: {
   label?: string;
   variant?: string;
@@ -86,7 +85,7 @@ export default function LoadingState({
 }) {
   const elapsed = useElapsed();
   const surfer = variant === "Surfer";
-  const resolvedLabel = label ?? (surfer ? "Subway surfing" : "Churning");
+  const resolvedLabel = label ?? (surfer ? "Transcribing the recording" : "Clustering stories");
   const [videoOk, setVideoOk] = useState(true);
   const { delays, dur, round } = PATTERNS[variant] ?? PATTERNS.Drive;
 
@@ -107,6 +106,7 @@ export default function LoadingState({
 
   if (surfer) {
     return (
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- holds block content (the video card), which <output> does not allow
       <div role="status" className="flex w-fit flex-col items-start">
         <div className="flex items-center gap-2.5">
           <LoaderGrid {...PATTERNS.Drive} />
@@ -120,7 +120,7 @@ export default function LoadingState({
           style={{ animation: "pop-in 200ms cubic-bezier(0.16,1,0.3,1) both", transformOrigin: "top left" }}
         >
           <div className="relative aspect-video w-full" style={{ background: "var(--tooltip-bg)" }}>
-            {videoOk ? (
+            {videoSrc && videoOk ? (
               <video
                 src={videoSrc}
                 autoPlay
@@ -145,10 +145,10 @@ export default function LoadingState({
   }
 
   return (
-    <div role="status" className="flex w-fit items-center gap-2.5">
+    <output className="flex w-fit items-center gap-2.5">
       <LoaderGrid delays={delays} dur={dur} round={round} />
       {labelEl}
       {elapsedEl}
-    </div>
+    </output>
   );
 }

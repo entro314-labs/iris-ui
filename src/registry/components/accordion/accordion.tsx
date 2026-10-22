@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { TargetAndTransition, Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./accordion.module.css";
+import { cn } from "@/lib/utils";
 
 export interface AccordionItem { title: string; content: ReactNode; }
 export interface AccordionProps {
@@ -35,21 +35,38 @@ const contentMotion: Variants = {
 const panelStill: Variants = { open: { ...panelOpen, transition: { duration: 0 } }, closed: { ...panelClosed, transition: { duration: 0 } } };
 const contentStill: Variants = { open: { ...contentOpen, transition: { duration: 0 } }, closed: { ...contentClosed, transition: { duration: 0 } } };
 
+/** Colour changes on the trigger and its chevron share one quick ease. */
+const fade = "transition-[color] duration-fast ease-standard motion-reduce:transition-none";
+/** "md" sits in forms and side panels; "lg" sets page-level FAQs, shrinking a step on narrow screens. */
+const sizes = {
+  md: {
+    trigger: "min-h-control-lg gap-5 py-2 text-sm leading-body",
+    panel: "text-sm leading-body",
+    inner: "pr-8 pb-5",
+  },
+  lg: {
+    trigger: "min-h-[76px] gap-8 py-5 text-lg leading-body tracking-body max-[520px]:min-h-[68px] max-[520px]:text-base",
+    panel: "text-base leading-[1.65] max-[520px]:text-sm",
+    inner: "max-w-[62ch] pr-12 pb-6 max-[520px]:pr-6",
+  },
+} as const;
+
 export function Accordion({ items, defaultOpen = 0, size = "md" }: AccordionProps) {
   const initialValue = defaultOpen >= 0 && defaultOpen < items.length ? String(defaultOpen) : "";
   const [openValue, setOpenValue] = useState(initialValue);
   const reduced = useReducedMotion();
-  return <AccordionPrimitive.Root className={[styles.accordion, size === "lg" ? styles.lg : ""].filter(Boolean).join(" ")} type="single" collapsible value={openValue} onValueChange={setOpenValue}>
-    {items.map((item, index) => { const open = openValue === String(index); return <AccordionPrimitive.Item className={styles.item} value={String(index)} key={`${item.title}-${index}`}>
-      <AccordionPrimitive.Header className={styles.header}>
-        <AccordionPrimitive.Trigger className={styles.trigger}>
-          <span>{item.title}</span><motion.span className={styles.icon} initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><ChevronDown width={17} height={17} aria-hidden="true" /></motion.span>
+  const sized = sizes[size];
+  return <AccordionPrimitive.Root className="w-full border-t border-line" type="single" collapsible value={openValue} onValueChange={setOpenValue}>
+    {items.map((item, index) => { const open = openValue === String(index); return <AccordionPrimitive.Item className="border-b border-line" value={String(index)} key={`${item.title}-${index}`}>
+      <AccordionPrimitive.Header className="m-0">
+        <AccordionPrimitive.Trigger className={cn("group/trigger flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-0 text-left font-medium text-ink [-webkit-tap-highlight-color:transparent] hover:text-ink-2", fade, sized.trigger)}>
+          <span>{item.title}</span><motion.span className={cn("inline-flex flex-none text-ink-3 group-hover/trigger:text-ink group-data-[state=open]/trigger:text-ink", fade)} initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><ChevronDown width={17} height={17} aria-hidden="true" /></motion.span>
         </AccordionPrimitive.Trigger>
       </AccordionPrimitive.Header>
       {/* Radix keeps semantics and ids; motion owns the height so a toggle mid-flight retargets instead of restarting. */}
       <AccordionPrimitive.Content forceMount asChild>
-        <motion.div className={styles.panel} initial={false} animate={open ? "open" : "closed"} variants={reduced ? panelStill : panelMotion}>
-          <motion.div className={styles.panelInner} variants={reduced ? contentStill : contentMotion}>{item.content}</motion.div>
+        <motion.div className={cn("overflow-hidden text-ink-2", sized.panel)} initial={false} animate={open ? "open" : "closed"} variants={reduced ? panelStill : panelMotion}>
+          <motion.div className={cn("wrap-anywhere", sized.inner)} variants={reduced ? contentStill : contentMotion}>{item.content}</motion.div>
         </motion.div>
       </AccordionPrimitive.Content>
     </AccordionPrimitive.Item>; })}

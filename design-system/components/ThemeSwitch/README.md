@@ -32,8 +32,6 @@ const { ThemeSwitch } = window.Arcade;
 | `iconOnly` | `boolean` | `false` | Hides the visible "Switch theme" text. |
 
 ## Notes
-- Renders an `ArcButton` (secondary, sm) with `aria-pressed` true in dark mode and `data-theme={theme}` on the button, so the button itself paints in the theme it shows.
+- Renders a `Button` (secondary, sm) with `aria-pressed` true in dark mode and `data-theme={theme}` on the button, so the button itself paints in the theme it shows.
 - The icon swap is skipped for the first painted frames, so a page that loads in dark mode never spins its switch.
 - A full-page view transition snapshots the whole document: keep it short and skip it for reduced motion. The icon turn already becomes a fade under reduced motion.
-
-Source: arc-library `registry/components/theme-switch`

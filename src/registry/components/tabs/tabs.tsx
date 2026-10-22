@@ -7,7 +7,7 @@ import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from "luci
 import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from "motion/react";
 import type { AnimationPlaybackControls, Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./tabs.module.css";
+import { cn } from "@/lib/utils";
 
 type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>;
 /** `direction` is +1 when the new tab sits after the old one; `panelHeightRef` holds the visible panel height so the next panel can morph from it; `leavingRectRef` pins the outgoing panel where it was on screen. */
@@ -24,13 +24,17 @@ export function Tabs({ value, defaultValue, onValueChange, className, ...props }
   function handleChange(next: string) {
     const frame = root.current;
     leavingRectRef.current = frame?.querySelector(':scope > [role="tabpanel"][data-state="active"]')?.getBoundingClientRect() ?? null;
-    const order = frame ? Array.from(frame.querySelectorAll<HTMLElement>('[role="tab"][data-value]')).filter(tab => tab.closest(`.${styles.root}`) === frame).map(tab => tab.dataset.value) : [];
+    // Tabs inside one of this set's own panels belong to a nested set, so they stay out of the order.
+    const order = frame ? Array.from(frame.querySelectorAll<HTMLElement>('[role="tab"][data-value]')).filter(tab => { const panel = tab.closest('[role="tabpanel"]'); return !panel || !frame.contains(panel); }).map(tab => tab.dataset.value) : [];
     const from = order.indexOf(active), to = order.indexOf(next);
     if (from >= 0 && to >= 0 && from !== to) setDirection(to > from ? 1 : -1);
     if (value === undefined) setInternal(next); onValueChange?.(next);
   }
-  return <TabsContext.Provider value={{ active, layoutId, direction, panelHeightRef, leavingRectRef }}><LayoutGroup id={layoutId}><TabsPrimitive.Root {...props} ref={root} className={[styles.root, className].filter(Boolean).join(" ")} value={active} onValueChange={handleChange}/></LayoutGroup></TabsContext.Provider>;
+  // Positioned so an outgoing panel pops out exactly where it was while the next one takes its place.
+  return <TabsContext.Provider value={{ active, layoutId, direction, panelHeightRef, leavingRectRef }}><LayoutGroup id={layoutId}><TabsPrimitive.Root {...props} ref={root} className={cn("relative", className)} value={active} onValueChange={handleChange}/></LayoutGroup></TabsContext.Provider>;
 }
+
+const scrollButton = "absolute inset-y-0 z-2 grid w-[33px] place-items-center border-0 bg-hover text-ink focus-visible:[--focus-outline-offset:-3px] disabled:pointer-events-none disabled:opacity-0";
 
 export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
   const { active } = useContext(TabsContext);
@@ -72,13 +76,18 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
     return () => { observer.disconnect(); scroll.removeEventListener("scroll", update); };
   }, [update]);
   useLayoutEffect(() => { reveal(list.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]') ?? null); }, [active, reveal]);
+  // The viewport fades out under the edge it can still scroll toward.
+  const mask = edges.left && edges.right ? "[mask-image:linear-gradient(to_right,transparent,black_35px,black_calc(100%_-_35px),transparent)]"
+    : edges.left ? "[mask-image:linear-gradient(to_right,transparent,black_35px,black)]"
+    : edges.right ? "[mask-image:linear-gradient(to_right,black,black_calc(100%_-_35px),transparent)]" : undefined;
   const scrollTabs = (direction: number) => viewport.current?.scrollBy({ left: direction * (viewport.current?.clientWidth ?? 0) * .75, behavior: reduced ? "instant" : "smooth" });
-  return <div ref={shell} className={styles.listShell} data-overflow={edges.overflow} data-left={edges.left} data-right={edges.right}>
-    {edges.overflow && <button type="button" className={`${styles.scrollButton} ${styles.scrollLeft}`} aria-label="Scroll tabs left" disabled={!edges.left} onClick={() => scrollTabs(-1)}><NavArrowLeft width={17} height={17} aria-hidden="true"/></button>}
-    <motion.div ref={viewport} layoutScroll className={styles.viewport} onFocusCapture={event => { if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "tab") reveal(event.target); }}>
-      <TabsPrimitive.List {...props} ref={list} className={[styles.list, className].filter(Boolean).join(" ")}/>
+  return <div ref={shell} className="relative isolate inline-flex max-w-full min-w-0 items-center rounded-control border border-line bg-hover" data-overflow={edges.overflow} data-left={edges.left} data-right={edges.right}>
+    {edges.overflow && <button type="button" className={cn(scrollButton, "left-0 rounded-l-control")} aria-label="Scroll tabs left" disabled={!edges.left} onClick={() => scrollTabs(-1)}><NavArrowLeft width={17} height={17} aria-hidden="true"/></button>}
+    <motion.div ref={viewport} layoutScroll className={cn("min-w-0 overflow-x-auto rounded-[inherit] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", mask)} onFocusCapture={event => { if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "tab") reveal(event.target); }}>
+      {/* The list owns the stacking context so the gliding highlight passes under every label, not over earlier ones. */}
+      <TabsPrimitive.List {...props} ref={list} className={cn("isolate inline-flex w-max items-center gap-1 p-1", className)}/>
     </motion.div>
-    {edges.overflow && <button type="button" className={`${styles.scrollButton} ${styles.scrollRight}`} aria-label="Scroll tabs right" disabled={!edges.right} onClick={() => scrollTabs(1)}><NavArrowRight width={17} height={17} aria-hidden="true"/></button>}
+    {edges.overflow && <button type="button" className={cn(scrollButton, "right-0 rounded-r-control")} aria-label="Scroll tabs right" disabled={!edges.right} onClick={() => scrollTabs(1)}><NavArrowRight width={17} height={17} aria-hidden="true"/></button>}
   </div>;
 }
 
@@ -86,9 +95,9 @@ export function TabsTrigger({ className, children, value, ...props }: ComponentP
   const { active } = useContext(TabsContext);
   const reduced = useReducedMotion();
   // The LayoutGroup in Tabs scopes the highlight to this instance, so it glides between triggers but never flies in from another tab set.
-  return <TabsPrimitive.Trigger {...props} value={value} data-value={value} className={[styles.trigger, className].filter(Boolean).join(" ")}>
-    {active === value && <motion.span className={styles.selection} layoutId="selection" layoutDependency={active} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true"/>}
-    <span className={styles.triggerLabel}>{children}</span>
+  return <TabsPrimitive.Trigger {...props} value={value} data-value={value} className={cn("relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-[calc(var(--radius-control)_-_3px)] border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none", className)}>
+    {active === value && <motion.span className="absolute inset-0 -z-1 rounded-[inherit] border border-line bg-surface shadow-resting will-change-transform" layoutId="selection" layoutDependency={active} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true"/>}
+    <span className="relative z-1">{children}</span>
   </TabsPrimitive.Trigger>;
 }
 
@@ -109,7 +118,8 @@ export function TabsContent({ className, value, forceMount, children, ...props }
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   const selected = active === value;
-  const classes = [styles.content, className].filter(Boolean).join(" ");
+  // An outgoing panel is lifted out of flow by the presence animation (data-motion-pop-id); it drops its margin so it stays in place and ignores stray clicks.
+  const classes = cn("mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[state=inactive]:pointer-events-none", className);
   // The incoming panel starts at the outgoing panel's height and settles at its own, so content below glides instead of jumping.
   useLayoutEffect(() => {
     const node = panel.current;

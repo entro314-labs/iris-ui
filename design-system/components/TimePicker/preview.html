@@ -17,18 +17,18 @@
 
   function Demo() {
     var wrap = useRef(null);
-    var a = useState('14:30');
+    var a = useState('18:00');
     useEffect(function () {
       var t = setTimeout(function () { var btn = wrap.current && wrap.current.querySelector('button[aria-haspopup="listbox"]'); if (btn) btn.click(); }, 60);
       return function () { clearTimeout(t); };
     }, []);
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open, 12-hour'),
-        h(A.TimePicker, { label: 'Send report at', value: a[0], onChange: a[1] })),
+        h(A.TimePicker, { label: 'Later today at', value: a[0], onChange: a[1] })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, '24-hour, 30-minute steps'),
-        h(A.TimePicker, { label: 'Quiet hours start', format: '24h', minuteStep: 30, defaultValue: '22:00', description: 'No alerts until 07:00.' })),
+        h(A.TimePicker, { label: 'Tomorrow morning at', format: '24h', minuteStep: 30, defaultValue: '08:00', description: 'The letter returns to the stage then.' })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.TimePicker, { label: 'Maintenance window', defaultValue: '03:00', disabled: true }))
+        h(A.TimePicker, { label: 'Scheduled send', defaultValue: '09:00', disabled: true }))
     );
   }
 

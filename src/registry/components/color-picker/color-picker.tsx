@@ -6,8 +6,8 @@ import { AnimatePresence, Reorder, animate, motion, useMotionValue, useReducedMo
 import type { Transition } from "motion/react";
 import { Check, Pipette, Plus } from "lucide-react";
 import { TextMorph } from "@/registry/components/text-morph/text-morph";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./color-picker.module.css";
 
 export type ColorFormat = "hex" | "rgb" | "hsl" | "oklch";
 export interface ColorSwatch { id: string; color: string }
@@ -212,13 +212,28 @@ function stepFor(event: ReactKeyboardEvent, axis: "x" | "y" | "both") {
   return map[event.key] ?? null;
 }
 
-interface SliderProps { label: string; value: number; valueText: string; max: number; unit: number; onChange: (value: number) => void; className?: string; style?: CSSProperties; reduced: boolean; fill: string; onActive: (active: boolean) => void; active: boolean }
-function Slider({ label, value, valueText, max, unit, onChange, className, style, reduced, fill, onActive, active }: SliderProps) {
+/** The trigger and the panel head share one row: the panel opens over the trigger and grows out of its box. */
+const ROW = "flex h-11 items-center gap-[10px] py-1.5 pl-1.5";
+const LABEL_TEXT = "grid min-w-0 text-start leading-[1.15]";
+const THUMB = "absolute size-[22px] -translate-1/2 rounded-full shadow-[0_0_0_3px_#fff,0_2px_8px_oklch(0%_0_0/.3),inset_0_0_0_1px_oklch(0%_0_0/.12)] [transition:scale_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:none]";
+const ICON_BUTTON = "grid size-8 cursor-pointer place-items-center rounded-[12px] border-0 bg-transparent p-0 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] motion-reduce:[transition:none]";
+/* The gradient stops sit at the thumb's travel ends, so the color under the thumb is the value it reports. */
+const HUE_TRACK = "linear-gradient(to right, #f00 11px, #ff0 calc(11px + (100% - 22px) * .1666), #0f0 calc(11px + (100% - 22px) * .3333), #0ff 50%, #00f calc(11px + (100% - 22px) * .6666), #f0f calc(11px + (100% - 22px) * .8333), #f00 calc(100% - 11px))";
+const ALPHA_TRACK = "linear-gradient(to right, transparent 11px, var(--picker-opaque) calc(100% - 11px)), var(--checker)";
+const GRADE = {
+  pass: "bg-[color-mix(in_oklab,var(--green)_14%,transparent)] text-green",
+  large: "bg-[color-mix(in_oklab,var(--orange)_16%,transparent)] text-orange",
+  fail: "bg-[color-mix(in_oklab,var(--red)_12%,transparent)] text-red",
+} as const;
+
+interface SliderProps { label: string; value: number; valueText: string; max: number; unit: number; onChange: (value: number) => void; style?: CSSProperties; reduced: boolean; fill: string; onActive: (active: boolean) => void; active: boolean }
+function Slider({ label, value, valueText, max, unit, onChange, style, reduced, fill, onActive, active }: SliderProps) {
   const x = useFollow(value / max, reduced, active);
   const left = useTransform(x, v => `${v * 100}%`);
   const pad = usePad(fx => onChange(fx * max), onActive);
-  return <div className={`${styles.slider} ${className}`} style={style} {...pad}>
-    <motion.div className={styles.sliderThumb} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-valuetext={valueText}
+  return <div className={cn("relative mx-[11px] h-[14px] cursor-pointer touch-none rounded-full before:absolute before:-inset-x-[11px] before:inset-y-0 before:rounded-[inherit] before:[background:var(--track)] before:shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)] before:content-['']")} style={style} {...pad}>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a spring-driven thumb over a painted gradient track; a range input cannot draw this track */}
+    <motion.div className={cn(THUMB, "top-1/2 cursor-grab [background:var(--checker)] after:absolute after:inset-0 after:rounded-[inherit] after:[background:var(--thumb-fill)] after:content-['']", active && "scale-[1.2] cursor-grabbing")} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-valuetext={valueText}
       style={{ left, "--thumb-fill": fill } as unknown as CSSProperties} data-active={active || undefined}
       onKeyDown={event => {
         if (event.key === "Home" || event.key === "End") { event.preventDefault(); onChange(event.key === "Home" ? 0 : max); return; }
@@ -231,7 +246,8 @@ function Slider({ label, value, valueText, max, unit, onChange, className, style
 }
 
 function Chip({ color, className }: { color: string; className?: string }) {
-  return <span className={`${styles.chip} ${className ?? ""}`}><span style={{ background: color }} /></span>;
+  // A chip over a checkerboard, so opacity reads as opacity.
+  return <span className={cn("relative block size-8 flex-none overflow-hidden rounded-full [background:var(--checker)]", className)}><span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_oklch(0%_0_0/.1)]" style={{ background: color }} /></span>;
 }
 
 let swatchCount = 0;
@@ -316,12 +332,12 @@ export function ColorPicker({
     if (reduced) {
       progress.jump(open ? 1 : progress.get());
       const controls = animate(fade, open ? 1 : 0, { duration: duration.fast, ease: [...ease.standard] });
-      controls.then(() => { if (!openNow.current) { progress.jump(0); setShown(false); } });
+      void controls.then(() => { if (!openNow.current) { progress.jump(0); setShown(false); } });
       return () => controls.stop();
     }
     fade.jump(1);
     const controls = animate(progress, open ? 1 : 0, open ? openSpring : closeSpring);
-    if (!open) controls.then(() => { if (!openNow.current) setShown(false); });
+    if (!open) void controls.then(() => { if (!openNow.current) setShown(false); });
     return () => controls.stop();
   }, [fade, open, progress, reduced, shown]);
 
@@ -429,31 +445,41 @@ export function ColorPicker({
   const ratioValue = useFollow(ratio, reduced);
   const ratioText = useTransform(ratioValue, v => v.toFixed(2));
   const grade = level(ratio);
+  const gradeKey = grade === "Fails" ? "fail" : grade === "AA large" ? "large" : "pass";
   const hidden = reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${blur.subtle}px)` };
   const swatchTab = swatches.some(entry => entry.id === focusSwatch) ? focusSwatch : swatches[0]?.id;
   const style = { "--picker-color": css, "--picker-opaque": opaque, "--picker-hue": pure, "--picker-bg": background } as CSSProperties;
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
-    <button ref={triggerRef} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
+  // The swatch is the panel's top left corner: the panel opens over it and grows out of its box. Leave room below and to the right.
+  return <div ref={rootRef} className={cn("relative inline-block font-body tracking-body text-ink [--checker:repeating-conic-gradient(oklch(88%_0_0)_0_25%,oklch(100%_0_0)_0_50%)_0_0/10px_10px] [--picker-fill:var(--surface)] [--picker-width:min(19rem,calc(100vw_-_32px))] dark:[--checker:repeating-conic-gradient(oklch(42%_0_0)_0_25%,oklch(30%_0_0)_0_50%)_0_0/10px_10px]", className)} style={style}>
+    <button ref={triggerRef} type="button" className={cn(ROW, "cursor-pointer rounded-[22px] border border-line bg-(--picker-fill) pr-4 text-inherit shadow-resting [-webkit-tap-highlight-color:transparent] transition-[border-color] duration-fast ease-standard hover:border-line-strong contrast-more:border-line-strong")} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
       onClick={() => open ? hide() : show()}>
       <Chip color={css} />
-      <span className={styles.triggerText}><span className={styles.name}>{label}</span><span className={styles.hex}>{hex}</span></span>
+      <span className={LABEL_TEXT}><span className="text-xs leading-[1.15] text-ink-2">{label}</span><span className="text-sm leading-[1.15] font-medium tabular-nums">{hex}</span></span>
     </button>
 
-    {shown && <div className={styles.float} data-open={open || undefined}>
-      <motion.div ref={panelRef} id={`${uid}-panel`} role="dialog" aria-label={`${label} color`} className={styles.panel} inert={!open} style={{ clipPath, opacity: fade }}>
-        <div className={styles.head}>
+    {shown && <div className={cn(
+      // The floating layer. Its drop shadow follows the clipped shape, so the shadow grows with the panel.
+      "absolute top-[-1px] left-[-1px] z-20 [filter:drop-shadow(0_18px_36px_oklch(0%_0_0/.12))_drop-shadow(0_2px_6px_oklch(0%_0_0/.06))] dark:[filter:drop-shadow(0_20px_44px_oklch(0%_0_0/.5))]",
+      open ? "pointer-events-auto" : "pointer-events-none",
+    )} data-open={open || undefined}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal panel grown out of the trigger with clip-path; a <dialog> element would take it out of this layout */}
+      <motion.div ref={panelRef} id={`${uid}-panel`} role="dialog" aria-label={`${label} color`} className="w-(--picker-width) rounded-panel border border-line bg-(--picker-fill) pb-[14px] will-change-[clip-path] contrast-more:border-line-strong" inert={!open} style={{ clipPath, opacity: fade }}>
+        <div className={cn(ROW, "pr-1.5")}>
           <Chip color={css} />
-          <span className={styles.triggerText}><span className={styles.name}>{label}</span><span className={styles.hex}>{hex}</span></span>
-          <motion.span className={styles.headActions} style={{ opacity: contentOpacity }}>
-            {canPick && <button type="button" className={styles.iconButton} aria-label="Pick a color from the screen" onClick={pickFromScreen}><Pipette size={18} strokeWidth={1.75} aria-hidden="true" /></button>}
-            <button type="button" className={styles.iconButton} aria-label="Done" onClick={() => hide()}><Check size={18} strokeWidth={1.75} aria-hidden="true" /></button>
+          <span className={cn(LABEL_TEXT, "flex-1")}><span className="text-xs leading-[1.15] text-ink-2">{label}</span><span className="text-sm leading-[1.15] font-medium tabular-nums">{hex}</span></span>
+          <motion.span className="flex gap-0.5" style={{ opacity: contentOpacity }}>
+            {canPick && <button type="button" className={ICON_BUTTON} aria-label="Pick a color from the screen" onClick={pickFromScreen}><Pipette size={18} strokeWidth={1.75} aria-hidden="true" /></button>}
+            <button type="button" className={ICON_BUTTON} aria-label="Done" onClick={() => hide()}><Check size={18} strokeWidth={1.75} aria-hidden="true" /></button>
           </motion.span>
         </div>
 
-        <motion.div className={styles.body} style={{ opacity: contentOpacity, y: contentY }}>
-          <div className={styles.area} data-active={active === "area" || undefined} {...areaPad}>
-            <motion.div ref={areaThumb} className={styles.areaThumb} role="slider" tabIndex={0} aria-roledescription="2D slider"
+        {/* One column locked to the panel: a wider grade label ("AA large") must never widen the area and sliders mid drag. */}
+        <motion.div className="grid grid-cols-[minmax(0,1fr)] gap-[14px] px-[14px] pt-2" style={{ opacity: contentOpacity, y: contentY }}>
+          {/* Saturation runs left to right, brightness bottom to top, over the pure hue. */}
+          <div className="relative h-[164px] cursor-crosshair touch-none rounded-[16px] [background:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent),var(--picker-hue)] shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)]" data-active={active === "area" || undefined} {...areaPad}>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a 2D slider (saturation and brightness); no native input covers two axes */}
+            <motion.div ref={areaThumb} className={cn(THUMB, "cursor-grab bg-(--picker-opaque)", active === "area" && "scale-[1.2] cursor-grabbing")} role="slider" tabIndex={0} aria-roledescription="2D slider"
               aria-label="Saturation and brightness" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hsva.s * 100)}
               aria-valuetext={`Saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
               style={{ left: areaLeft, top: areaTop }}
@@ -465,17 +491,17 @@ export function ColorPicker({
               }} />
           </div>
 
-          <Slider label="Hue" value={hsva.h} valueText={`${Math.round(hsva.h)} degrees`} max={360} unit={1} className={styles.hue} reduced={reduced} fill={pure}
+          <Slider label="Hue" value={hsva.h} valueText={`${Math.round(hsva.h)} degrees`} max={360} unit={1} style={{ "--track": HUE_TRACK } as CSSProperties} reduced={reduced} fill={pure}
             onChange={h => commit({ ...hsva, h: clamp(h, 0, 359.9) })} active={active === "hue"} onActive={on => setActive(on ? "hue" : null)} />
-          <Slider label="Opacity" value={hsva.a * 100} valueText={`${Math.round(hsva.a * 100)}%`} max={100} unit={1} className={styles.alpha} reduced={reduced} fill={css}
+          <Slider label="Opacity" value={hsva.a * 100} valueText={`${Math.round(hsva.a * 100)}%`} max={100} unit={1} style={{ "--track": ALPHA_TRACK } as CSSProperties} reduced={reduced} fill={css}
             onChange={a => commit({ ...hsva, a: clamp(a / 100) })} active={active === "alpha"} onActive={on => setActive(on ? "alpha" : null)} />
 
-          <motion.div className={styles.field} data-invalid={invalid || undefined} style={{ x: fieldX }}>
-            <button type="button" className={styles.format} onClick={cycleFormat} aria-label={`Format: ${formatNames[kind]}. Switch format`}>
+          <motion.div className={cn("mt-0.5 flex h-10 items-stretch overflow-hidden rounded-[14px] border bg-hover transition-[border-color] duration-fast ease-standard", invalid ? "border-red" : "border-line contrast-more:border-line-strong")} data-invalid={invalid || undefined} style={{ x: fieldX }}>
+            <button type="button" className="flex min-w-14 cursor-pointer items-center justify-center border-0 border-r border-line bg-transparent px-[10px] text-xs leading-[inherit] font-medium text-ink transition-[background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]" onClick={cycleFormat} aria-label={`Format: ${formatNames[kind]}. Switch format`}>
               <TextMorph>{formatNames[kind]}</TextMorph>
             </button>
-            <span className={styles.inputWrap}>
-              <input ref={inputRef} className={styles.input} value={draft ?? text} spellCheck={false} autoComplete="off" aria-label={`${label} in ${formatNames[kind]}`}
+            <span className="relative flex min-w-0 flex-1">
+              <input ref={inputRef} className={cn("w-full min-w-0 border-0 bg-transparent px-[10px] text-xs leading-[inherit] text-ink tabular-nums caret-ink", morph && "text-transparent")} value={draft ?? text} spellCheck={false} autoComplete="off" aria-label={`${label} in ${formatNames[kind]}`}
                 aria-invalid={invalid || undefined} aria-describedby={invalid ? `${uid}-error` : undefined} data-morphing={morph ? "" : undefined}
                 onChange={event => { setDraft(event.target.value); setInvalid(false); }}
                 onKeyDown={event => {
@@ -483,39 +509,41 @@ export function ColorPicker({
                   if (event.key === "Escape" && draft !== null) { event.stopPropagation(); event.nativeEvent.stopImmediatePropagation(); setDraft(null); setInvalid(false); }
                 }}
                 onBlur={() => { if (!submitDraft()) { setDraft(null); setInvalid(false); } }} />
-              {morph && <span className={styles.morph} aria-hidden="true"><TextMorph>{morph.phase === 0 ? morph.from : morph.to}</TextMorph></span>}
+              {morph && <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-[10px] text-xs leading-[inherit] whitespace-nowrap text-ink tabular-nums" aria-hidden="true"><TextMorph>{morph.phase === 0 ? morph.from : morph.to}</TextMorph></span>}
             </span>
           </motion.div>
-          <p id={`${uid}-error`} className={styles.error} aria-live="polite">{invalid ? "Enter a hex, RGB, HSL, or OKLCH color" : ""}</p>
+          <p id={`${uid}-error`} className="mx-0.5 mt-[-10px] mb-[-4px] min-h-0 text-xs leading-[inherit] text-red empty:hidden" aria-live="polite">{invalid ? "Enter a hex, RGB, HSL, or OKLCH color" : ""}</p>
 
-          <div className={styles.contrast}>
-            <span className={styles.sample} aria-hidden="true">Aa</span>
-            <span className={styles.ratio}><motion.span>{ratioText}</motion.span>:1</span>
-            <span className={styles.against}>against background</span>
-            <span className={styles.grade} data-grade={grade === "Fails" ? "fail" : grade === "AA large" ? "large" : "pass"}>
+          <div className="flex items-center gap-[10px] text-sm leading-[inherit]">
+            <span className="grid h-7 w-9 flex-none place-items-center rounded-[9px] border border-line bg-(--picker-bg) font-medium text-(color:--picker-color)" aria-hidden="true">Aa</span>
+            <span className="min-w-[4.4ch] font-medium tabular-nums"><motion.span>{ratioText}</motion.span>:1</span>
+            <span className="min-w-0 flex-1 truncate text-xs leading-[inherit] text-ink-2 max-[360px]:hidden">against background</span>
+            <span className={cn("relative inline-grid h-[22px] items-center rounded-full px-2 text-xs leading-[inherit] font-medium whitespace-nowrap transition-[background-color,color] duration-standard ease-standard", GRADE[gradeKey])} data-grade={gradeKey}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={grade} initial={hidden} animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
                   exit={{ ...hidden, transition: { duration: duration.instant } }} transition={reduced ? { duration: duration.instant } : { duration: duration.standard, ease: [...ease.enter] }}>{grade}</motion.span>
               </AnimatePresence>
             </span>
-            <span className={styles.srOnly}>{`Contrast ${ratio.toFixed(2)} to 1, ${grade === "Fails" ? "fails" : `passes ${grade}`}`}</span>
+            <span className="sr-only">{`Contrast ${ratio.toFixed(2)} to 1, ${grade === "Fails" ? "fails" : `passes ${grade}`}`}</span>
           </div>
 
-          <div className={styles.swatches}>
-            <button type="button" className={styles.add} onClick={saveSwatch} aria-label={`Save ${hex}`}><Plus size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-            <Reorder.Group as="div" axis="x" values={swatches} onReorder={setSwatches} className={styles.swatchList} role="listbox" aria-label="Saved colors" aria-orientation="horizontal">
+          <div className="flex min-h-8 items-center gap-1.5">
+            <button type="button" className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-full border border-dashed border-line-strong bg-transparent p-0 text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:border-ink hover:text-ink active:[transform:scale(.92)] motion-reduce:[transition:none]" onClick={saveSwatch} aria-label={`Save ${hex}`}><Plus size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- draggable, reorderable swatches; a native select cannot hold them */}
+            <Reorder.Group as="div" axis="x" values={swatches} onReorder={setSwatches} className="flex min-w-0 flex-1 gap-1.5" role="listbox" aria-label="Saved colors" aria-orientation="horizontal">
               <AnimatePresence initial={false}>
-                {swatches.map((entry, index) => <Reorder.Item key={entry.id} value={entry} as="div" className={styles.swatchSlot} dragElastic={.12}
+                {swatches.map((entry, index) => <Reorder.Item key={entry.id} value={entry} as="div" className="relative flex-none touch-pan-y" dragElastic={.12}
                   initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .4 }} animate={{ opacity: 1, scale: 1 }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .4, transition: { duration: duration.fast } }}
                   transition={reduced ? instant : { ...spring.snappy, layout: spring.smooth }} whileDrag={reduced ? undefined : { scale: 1.15, zIndex: 2 }}
                   onDragStart={() => { dragged.current = true; }} onDragEnd={() => requestAnimationFrame(() => { dragged.current = false; })}>
                   <button ref={node => { if (node) swatchRefs.current.set(entry.id, node); else swatchRefs.current.delete(entry.id); }}
-                    type="button" role="option" aria-selected={entry.color.toUpperCase() === hex} className={styles.swatch} data-current={entry.color.toUpperCase() === hex || undefined}
+                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- each swatch is a draggable button inside the listbox above
+                    type="button" role="option" aria-selected={entry.color.toUpperCase() === hex} className={cn("grid size-[30px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0", entry.color.toUpperCase() === hex && "shadow-[inset_0_0_0_2px_var(--ink)]")} data-current={entry.color.toUpperCase() === hex || undefined}
                     aria-label={`${entry.color}. Alt and arrow keys to move, Delete to remove`} tabIndex={entry.id === swatchTab ? 0 : -1}
                     onFocus={() => setFocusSwatch(entry.id)} onKeyDown={event => onSwatchKey(event, index)}
                     onClick={() => { if (dragged.current) return; const next = parseColor(entry.color, hsva.h); if (next) commit(next); }}>
-                    <Chip color={entry.color} className={styles.swatchChip} />
+                    <Chip color={entry.color} className={cn("size-[26px] [transition:scale_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:none]", entry.color.toUpperCase() === hex && "scale-[.78]")} />
                   </button>
                 </Reorder.Item>)}
               </AnimatePresence>

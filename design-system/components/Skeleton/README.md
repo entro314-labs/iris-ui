@@ -28,8 +28,6 @@ h(Skeleton, { avatar: true, lines: 2, loading: !profile }, profile && h(ProfileR
 | `className` | `string` | — | Extra class on the wrapper. |
 
 ## Notes
-- The placeholder is a `role="status"` region with `aria-busy` and the `label`; the bars themselves are hidden from assistive tech.
+- The placeholder is an `<output>` (implicit `role="status"`) region with `aria-busy` and the `label`; the bars themselves are hidden from assistive tech.
 - Lines pulse in a short stagger and settle after about 20 seconds (11 cycles), so a stuck load does not flicker forever. The pulse and crossfade are removed under reduced motion.
-- Reads `--surface`, `--border-strong`, `--radius-control`, `--radius-pill`, `--control-height-md`.
-
-Source: arc-library `registry/components/skeleton`
+- Reads `--surface`, `--line-strong`, `--radius-control`, `--control-height-md`.

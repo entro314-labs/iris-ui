@@ -13,26 +13,26 @@
 <script>
   var A = window.Arcade, h = React.createElement;
   var data = {
-    id: 'run_8f2c41',
-    status: 'completed',
-    model: 'arcade-large',
-    latency_ms: 1840,
-    cached: false,
-    error: null,
-    usage: { input_tokens: 1204, output_tokens: 386, cost_usd: 0.0142 },
-    tools: [
-      { name: 'search_docs', calls: 2, ok: true },
-      { name: 'create_ticket', calls: 1, ok: true }
+    id: 'ses_8f2c41',
+    purpose: 'rental_lister',
+    policy: '2026-10-14.1',
+    level: 1,
+    hosted: true,
+    decided_at: null,
+    retention: { session_days: 1095, file_days: 30, link_hours: 24 },
+    checks: [
+      { type: 'email', attempts: 1, passed: true },
+      { type: 'name_match', attempts: 1, passed: true }
     ],
-    messages: [
-      { role: 'user', content: 'Why was invoice 2291 charged twice?' },
-      { role: 'assistant', content: 'The retry after a gateway timeout created a second charge.' }
+    events: [
+      { at: '09:41', note: 'Name matched through eID' },
+      { at: '09:47', note: 'Property link sent to review with a utility bill' }
     ],
-    tags: ['billing', 'support', 'priority-high']
+    tags: ['GR', 'eid', 'review']
   };
   function Demo() {
     return h('div', { className: 'ax-col' },
-      h(A.JsonViewer, { data: data, rootName: 'run', label: 'Run payload', defaultExpanded: ['run', 'run.usage', 'run.tools'], maxHeight: 300 })
+      h(A.JsonViewer, { data: data, rootName: 'session', label: 'OpsisID session payload', defaultExpanded: ['session', 'session.retention', 'session.checks'], maxHeight: 300 })
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

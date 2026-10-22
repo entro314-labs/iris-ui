@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type Ref } from "react";
 import { AnimatePresence, animate, frame, cancelFrame, motion, motionValue, useInView, useReducedMotion, type MotionValue, type Transition } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./donut-chart.module.css";
+import { cn } from "@/lib/utils";
 
 export interface DonutChartDatum {
   /** Stable identity. A segment whose key survives a data change keeps its place and color, so switching datasets morphs the arcs. */
@@ -64,8 +64,8 @@ const settle = physical({ visualDuration: .5, bounce: 0 });
 const pop = physical(spring.snappy, .002);
 /** Neutral steps after the four series colors, and the quietest step for Other. */
 const NEUTRAL = [56, 42, 32];
-const seriesColor = (index: number) => index < 4 ? `var(--series-${index + 1})` : `color-mix(in oklab, var(--foreground) ${NEUTRAL[(index - 4) % NEUTRAL.length]}%, var(--surface))`;
-const OTHER_COLOR = "color-mix(in oklab, var(--foreground) 26%, var(--surface))";
+const seriesColor = (index: number) => index < 4 ? `var(--series-${index + 1})` : `color-mix(in oklab, var(--ink) ${NEUTRAL[(index - 4) % NEUTRAL.length]}%, var(--surface))`;
+const OTHER_COLOR = "color-mix(in oklab, var(--ink) 26%, var(--surface))";
 /** Room left outside the ring for the lift; the gap between segments and their corner radius, in pixels. */
 const LIFT = 4, GROW = 2, MARGIN = 7, GAP = 3, CORNER = 4;
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
@@ -378,44 +378,50 @@ export function DonutChart({ data, label, unit = "", formatValue = value => grou
   const members = (item: Slice) => item.members ? item.members.length > 2 ? `${item.members.slice(0, 2).map(member => member.label).join(", ")} and ${item.members.length - 2} more` : item.members.map(member => member.label).join(" and ") : null;
   const ringLabel = `${label}. Use the arrow keys to read each segment.`;
 
-  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} data-legend={legend || undefined}>
-    <div className={styles.ring} style={{ width: size, "--inner": `${(inner * 2) / size * 100}%` } as CSSProperties}
+  // The ring sits beside its legend when there is room, and above it on a phone.
+  return <figure ref={figure} className={cn("@container m-0 grid min-w-0 font-body tracking-body text-ink *:min-w-0 data-legend:gap-6 @min-[460px]:data-legend:grid-cols-[auto_minmax(0,1fr)] @min-[460px]:data-legend:items-center @min-[460px]:data-legend:gap-8", className)} aria-label={label} data-legend={legend || undefined}>
+    {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- without a legend the ring is a focusable group that reads segments by arrow key; with one, the legend rows are the keyboard path */}
+    <div className="relative aspect-square max-w-full justify-self-center [-webkit-tap-highlight-color:transparent]" style={{ width: size, "--inner": `${(inner * 2) / size * 100}%` } as CSSProperties}
       tabIndex={legend ? undefined : 0} role={legend ? undefined : "group"} aria-label={legend ? undefined : ringLabel} onKeyDown={legend ? undefined : onRingKey} onBlur={legend ? undefined : () => setPreview(null)}>
-      <svg ref={svg} className={styles.svg} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false" onPointerMove={onRingMove} onPointerLeave={() => setPreview(null)} onClick={onRingClick} data-hovering={current !== null || undefined}>
-        <circle className={styles.track} cx={c} cy={c} r={(outer + inner) / 2} strokeWidth={outer - inner} data-idle={(!shown || !total) || undefined} />
-        {drawn.map(item => <path key={item.key} ref={registerPath} data-key={item.key} className={styles.segment} data-active={item.key === current || undefined} data-dim={(current !== null && item.key !== current) || undefined} style={{ "--slice": colorFor(item) } as CSSProperties} />)}
+      <svg ref={svg} className="block size-full cursor-default overflow-visible data-hovering:cursor-pointer" viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false" onPointerMove={onRingMove} onPointerLeave={() => setPreview(null)} onClick={onRingClick} data-hovering={current !== null || undefined}>
+        {/* The track shows only before the first sweep and when there is nothing to draw, so the gaps between segments stay the page colour. */}
+        <circle className="fill-none stroke-hover opacity-0 transition-opacity duration-considered ease-standard data-idle:opacity-100 motion-reduce:transition-none" cx={c} cy={c} r={(outer + inner) / 2} strokeWidth={outer - inner} data-idle={(!shown || !total) || undefined} />
+        {drawn.map(item => <path key={item.key} ref={registerPath} data-key={item.key} className="fill-(--slice) [shape-rendering:geometricPrecision] transition-[fill,opacity] duration-standard ease-standard data-dim:opacity-45 motion-reduce:transition-none" data-active={item.key === current || undefined} data-dim={(current !== null && item.key !== current) || undefined} style={{ "--slice": colorFor(item) } as CSSProperties} />)}
       </svg>
-      <div className={styles.center} aria-hidden="true">
-        {readouts.map((item, index) => <motion.span key={item.key} className={styles.readout} initial={false} {...drum(index - activeIndex, reduced)}>
-          <span className={styles.centerLabel}>{item.label}</span>
-          <span className={styles.centerValue}>{item.value || item.meta ? <Count value={item.value} format={formatValue} reduced={reduced} /> : " "}</span>
-          <span className={styles.centerMeta}>{item.meta ? <><Count value={total && !hidden.has(item.key) ? item.value / total : 0} format={shareText} reduced={reduced} /> of {totalLabel.toLowerCase()}</> : unit || " "}</span>
+      {/* The centre reads the active segment, or the total at rest. Old and new readouts share one grid cell, so a swap never moves or resizes anything. */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 grid w-[calc(var(--inner)-16px)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+        {readouts.map((item, index) => <motion.span key={item.key} className="grid min-w-0 justify-items-center gap-0.5 text-center [grid-area:1/1]" initial={false} {...drum(index - activeIndex, reduced)}>
+          <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-xs leading-body text-ink-2">{item.label}</span>
+          <span className="block min-h-[calc(1em*var(--leading-display))] max-w-full truncate font-display text-2xl leading-display font-medium tracking-display tabular-nums">{item.value || item.meta ? <Count value={item.value} format={formatValue} reduced={reduced} /> : " "}</span>
+          <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-xs leading-body text-ink-3 tabular-nums">{item.meta ? <><Count value={total && !hidden.has(item.key) ? item.value / total : 0} format={shareText} reduced={reduced} /> of {totalLabel.toLowerCase()}</> : unit || " "}</span>
         </motion.span>)}
       </div>
     </div>
-    {legend && slices.length > 0 && <ul className={styles.legend} aria-label={`${label}, segments${legendAction === "toggle" ? ". Press a segment to show or hide it" : ""}`} id={legendId} onPointerLeave={() => setPreview(null)}>
+    {/* Rows carry their own 2px spacing so a row closing its height takes its gap with it; the list's negative margin drops the last one. */}
+    {legend && slices.length > 0 && <ul className="mx-0 mt-0 -mb-0.5 grid list-none p-0" aria-label={`${label}, segments${legendAction === "toggle" ? ". Press a segment to show or hide it" : ""}`} id={legendId} onPointerLeave={() => setPreview(null)}>
       <AnimatePresence initial={false}>{slices.map((item, index) => {
         const off = hidden.has(item.key);
         // A row that joins or leaves (a part folding into Other, say) opens or closes its height, so the rows below and the card around them glide instead of jumping.
-        return <motion.li key={item.key} className={styles.item} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : spring.smooth}>
-          <button ref={node => { if (node) rows.current[index] = node; }} type="button" className={styles.row} aria-pressed={legendAction === "toggle" ? !off : selected === item.key} aria-label={off ? `${item.label}, hidden` : describe(item)} data-active={item.key === current || undefined} data-pinned={selected === item.key || undefined} data-hidden={off || undefined} style={{ "--slice": colorFor(item) } as CSSProperties}
+        return <motion.li key={item.key} className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : spring.smooth}>
+          <button ref={node => { if (node) rows.current[index] = node; }} type="button" className={cn("mb-0.5 grid min-h-10 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto_3.25em] items-center gap-x-[10px] rounded-[12px] border-0 bg-transparent px-[10px] py-1.5 text-left text-sm leading-body text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] active:[transform:scale(.985)] data-active:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] data-pinned:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] motion-reduce:transition-none")} aria-pressed={legendAction === "toggle" ? !off : selected === item.key} aria-label={off ? `${item.label}, hidden` : describe(item)} data-active={item.key === current || undefined} data-pinned={selected === item.key || undefined} data-hidden={off || undefined} style={{ "--slice": colorFor(item) } as CSSProperties}
             onClick={() => legendAction === "toggle" ? setHidden(item.key) : select(selected === item.key ? null : item.key)}
             onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(off ? null : item.key); }}
             onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(off ? null : item.key); }} onBlur={onLegendBlur} onKeyDown={event => onLegendKey(event, index)}>
-            <span className={styles.dot} aria-hidden="true" />
-            <span className={styles.rowText}>
-              <span className={styles.rowLabel}>{item.label}</span>
-              {item.members && <span className={styles.rowMembers}>{members(item)}</span>}
+            {/* A hidden segment keeps its row: the dot empties to a ring and the text quiets, so it can be shown again. */}
+            <span className={cn("size-[10px] rounded-full shadow-[inset_0_0_0_1.5px_var(--slice)] transition-[background-color,box-shadow] duration-standard ease-standard motion-reduce:transition-none", off ? "bg-transparent" : "bg-(--slice)")} aria-hidden="true" />
+            <span className="grid min-w-0">
+              <span className={cn("truncate transition-[color] duration-standard ease-standard motion-reduce:transition-none", off && "text-ink-3")}>{item.label}</span>
+              {item.members && <span className="truncate text-(length:--text-xs) text-ink-3">{members(item)}</span>}
             </span>
-            <span className={styles.rowValue} aria-hidden="true"><Count value={item.value} format={formatValue} reduced={reduced} /></span>
-            <span className={styles.rowShare} aria-hidden="true"><Count value={off || !total ? 0 : item.value / total} format={shareText} reduced={reduced} /></span>
+            <span className={cn("justify-self-end tabular-nums transition-[color] duration-standard ease-standard motion-reduce:transition-none", off ? "text-ink-3" : "text-ink-2")} aria-hidden="true"><Count value={item.value} format={formatValue} reduced={reduced} /></span>
+            <span className={cn("justify-self-end font-medium tabular-nums transition-[color] duration-standard ease-standard motion-reduce:transition-none", off ? "text-ink-3" : "text-ink")} aria-hidden="true"><Count value={off || !total ? 0 : item.value / total} format={shareText} reduced={reduced} /></span>
           </button>
         </motion.li>;
       })}</AnimatePresence>
     </ul>}
-    <p className={styles.srOnly}>{summary}</p>
-    <p className={styles.srOnly} aria-live="polite">{announcement}</p>
-    {total > 0 && <div className={styles.srOnly}><table>
+    <p className="sr-only">{summary}</p>
+    <p className="sr-only" aria-live="polite">{announcement}</p>
+    {total > 0 && <div className="sr-only"><table>
       <caption>{label}</caption>
       <thead><tr><th scope="col">Segment</th><th scope="col">Value</th><th scope="col">Share</th></tr></thead>
       <tbody>{visible.flatMap(item => item.members ? item.members.map(member => ({ key: member.key, label: `${member.label} (${otherLabel})`, value: member.value })) : [item]).map(item => <tr key={item.key}><th scope="row">{item.label}</th><td>{format(item.value)}</td><td>{shareText(item.value / total)}</td></tr>)}</tbody>

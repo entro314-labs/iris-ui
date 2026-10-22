@@ -13,16 +13,11 @@ import { Button } from "@/registry/components/button/button";
  * (recording keeps running, the card shows a red REC badge), and
  * end it.
  *
- * The screen is a placeholder image by default; pass a `streamSrc`
- * (image or video URL) to pipe in a real stream.
+ * Without a `streamSrc` the screen is a drawn browser window; pass
+ * an image or video URL to pipe in a real stream.
  * ───────────────────────────────────────────────────────── */
 
-/* Served as a static asset from /public (not Vercel Blob) so it doesn't incur
- * Blob data-transfer charges, and pre-optimized to a ~120 KB WebP (from a
- * 2.5 MB PNG) since it loads on every gallery/harness view. */
-const PLACEHOLDER = "/agent-desktop.webp";
-
-/* aspect ratio of the placeholder capture (2964×1856) — used so the collapsed
+/* aspect ratio of a desktop capture (2964×1856) — used so the collapsed
  * card shows the whole desktop with no crop */
 const SCREEN_ASPECT = "aspect-[2964/1856]";
 
@@ -71,7 +66,7 @@ function CursorSvg({ className, style }: { className?: string; style?: React.CSS
 
 /* collapsed card: a static decorative cursor sitting on the capture */
 function DriftCursor() {
-  return <CursorSvg className="agent-cursor" style={{ left: "42%", top: "53%" }} />;
+  return <CursorSvg className="pointer-events-none absolute [filter:drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]" style={{ left: "42%", top: "53%" }} />;
 }
 
 /* the agent's screen — a real stream via streamSrc, else a faux window.
@@ -152,12 +147,12 @@ function FauxWindow() {
         <Ico size={12} path={<path d="M15 18l-6-6 6-6" />} />
         <Ico size={12} path={<path d="M9 6l6 6-6 6" />} />
         <span className="min-w-0 flex-1 truncate rounded-full bg-field px-2.5 py-[3px] font-mono text-[9px] text-ink-3">
-          hunter.io/try/search/ugly.cash
+          notdocs.dev/docs/documents
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2.5 overflow-hidden p-3">
         <div className="flex items-center gap-2">
-          <span className="grid size-4 place-items-center rounded-[4px] bg-accent-tint text-[8px] font-bold text-accent">h</span>
+          <span className="grid size-4 place-items-center rounded-[4px] bg-accent-tint text-[8px] font-bold text-accent">n</span>
           <span className="h-1.5 w-12 rounded-full bg-line-strong" />
           <span className="ml-auto h-4 w-12 rounded-full bg-inset shadow-btn" />
         </div>
@@ -181,7 +176,7 @@ function FauxWindow() {
 
 export default function AgentScreen({
   agentName = "Agent",
-  streamSrc = PLACEHOLDER,
+  streamSrc,
   variant,
 }: {
   agentName?: string;
@@ -192,21 +187,18 @@ export default function AgentScreen({
   const [open, setOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [secs, setSecs] = useState(0);
-  const [mounted, setMounted] = useState(false);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
-
-  useEffect(() => setMounted(true), []);
 
   // tick while recording — survives collapse (state lives here, not the overlay)
   useEffect(() => {
-    if (!recording) return;
+    if (!recording) return undefined;
     const id = setInterval(() => setSecs((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, [recording]);
 
   // lock scroll + Esc-to-collapse while the viewer is open
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -246,7 +238,7 @@ export default function AgentScreen({
         type="button"
         aria-label="Collapse"
         onClick={() => setOpen(false)}
-        className="primitive-icon-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+        className="inline-flex size-7 items-center justify-center rounded-control text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
       >
         <Ico size={15} path={collapseIcon} />
       </button>
@@ -256,6 +248,7 @@ export default function AgentScreen({
   return (
     <div className="w-full max-w-[340px]">
       {/* ── resting card — hover/click scoped to the Mac window only ── */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut; the Open button inside is the keyboard path */}
       <div
         className={`group/screen relative ${SCREEN_ASPECT} overflow-hidden rounded-window bg-inset shadow-card transition-shadow duration-150 ${
           loading ? "" : "cursor-pointer hover:shadow-raised"
@@ -271,7 +264,7 @@ export default function AgentScreen({
 
             {/* hover reveal — scoped to this frame's named group, not the gallery section */}
             <div className="absolute inset-0 flex items-center justify-center bg-[rgba(17,19,24,0)] transition-colors duration-150 group-hover/screen:bg-[rgba(17,19,24,0.18)]">
-              <span className="translate-y-1 opacity-0 transition duration-150 group-hover/screen:translate-y-0 group-hover/screen:opacity-100">
+              <span className="translate-y-1 opacity-0 transition duration-150 group-focus-within/screen:translate-y-0 group-focus-within/screen:opacity-100 group-hover/screen:translate-y-0 group-hover/screen:opacity-100">
                 <Button
                   variant="accent"
                   size="sm"
@@ -292,15 +285,17 @@ export default function AgentScreen({
       <div className="mt-2.5 truncate px-0.5 text-[13px] font-medium text-ink">{agentName}&apos;s screen</div>
 
       {/* ── expanded viewer — portaled to <body> so it takes over the whole page ── */}
+      {/* open only becomes true from a click, so document is always there */}
       {open &&
-        mounted &&
         createPortal(
           <div
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a portaled overlay with its own backdrop, Esc handling and scroll lock; <dialog> brings its own top layer and focus behaviour
             role="dialog"
             aria-modal="true"
             aria-label={`${agentName}'s screen`}
           >
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click is a pointer shortcut; Esc closes the viewer from the keyboard */}
             <div
               className="absolute inset-0 bg-black/60 dark:bg-black/75"
               style={{ animation: "fade-in 180ms ease-out both" }}
@@ -316,7 +311,7 @@ export default function AgentScreen({
                   <span className="truncate text-[13px] font-semibold text-ink">{agentName}</span>
                   {recording && (
                     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-tint py-0.5 pl-1.5 pr-2 text-[11.5px] font-medium tabular-nums text-red">
-                      <span className="size-2 rounded-full bg-red" style={{ animation: "records-pulse 1.1s ease-in-out infinite" }} />
+                      <span className="size-2 animate-agent-screen-pulse rounded-full bg-red" />
                       {fmt(secs)}
                     </span>
                   )}
@@ -334,9 +329,9 @@ export default function AgentScreen({
                 }}
                 onMouseLeave={() => setCursorPos(null)}
               >
-                {loading ? (
-                  <div className={SCREEN_ASPECT} style={{ width: "min(960px, 90vw)" }}>
-                    <LoadingScreen />
+                {loading || !streamSrc ? (
+                  <div className={`relative ${SCREEN_ASPECT}`} style={{ width: "min(960px, 90vw)" }}>
+                    {loading ? <LoadingScreen /> : <div className="absolute inset-0"><FauxWindow /></div>}
                   </div>
                 ) : (
                   <MediaSizer src={streamSrc} />

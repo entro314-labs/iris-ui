@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import type { Transition } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./scrub-input.module.css";
+import { cn } from "@/lib/utils";
 
 export type ScrubInputSource = "scrub" | "type" | "key" | "reset";
 export interface ScrubInputChangeDetails {
@@ -70,6 +70,9 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .01, restSpeed: .5 };
 };
 const settle = physical(.34, 0), shake = physical(.3, 0);
+/** The unit sits after the number; with several units it is a button that cycles them and gives a little under the press. */
+const unitBase = "relative inline-flex h-[22px] min-w-[18px] flex-none items-center justify-center rounded-chip border-0 bg-transparent px-1 text-xs/[inherit] text-ink-3 [-webkit-tap-highlight-color:transparent]";
+const unitCycle = "cursor-pointer transition-[background-color,color,scale] duration-fast ease-standard hover:enabled:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:enabled:text-ink active:scale-[.94] motion-reduce:duration-instant motion-reduce:active:scale-100";
 
 const decimalsOf = (value: number) => {
   const text = String(value);
@@ -77,7 +80,7 @@ const decimalsOf = (value: number) => {
   return (text.split(".")[1] ?? "").length;
 };
 const roundTo = (value: number, places: number) => { const f = 10 ** places; return Math.round(value * f) / f; };
-/** iOS style resistance: each extra pixel gives less, and the strain never exceeds `limit`. */
+/** Rubber-band resistance, as in overscroll: each extra pixel gives less, and the strain never exceeds `limit`. */
 const rubber = (distance: number, limit = STRAIN) => Math.sign(distance) * (1 - 1 / (Math.abs(distance) * .55 / limit + 1)) * limit;
 const format = (value: number, places: number) => String(roundTo(value, places)).replace(/^-0$/, "0");
 
@@ -396,22 +399,26 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   const multiplier = modifier === "coarse" ? `×${format(coarse / step, 2)}` : modifier === "fine" ? `×${format(fine / step, 3)}` : null;
   const labelIsText = typeof label === "string" || typeof label === "number";
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-disabled={disabled ? "" : undefined}
+  // One row: a scrub handle, the number, and its unit. The shell is a separate layer behind them so it can strain past a limit without
+  // stretching the text. Set --scrub-input-width to size the field; it defaults to filling its column. Hover and focus speak through
+  // the shell's edge; a scrub darkens the label so the grab reads as held.
+  return <div className={cn("group/scrub relative isolate grid h-(--scrub-height) w-[var(--scrub-input-width,100%)] min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch font-body text-sm/[inherit] tracking-body text-ink [--scrub-fill:color-mix(in_oklab,var(--ink)_6%,transparent)] [--scrub-height:var(--control-height-sm)] [--scrub-radius:calc(var(--radius-control)_-_6px)] data-disabled:opacity-50 data-scrubbing:[--scrub-fill:color-mix(in_oklab,var(--ink)_10%,transparent)] data-[size=sm]:text-xs/[inherit] data-[size=sm]:[--scrub-height:30px] data-[size=sm]:[--scrub-radius:9px]", className)} data-size={size} data-disabled={disabled ? "" : undefined}
     data-scrubbing={scrubbing ? "" : undefined} data-invalid={invalid ? "" : undefined}>
-    <motion.div ref={shellRef} className={styles.shell} aria-hidden="true" style={{ scaleX: shellScale, originX: shellOrigin }}>
-      {showTrack && <motion.span className={styles.fill} style={{ scaleX: fill }} />}
+    <motion.div ref={shellRef} className={cn("absolute inset-0 -z-1 overflow-hidden rounded-(--scrub-radius) border border-transparent bg-hover transition-[background-color,border-color] duration-fast ease-standard will-change-transform group-focus-within/scrub:border-line-strong group-focus-within/scrub:bg-surface group-data-scrubbing/scrub:border-line-strong group-data-invalid/scrub:border-red motion-reduce:duration-instant", !disabled && "group-hover/scrub:border-line group-hover/scrub:group-focus-within/scrub:border-line-strong")} aria-hidden="true" style={{ scaleX: shellScale, originX: shellOrigin }}>
+      {showTrack && <motion.span className="pointer-events-none absolute inset-0 origin-left bg-(--scrub-fill)" style={{ scaleX: fill }} />}
     </motion.div>
-    <label ref={handleRef} htmlFor={id} className={styles.handle} data-text={labelIsText ? "" : undefined}
+    {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the label is the scrub handle for pointers; keyboard users type in and step the input it labels */}
+    <label ref={handleRef} htmlFor={id} className="flex min-w-[30px] cursor-ew-resize touch-pan-y items-center justify-center pr-1 pl-2.5 text-ink-3 transition-[color] duration-fast ease-standard select-none [-webkit-tap-highlight-color:transparent] hover:text-ink data-text:font-medium group-data-disabled/scrub:cursor-not-allowed group-data-scrubbing/scrub:text-ink motion-reduce:duration-instant [&_svg]:size-3.5 [&_svg]:flex-none" data-text={labelIsText ? "" : undefined}
       onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp}
       onClick={onHandleClick} onDoubleClick={onHandleDoubleClick}>
       {label}
     </label>
-    <motion.div className={styles.body} style={{ x: lean }}>
+    <motion.div className="flex min-w-0 items-center gap-0.5 pr-2.5" style={{ x: lean }}>
       <input
         {...rest}
         ref={inputRef}
         id={id}
-        className={styles.input}
+        className="m-0 h-full w-full min-w-0 flex-1 border-0 bg-transparent py-0 pr-0 pl-1 text-ellipsis tabular-nums outline-none selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] focus-visible:outline-none disabled:cursor-not-allowed"
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -431,31 +438,32 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
         onKeyDown={onInputKeyDown}
       />
       {unit && (unitList.length > 1
-        ? <button type="button" className={styles.unit} data-cycle="" disabled={disabled} onClick={cycleUnit} aria-label={`Unit: ${unit}. Change unit`}>
+        ? <button type="button" className={cn(unitBase, unitCycle)} data-cycle="" disabled={disabled} onClick={cycleUnit} aria-label={`Unit: ${unit}. Change unit`}>
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={unit} className={styles.unitText}
+              <motion.span key={unit} className="block"
                 initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(2px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(2px)", transition: { duration: duration.instant } }}
                 transition={reduced ? { duration: duration.instant } : spring.snappy}>{unit}</motion.span>
             </AnimatePresence>
           </button>
-        : <span className={styles.unit} aria-hidden="true">{unit}</span>)}
+        : <span className={unitBase} aria-hidden="true">{unit}</span>)}
     </motion.div>
     <AnimatePresence>
-      {multiplier && !scrubbing?.locked && <motion.span key="tag" className={styles.tag} aria-hidden="true"
+      {multiplier && !scrubbing?.locked && <motion.span key="tag" className="pointer-events-none absolute bottom-[calc(100%_+_6px)] left-1.5 z-2 rounded-full bg-ink px-[7px] py-0.5 text-xs/4 text-page tabular-nums" aria-hidden="true"
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={reduced ? { duration: duration.instant } : spring.snappy}>
         {multiplier}
       </motion.span>}
     </AnimatePresence>
+    {/* The stand-in cursor while the pointer is locked. It lives on the body, so it uses literal colors that read on any page. */}
     {hydrated && scrubbing?.locked && createPortal(
-      <motion.div className={styles.cursor} style={{ x: cursorX, y: cursorY }} aria-hidden="true"
+      <motion.div className="pointer-events-none fixed top-0 left-0 z-[2147483647] -mt-2 -ml-[13px] flex items-center gap-1" style={{ x: cursorX, y: cursorY }} aria-hidden="true"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: duration.instant, ease: [...ease.standard] }}>
-        <svg width="26" height="16" viewBox="0 0 26 16" className={styles.cursorGlyph}>
+        <svg width="26" height="16" viewBox="0 0 26 16" className="block drop-shadow-[0_1px_2px_oklch(0%_0_0/.3)] [&_path]:fill-[oklch(15%_0_0)] [&_path]:stroke-white [&_path]:[stroke-linejoin:round] [&_path]:[stroke-width:1.4]">
           <path d="M1.5 8 L7.5 2.5 V6 H18.5 V2.5 L24.5 8 L18.5 13.5 V10 H7.5 V13.5 Z" />
         </svg>
         <AnimatePresence>
-          {multiplier && <motion.span key="multiplier" className={styles.multiplier}
+          {multiplier && <motion.span key="multiplier" className="rounded-full bg-[oklch(15%_0_0)] px-1.5 py-px font-body text-xs/4 text-white tabular-nums"
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: -2 }} animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={reduced ? { duration: duration.instant } : spring.snappy}>
             {multiplier}

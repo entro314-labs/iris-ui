@@ -11,8 +11,8 @@ A short text label that appears on hover or keyboard focus to name an unfamiliar
 ```js
 const { Tooltip } = window.Arcade;
 
-h(Tooltip, { content: 'Rewrite with AI', side: 'top' },
-  h('button', { type: 'button', 'aria-label': 'Rewrite with AI' }, sparkleIcon)
+h(Tooltip, { content: 'Summarize note · 5 credits', side: 'top' },
+  h('button', { type: 'button', 'aria-label': 'Summarize note' }, sparkleIcon)
 );
 ```
 
@@ -28,6 +28,4 @@ h(Tooltip, { content: 'Rewrite with AI', side: 'top' },
 - Each Tooltip brings its own Radix provider; no app-level provider is needed. Open state is internal, so it cannot be forced open from props.
 - Keyboard focus opens it and Escape closes it. The trigger still needs its own accessible name (`aria-label`); the tooltip is supplementary.
 - Reduced motion removes the travel and blur.
-- Colours come from `--foreground` / `--background` (an inverted bubble) with `--shadow-raised` and `--radius-control`.
-
-Source: arc-library `registry/components/tooltip`
+- Colours come from `--ink` / `--page` (an inverted bubble) with `--shadow-raised` and `--radius-control`.

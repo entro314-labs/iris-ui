@@ -12,15 +12,15 @@ A keyboard-navigable tree for nested folders and structured content, with file-t
 const { TreeView } = window.Arcade;
 
 h(TreeView, {
-  "aria-label": "Project files",
-  defaultExpandedIds: ["app"],
+  "aria-label": "notdocs repository",
+  defaultExpandedIds: ["docs"],
   onSelect: node => openFile(node.id),
   nodes: [
-    { id: "app", label: "app", children: [
-      { id: "app/page.tsx", label: "page.tsx" },
-      { id: "app/layout.tsx", label: "layout.tsx" }
+    { id: "docs", label: "docs", children: [
+      { id: "docs/roadmap.md", label: "roadmap.md" },
+      { id: "docs/seat-based-pricing.md", label: "seat-based-pricing.md" }
     ] },
-    { id: "README.md", label: "README.md" }
+    { id: "CHANGELOG.md", label: "CHANGELOG.md" }
   ]
 });
 ```
@@ -39,6 +39,4 @@ h(TreeView, {
 - Follows the WAI-ARIA tree pattern (`role="tree"` / `treeitem`): Up/Down move, Right opens or enters a folder, Left closes or goes to the parent, Home/End jump, Enter or Space selects (and toggles a folder).
 - Without a custom `icon`, folders get an open/closed folder glyph and files a document glyph tinted by extension (`.ts/.tsx`, `.css`, `.md`, `.json`).
 - Rows enter and leave with a short fade and height collapse; instant under reduced motion.
-- Reads `--surface`, `--surface-muted`, `--border`, `--foreground`, `--text-secondary`, `--text-muted`.
-
-Source: arc-library `registry/components/tree-view`
+- Reads the theme colours `surface`, `hover`, `line`, `ink`, `ink-2` and `ink-3`; file tints are mixed toward `ink` so they hold in both themes.

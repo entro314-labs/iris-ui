@@ -1,24 +1,30 @@
 # CodeBlock
 
-A light editor panel that shows code as a line-numbered listing or as a unified diff with word-level highlights.
+A framed code sample with a file header, lightweight syntax colouring and a copy action, shown as plain source or as a unified diff, optionally collapsed to a set number of lines.
 
 ## When to use
-- Show a snippet the agent wrote or read, with a filename header and Copy.
-- Review an agent's proposed change as a diff, with old and new line numbers, green and red row tints, and inline add and delete highlights.
-- Not for multi-file change summaries — use `ToolChips`. For arc-library's tabbed code sample with its own theme, use `ArcCodeBlock`.
+- Showing a snippet people will read or copy: install commands, config, API requests and responses.
+- Reviewing a change an agent proposes, as a diff with old and new line numbers, tinted rows and word-level highlights.
+- Long samples, collapsed with `maxLines` and expanded in place.
+- Use `Chip` for a single inline token, `JsonViewer` for exploring large JSON payloads and `ToolChips` for multi-file change summaries.
 
 ## Usage
 ```js
 const { CodeBlock } = window.Arcade;
 
-h(CodeBlock, { variant: 'Code', filename: 'rotateKey.ts', lines: source.split('\n') });
+h(CodeBlock, {
+  filename: "fairrent-score.json",
+  language: "json",
+  maxLines: 6,
+  code: JSON.stringify(score, null, 2),
+});
 
 h(CodeBlock, {
-  variant: 'Diff',
-  filename: 'rotateKey.ts',
+  filename: "db.ts",
+  language: "ts",
   diff: [
-    { old: 4, cur: null, type: 'del', pieces: [{ text: '  revoke(key, { after: ' }, { text: '"1h"', change: 'del' }, { text: ' });' }] },
-    { old: null, cur: 4, type: 'add', pieces: [{ text: '  revoke(key, { after: ' }, { text: '"24h"', change: 'add' }, { text: ' });' }] },
+    { old: 3, cur: null, type: "del", pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "DIRECT", change: "del" }, { text: "_URL," }] },
+    { old: null, cur: 3, type: "add", pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "POOLED", change: "add" }, { text: "_URL," }] },
   ],
 });
 ```
@@ -26,20 +32,18 @@ h(CodeBlock, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `"Code" \| "Diff"` | `"Code"` | Which view to render. |
-| `lines` | `string[]` | demo listing | Lines for the Code view. |
-| `code` | `string` | `lines.join("\n")` | Raw text that Copy places on the clipboard. |
-| `diff` | `{ old: number \| null; cur: number \| null; type: "ctx" \| "add" \| "del"; pieces: { text: string; change?: "add" \| "del" }[] }[]` | demo diff | Rows for the Diff view. A `change` on a piece gives it the word-level highlight. |
-| `filename` | `string` | `"churn.ts"` | Shown in the header. |
-| `labels` | `Partial<{ copy: string; copied: string }>` | `Copy` / `Copied` | Copy button text. |
-| `onCopy` | `(text: string) => void` | — | Called after a successful copy. |
+| `code` | `string` | – | Source shown in the block and copied by the action. |
+| `lines` | `string[]` | – | The source as lines, used when `code` is not set. |
+| `diff` | `{ old: number \| null; cur: number \| null; type: "ctx" \| "add" \| "del"; pieces: { text: string; change?: "add" \| "del" }[] }[]` | – | Unified-diff rows. When set, the block shows the diff instead of the plain source. A `change` on a piece gives it the word-level highlight. |
+| `filename` | `string` | `"Source code"` | Shown in the header and used in the accessible name. |
+| `language` | `string` | `"tsx"` | Header label and highlighting mode (`tsx`, `jsx`, `ts`, `json`, `css`, `html`…). A leading dot is ignored. |
+| `maxLines` | `number` | – | Collapse longer sources (or diffs with more rows) to this many lines, with a "Show all N lines" toggle that expands in place. |
+| `labels` | `Partial<{ copy: string; copied: string }>` | `Copy code` / `Copied` | Text on the copy action. |
+| `onCopy` | `(text: string) => void` | – | Called with the copied text after a successful copy. |
 
 ## Notes
-- The syntax colouring is a lightweight JS/TS tokenizer that covers keywords, strings, numbers and function calls. Other languages render mostly as plain ink.
-- Long lines wrap instead of scrolling. Keep lines short for a clean listing.
-- The Diff header shows +/− counts, and deleted rows have a hatched red gutter.
-- Copy uses `navigator.clipboard`, which needs a secure context.
-- Reads `--surface`, `--ink`, `--ink-3`, `--accent-ink` (keywords), `--orange` (strings), and `--green`/`--red` with their tints for the diff.
-- beautiful-ui's CodeBlock keeps the plain name. arc-library's version is `ArcCodeBlock`.
-
-Source: beautiful-ui `components/primitives/CodeBlock.tsx`
+- The copy action is `CopyButton`. Without `code` or `lines`, a diff copies its new side (context and added rows). Copying needs a secure context.
+- The `section` is labelled "{filename} source code" (or "{language} source code"); the source is focusable so keyboard users can scroll long lines, and the expand toggle uses `aria-expanded` / `aria-controls`.
+- The diff header shows added and removed row counts; the single gutter shows the old number on removed rows and the new number elsewhere, and removed rows carry a hatched bar so the change reads without colour.
+- Highlighting is a small tokenizer (strings, keywords, numbers, properties, tags, functions), not a full grammar; token colours are fixed OKLCH values with separate light and dark sets. Lines do not wrap; long lines scroll.
+- Expand and collapse animate the height; a new file name or source crossfades in place. All of it is instant under reduced motion.

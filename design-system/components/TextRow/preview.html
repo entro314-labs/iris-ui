@@ -16,11 +16,11 @@
   var A = window.Arcade, h = React.createElement;
   function Demo() {
     return h('div', { className: 'ax-card' },
-      h('div', { className: 'ax-head' }, 'Run summary'),
-      h(A.TextRow, { label: 'Model', value: 'arcade-large' }),
-      h(A.TextRow, { label: 'Duration', value: '42.8 s', meta: '+6%' }),
-      h(A.TextRow, { label: 'Tokens used', value: '18,240', meta: 'of 32k' }),
-      h(A.TextRow, { label: 'Status', value: h(A.StatusPill, { tone: 'green' }, 'Completed') })
+      h('div', { className: 'ax-head' }, 'Preview pr-142'),
+      h(A.TextRow, { label: 'Cloned from', value: 'shop' }),
+      h(A.TextRow, { label: 'Created in', value: '10.2 s', meta: '256 MB' }),
+      h(A.TextRow, { label: 'Storage', value: '1.0 GiB', meta: 'expires in 18 h' }),
+      h(A.TextRow, { label: 'Status', value: h(A.StatusPill, { tone: 'green' }, 'Ready') })
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

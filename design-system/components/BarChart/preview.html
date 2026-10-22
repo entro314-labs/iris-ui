@@ -18,31 +18,32 @@
   var A = window.Arcade, h = React.createElement;
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  // Days ending Wed, Oct 21, 2026.
+  // Days ending Wed 21 Oct 2026.
   function days(values, axis) {
     var end = Date.UTC(2026, 9, 21), n = values.length;
     return values.map(function (v, i) {
       var d = new Date(end - (n - 1 - i) * 864e5);
       return {
         key: d.toISOString().slice(0, 10),
-        label: DAYS[d.getUTCDay()] + ', ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate(),
+        label: DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()],
         axisLabel: axis(d, i, n),
         value: v
       };
     });
   }
-  var signups = days([246, 229, 141, 118, 224, 251, 238, 263, 244, 152, 131, 258, 271, 266], function (d, i) { return i % 2 === 0 || i === 13 ? MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() : undefined; });
+  // OpsisID verification sessions per day, and the minutes of attention a day's demands asked for (Kumbatio demand ledger).
+  var sessions = days([46, 43, 25, 21, 44, 49, 47, 52, 48, 27, 23, 51, 54, 53], function (d, i) { return i % 2 === 0 || i === 13 ? d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] : undefined; });
   var minutes = days([58, 47, 12, 9, 64, 51, 42], function (d) { return DAYS[d.getUTCDay()].charAt(0); });
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'Two weeks · average line'),
         h('div', { className: 'ax-panel ax-wide' },
-          h(A.BarChart, { data: signups, label: 'New workspaces', period: 'Oct 8–21, 2026', unit: 'signups', categoryLabel: 'Day' }))),
+          h(A.BarChart, { data: sessions, label: 'Verification sessions', period: '8–21 Oct 2026', unit: 'sessions', categoryLabel: 'Day' }))),
       h('div', { className: 'ax-col' },
         h('span', { className: 'ax-label' }, 'One week · no average, shorter plot'),
         h('div', { className: 'ax-panel ax-narrow' },
-          h(A.BarChart, { data: minutes, label: 'Focus time', period: 'Oct 15–21, 2026', unit: 'min', averageLabel: 'Daily focus time', valueLabel: 'Focus time', showAverage: false, height: 140 })))
+          h(A.BarChart, { data: minutes, label: 'Attention asked', period: '15–21 Oct 2026', unit: 'min', averageLabel: 'Daily attention asked', valueLabel: 'Attention asked', showAverage: false, height: 140 })))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

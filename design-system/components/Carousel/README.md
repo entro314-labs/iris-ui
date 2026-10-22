@@ -3,7 +3,7 @@
 A centred row of slides people browse by dragging, flicking, arrow keys or the controls, with neighbours shrunk and dimmed as a hint there is more.
 
 ## When to use
-- A short, ordered set of peers: case studies, product shots, templates.
+- A short, ordered set of peers: listings, product shots, templates.
 - When one item at a time deserves focus but people should sense the rest.
 - Use **CardStack** for one-by-one decisions, a grid of **Card**s when people need to compare items, and **Pagination** for long collections.
 
@@ -11,8 +11,8 @@ A centred row of slides people browse by dragging, flicking, arrow keys or the c
 ```js
 const { Carousel } = window.Arcade;
 
-h(Carousel, { label: "Customer stories", defaultIndex: 1, slideSize: "min(80cqw, 320px)" },
-  stories.map(s => h(StoryCard, { key: s.id, story: s }))
+h(Carousel, { label: "Rooms in Athens", defaultIndex: 1, slideSize: "min(80cqw, 320px)" },
+  listings.map(listing => h(ListingCard, { key: listing.id, listing }))
 );
 ```
 
@@ -33,5 +33,3 @@ h(Carousel, { label: "Customer stories", defaultIndex: 1, slideSize: "min(80cqw,
 - The active indicator stretches into a pill that travels frame by frame with the drag.
 - Under reduced motion slides jump into place instead of springing, and autoplay is unavailable.
 - The carousel is a size container; give its parent a width.
-
-Source: arc-library `registry/components/carousel`

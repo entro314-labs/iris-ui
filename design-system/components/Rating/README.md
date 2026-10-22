@@ -3,16 +3,16 @@
 A star rating input with sweeping fills, optional half stars, a rolling word label and a read-only display mode.
 
 ## When to use
-- Capturing a quick opinion: reviews, answer quality, satisfaction.
+- Capturing a quick opinion: viewing feedback, draft quality, satisfaction.
 - Showing an average score with `readOnly` (and `allowHalf` for 4.5-style values).
 - For numeric precision use `NumberField` or `Slider`; for thumbs up/down feedback use a pair of buttons.
 
 ## Usage
 ```js
 const { Rating } = window.Arcade;
-function Review() {
+function ViewingFeedback() {
   const [stars, setStars] = React.useState(0);
-  return h(Rating, { label: "Overall experience", value: stars, onChange: setStars, name: "rating" });
+  return h(Rating, { label: "How was the viewing", value: stars, onChange: setStars, name: "rating" });
 }
 ```
 
@@ -36,6 +36,4 @@ function Review() {
 ## Notes
 - Interactive mode is a `radiogroup` of `role="radio"` buttons with a single tab stop; arrows step, Home/End jump, number keys pick directly, and commits are announced politely.
 - Hover previews a value, touch and drag scrub across stars; the fill sweeps in order and committed stars pop. Reduced motion makes all of it instant.
-- Filled stars use `--warning`; empty stars use a faint `--border` outline, so check contrast where ratings carry meaning.
-
-Source: arc-library `registry/components/rating`
+- Filled stars use the `orange` token (the committed value shows as a faint orange underneath a hover preview); empty stars are a `line-strong` outline that softens to a `line` solid once a value shows, so check contrast where ratings carry meaning.

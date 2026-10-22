@@ -27,7 +27,7 @@ h(ToolChips, {
 ## Props
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `steps` | `{ icon: "think" \| "write" \| "run" \| "read"; label: string; chip: string; mono: boolean; detailMono: boolean; detail: { text: string; tone?: "add" }[] }[]` | 4 demo calls | Tool-call rows, revealed every 700ms. `chip` is the inline token after the label, and `detail` lines show when a row is expanded. |
+| `steps` | `{ icon: "think" \| "write" \| "run" \| "read"; label: string; chip: string; mono: boolean; detailMono: boolean; detail: { text: string; tone?: "add" }[] }[]` | 4 calls by a notdocs agent | Tool-call rows, revealed every 700ms. `chip` is the inline token after the label, and `detail` lines show when a row is expanded. |
 | `diffs` | `{ file: string; add: number; del: number }[]` | 3 demo files | File chips under the rows, with +/− counts. |
 | `diffLines` | `Record<string, { text: string; tone: "add" \| "del" \| "ctx" }[]>` | demo diffs | Hover-preview lines per file, keyed by `file`. |
 | `labels` | `Partial<{ header: string; more: string }>` | `4 tool calls, 2 messages` / `+2 more` | Collapsible header and the trailing "more" text after the chips. |
@@ -41,5 +41,3 @@ h(ToolChips, {
 - The diff preview is portaled to `document.body` with fixed positioning, so it isn't clipped by scrolling or transformed parents.
 - The header and "more" counts are plain strings. Keep them in sync with `steps` and `diffs` yourself.
 - Reads `--ink`, `--ink-2`, `--ink-3`, `--line`, `--inset`, `--surface`, `--hover`, `--green` and `--red`, plus `shadow-btn` and the overlay shadow.
-
-Source: beautiful-ui `components/primitives/ToolChips.tsx`

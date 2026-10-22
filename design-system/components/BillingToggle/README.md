@@ -18,10 +18,10 @@ h(BillingToggle, {
   onValueChange: setPeriod,
   options: [
     { value: 'monthly', label: 'Monthly' },
-    { value: 'yearly', label: 'Yearly', badge: 'Save 20%', activeBadge: 'You save $48' }
+    { value: 'yearly', label: 'Yearly', badge: 'Save 33%', activeBadge: 'You save €19.89' }
   ]
 });
-h(BillingPrice, { amount: yearly ? 16 : 20, was: yearly ? 20 : undefined, period: yearly ? 'per month, billed yearly' : 'per month' });
+h(BillingPrice, { amount: yearly ? 3.33 : 4.99, was: yearly ? 4.99 : undefined, currency: '€', decimals: 2, period: yearly ? 'per month, billed yearly' : 'per month' });
 ```
 
 ## Props
@@ -33,7 +33,7 @@ h(BillingPrice, { amount: yearly ? 16 : 20, was: yearly ? 20 : undefined, period
 | `onValueChange` | `(value: string) => void` | required | Called on click or arrow key. |
 | `options` | `{ value; label; badge?; activeBadge? }[]` | Monthly, Yearly with "Save 20%" | Options in order; `activeBadge` replaces `badge` once selected. |
 | `label` | `string` | `"Billing period"` | Accessible name of the radio group. |
-| `size` | `"md" \| "lg"` | `"md"` | 36px or 44px tall options. |
+| `size` | `"md" \| "lg"` | `"md"` | 34px or 42px tall options (`lg` also sets the larger type size). |
 | `className` | `string` | – | Extra class on the group. |
 
 **BillingPrice**
@@ -51,6 +51,4 @@ h(BillingPrice, { amount: yearly ? 16 : 20, was: yearly ? 20 : undefined, period
 - Keyboard: one tab stop on the selected option; arrows select and wrap; Home/End jump.
 - The group is a `radiogroup`; badge text is part of each option's name so the saving is announced. `BillingPrice` marks the old price as deleted content.
 - Reduced motion makes the thumb jump and swaps badge text without movement.
-- Theming: reads `--surface-muted`, `--surface-raised`, `--border`, `--success` (the selected saving badge) and `--radius-pill`; `BillingPrice` sets the amount in `--font-display`.
-
-Source: arc-library `registry/components/billing-toggle`
+- Theming: the track uses `hover` and `line-soft`, the thumb `surface`; the selected saving badge takes `green`, or `--billing-accent` when an ancestor sets it. `BillingPrice` sets the amount in the display font.

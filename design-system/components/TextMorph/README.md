@@ -29,5 +29,3 @@ const { TextMorph } = window.Arcade;
 - Assistive technology reads the plain text from a visually hidden copy; the animated glyphs are `aria-hidden`. Announce changes from your own live region if needed.
 - Letters match by character and occurrence, so only genuinely new letters stagger in.
 - Width follows font loading and responsive sizes immediately; only label changes spring. Reduced motion swaps instantly.
-
-Source: arc-library `registry/components/text-morph`

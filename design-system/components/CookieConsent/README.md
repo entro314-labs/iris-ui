@@ -12,9 +12,10 @@ A consent bar that morphs into a preferences panel and, once a choice is saved, 
 const { CookieConsent } = window.Arcade;
 
 h(CookieConsent, {
-  storageKey: 'arcade-consent',
+  storageKey: 'notdocs-consent',
   version: '2',
   policy: { label: 'Cookie policy', href: '/legal/cookies' },
+  labels: { message: 'notdocs.dev uses essential cookies to keep you signed in. With your OK, we would also use optional ones.' },
   position: 'bottom',
   onChange: (value, { action }) => applyConsent(value)
 });
@@ -43,6 +44,4 @@ The ref exposes `openPreferences()`, `closePreferences()`, and `reset()`.
 - Non-essential categories start off and "Reject all" sits beside "Accept all", so refusing is as easy as accepting.
 - The preferences panel is a non-modal `role="dialog"` labelled by its title; each switch is described by its category text.
 - One surface springs between bar, panel, and button shapes; reduced motion crossfades.
-- Reads `--surface-raised`, `--surface-muted`, `--border`, `--border-subtle`, `--foreground`, `--text-secondary`, `--shadow-floating`.
-
-Source: arc-library `registry/components/cookie-consent`
+- Reads `--surface`, `--hover`, `--line`, `--line-soft`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-floating`.

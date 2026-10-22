@@ -15,18 +15,19 @@
 <script>
   var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
 
+  // Moria search results: file names from the local index.
   var items = [
-    'Summarize this week’s tickets',
-    'Find churn-risk accounts',
-    'Draft release notes',
-    'Compare plan usage',
-    'Check SSO status',
-    'Audit API keys',
-    'Export billing report'
+    'Invoice-2026-09.pdf',
+    'Lease notes.md',
+    'lease-template.docx',
+    'Deposit receipt.pdf',
+    'Scan 2026-04-12.pdf',
+    'beach-sunset.png',
+    'auth.swift'
   ];
   var labels = {
-    placeholder: 'Search commands…',
-    ariaLabel: 'Search commands',
+    placeholder: 'Search files…',
+    ariaLabel: 'Search files',
     emptyTitle: 'No results found',
     emptyHint: 'Adjust your search to try again'
   };
@@ -53,8 +54,8 @@
   function Demo() {
     return h(React.Fragment, null,
       Cell('Default', h(A.SearchList, { items: items, labels: labels })),
-      Cell('Filtering', h(Typed, { query: 'us' })),
-      Cell('Empty state', h(Typed, { query: 'invoices' }))
+      Cell('Filtering', h(Typed, { query: 'lease' })),
+      Cell('Empty state', h(Typed, { query: 'contract' }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

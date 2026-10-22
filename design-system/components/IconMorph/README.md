@@ -5,7 +5,7 @@ Stroke icons that morph between two states — menu to close, play to pause, plu
 ## When to use
 - Inside toggle buttons where the icon itself should show the new state: nav menu, media play, add-to-list, copy, theme, expand/collapse, notifications, like.
 - When you want state changes to read as one continuous shape change rather than an icon swap.
-- The icons carry no label: always put them inside a `button` (or `ArcButton`) with an accessible name. For a full copy control with feedback text, use `CopyButton`; for a light/dark control, use `ThemeSwitch`.
+- The icons carry no label: always put them inside a `button` (or `Button`) with an accessible name. For a full copy control with feedback text, use `CopyButton`; for a light/dark control, use `ThemeSwitch`.
 
 ## Usage
 ```jsx
@@ -32,7 +32,5 @@ const { IconMorph, MenuIcon, ChevronIcon } = window.Arcade;
 
 ## Notes
 - The SVG is `aria-hidden`; convey state on the button (`aria-pressed`, `aria-expanded`, or a changing `aria-label`).
-- Strokes use `currentColor`, so the icon follows the button's text colour (play and pause are filled with `currentColor`); the liked heart fills when `state` is true.
+- Strokes use `currentColor`, so the icon follows the button's text colour (play and pause are filled with `currentColor`); the liked heart fills when `state` is true and takes `--icon-morph-like` (default `--red`).
 - Morphs ride spring tokens; reduced motion switches states instantly.
-
-Source: arc-library `registry/components/icon-morph`

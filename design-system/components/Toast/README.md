@@ -3,7 +3,7 @@
 A single success toast that confirms a completed background action and can be swiped or clicked away.
 
 ## When to use
-- One confirmation at a time in a fixed spot you position yourself: "Changes saved", "Link copied".
+- One confirmation at a time in a fixed spot you position yourself: "Page saved", "Link copied".
 - Not for several results that can pile up, warnings, errors, or actions such as Undo: use `ToastStack`. Not for persistent problems: use `Alert`.
 
 ## Usage
@@ -15,7 +15,7 @@ const [open, setOpen] = useState(false);
 setOpen(true);
 
 h('div', { style: { position: 'fixed', right: 16, bottom: 16 } },
-  h(Toast, { title: 'Changes saved', description: 'Your prompt library is up to date.', open, onOpenChange: setOpen })
+  h(Toast, { title: 'Page saved', description: 'Roadmap is up to date on main.', open, onOpenChange: setOpen })
 );
 ```
 
@@ -32,6 +32,4 @@ h('div', { style: { position: 'fixed', right: 16, bottom: 16 } },
 - Renders inline (no portal or viewport); place it in your own fixed container. It always shows the success check icon.
 - `role="status"` with `aria-live="polite"`; the close button is labelled "Dismiss notification".
 - Drag horizontally to dismiss: past 80px or a quick flick throws it off with its velocity, a short drag springs back. Reduced motion disables drag and uses fades.
-- Reads `--surface`, `--background`, `--border`, `--foreground`, `--success`, `--shadow-floating`, `--radius-panel`.
-
-Source: arc-library `registry/components/toast`
+- Reads `--surface`, `--page`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--green`, `--shadow-floating`, `--radius-panel`.

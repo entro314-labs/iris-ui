@@ -16,17 +16,17 @@
   function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function Demo() {
-    var t = useState('Q3 launch plan'), title = t[0], setTitle = t[1];
-    var d = useState('Ship the agent workspace to all Team plans, with usage limits and an audit log for admins.'), desc = d[0], setDesc = d[1];
+    var t = useState('Changelog launch'), title = t[0], setTitle = t[1];
+    var d = useState('Publish the 1.5.0 changelog: print preview, and a workspace that fits a phone. Ready on 22 Sep.'), desc = d[0], setDesc = d[1];
     var o = useState(''), owner = o[0], setOwner = o[1];
     return h(React.Fragment, null,
       group('Title, validated and saved with a promise', h(A.InlineEdit, {
-        as: 'h2', label: 'Project name', value: title,
-        validate: function (v) { return v.trim() ? null : 'Name can’t be empty'; },
+        as: 'h2', label: 'Document title', value: title,
+        validate: function (v) { return v.trim() ? null : 'Title can’t be empty'; },
         onSave: function (v) { return wait(700).then(function () { setTitle(v); }); }
       })),
       group('Body, multiline', h(A.InlineEdit, {
-        as: 'p', variant: 'body', multiline: true, label: 'Project description', value: desc,
+        as: 'p', variant: 'body', multiline: true, label: 'Document summary', value: desc,
         onSave: function (v) { setDesc(v); }
       })),
       group('Empty with placeholder', h(A.InlineEdit, {

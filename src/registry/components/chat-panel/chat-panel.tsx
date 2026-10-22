@@ -19,20 +19,20 @@ export type ChatPanelMessage = {
 
 const MESSAGES: ChatPanelMessage[] = [
   {
-    label: "Sales History",
-    sub: "Flavor Data",
+    label: "Pageviews",
+    sub: "capydb.dev",
     time: "4s",
-    body: "Pulled 3 summers of mint chip sales for comparison.",
+    body: "Pulled 30 days of pageviews for /pricing and /docs.",
   },
   {
     label: "Comparison",
-    sub: "Trend Detection",
+    sub: "Trend detection",
     time: "2s",
-    body: "Mint chip is up 12% with stronger weekend peaks.",
+    body: "/pricing is up 12 % with stronger weekday peaks.",
   },
 ];
 
-const SUGGESTIONS = ["Flavors", "Suppliers"];
+const SUGGESTIONS = ["Websites", "Funnels"];
 
 export type ChatPanelLabels = {
   /** the pre-filled prompt shown in the first user bubble */
@@ -42,8 +42,8 @@ export type ChatPanelLabels = {
 };
 
 const DEFAULT_LABELS: ChatPanelLabels = {
-  initialPrompt: "Compare mint chip to last summer",
-  placeholder: "Prompt or tag a flavor with @",
+  initialPrompt: "Compare capydb.dev traffic to last month",
+  placeholder: "Ask or tag a website with @",
 };
 
 function Section({
@@ -109,7 +109,7 @@ export default function ChatPanel({
     if (phase === "sent") t = setTimeout(() => setPhase("reply1"), 500);
     else if (phase === "reply1") t = setTimeout(() => setPhase("reply2"), 1400);
     else if (phase === "reply2") t = setTimeout(() => setPhase("done"), 1200);
-    else return;
+    else return undefined;
     return () => clearTimeout(t);
   }, [phase]);
 
@@ -168,7 +168,7 @@ export default function ChatPanel({
         {/* user bubble — right aligned, soft block */}
         <div className="flex justify-end pl-14">
           <div
-            className="rounded-xl bg-field px-3 py-1.5 text-[13px] leading-[1.4] text-ink
+            className="rounded-[12px] bg-field px-3 py-1.5 text-[13px] leading-[1.4] text-ink
               transition-[opacity,transform] duration-300"
             style={{
               opacity: sent ? 1 : 0,

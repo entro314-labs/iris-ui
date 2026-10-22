@@ -12,11 +12,11 @@ A slim bar for the top of a page that rotates messages, can count down to a dead
 const { AnnouncementBar } = window.Arcade;
 
 h(AnnouncementBar, {
-  id: 'autumn-sale',
+  id: 'first-month-free',
   controls: true,
   messages: [
-    { id: 'agents', message: 'Agents can now run on a schedule.', action: { label: 'See what is new', href: '/changelog' } },
-    { id: 'sale', message: 'Annual plans are 20% off this week.', action: { label: 'View plans', href: '/pricing' },
+    { id: 'pg18', message: 'Postgres 18 is now first class on every plan.', action: { label: 'Read the changelog', href: '/changelog' } },
+    { id: 'trial', message: 'Your first month on any plan is free.', action: { label: 'View plans', href: '/pricing' },
       countdown: { to: '2026-10-31T23:59:00Z', label: 'Ends in' } }
   ]
 });
@@ -44,6 +44,4 @@ h(AnnouncementBar, {
 ## Notes
 - Renders a labelled region. The message is `aria-live="polite"` only while rotation is stopped (paused, hovered, focused, or a single message), so auto-rotation never chatters. Controls are labelled "Previous announcement", "Next announcement", and pause/play.
 - Each new message rises in while the bar springs to its height; dismissing collapses the height so the page eases up.
-- Reads `--surface-muted` / `--foreground` / `--background` (inverted), `--border`, `--text-sm`, `--tracking-body`.
-
-Source: arc-library `registry/components/announcement-bar`
+- Reads `--hover` / `--ink` (neutral) or `--ink` / `--page` (inverted), `--line`, `--ink-2`, `--text-sm`, `--tracking-body`.

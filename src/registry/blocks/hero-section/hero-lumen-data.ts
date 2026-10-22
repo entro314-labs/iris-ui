@@ -1,6 +1,9 @@
 import type { LineChartDatum } from "@/registry/components/line-chart/line-chart";
 
-/** Sample data for Lumen, a revenue analytics product. Replace it with your own product's numbers. */
+/**
+ * Sample data for the HeroLumen dashboard: Entrolytics, privacy-first web analytics, across three websites. Every number
+ * is composed for the demo. Replace it with your own product's numbers.
+ */
 
 export type LumenRange = "30d" | "90d" | "12m";
 
@@ -22,21 +25,22 @@ function walk(count: number, start: number, end: number, wave: number, seed: num
 
 const months = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"];
 
+/** Visitors per day (30D), per week (90D) or per month (12M), against the period before. */
 function series(range: LumenRange): LineChartDatum[] {
   if (range === "12m") {
-    const now = walk(12, 9_800, 36_400, 2_600, 7), before = walk(12, 6_200, 21_900, 2_200, 19);
-    return months.map((month, i) => ({ key: `m${i}`, label: `${month} ${i < 3 ? 2025 : 2026}`, axisLabel: i % 2 === 0 ? month : undefined, values: { mrr: now[i], last: before[i] } }));
+    const now = walk(12, 38_000, 78_000, 2_600, 7), before = walk(12, 24_000, 51_500, 2_200, 19);
+    return months.map((month, i) => ({ key: `m${i}`, label: `${month} ${i < 3 ? 2025 : 2026}`, axisLabel: i % 2 === 0 ? month : undefined, values: { visitors: now[i], last: before[i] } }));
   }
   const days = range === "30d" ? 30 : 13;
   const step = range === "30d" ? 1 : 7;
-  const now = walk(days, range === "30d" ? 640 : 4_300, range === "30d" ? 1_960 : 9_800, range === "30d" ? 260 : 900, range === "30d" ? 3 : 11);
-  const before = walk(days, range === "30d" ? 520 : 3_600, range === "30d" ? 1_180 : 6_100, range === "30d" ? 220 : 700, 29);
-  const end = new Date(Date.UTC(2026, 8, 24));
+  const now = walk(days, range === "30d" ? 1_900 : 14_200, range === "30d" ? 3_100 : 18_240, range === "30d" ? 260 : 900, range === "30d" ? 3 : 11);
+  const before = walk(days, range === "30d" ? 1_700 : 12_600, range === "30d" ? 2_500 : 15_100, range === "30d" ? 220 : 700, 29);
+  const end = new Date(Date.UTC(2026, 9, 22));
   return now.map((value, i) => {
     const date = new Date(end.getTime() - (days - 1 - i) * step * 86_400_000);
-    const label = date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    const label = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
     const every = range === "30d" ? 7 : 3;
-    return { key: date.toISOString().slice(0, 10), label, axisLabel: (days - 1 - i) % every === 0 ? label : undefined, values: { mrr: value, last: before[i] } };
+    return { key: date.toISOString().slice(0, 10), label, axisLabel: (days - 1 - i) % every === 0 ? label : undefined, values: { visitors: value, last: before[i] } };
   });
 }
 
@@ -50,48 +54,46 @@ export interface LumenKpi {
 }
 
 export const lumenKpis: LumenKpi[] = [
-  { id: "mrr", label: "MRR", tone: "accent", byRange: {
-    "30d": { value: "$482.9K", change: "+8.2%", data: walk(12, 446, 483, 4, 5) },
-    "90d": { value: "$482.9K", change: "+19.9%", data: walk(12, 402, 483, 6, 9) },
-    "12m": { value: "$482.9K", change: "+51.7%", data: walk(12, 318, 483, 8, 13) },
+  { id: "visitors", label: "Visitors", tone: "accent", byRange: {
+    "30d": { value: "74.3K", change: "+8.2%", data: walk(12, 66, 74, 4, 5) },
+    "90d": { value: "208K", change: "+19.9%", data: walk(12, 52, 74, 6, 9) },
+    "12m": { value: "694K", change: "+51.7%", data: walk(12, 38, 78, 8, 13) },
   } },
-  { id: "nrr", label: "Net retention", tone: "success", byRange: {
-    "30d": { value: "118%", change: "+3 pts", data: walk(12, 112, 118, 1.5, 17) },
-    "90d": { value: "116%", change: "+5 pts", data: walk(12, 109, 116, 1.8, 21) },
-    "12m": { value: "114%", change: "+9 pts", data: walk(12, 103, 114, 2.4, 23) },
+  { id: "pageviews", label: "Pageviews", tone: "success", byRange: {
+    "30d": { value: "212K", change: "+6.4%", data: walk(12, 196, 212, 6, 17) },
+    "90d": { value: "598K", change: "+14%", data: walk(12, 168, 212, 8, 21) },
+    "12m": { value: "2.0M", change: "+38%", data: walk(12, 110, 212, 12, 23) },
   } },
-  { id: "new", label: "New customers", tone: "success", byRange: {
-    "30d": { value: "214", change: "+12%", data: walk(12, 5, 9, 2, 31) },
-    "90d": { value: "602", change: "+18%", data: walk(12, 38, 56, 6, 37) },
-    "12m": { value: "2,140", change: "+34%", data: walk(12, 120, 214, 16, 41) },
+  { id: "bounce", label: "Bounce rate", tone: "success", byRange: {
+    "30d": { value: "41%", change: "−3 pts", data: walk(12, 44, 41, 1.2, 31) },
+    "90d": { value: "43%", change: "−2 pts", data: walk(12, 45, 43, 1.4, 37) },
+    "12m": { value: "44%", change: "−6 pts", data: walk(12, 50, 44, 1.6, 41) },
   } },
-  { id: "churn", label: "Churned MRR", tone: "success", byRange: {
-    "30d": { value: "$6.1K", change: "−14%", data: walk(12, 9, 6, 1.2, 43) },
-    "90d": { value: "$21.4K", change: "−9%", data: walk(12, 26, 21, 2, 47) },
-    "12m": { value: "$96.8K", change: "−22%", data: walk(12, 12, 7, 1.4, 53) },
+  { id: "visit", label: "Median visit", tone: "success", byRange: {
+    "30d": { value: "1 min 48 s", change: "+9 s", data: walk(12, 99, 108, 3, 43) },
+    "90d": { value: "1 min 41 s", change: "+12 s", data: walk(12, 89, 101, 3, 47) },
+    "12m": { value: "1 min 36 s", change: "+21 s", data: walk(12, 75, 96, 4, 53) },
   } },
 ];
 
+/** A row in the top pages list: the page, its visitors this period, and the change against the period before. */
 export interface LumenMover {
   name: string;
-  logo: string;
-  /** Mono marks draw in the text color through a mask; color marks keep their own colors. */
-  mono?: boolean;
   change: string;
   amount: number;
 }
 
 export const lumenMovers: LumenMover[] = [
-  { name: "Northwind", logo: "", change: "Moved to Enterprise", amount: 4_200 },
-  { name: "Halden", logo: "", change: "Added 120 seats", amount: 2_850 },
-  { name: "Quill", logo: "", change: "Annual prepay", amount: 1_900 },
-  { name: "Fernway", logo: "", change: "Removed 40 seats", amount: -1_240 },
-  { name: "Ostra", logo: "", change: "Added forecasting", amount: 980 },
-  { name: "Brightline", logo: "", change: "Upgraded to Scale", amount: 760 },
+  { name: "capydb.dev/pricing", change: "4,210 visitors", amount: 620 },
+  { name: "capydb.dev/docs/getting-started", change: "2,980 visitors", amount: 410 },
+  { name: "notdocs.dev", change: "2,140 visitors", amount: 380 },
+  { name: "entrolytics.dev/blog", change: "1,140 visitors", amount: -90 },
+  { name: "notdocs.dev/docs/documents", change: "860 visitors", amount: 120 },
+  { name: "capydb.dev/changelog", change: "640 visitors", amount: -60 },
 ];
 
 export const lumenInsight: Record<LumenRange, { lead: string; rest: string }> = {
-  "30d": { lead: "MRR grew $36.4K this month.", rest: "62% came from 14 expansions on the Scale plan, led by Northwind." },
-  "90d": { lead: "MRR grew $80.6K this quarter.", rest: "Expansion outpaced new business for the first time since March." },
-  "12m": { lead: "MRR grew $164.5K in twelve months.", rest: "Net retention above 110% did more than new logos did." },
+  "30d": { lead: "Visitors rose 8.2% this month.", rest: "Most of the rise landed on capydb.dev/pricing, which drew 4,210 visitors." },
+  "90d": { lead: "Visitors rose 19.9% this quarter.", rest: "The getting started guide is now the second most visited page." },
+  "12m": { lead: "Visitors rose 51.7% in twelve months.", rest: "Desktop still brings 62% of visits; mobile grew faster." },
 };

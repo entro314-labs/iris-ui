@@ -2,7 +2,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./text-morph.module.css";
 
 /**
  * Morphs one short label into the next in place. Letters both strings share glide to their new positions, new letters sharpen in, removed letters blur away,
@@ -21,6 +20,10 @@ function toGlyphs(text: string) {
   const seen = new Map<string, number>();
   return Array.from(text).map(char => { const count = seen.get(char) ?? 0; seen.set(char, count + 1); return { char, key: `${char}-${count}` }; });
 }
+/** The frame carries the animated width. Its mask reveals new letters through a soft trailing edge as it grows and fades leaving ones as it shrinks.
+ *  Padding with matching negative margins gives the mask room for blur and descenders without changing layout; the edge sits entirely in that room, so resting text is never dimmed.
+ *  The track always starts at the frame's leading edge, even in centered text: otherwise it would recenter inside the old width and leaving letters would jump. */
+const frameClass = "relative inline-block box-content -mt-[.5em] -mr-[.5em] -mb-[.5em] -ml-[.2em] pt-[.5em] pr-[.5em] pb-[.5em] pl-[.2em] text-start whitespace-nowrap [mask-image:linear-gradient(90deg,#000_calc(100%_-_.5em),transparent)]";
 const measure = (element: HTMLElement) => parseFloat(getComputedStyle(element).width);
 
 export function TextMorph({ children, as = "span", className, id }: TextMorphProps) {
@@ -61,10 +64,10 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
   }, []);
 
   return <Tag id={id} className={className}>
-    <span className={styles.srOnly}>{children}</span>
-    <span ref={frame} className={styles.frame} aria-hidden="true"><span ref={track} className={styles.track}>
+    <span className="sr-only select-none">{children}</span>
+    <span ref={frame} className={frameClass} aria-hidden="true"><span ref={track} className="relative inline-block whitespace-nowrap">
       <AnimatePresence mode="popLayout" initial={false}>
-        {glyphs.map(({ char, key }) => { const order = kept.has(key) ? 0 : entering++; return <motion.span key={key} layout="position" className={styles.glyph}
+        {glyphs.map(({ char, key }) => { const order = kept.has(key) ? 0 : entering++; return <motion.span key={key} layout="position" className="inline-block origin-[50%_60%] whitespace-pre"
           initial={reduced ? false : { opacity: 0, scale: .8, y: "0.14em", filter: blurred }}
           animate={{ opacity: 1, scale: 1, y: "0em", filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .86, y: "-0.1em", filter: blurred, transition: { duration: motionTokens.duration.exit, ease: standard } }}

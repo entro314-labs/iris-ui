@@ -3,20 +3,21 @@
 A date field whose trigger opens a Calendar popover, with a rolling formatted value and a Clear footer.
 
 ## When to use
-- Choosing one date inside a form: launch dates, due dates, renewals.
+- Choosing one date inside a form: viewing dates, move-in dates, due dates.
 - When the page has no room for an always-visible calendar.
 - For an inline calendar use `Calendar`; for a start and end date use `DateRangePicker`.
 
 ## Usage
 ```js
 const { DatePicker } = window.Arcade;
-function Launch() {
+function MoveIn() {
   const [date, setDate] = React.useState();
   return h(DatePicker, {
-    label: "Launch date",
+    label: "Move-in date",
     value: date,
     onChange: setDate,
-    placeholder: "Pick a date",
+    placeholder: "Pick a move-in date",
+    description: "The minimum stay is 30 days.",
     minDate: new Date(),
     showToday: true,
   });
@@ -40,6 +41,4 @@ function Launch() {
 - The trigger has `aria-haspopup="dialog"`; ArrowDown, Enter or Space open it and focus moves to the selected or current day. Escape closes and returns focus to the trigger; tabbing out or a pointer down outside also closes it.
 - After a pick the popover waits about 300ms so the disc can land, then closes (instantly with reduced motion).
 - The popover is absolutely positioned (not portalled), 320px wide; leave room below the field.
-- Reads `--surface`, `--surface-raised`, `--border`, `--shadow-floating`, `--radius-panel`.
-
-Source: arc-library `registry/components/date-picker`
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink-3`, `--shadow-floating`, `--radius-control`, `--radius-panel`.

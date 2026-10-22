@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /* ─────────────────────────────────────────────────────────
  * FLOWCHART — an agent workflow on a dotted editor canvas.
@@ -42,8 +41,8 @@ const NODES: StepNode[] = [
     w: 300,
     kind: { label: "Trigger", hue: PURPLE },
     hue: PURPLE,
-    title: "New order created",
-    caption: "Trigger when a new order is created",
+    title: "Session moved to review",
+    caption: "Trigger when a session needs a reviewer",
   },
   {
     id: "cond",
@@ -60,27 +59,26 @@ const EDGES = [{ from: "trigger", to: "cond" }];
 /* estimated heights for the first paint; measured immediately after */
 const EST_H: Record<string, number> = { trigger: 92, cond: 134 };
 
-const PROPERTIES = ["flavor", "topping", "size", "scoops"];
-const FLAVORS = [
-  { name: "Rocky Road", tag: "Classic" },
-  { name: "Mint Chip", tag: "Classic" },
-  { name: "Pistachio", tag: "Seasonal" },
-  { name: "Bubblegum", tag: "Retro" },
+const PROPERTIES = ["purpose", "country", "check", "level"];
+const PURPOSES = [
+  { name: "rental_lister", tag: "Rentals" },
+  { name: "rental_seeker", tag: "Rentals" },
+  { name: "aml_cdd", tag: "AML" },
+  { name: "age_check", tag: "Age" },
 ];
-const TOPPINGS = [
-  { name: "Brown butter bourbon brittle crunch" },
-  { name: "Rainbow sprinkles" },
-  { name: "Hot fudge" },
-  { name: "Candied pecans" },
+const CHECKS = [
+  { name: "Property link (reviewer, utility bill)" },
+  { name: "Sanctions and PEP" },
+  { name: "Face match" },
+  { name: "Name match" },
 ];
 
 /* ── icons ── */
-function ConeIcon({ size = 16 }: { size?: number }) {
+function ShieldIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11" />
-      <path d="M17 7A5 5 0 0 0 7 7" />
-      <path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4" />
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
@@ -187,9 +185,9 @@ function SourceChip() {
       className="inline-flex h-6 shrink-0 items-center gap-1 rounded-[6px] bg-surface px-1.5 text-[12px] font-medium text-ink shadow-btn"
     >
       <span className="text-ink-2">
-        <ConeIcon size={12} />
+        <ShieldIcon size={12} />
       </span>
-      order
+      session
     </span>
   );
 }
@@ -244,18 +242,18 @@ function SelectChip({
 
 function ConditionBody() {
   const [values, setValues] = useState<Record<string, string>>({
-    prop1: "flavor",
-    val1: "Rocky Road",
-    prop2: "topping",
-    val2: "Brown butter bourbon brittle crunch",
+    prop1: "purpose",
+    val1: "rental_lister",
+    prop2: "check",
+    val2: "Property link (reviewer, utility bill)",
   });
   const [open, setOpen] = useState<string | null>(null);
 
   /* click anywhere else closes the menu */
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const close = (event: PointerEvent) => {
-      if (!(event.target as Element).closest("[data-ui]")) setOpen(null);
+      if (!(event.target instanceof Element && event.target.closest("[data-ui]"))) setOpen(null);
     };
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
@@ -288,7 +286,7 @@ function ConditionBody() {
         <SourceChip />
         {chip("prop1", PROPERTIES.map((name) => ({ name })), "w-36")}
         <span className="text-[12.5px] text-ink-2">is</span>
-        {chip("val1", FLAVORS, "w-44", { dot: true, align: "right" })}
+        {chip("val1", PURPOSES, "w-44", { dot: true, align: "right" })}
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1.5">
         <Handle />
@@ -297,7 +295,7 @@ function ConditionBody() {
         {chip("prop2", PROPERTIES.map((name) => ({ name })), "w-36")}
         <span className="text-[12.5px] text-ink-2">is</span>
         <span className="max-w-full pl-[49px]">
-          {chip("val2", TOPPINGS, "w-64", { dot: true })}
+          {chip("val2", CHECKS, "w-64", { dot: true })}
         </span>
       </div>
     </div>
@@ -315,7 +313,7 @@ function StepBody({ node }: { node: StepNode }) {
           boxShadow: `0 0 0 1px ${mix(node.hue!, 20)}`,
         }}
       >
-        <ConeIcon />
+        <ShieldIcon />
       </span>
       <span className="min-w-0 text-left">
         <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{node.title}</span>
@@ -333,6 +331,8 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
   const [heights, setHeights] = useState<Record<string, number>>(EST_H);
   const [selected, setSelected] = useState<string | null>(null);
   const [offsets, setOffsets] = useState<Record<string, { dx: number; dy: number }>>({});
+  /* the card being dragged stacks above the others */
+  const [dragId, setDragId] = useState<string | null>(null);
   const drag = useRef<{
     id: string;
     startX: number;
@@ -344,7 +344,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
 
     const measure = () => {
       setWidth(canvas.clientWidth);
@@ -370,7 +370,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
   }, []);
 
   /* rows → y offsets from measured node heights */
-  const rows = [...new Set(steps.map((n) => n.row))].sort((a, b) => a - b);
+  const rows = [...new Set(steps.map((n) => n.row))].toSorted((a, b) => a - b);
   const rowH = rows.map((r) =>
     Math.max(...steps.filter((n) => n.row === r).map((n) => heights[n.id] ?? 90)),
   );
@@ -409,7 +409,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
 
   /* ── dragging ── */
   const onPointerDown = (node: StepNode) => (event: React.PointerEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest("[data-ui]")) return;
+    if (event.target instanceof Element && event.target.closest("[data-ui]")) return;
     const off = offsets[node.id];
     drag.current = {
       id: node.id,
@@ -419,7 +419,8 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
       baseDy: off?.dy ?? 0,
       moved: false,
     };
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    setDragId(node.id);
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (node: StepNode) => (event: React.PointerEvent<HTMLDivElement>) => {
@@ -441,6 +442,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
   };
 
   const onPointerUp = (node: StepNode) => () => {
+    setDragId(null);
     const d = drag.current;
     if (d?.id === node.id) {
       /* a real drag shouldn't also toggle selection */
@@ -494,7 +496,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
             onPointerMove={onPointerMove(node)}
             onPointerUp={onPointerUp(node)}
             className="absolute flex -translate-x-1/2 touch-none flex-col items-start gap-1.5"
-            style={{ left: cx, top, width: w, zIndex: drag.current?.id === node.id ? 2 : 1 }}
+            style={{ left: cx, top, width: w, zIndex: dragId === node.id ? 2 : 1 }}
           >
             {node.kind && (
               <span

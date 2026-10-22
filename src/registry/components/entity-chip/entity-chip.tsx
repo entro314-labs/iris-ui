@@ -2,7 +2,7 @@
  *  The shared building block for entity chips and monogram headings. */
 export function Monogram({
   children,
-  color = "#e08a3c",
+  color = "var(--orange)",
   className = "",
 }: {
   children: React.ReactNode;

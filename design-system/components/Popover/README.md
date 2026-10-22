@@ -9,13 +9,13 @@ A small surface anchored to its trigger for contextual controls or details that 
 
 ## Usage
 ```js
-const { Popover, PopoverTrigger, PopoverContent, PopoverClose, ArcButton, Input } = window.Arcade;
+const { Popover, PopoverTrigger, PopoverContent, PopoverClose, Button, Input } = window.Arcade;
 
 h(Popover, null,
-  h(PopoverTrigger, { asChild: true }, h(ArcButton, { variant: 'secondary' }, 'Share thread')),
+  h(PopoverTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Share page')),
   h(PopoverContent, { side: 'bottom', align: 'start' },
-    h(Input, { label: 'Invite by email', placeholder: 'name@northwind.io' }),
-    h(PopoverClose, { asChild: true }, h(ArcButton, { variant: 'ghost', size: 'sm' }, 'Cancel'))
+    h(Input, { label: 'Invite by email', placeholder: 'name@studio.example' }),
+    h(PopoverClose, { asChild: true }, h(Button, { variant: 'ghost', size: 'sm' }, 'Cancel'))
   )
 );
 ```
@@ -38,6 +38,4 @@ h(Popover, null,
 ## Notes
 - Radix handles focus: it moves into the panel on open, Escape and outside clicks close it, and focus returns to the trigger. Give the content a visible heading when it holds a form.
 - Enter and exit are CSS transitions keyed off `data-state` (so an interrupted close reverses from where it is), with a reduced-motion fallback.
-- Reads `--surface-raised`, `--border`, `--foreground`, `--shadow-floating`, `--radius-panel`.
-
-Source: arc-library `registry/components/popover`
+- Reads `--surface`, `--line`, `--ink`, `--shadow-floating`, `--radius-panel`.

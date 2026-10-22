@@ -6,7 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { Transition } from "motion/react";
 import { Hash } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./mention-input.module.css";
+import { cn } from "@/lib/utils";
 
 export type MentionKind = "person" | "channel";
 
@@ -95,6 +95,10 @@ const GLIDE = physical(.3, 0), GROW = physical(spring.smooth.visualDuration, 0);
 /** First placements. A jump made in the commit that mounts its element never reaches the DOM; an instant animation lands on the first frame. */
 const INSTANT: Transition = { duration: 0 };
 
+/* The mirror and the textarea share every metric so tokens sit exactly under their characters. */
+const textMetrics = "m-0 box-border w-full border-0 px-3.5 py-[11px] text-base leading-6 tracking-body [overflow-wrap:break-word] whitespace-pre-wrap [tab-size:4] [word-break:break-word]";
+const optionMeta = "truncate text-(length:--text-xs) text-ink-3";
+
 export const mentionText = (kind: MentionKind, label: string) => `${SYMBOL[kind]}${label}`;
 
 /** Turns a value into storage friendly text, `<@id>` for people and `<#id>` for channels by default. */
@@ -156,7 +160,7 @@ function initials(name: string) {
 function Highlight({ text, query }: { text: string; query: string }) {
   const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
   if (at < 0) return <>{text}</>;
-  return <>{text.slice(0, at)}<mark className={styles.match}>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>;
+  return <>{text.slice(0, at)}<mark className="bg-transparent text-ink">{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>;
 }
 
 /**
@@ -433,7 +437,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
     };
     for (const mention of value.mentions) {
       pushText(at, mention.start);
-      parts.push(<span key={`${mention.start}-${mention.id}`} className={styles.token} data-kind={mention.kind}>{value.text.slice(mention.start, mention.end)}</span>);
+      parts.push(<span key={`${mention.start}-${mention.id}`} className={cn("-mx-[3px] box-decoration-clone rounded-[6px] bg-accent-tint px-[3px] py-px text-accent-ink", mention.kind === "channel" && "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink")} data-kind={mention.kind}>{value.text.slice(mention.start, mention.end)}</span>);
       at = mention.end;
     }
     pushText(at, value.text.length);
@@ -444,19 +448,21 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   const popIn = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: anchor?.above ? 4 : -4 };
   const countLabel = open ? (suggestions.length ? `${suggestions.length} ${trigger?.kind === "person" ? (suggestions.length === 1 ? "person" : "people") : (suggestions.length === 1 ? "channel" : "channels")}` : "No matches") : "";
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
-    <motion.div ref={fieldRef} className={styles.field} style={{ height }} data-focused={focused || undefined}>
-      <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">{mirror}{"\u200b"}</div>
+  return <div ref={rootRef} className={cn("relative w-full font-body tracking-body text-ink data-disabled:opacity-55", className)} data-disabled={disabled || undefined}>
+    {/* The field's height springs to its text. A token is tinted around its own glyphs; the negative margin keeps every character where the textarea put it. */}
+    <motion.div ref={fieldRef} className="relative box-content overflow-hidden rounded-control border border-line bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] data-focused:border-line-strong" style={{ height }} data-focused={focused || undefined}>
+      <div ref={backdropRef} className={cn(textMetrics, "pointer-events-none absolute top-0 left-0 text-ink will-change-transform")} aria-hidden="true">{mirror}{"\u200b"}</div>
       <textarea
         ref={areaRef}
         id={id}
         name={name}
-        className={styles.textarea}
+        className={cn(textMetrics, "absolute inset-0 block h-full resize-none overflow-y-auto bg-transparent text-transparent caret-ink outline-none [scrollbar-width:none] [-webkit-text-fill-color:transparent] selection:bg-[color-mix(in_oklab,var(--accent)_24%,transparent)] placeholder:text-ink-3 placeholder:opacity-100 placeholder:[-webkit-text-fill-color:var(--ink-3)] disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden")}
         value={value.text}
         placeholder={placeholder}
         disabled={disabled}
         rows={minRows}
         spellCheck
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the combobox role tells assistive tech this field drives the suggestions listbox
         role="combobox"
         aria-label={ariaLabel}
         aria-describedby={describedBy}
@@ -473,11 +479,11 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         onBlur={() => { setFocused(false); setCaret(null); }}
       />
     </motion.div>
-    <span className={styles.srOnly} aria-live="polite">{countLabel}</span>
+    <span className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]" aria-live="polite">{countLabel}</span>
     <AnimatePresence>
       {open && anchor && <motion.div
         key={trigger?.start}
-        className={styles.popover}
+        className="absolute z-30 w-[272px] max-w-full overflow-hidden rounded-[18px] border border-line bg-surface shadow-floating data-above:-translate-y-full"
         data-above={anchor.above || undefined}
         style={{ left: anchor.x, top: anchor.y, height: panelHeight, transformOrigin: anchor.above ? "14px 100%" : "14px 0" }}
         initial={popIn}
@@ -485,34 +491,37 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         exit={{ ...popIn, transition: { duration: duration.exit * .7, ease: standard } }}
         onMouseDown={event => event.preventDefault()}
       >
-        <div ref={bodyRef} className={styles.popoverBody}>
-          {suggestions.length ? <ul ref={listRef} id={listId} role="listbox" aria-label={trigger?.kind === "person" ? "People" : "Channels"} className={styles.list}>
-            <motion.li aria-hidden="true" className={styles.highlight} style={{ y: hy, height: hh }} />
+        <div ref={bodyRef} className="p-1.5">
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the textarea owns focus and points into this listbox */}
+          {suggestions.length ? <ul ref={listRef} id={listId} role="listbox" aria-label={trigger?.kind === "person" ? "People" : "Channels"} className="relative m-0 grid list-none p-0">
+            <motion.li aria-hidden="true" className="pointer-events-none absolute top-0 right-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh }} />
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- options are reached through aria-activedescendant; the textarea handles the keys */}
             {suggestions.map((suggestion, index) => <li
               key={`${suggestion.kind}-${suggestion.item.id}`}
               id={optionId(index)}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
               role="option"
               aria-selected={index === activeIndex}
               data-index={index}
-              className={styles.option}
+              className="group/option relative flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[12px] py-[7px] pr-2.5 pl-2 text-(length:--text-sm) [-webkit-tap-highlight-color:transparent]"
               onPointerMove={() => { if (index !== activeIndex) setActive(index); }}
               onClick={() => choose(suggestion)}
             >
               {suggestion.kind === "person"
-                ? <span className={styles.avatar} aria-hidden="true">{suggestion.item.avatar
+                ? <span className="grid size-7 flex-none place-items-center overflow-hidden rounded-[50%] bg-hover text-(length:--text-xs) font-medium text-ink-2 [&_img]:size-full [&_img]:object-cover" aria-hidden="true">{suggestion.item.avatar
                   // eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic
                   ? <img src={suggestion.item.avatar} alt="" width={28} height={28} loading="lazy" />
                   : initials(suggestion.item.name)}</span>
-                : <span className={styles.glyph} aria-hidden="true"><Hash size={16} strokeWidth={1.75} /></span>}
-              <span className={styles.optionText}>
-                <span className={styles.optionLabel}><Highlight text={suggestion.item.name} query={trigger?.query.trim() ?? ""} /></span>
+                : <span className="grid size-7 flex-none place-items-center text-ink-2" aria-hidden="true"><Hash size={16} strokeWidth={1.75} /></span>}
+              <span className="grid min-w-0 flex-1">
+                <span className="truncate font-medium text-ink-2 group-aria-selected/option:text-ink"><Highlight text={suggestion.item.name} query={trigger?.query.trim() ?? ""} /></span>
                 {suggestion.kind === "person"
-                  ? suggestion.item.role && <span className={styles.optionMeta}>{suggestion.item.role}</span>
-                  : suggestion.item.description && <span className={styles.optionMeta}>{suggestion.item.description}</span>}
+                  ? suggestion.item.role && <span className={optionMeta}>{suggestion.item.role}</span>
+                  : suggestion.item.description && <span className={optionMeta}>{suggestion.item.description}</span>}
               </span>
-              {suggestion.kind === "channel" && suggestion.item.members !== undefined && <span className={styles.count}>{suggestion.item.members}</span>}
+              {suggestion.kind === "channel" && suggestion.item.members !== undefined && <span className="flex-none text-(length:--text-xs) text-ink-3 tabular-nums">{suggestion.item.members}</span>}
             </li>)}
-          </ul> : <p className={styles.empty}>No {trigger?.kind === "person" ? "people" : "channels"} match “{trigger?.query}”</p>}
+          </ul> : <p className="m-0 p-2.5 text-(length:--text-sm) text-ink-2">No {trigger?.kind === "person" ? "people" : "channels"} match “{trigger?.query}”</p>}
         </div>
       </motion.div>}
     </AnimatePresence>

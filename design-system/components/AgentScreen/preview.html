@@ -52,8 +52,8 @@
 
   function Demo() {
     return h(React.Fragment, null,
-      Cell('Working — hover to open, then teach a task', h(A.AgentScreen, { agentName: 'Research agent', streamSrc: desktopSrc, variant: 'Working' })),
-      Cell('Loading — connecting to the stream', h(A.AgentScreen, { agentName: 'Research agent', streamSrc: desktopSrc, variant: 'Loading' }))
+      Cell('Working — hover to open, then teach a task', h(A.AgentScreen, { agentName: 'docs-bot', streamSrc: desktopSrc, variant: 'Working' })),
+      Cell('Loading — connecting to the stream', h(A.AgentScreen, { agentName: 'docs-bot', streamSrc: desktopSrc, variant: 'Loading' }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

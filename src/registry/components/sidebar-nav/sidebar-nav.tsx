@@ -2,21 +2,21 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-// Arcade: lucide stand-ins for the commercial @central-icons-react set beautiful-ui used.
 import {
-  LogOut as IconArrowBoxLeft,
-  Check as IconCheckmark1Small,
-  ChevronDown as IconChevronDownSmall,
-  X as IconCrossSmall,
-  SquarePen as IconEditBig,
-  House as IconHome,
-  Search as IconMagnifyingGlass,
-  Plus as IconPlusMedium,
-  IceCreamCone as IconPopsicle2,
-  Settings as IconSettingsGear1,
-  PanelLeft as IconSidebarLeftArrow,
-  UserPlus as IconUserAdd,
+  Check,
+  ChevronDown,
+  House,
+  LogOut,
+  Newspaper,
+  PanelLeft,
+  Plus,
+  Search,
+  Settings,
+  SquarePen,
+  UserPlus,
+  X,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import GlideMenu from "@/registry/components/glide-menu/glide-menu";
 
 /* ─────────────────────────────────────────────────────────
@@ -26,11 +26,12 @@ import GlideMenu from "@/registry/components/glide-menu/glide-menu";
  * chat history, and a collapse that preserves icon alignment.
  * ───────────────────────────────────────────────────────── */
 
-const WORKSPACE = { key: "creamery", name: "Creamery Ops", monogram: "C" };
+/* an ErmisAI newsroom */
+const WORKSPACE = { key: "aegean-evening-desk", name: "Aegean evening desk", monogram: "A" };
 
 const NAV_ITEMS = [
-  { key: "home", label: "Home", icon: <IconHome size={18} /> },
-  { key: "invite", label: "Invite users", icon: <IconUserAdd size={18} />, count: "3/10" },
+  { key: "home", label: "Home", icon: <House size={18} /> },
+  { key: "invite", label: "Invite members", icon: <UserPlus size={18} />, count: "3/5" },
 ];
 
 export type SidebarRecent = {
@@ -40,14 +41,14 @@ export type SidebarRecent = {
 };
 
 const DEFAULT_RECENTS: SidebarRecent[] = [
-  { id: "suppliers", label: "Supplier records" },
-  { id: "todos", label: "Urgent to-dos this morning" },
-  { id: "flavor", label: "Flavor page ticket" },
-  { id: "workload", label: "Workload summary" },
-  { id: "offboarding", label: "Off-board a supplier" },
-  { id: "restock", label: "Batch restock function" },
-  { id: "edits", label: "Propose flavor edits" },
-  { id: "subway", label: "Subway surfing" },
+  { id: "bond-yields", label: "Greek bond yields conflicts" },
+  { id: "queue", label: "Review queue this morning" },
+  { id: "ferry", label: "Ferry strike quick brief" },
+  { id: "workload", label: "Desk workload summary" },
+  { id: "source", label: "Retire a stale source" },
+  { id: "digest", label: "Friday digest block" },
+  { id: "ecb", label: "Localize the ECB draft" },
+  { id: "corridor", label: "Black Sea corridor sources" },
 ];
 
 type SidebarNavProps = {
@@ -83,6 +84,17 @@ const SIDEBAR_MOTION = {
  *   0ms   field grows right → left from the search control
  * 180ms   field fills the row; cursor is focused and ready
  * ───────────────────────────────────────────────────────── */
+/* The sidebar is one persistent 224px tree clipped by a 52px shell; every rail glyph stays centred at x=26 in both
+ * states. Collapsing (data-sidebar-collapsed on the aside, read through group/sidebar) narrows rows to 36px and fades
+ * the copy out with a small leftward shift, on the copy duration set inline on the aside. */
+const COLLAPSIBLE_ROW =
+  "w-[208px] duration-(--sidebar-copy-duration) ease-(--sidebar-easing) group-data-[sidebar-collapsed=true]/sidebar:w-9";
+const COPY =
+  "translate-x-0 opacity-100 transition-[opacity,translate] duration-(--sidebar-copy-duration) [transition-timing-function:ease-out,var(--sidebar-easing)] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:translate-x-[calc(var(--sidebar-copy-offset)*-1)] group-data-[sidebar-collapsed=true]/sidebar:opacity-0";
+/* header controls fade on the copy duration; the open-state ones hide when collapsed, the expand control shows */
+const HIDE_COLLAPSED =
+  "duration-(--sidebar-copy-duration) ease-out group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:opacity-0";
+
 const CHAT_SEARCH_MOTION = {
   duration: 180,
   closedWidth: 28,
@@ -93,7 +105,7 @@ function GlideGroup({ children }: { children: ReactNode }) {
   return (
     <GlideMenu
       rowSelector="[data-row]"
-      highlightClassName="sidebar-glide-highlight rounded-[7px] bg-hover-2"
+      highlightClassName="right-2 left-2 rounded-[7px] bg-hover-2 group-data-[sidebar-collapsed=true]/sidebar:right-auto group-data-[sidebar-collapsed=true]/sidebar:w-9"
       className="group/glide flex flex-col gap-px"
     >
       {children}
@@ -119,18 +131,20 @@ function RailButton({
       data-row
       type="button"
       onClick={onClick}
-      className={`sidebar-row relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left
-        transition-[width,background-color,color,transform] duration-150 active:scale-[0.98]
-        ${active ? "bg-hover-2 group-hover/glide:bg-transparent" : ""}`}
+      className={cn(
+        "relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left transition-[width,background-color,color,transform] active:scale-[0.98]",
+        COLLAPSIBLE_ROW,
+        active && "bg-hover-2 group-hover/glide:bg-transparent",
+      )}
     >
       <span className={`flex size-5 shrink-0 items-center justify-center ${active ? "text-ink" : "text-ink-2"}`}>
         {icon}
       </span>
-      <span className={`sidebar-copy ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium ${active ? "text-ink" : "text-ink-2"}`}>
+      <span className={cn("ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium", COPY, active ? "text-ink" : "text-ink-2")}>
         {label}
       </span>
       {count && (
-        <span className="sidebar-copy mr-2 shrink-0 text-[12px] font-medium tabular-nums text-ink-3">
+        <span className={cn("mr-2 shrink-0 text-[12px] font-medium tabular-nums text-ink-3", COPY)}>
           {count}
         </span>
       )}
@@ -148,13 +162,8 @@ function WorkspaceMenu({
   return createPortal(
     <div
       data-workspace-menu
-      className="fixed z-50 w-64 rounded-[14px] bg-surface p-1.5 shadow-overlay"
-      style={{
-        top: position.top,
-        left: position.left,
-        animation: "pop-in 180ms cubic-bezier(0.23,1,0.32,1) both",
-        transformOrigin: "top left",
-      }}
+      className="fixed z-50 w-64 origin-top-left animate-sidebar-nav-menu-in rounded-[14px] bg-surface p-1.5 shadow-overlay"
+      style={{ top: position.top, left: position.left }}
     >
       <GlideMenu className="flex flex-col gap-px" highlightClassName="inset-x-0 rounded-[8px] bg-hover-2">
         <button
@@ -167,13 +176,13 @@ function WorkspaceMenu({
             {WORKSPACE.monogram}
           </span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">{WORKSPACE.name}</span>
-          <span className="shrink-0 text-ink"><IconCheckmark1Small size={18} /></span>
+          <span className="shrink-0 text-ink"><Check size={18} /></span>
         </button>
         <div className="my-1 h-px bg-line" />
         {[
-          { label: "New workspace", icon: <IconPlusMedium size={16} /> },
-          { label: "Workspace settings", icon: <IconSettingsGear1 size={16} /> },
-          { label: "Invite team members", icon: <IconUserAdd size={16} /> },
+          { label: "New workspace", icon: <Plus size={16} /> },
+          { label: "Workspace settings", icon: <Settings size={16} /> },
+          { label: "Invite members", icon: <UserPlus size={16} /> },
         ].map((item) => (
           <button
             key={item.label}
@@ -193,7 +202,7 @@ function WorkspaceMenu({
           onClick={onClose}
           className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[8px] px-2 text-left"
         >
-          <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><IconArrowBoxLeft size={16} /></span>
+          <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><LogOut size={16} /></span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">Sign out</span>
         </button>
       </GlideMenu>
@@ -260,7 +269,7 @@ export default function SidebarNav({
     <aside
       data-sidebar-collapsed={collapsed}
       aria-label="Workspace navigation"
-      className={`relative flex shrink-0 overflow-hidden transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
+      className={`group/sidebar relative flex shrink-0 overflow-hidden transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
       style={{
         width: collapsed ? SIDEBAR_MOTION.collapsedWidth : SIDEBAR_MOTION.expandedWidth,
         transitionDuration: `${SIDEBAR_MOTION.duration}ms`,
@@ -286,16 +295,16 @@ export default function SidebarNav({
               }
               setWorkspaceOpen((open) => !open);
             }}
-            className="sidebar-workspace-control absolute left-2 top-1 flex h-8 w-[164px] items-center rounded-[8px] px-2 text-left transition-[background-color,transform] duration-100 hover:bg-hover-2 active:scale-[0.99]"
+            className="absolute left-2 top-1 flex h-8 w-[164px] items-center rounded-[8px] px-2 text-left transition-[background-color,transform] duration-100 hover:bg-hover-2 active:scale-[0.99] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none"
           >
-            <span className="sidebar-logo flex size-5 shrink-0 items-center justify-center text-ink">
-              <IconPopsicle2 size={18} />
+            <span className={cn("flex size-5 shrink-0 items-center justify-center text-ink", HIDE_COLLAPSED)}>
+              <Newspaper size={18} />
             </span>
-            <span className="sidebar-copy ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium text-ink-2">
+            <span className={cn("ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium text-ink-2", COPY)}>
               {WORKSPACE.name}
             </span>
-            <span className="sidebar-copy ml-1 flex shrink-0 text-ink-3">
-              <IconChevronDownSmall size={16} />
+            <span className={cn("ml-1 flex shrink-0 text-ink-3", COPY)}>
+              <ChevronDown size={16} />
             </span>
           </button>
 
@@ -307,9 +316,9 @@ export default function SidebarNav({
             aria-hidden={collapsed}
             tabIndex={collapsed ? -1 : 0}
             onClick={collapse}
-            className="sidebar-collapse-control absolute right-2 top-1 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color] duration-150 hover:bg-hover-2 hover:text-ink"
+            className={cn("absolute right-2 top-1 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color] hover:bg-hover-2 hover:text-ink", HIDE_COLLAPSED)}
           >
-            <IconSidebarLeftArrow size={18} />
+            <PanelLeft size={18} />
           </button>
           <button
             type="button"
@@ -317,15 +326,15 @@ export default function SidebarNav({
             aria-hidden={!collapsed}
             tabIndex={collapsed ? 0 : -1}
             onClick={() => setCollapsed(false)}
-            className="sidebar-expand-control absolute left-2 top-0.5 flex size-9 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color] duration-150 hover:bg-hover-2 hover:text-ink"
+            className="pointer-events-none absolute left-2 top-0.5 flex size-9 items-center justify-center rounded-[8px] text-ink-3 opacity-0 transition-[opacity,background-color,color] duration-(--sidebar-copy-duration) ease-out hover:bg-hover-2 hover:text-ink group-data-[sidebar-collapsed=true]/sidebar:pointer-events-auto group-data-[sidebar-collapsed=true]/sidebar:opacity-100"
           >
-            <IconSidebarLeftArrow size={18} className="rotate-180" />
+            <PanelLeft size={18} className="rotate-180" />
           </button>
         </div>
 
         <GlideGroup>
           <RailButton
-            icon={<IconEditBig size={18} />}
+            icon={<SquarePen size={18} />}
             label="New chat"
             onClick={() => {
               if (activeTitle === undefined) setDemoActiveTitle(null);
@@ -346,13 +355,13 @@ export default function SidebarNav({
         </GlideGroup>
 
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
-          <div className="sidebar-copy relative mx-2 mb-1 h-8">
+          <div className={cn("relative mx-2 mb-1 h-8", COPY)}>
             <div
               aria-hidden={searchOpen}
               className={`absolute inset-0 flex items-center gap-1.5 px-2 text-[12.5px] font-medium text-ink-3 transition-[opacity,transform] ${searchOpen ? "pointer-events-none -translate-x-1 opacity-0" : "translate-x-0 opacity-100"}`}
               style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`, transitionTimingFunction: CHAT_SEARCH_MOTION.easing }}
             >
-              <IconChevronDownSmall size={16} />
+              <ChevronDown size={16} />
               <span>Chats</span>
             </div>
 
@@ -364,7 +373,7 @@ export default function SidebarNav({
               className={`absolute right-0 top-0 z-10 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
               style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms` }}
             >
-              <IconMagnifyingGlass size={16} />
+              <Search size={16} />
             </button>
 
             <div
@@ -376,7 +385,7 @@ export default function SidebarNav({
               }}
             >
               <span className="ml-2 flex shrink-0 items-center justify-center">
-                <IconMagnifyingGlass size={15} />
+                <Search size={15} />
               </span>
               <input
                 ref={searchRef}
@@ -401,7 +410,7 @@ export default function SidebarNav({
                 }}
                 className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
               >
-                <IconCrossSmall size={16} />
+                <X size={16} />
               </button>
             </div>
           </div>
@@ -420,23 +429,25 @@ export default function SidebarNav({
                     if (activeTitle === undefined) setDemoActiveTitle(item.label);
                     onPick?.(item.id, item.label, item.prompt);
                   }}
-                  className={`sidebar-row relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left transition-[width,background-color,color,transform] duration-150 active:scale-[0.98] ${
-                    active ? "bg-hover-2 group-hover/glide:bg-transparent" : ""
-                  }`}
+                  className={cn(
+                    "relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left transition-[width,background-color,color,transform] active:scale-[0.98]",
+                    COLLAPSIBLE_ROW,
+                    active && "bg-hover-2 group-hover/glide:bg-transparent",
+                  )}
                 >
-                  <span className={`sidebar-copy min-w-0 flex-1 truncate text-[14px] font-medium ${active ? "text-ink" : "text-ink-2"}`}>
+                  <span className={cn("min-w-0 flex-1 truncate text-[14px] font-medium", COPY, active ? "text-ink" : "text-ink-2")}>
                     {item.label}
                   </span>
                 </button>
               );
             })}
             {query && visibleRecents.length === 0 && (
-              <div className="sidebar-copy mx-2 px-2 py-2 text-[12.5px] text-ink-3">No chats found</div>
+              <div className={cn("mx-2 px-2 py-2 text-[12.5px] text-ink-3", COPY)}>No chats found</div>
             )}
           </GlideGroup>
         </div>
 
-        <div className="sidebar-copy mx-2 mt-3 w-[208px] border-t border-line pt-3">
+        <div className={cn("mx-2 mt-3 w-[208px] border-t border-line pt-3", COPY)}>
           <button
             type="button"
             onClick={onFooterClick ?? onNewChat}

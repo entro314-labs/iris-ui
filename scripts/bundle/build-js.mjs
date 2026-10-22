@@ -11,7 +11,6 @@ const plugin = {
     b.onResolve({ filter: /^react\/jsx(-dev)?-runtime$/ }, () => ({ path: shim("jsx-runtime.js") }));
     b.onResolve({ filter: /^next\/image$/ }, () => ({ path: shim("next-image.tsx") }));
     b.onResolve({ filter: /^next\/link$/ }, () => ({ path: shim("next-link.tsx") }));
-    b.onResolve({ filter: /^@\/components\/arc\/lib\// }, async (a) => b.resolve("./" + a.path.replace("@/components/arc/lib/", "lib/"), { resolveDir: SRC, kind: a.kind }));
     b.onResolve({ filter: /^@\// }, async (a) => b.resolve("./" + a.path.slice(2), { resolveDir: SRC, kind: a.kind }));
   },
 };

@@ -51,5 +51,3 @@ const { SwipeActions, SwipeActionsRow } = window.Arcade;
 - Only one row is open at a time; a press outside or Escape closes it. Vertical drags are handed to the page as scroll.
 - Removing an item collapses its row; re-adding it (undo) slides it home. Reduced motion snaps travel instead of springing.
 - Pair `danger` tone with a label that names the destructive result.
-
-Source: arc-library `registry/components/swipe-actions`

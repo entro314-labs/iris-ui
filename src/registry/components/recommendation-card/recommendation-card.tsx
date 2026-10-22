@@ -31,23 +31,24 @@ export type RecommendationLabels = {
 };
 
 const DEFAULT_LABELS: RecommendationLabels = {
-  title: "Want me to place this restock order?",
+  title: "Want me to move this project to Ship?",
   alternatives: "Alternatives",
   otherOptions: "Other options",
   accepted: "Accepted",
 };
 
+/* a CapyDB project outgrowing its plan */
 const OPTIONS: RecommendationOption[] = [
   {
     key: "high",
     body: (
       <>
-        Reorder waffle cones from{" "}
-        <EntityChip name="Cone King" />{" "}
-        with lead time <ValuePill tone="green">7 days</ValuePill>
+        Move{" "}
+        <EntityChip name="shop" />{" "}
+        to Ship with <ValuePill tone="green">7-day restore</ValuePill>
       </>
     ),
-    short: "Reorder from Cone King · 7-day lead",
+    short: "Move shop to Ship · 7-day restore",
     signal: 3,
     tone: "var(--green)",
     label: "High confidence",
@@ -58,10 +59,10 @@ const OPTIONS: RecommendationOption[] = [
     key: "review",
     body: (
       <>
-        Switch vanilla to <ValuePill>Vanilla Madagascar</ValuePill> for peak season.
+        Test migration 0042 on a <ValuePill>preview database</ValuePill> first.
       </>
     ),
-    short: "Switch to Vanilla Madagascar",
+    short: "Test on a preview database first",
     signal: 2,
     tone: "var(--orange)",
     label: "Needs review",
@@ -72,14 +73,14 @@ const OPTIONS: RecommendationOption[] = [
     key: "none",
     body: (
       <>
-        Fall back to a <span className="font-medium text-ink">full restock</span> across every SKU.
+        Stay on <span className="font-medium text-ink">Vibe</span> and revisit when storage passes 2 GiB.
       </>
     ),
-    short: "Full restock across every SKU",
+    short: "Stay on Vibe until 2 GiB",
     signal: 0,
     tone: "var(--ink-3)",
     label: "No signal",
-    cta: "Accept full restock",
+    cta: "Stay on Vibe",
     ctaVariant: "primary",
   },
 ];
@@ -116,14 +117,13 @@ export default function RecommendationCard({
 
   return (
     <div className="w-full max-w-95 overflow-hidden rounded-card bg-surface shadow-card">
-      <div className="primitive-card-pad">
+      <div className="p-3">
         <span className="text-[14px] font-medium text-ink">
           {t.title}
         </span>
         <p
           key={active.key}
-          className="mt-1.5 min-h-12 text-[13px] leading-relaxed text-ink-2"
-          style={{ animation: "fade-in 180ms ease-out both" }}
+          className="mt-1.5 min-h-12 animate-recommendation-card-body-in text-[13px] leading-relaxed text-ink-2"
         >
           {active.body}
         </p>
@@ -163,7 +163,7 @@ export default function RecommendationCard({
         </div>
       </div>
 
-      <div className="primitive-card-footer flex items-center justify-between gap-3 bg-surface">
+      <div className="flex p-2.5 items-center justify-between gap-3 bg-surface">
         <span className="flex items-center gap-2">
           <Meter signal={active.signal} tone={active.tone} />
           <span className="text-[12.5px] font-medium text-ink-2">{active.label}</span>

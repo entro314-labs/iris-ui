@@ -15,28 +15,28 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 
-  var teams = [
-    { value: 'design', label: 'Design' },
-    { value: 'engineering', label: 'Engineering' },
-    { value: 'research', label: 'Research' },
-    { value: 'support', label: 'Support' },
-    { value: 'sales', label: 'Sales' },
-    { value: 'legal', label: 'Legal (no seats left)', disabled: true }
+  var checks = [
+    { value: 'email', label: 'Email' },
+    { value: 'phone', label: 'Phone' },
+    { value: 'identity', label: 'Identity' },
+    { value: 'face', label: 'Face match' },
+    { value: 'sanctions', label: 'Sanctions and PEP' },
+    { value: 'property', label: 'Property link (rentals only)', disabled: true }
   ];
   function Demo() {
     var wrap = useRef(null);
-    var s = useState(['design', 'engineering', 'research']), value = s[0], setValue = s[1];
+    var s = useState(['email', 'phone', 'identity']), value = s[0], setValue = s[1];
     useEffect(function () {
       var t = setTimeout(function () { var b = wrap.current && wrap.current.querySelector('[aria-haspopup="listbox"]'); if (b) b.click(); }, 60);
       return function () { clearTimeout(t); };
     }, []);
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open, with overflow count'),
-        h(A.MultiSelect, { label: 'Share with teams', options: teams, value: value, onValueChange: setValue })),
+        h(A.MultiSelect, { label: 'Session checks', options: checks, value: value, onValueChange: setValue })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder, with description'),
-        h(A.MultiSelect, { label: 'Reviewers', options: teams, placeholder: 'Select teams', description: 'Each team gets one approval request.' })),
+        h(A.MultiSelect, { label: 'Checks to repeat', options: checks, placeholder: 'Select checks', description: 'Email and phone checks stay valid for 1 year.' })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.MultiSelect, { label: 'Locked teams', options: teams, defaultValue: ['support'], disabled: true }))
+        h(A.MultiSelect, { label: 'Policy checks', options: checks, defaultValue: ['sanctions'], disabled: true }))
     );
   }
 

@@ -13,12 +13,12 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement;
-  var notes = 'This release moves every workspace to the new retrieval pipeline. Answers now cite the exact paragraph they draw from, and citations open the source at that spot. Indexing is about three times faster for large drives, and files over 50 MB are split into sections instead of being skipped. Existing connectors keep working without changes; the old pipeline stays available behind a setting until the end of the quarter.';
+  var notes = 'notdocs keeps pages, tasks and decisions as markdown files in your git repository. People edit them in the web UI, and coding agents edit the same files over MCP and the CLI, so nothing syncs and there is one history. Version 1.5.0 makes the workspace fit a phone and adds print preview, so any document can be printed or saved as PDF. Custom domains now show a change at once. The Free plan covers 1 seat and 2 projects; Solo is €12/month for 3 seats and 10 projects.';
   function Demo() {
     return h(React.Fragment, null,
       h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Default · 3 lines'), h(A.ExpandableText, null, notes)),
       h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'lines={2} · custom labels'), h(A.ExpandableText, { lines: 2, moreLabel: 'Show full notes', lessLabel: 'Collapse' }, notes)),
-      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Short text · no toggle'), h(A.ExpandableText, null, 'Indexing finished for 1,204 files.'))
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Short text · no toggle'), h(A.ExpandableText, null, '214 documents, 38 open tasks.'))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

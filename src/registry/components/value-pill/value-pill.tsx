@@ -1,11 +1,12 @@
 type Tone = "neutral" | "green" | "orange" | "red" | "accent";
 
-const TONES: Record<Tone, { cls: string; ring: string }> = {
-  neutral: { cls: "bg-field text-ink-2", ring: "var(--shadow-hairline)" },
-  green: { cls: "bg-green-tint text-green", ring: "0 0 0 1px color-mix(in oklch, var(--green) 28%, transparent)" },
-  orange: { cls: "bg-orange-tint text-orange", ring: "0 0 0 1px color-mix(in oklch, var(--orange) 28%, transparent)" },
-  red: { cls: "bg-red-tint text-red", ring: "0 0 0 1px color-mix(in oklch, var(--red) 28%, transparent)" },
-  accent: { cls: "bg-accent-tint text-accent-ink", ring: "0 0 0 1px color-mix(in oklch, var(--accent) 28%, transparent)" },
+/* fill, ink and a 1px ring mixed from the tone at 28 % */
+const TONES: Record<Tone, string> = {
+  neutral: "bg-field text-ink-2 shadow-hairline",
+  green: "bg-green-tint text-green shadow-[0_0_0_1px_color-mix(in_oklch,var(--green)_28%,transparent)]",
+  orange: "bg-orange-tint text-orange shadow-[0_0_0_1px_color-mix(in_oklch,var(--orange)_28%,transparent)]",
+  red: "bg-red-tint text-red shadow-[0_0_0_1px_color-mix(in_oklch,var(--red)_28%,transparent)]",
+  accent: "bg-accent-tint text-accent-ink shadow-[0_0_0_1px_color-mix(in_oklch,var(--accent)_28%,transparent)]",
 };
 
 /** Inline value badge — a plain value (a date, a name, a count) set off in
@@ -19,12 +20,10 @@ export function ValuePill({
   tone?: Tone;
   className?: string;
 }) {
-  const t = TONES[tone];
   return (
     <span
       className={`mx-0.5 inline-flex items-center rounded-full px-1.5 py-0
-        align-middle text-[12px] font-medium ${t.cls} ${className}`}
-      style={{ boxShadow: t.ring }}
+        align-middle text-[12px] font-medium ${TONES[tone]} ${className}`}
     >
       {children}
     </span>

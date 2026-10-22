@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
-import styles from "./hero-mesh.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * One point of a mesh, in the same model the Gradient mesh editor saves: a position as a fraction of the box (0 to 1 from the
@@ -192,8 +192,9 @@ export function HeroMesh({ points, grain = .35, speed = 1, className, style }: H
     };
   }, [key, grain, speed, reduced]);
 
-  return <div ref={root} className={[styles.mesh, className].filter(Boolean).join(" ")} style={{ ...cssMesh(points), ...style }} aria-hidden="true">
-    <canvas ref={canvas} className={styles.canvas} />
+  // The canvas fades in over its own CSS render once it has painted, so the first frame never flashes.
+  return <div ref={root} className={cn("group/mesh pointer-events-none absolute inset-0 overflow-hidden", className)} style={{ ...cssMesh(points), ...style }} aria-hidden="true">
+    <canvas ref={canvas} className="block size-full opacity-0 transition-opacity duration-considered ease-standard group-data-painted/mesh:opacity-100 motion-reduce:transition-none" />
   </div>;
 }
 

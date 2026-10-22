@@ -12,7 +12,7 @@ The account menu behind a person's avatar in an app's top bar: identity header, 
 const { UserMenu } = window.Arcade;
 
 <UserMenu
-  user={{ name: "Maya Chen", email: "maya@northwind.io", plan: "Pro" }}
+  user={{ name: "Katerina Vlachou", email: "katerina@studio.example", plan: "Team" }}
   showName
   status={status}
   onStatusChange={setStatus}
@@ -41,12 +41,10 @@ const { UserMenu } = window.Arcade;
 | `open` / `defaultOpen` / `onOpenChange` | `boolean` | `false` | Controlled or uncontrolled open state. |
 | `portal` | `boolean` | `true` | Renders the desktop panel in a portal on `<body>`; `false` keeps it inside the trigger's wrapper. |
 | `ref` | `Ref<HTMLButtonElement>` | — | The trigger button. |
-| `className` | `string` | — | Extra class on the root. |
+| `className` | `string` | — | Extra class on the trigger button. |
 
 ## Notes
 - The trigger is labelled "Account menu, {name}, {status}" with `aria-haspopup="menu"`. The panel is `role="menu"`; arrow keys move between items and into the status/theme segments (`menuitemradio`), Escape or Tab closes and returns focus to the trigger.
 - Theme and status choices keep the menu open; everything else closes it.
 - Below 640px (`max-width: 639px`) it opens as a bottom sheet instead of an anchored panel.
 - Presence dots differ by shape as well as colour (solid, barred, hollow); `PresenceDot` is also exported for use elsewhere.
-
-Source: arc-library `registry/components/user-menu`

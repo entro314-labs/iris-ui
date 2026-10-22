@@ -14,23 +14,23 @@
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState;
   function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
-  var TOPICS = [
-    { value: 'agents', label: 'Agents' }, { value: 'evals', label: 'Evals' }, { value: 'retrieval', label: 'Retrieval' },
-    { value: 'billing', label: 'Billing' }, { value: 'security', label: 'Security' }, { value: 'api', label: 'API' },
-    { value: 'mobile', label: 'Mobile' }, { value: 'design', label: 'Design' }, { value: 'docs', label: 'Docs' },
-    { value: 'infra', label: 'Infrastructure' }, { value: 'growth', label: 'Growth' }
+  var TYPES = [
+    { value: 'page', label: 'Page' }, { value: 'task', label: 'Task' }, { value: 'decision', label: 'Decision' },
+    { value: 'spec', label: 'Spec' }, { value: 'meeting', label: 'Meeting' }, { value: 'launch', label: 'Launch' },
+    { value: 'runbook', label: 'Runbook' }, { value: 'postmortem', label: 'Postmortem' }, { value: 'release', label: 'Release' },
+    { value: 'experiment', label: 'Experiment' }, { value: 'brief', label: 'Brief' }
   ];
   var STATUS = [
-    { value: 'open', label: 'Open' }, { value: 'review', label: 'In review' }, { value: 'merged', label: 'Merged' }, { value: 'closed', label: 'Closed' }
+    { value: 'proposed', label: 'Proposed' }, { value: 'accepted', label: 'Accepted' }, { value: 'rejected', label: 'Rejected' }, { value: 'superseded', label: 'Superseded' }
   ];
   function Demo() {
-    var a = useState(['agents', 'evals']), topics = a[0], setTopics = a[1];
-    var b = useState(['review']), status = b[0], setStatus = b[1];
-    var c = useState(['retrieval']), folded = c[0], setFolded = c[1];
+    var a = useState(['task', 'decision']), types = a[0], setTypes = a[1];
+    var b = useState(['accepted']), status = b[0], setStatus = b[1];
+    var c = useState(['spec']), folded = c[0], setFolded = c[1];
     return h(React.Fragment, null,
-      group('Multiple', h(A.ChipGroup, { label: 'Topics', options: TOPICS.slice(0, 7), value: topics, onValueChange: setTopics })),
-      group('Single choice', h(A.ChipGroup, { label: 'Status', multiple: false, options: STATUS, value: status, onValueChange: setStatus })),
-      group('Folded with maxVisible', h(A.ChipGroup, { label: 'All topics', maxVisible: 5, options: TOPICS, value: folded, onValueChange: setFolded }))
+      group('Multiple', h(A.ChipGroup, { label: 'Document types', options: TYPES.slice(0, 7), value: types, onValueChange: setTypes })),
+      group('Single choice', h(A.ChipGroup, { label: 'Decision status', multiple: false, options: STATUS, value: status, onValueChange: setStatus })),
+      group('Folded with maxVisible', h(A.ChipGroup, { label: 'All document types', maxVisible: 5, options: TYPES, value: folded, onValueChange: setFolded }))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

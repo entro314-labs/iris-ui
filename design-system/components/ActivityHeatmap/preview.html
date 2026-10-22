@@ -16,7 +16,7 @@
   // Deterministic pseudo-random so every render shows the same year.
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var rand = rng(42);
-  // One year of deploys ending Wed, Oct 21, 2026: busy weekdays, quiet weekends, a summer break and a launch push in September.
+  // One year of notdocs document changes ending Wed 21 Oct 2026: busy weekdays, quiet weekends, a summer break and the push before the 1.5.0 release in September.
   var days = [];
   var end = Date.UTC(2026, 9, 21), start = Date.UTC(2025, 9, 22);
   for (var t = start; t <= end; t += 864e5) {
@@ -29,18 +29,20 @@
     var count = Math.max(0, Math.round(base * growth * (0.35 + rand() * 1.3) - (rand() < 0.12 ? 3 : 0)));
     days.push({ date: d.toISOString().slice(0, 10), count: count });
   }
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function shortDate(iso) { var d = new Date(iso + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   function Demo() {
     var s = useState('2026-09-16'), selected = s[0], setSelected = s[1];
     return h('div', { className: 'ax-panel' },
       h(A.ActivityHeatmap, {
         days: days,
-        label: 'Production deploys, last 12 months',
+        label: 'Document changes in notdocs, last 12 months',
         period: 'the last year',
-        unit: { one: 'deploy', other: 'deploys' },
+        unit: { one: 'change', other: 'changes' },
         weekStartsOn: 1,
         selectedDate: selected,
         onSelectDate: setSelected,
-        actions: h('span', { className: 'ax-note' }, 'Selected: ' + selected)
+        actions: h('span', { className: 'ax-note' }, 'Selected: ' + shortDate(selected))
       }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

@@ -16,7 +16,7 @@
 <div id="root" class="ax-stage"></div>
 <script>
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
-  var STEPS = ['Reading 14 files', 'Planning changes', 'Writing the summary', 'Summary ready'];
+  var STEPS = ['Retrieving brand facts', 'Composing the draft', 'Validating claims', 'Draft ready'];
   function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
   function Demo() {
     var s = useState(0), i = s[0], setI = s[1];
@@ -28,7 +28,7 @@
     return h(React.Fragment, null,
       group('Active', h(A.TextShimmer, { className: 'ax-big' }, 'Thinking')),
       group('Changing label, settles when work ends', h(A.TextShimmer, { className: 'ax-status', active: !done }, STEPS[i])),
-      group('Idle (active = false)', h(A.TextShimmer, { className: 'ax-status', active: false }, 'Generated in 4.2s'))
+      group('Idle (active = false)', h(A.TextShimmer, { className: 'ax-status', active: false }, 'Drafted in 4.2 s'))
     );
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

@@ -13,11 +13,11 @@ const { Input } = window.Arcade;
 function EmailField() {
   const [email, setEmail] = React.useState("");
   return h(Input, {
-    label: "Billing email",
+    label: "Contact email",
     type: "email",
     value: email,
     onChange: (e) => setEmail(e.target.value),
-    description: "We only use this for receipts.",
+    description: "Room seekers reply to this address.",
     error: email && !email.includes("@") ? "Enter a valid email" : undefined,
   });
 }
@@ -34,7 +34,5 @@ function EmailField() {
 ## Notes
 - The label is always visible; there is no floating-label mode. `id` is generated with `useId` when omitted.
 - Helper and error rows open their height on a spring and changed words blur in; numbers in the copy (such as a character count) roll digit by digit. With `prefers-reduced-motion` the rows mount at full height and words only crossfade.
-- Reads `--surface`, `--foreground`, `--border-strong`, `--text-muted`, `--radius-control`, `--control-height-md`.
+- Reads `--surface`, `--ink`, `--line-strong`, `--ink-3`, `--red`, `--radius-control`, `--control-height-md`.
 - The field is `display: grid` and fills its container; constrain width with a wrapper.
-
-Source: arc-library `registry/components/input`

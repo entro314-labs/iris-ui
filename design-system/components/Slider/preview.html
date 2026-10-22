@@ -16,17 +16,17 @@
   var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 
   function Demo() {
-    var t = useState(0.7), p = useState([20, 80]), c = useState(64);
+    var t = useState(4.2), p = useState([380, 620]), c = useState(30);
     return h('div', { className: 'ax-grid' },
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Single value'),
-        h(A.Slider, { label: 'Temperature', min: 0, max: 2, step: 0.1, value: t[0], onValueChange: t[1], format: function (v) { return v.toFixed(1); } })),
+        h(A.Slider, { label: 'Storage', min: 0, max: 10, step: 0.1, value: t[0], onValueChange: t[1], format: function (v) { return v.toFixed(1) + ' GiB'; } })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Range'),
-        h(A.Slider, { label: 'Price', step: 5, value: p[0], onValueChange: p[1], format: function (v) { return '$' + v; }, thumbLabels: ['Minimum price', 'Maximum price'] })),
+        h(A.Slider, { label: 'Monthly rent', min: 200, max: 2000, step: 10, value: p[0], onValueChange: p[1], format: function (v) { return '€' + v.toLocaleString('en-US'); }, thumbLabels: ['Minimum rent', 'Maximum rent'] })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Labelled marks'),
-        h(A.Slider, { label: 'Context budget', min: 8, max: 128, step: 8, value: c[0], onValueChange: c[1], format: function (v) { return v + 'k tokens'; },
-          marks: [{ value: 8, label: '8k' }, { value: 32, label: '32k' }, { value: 64, label: '64k' }, { value: 128, label: '128k' }] })),
+        h(A.Slider, { label: 'Rate limit per 10 s', min: 10, max: 100, step: 10, value: c[0], onValueChange: c[1], format: function (v) { return v + ' requests'; },
+          marks: [{ value: 10, label: 'Strict' }, { value: 30, label: 'Standard' }, { value: 100, label: 'Generous' }] })),
       h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.Slider, { label: 'Retention', defaultValue: 30, max: 90, disabled: true, format: function (v) { return v + ' days'; } }))
+        h(A.Slider, { label: 'Retention', defaultValue: 30, max: 180, disabled: true, format: function (v) { return v + ' days'; } }))
     );
   }
 

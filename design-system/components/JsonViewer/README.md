@@ -3,19 +3,19 @@
 A collapsible JSON tree with type-coloured values, search that opens matching branches, paging for long arrays, and copy value or path on every row.
 
 ## When to use
-- Inspecting API responses, run payloads, logs or config in developer and admin tools.
+- Inspecting API responses, webhook payloads, logs or config in developer and admin tools.
 - When the data is large or nested and people need to find a key or copy a path.
-- Use **ArcCodeBlock** to show a short, fixed JSON sample, and **TreeView** for non-JSON hierarchies such as files.
+- Use **CodeBlock** to show a short, fixed JSON sample, and **TreeView** for non-JSON hierarchies such as files.
 
 ## Usage
 ```js
 const { JsonViewer } = window.Arcade;
 
 h(JsonViewer, {
-  data: run,
-  rootName: "run",
-  label: "Run payload",
-  defaultExpanded: ["run", "run.usage"],
+  data: session,
+  rootName: "session",
+  label: "OpsisID session payload",
+  defaultExpanded: ["session", "session.checks"],
   maxHeight: 320,
   onCopy: ({ kind, path }) => toast(`Copied ${kind} of ${path}`)
 });
@@ -25,7 +25,7 @@ h(JsonViewer, {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` | `unknown` | — (required) | Any JSON-compatible value. |
-| `rootName` | `string` | `"root"` | Name of the root in paths, e.g. `run.tools[0].name`. |
+| `rootName` | `string` | `"root"` | Name of the root in paths, e.g. `session.checks[0].type`. |
 | `defaultExpandDepth` | `number` | `1` | Levels open on first render when `defaultExpanded` is not set. |
 | `expanded` / `defaultExpanded` / `onExpandedChange` | `string[]` / `string[]` / `(paths) => void` | — | Open branches by path, controlled or uncontrolled. |
 | `searchable` | `boolean` | `true` | Show the search field. |
@@ -42,5 +42,3 @@ h(JsonViewer, {
 - Search highlights every match and opens the branches that hold them; expand-all and collapse-all buttons sit beside the field.
 - Value colours are tuned separately for light and dark themes; rows unfold one by one, instant under reduced motion.
 - Forwards a ref to the root `div`.
-
-Source: arc-library `registry/components/json-viewer`

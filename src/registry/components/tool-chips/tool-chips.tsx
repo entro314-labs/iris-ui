@@ -45,62 +45,63 @@ const DEFAULT_LABELS: ToolChipsLabels = {
   more: "+2 more",
 };
 
+/* docs-bot@agent working in a notdocs project */
 const ROWS: ToolStep[] = [
   {
-    icon: "think", label: "Thinking", chip: "Planning the churn schedule…", mono: false, detailMono: false,
+    icon: "think", label: "Thinking", chip: "Planning the search panel…", mono: false, detailMono: false,
     detail: [
-      { text: "Weekend demand carries pistachio, so it churns first." },
-      { text: "Batch capacity leaves two evening freezer windows." },
+      { text: "The Search spec is in review, so the panel follows it." },
+      { text: "Only specs and decisions need to show in results." },
     ],
   },
   {
-    icon: "write", label: "Write 204 lines", chip: "ChurnSchedule.tsx", mono: true, detailMono: true,
+    icon: "write", label: "Write 204 lines", chip: "SearchPanel.tsx", mono: true, detailMono: true,
     detail: [
-      { text: "+ const windows = slots.filter((s) => s.temp <= -12)", tone: "add" },
-      { text: "+ return schedule(windows, { hero: \"pistachio\" })", tone: "add" },
+      { text: "+ const results = docs.filter((doc) => doc.type === \"spec\")", tone: "add" },
+      { text: "+ return group(results, { by: \"status\" })", tone: "add" },
     ],
   },
   {
-    icon: "run", label: "Rebuild and verify", chip: "npm run freeze", mono: true, detailMono: true,
+    icon: "run", label: "Rebuild and verify", chip: "npm run check", mono: true, detailMono: true,
     detail: [
       { text: "✓ built in 1.2s" },
       { text: "✓ 34 checks passed" },
     ],
   },
   {
-    icon: "read", label: "Read image", chip: "flavor-chart.png", mono: true, detailMono: false,
+    icon: "read", label: "Read image", chip: "search-wireframe.png", mono: true, detailMono: false,
     detail: [
-      { text: "1280 × 720 · line chart, three summers." },
-      { text: "Mint chip trends up 12% through July." },
+      { text: "1280 × 720 · wireframe, three panels." },
+      { text: "The query bar sits above the results list." },
     ],
   },
 ];
 
 const DIFFS: ToolDiff[] = [
-  { file: "flavors.css", add: 13, del: 0 },
-  { file: "ChurnSchedule.tsx", add: 74, del: 41 },
-  { file: "menu.ts", add: 8, del: 2 },
+  { file: "search.css", add: 13, del: 0 },
+  { file: "SearchPanel.tsx", add: 74, del: 41 },
+  { file: "search.md", add: 8, del: 2 },
 ];
 
 /* hovering a file chip opens its diff — green added, red removed */
 const DIFF_LINES: Record<string, ToolDiffLine[]> = {
-  "flavors.css": [
-    { text: ".scoop-card {", tone: "ctx" },
+  "search.css": [
+    { text: ".search-panel {", tone: "ctx" },
     { text: "  gap: 14px;", tone: "del" },
     { text: "  gap: 12px;", tone: "add" },
     { text: "  container-type: inline-size;", tone: "add" },
     { text: "}", tone: "ctx" },
   ],
-  "ChurnSchedule.tsx": [
-    { text: "const slots = coldSlots(week);", tone: "ctx" },
-    { text: "const windows = slots;", tone: "del" },
-    { text: "const windows = slots.filter(", tone: "add" },
-    { text: "  (s) => s.temp <= -12,", tone: "add" },
+  "SearchPanel.tsx": [
+    { text: "const docs = await listDocuments(project);", tone: "ctx" },
+    { text: "const results = docs;", tone: "del" },
+    { text: "const results = docs.filter(", tone: "add" },
+    { text: "  (doc) => doc.type === \"spec\",", tone: "add" },
     { text: ");", tone: "add" },
   ],
-  "menu.ts": [
-    { text: "export const hero = \"mint-chip\";", tone: "del" },
-    { text: "export const hero = \"pistachio\";", tone: "add" },
+  "search.md": [
+    { text: "status: draft", tone: "del" },
+    { text: "status: review", tone: "add" },
   ],
 };
 
@@ -160,7 +161,8 @@ export default function ToolChips({
   const toggleRow = (label: string) =>
     setOpenRows((current) => {
       const next = new Set(current);
-      next.has(label) ? next.delete(label) : next.add(label);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
       onToggleRow?.(label, next.has(label));
       return next;
     });
@@ -194,7 +196,7 @@ export default function ToolChips({
           {steps.slice(0, step).map((row) => {
             const rowOpen = openRows.has(row.label);
             return (
-            <div key={row.label} style={{ animation: "fade-up 300ms cubic-bezier(0.23,1,0.32,1) both" }}>
+            <div key={row.label} className="animate-tool-chips-row-in">
               <button
                 type="button"
                 aria-expanded={rowOpen}
@@ -266,10 +268,10 @@ export default function ToolChips({
                 aria-label={`Show diff for ${d.file}`}
                 onFocus={openPreview(d.file)}
                 onBlur={closePreview(d.file)}
-                className="inline-flex h-7 max-w-full items-center gap-2 rounded-chip
+                className="inline-flex h-7 max-w-full animate-tool-chips-chip-in items-center gap-2 rounded-chip
                   bg-surface px-2 font-mono text-[11.5px] text-ink shadow-btn
                   transition-colors duration-100 hover:bg-hover"
-                style={{ animation: `pop-in 250ms cubic-bezier(0.23,1,0.32,1) ${i * 80}ms both` }}
+                style={{ animationDelay: `${i * 80}ms` }}
               >
                 <span className="min-w-0 truncate">{d.file}</span>
                 <span className="shrink-0 text-green tabular-nums">+{d.add}</span>
@@ -280,10 +282,10 @@ export default function ToolChips({
           ))}
           <button
             type="button"
-            className="inline-flex h-7 items-center rounded-chip px-1.5 font-mono text-[11.5px] text-ink-3
+            className="inline-flex h-7 animate-tool-chips-more-in items-center rounded-chip px-1.5 font-mono text-[11.5px] text-ink-3
               underline decoration-transparent underline-offset-2 transition-colors duration-100
               hover:text-ink-2 hover:decoration-current"
-            style={{ animation: `fade-in 300ms ease-out ${diffs.length * 80}ms both` }}
+            style={{ animationDelay: `${diffs.length * 80}ms` }}
           >
             {copy.more}
           </button>
@@ -293,12 +295,11 @@ export default function ToolChips({
       </div>
       {preview && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed z-50 w-72 overflow-hidden rounded-[10px] bg-surface shadow-overlay"
+          className="fixed z-50 w-72 animate-tool-chips-preview-in overflow-hidden rounded-[10px] bg-surface shadow-overlay"
           style={{
             left: preview.x,
             top: preview.top,
             bottom: preview.bottom,
-            animation: "pop-in 160ms cubic-bezier(0.23,1,0.32,1) both",
             transformOrigin: preview.top === undefined ? "bottom left" : "top left",
           }}
         >

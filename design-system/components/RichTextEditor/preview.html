@@ -14,15 +14,15 @@
 <script>
   var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
   var DOC = [
-    '## Release notes',
+    '## notdocs 1.5.0',
     '',
-    'This week we shipped **shared agents** for Team plans and a faster search index.',
+    'This release adds **print preview** to every page and a workspace that fits a phone.',
     '',
-    '- Agents can be shared with a link',
-    '- Search results arrive in under 200 ms',
-    '- New `usage.export` endpoint for admins',
+    '- Print or save any page as PDF',
+    '- Custom domains: a change shows at once',
+    '- Agents edit over MCP as `claude-code@agent`',
     '',
-    '> Rolling out to all workspaces by Friday.'
+    '> Out on 30 Sep 2026 for every workspace.'
   ].join('\n');
   /* Selects a phrase so the floating format toolbar shows. */
   function selectText(root, phrase) {
@@ -40,12 +40,12 @@
         if (!el) return;
         el.spellcheck = false;
         ref.current.focus();
-        setTimeout(function () { selectText(el, 'shared'); }, 250);
-        setTimeout(function () { selectText(el, 'shared agents'); }, 600);
+        setTimeout(function () { selectText(el, 'print'); }, 250);
+        setTimeout(function () { selectText(el, 'print preview'); }, 600);
       }, 200);
       return function () { clearTimeout(id); };
     }, []);
-    return h('div', { className: 'ax-frame' }, h(A.RichTextEditor, { ref: ref, 'aria-label': 'Post body', placeholder: 'Write your update', defaultMarkdown: DOC }));
+    return h('div', { className: 'ax-frame' }, h(A.RichTextEditor, { ref: ref, 'aria-label': 'Changelog entry', placeholder: 'Write the changelog entry', defaultMarkdown: DOC }));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('span', { className: 'ax-label' }, 'Markdown content with a selection and the floating toolbar'), h(Demo)));
 </script>

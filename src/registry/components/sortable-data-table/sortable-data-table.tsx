@@ -5,7 +5,7 @@ import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject
 import { ArrowUp } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Transition, type Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./sortable-data-table.module.css";
+import { cn } from "@/lib/utils";
 
 export type SortDirection = "asc" | "desc";
 export type SortState = { key: string; direction: SortDirection };
@@ -40,6 +40,13 @@ export type SortableDataTableProps<T extends Record<string, unknown>> = {
 };
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+/** Readable text for any cell value: primitives as written, dates in local form, other values as JSON. */
+function text(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") return String(value);
+  if (value instanceof Date) return value.toString();
+  return JSON.stringify(value) ?? "";
+}
 const isEmpty = (value: unknown) => value == null || value === "";
 const comparable = (value: unknown) => value instanceof Date ? value.getTime() : value;
 const blur = (px: number) => `blur(${px}px)`;
@@ -54,10 +61,16 @@ const rise: Variants = {
 };
 /** Reduced motion keeps the same properties as rise (no travel, no blur) so the server and a reduced-motion client render identical styles. */
 const fade: Variants = { enter: { opacity: 0, y: "0em", filter: blur(0) }, shown: { opacity: 1, y: "0em", filter: blur(0), transition: instant }, gone: { opacity: 0, y: "0em", filter: blur(0), transition: instant } };
-/** Check and dash share three points, so the header box morphs between all and some. */
 const checkPath = "M4.25 9.25 L7.25 12.25 L13.75 5.75";
 const dashPath = "M4.75 9 L9 9 L13.25 9";
 
+/* Below 620px the table folds: the header becomes a scrolling strip of sort controls, so sorting stays one tap away on a phone,
+ * and each row folds into two lines, the first column with its number, then the remaining details. */
+/** Cells are opaque so rows passing each other during a sort cover one another cleanly instead of blending text. */
+const cell = cn("bg-(--cell-fill) transition-[background-color,color] duration-standard ease-standard [--cell-base:var(--surface)] [--cell-fill:var(--cell-base)] motion-reduce:transition-none!", "max-[620px]:block max-[620px]:h-auto max-[620px]:border-0 max-[620px]:p-0 max-[620px]:bg-transparent");
+const rowFold = "max-[620px]:relative max-[620px]:flex max-[620px]:w-full max-[620px]:min-h-16 max-[620px]:box-border max-[620px]:flex-wrap max-[620px]:items-baseline max-[620px]:content-center max-[620px]:gap-x-2 max-[620px]:gap-y-0.5 max-[620px]:border-b max-[620px]:border-line-soft max-[620px]:bg-(--row-fill) max-[620px]:px-4 max-[620px]:py-2.5 max-[620px]:[--row-fill:var(--surface)] max-[620px]:transition-[background-color] max-[620px]:duration-standard max-[620px]:ease-standard max-[620px]:last:border-b-0 max-[620px]:after:order-1 max-[620px]:after:basis-full max-[620px]:after:content-['']";
+const numericCell = "text-right tabular-nums";
+/** Check and dash share three points, so the header box morphs between all and some. */
 /** Text that changes in place. The slot eases to the new width, so the words beside it never jump. */
 function Swap({ value, direction, reduced, className }: { value: string; direction: number; reduced: boolean; className?: string }) {
   const inner = useRef<HTMLSpanElement>(null);
@@ -76,10 +89,10 @@ function Swap({ value, direction, reduced, className }: { value: string; directi
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  return <motion.span className={[styles.swap, className].filter(Boolean).join(" ")} style={{ width }}>
-    <span ref={inner} className={styles.swapInner}>
+  return <motion.span className={cn("inline-block", className)} style={{ width }}>
+    <span ref={inner} className="relative inline-flex w-max">
       <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-        <motion.span key={value} className={styles.swapText} custom={direction} variants={reduced ? fade : rise} initial="enter" animate="shown" exit="gone">{value}</motion.span>
+        <motion.span key={value} className="inline-block whitespace-nowrap" custom={direction} variants={reduced ? fade : rise} initial="enter" animate="shown" exit="gone">{value}</motion.span>
       </AnimatePresence>
     </span>
   </motion.span>;
@@ -100,9 +113,9 @@ function SortGlyph({ active, descending, reduced }: { active: boolean; descendin
     state.active = active;
   }, [active, descending, reduced, rotate]);
   const transition: Transition = reduced ? instant : active ? { opacity: enter, filter: enter, scale: motionTokens.spring.snappy } : { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
-  return <span className={styles.sortIcon} aria-hidden="true">
-    <ArrowUp className={styles.sortHint} size={16} strokeWidth={1.75} />
-    <motion.span className={styles.sortArrow} style={{ rotate }} initial={false} animate={active ? { opacity: 1, scale: 1, filter: blur(0) } : { opacity: 0, scale: .6, filter: blur(motionTokens.blur.subtle) }} transition={transition}><ArrowUp size={16} strokeWidth={1.75} /></motion.span>
+  return <span className="relative grid size-4 flex-none place-items-center" aria-hidden="true">
+    <ArrowUp className={cn("absolute inset-0 grid place-items-center text-ink-3 opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none!", !active && "group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60")} size={16} strokeWidth={1.75} />
+    <motion.span className="absolute inset-0 grid place-items-center text-ink" style={{ rotate }} initial={false} animate={active ? { opacity: 1, scale: 1, filter: blur(0) } : { opacity: 0, scale: .6, filter: blur(motionTokens.blur.subtle) }} transition={transition}><ArrowUp size={16} strokeWidth={1.75} /></motion.span>
   </span>;
 }
 
@@ -112,11 +125,12 @@ function SelectBox({ checked, mixed = false, label, nav, reduced, onToggle, inpu
   const on = checked || mixed;
   useLayoutEffect(() => { if (ref.current) ref.current.indeterminate = mixed; }, [mixed, ref]);
   const opacity: Transition = { duration: on ? motionTokens.duration.instant : motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
-  return <label className={styles.selectHit}>
-    <input ref={ref} type="checkbox" className={styles.selectInput} checked={checked} aria-label={label} data-nav={nav} onChange={event => onToggle((event.nativeEvent as MouseEvent).shiftKey === true)} />
-    <span className={styles.selectBox} data-on={on || undefined} aria-hidden="true">
-      <motion.span className={styles.selectFill} initial={false} animate={{ opacity: on ? 1 : 0, scale: on ? 1 : .6 }} transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity }} />
-      <svg className={styles.selectMark} viewBox="0 0 18 18" fill="none" focusable="false">
+  return <label className={cn("group/select relative flex h-11 w-full cursor-pointer items-center", nav === "head" ? "max-[620px]:h-8" : "max-[620px]:justify-center")}>
+    <input ref={ref} type="checkbox" className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0" checked={checked} aria-label={label} data-nav={nav} onChange={event => onToggle((event.nativeEvent as MouseEvent).shiftKey === true)} />
+    {/* The native checkbox is hidden, so its keyboard focus outline is drawn on the visible box. */}
+    <span className={cn("pointer-events-none relative block size-[18px] flex-none rounded-[5px] border bg-surface text-control-glyph [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] peer-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] peer-focus-visible:outline-offset-2 peer-active:[transform:scale(.95)] peer-active:[transition:border-color_var(--duration-fast)_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:transition-none! motion-reduce:peer-active:[transform:none]", on ? "border-control-on" : "border-line-strong group-hover/select:border-ink-3")} data-on={on || undefined} aria-hidden="true">
+      <motion.span className="absolute -inset-px rounded-[inherit] bg-control-on" initial={false} animate={{ opacity: on ? 1 : 0, scale: on ? 1 : .6 }} transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity }} />
+      <svg className="absolute -inset-px size-[18px] overflow-visible" viewBox="0 0 18 18" fill="none" focusable="false">
         <motion.path initial={false} animate={{ d: mixed ? dashPath : checkPath, pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={reduced ? { duration: 0 } : { d: motionTokens.spring.morph, pathLength: motionTokens.spring.snappy, opacity }} stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -140,7 +154,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
       const right = comparable(b.row[sort.key]);
       // Empty values stay at the bottom in both directions.
       if (isEmpty(left) || isEmpty(right)) return isEmpty(left) === isEmpty(right) ? a.index - b.index : isEmpty(left) ? 1 : -1;
-      const result = typeof left === "number" && typeof right === "number" ? left - right : collator.compare(String(left), String(right));
+      const result = typeof left === "number" && typeof right === "number" ? left - right : collator.compare(text(left), text(right));
       return (sort.direction === "asc" ? result : -result) || a.index - b.index;
     }).map(entry => entry.row);
   }, [rows, sort]);
@@ -266,46 +280,71 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     next.focus();
   }
 
-  return <div className={styles.wrapper} onKeyDown={onKeyDown}>
-    <div className={styles.scroller}>
-      {band ? <span className={styles.band} style={{ left: band.left, width: band.width }} aria-hidden="true" /> : null}
-      <table ref={tableRef} role="table" className={styles.table} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined}>
-        <caption>{caption}</caption>
+  /** Selected rows take an accent tint; pointing at a row deepens whatever fill it has. */
+  const fill = (selected: boolean) => selected
+    ? "[--cell-fill:color-mix(in_oklab,var(--accent)_8%,var(--cell-base))] group-hover/row:[--cell-fill:color-mix(in_oklab,var(--accent)_11%,var(--cell-base))]"
+    : "group-hover/row:[--cell-fill:color-mix(in_oklab,var(--ink)_3%,var(--cell-base))]";
+  /** On a phone the sorted value lifts to full contrast, echoing the tinted column on wider screens. */
+  const foldedCell = (columnIndex: number, isNumeric: boolean, sorted: boolean) => {
+    if (columnIndex === 0) return "max-[620px]:order-0 max-[620px]:flex-[1_1_0] max-[620px]:text-sm/[inherit] max-[620px]:font-medium max-[620px]:text-ink";
+    if (isNumeric && columns.slice(0, columnIndex).some(column => numeric.has(column.key))) return "max-[620px]:order-2 max-[620px]:ml-0 max-[620px]:pl-0 max-[620px]:text-xs/[inherit] max-[620px]:text-ink-2";
+    if (isNumeric) return "max-[620px]:order-0 max-[620px]:flex-none max-[620px]:ml-auto max-[620px]:pl-2 max-[620px]:text-sm/[inherit] max-[620px]:text-ink";
+    return sorted ? "max-[620px]:text-ink" : "";
+  };
+
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- delegates arrow keys between the header controls and row checkboxes, and Escape to clear
+  return <div className="relative w-full max-w-full min-w-0 overflow-hidden rounded-control border border-line bg-surface font-body text-ink [--column-tint:var(--hover)]" onKeyDown={onKeyDown}>
+    <div className="relative overflow-x-auto overscroll-x-contain max-[620px]:overflow-visible">
+      {band ? <span className="pointer-events-none absolute inset-y-0 bg-(--column-tint) max-[620px]:hidden" style={{ left: band.left, width: band.width }} aria-hidden="true" /> : null}
+      {/* The explicit table roles are deliberate: below 620px the table, rows and cells are laid out as blocks and flex rows, which strips their implicit roles. */}
+      {/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role, jsx-a11y/prefer-tag-over-role */}
+      <table ref={tableRef} role="table" className={cn("relative z-1 w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm leading-body tracking-body", widths && "table-fixed", "max-[620px]:block max-[620px]:min-w-0 max-[620px]:max-w-full")} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined}>
+        <caption className="sr-only">{caption}</caption>
         <colgroup>
-          {selectable ? <col className={styles.selectCol} /> : null}
+          {selectable ? <col className="w-11" /> : null}
           {columns.map((column, index) => <col key={column.key} style={{ width: column.width !== undefined ? (typeof column.width === "number" ? `${column.width}px` : column.width) : widths && index > 0 ? `${widths[column.key]}%` : undefined }} />)}
         </colgroup>
-        <thead role="rowgroup"><tr role="row">
-          {selectable ? <th scope="col" role="columnheader" className={styles.selectCell}><SelectBox inputRef={selectAllRef} checked={allSelected} mixed={selectedCount > 0 && !allSelected} label="Select all rows" nav="head" reduced={reduced} onToggle={() => commit(allSelected ? new Set() : new Set(keys))} /></th> : null}
+        <thead role="rowgroup" className={"max-[620px]:block"}><tr role="row" className={"max-[620px]:flex max-[620px]:items-center max-[620px]:gap-1 max-[620px]:overflow-x-auto max-[620px]:border-b max-[620px]:border-line max-[620px]:px-2 max-[620px]:py-1 max-[620px]:[scrollbar-width:none] max-[620px]:[&::-webkit-scrollbar]:hidden"}>
+          {/* On a phone select all stays pinned while the sort controls scroll beneath it; once the strip scrolls, a fade off the pinned cell hides the
+              word sliding under it. Browsers without scroll-driven animations would play the fade once and leave it on, so they keep it off. */}
+          {selectable ? <th scope="col" role="columnheader" className={cn(cell, "h-11 w-11 border-b border-line py-0 pr-0 pl-4", "max-[620px]:sticky max-[620px]:-left-2 max-[620px]:z-1 max-[620px]:-ml-2 max-[620px]:w-10 max-[620px]:bg-surface max-[620px]:py-0 max-[620px]:pr-0 max-[620px]:pl-3 max-[620px]:after:pointer-events-none max-[620px]:after:absolute max-[620px]:after:inset-y-0 max-[620px]:after:left-full max-[620px]:after:w-9 max-[620px]:after:bg-[linear-gradient(to_right,var(--surface)_45%,transparent)] max-[620px]:after:opacity-0 max-[620px]:after:content-['']", "max-[620px]:supports-[animation-timeline:scroll()]:after:animate-sortable-data-table-strip-fade max-[620px]:supports-[animation-timeline:scroll()]:after:[animation-timeline:scroll(nearest_inline)]! max-[620px]:supports-[animation-timeline:scroll()]:after:[animation-range:0_24px]!")}><SelectBox inputRef={selectAllRef} checked={allSelected} mixed={selectedCount > 0 && !allSelected} label="Select all rows" nav="head" reduced={reduced} onToggle={() => commit(allSelected ? new Set() : new Set(keys))} /></th> : null}
           {columns.map((column, index) => {
             const active = sort?.key === column.key;
             const sortable = column.sortable !== false;
-            return <th key={column.key} scope="col" role="columnheader" data-key={column.key} data-primary={index === 0 || undefined} data-sorted={active || undefined} data-numeric={numeric.has(column.key) || undefined} data-sortable={sortable || undefined} aria-sort={!sortable ? undefined : active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
-              {sortable ? <button className={styles.sortButton} type="button" data-nav="head" onClick={() => sortBy(column)} aria-label={`Sort by ${column.label}${active ? `, currently ${sort.direction === "asc" ? "ascending" : "descending"}` : ""}`}>
-                <span className={styles.sortInner}><span>{column.label}</span><SortGlyph active={active} descending={active && sort.direction === "desc"} reduced={reduced} /></span>
+            const isNumeric = numeric.has(column.key);
+            return <th key={column.key} scope="col" role="columnheader" className={cn(cell, "h-11 border-b border-line px-4 text-left text-sm/[inherit] font-medium whitespace-nowrap", active ? "text-ink [--cell-base:var(--column-tint)]" : "text-ink-3", sortable && "p-0", isNumeric && numericCell, selectable && index === 0 && !sortable && "pl-2")} data-key={column.key} data-primary={index === 0 || undefined} data-sorted={active || undefined} data-numeric={isNumeric || undefined} data-sortable={sortable || undefined} aria-sort={!sortable ? undefined : active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
+              {sortable ? <button className={cn("group/sort flex h-11 w-full cursor-pointer items-center justify-start border-0 bg-transparent px-4 [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none!", isNumeric && "justify-end", selectable && index === 0 && "pl-2", "max-[620px]:h-8 max-[620px]:w-auto max-[620px]:rounded-control max-[620px]:px-2.5 max-[620px]:transition-[background-color,color] max-[620px]:duration-standard max-[620px]:ease-standard max-[620px]:focus-visible:[--focus-outline-offset:1px]", active && "max-[620px]:bg-hover")} type="button" data-nav="head" onClick={() => sortBy(column)} aria-label={`Sort by ${column.label}${active ? `, currently ${sort.direction === "asc" ? "ascending" : "descending"}` : ""}`}>
+                {/* Right-aligned columns lead with the arrow so the label lines up with the digits below it. */}
+                <span className={cn("inline-flex items-center gap-1.5 rounded-control transition-[color] duration-fast ease-standard group-hover/sort:text-ink motion-reduce:transition-none!", isNumeric && "flex-row-reverse max-[620px]:flex-row")}><span>{column.label}</span><SortGlyph active={active} descending={active && sort.direction === "desc"} reduced={reduced} /></span>
               </button> : column.label}
             </th>;
           })}
         </tr></thead>
-        <tbody role="rowgroup">{sortedRows.length ? sortedRows.map((row, index) => {
+        <tbody role="rowgroup" className={"max-[620px]:block max-[620px]:w-full"}>{sortedRows.length ? sortedRows.map((row, index) => {
           const key = keys[index]!;
           const selected = selectable && selection.has(key);
-          return <motion.tr key={key} role="row" layout={reduced ? false : "position"} layoutDependency={order} transition={motionTokens.spring.smooth} data-selected={selected || undefined} onClick={event => onRowClick(event, key)} onMouseDown={event => { if (selectable && event.shiftKey) event.preventDefault(); }}>
-            {selectable ? <td role="cell" className={styles.selectCell}><SelectBox checked={selected} label={`Select ${String(row[columns[0]?.key as string] ?? key)}`} nav="row" reduced={reduced} onToggle={extend => toggleRow(key, extend)} /></td> : null}
-            {columns.map((column, columnIndex) => <td key={column.key} role="cell" data-label={column.label} data-primary={columnIndex === 0 || undefined} data-sorted={sort?.key === column.key || undefined} data-numeric={numeric.has(column.key) || undefined}>{column.render ? column.render(row[column.key], row) : String(row[column.key] ?? "–")}</td>)}
+          return <motion.tr key={key} role="row" className={cn("group/row motion-reduce:transition-none!", selectable && "cursor-pointer [-webkit-tap-highlight-color:transparent]", rowFold, selectable && "max-[620px]:pl-11", selected ? "max-[620px]:[--row-fill:color-mix(in_oklab,var(--accent)_8%,var(--surface))] max-[620px]:hover:[--row-fill:color-mix(in_oklab,var(--accent)_11%,var(--surface))]" : "max-[620px]:hover:[--row-fill:color-mix(in_oklab,var(--ink)_3%,var(--surface))]")} layout={reduced ? false : "position"} layoutDependency={order} transition={motionTokens.spring.smooth} data-selected={selected || undefined} onClick={event => onRowClick(event, key)} onMouseDown={event => { if (selectable && event.shiftKey) event.preventDefault(); }}>
+            {selectable ? <td role="cell" className={cn(cell, "h-[52px] w-11 border-b border-line-soft py-0 pr-0 pl-4 align-middle group-last/row:border-b-0", fill(selected), "max-[620px]:absolute max-[620px]:inset-y-0 max-[620px]:left-1 max-[620px]:flex max-[620px]:w-9 max-[620px]:items-center max-[620px]:p-0")}><SelectBox checked={selected} label={`Select ${text(row[columns[0]?.key as string] ?? key)}`} nav="row" reduced={reduced} onToggle={extend => toggleRow(key, extend)} /></td> : null}
+            {columns.map((column, columnIndex) => {
+              const sorted = sort?.key === column.key;
+              const isNumeric = numeric.has(column.key);
+              return <td key={column.key} role="cell" className={cn(cell, "h-[52px] border-b border-line-soft px-4 align-middle font-normal wrap-anywhere text-ink group-last/row:border-b-0", sorted && "[--cell-base:var(--column-tint)]", isNumeric && numericCell, selectable && columnIndex === 0 && "pl-2", fill(selected), "max-[620px]:order-2 max-[620px]:min-w-0 max-[620px]:text-left max-[620px]:text-xs/[inherit] max-[620px]:text-ink-2", foldedCell(columnIndex, isNumeric, sorted))} data-label={column.label} data-primary={columnIndex === 0 || undefined} data-sorted={sorted || undefined} data-numeric={isNumeric || undefined}>{column.render ? column.render(row[column.key], row) : text(row[column.key] ?? "–")}</td>;
+            })}
           </motion.tr>;
-        }) : <tr role="row"><td role="cell" className={styles.empty} colSpan={columns.length + (selectable ? 1 : 0)}>{emptyMessage}</td></tr>}</tbody>
+        }) : <tr role="row" className={cn("group/row", rowFold, "max-[620px]:hover:[--row-fill:color-mix(in_oklab,var(--ink)_3%,var(--surface))]")}><td role="cell" className={cn(cell, "h-[120px] border-b border-line-soft px-4 text-center align-middle text-ink-3 group-last/row:border-b-0", "max-[620px]:h-auto max-[620px]:flex-[1_0_100%] max-[620px]:px-0 max-[620px]:py-6")} colSpan={columns.length + (selectable ? 1 : 0)}>{emptyMessage}</td></tr>}</tbody>
       </table>
+      {/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role, jsx-a11y/prefer-tag-over-role */}
     </div>
-    {selectable ? <div className={styles.footer}>
-      <span className={styles.srOnly}>{shownCount} {noun}</span>
-      <span className={styles.count} data-active={selectedCount > 0 || undefined} aria-hidden="true">
-        <Swap className={styles.number} value={String(shownCount)} direction={countDirection} reduced={reduced} />
+    {selectable ? <div className="flex h-11 items-center justify-between gap-3 border-t border-line pr-2 pl-4 text-sm leading-body tracking-body text-ink-3">
+      <span className="sr-only">{shownCount} {noun}</span>
+      <span className={cn("inline-flex min-w-0 items-baseline gap-[.28em] whitespace-nowrap transition-[color] duration-standard ease-standard motion-reduce:transition-none!", selectedCount > 0 && "text-ink")} data-active={selectedCount > 0 || undefined} aria-hidden="true">
+        <Swap className="tabular-nums" value={String(shownCount)} direction={countDirection} reduced={reduced} />
         <Swap value={noun} direction={selectedCount ? 1 : -1} reduced={reduced} />
       </span>
-      <AnimatePresence initial={false}>{selectedCount ? <motion.button key="clear" type="button" className={styles.clear} data-clear="" onClick={clearSelection} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, filter: blur(motionTokens.blur.soft) }} animate={{ opacity: 1, scale: 1, filter: blur(0) }} exit={reduced ? { opacity: 0, transition: instant } : { opacity: 0, scale: .98, filter: blur(motionTokens.blur.subtle), transition: leave }} transition={reduced ? instant : enter} whileTap={reduced ? undefined : { scale: .97, transition: { duration: motionTokens.duration.instant } }}>Clear selection</motion.button> : null}</AnimatePresence>
+      <AnimatePresence initial={false}>{selectedCount ? <motion.button key="clear" type="button" className="h-[30px] flex-none cursor-pointer rounded-control border-0 bg-transparent px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover motion-reduce:transition-none!" data-clear="" onClick={clearSelection} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, filter: blur(motionTokens.blur.soft) }} animate={{ opacity: 1, scale: 1, filter: blur(0) }} exit={reduced ? { opacity: 0, transition: instant } : { opacity: 0, scale: .98, filter: blur(motionTokens.blur.subtle), transition: leave }} transition={reduced ? instant : enter} whileTap={reduced ? undefined : { scale: .97, transition: { duration: motionTokens.duration.instant } }}>Clear selection</motion.button> : null}</AnimatePresence>
     </div> : null}
-    <p className={styles.srOnly} role="status">{announcement}</p>
+    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
+    <p className="sr-only" role="status">{announcement}</p>
   </div>;
 }
 
