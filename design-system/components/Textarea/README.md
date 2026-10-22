@@ -9,7 +9,7 @@ A labelled multiline text field for notes, prompts and descriptions, with helper
 
 ## Usage
 ```js
-const { Textarea } = window.Arcade;
+const { Textarea } = window.Iris;
 const MAX = 280;
 function PromptField() {
   const [text, setText] = React.useState("");

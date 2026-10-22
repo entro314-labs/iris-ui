@@ -9,7 +9,7 @@ Layered streams on a wiggle baseline that show how a mix of parts changes over t
 
 ## Usage
 ```js
-const { Streamgraph } = window.Arcade;
+const { Streamgraph } = window.Iris;
 
 const series = [
   { key: 'en', label: 'English' },

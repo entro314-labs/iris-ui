@@ -9,7 +9,7 @@ Reveals a short headline or sentence once as it mounts: each word rises out of i
 
 ## Usage
 ```jsx
-const { TextReveal } = window.Arcade;
+const { TextReveal } = window.Iris;
 
 <TextReveal as="h1" className="hero-title" text={"On brand. Fact-checked.\nPublished."} />
 <TextReveal as="p" delay={0.35} text="Polaris writes from what your team has approved." />

@@ -9,7 +9,7 @@ The account menu behind a person's avatar in an app's top bar: identity header, 
 
 ## Usage
 ```jsx
-const { UserMenu } = window.Arcade;
+const { UserMenu } = window.Iris;
 
 <UserMenu
   user={{ name: "Katerina Vlachou", email: "katerina@studio.example", plan: "Team" }}

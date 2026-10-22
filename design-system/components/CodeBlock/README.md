@@ -10,7 +10,7 @@ A framed code sample with a file header, lightweight syntax colouring and a copy
 
 ## Usage
 ```js
-const { CodeBlock } = window.Arcade;
+const { CodeBlock } = window.Iris;
 
 h(CodeBlock, {
   filename: "fairrent-score.json",

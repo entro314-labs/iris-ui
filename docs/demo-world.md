@@ -1,6 +1,6 @@
 # Demo world
 
-Reference content for rewriting Arcade's component demos. Every demo that used a fictional company (Creamery Ops, Halden, Northwind, Quill, Brightline, ice-cream flavours, generic SaaS metrics) should draw from the owner's own products below instead.
+Reference content for rewriting Iris UI's component demos. Every demo that used a fictional company (Creamery Ops, Halden, Northwind, Quill, Brightline, ice-cream flavours, generic SaaS metrics) should draw from the owner's own products below instead.
 
 Compiled 2026-10-22 from each product's repo: READMEs, landing copy, brand docs, English i18n strings, schemas, enums and seed data. Paths in "Sources" are relative to `~/DevFolder/My-Projects/` unless they start with `~/DevFolder/`. Earlier product research in `iso-figures/docs/projects/` was used as a lead and checked against the repos.
 
@@ -689,7 +689,7 @@ Accounts (stamps, verbatim): Gmail `oauth`, Outlook `oauth`, Any IMAP `imap · s
 
 **Brand rules:** calm, direct, second person; no fake urgency, no confetti, no exclamation marks. Marketing has no uppercase and no letter-spacing. One champagne accent (forest green in the Atelier theme). Instrument Serif (one weight, never bold), Inter Tight, Spline Sans Mono for counts, times and keys. Postal and theatrical idiom; "Nothing spins". Retired words: Hearth, ember, the Current. English.
 
-**Caveats:** inside the app the commands read "Archive" and "Snooze until…", not Done and Later. "Maya Lindholm" is close to the existing Arcade name "Maya Lindqvist"; avoid using both in one demo.
+**Caveats:** inside the app the commands read "Archive" and "Snooze until…", not Done and Later. "Maya Lindholm" is close to the existing Iris UI name "Maya Lindqvist"; avoid using both in one demo.
 
 ---
 
@@ -849,7 +849,7 @@ Contacts: "Chiara Bellandi, business editor, Il Mercato Quotidiano, Deliverable"
 
 ## 2. Cast
 
-Fictional people for avatars, assignees, authors, senders and comment threads. None appears in the product repos or the current Arcade demos (avoid Lena Ostrova, Mateo Alvarez, Maya Lindqvist, Oda Lindqvist, Sofia Ramirez, Theo Ramirez, which are already used). None is meant to be a real public figure. The owner's own name and email stay out.
+Fictional people for avatars, assignees, authors, senders and comment threads. None appears in the product repos or the current Iris UI demos (avoid Lena Ostrova, Mateo Alvarez, Maya Lindqvist, Oda Lindqvist, Sofia Ramirez, Theo Ramirez, which are already used). None is meant to be a real public figure. The owner's own name and email stay out.
 
 | Name | Initials | Based in | Role | Fits |
 |---|---|---|---|---|

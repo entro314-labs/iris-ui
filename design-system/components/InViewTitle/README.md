@@ -9,7 +9,7 @@ A section title that reveals itself once it scrolls into view, in one of five st
 
 ## Usage
 ```jsx
-const { InViewTitle } = window.Arcade;
+const { InViewTitle } = window.Iris;
 
 <InViewTitle text="Every contact. One record." />
 <InViewTitle variant="line" lines={["One Postgres", "per cell"]} text="One Postgres per cell" as="h3" />

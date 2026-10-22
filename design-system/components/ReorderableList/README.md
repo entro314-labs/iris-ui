@@ -9,7 +9,7 @@ A vertical list people reorder by dragging a handle or with the arrow keys, with
 
 ## Usage
 ```js
-const { ReorderableList } = window.Arcade;
+const { ReorderableList } = window.Iris;
 
 const [items, setItems] = useState([
   { id: "legal", title: "Legal pages", detail: "Reached" },

@@ -9,7 +9,7 @@ A range picker whose trigger grows into two months with presets, a stretching ra
 
 ## Usage
 ```js
-const { DateRangePicker } = window.Arcade;
+const { DateRangePicker } = window.Iris;
 
 const [range, setRange] = useState(null);
 h(DateRangePicker, {

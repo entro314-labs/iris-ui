@@ -10,7 +10,7 @@ A landing page hero that renders your own headline, description, actions, comman
 
 ## Usage
 ```js
-const { HeroSection } = window.Arcade;
+const { HeroSection } = window.Iris;
 
 h(HeroSection, {
   variant: 'split',

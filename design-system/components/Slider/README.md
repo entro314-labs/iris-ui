@@ -9,7 +9,7 @@ A single-value or range slider with a rolling readout, value bubble, optional ma
 
 ## Usage
 ```js
-const { Slider } = window.Arcade;
+const { Slider } = window.Iris;
 function RentFilter() {
   const [range, setRange] = React.useState([380, 620]);
   return h(Slider, {

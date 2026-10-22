@@ -9,7 +9,7 @@ A horizontal split view whose panes people resize by dragging the dividers betwe
 
 ## Usage
 ```js
-const { ResizablePanels, ResizablePanel } = window.Arcade;
+const { ResizablePanels, ResizablePanel } = window.Iris;
 
 h('div', { style: { height: 420 } },
   h(ResizablePanels, { label: 'Inbox layout', onLayoutChange: sizes => save(sizes) },

@@ -9,7 +9,7 @@ A designed full-screen minimal hero: very large type over a slowly drifting, gra
 
 ## Usage
 ```js
-const { HeroCadence } = window.Arcade;
+const { HeroCadence } = window.Iris;
 
 h(HeroCadence, {
   primaryAction: { label: 'Download for Mac', href: '/download' },

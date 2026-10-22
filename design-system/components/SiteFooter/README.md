@@ -10,7 +10,7 @@ A website footer in three layouts: link columns with a newsletter signup, a sing
 
 ## Usage
 ```js
-const { SiteFooter } = window.Arcade;
+const { SiteFooter } = window.Iris;
 
 h(SiteFooter, {
   variant: 'columns',

@@ -9,7 +9,7 @@ A threaded discussion with nested replies, reactions, @mentions, inline edit and
 
 ## Usage
 ```js
-const { CommentThread } = window.Arcade;
+const { CommentThread } = window.Iris;
 
 const me = { id: "myrto", name: "Myrto Lekka" };
 h(CommentThread, {

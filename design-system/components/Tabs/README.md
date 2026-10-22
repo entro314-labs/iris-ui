@@ -9,7 +9,7 @@ A tab list with a sliding selection that switches between related panels in the 
 
 ## Usage
 ```js
-const { Tabs, TabsList, TabsTrigger, TabsContent } = window.Arcade;
+const { Tabs, TabsList, TabsTrigger, TabsContent } = window.Iris;
 
 h(Tabs, { defaultValue: 'overview' },
   h(TabsList, { 'aria-label': 'Website settings' },

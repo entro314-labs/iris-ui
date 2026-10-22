@@ -9,7 +9,7 @@ A CRM-style AI spreadsheet of firm records with coloured tags, last-interaction 
 
 ## Usage
 ```js
-const { RecordsTable } = window.Arcade;
+const { RecordsTable } = window.Iris;
 
 h(RecordsTable, {
   rows: [

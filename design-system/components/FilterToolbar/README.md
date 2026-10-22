@@ -10,7 +10,7 @@ A row of removable filter chips with "Clear all" and an optional "Add filter" bu
 
 ## Usage
 ```js
-const { FilterToolbar } = window.Arcade;
+const { FilterToolbar } = window.Iris;
 
 const [filters, setFilters] = useState([{ id: "status", label: "Status", value: "Available" }]);
 h(FilterToolbar, {

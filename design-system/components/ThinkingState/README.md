@@ -9,7 +9,7 @@ An expandable agent trace — steps, reasoning, a web search or tool calls — t
 
 ## Usage
 ```js
-const { ThinkingState } = window.Arcade;
+const { ThinkingState } = window.Iris;
 
 h(ThinkingState, { variant: 'Steps', onSettled: () => showAnswer() });
 

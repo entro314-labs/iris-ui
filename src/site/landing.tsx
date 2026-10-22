@@ -149,17 +149,17 @@ function TextDemo() {
   );
 }
 
-/** The Arcade landing page: the design system's own blocks, wired to the component catalogue and the registry. */
+/** The Iris UI landing page: the design system's own blocks, wired to the component catalogue and the registry. */
 export function Landing({ count, foundationInstall }: { count: number; foundationInstall: string }) {
   const faq = [
     { question: "How do I add a component?", answer: "Run the shadcn CLI with the component's registry URL, for example npx shadcn@latest add followed by the URL on its page. The foundation (tokens, fonts, focus rules) comes along the first time.", category: "Getting started" },
-    { question: "Do I need Tailwind?", answer: "Only for the AI interface pieces and atoms, which are styled with Tailwind v4 utilities. The other components use CSS modules on the Arcade tokens and work without it.", category: "Getting started" },
+    { question: "Do I need Tailwind?", answer: "Yes, Tailwind v4. Every component is styled with utilities from the Iris UI theme, which the foundation brings along, so your own code can use the same names: bg-surface, text-ink-2, rounded-control.", category: "Getting started" },
     { question: "What is the difference between components and blocks?", answer: "A component does one job. A block combines several into a complete section, such as a header, a pricing table or a sign-in flow.", category: "Getting started" },
     { question: "Does motion respect reduced-motion settings?", answer: "Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.", category: "Accessibility" },
   ];
   return (
     <div className={C.page}>
-      <AnnouncementBar messages={[{ id: "registry", message: `Arcade: ${count} components and blocks, one token set, installable with shadcn.`, action: { label: "Browse the catalogue", href: "/components" } }]} />
+      <AnnouncementBar messages={[{ id: "registry", message: `Iris UI: ${count} components and blocks, one token set, installable with shadcn.`, action: { label: "Browse the catalogue", href: "/components" } }]} />
       <Header />
       <HeroSection
         variant="centered"

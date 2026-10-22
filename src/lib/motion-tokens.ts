@@ -1,4 +1,4 @@
-/** Motion presets (durations, easings, springs, staggers) every animated Arcade component reads. */
+/** Motion presets (durations, easings, springs, staggers) every animated Iris UI component reads. */
 export const motionTokens = {
   duration: { instant: 0.12, fast: 0.16, exit: 0.18, standard: 0.24, considered: 0.48 },
   ease: {

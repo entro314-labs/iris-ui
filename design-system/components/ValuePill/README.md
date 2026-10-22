@@ -9,7 +9,7 @@ A soft inline pill that sets off a plain value (a date, amount, name or count) i
 
 ## Usage
 ```js
-const { ValuePill } = window.Arcade;
+const { ValuePill } = window.Iris;
 
 h("p", null,
   "Renewal is due on ", h(ValuePill, null, "3 Nov"),

@@ -11,7 +11,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  var A = window.Iris, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
   function sized(name, type, bytes) { return new File([new Uint8Array(bytes)], name, { type: type }); }
   /* Simulated uploads: the invoice finishes, the floor plan holds mid-way so the progress bar stays visible. */
   function fakeUpload(file, o) {

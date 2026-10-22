@@ -9,7 +9,7 @@ A floating AI action bar attached beneath a highlighted passage, which rewrites 
 
 ## Usage
 ```js
-const { SelectionActions } = window.Arcade;
+const { SelectionActions } = window.Iris;
 
 h(SelectionActions, {
   text: {

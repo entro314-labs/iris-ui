@@ -10,7 +10,7 @@ A frequently asked questions section as a centered accordion, a topic rail besid
 
 ## Usage
 ```js
-const { FaqSection } = window.Arcade;
+const { FaqSection } = window.Iris;
 
 h(FaqSection, {
   variant: 'accordion',

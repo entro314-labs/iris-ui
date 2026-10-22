@@ -9,7 +9,7 @@ A labelled password input with an eye toggle whose slash draws across to reveal 
 
 ## Usage
 ```js
-const { PasswordField } = window.Arcade;
+const { PasswordField } = window.Iris;
 h(PasswordField, {
   label: "New password",
   autoComplete: "new-password",

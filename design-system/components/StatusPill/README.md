@@ -9,7 +9,7 @@ A small rounded pill with an optional leading dot that labels the state of a run
 
 ## Usage
 ```js
-const { StatusPill } = window.Arcade;
+const { StatusPill } = window.Iris;
 
 h(StatusPill, { tone: 'green' }, 'Ready');
 h(StatusPill, { tone: 'red' }, 'Failed');

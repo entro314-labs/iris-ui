@@ -9,7 +9,7 @@ A horizontal bar that shows how much of a known, measurable task is complete.
 
 ## Usage
 ```js
-const { Progress } = window.Arcade;
+const { Progress } = window.Iris;
 
 h(Progress, { label: 'Building the knowledge graph', value: 64, showValue: true });
 h(Progress, { label: 'Notes imported', value: 3, max: 9 });

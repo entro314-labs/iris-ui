@@ -9,7 +9,7 @@ A compact card for one number with its label, context line and an optional chang
 
 ## Usage
 ```js
-const { MetricCard } = window.Arcade;
+const { MetricCard } = window.Iris;
 
 h(MetricCard, { label: "Sessions", value: 1284, context: "This month, all purposes", change: "+12%" });
 h(MetricCard, { label: "Approval rate", value: 91, suffix: "%", context: "Last 30 days, all countries", change: "-2%" });

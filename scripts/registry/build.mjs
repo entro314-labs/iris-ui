@@ -1,12 +1,12 @@
 // Builds the shadcn registry from registry.json into public/r/<item>.json, plus public/r/registry.json as the index.
 //
-// Every file installs under one `arcade/` folder in the consumer's `components` alias (see src/site/install-path.ts).
-// Imports between Arcade files are rewritten to relative paths between those locations, so installed code never depends
+// Every file installs under one `iris/` folder in the consumer's `components` alias (see src/site/install-path.ts).
+// Imports between Iris UI files are rewritten to relative paths between those locations, so installed code never depends
 // on how the consumer maps `@/*`; `@components/` in a target resolves through the consumer's components.json.
 //
-// Dependencies are derived from the imports: npm packages become `dependencies`, and every item owning an Arcade file
+// Dependencies are derived from the imports: npm packages become `dependencies`, and every item owning an Iris UI file
 // that a file imports is added to `registryDependencies` (next to the ones registry.json lists, such as foundation). An
-// import of an Arcade file that no item owns fails the build.
+// import of an Iris UI file that no item owns fails the build.
 //
 // The public URL comes from REGISTRY_URL, else Vercel's production URL, else http://localhost:3000.
 import fs from "node:fs";
@@ -33,7 +33,7 @@ async function importsOf(file) {
   return Object.values(result.metafile.inputs).flatMap((input) => input.imports.map((i) => i.original ?? i.path));
 }
 
-/** The repo file an Arcade specifier points at, or null for an npm package. */
+/** The repo file an Iris UI specifier points at, or null for an npm package. */
 function resolveLocal(from, specifier) {
   let base;
   if (specifier.startsWith("@/")) base = path.posix.join("src", specifier.slice(2));
@@ -100,7 +100,7 @@ for (const item of reg.items) {
     title: item.title,
     description: item.description,
     ...(item.categories?.length ? { categories: item.categories } : {}),
-    ...(dependencies.size ? { dependencies: [...dependencies].sort() } : {}),
+    ...(dependencies.size ? { dependencies: [...dependencies].sort((a, b) => a.localeCompare(b)) } : {}),
     registryDependencies: [...registryDependencies].map((d) => `${BASE}/r/${d}.json`),
     files,
     docs: `Docs and live preview: ${docs}`,

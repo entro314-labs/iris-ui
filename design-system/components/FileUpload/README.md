@@ -9,7 +9,7 @@ A complete file selection flow: dropzone, type and size checks, per-file upload 
 
 ## Usage
 ```js
-const { FileUpload } = window.Arcade;
+const { FileUpload } = window.Iris;
 
 h(FileUpload, {
   label: 'Attach files',

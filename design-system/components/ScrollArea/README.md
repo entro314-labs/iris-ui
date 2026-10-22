@@ -9,7 +9,7 @@ A native scroll container with thin overlay scrollbars and edge fades that appea
 
 ## Usage
 ```js
-const { ScrollArea } = window.Arcade;
+const { ScrollArea } = window.Iris;
 
 h(ScrollArea, { maxHeight: 240, label: 'Project log' }, rows);
 

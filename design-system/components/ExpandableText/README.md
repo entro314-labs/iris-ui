@@ -9,7 +9,7 @@ Long text clamped to a few lines with a soft fade, opened with Read more and clo
 
 ## Usage
 ```js
-const { ExpandableText } = window.Arcade;
+const { ExpandableText } = window.Iris;
 
 h(ExpandableText, { lines: 3 }, releaseNotes);
 h(ExpandableText, { lines: 2, moreLabel: 'Show full notes', lessLabel: 'Collapse' }, releaseNotes);

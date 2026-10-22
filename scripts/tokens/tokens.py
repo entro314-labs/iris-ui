@@ -25,7 +25,7 @@ colors = [
  C("line", LINE_L, LINE_D, "Default hairline: card edges, dividers, table rules. Solid, never alpha. Decorative only (1.2:1) — controls that must be found use `line-strong` or a shadow ring."),
  C("line-strong", LS_L, "oklch(0.356 0.007 264.474)", "Stronger hairline: the button ring (`shadow-btn`), toolbar rules, the OFF switch track."),
  C("line-soft", "oklch(0.966 0.002 264.542)", "oklch(0.278 0.006 258.354)", "Softest rule: separators inside a surface, zebra edges."),
- C("stripe", "oklch(0.405 0 0 / 0.075)", "oklch(1 0 0 / 0.055)", "The 1px diagonal stripe of the signature page background (`.arcade-stripes`), drawn over `stripe-bg`."),
+ C("stripe", "oklch(0.405 0 0 / 0.075)", "oklch(1 0 0 / 0.055)", "The 1px diagonal stripe of the signature page background (`.iris-stripes`), drawn over `stripe-bg`."),
  C("stripe-bg", "oklch(0.97 0 0)", "oklch(0.226 0.004 264.485)", "Ground of the diagonal-stripe page background behind gallery and landing pages."),
  # accent
  C("accent", "oklch(0.626 0.205 254.947)", "oklch(0.68 0.173 253.301)", "The one blue accent: selection, focus outline, progress, links-as-actions, the accent button fill. 3.6:1 on `surface` (light) — fine for marks, rings and 19px+ bold text; for small text use `accent-ink`."),
@@ -118,7 +118,7 @@ types = {
     st("code", "12.5px", "20px", 400, "0", "const reply = await agent.run(prompt);", "Code blocks and diffs."),
     st("code-sm", "12px", "18px", 400, "0", "tool.call(\"search\")", "Inline code, tool-call lines, file paths.")]}]}
 tokens = {
- "name": "Arcade", "version": 1,
+ "name": "Iris UI", "version": 1,
  "color": {"themes": [{"id": "light", "name": "Light"}, {"id": "dark", "name": "Dark"}], "tokens": colors},
  "type": types,
  "spacing": {"tokens": spacing},

@@ -1,9 +1,9 @@
 # LandingProduct
 
-A product marketing home page assembled from Arcade blocks and live components: announcement bar, header, centered hero, a grid of live examples, counters, an animated-title feature, FAQ, closing CTA and footer.
+A product marketing home page assembled from Iris UI blocks and live components: announcement bar, header, centered hero, a grid of live examples, counters, an animated-title feature, FAQ, closing CTA and footer.
 
 ## When to use
-- The home page of a product or library built on Arcade.
+- The home page of a product or library built on Iris UI.
 - Not for a component catalogue — use `LandingGallery`.
 
 ## Section order

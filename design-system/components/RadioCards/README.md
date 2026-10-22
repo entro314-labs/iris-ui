@@ -10,7 +10,7 @@ Selectable option cards with a sliding selection ring, description and price slo
 
 ## Usage
 ```js
-const { RadioCards } = window.Arcade;
+const { RadioCards } = window.Iris;
 
 h(RadioCards, {
   'aria-label': 'Workspace',

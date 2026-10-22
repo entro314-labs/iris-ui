@@ -16,7 +16,7 @@ export interface RegistryItem {
   meta: {
     kind: string;
     group?: string;
-    /** The component's name on window.Arcade, which is also its design-system card. */
+    /** The component's name on window.Iris, which is also its design-system card. */
     export?: string;
     /** Extra cards that preview layouts of the same item. */
     variants?: string[];
@@ -25,13 +25,6 @@ export interface RegistryItem {
 }
 
 export const items: RegistryItem[] = registry.items;
-
-/** The files an item ships: everything in its folder, or its listed files. */
-export function filesOf(item: RegistryItem): string[] {
-  if (item.files) return item.files.map((f) => f.path);
-  const dir = item.dir ?? "";
-  return fs.readdirSync(dir).filter((f) => !f.startsWith(".")).sort().map((f) => `${dir}/${f}`);
-}
 
 /** Group order on the components index; items without a group (foundation, variants) are listed under Foundation. */
 export const GROUPS = ["AI interface", "Actions", "Inputs", "Data display", "Charts", "Feedback", "Overlays & disclosure", "Text & motion", "Blocks"];

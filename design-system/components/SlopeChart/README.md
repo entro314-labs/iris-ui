@@ -9,7 +9,7 @@ A before-and-after chart on two axes, where each item's line draws in, rank move
 
 ## Usage
 ```js
-const { SlopeChart } = window.Arcade;
+const { SlopeChart } = window.Iris;
 
 h(SlopeChart, {
   label: 'Cross-validated R² by country model',

@@ -9,7 +9,7 @@ A human-in-the-loop card that asks one question at a time before an agent acts, 
 
 ## Usage
 ```js
-const { ApprovalCard } = window.Arcade;
+const { ApprovalCard } = window.Iris;
 
 h(ApprovalCard, {
   questions: [

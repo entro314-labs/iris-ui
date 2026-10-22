@@ -9,7 +9,7 @@ An overlapping stack of avatars that shows a team or set of contributors in a sm
 
 ## Usage
 ```js
-const { AvatarGroup } = window.Arcade;
+const { AvatarGroup } = window.Iris;
 
 h(AvatarGroup, {
   label: "North ridge team",

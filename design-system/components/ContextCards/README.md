@@ -9,7 +9,7 @@ A stack of retrieved knowledge chunks, each with a title, size, excerpt and a so
 
 ## Usage
 ```js
-const { ContextCards } = window.Arcade;
+const { ContextCards } = window.Iris;
 
 h(ContextCards, {
   labels: { header: 'All chunks', count: '24' },

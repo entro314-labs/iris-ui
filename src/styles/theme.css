@@ -1,4 +1,4 @@
-/* Arcade Tailwind theme: maps the tokens in tokens.css onto Tailwind v4's namespaces, so every component is styled
+/* Iris UI Tailwind theme: maps the tokens in tokens.css onto Tailwind v4's namespaces, so every component is styled
  * with utilities such as bg-surface, text-ink-2, border-line, rounded-control, shadow-card, ease-standard and
  * duration-fast. Values (and their dark variants) live in tokens.css; nothing here hard-codes a colour. */
 
@@ -122,7 +122,7 @@ html {
   text-rendering: optimizeLegibility;
 }
 
-.arcade-stripes {
+.iris-stripes {
   background-color: var(--stripe-bg);
   background-image: repeating-linear-gradient(
     -45deg,

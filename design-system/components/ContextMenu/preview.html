@@ -15,7 +15,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
   function ic(ds, s) { s = s || 15; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
   var OPEN = ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'];
   var EDIT = ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'];

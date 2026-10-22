@@ -9,7 +9,7 @@ Two images stacked in one frame with a draggable divider, so people can wipe bet
 
 ## Usage
 ```js
-const { ImageCompare } = window.Arcade;
+const { ImageCompare } = window.Iris;
 
 h(ImageCompare, {
   before: h("img", { src: "/plans/kypseli-current.svg", alt: "Current floor plan" }),

@@ -9,7 +9,7 @@ A date field whose trigger opens a Calendar popover, with a rolling formatted va
 
 ## Usage
 ```js
-const { DatePicker } = window.Arcade;
+const { DatePicker } = window.Iris;
 function MoveIn() {
   const [date, setDate] = React.useState();
   return h(DatePicker, {

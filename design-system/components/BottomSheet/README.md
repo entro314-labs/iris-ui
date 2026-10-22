@@ -9,7 +9,7 @@ A sheet that rises from the bottom edge, rests at one or more heights (detents),
 
 ## Usage
 ```js
-const { BottomSheet, BottomSheetClose, Button } = window.Arcade;
+const { BottomSheet, BottomSheetClose, Button } = window.Iris;
 
 h(BottomSheet, {
   trigger: h(Button, { variant: 'secondary' }, 'View backups'),

@@ -9,7 +9,7 @@ An agent run summarised as compact rows: tool calls with inline chips (thinking,
 
 ## Usage
 ```js
-const { ToolChips } = window.Arcade;
+const { ToolChips } = window.Iris;
 
 h(ToolChips, {
   labels: { header: '3 tool calls, 1 message', more: '+1 more' },

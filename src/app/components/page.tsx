@@ -6,7 +6,7 @@ import { Footer, Header } from "@/site/chrome";
 import { baseUrl, installCommand } from "@/site/urls";
 import { ui } from "@/site/ui";
 
-export const metadata: Metadata = { title: "Components", description: "Every Arcade component and block, with live previews and shadcn install commands." };
+export const metadata: Metadata = { title: "Components", description: "Every Iris UI component and block, with live previews and shadcn install commands." };
 
 const slug = (group: string) => group.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 
@@ -17,7 +17,7 @@ function Command({ value }: { value: string }) {
 export default function ComponentsIndex() {
   const groups = GROUPS.map((group) => ({ group, list: items.filter((item) => item.meta.group === group) })).filter((g) => g.list.length);
   const foundation = items.filter((item) => !item.meta.group);
-  const registriesJson = JSON.stringify({ registries: { "@arcade": `${baseUrl}/r/{name}.json` } }, null, 2);
+  const registriesJson = JSON.stringify({ registries: { "@iris": `${baseUrl}/r/{name}.json` } }, null, 2);
   return (
     <>
       <Header current="components" />
@@ -35,15 +35,15 @@ export default function ComponentsIndex() {
             </li>
             <li>
               <p>Import it once from your global stylesheet, after Tailwind v4. It brings the tokens, the fonts and the Tailwind theme every component is styled with.</p>
-              <pre className={ui.code}>{`@import "tailwindcss";\n@import "./components/arcade/styles/foundation.css";`}</pre>
+              <pre className={ui.code}>{`@import "tailwindcss";\n@import "./components/iris/styles/foundation.css";`}</pre>
             </li>
             <li>
-              <p>Add any component by its URL, or register the namespace in <code>components.json</code> and use <code>@arcade/&lt;name&gt;</code>.</p>
+              <p>Add any component by its URL, or register the namespace in <code>components.json</code> and use <code>@iris/&lt;name&gt;</code>.</p>
               <Command value={installCommand("split-button")} />
               <pre className={`${ui.code} mt-2`}>{registriesJson}</pre>
             </li>
             <li>
-              <p>Arcade&apos;s <code>--accent</code> token shares its name with shadcn&apos;s default theme. If the project keeps shadcn&apos;s theme, import <code>foundation.css</code> after it so Arcade&apos;s value wins, or remove shadcn&apos;s <code>--accent</code>.</p>
+              <p>Iris UI&apos;s <code>--accent</code> token shares its name with shadcn&apos;s default theme. If the project keeps shadcn&apos;s theme, import <code>foundation.css</code> after it so Iris UI&apos;s value wins, or remove shadcn&apos;s <code>--accent</code>.</p>
             </li>
             <li><p>Set <code>data-theme=&quot;dark&quot;</code> on <code>&lt;html&gt;</code> for dark mode; every token has a tuned dark value.</p></li>
           </ol>

@@ -9,7 +9,7 @@ A number whose digits roll like an odometer when the value changes, with optiona
 
 ## Usage
 ```js
-const { AnimatedCounter } = window.Arcade;
+const { AnimatedCounter } = window.Iris;
 
 h(AnimatedCounter, { value: contacts, label: "Contacts on file", animateOnView: true });
 h(AnimatedCounter, { value: 4.99, prefix: "€", decimals: 2, label: "Anasa Cloud, per month" });

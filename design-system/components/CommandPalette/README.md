@@ -9,7 +9,7 @@ A keyboard-driven search surface for actions and pages, with grouped results, ic
 
 ## Usage
 ```js
-const { CommandPalette } = window.Arcade;
+const { CommandPalette } = window.Iris;
 
 h(CommandPalette, {
   items: [

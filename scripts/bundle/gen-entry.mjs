@@ -1,4 +1,4 @@
-// Generates src/index.tsx (the window.Arcade barrel) and dist/bundle/cards.json (one card per design-system component)
+// Generates src/index.tsx (the window.Iris barrel) and dist/bundle/cards.json (one card per design-system component)
 // from registry.json. Run from the repository root.
 import fs from "node:fs";
 import path from "node:path";

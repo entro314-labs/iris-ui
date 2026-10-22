@@ -9,7 +9,7 @@ A primary action joined to a chevron that opens a menu of nearby alternatives, s
 
 ## Usage
 ```jsx
-const { SplitButton } = window.Arcade;
+const { SplitButton } = window.Iris;
 
 <SplitButton
   label="Publish"

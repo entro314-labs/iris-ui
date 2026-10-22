@@ -10,7 +10,7 @@ Rename in place: resting text turns into a field without moving, then saves, val
 
 ## Usage
 ```js
-const { InlineEdit } = window.Arcade;
+const { InlineEdit } = window.Iris;
 
 h(InlineEdit, {
   as: 'h1',

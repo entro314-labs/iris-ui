@@ -10,7 +10,7 @@ A full-page, passkey-first login screen: a centered card on a quiet ring backdro
 
 ## Usage
 ```js
-const { LoginCentered } = window.Arcade;
+const { LoginCentered } = window.Iris;
 
 h(LoginCentered, {
   demoEmail: 'katerina@studio.example',

@@ -9,7 +9,7 @@ Live status rows for agent tasks — completed, running with a step spinner, fai
 
 ## Usage
 ```js
-const { TaskRows } = window.Arcade;
+const { TaskRows } = window.Iris;
 
 h(TaskRows, {
   variant: 'List',

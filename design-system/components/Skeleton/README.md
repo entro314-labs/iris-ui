@@ -9,7 +9,7 @@ Placeholder lines (and an optional avatar circle) that reserve space while conte
 
 ## Usage
 ```js
-const { Skeleton } = window.Arcade;
+const { Skeleton } = window.Iris;
 
 h(Skeleton, { avatar: true, lines: 2, label: 'Loading profile' });
 

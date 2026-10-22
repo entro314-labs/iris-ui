@@ -9,7 +9,7 @@ A streamed assistant answer in which words resolve one by one, an inline source 
 
 ## Usage
 ```js
-const { StreamingText } = window.Arcade;
+const { StreamingText } = window.Iris;
 
 const words = (s) => s.split(' ').map((text) => ({ text }));
 
@@ -27,7 +27,7 @@ h(StreamingText, {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `content` | `{ text: string; cite?: boolean }[]` | an Entrolytics answer about weekly traffic | Tokens streamed about every 55ms. A token with `cite: true` renders an inline chip for `sources[0]`. |
-| `sources` | `{ name: string; domain: string; href: string; image: string }[]` | 3 demo sources | Shown in the inline chip (the first one only), the avatar stack and the expandable list. `image` is a small square icon URL, rendered through the provider's image component (`ArcadeProvider`), a plain `<img>` by default. |
+| `sources` | `{ name: string; domain: string; href: string; image: string }[]` | 3 demo sources | Shown in the inline chip (the first one only), the avatar stack and the expandable list. `image` is a small square icon URL, rendered through the provider's image component (`IrisProvider`), a plain `<img>` by default. |
 | `followUps` | `string[]` | 2 demo prompts | Follow-up buttons shown once the stream completes. |
 | `labels` | `Partial<{ sources: string; followUps: string }>` | `3 sources` / `Follow-ups` | Sources toggle label and the follow-ups heading. |
 | `loop` | `boolean` | `true` | Restarts the stream after a 3.4s hold. Set it to `false` in a real thread. |

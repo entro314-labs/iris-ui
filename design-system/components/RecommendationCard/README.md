@@ -9,7 +9,7 @@ An agent suggestion card with a three-bar confidence meter, an Alternatives draw
 
 ## Usage
 ```js
-const { RecommendationCard, EntityChip, ValuePill } = window.Arcade;
+const { RecommendationCard, EntityChip, ValuePill } = window.Iris;
 
 h(RecommendationCard, {
   labels: { title: 'Want me to move this organization to Team?' },

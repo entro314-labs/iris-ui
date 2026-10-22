@@ -10,7 +10,7 @@ A two-plan comparison card with a monthly or yearly billing switch, animated pri
 
 ## Usage
 ```js
-const { PlanComparison } = window.Arcade;
+const { PlanComparison } = window.Iris;
 
 h(PlanComparison);
 ```

@@ -10,7 +10,7 @@ A signing surface with smooth, speed-sensitive ink, undo and redo, replay, and P
 
 ## Usage
 ```js
-const { SignaturePad } = window.Arcade;
+const { SignaturePad } = window.Iris;
 
 const [strokes, setStrokes] = useState([]);
 h(SignaturePad, {

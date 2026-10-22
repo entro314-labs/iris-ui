@@ -9,7 +9,7 @@ A light/dark toggle whose sun and moon turn into each other, with four named var
 
 ## Usage
 ```jsx
-const { ThemeSwitch } = window.Arcade;
+const { ThemeSwitch } = window.Iris;
 
 <ThemeSwitch
   theme={theme}

@@ -9,7 +9,7 @@ A getting-started checklist with a progress ring that opens the next step, runs 
 
 ## Usage
 ```js
-const { OnboardingChecklist } = window.Arcade;
+const { OnboardingChecklist } = window.Iris;
 
 h(OnboardingChecklist, {
   title: 'Get started with CapyDB',

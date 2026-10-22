@@ -10,7 +10,7 @@ A dense time series with an overview strip: drag a window to zoom, resize it by 
 
 ## Usage
 ```js
-const { BrushChart } = window.Arcade;
+const { BrushChart } = window.Iris;
 
 function ActiveUsers({ days }) {        // [{ date: epochMs, value: 3240 }, ...] ascending
   const last = days[days.length - 1].date;

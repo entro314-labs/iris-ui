@@ -12,7 +12,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement;
+  var A = window.Iris, h = React.createElement;
   function ic(ds, s) { s = s || 16; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
   var REPLY = ['M9 17l-5-5 5-5', 'M20 18v-2a4 4 0 0 0-4-4H4'];
   var ARCHIVE = ['M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8', 'M10 12h4'];

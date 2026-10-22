@@ -13,7 +13,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var A = window.Iris, h = React.createElement, useState = React.useState;
   function ic(ds) { return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
   var USER = ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'];
   var TEAM = ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'];

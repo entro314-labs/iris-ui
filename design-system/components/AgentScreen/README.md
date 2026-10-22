@@ -10,7 +10,7 @@ A framed capture of an agent's live screen that opens into a full-page viewer wh
 
 ## Usage
 ```js
-const { AgentScreen } = window.Arcade;
+const { AgentScreen } = window.Iris;
 
 h(AgentScreen, {
   agentName: 'docs-bot',

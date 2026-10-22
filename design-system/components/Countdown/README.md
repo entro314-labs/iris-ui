@@ -9,7 +9,7 @@ A countdown to a fixed moment with rolling digits that morphs into a live label 
 
 ## Usage
 ```js
-const { Countdown } = window.Arcade;
+const { Countdown } = window.Iris;
 
 h(Countdown, { target: '2026-11-04T07:00:00Z', label: 'Series A · wave 1 embargo lifts in' });
 

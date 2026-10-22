@@ -9,7 +9,7 @@ Secondary actions kept close to the selected object: right-click (or Shift+F10) 
 
 ## Usage
 ```jsx
-const { ContextMenu } = window.Arcade;
+const { ContextMenu } = window.Iris;
 
 <ContextMenu
   label="File actions"

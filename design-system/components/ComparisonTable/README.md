@@ -10,7 +10,7 @@ An "us versus them" feature table with a sticky header, a highlighted column for
 
 ## Usage
 ```js
-const { ComparisonTable } = window.Arcade;
+const { ComparisonTable } = window.Iris;
 
 h(ComparisonTable, {
   title: 'How notdocs compares',

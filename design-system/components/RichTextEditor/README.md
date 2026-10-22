@@ -10,7 +10,7 @@ A lightweight contentEditable editor with markdown shortcuts, a floating selecti
 
 ## Usage
 ```js
-const { RichTextEditor } = window.Arcade;
+const { RichTextEditor } = window.Iris;
 
 const [doc, setDoc] = useState(null);
 h(RichTextEditor, {

@@ -9,8 +9,8 @@ for m in re.finditer(r'export \{ ([^}]+) \} from "\./([^"]+)";', idx):
         specs.append((mm.group(1), mm.group(2) or mm.group(1)))
     mods.append((m.group(2), specs))
 cards = {c["name"] for c in json.load(open("dist/bundle/cards.json"))}
-out = ["/* Arcade — component types. Documentation only (not type-checked); generated from the TypeScript sources in src/registry.",
-       " * Every component is on window.Arcade. Card components carry a `<Name>Props` type. */",
+out = ["/* Iris UI — component types. Documentation only (not type-checked); generated from the TypeScript sources in src/registry.",
+       " * Every component is on window.Iris. Card components carry a `<Name>Props` type. */",
        "import type * as React from \"react\";", "import type { ReactNode, CSSProperties, HTMLAttributes, ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes, ComponentPropsWithoutRef, ComponentProps, Ref, RefObject, ElementType, KeyboardEvent, MouseEvent, PointerEvent, ChangeEvent, FocusEvent, FormEvent, ComponentType, Dispatch, SetStateAction, ImgHTMLAttributes, AnchorHTMLAttributes, SVGProps, JSX } from \"react\";", ""]
 defined = set()
 def block_end(s, i):

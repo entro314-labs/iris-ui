@@ -9,7 +9,7 @@ A designed full-screen centered hero: a headline over a drifting mesh, with a li
 
 ## Usage
 ```js
-const { HeroLumen } = window.Arcade;
+const { HeroLumen } = window.Iris;
 
 h(HeroLumen, {
   primaryAction: { label: 'Add your website', href: '/signup' },

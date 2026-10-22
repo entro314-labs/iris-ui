@@ -9,7 +9,7 @@ Text and numbers that spin into their new value on staggered slot-machine reels:
 
 ## Usage
 ```jsx
-const { SlotText } = window.Arcade;
+const { SlotText } = window.Iris;
 
 <SlotText value={visitorsThisWeek} className="stat" />
 <SlotText value={monthlyRevenue} format={n => `€${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`} spins={0} />

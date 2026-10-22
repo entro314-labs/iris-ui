@@ -9,7 +9,7 @@ A reaction bar for comments, posts and release notes: one tap acknowledges, coun
 
 ## Usage
 ```jsx
-const { Reactions } = window.Arcade;
+const { Reactions } = window.Iris;
 import { ThumbsUp, Heart, Eye, Check } from "lucide-react";
 
 const options = [

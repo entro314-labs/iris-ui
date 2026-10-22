@@ -12,7 +12,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement;
+  var A = window.Iris, h = React.createElement;
   function svg(paths) {
     return h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
       paths.map(function (d, i) { return h('path', { key: i, d: d }); }));

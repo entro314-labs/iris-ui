@@ -9,7 +9,7 @@ A collapsible JSON tree with type-coloured values, search that opens matching br
 
 ## Usage
 ```js
-const { JsonViewer } = window.Arcade;
+const { JsonViewer } = window.Iris;
 
 h(JsonViewer, {
   data: session,

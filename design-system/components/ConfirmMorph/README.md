@@ -9,7 +9,7 @@ A destructive or important button that asks in place: it morphs into an inline q
 
 ## Usage
 ```jsx
-const { ConfirmMorph } = window.Arcade;
+const { ConfirmMorph } = window.Iris;
 
 <ConfirmMorph
   label="Delete project"

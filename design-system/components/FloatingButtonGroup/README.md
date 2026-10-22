@@ -9,7 +9,7 @@ Separate soft buttons in a quiet tray, with one shared highlight that morphs fro
 
 ## Usage
 ```jsx
-const { FloatingButtonGroup } = window.Arcade;
+const { FloatingButtonGroup } = window.Iris;
 
 <FloatingButtonGroup
   label="Text formatting"

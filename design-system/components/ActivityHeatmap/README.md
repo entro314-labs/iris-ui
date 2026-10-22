@@ -9,7 +9,7 @@ A contribution-style calendar with one square per day, weeks as columns and four
 
 ## Usage
 ```js
-const { ActivityHeatmap } = window.Arcade;
+const { ActivityHeatmap } = window.Iris;
 
 function DocumentChanges({ days }) {
   const [selected, setSelected] = React.useState(null);

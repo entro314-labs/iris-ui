@@ -9,7 +9,7 @@ A paged "Insights N ‹ ›" carousel in which each page pairs a one-line agent 
 
 ## Usage
 ```js
-const { InsightCards } = window.Arcade;
+const { InsightCards } = window.Iris;
 
 h(InsightCards);                                // the three built-in insight pages
 h(InsightCards, { labels: { title: 'Signals' } });

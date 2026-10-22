@@ -9,7 +9,7 @@ A segmented one-time-code field with paste support, keyboard navigation and a si
 
 ## Usage
 ```js
-const { OtpInput } = window.Arcade;
+const { OtpInput } = window.Iris;
 
 const [code, setCode] = useState('');
 h(OtpInput, {

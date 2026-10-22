@@ -9,7 +9,7 @@ A multi-series line chart with a gliding crosshair, legend toggles and paths tha
 
 ## Usage
 ```js
-const { LineChart } = window.Arcade;
+const { LineChart } = window.Iris;
 
 const data = [
   { key: '2026-10-19', label: 'Mon 19 Oct', axisLabel: '19 Oct', values: { capydb: 3186, previous: 2702 } },

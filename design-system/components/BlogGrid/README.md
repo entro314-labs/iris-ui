@@ -10,7 +10,7 @@ A blog index with a featured post, a category filter, a grid of post cards, pagi
 
 ## Usage
 ```js
-const { BlogGrid } = window.Arcade;
+const { BlogGrid } = window.Iris;
 
 h(BlogGrid, {
   title: 'The notdocs blog',

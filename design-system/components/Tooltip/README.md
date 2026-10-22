@@ -9,7 +9,7 @@ A short text label that appears on hover or keyboard focus to name an unfamiliar
 
 ## Usage
 ```js
-const { Tooltip } = window.Arcade;
+const { Tooltip } = window.Iris;
 
 h(Tooltip, { content: 'Summarize note · 5 credits', side: 'top' },
   h('button', { type: 'button', 'aria-label': 'Summarize note' }, sparkleIcon)

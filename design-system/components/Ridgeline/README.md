@@ -9,7 +9,7 @@ Overlapping density curves, one ridge per group, that compare the shape of many 
 
 ## Usage
 ```js
-const { Ridgeline } = window.Arcade;
+const { Ridgeline } = window.Iris;
 
 h(Ridgeline, {
   label: 'FairRent scores by country',

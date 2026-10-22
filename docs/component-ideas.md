@@ -1,6 +1,6 @@
 # Component ideas
 
-Candidates for new Arcade components and blocks. Each one fills a gap in the current catalogue and maps to something our products need now; none of them duplicates an existing item. Every new item follows the usual path: source in `src/registry/`, an entry in `registry.json`, a card in `design-system/components/<Name>/`, and a page on the site.
+Candidates for new Iris UI components and blocks. Each one fills a gap in the current catalogue and maps to something our products need now; none of them duplicates an existing item. Every new item follows the usual path: source in `src/registry/`, an entry in `registry.json`, a card in `design-system/components/<Name>/`, and a page on the site.
 
 Priority: **P1** means a product needs it now or it completes a family that is half-built. **P2** is clearly useful. **P3** is polish.
 

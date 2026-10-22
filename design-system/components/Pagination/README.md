@@ -9,7 +9,7 @@ Previous/next arrows around a five-page window, with a marker that glides to the
 
 ## Usage
 ```js
-const { Pagination } = window.Arcade;
+const { Pagination } = window.Iris;
 
 const [page, setPage] = useState(1);
 h(Pagination, { page, pageCount: 21, onPageChange: setPage, label: "Matching firms" });

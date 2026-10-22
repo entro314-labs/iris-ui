@@ -10,7 +10,7 @@ A release notes feed with type filters, expandable entries (with an optional pic
 
 ## Usage
 ```js
-const { ChangelogFeed } = window.Arcade;
+const { ChangelogFeed } = window.Iris;
 
 h(ChangelogFeed, {
   title: 'Changelog',

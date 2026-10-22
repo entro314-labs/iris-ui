@@ -9,7 +9,7 @@ A searchable single-choice field: type to filter a list and pick one option with
 
 ## Usage
 ```js
-const { Combobox } = window.Arcade;
+const { Combobox } = window.Iris;
 h(Combobox, {
   label: "Project owner",
   options: [

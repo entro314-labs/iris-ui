@@ -1,4 +1,4 @@
-Arcade is a quiet, precise interface system for AI-native products: cool neutrals, hairlines and smooth shadows, with motion-first components and page blocks on one token set. One blue accent, one ink, tight radii, Inter for the interface and Geist for display.
+Iris UI is a quiet, precise interface system for AI-native products: cool neutrals, hairlines and smooth shadows, with motion-first components and page blocks on one token set. One blue accent, one ink, tight radii, Inter for the interface and Geist for display.
 
 ## Principles
 
@@ -53,7 +53,7 @@ In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surf
 
 ## Backgrounds
 
-- App and landing pages sit on `page`. The signature gallery background is `.arcade-stripes`: a 1px diagonal `stripe` every 8px over `stripe-bg`, fixed to the viewport — use it only around a framed content sheet, never behind text.
+- App and landing pages sit on `page`. The signature gallery background is `.iris-stripes`: a 1px diagonal `stripe` every 8px over `stripe-bg`, fixed to the viewport — use it only around a framed content sheet, never behind text.
 - No gradients in product UI. The soft lavender-to-peach wash (`gradient-from` → `gradient-to`) is reserved for the SiteHeader/SiteFooter blocks.
 - Imagery: real product screens or flat, neutral shapes in `canvas`/`line-strong` tones. No stock photos of people, no 3D blobs.
 
@@ -78,12 +78,12 @@ In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surf
 - **lucide** line icons (bundled), 14–18px, stroke 1.75–2, `currentColor`, round caps and joins. Size icons to the text they sit beside: 13–14px in 12–13px labels, 16px in controls, 18px in navigation.
 - Custom glyphs are inline SVG paths in the same stroke style.
 - No emoji in UI, no filled or duotone icon sets, no brand logos you don't have rights to. Sign-in blocks show Google, Apple and GitHub marks only as provider buttons.
-- Arcade has no logo mark yet: set the name in plain type — Geist 600, -0.035em — as the header and footer blocks do.
+- Iris UI has no logo mark yet: set the name in plain type — Geist 600, -0.035em — as the header and footer blocks do.
 
 ## Using the components
 
-- Load in order: `tokens.css`, the fonts, `components/bundle.css`, React 19 and ReactDOM (`components/lib/`), then `components/bundle.js`. Everything is on `window.Arcade`.
-- Mount with `ReactDOM.createRoot(el).render(React.createElement(Arcade.Button, …))`. Sub-parts are separate exports (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; `Dialog`, `DialogTrigger`, `DialogContent`…). Helper hooks are exported too (`useToastStack`, `useDrawerItem`).
+- Load in order: `tokens.css`, the fonts, `components/bundle.css`, React 19 and ReactDOM (`components/lib/`), then `components/bundle.js`. Everything is on `window.Iris`.
+- Mount with `ReactDOM.createRoot(el).render(React.createElement(Iris.Button, …))`. Sub-parts are separate exports (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; `Dialog`, `DialogTrigger`, `DialogContent`…). Helper hooks are exported too (`useToastStack`, `useDrawerItem`).
 - The AI-interface components (`ApprovalCard`, `ThinkingState`, `StreamingText`, `ToolChips`, …) render a full demo with no props; always pass your own data and labels in product code.
 - Blocks are complete page sections; pass your own `brand`, copy and data — several have sample defaults. Start new landing pages from `LandingProduct` (marketing home) or `LandingGallery` (showcase).
 - Each component's card lists when to use it, its props and gotchas; read it before using the component.

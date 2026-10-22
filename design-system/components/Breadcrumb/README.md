@@ -9,7 +9,7 @@ A trail of links that shows where the current page sits in a hierarchy and lets 
 
 ## Usage
 ```js
-const { Breadcrumb } = window.Arcade;
+const { Breadcrumb } = window.Iris;
 
 h(Breadcrumb, { items: [
   { label: 'Projects', href: '/projects' },

@@ -9,7 +9,7 @@ An inline, persistent message in one of four tones that helps people recover fro
 
 ## Usage
 ```js
-const { Alert } = window.Arcade;
+const { Alert } = window.Iris;
 
 h(Alert, { tone: 'warning', title: '4 sessions are waiting for review', onDismiss: () => snooze() },
   'The oldest has waited 2 h. Open the review queue to decide.');

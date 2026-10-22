@@ -9,7 +9,7 @@ A drop target and file picker with a file list that can run uploads with progres
 
 ## Usage
 ```js
-const { FileDropzone } = window.Arcade;
+const { FileDropzone } = window.Iris;
 h(FileDropzone, {
   label: "Attach to the reply",
   accept: ".pdf,.md,image/*",

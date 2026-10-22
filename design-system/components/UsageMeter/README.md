@@ -9,7 +9,7 @@ A segmented meter that shows what fills a fixed allowance, how much is free, and
 
 ## Usage
 ```js
-const { UsageMeter } = window.Arcade;
+const { UsageMeter } = window.Iris;
 
 h(UsageMeter, {
   label: 'Anasa Cloud storage',

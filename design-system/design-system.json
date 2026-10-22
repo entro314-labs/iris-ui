@@ -5,8 +5,8 @@
   "v": 1,
   "at": "2026-10-22T12:51:35Z"
  },
- "title": "Arcade",
- "namespace": "Arcade",
+ "title": "Iris UI",
+ "namespace": "Iris",
  "libraries": [
   {
    "name": "react",
@@ -31,7 +31,7 @@
  "lastChange": {
   "by": "Claude",
   "at": "2026-10-22T18:00:00Z",
-  "via": "arcade repository",
-  "note": "One design system: components restyled with Tailwind on the Arcade tokens, duplicates merged, demo content from our products."
+  "via": "iris-ui repository",
+  "note": "One design system: components restyled with Tailwind on the Iris UI tokens, duplicates merged, demo content from our products."
  }
 }

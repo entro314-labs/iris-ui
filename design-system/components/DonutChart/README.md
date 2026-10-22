@@ -9,7 +9,7 @@ A donut for a few parts of one whole, with a synced legend, small parts grouped 
 
 ## Usage
 ```js
-const { DonutChart } = window.Arcade;
+const { DonutChart } = window.Iris;
 
 h(DonutChart, {
   label: 'Storage by project, CapyDB',

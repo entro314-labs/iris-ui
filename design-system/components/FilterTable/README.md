@@ -9,7 +9,7 @@ A compact task table with status chips (All, To do, In progress, Completed) that
 
 ## Usage
 ```js
-const { FilterTable } = window.Arcade;
+const { FilterTable } = window.Iris;
 
 h(FilterTable, {
   rows: [

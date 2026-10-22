@@ -9,7 +9,7 @@ A keyboard-navigable tree for nested folders and structured content, with file-t
 
 ## Usage
 ```js
-const { TreeView } = window.Arcade;
+const { TreeView } = window.Iris;
 
 h(TreeView, {
   "aria-label": "notdocs repository",

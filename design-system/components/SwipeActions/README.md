@@ -9,7 +9,7 @@ A list whose rows reveal actions with a horizontal swipe — a long swipe commit
 
 ## Usage
 ```jsx
-const { SwipeActions, SwipeActionsRow } = window.Arcade;
+const { SwipeActions, SwipeActionsRow } = window.Iris;
 
 <SwipeActions label="Inbox">
   {messages.map(message => (

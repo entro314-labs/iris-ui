@@ -9,7 +9,7 @@ A single-value slider that stretches like rubber past its ends, sways a value ta
 
 ## Usage
 ```js
-const { ElasticSlider } = window.Arcade;
+const { ElasticSlider } = window.Iris;
 function VoiceScore() {
   const [score, setScore] = React.useState(70);
   return h(ElasticSlider, {

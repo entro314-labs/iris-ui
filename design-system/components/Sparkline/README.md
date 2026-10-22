@@ -9,7 +9,7 @@ A compact trend line with a label, headline value and change, which draws in onc
 
 ## Usage
 ```js
-const { Sparkline } = window.Arcade;
+const { Sparkline } = window.Iris;
 
 h(Sparkline, {
   label: 'Storage used',

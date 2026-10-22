@@ -9,7 +9,7 @@ A compact, fixed-height chat panel with context tabs, a user prompt, labelled ag
 
 ## Usage
 ```js
-const { ChatPanel } = window.Arcade;
+const { ChatPanel } = window.Iris;
 
 h(ChatPanel, {
   suggestions: ['Websites', 'Funnels'],

@@ -10,7 +10,7 @@ A website header in three layouts (simple, centered capsule, mega menu) that sti
 
 ## Usage
 ```js
-const { SiteHeader } = window.Arcade;
+const { SiteHeader } = window.Iris;
 
 h(SiteHeader, {
   variant: 'mega',

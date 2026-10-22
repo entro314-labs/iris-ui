@@ -9,7 +9,7 @@ A track of options where one shared selection slides between segments, scrolling
 
 ## Usage
 ```js
-const { SegmentedControl } = window.Arcade;
+const { SegmentedControl } = window.Iris;
 function ViewSwitch() {
   const [view, setView] = React.useState("board");
   return h(SegmentedControl, {

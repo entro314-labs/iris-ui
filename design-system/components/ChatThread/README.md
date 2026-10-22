@@ -10,7 +10,7 @@ A chat or support thread with grouped messages, day separators, reactions, read 
 
 ## Usage
 ```js
-const { ChatThread } = window.Arcade;
+const { ChatThread } = window.Iris;
 
 h("div", { style: { height: 480 } },          // the thread fills its container
   h(ChatThread, {

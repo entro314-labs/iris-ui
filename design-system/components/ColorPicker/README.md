@@ -9,7 +9,7 @@ A colour swatch that grows into a full picker with format switching, eyedropper,
 
 ## Usage
 ```js
-const { ColorPicker } = window.Arcade;
+const { ColorPicker } = window.Iris;
 
 const [color, setColor] = useState('#2F6BFF');
 const [swatches, setSwatches] = useState([{ id: 'wine', color: '#7B2D43' }, { id: 'verdigris', color: '#3E8E7E' }]);

@@ -9,7 +9,7 @@ A consent bar that morphs into a preferences panel and, once a choice is saved, 
 
 ## Usage
 ```js
-const { CookieConsent } = window.Arcade;
+const { CookieConsent } = window.Iris;
 
 h(CookieConsent, {
   storageKey: 'notdocs-consent',

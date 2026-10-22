@@ -9,7 +9,7 @@ A steps indicator that shows where someone is in a multi-step flow, what is done
 
 ## Usage
 ```js
-const { Stepper } = window.Arcade;
+const { Stepper } = window.Iris;
 
 h(Stepper, {
   label: 'New listing',

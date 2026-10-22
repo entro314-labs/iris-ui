@@ -9,7 +9,7 @@ A button that commits only after it is held: a fill tracks the hold, letting go 
 
 ## Usage
 ```jsx
-const { HoldToConfirm } = window.Arcade;
+const { HoldToConfirm } = window.Iris;
 
 <HoldToConfirm
   label="Hold to delete project"

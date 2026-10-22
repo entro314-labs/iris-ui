@@ -9,7 +9,7 @@ Related actions joined into one surface with hairline dividers: a hover highligh
 
 ## Usage
 ```jsx
-const { ButtonGroup } = window.Arcade;
+const { ButtonGroup } = window.Iris;
 
 <ButtonGroup
   label="Document actions"

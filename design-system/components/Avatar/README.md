@@ -10,7 +10,7 @@ A compact, circular identity marker that shows a person's photo or their initial
 
 ## Usage
 ```js
-const { Avatar } = window.Arcade;
+const { Avatar } = window.Iris;
 
 h(Avatar, { name: "Katerina Vlachou", size: "md", status: "online" });
 h(Avatar, { name: "Stelios Antoniou", src: member.photoUrl, size: "lg" });
@@ -29,4 +29,4 @@ h(Avatar, { name: "Stelios Antoniou", src: member.photoUrl, size: "lg" });
 - Rendered as `role="img"` with `aria-label` "Name" or "Name, online"; the initials are `aria-hidden`.
 - A photo that is still downloading fades in from a soft blur; cached photos show at once. The presence dot springs in and out, and both are instant under `prefers-reduced-motion`.
 - Reads `--line`, `--hover`, `--ink`, `--surface`, `--green`, `--ink-3`, `--text-xs`.
-- Photos render through `ProvidedImage`, so inside an `ArcadeProvider` they use the app's image component (such as next/image); without one they are a plain `<img>`.
+- Photos render through `ProvidedImage`, so inside an `IrisProvider` they use the app's image component (such as next/image); without one they are a plain `<img>`.

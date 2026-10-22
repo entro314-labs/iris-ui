@@ -9,7 +9,7 @@ A star rating input with sweeping fills, optional half stars, a rolling word lab
 
 ## Usage
 ```js
-const { Rating } = window.Arcade;
+const { Rating } = window.Iris;
 function ViewingFeedback() {
   const [stars, setStars] = React.useState(0);
   return h(Rating, { label: "How was the viewing", value: stars, onChange: setStars, name: "rating" });

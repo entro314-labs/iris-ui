@@ -10,7 +10,7 @@ A select whose trigger grows into its option list, with a gliding highlight, gro
 
 ## Usage
 ```js
-const { MorphSelect } = window.Arcade;
+const { MorphSelect } = window.Iris;
 
 const [zone, setZone] = useState('athens');
 h(MorphSelect, {

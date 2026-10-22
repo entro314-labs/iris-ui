@@ -9,7 +9,7 @@ A small data table that plays an AI-proposed edit (removed rows tinted red, one 
 
 ## Usage
 ```js
-const { DiffTable } = window.Arcade;
+const { DiffTable } = window.Iris;
 
 h(DiffTable); // the built-in preview cleanup
 

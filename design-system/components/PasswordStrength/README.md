@@ -10,7 +10,7 @@ A new-password field with a four-step meter, a live rule checklist and a strengt
 
 ## Usage
 ```js
-const { PasswordStrength } = window.Arcade;
+const { PasswordStrength } = window.Iris;
 
 const [level, setLevel] = useState(0);
 h(PasswordStrength, {

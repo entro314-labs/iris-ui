@@ -3,11 +3,17 @@
 ## Unreleased
 
 ### Added
-- Next.js site: a landing page built from Arcade's own blocks, a component catalogue (`/components`) with a page per item (live preview in both themes, install command, import line, guidelines), the brand book (`/brand`) and standalone previews (`/preview/<Name>`).
-- shadcn registry served at `/r/<item>.json` (index at `/r/registry.json`): 174 items, installed under `components/arcade/`, with npm dependencies derived from imports. Use the item URL, or register `"@arcade": "<site>/r/{name}.json"` in `components.json`.
-- Registry items `foundation` (tokens, fonts, motion variables, focus rules) and `tailwind-theme` (the Tailwind v4 theme the beautiful-ui components need).
+- Iris UI site at irisui.dev: a landing page built from the system's own blocks, a component catalogue (`/components`) with a page per item (live preview in both themes, install command, import line, guidelines), the brand book (`/brand`) and standalone previews (`/preview/<Name>`).
+- shadcn registry at `/r/<item>.json` (index at `/r/registry.json`): 171 items that install under `components/iris/`. Use an item's URL, or register `"@iris": "https://irisui.dev/r/{name}.json"` in `components.json`.
+- `foundation` registry item: tokens, fonts, the Tailwind theme, motion variables, focus rules and keyframes in one import. `strict.css` (optional) removes Tailwind's default palette.
+- Visual regression checks for every component card (`pnpm visual:baseline`, `pnpm visual:check`).
 
 ### Changed
-- Arcade's sources are owned in `src/` (arc-library and beautiful-ui with Arcade's changes applied) instead of being re-patched from upstream clones on every build.
-- `SidebarNav` uses lucide icons directly instead of the commercial central-icons set.
-- Registry names follow the window.Arcade names: arc-library's `button`, `switch`, `segmented-control`, `code-block` and `chat-composer` are `arc-button`, `arc-switch`, `arc-segmented-control`, `arc-code-block` and `arc-chat-composer`; the plain names are beautiful-ui's.
+- Every component and block is styled with Tailwind v4 utilities on the Iris UI tokens; there are no CSS modules left.
+- One component per job: `Button`, `Switch`, `SegmentedControl` and `CodeBlock` each have a single implementation. `Button` uses the rounded control style and gains the `accent`, `success` and `quiet` variants and the `xs` size. `CodeBlock` takes `code`, `lines` or `diff`.
+- The chat panel component is `ChatPanel` (was `ChatComposer`); the link and image provider is `IrisProvider`.
+- Demo content across all components comes from our products (MyRoomie, CapyDB, notdocs, ErmisAI, Anasa, OpsisID, Entrolytics and others).
+- `SidebarNav` uses lucide icons instead of a commercial icon set; `AgentScreen` and `LoadingState` no longer load media from outside hosts by default.
+
+### Removed
+- The legacy token aliases (`foreground`, `border`, `surface-muted`, `success`…); use the primary names (`ink`, `line`, `hover`, `green`…).

@@ -9,7 +9,7 @@ A decorative, slowly drifting mesh gradient with film grain, drawn with WebGL be
 
 ## Usage
 ```js
-const { HeroMesh } = window.Arcade;
+const { HeroMesh } = window.Iris;
 
 // The parent must be positioned; the mesh fills it (position: absolute; inset: 0).
 h('section', { style: { position: 'relative', isolation: 'isolate', minHeight: 480,

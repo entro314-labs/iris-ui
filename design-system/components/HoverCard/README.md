@@ -9,7 +9,7 @@ A read-only preview of a person or link that opens after a short hover or keyboa
 
 ## Usage
 ```js
-const { HoverCard, HoverCardProfile } = window.Arcade;
+const { HoverCard, HoverCardProfile } = window.Iris;
 
 h(HoverCard, {
   content: h(HoverCardProfile, {

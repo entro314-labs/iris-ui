@@ -10,7 +10,7 @@ A band of three or four headline numbers that count up when scrolled into view, 
 
 ## Usage
 ```js
-const { StatsBand } = window.Arcade;
+const { StatsBand } = window.Iris;
 
 h(StatsBand, {
   layout: 'divided',

@@ -9,7 +9,7 @@ A currency amount field with live digit grouping, a currency menu, quick-add chi
 
 ## Usage
 ```js
-const { MoneyInput } = window.Arcade;
+const { MoneyInput } = window.Iris;
 
 const [cents, setCents] = useState(42000);
 h(MoneyInput, {

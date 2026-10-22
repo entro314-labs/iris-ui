@@ -8,7 +8,7 @@ A fieldset of card-style radio rows where one highlight glides to the chosen opt
 
 ## Usage
 ```js
-const { RadioGroup } = window.Arcade;
+const { RadioGroup } = window.Iris;
 function Plan() {
   const [plan, setPlan] = React.useState("ship");
   return h(RadioGroup, {

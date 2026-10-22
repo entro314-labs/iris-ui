@@ -13,7 +13,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var A = window.Iris, h = React.createElement, useState = React.useState;
   /* Each switch keeps its own state here; in an app, onThemeChange applies the theme, usually inside document.startViewTransition. */
   function Switch(props) {
     var s = useState(props.initial), theme = s[0], setTheme = s[1];

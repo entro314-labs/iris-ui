@@ -9,7 +9,7 @@ A temporary panel that slides in from any edge for focused side work, such as ed
 
 ## Usage
 ```js
-const { Drawer, DrawerTrigger, DrawerContent, DrawerClose, Button, Input } = window.Arcade;
+const { Drawer, DrawerTrigger, DrawerContent, DrawerClose, Button, Input } = window.Iris;
 
 h(Drawer, null,
   h(DrawerTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Edit token')),
@@ -42,10 +42,10 @@ h(Drawer, null,
 
 `DrawerTrigger` and `DrawerClose` are the Radix Dialog Trigger and Close; use `asChild` to render your own button.
 
-**useDrawerItem(item)** (`Arcade.useDrawerItem`) returns the last non-null item it was given. For a drawer driven by a selection, pass the selected item (or `null` when nothing is open) and render the content from the result, so the content stays on screen while the panel slides out:
+**useDrawerItem(item)** (`Iris.useDrawerItem`) returns the last non-null item it was given. For a drawer driven by a selection, pass the selected item (or `null` when nothing is open) and render the content from the result, so the content stays on screen while the panel slides out:
 
 ```js
-const { useDrawerItem } = window.Arcade;
+const { useDrawerItem } = window.Iris;
 const shown = useDrawerItem(selectedKey); // selectedKey is null once closed
 h(Drawer, { open: selectedKey != null, onOpenChange: open => { if (!open) setSelectedKey(null); } },
   shown && h(DrawerContent, { title: shown.name }, h(TokenForm, { token: shown })));

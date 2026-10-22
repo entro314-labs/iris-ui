@@ -9,7 +9,7 @@ A wrapper that draws one shared hover highlight and glides it between the intera
 
 ## Usage
 ```js
-const { GlideMenu } = window.Arcade;
+const { GlideMenu } = window.Iris;
 
 h('div', { className: 'menu' },
   h(GlideMenu, { className: 'menu-list' },

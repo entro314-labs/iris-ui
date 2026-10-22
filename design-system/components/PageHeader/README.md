@@ -10,7 +10,7 @@ A project page header with breadcrumb, status, team and actions that folds into 
 
 ## Usage
 ```js
-const { PageHeader } = window.Arcade;
+const { PageHeader } = window.Iris;
 
 h(PageHeader);
 ```

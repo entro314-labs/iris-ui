@@ -9,7 +9,7 @@ A small surface anchored to its trigger for contextual controls or details that 
 
 ## Usage
 ```js
-const { Popover, PopoverTrigger, PopoverContent, PopoverClose, Button, Input } = window.Arcade;
+const { Popover, PopoverTrigger, PopoverContent, PopoverClose, Button, Input } = window.Iris;
 
 h(Popover, null,
   h(PopoverTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Share page')),

@@ -10,7 +10,7 @@ A set of filter chips that check and morph as they are picked, with single or mu
 
 ## Usage
 ```js
-const { ChipGroup } = window.Arcade;
+const { ChipGroup } = window.Iris;
 
 const [types, setTypes] = useState(['task']);
 h(ChipGroup, {

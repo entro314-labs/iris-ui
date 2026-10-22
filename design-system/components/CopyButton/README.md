@@ -9,7 +9,7 @@ Copy a value to the clipboard with immediate, quiet confirmation: the icon becom
 
 ## Usage
 ```jsx
-const { CopyButton } = window.Arcade;
+const { CopyButton } = window.Iris;
 
 <div className="secret-field">
   <code>{signingSecret}</code>

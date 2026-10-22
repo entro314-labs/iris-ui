@@ -10,7 +10,7 @@ A compact sign in card that morphs from an email field to a six digit code to a 
 
 ## Usage
 ```js
-const { SignIn } = window.Arcade;
+const { SignIn } = window.Iris;
 
 h(SignIn, {
   demoCode: '123456',

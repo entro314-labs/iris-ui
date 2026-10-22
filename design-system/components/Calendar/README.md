@@ -9,7 +9,7 @@ A month grid with a gliding selection disc, sliding month strip, keyboard naviga
 
 ## Usage
 ```js
-const { Calendar } = window.Arcade;
+const { Calendar } = window.Iris;
 function ViewingDay() {
   const [date, setDate] = React.useState(new Date(2026, 9, 14));
   return h(Calendar, {

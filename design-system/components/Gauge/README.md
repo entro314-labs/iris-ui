@@ -9,7 +9,7 @@ A 270-degree ring that shows one value against a known range, with optional labe
 
 ## Usage
 ```js
-const { Gauge } = window.Arcade;
+const { Gauge } = window.Iris;
 
 h(Gauge, {
   label: 'Monthly pageviews',

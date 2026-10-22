@@ -7,7 +7,7 @@ A component-gallery landing page: a sticky left rail with the wordmark, headline
 - Not for a marketing home page with a hero and pricing — start from `LandingProduct`.
 
 ## Anatomy
-- **Page ground**: `.arcade-stripes` on `body` (1px diagonal `stripe` over `stripe-bg`); the page column is a 960px `page` sheet with a `line` hairline (`box-shadow: 0 0 0 1px var(--line)`).
+- **Page ground**: `.iris-stripes` on `body` (1px diagonal `stripe` over `stripe-bg`); the page column is a 960px `page` sheet with a `line` hairline (`box-shadow: 0 0 0 1px var(--line)`).
 - **Rail (288px)**: wordmark in `display` at 22px/600, headline in the `title` style, a dashed `line` rule, nav rows in `label` (13px/500) with mono numbers in `ink-3`, hover fill `hover`, radius 7px.
 - **Section**: 40px × 32px padding, dashed bottom rule. Header row: mono number (11px, `ink-3`), title (13px/600 `ink`), caption (12.5px `ink-3`). Demo surface: `canvas`, `radius-window`, `shadow-hairline`, 12px padding, content centered at max 480px (600px for charts).
 - **Email capture**: `title`-scale heading at 19px, 13px `ink-2` body, a field on `inset` with `shadow-inset-field` and an `ink` button.

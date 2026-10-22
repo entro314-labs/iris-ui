@@ -9,7 +9,7 @@ A bounded number stepper with odometer digits, prefix and suffix text, hold-to-r
 
 ## Usage
 ```js
-const { NumberField } = window.Arcade;
+const { NumberField } = window.Iris;
 function Seats() {
   const [seats, setSeats] = React.useState(3);
   return h(NumberField, {

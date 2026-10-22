@@ -1,4 +1,4 @@
-# Builds the window.Arcade bundle for the design-system project and copies it into design-system/components/.
+# Builds the window.Iris bundle for the design-system project and copies it into design-system/components/.
 # Needs dist/bundle/lib from `pnpm bundle:libs` once (React as classic scripts).
 set -eo pipefail
 cd "$(dirname "$0")/../.."

@@ -8,7 +8,7 @@ A single success toast that confirms a completed background action and can be sw
 
 ## Usage
 ```js
-const { Toast } = window.Arcade;
+const { Toast } = window.Iris;
 
 const [open, setOpen] = useState(false);
 // after saving

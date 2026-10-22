@@ -9,7 +9,7 @@ A labelled single-line text field with optional helper copy and an animated erro
 
 ## Usage
 ```js
-const { Input } = window.Arcade;
+const { Input } = window.Iris;
 function EmailField() {
   const [email, setEmail] = React.useState("");
   return h(Input, {

@@ -10,7 +10,7 @@ An email signup framed by a stack of recent issues; subscribing drops the next i
 
 ## Usage
 ```js
-const { NewsletterSignup } = window.Arcade;
+const { NewsletterSignup } = window.Iris;
 
 h(NewsletterSignup, {
   variant: 'inline',

@@ -12,7 +12,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var A = window.Iris, h = React.createElement, useState = React.useState;
   var tree = { 'My Vault': ['Daily', 'Projects'], Daily: ['2026', 'Templates'], Projects: ['Reading list', 'Zettelkasten'], '2026': [], Templates: [], 'Reading list': [], Zettelkasten: [] };
   function Drill() {
     var s = useState(['My Vault', 'Daily']), path = s[0], setPath = s[1];

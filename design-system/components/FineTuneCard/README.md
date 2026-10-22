@@ -9,7 +9,7 @@ A compact inspector card in which an agent (or a person) adjusts a design elemen
 
 ## Usage
 ```js
-const { FineTuneCard } = window.Arcade;
+const { FineTuneCard } = window.Iris;
 
 h(FineTuneCard, {
   labels: { title: 'Listing card' },

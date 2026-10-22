@@ -9,7 +9,7 @@ A monthly and yearly switch with a savings badge, paired with `BillingPrice`, wh
 
 ## Usage
 ```js
-const { BillingToggle, BillingPrice } = window.Arcade;
+const { BillingToggle, BillingPrice } = window.Iris;
 
 const [period, setPeriod] = useState('monthly');
 const yearly = period === 'yearly';

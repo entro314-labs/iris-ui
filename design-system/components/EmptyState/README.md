@@ -10,7 +10,7 @@ A centred icon, title, description and optional action that turns "nothing here 
 
 ## Usage
 ```js
-const { EmptyState, Button } = window.Arcade;
+const { EmptyState, Button } = window.Iris;
 
 h(EmptyState, {
   title: "No projects yet",

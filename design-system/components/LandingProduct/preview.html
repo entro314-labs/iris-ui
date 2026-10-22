@@ -1,4 +1,4 @@
-<!-- @dsCard group="Landing pages" height=4000 width=1280 page=true subtitle="Product landing page — built from Arcade blocks" -->
+<!-- @dsCard group="Landing pages" height=4040 width=1280 page=true subtitle="Product landing page — built from Iris UI blocks" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>LandingProduct — preview</title>
@@ -35,7 +35,7 @@
 <body>
 <div id="root"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var A = window.Iris, h = React.createElement, useState = React.useState;
 
   /* ── shared data ── */
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -95,15 +95,15 @@
 
   var faq = [
     { question: 'How do I add a component?', answer: 'Run the shadcn CLI with the component\'s registry URL. The foundation (tokens, fonts, focus rules) comes along the first time.', category: 'Getting started' },
-    { question: 'Can AI tools build with Arcade?', answer: 'Yes. The brand book, tokens and per-component guidelines are written for agents to read before they build.', category: 'AI' },
+    { question: 'Can AI tools build with Iris UI?', answer: 'Yes. The brand book, tokens and per-component guidelines are written for agents to read before they build.', category: 'AI' },
     { question: 'What is the difference between components and blocks?', answer: 'A component does one job. A block combines several into a complete section, such as a header, a pricing table or a sign-in flow.', category: 'Getting started' },
     { question: 'Does motion respect reduced-motion settings?', answer: 'Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.', category: 'Accessibility' }
   ];
 
   function Page() {
     return h('div', null,
-      h(A.AnnouncementBar, { messages: [{ id: 'blocks', message: 'Arcade: 164 components and blocks, one token set, installable with shadcn.', action: { label: 'Read the release notes', href: '#' } }] }),
-      h(A.SiteHeader, { variant: 'simple', sticky: false, brand: { name: 'Arcade' }, items: [{ value: 'components', label: 'Components' }, { value: 'blocks', label: 'Blocks' }, { value: 'tokens', label: 'Tokens' }, { value: 'brand', label: 'Brand book' }, { value: 'changelog', label: 'Changelog' }], current: 'components', secondaryAction: { label: 'Sign in' }, primaryAction: { label: 'Explore components' } }),
+      h(A.AnnouncementBar, { messages: [{ id: 'blocks', message: 'Iris UI: 164 components and blocks, one token set, installable with shadcn.', action: { label: 'Read the release notes', href: '#' } }] }),
+      h(A.SiteHeader, { variant: 'simple', sticky: false, brand: { name: 'Iris UI' }, items: [{ value: 'components', label: 'Components' }, { value: 'blocks', label: 'Blocks' }, { value: 'tokens', label: 'Tokens' }, { value: 'brand', label: 'Brand book' }, { value: 'changelog', label: 'Changelog' }], current: 'components', secondaryAction: { label: 'Sign in' }, primaryAction: { label: 'Explore components' } }),
       h(A.HeroSection, { variant: 'centered', title: 'The interface kit your AI product can grow into', description: 'Agent states, data and forms, overlays and full page blocks: 164 pieces on one calm token set, in light and dark.', announcement: { label: 'New: landing page blocks' }, primaryAction: { label: 'Explore components', doneLabel: 'Opening' }, secondaryAction: { label: 'Read the brand book', doneLabel: 'Opening' }, meta: ['React 19', 'Light and dark', 'Reduced motion'] }),
       h('div', { className: 'ax-wrap' },
         h('section', { className: 'ax-sec' }, SecHead('Every example is live', 'Open the menus, scrub the chart, confirm a delete. Nothing here is a recording.'), h(Live), h('a', { className: 'ax-more', href: '#' }, 'Browse all components', arrow)),
@@ -116,7 +116,7 @@
       h('div', { className: 'ax-gap' }),
       h(A.FaqSection, { variant: 'accordion', title: 'Good questions', description: 'What teams ask before they build their first screen.', items: faq, contact: { label: 'Still have a question?', description: 'Open an issue or write to the team.' } }),
       h(A.CtaSection, { variant: 'centered', title: 'Start with one component', description: 'Try it in its card, read its guidelines, then drop it into your product.', primaryAction: { label: 'Explore components', confirmedLabel: 'Opening' }, secondaryAction: null, note: 'Free and MIT licensed', faces: [] }),
-      h(A.SiteFooter, { variant: 'columns', brand: { name: 'Arcade' }, tagline: 'Interface pieces for products that think out loud.', year: 2026,
+      h(A.SiteFooter, { variant: 'columns', brand: { name: 'Iris UI' }, tagline: 'Interface pieces for products that think out loud.', year: 2026,
         columns: [{ title: 'Library', links: [{ label: 'Components' }, { label: 'Blocks' }, { label: 'Tokens' }, { label: 'Changelog' }] }, { title: 'Guides', links: [{ label: 'Brand book' }, { label: 'Theming' }, { label: 'Motion' }] }, { title: 'Community', links: [{ label: 'Discussions', external: true }, { label: 'Issues', external: true }] }],
         legal: [{ label: 'License' }, { label: 'Privacy' }], socials: [], status: null, newsletter: null }));
   }

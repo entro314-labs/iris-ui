@@ -10,7 +10,7 @@ A growing textarea with @people and #channel mentions that behave as single toke
 
 ## Usage
 ```js
-const { MentionInput } = window.Arcade;
+const { MentionInput } = window.Iris;
 
 const [value, setValue] = useState({ text: '', mentions: [] });
 h(MentionInput, {

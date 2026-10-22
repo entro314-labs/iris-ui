@@ -9,7 +9,7 @@ A collapsible app sidebar with a workspace switcher, primary navigation, searcha
 
 ## Usage
 ```js
-const { SidebarNav } = window.Arcade;
+const { SidebarNav } = window.Iris;
 
 h('div', { style: { height: '100vh', display: 'flex' } },
   h(SidebarNav, {

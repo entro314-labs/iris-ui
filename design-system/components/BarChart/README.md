@@ -9,7 +9,7 @@ A single-measure column chart for a run of days, weeks or months, with an averag
 
 ## Usage
 ```js
-const { BarChart } = window.Arcade;
+const { BarChart } = window.Iris;
 
 const days = [
   { key: '2026-10-15', label: 'Thu 15 Oct', axisLabel: 'T', value: 58 },

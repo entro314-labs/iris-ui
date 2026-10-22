@@ -9,7 +9,7 @@ Icon buttons in a compact group: the one you point at or focus grows to reveal i
 
 ## Usage
 ```jsx
-const { ExpandingButtonGroup } = window.Arcade;
+const { ExpandingButtonGroup } = window.Iris;
 
 <ExpandingButtonGroup
   label="Letter actions"

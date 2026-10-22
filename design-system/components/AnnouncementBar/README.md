@@ -9,7 +9,7 @@ A slim bar for the top of a page that rotates messages, can count down to a dead
 
 ## Usage
 ```js
-const { AnnouncementBar } = window.Arcade;
+const { AnnouncementBar } = window.Iris;
 
 h(AnnouncementBar, {
   id: 'first-month-free',
@@ -39,7 +39,7 @@ h(AnnouncementBar, {
 | `label` | `string` | `"Announcements"` | Accessible name of the region. |
 | `className` | `string` | — | Extra class. |
 
-**clearAnnouncementDismissal(id)** (`Arcade.clearAnnouncementDismissal`) forgets a dismissal remembered under that `id`, so the bar shows again on its next mount (for example from a "Show announcements" setting or in tests).
+**clearAnnouncementDismissal(id)** (`Iris.clearAnnouncementDismissal`) forgets a dismissal remembered under that `id`, so the bar shows again on its next mount (for example from a "Show announcements" setting or in tests).
 
 ## Notes
 - Renders a labelled region. The message is `aria-live="polite"` only while rotation is stopped (paused, hovered, focused, or a single message), so auto-rotation never chatters. Controls are labelled "Previous announcement", "Next announcement", and pause/play.

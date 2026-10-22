@@ -10,7 +10,7 @@ An account creation card with single sign-on buttons, inline field validation, a
 
 ## Usage
 ```js
-const { SignupForm } = window.Arcade;
+const { SignupForm } = window.Iris;
 
 h(SignupForm, {
   onSubmit: async ({ name, email, password, productUpdates }) => {

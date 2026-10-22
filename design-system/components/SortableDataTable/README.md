@@ -9,7 +9,7 @@ A data table with click-to-sort columns, right-aligned numeric columns, optional
 
 ## Usage
 ```js
-const { SortableDataTable, Badge } = window.Arcade;
+const { SortableDataTable, Badge } = window.Iris;
 
 h(SortableDataTable, {
   caption: "Projects",

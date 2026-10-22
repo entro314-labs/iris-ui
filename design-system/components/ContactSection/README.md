@@ -10,7 +10,7 @@ A contact page section in three forms: a validated message form that morphs into
 
 ## Usage
 ```js
-const { ContactSection } = window.Arcade;
+const { ContactSection } = window.Iris;
 
 h(ContactSection, {
   variant: 'form',

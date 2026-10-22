@@ -9,7 +9,7 @@ A bell button with an unread badge that opens a panel of updates with read state
 
 ## Usage
 ```js
-const { NotificationCenter } = window.Arcade;
+const { NotificationCenter } = window.Iris;
 
 h(NotificationCenter, {
   notifications: [

@@ -9,7 +9,7 @@ A phone number field with a searchable country picker, formatting as you type, a
 
 ## Usage
 ```js
-const { PhoneInput } = window.Arcade;
+const { PhoneInput } = window.Iris;
 
 const [phone, setPhone] = useState('');
 h(PhoneInput, {

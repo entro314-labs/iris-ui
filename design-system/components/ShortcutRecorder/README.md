@@ -9,7 +9,7 @@ Records key combinations into key caps with conflict warnings, plus `Kbd`, `Shor
 
 ## Usage
 ```js
-const { ShortcutRecorder, ShortcutList, ShortcutKeys, Kbd } = window.Arcade;
+const { ShortcutRecorder, ShortcutList, ShortcutKeys, Kbd } = window.Iris;
 
 const [shortcut, setShortcut] = useState('mod+shift+k'); // "mod" is ⌘ on Mac, Ctrl elsewhere
 h(ShortcutRecorder, {

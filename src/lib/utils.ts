@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-/** tailwind-merge taught Arcade's theme names (src/styles/theme.css), so `cn("rounded-control", "rounded-full")` keeps the
+/** tailwind-merge taught Iris UI's theme names (src/styles/theme.css), so `cn("rounded-control", "rounded-full")` keeps the
  *  last radius and `cn("text-sm", "text-ink")` keeps both. */
 const twMerge = extendTailwindMerge({
   extend: {

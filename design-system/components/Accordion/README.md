@@ -9,7 +9,7 @@ A stack of collapsible sections that reveals supporting information in place, on
 
 ## Usage
 ```js
-const { Accordion } = window.Arcade;
+const { Accordion } = window.Iris;
 
 h(Accordion, {
   items: [

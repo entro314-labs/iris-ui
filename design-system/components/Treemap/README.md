@@ -9,7 +9,7 @@ A squarified treemap of a hierarchy: click a tile to drill in and the children g
 
 ## Usage
 ```js
-const { Treemap } = window.Arcade;
+const { Treemap } = window.Iris;
 
 const data = { id: 'gr', label: 'Greece', children: [
   { id: 'attica', label: 'Attica', children: [

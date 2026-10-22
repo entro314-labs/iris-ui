@@ -10,7 +10,7 @@ An inline reference to an outlet, person or record: a coloured monogram disc plu
 
 ## Usage
 ```js
-const { EntityChip, Monogram } = window.Arcade;
+const { EntityChip, Monogram } = window.Iris;
 
 h("p", null,
   h(EntityChip, { name: "Wirtschaftsbrief", color: "var(--accent)" }),

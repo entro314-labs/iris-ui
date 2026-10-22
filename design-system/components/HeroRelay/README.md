@@ -9,7 +9,7 @@ A designed full-screen split hero: headline and actions on the left, and on the 
 
 ## Usage
 ```js
-const { HeroRelay } = window.Arcade;
+const { HeroRelay } = window.Iris;
 
 h(HeroRelay, {
   primaryAction: { label: 'Ask for a quote', href: '/contact' },

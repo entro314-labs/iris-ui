@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
-const KEY = "arcade-theme";
+const KEY = "iris-theme";
 
 /**
  * Runs before first paint (see the root layout): `?theme=` (preview frames) wins, then the stored choice, then the
- * system setting. Sets `data-theme` on <html>, which every Arcade token reads.
+ * system setting. Sets `data-theme` on <html>, which every Iris UI token reads.
  */
 export const themeScript = `try{var q=new URLSearchParams(location.search).get("theme"),t=q||localStorage.getItem("${KEY}");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 

@@ -9,7 +9,7 @@ A shimmering label: a soft gradient sweeps across inline text to signal that the
 
 ## Usage
 ```jsx
-const { Shimmer } = window.Arcade;
+const { Shimmer } = window.Iris;
 
 <div className="status-row">
   <Shimmer>Searching the notdocs workspace</Shimmer>

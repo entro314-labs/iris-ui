@@ -10,7 +10,7 @@ A search icon that springs open into a field, with grouped, keyboard-navigable r
 
 ## Usage
 ```js
-const { ExpandingSearch } = window.Arcade;
+const { ExpandingSearch } = window.Iris;
 
 h(ExpandingSearch, {
   label: 'Search tasks and documents',

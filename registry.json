@@ -1,13 +1,13 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "arcade",
+  "name": "iris",
   "homepage": "{{BASE_URL}}",
   "items": [
     {
       "name": "foundation",
       "type": "registry:style",
-      "title": "Arcade foundation",
-      "description": "Arcade's tokens (colour, surface, ink, line, radius, shadow, spacing, type) in light and dark, the Tailwind v4 theme that maps them to utilities, motion variables, keyboard focus rules, keyframes and the Inter, Geist and JetBrains Mono fonts. Requires Tailwind v4: import components/arcade/styles/foundation.css after tailwindcss. strict.css (optional, imported before foundation.css) removes Tailwind's default palette, shadows and radii.",
+      "title": "Iris UI foundation",
+      "description": "Iris UI's tokens (colour, surface, ink, line, radius, shadow, spacing, type) in light and dark, the Tailwind v4 theme that maps them to utilities, motion variables, keyboard focus rules, keyframes and the Inter, Geist and JetBrains Mono fonts. Requires Tailwind v4: import components/iris/styles/foundation.css after tailwindcss. strict.css (optional, imported before foundation.css) removes Tailwind's default palette, shadows and radii.",
       "categories": [
         "foundation"
       ],
@@ -84,7 +84,7 @@
       "name": "provider",
       "type": "registry:lib",
       "title": "Link and image provider",
-      "description": "ArcadeProvider: lets an app swap the link and image elements Arcade components render, such as next/link and next/image.",
+      "description": "IrisProvider: lets an app swap the link and image elements Iris UI components render, such as next/link and next/image.",
       "categories": [
         "foundation"
       ],
@@ -122,7 +122,7 @@
       "name": "motion-tokens",
       "type": "registry:lib",
       "title": "Motion tokens",
-      "description": "The shared motion presets (durations, easings, springs, staggers) every animated Arcade component reads.",
+      "description": "The shared motion presets (durations, easings, springs, staggers) every animated Iris UI component reads.",
       "categories": [
         "foundation"
       ],
@@ -141,7 +141,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "Class names",
-      "description": "Cn(): clsx plus tailwind-merge, taught Arcade's theme names.",
+      "description": "Cn(): clsx plus tailwind-merge, taught Iris UI's theme names.",
       "categories": [
         "foundation"
       ],

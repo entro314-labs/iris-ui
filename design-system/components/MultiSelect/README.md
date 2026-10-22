@@ -9,7 +9,7 @@ A dropdown that picks several values and shows them as chips with a rolling "+N"
 
 ## Usage
 ```js
-const { MultiSelect } = window.Arcade;
+const { MultiSelect } = window.Iris;
 function SessionChecks() {
   const [value, setValue] = React.useState(["email", "phone"]);
   return h(MultiSelect, {

@@ -9,7 +9,7 @@ An AI composer with @ sources, / commands, a model picker, attachments and dicta
 
 ## Usage
 ```js
-const { PromptBar } = window.Arcade;
+const { PromptBar } = window.Iris;
 
 h(PromptBar, { demo: false, placeholder: 'Ask the desk', onSend: (text) => ask(text) });
 h(PromptBar, { variant: 'Pill', demo: false });

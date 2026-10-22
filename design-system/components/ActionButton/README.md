@@ -9,7 +9,7 @@ A compact button for frequent actions that runs async work and confirms in place
 
 ## Usage
 ```jsx
-const { ActionButton } = window.Arcade;
+const { ActionButton } = window.Iris;
 
 <ActionButton
   label="Create preview"

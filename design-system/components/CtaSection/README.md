@@ -10,7 +10,7 @@ A call to action as a centered closing section, a split layout beside a setup ca
 
 ## Usage
 ```js
-const { CtaSection } = window.Arcade;
+const { CtaSection } = window.Iris;
 
 h(CtaSection, {
   variant: 'centered',

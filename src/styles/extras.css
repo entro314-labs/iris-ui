@@ -1,4 +1,4 @@
-/* ── Arcade foundation extras ─────────────────────────────
+/* ── Iris UI foundation extras ─────────────────────────────
  * What tokens.json cannot hold: motion, color-mix() and gradient values, and the
  * keyboard-focus rules. Colours, shadows, radii, spacing and type live in tokens.json. */
 :root { color-scheme: light; }

@@ -1,22 +1,30 @@
 import fs from "node:fs";
+import path from "node:path";
 import { marked } from "marked";
-import { filesOf, type RegistryItem } from "./catalog";
+import type { RegistryItem } from "./catalog";
 import { installPath } from "./install-path";
+
+/** Export name → module, from the generated barrel (src/index.tsx), which lists every component's own file. */
+const barrel = new Map(
+  [...fs.readFileSync(path.join(process.cwd(), "src", "index.tsx"), "utf8").matchAll(/^export \{ ([^}]+) \} from "\.\/([^"]+)";$/gm)].flatMap(([, names, module]) =>
+    names!.split(",").map((spec) => {
+      const [local, alias] = spec.trim().split(" as ");
+      return [(alias ?? local)!, { file: `src/${module}`, isDefault: local === "default" }] as const;
+    }),
+  ),
+);
 
 /** The import a consumer writes after installing the item, or null for items without a component (foundation, styles). */
 export function importLine(item: RegistryItem): string | null {
   const name = item.meta.export;
-  if (!name) return null;
-  const file = filesOf(item).find((path) => /\.tsx?$/.test(path) && new RegExp(`^export (?:default )?(?:async )?(?:function|const|class) ${name}\\b`, "m").test(fs.readFileSync(path, "utf8")));
-  if (!file) return null;
-  const from = `@/components/${installPath(file).replace(/\.tsx?$/, "")}`;
-  return new RegExp(`^export default (?:async )?function ${name}\\b`, "m").test(fs.readFileSync(file, "utf8"))
-    ? `import ${name} from "${from}";`
-    : `import { ${name} } from "${from}";`;
+  const entry = name ? barrel.get(name) : undefined;
+  if (!name || !entry) return null;
+  const from = `@/components/${installPath(entry.file)}`;
+  return entry.isDefault ? `import ${name} from "${from}";` : `import { ${name} } from "${from}";`;
 }
 
-/** A card README as HTML. Its window.Arcade usage line becomes the registry import. */
+/** A card README as HTML. Its window.Iris usage line becomes the registry import. */
 export function readmeHtml(markdown: string, importStatement: string | null): string {
-  const md = importStatement ? markdown.replace(/^const \{[^}]*\} = window\.Arcade;$/m, importStatement) : markdown;
+  const md = importStatement ? markdown.replace(/^const \{[^}]*\} = window\.Iris;$/m, importStatement) : markdown;
   return marked.parse(md, { async: false });
 }

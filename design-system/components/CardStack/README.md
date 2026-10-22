@@ -9,7 +9,7 @@ A deck of cards reviewed one at a time: throw the top card left or right, or use
 
 ## Usage
 ```js
-const { CardStack, Button } = window.Arcade;
+const { CardStack, Button } = window.Iris;
 
 h(CardStack, {
   items: firms,

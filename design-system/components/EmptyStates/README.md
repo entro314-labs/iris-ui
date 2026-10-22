@@ -9,7 +9,7 @@ A showcase of four empty states (no results, offline, caught up, not found) in o
 
 ## Usage
 ```js
-const { EmptyStates } = window.Arcade;
+const { EmptyStates } = window.Iris;
 
 h(EmptyStates);
 ```

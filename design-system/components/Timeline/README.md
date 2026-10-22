@@ -9,7 +9,7 @@ A vertical activity feed grouped by day, newest first, with pinned day labels, e
 
 ## Usage
 ```js
-const { Timeline } = window.Arcade;
+const { Timeline } = window.Iris;
 
 h(Timeline, {
   label: "CapyDB project activity",

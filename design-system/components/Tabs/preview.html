@@ -14,7 +14,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var A = window.Iris, h = React.createElement, useState = React.useState;
   function Panel(props) {
     return h(A.TabsContent, { value: props.value }, h('div', { className: 'ax-panel' }, h('h4', null, props.title), h('p', null, props.children)));
   }

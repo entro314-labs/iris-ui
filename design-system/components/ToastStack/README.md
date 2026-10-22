@@ -9,7 +9,7 @@ A queue of short, typed toasts that rise from the bottom edge, tuck behind each 
 
 ## Usage
 ```js
-const { ToastStackProvider, ToastStack, useToastStack } = window.Arcade;
+const { ToastStackProvider, ToastStack, useToastStack } = window.Iris;
 
 // Any component rendered under ToastStackProvider can raise toasts.
 function SaveButton() {

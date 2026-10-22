@@ -10,7 +10,7 @@ A titled section with a slowly scrolling row of brand names, each with an option
 
 ## Usage
 ```js
-const { LogoMarquee } = window.Arcade;
+const { LogoMarquee } = window.Iris;
 
 h(LogoMarquee, {
   title: 'Products from one studio',

@@ -9,7 +9,7 @@ A labelled single-choice dropdown built on Radix Select, with a value that rolls
 
 ## Usage
 ```js
-const { Select } = window.Arcade;
+const { Select } = window.Iris;
 h(Select, {
   label: "Purpose",
   defaultValue: "rental_seeker",

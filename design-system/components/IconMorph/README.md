@@ -9,7 +9,7 @@ Stroke icons that morph between two states — menu to close, play to pause, plu
 
 ## Usage
 ```jsx
-const { IconMorph, MenuIcon, ChevronIcon } = window.Arcade;
+const { IconMorph, MenuIcon, ChevronIcon } = window.Iris;
 
 <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
   <MenuIcon state={open} size={20} />

@@ -9,7 +9,7 @@ A Radix checkbox with an optional label and description, whose check morphs into
 
 ## Usage
 ```js
-const { Checkbox } = window.Arcade;
+const { Checkbox } = window.Iris;
 function Notify() {
   const [on, setOn] = React.useState(true);
   return h(Checkbox, {

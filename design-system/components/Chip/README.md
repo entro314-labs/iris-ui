@@ -9,7 +9,7 @@ A small monospace token for code values such as field names, IDs and flags, set 
 
 ## Usage
 ```js
-const { Chip } = window.Arcade;
+const { Chip } = window.Iris;
 
 h("p", null,
   "Grouped connections by ", h(Chip, { tone: "accent" }, "project_id"),

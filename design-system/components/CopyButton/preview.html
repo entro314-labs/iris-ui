@@ -15,7 +15,7 @@
 <body>
 <div id="root" class="ax-stage"></div>
 <script>
-  var A = window.Arcade, h = React.createElement;
+  var A = window.Iris, h = React.createElement;
   function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
   function Demo() {
     return h(React.Fragment, null,
@@ -24,9 +24,9 @@
         h(A.CopyButton, { value: 'whsec_4f9a2c81e7d3', label: 'Copy signing secret', iconOnly: true, variant: 'plain' })
       )),
       group('Outline and plain, with label', h('div', { className: 'ax-row' },
-        h(A.CopyButton, { value: 'npm install @arcade/ui', label: 'Copy' }),
+        h(A.CopyButton, { value: 'npx shadcn@latest add @iris/copy-button', label: 'Copy' }),
         h(A.CopyButton, { value: 'https://notdocs.dev/invite/7Hq2', label: 'Copy link', variant: 'plain' }),
-        h(A.CopyButton, { value: 'npm install @arcade/ui', iconOnly: true, label: 'Copy command' }),
+        h(A.CopyButton, { value: 'npx shadcn@latest add @iris/copy-button', iconOnly: true, label: 'Copy command' }),
         h(A.CopyButton, { value: '', label: 'Copy', disabled: true })
       ))
     );

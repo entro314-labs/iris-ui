@@ -9,7 +9,7 @@ A centered modal surface for decisions and short forms that need full attention 
 
 ## Usage
 ```js
-const { Dialog, DialogTrigger, DialogContent, DialogClose, Button } = window.Arcade;
+const { Dialog, DialogTrigger, DialogContent, DialogClose, Button } = window.Iris;
 
 h(Dialog, null,
   h(DialogTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Delete project')),

@@ -10,7 +10,7 @@ A bordered surface that groups a title, description, optional media and a footer
 
 ## Usage
 ```js
-const { Card, Avatar, Button } = window.Arcade;
+const { Card, Avatar, Button } = window.Iris;
 
 h(Card, {
   title: "Bright double room in Pangrati",

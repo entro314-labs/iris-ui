@@ -17,7 +17,7 @@ export function Header({ current }: { current?: string }) {
   return (
     <SiteHeader
       variant="simple"
-      brand={{ name: "Arcade", href: "/" }}
+      brand={{ name: "Iris UI", href: "/" }}
       items={NAV}
       current={current}
       secondaryAction={{ label: other === "dark" ? "Dark mode" : "Light mode", onClick: () => setTheme(other) }}
@@ -30,7 +30,7 @@ export function Footer() {
   return (
     <SiteFooter
       variant="columns"
-      brand={{ name: "Arcade", href: "/" }}
+      brand={{ name: "Iris UI", href: "/" }}
       tagline="Interface pieces for products that think out loud."
       year={2026}
       columns={[

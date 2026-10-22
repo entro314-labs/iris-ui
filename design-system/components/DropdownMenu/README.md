@@ -9,7 +9,7 @@ A focused list of actions anchored to a labelled trigger, with one highlight tha
 
 ## Usage
 ```jsx
-const { DropdownMenu } = window.Arcade;
+const { DropdownMenu } = window.Iris;
 
 <DropdownMenu
   label={sort}

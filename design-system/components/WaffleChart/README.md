@@ -9,7 +9,7 @@ A ten by ten unit chart where every cell is one percent of a whole, with a legen
 
 ## Usage
 ```js
-const { WaffleChart } = window.Arcade;
+const { WaffleChart } = window.Iris;
 
 h(WaffleChart, {
   label: 'Duplicate pairs by outcome, September 2026',

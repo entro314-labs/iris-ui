@@ -8,7 +8,7 @@ A field that turns typed text into removable tags on Enter or comma, with keyboa
 
 ## Usage
 ```js
-const { TagInput } = window.Arcade;
+const { TagInput } = window.Iris;
 function NoteTags() {
   const [tags, setTags] = React.useState(["focus", "reading"]);
   return h(TagInput, {
