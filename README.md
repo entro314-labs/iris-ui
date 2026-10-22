@@ -1,26 +1,64 @@
-# Arcade — design system work bundle
+# Arcade
 
-Arcade blends slev12397/beautiful-ui (visual base, main@44a274e) and kuratlielia/arc-library (components + blocks, main@d2db2a9).
+A design system for AI-native products: React components and page blocks on one token set, in light and dark. One repository serves three things from the same sources:
+
+- **Site** (Next.js): a landing page built from Arcade's own blocks, a catalogue with a page per component (live preview, install command, guidelines) and the brand book.
+- **shadcn registry** at `/r/<item>.json`, index at `/r/registry.json`.
+- **Design-system bundle** (`window.Arcade`) for the design-system project in `design-system/`.
 
 ## Layout
-- `out/project/` — the published design system exactly as saved to the artifact:
-  - `README.md` (brand book), `tokens.json`, `design-system.json` (index), `fonts/`
-  - `components/bundle.js` (window.Arcade), `bundle.css`, `index.d.ts`, `lib/` (React 19 + ReactDOM as classic scripts)
-  - `components/<Name>/preview.html` + `README.md` for 172 components, `LandingGallery`, `LandingProduct`, and `Cover`
-- `build/` — the build that produced the bundle:
-  - `make.sh` runs everything in order: `arcade-patches.py` (restores pristine arc sources, applies Arcade patches), `gen-entry.mjs` (combined entry + cards.json), `build-js.mjs` (esbuild IIFE), `build-css.py` + `assemble-css.sh` (Tailwind v4 compile of beautiful-ui's stylesheet + arc CSS modules + foundation extras), `build-dts.py` (index.d.ts)
-  - `build-libs.mjs` packs React 19 into `dist/lib/`
-  - `render.mjs` — headless render check of previews (`node render.mjs Name1 Name2`, env WAIT, THEMES, SHOTS)
-  - `shims/` — React global shims, next/image + next/link, lucide stand-ins for the paid icon set
-  - `src/` — merged, patched sources (arc `registry/` + `lib/`, beautiful-ui `components/`)
-- `tools/` — `tokens.py` (generates tokens.json), `tokens_css.py` (local tokens.css for testing), `color.py` (contrast)
-- `BRIEF.md`, `batches/` — the card-writing brief and component batches.
 
-## Rebuild
+| Path | What it is |
+|---|---|
+| `registry.json` | The catalogue: every item, its files, registry dependencies, group and window.Arcade name. Site, registry and bundle are built from it. |
+| `src/registry/` | Components (`components/<slug>/`), page blocks (`blocks/<slug>/`) and `motion-tokens.ts`; CSS modules on the tokens. |
+| `src/components/` | Atoms and AI-interface primitives, styled with Tailwind v4 utilities from `src/styles/theme.css`. |
+| `src/lib/` | Shared hooks and helpers. |
+| `src/styles/` | `foundation.css` (fonts + `tokens.css` + `extras.css`) and `theme.css` (Tailwind theme). `tokens.css` is generated. |
+| `src/app/`, `src/site/` | The site: routes, and the site-only pieces (header/footer wiring, landing page, preview runner). |
+| `design-system/` | Brand book (`README.md`), `tokens.json`, fonts, and one card per component (`components/<Name>/preview.html` + `README.md`). |
+| `scripts/registry/build.mjs` | Builds `public/r/` from `registry.json`. |
+| `scripts/bundle/` | Builds the window.Arcade bundle into `dist/bundle/` and copies it into `design-system/components/`. |
+| `scripts/tokens/` | `tokens.py` writes `design-system/tokens.json`; `tokens_css.py` turns it into CSS. |
+| `docs/card-brief.md` | How to write a component card. |
+
+## Commands
+
+Node ≥ 22.18, pnpm, Python 3 (tokens and bundle only).
+
+```sh
+pnpm install
+pnpm dev            # site on http://localhost:3000 (run `pnpm registry` once for /r/)
+pnpm build          # registry + production site
+pnpm typecheck      # TypeScript 7 (tsc); `typescript` is aliased to 6.0 for typescript-eslint
+pnpm lint
+pnpm tokens         # tokens.py → tokens.json → src/styles/tokens.css
+pnpm bundle:libs    # once: React as classic scripts for the bundle
+pnpm bundle         # window.Arcade bundle → design-system/components/
+npx playwright install chromium   # once, for render checks
+pnpm render Name1 Name2           # render-check cards against the bundle (SHOTS=dir for screenshots)
 ```
-git clone https://github.com/kuratlielia/arc-library src/arc-library
-git clone https://github.com/slev12397/beautiful-ui src/beautiful-ui
-cd build && npm install && node build-libs.mjs && bash make.sh
+
+## Adding a component
+
+1. Write it in `src/registry/components/<slug>/` (or `src/components/…`), importing shared code through `@/…`.
+2. Add an item to `registry.json`: `files`, `registryDependencies` (always `foundation`; `tailwind-theme` for Tailwind-styled pieces; any item whose files it imports), `meta.group` and `meta.export`.
+3. Write its card in `design-system/components/<Name>/` following `docs/card-brief.md`.
+4. `pnpm registry` fails if a file imports Arcade code that is neither in the item nor in its registry dependencies. `pnpm bundle` regenerates `src/index.tsx`.
+
+## Deploy
+
+Vercel builds with `pnpm build`. Registry URLs inside the JSON come from `REGISTRY_URL`, else `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`; set `REGISTRY_URL` once the site has its own domain.
+
+## Using the registry
+
+```sh
+npx shadcn@latest add <site>/r/foundation.json
+npx shadcn@latest add <site>/r/split-button.json
 ```
-Then copy `build/dist/bundle.js` (with the `@ds-bundle` header line), `bundle.full.css` → `components/bundle.css`, `index.d.ts` and `lib/*` into `out/project/components/`.
-Render checks use Playwright with a local Chromium (`render.mjs` points at /opt/pw-browsers/chromium — change for your machine).
+
+Or register `"registries": { "@arcade": "<site>/r/{name}.json" }` in `components.json` and run `npx shadcn@latest add @arcade/split-button`. Then import `components/arcade/styles/foundation.css` (and `theme.css` after Tailwind, for the AI-interface pieces) from the global stylesheet. The `/components` page lists the caveats (shadcn's default theme variables, the `@tailwindcss/turbopack` rule and CSS modules).
+
+## License
+
+MIT. See `LICENSE`.

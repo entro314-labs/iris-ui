@@ -1,20 +1,21 @@
 # Arcade design system — component card brief
 
+How to write a design-system card (`design-system/components/<Name>/preview.html` + `README.md`) for a component. The same preview runs on the site at `/preview/<Name>` and on each component page. Paths are relative to the repository root.
+
 Arcade is a new design system that blends two MIT React libraries:
 - **beautiful-ui** (slev12397/beautiful-ui) — the VISUAL BASE: cool blue-tinted neutrals, one blue accent, hairline borders, layered smooth shadows, tight radii (chip 6 · control 8 · card 10 · window 14 · pill), Inter for UI, JetBrains Mono for code. AI-interface primitives.
 - **arc-library** (kuratlielia/arc-library) — 116 components + blocks with motion. Its semantic CSS variables (`--foreground`, `--surface-muted`, `--border`, `--accent`, `--radius-control`…) are aliased onto beautiful-ui's values, so arc components render in beautiful's look. Geist is used for display headings.
 
-Everything is already BUILT. Your job: write a live preview and a guidelines README for each component in your batch.
+Each component has a live preview and a guidelines README. New components need both.
 
-## Where things are (absolute paths)
-- SCRATCH = /tmp/claude-0/-home-claude/4d7cf624-5912-567a-b2cb-e03a74b22fda/scratchpad
-- Output folder per component: `SCRATCH/out/project/components/<Name>/preview.html` and `README.md`. Write ONLY there, only for components in your batch.
+## Where things are
+- Output folder per component: `design-system/components/<Name>/preview.html` and `README.md`.
 - Bundle: every component is on `window.Arcade` (`Arcade.<Name>`, plus sub-parts like `Arcade.TabsTrigger`). Name collisions were resolved by prefixing arc's copy: `ArcButton`, `ArcSwitch`, `ArcSegmentedControl`, `ArcCodeBlock`, `ArcChatComposer` (beautiful's keep the plain names).
 - Sources (read these for props/behaviour):
-  - arc components: `SCRATCH/build/src/registry/components/<slug>/<slug>.tsx` (+ `.module.css`); arc blocks: `SCRATCH/build/src/registry/blocks/<slug>/`
-  - beautiful atoms: `SCRATCH/build/src/components/atoms/<Name>.tsx`; primitives: `SCRATCH/build/src/components/primitives/<Name>.tsx` (default export; default props ARE the demo data, so `h(Arcade.X)` with no props renders a full demo). beautiful's gallery catalog: `SCRATCH/src/beautiful-ui/lib/meta.ts` (titles, captions, variants).
-  - Types: `SCRATCH/build/dist/index.d.ts` — each card has an `export interface <Name>Props` (or type). Use it for README prop tables.
-  - Your batch list: `SCRATCH/batches/<letter>.json` (name, slug, group, origin, dir, title, description, exports, demo = the `XBlock` demo wrapper name for blocks).
+  - arc components: `src/registry/components/<slug>/<slug>.tsx` (+ `.module.css`); arc blocks: `src/registry/blocks/<slug>/`
+  - beautiful atoms: `src/components/atoms/<Name>.tsx`; primitives: `src/components/primitives/<Name>.tsx` (default export; default props ARE the demo data, so `h(Arcade.X)` with no props renders a full demo).
+  - Types: `design-system/components/index.d.ts` (after `pnpm bundle`) — each card has an `export interface <Name>Props` (or type). Use it for README prop tables.
+  - The catalogue: `registry.json` (title, description, `meta.group`, `meta.export` = the card name).
 - arc docs with verbatim usage examples + props tables: WebFetch `https://uiarc.dev/components/<slug>/markdown` (blocks may live at `https://uiarc.dev/blocks/<slug>/markdown`; if a URL fails, rely on the source). Ask it to "return the usage/example code blocks and the props tables verbatim".
 
 ## Preview contract (preview.html)
@@ -53,9 +54,9 @@ Rules:
 
 ## Check every card
 ```
-cd SCRATCH/build && SHOTS=SCRATCH/shots/<letter> node render.mjs Name1 Name2 …
+pnpm bundle && SHOTS=.nope/shots pnpm render Name1 Name2 …
 ```
-(WAIT=2500 for slow animations.) It prints FAIL for page errors/blank renders and warn when content is taller than the marker. Then LOOK at `SCRATCH/shots/<letter>/<Name>-light.png` and `-dark.png` with the Read tool and fix what looks wrong (clipped, overlapping, empty chart, broken image, unreadable text). A preview that throws is not done.
+(WAIT=2500 for slow animations.) It prints FAIL for page errors/blank renders and warn when content is taller than the marker. Then LOOK at `.nope/shots/<Name>-light.png` and `-dark.png` with the Read tool and fix what looks wrong (clipped, overlapping, empty chart, broken image, unreadable text). A preview that throws is not done.
 
 ## README.md (guidelines) per component
 ```md
@@ -85,8 +86,4 @@ Source: arc-library `registry/components/<slug>` · or · beautiful-ui `componen
 Keep READMEs factual — from the source/docs, never invented props.
 
 ## Don'ts
-- Don't edit anything outside your components' folders (not the bundle, tokens, sources, other batches). If a component is broken in the bundle (throws on render, unstyled, needs a provider), write the best preview you can and REPORT it precisely (component, error, suspected cause) in your final message.
-- Don't publish anything.
-
-## Final message
-A short report: cards written, any FAILs left with error text, any bundle-level problems, any hard-coded brand/logo issues.
+- If a component is broken (throws on render, unstyled, needs a provider), fix the component in `src/` rather than working around it in the preview.

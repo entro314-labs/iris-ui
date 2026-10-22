@@ -42,8 +42,10 @@ for (const it of reg.items.filter((i) => i.meta.origin === "arc-library" && i.me
   const blockVariant = it.meta.kind === "block" ? primary.find((n) => n.endsWith("Block")) : null;
   cards.push({ name: it.meta.export, item: it.name, slug, origin: "arc-library", group: it.meta.group, dir: dir.replace(/^src\//, ""), title: it.title, description: it.description, exports: primary.map((n) => RENAME[n] || n), demo: blockVariant || null });
 }
-// hero variants get their own cards
-for (const [n, f] of [["HeroCadence", "hero-cadence"], ["HeroLumen", "hero-lumen"], ["HeroMesh", "hero-mesh"], ["HeroRelay", "hero-relay"]]) cards.push({ name: n, item: "hero-section", slug: f, origin: "arc-library", group: "Blocks", dir: "registry/blocks/hero-section", title: n.replace("Hero", "Hero · "), description: "Hero section variant.", exports: [n] });
+// variants listed in meta.variants (the hero layouts) get their own cards
+for (const it of reg.items.filter((i) => i.meta.variants)) {
+  for (const n of it.meta.variants) cards.push({ name: n, item: it.name, slug: n.replace(/(?<!^)(?=[A-Z])/g, "-").toLowerCase(), origin: it.meta.origin, group: it.meta.group, dir: path.dirname(it.files[0].path).replace(/^src\//, ""), title: n.replace("Hero", "Hero · "), description: "Hero section variant.", exports: [n] });
+}
 // beautiful-ui atoms and primitives
 const buItem = new Map(reg.items.filter((i) => i.meta.origin === "beautiful-ui").map((i) => [i.files[0].path, i]));
 for (const f of fs.readdirSync("src/components/atoms")) {

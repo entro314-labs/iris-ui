@@ -4911,7 +4911,13 @@
         "kind": "block",
         "origin": "arc-library",
         "group": "Blocks",
-        "export": "HeroSection"
+        "export": "HeroSection",
+        "variants": [
+          "HeroCadence",
+          "HeroLumen",
+          "HeroMesh",
+          "HeroRelay"
+        ]
       }
     },
     {
