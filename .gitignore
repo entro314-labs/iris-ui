@@ -12,3 +12,4 @@ public/r/
 design-system/components/bundle.*
 design-system/components/index.d.ts
 design-system/components/lib/
+.env*
