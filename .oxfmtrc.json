@@ -1,5 +1,18 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
-  "ignorePatterns": [".next/**", ".nope/**", "dist/**", "public/r/**", "design-system/components/bundle.*", "design-system/components/index.d.ts", "design-system/components/lib/**", "design-system/tokens.json", "src/styles/tokens.css", "src/index.tsx", "pnpm-lock.yaml", "AGENTS.md"]
+  "ignorePatterns": [
+    ".next/**",
+    ".nope/**",
+    "dist/**",
+    "public/r/**",
+    "design-system/components/bundle.*",
+    "design-system/components/index.d.ts",
+    "design-system/components/lib/**",
+    "design-system/tokens.json",
+    "src/styles/tokens.css",
+    "src/index.tsx",
+    "pnpm-lock.yaml",
+    "AGENTS.md"
+  ]
 }

@@ -1,38 +1,88 @@
 <!-- @dsCard group="Inputs" height=380 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>TimePicker — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(3, 240px); gap: 28px 32px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>TimePicker — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 240px);
+        gap: 28px 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  function Demo() {
-    var wrap = useRef(null);
-    var a = useState('18:00');
-    useEffect(function () {
-      var t = setTimeout(function () { var btn = wrap.current && wrap.current.querySelector('button[aria-haspopup="listbox"]'); if (btn) btn.click(); }, 60);
-      return function () { clearTimeout(t); };
-    }, []);
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open, 12-hour'),
-        h(A.TimePicker, { label: 'Later today at', value: a[0], onChange: a[1] })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, '24-hour, 30-minute steps'),
-        h(A.TimePicker, { label: 'Tomorrow morning at', format: '24h', minuteStep: 30, defaultValue: '08:00', description: 'The letter returns to the stage then.' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.TimePicker, { label: 'Scheduled send', defaultValue: '09:00', disabled: true }))
-    );
-  }
+      function Demo() {
+        var wrap = useRef(null);
+        var a = useState("18:00");
+        useEffect(function () {
+          var t = setTimeout(function () {
+            var btn = wrap.current && wrap.current.querySelector('button[aria-haspopup="listbox"]');
+            if (btn) btn.click();
+          }, 60);
+          return function () {
+            clearTimeout(t);
+          };
+        }, []);
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell", ref: wrap },
+            h("span", { className: "ax-label" }, "Open, 12-hour"),
+            h(A.TimePicker, { label: "Later today at", value: a[0], onChange: a[1] }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "24-hour, 30-minute steps"),
+            h(A.TimePicker, {
+              label: "Tomorrow morning at",
+              format: "24h",
+              minuteStep: 30,
+              defaultValue: "08:00",
+              description: "The letter returns to the stage then.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Disabled"),
+            h(A.TimePicker, { label: "Scheduled send", defaultValue: "09:00", disabled: true }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

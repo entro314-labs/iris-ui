@@ -16,16 +16,43 @@ const plugin = {
 };
 const r = await esbuild.build({
   entryPoints: { bundle: "src/index.tsx" },
-  bundle: true, format: "iife", globalName: "Iris", minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, target: "es2022",
-  outdir: "dist/bundle", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' },
+  bundle: true,
+  format: "iife",
+  globalName: "Iris",
+  minifyWhitespace: true,
+  minifySyntax: true,
+  minifyIdentifiers: false,
+  target: "es2022",
+  outdir: "dist/bundle",
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"' },
   loader: { ".css": "css", ".module.css": "local-css", ".png": "dataurl", ".svg": "dataurl", ".webp": "dataurl" },
-  plugins: [plugin], metafile: true, logLevel: "warning", legalComments: "none", charset: "ascii",
+  plugins: [plugin],
+  metafile: true,
+  logLevel: "warning",
+  legalComments: "none",
+  charset: "ascii",
 });
 fs.writeFileSync("dist/bundle/meta.json", JSON.stringify(r.metafile));
 const js = fs.readFileSync("dist/bundle/bundle.js", "utf8");
-console.log("js", (js.length / 1024).toFixed(0), "KB", "css", (fs.statSync("dist/bundle/bundle.css").size / 1024).toFixed(0), "KB");
+console.log(
+  "js",
+  (js.length / 1024).toFixed(0),
+  "KB",
+  "css",
+  (fs.statSync("dist/bundle/bundle.css").size / 1024).toFixed(0),
+  "KB",
+);
 console.log("</script:", /<\/script/i.test(js), "<!--:", js.includes("<!--"));
-let out = fs.readFileSync("dist/bundle/bundle.js", "utf8").replace(/[\u0080-\uffff]/g, (c) => { let r = ""; for (let i = 0; i < c.length; i++) r += "\\u" + c.charCodeAt(i).toString(16).padStart(4, "0"); return r; }).replaceAll("<!--", "\\x3C!--").replace(/<\/script/gi, "<\\/script");
+let out = fs
+  .readFileSync("dist/bundle/bundle.js", "utf8")
+  .replace(/[\u0080-\uffff]/g, (c) => {
+    let r = "";
+    for (let i = 0; i < c.length; i++) r += "\\u" + c.charCodeAt(i).toString(16).padStart(4, "0");
+    return r;
+  })
+  .replaceAll("<!--", "\\x3C!--")
+  .replace(/<\/script/gi, "<\\/script");
 // The design-system frame reads the component list from this header line.
 const cards = JSON.parse(fs.readFileSync("dist/bundle/cards.json", "utf8"));
 const header = `/* @ds-bundle: ${JSON.stringify({ format: 4, namespace: "Iris", components: cards.map((c) => ({ name: c.name })).sort((a, b) => a.name.localeCompare(b.name)) })} */\n`;

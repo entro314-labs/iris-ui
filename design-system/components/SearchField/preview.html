@@ -1,31 +1,77 @@
 <!-- @dsCard group="Inputs" height=160 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>SearchField — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(2, 320px); gap: 28px 40px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>SearchField — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 320px);
+        gap: 28px 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  function Demo() {
-    var a = useState(''), b = useState('lease');
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Empty'),
-        h(A.SearchField, { label: 'Search files', placeholder: 'Search names and contents', value: a[0], onValueChange: a[1] })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Filled, with clear button'),
-        h(A.SearchField, { label: 'Search contents', placeholder: 'Search inside documents', value: b[0], onValueChange: b[1] }))
-    );
-  }
+      function Demo() {
+        var a = useState(""),
+          b = useState("lease");
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Empty"),
+            h(A.SearchField, {
+              label: "Search files",
+              placeholder: "Search names and contents",
+              value: a[0],
+              onValueChange: a[1],
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Filled, with clear button"),
+            h(A.SearchField, {
+              label: "Search contents",
+              placeholder: "Search inside documents",
+              value: b[0],
+              onValueChange: b[1],
+            }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

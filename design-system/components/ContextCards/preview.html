@@ -1,46 +1,80 @@
 <!-- @dsCard group="AI interface" height=420 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ContextCards — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; }
-  .ax-cell { display: flex; flex-direction: column; gap: 8px; width: 460px; max-width: 100%; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
+  <head>
+    <meta charset="utf-8" />
+    <title>ContextCards — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 460px;
+        max-width: 100%;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        background: var(--canvas);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-hairline);
+        padding: var(--space-6);
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
 
-  var chunks = [
-    {
-      title: 'FairRent scoring rule',
-      chars: '290 characters',
-      body: 'Score = 50 − 50·log2(price ratio), so a rent at the market price scores 50. Grade A starts at 85.',
-      source: 'FairRent API guide.pdf',
-      badge: 'PDF',
-      tone: 'bg-red'
-    },
-    {
-      title: 'Dataset catalog row',
-      chars: '1,250 characters',
-      body: 'Mortgage lending volume: ECB, million EUR, monthly, grade A, 27 countries. Building permits: Eurostat, quarterly.',
-      source: 'Dataset catalog.csv',
-      badge: 'CSV',
-      tone: 'bg-green'
-    }
-  ];
+      var chunks = [
+        {
+          title: "FairRent scoring rule",
+          chars: "290 characters",
+          body: "Score = 50 − 50·log2(price ratio), so a rent at the market price scores 50. Grade A starts at 85.",
+          source: "FairRent API guide.pdf",
+          badge: "PDF",
+          tone: "bg-red",
+        },
+        {
+          title: "Dataset catalog row",
+          chars: "1,250 characters",
+          body: "Mortgage lending volume: ECB, million EUR, monthly, grade A, 27 countries. Building permits: Eurostat, quarterly.",
+          source: "Dataset catalog.csv",
+          badge: "CSV",
+          tone: "bg-green",
+        },
+      ];
 
-  function Demo() {
-    return h('div', { className: 'ax-cell' },
-      h('div', { className: 'ax-label' }, 'Retrieved chunks with their source files'),
-      h('div', { className: 'ax-frame' },
-        h(A.ContextCards, { chunks: chunks, labels: { header: 'All chunks', count: '24' } })));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-cell" },
+          h("div", { className: "ax-label" }, "Retrieved chunks with their source files"),
+          h(
+            "div",
+            { className: "ax-frame" },
+            h(A.ContextCards, { chunks: chunks, labels: { header: "All chunks", count: "24" } }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

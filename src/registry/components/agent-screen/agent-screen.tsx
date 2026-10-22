@@ -23,7 +23,17 @@ const SCREEN_ASPECT = "aspect-[2964/1856]";
 
 function Ico({ path, size = 15, sw = 2 }: { path: React.ReactNode; size?: number; sw?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={sw}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       {path}
     </svg>
   );
@@ -58,7 +68,18 @@ function fmt(total: number) {
 /* macOS-style pointer */
 function CursorSvg({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg className={className} style={style} width="30" height="30" viewBox="0 0 24 24" fill="#111318" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
+    <svg
+      className={className}
+      style={style}
+      width="30"
+      height="30"
+      viewBox="0 0 24 24"
+      fill="#111318"
+      stroke="#fff"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" />
     </svg>
   );
@@ -66,7 +87,12 @@ function CursorSvg({ className, style }: { className?: string; style?: React.CSS
 
 /* collapsed card: a static decorative cursor sitting on the capture */
 function DriftCursor() {
-  return <CursorSvg className="pointer-events-none absolute [filter:drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]" style={{ left: "42%", top: "53%" }} />;
+  return (
+    <CursorSvg
+      className="pointer-events-none absolute [filter:drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]"
+      style={{ left: "42%", top: "53%" }}
+    />
+  );
 }
 
 /* the agent's screen — a real stream via streamSrc, else a faux window.
@@ -77,7 +103,14 @@ function Screen({ streamSrc, cursor = true }: { streamSrc?: string; cursor?: boo
     <div className="absolute inset-0 overflow-hidden bg-inset">
       {streamSrc ? (
         /\.(mp4|webm|mov|m4v)(\?|$)/i.test(streamSrc) ? (
-          <video src={streamSrc} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+          <video
+            src={streamSrc}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={streamSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -114,9 +147,24 @@ function LoadingScreen() {
       {/* spinner dead-center; wrapper carries the centering so the spin
           transform on the svg doesn't override it */}
       <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <svg width={size} height={size} className="block" style={{ animation: "spin 1.1s linear infinite" }} aria-hidden>
+        <svg
+          width={size}
+          height={size}
+          className="block"
+          style={{ animation: "spin 1.1s linear infinite" }}
+          aria-hidden
+        >
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={stroke} />
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fff" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${c * 0.28} ${c * 0.72}`} />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="#fff"
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={`${c * 0.28} ${c * 0.72}`}
+          />
         </svg>
       </span>
       <span
@@ -152,7 +200,9 @@ function FauxWindow() {
       </div>
       <div className="flex flex-1 flex-col gap-2.5 overflow-hidden p-3">
         <div className="flex items-center gap-2">
-          <span className="grid size-4 place-items-center rounded-[4px] bg-accent-tint text-[8px] font-bold text-accent">n</span>
+          <span className="grid size-4 place-items-center rounded-[4px] bg-accent-tint text-[8px] font-bold text-accent">
+            n
+          </span>
           <span className="h-1.5 w-12 rounded-full bg-line-strong" />
           <span className="ml-auto h-4 w-12 rounded-full bg-inset shadow-btn" />
         </div>
@@ -230,7 +280,15 @@ export default function AgentScreen({
         </button>
       ) : (
         <Button variant="secondary" size="sm" className="gap-1 pl-1.5" onClick={startRecording}>
-          <Ico size={15} path={<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none" /></>} />
+          <Ico
+            size={15}
+            path={
+              <>
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none" />
+              </>
+            }
+          />
           Teach a task
         </Button>
       )}
@@ -330,7 +388,13 @@ export default function AgentScreen({
               >
                 {loading || !streamSrc ? (
                   <div className={`relative ${SCREEN_ASPECT}`} style={{ width: "min(960px, 90vw)" }}>
-                    {loading ? <LoadingScreen /> : <div className="absolute inset-0"><FauxWindow /></div>}
+                    {loading ? (
+                      <LoadingScreen />
+                    ) : (
+                      <div className="absolute inset-0">
+                        <FauxWindow />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <MediaSizer src={streamSrc} />

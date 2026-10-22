@@ -8,19 +8,19 @@ A design system for AI-native products: React components and page blocks on one 
 
 ## Layout
 
-| Path | What it is |
-|---|---|
-| `registry.json` | The catalogue: every item, its folder or files, group and `window.Iris` name. Site, registry and bundle are built from it. |
-| `src/registry/` | Components (`components/<slug>/`) and page blocks (`blocks/<slug>/`). Each folder is one registry item. |
-| `src/lib/` | Shared helpers: `cn`, motion tokens, the link/image provider, demo media, hooks. Each file is its own registry item. |
-| `src/styles/` | `foundation.css` imports the fonts, `tokens.css` (generated), `extras.css` (motion variables, focus rules), `theme.css` (the Tailwind theme every utility comes from) and `animations.css` (component keyframes). `strict.css` removes Tailwind's default palette. |
-| `src/app/`, `src/site/` | The site: routes, and the site-only pieces (header and footer wiring, landing page, preview runner). |
-| `design-system/` | Brand book (`README.md`), `tokens.json`, fonts, and one card per component (`components/<Name>/preview.html` + `README.md`). |
-| `scripts/registry/build.mjs` | Builds `public/r/` from `registry.json`. |
-| `scripts/visual/` | Screenshots every card in both themes and compares it with a baseline. |
-| `scripts/bundle/` | Builds the `window.Iris` bundle into `dist/bundle/` and copies it into `design-system/components/`. |
-| `scripts/tokens/` | `tokens.py` writes `design-system/tokens.json`; `tokens_css.py` turns it into CSS. |
-| `docs/` | `card-brief.md` (how to write a card), `demo-world.md` (the products and people demos draw from), `component-ideas.md` (candidates for new components). |
+| Path                         | What it is                                                                                                                                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `registry.json`              | The catalogue: every item, its folder or files, group and `window.Iris` name. Site, registry and bundle are built from it.                                                                                                                                         |
+| `src/registry/`              | Components (`components/<slug>/`) and page blocks (`blocks/<slug>/`). Each folder is one registry item.                                                                                                                                                            |
+| `src/lib/`                   | Shared helpers: `cn`, motion tokens, the link/image provider, demo media, hooks. Each file is its own registry item.                                                                                                                                               |
+| `src/styles/`                | `foundation.css` imports the fonts, `tokens.css` (generated), `extras.css` (motion variables, focus rules), `theme.css` (the Tailwind theme every utility comes from) and `animations.css` (component keyframes). `strict.css` removes Tailwind's default palette. |
+| `src/app/`, `src/site/`      | The site: routes, and the site-only pieces (header and footer wiring, landing page, preview runner).                                                                                                                                                               |
+| `design-system/`             | Brand book (`README.md`), `tokens.json`, fonts, and one card per component (`components/<Name>/preview.html` + `README.md`).                                                                                                                                       |
+| `scripts/registry/build.mjs` | Builds `public/r/` from `registry.json`.                                                                                                                                                                                                                           |
+| `scripts/visual/`            | Screenshots every card in both themes and compares it with a baseline.                                                                                                                                                                                             |
+| `scripts/bundle/`            | Builds the `window.Iris` bundle into `dist/bundle/` and copies it into `design-system/components/`.                                                                                                                                                                |
+| `scripts/tokens/`            | `tokens.py` writes `design-system/tokens.json`; `tokens_css.py` turns it into CSS.                                                                                                                                                                                 |
+| `docs/`                      | `card-brief.md` (how to write a card), `demo-world.md` (the products and people demos draw from), `component-ideas.md` (candidates for new components).                                                                                                            |
 
 ## Commands
 

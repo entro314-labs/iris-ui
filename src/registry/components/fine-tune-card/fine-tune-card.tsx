@@ -93,12 +93,26 @@ const SEGMENTS = ["row", "col", "grid"] as const;
 function SegmentIcon({ kind }: { kind: string }) {
   const dot = "size-1.5 rounded-[2px] border-[1.2px] border-current";
   if (kind === "row")
-    return <span className="flex gap-0.5">{[0, 1, 2].map((i) => <span key={i} className={dot} />)}</span>;
+    return (
+      <span className="flex gap-0.5">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={dot} />
+        ))}
+      </span>
+    );
   if (kind === "col")
-    return <span className="flex flex-col gap-0.5">{[0, 1].map((i) => <span key={i} className={dot} />)}</span>;
+    return (
+      <span className="flex flex-col gap-0.5">
+        {[0, 1].map((i) => (
+          <span key={i} className={dot} />
+        ))}
+      </span>
+    );
   return (
     <span className="grid grid-cols-2 gap-0.5">
-      {[0, 1, 2, 3].map((i) => <span key={i} className={dot} />)}
+      {[0, 1, 2, 3].map((i) => (
+        <span key={i} className={dot} />
+      ))}
     </span>
   );
 }
@@ -166,12 +180,7 @@ export type FineTuneCardProps = {
   onChange?: (state: FineTuneState) => void;
 };
 
-export default function FineTuneCard({
-  fields = FIELDS,
-  options = OPTIONS,
-  labels,
-  onChange,
-}: FineTuneCardProps) {
+export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, labels, onChange }: FineTuneCardProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const [seg, setSeg] = useState(0);
   const [values, setValues] = useState<Record<string, number>>(() =>
@@ -210,7 +219,16 @@ export default function FineTuneCard({
             className="flex items-center gap-1.5 text-[12px] font-medium text-green"
             style={{ animation: "pop-in 250ms cubic-bezier(0.23,1,0.32,1) both" }}
           >
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M20 6L9 17l-5-5" />
             </svg>
             {text.edited}
@@ -225,8 +243,7 @@ export default function FineTuneCard({
             <span
               className="bg-clip-text text-[12px] font-medium text-transparent"
               style={{
-                backgroundImage:
-                  "linear-gradient(90deg, var(--accent) 35%, var(--accent-ink) 50%, var(--accent) 65%)",
+                backgroundImage: "linear-gradient(90deg, var(--accent) 35%, var(--accent-ink) 50%, var(--accent) 65%)",
                 backgroundSize: "200% 100%",
                 animation: "shimmer-text 1.4s linear infinite",
               }}
@@ -301,7 +318,14 @@ export default function FineTuneCard({
               {typeValue}
             </span>
             <svg
-              width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--ink-3)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               className="transition-transform duration-200"
               style={{ transform: menuOpen ? "rotate(180deg)" : "rotate(0)" }}
             >

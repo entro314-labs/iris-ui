@@ -1,46 +1,135 @@
 <!-- @dsCard group="Inputs" height=340 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ShortcutRecorder — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: grid; grid-template-columns: minmax(240px, 300px) minmax(300px, 1fr); gap: 40px; align-items: start; }
-  .ax-col { display: flex; flex-direction: column; gap: 20px; }
-  .ax-group { display: flex; flex-direction: column; gap: 8px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-text { font: 400 13px/1.6 var(--font-body); color: var(--ink-2); margin: 0; }
-  .ax-keys { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
-  var BINDINGS = [
-    { shortcut: 'mod+k', label: 'Open command palette' },
-    { shortcut: 'mod+shift+n', label: 'New message' },
-    { shortcut: 'mod+/', label: 'Toggle sidebar' }
-  ];
-  var GROUPS = [
-    { label: 'General', items: [{ label: 'Open command palette', shortcut: 'mod+k' }, { label: 'New message', shortcut: 'mod+shift+n' }, { label: 'Toggle sidebar', shortcut: 'mod+/' }] },
-    { label: 'Composing', items: [{ label: 'Send message', shortcut: 'mod+enter', keywords: 'submit' }, { label: 'Attach a file', shortcut: 'mod+shift+a' }] }
-  ];
-  function Demo() {
-    var a = useState('mod+shift+k'), sc = a[0], setSc = a[1];
-    var b = useState(null), sc2 = b[0], setSc2 = b[1];
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' },
-        group('Recorder with a value', h(A.ShortcutRecorder, { label: 'Move to Reply later', platform: 'mac', value: sc, onValueChange: function (v) { setSc(v); }, resetValue: 'mod+shift+k', bindings: BINDINGS, description: 'Works in every account.' })),
-        group('Empty', h(A.ShortcutRecorder, { label: 'Snooze conversation', platform: 'mac', value: sc2, onValueChange: function (v) { setSc2(v); }, bindings: BINDINGS, placeholder: 'Record shortcut' })),
-        group('Kbd and ShortcutKeys', h('div', { className: 'ax-keys' },
-          h('p', { className: 'ax-text' }, 'Press ', h(A.Kbd, { size: 'sm' }, 'Esc'), ' to close'),
-          h(A.ShortcutKeys, { shortcut: 'mod+shift+p', platform: 'mac', size: 'sm' })))
-      ),
-      group('ShortcutList cheatsheet', h(A.ShortcutList, { label: 'Keyboard shortcuts', groups: GROUPS, platform: 'mac' }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ShortcutRecorder — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: minmax(240px, 300px) minmax(300px, 1fr);
+        gap: 40px;
+        align-items: start;
+      }
+      .ax-col {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-text {
+        font: 400 13px/1.6 var(--font-body);
+        color: var(--ink-2);
+        margin: 0;
+      }
+      .ax-keys {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function group(label, kid) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+      }
+      var BINDINGS = [
+        { shortcut: "mod+k", label: "Open command palette" },
+        { shortcut: "mod+shift+n", label: "New message" },
+        { shortcut: "mod+/", label: "Toggle sidebar" },
+      ];
+      var GROUPS = [
+        {
+          label: "General",
+          items: [
+            { label: "Open command palette", shortcut: "mod+k" },
+            { label: "New message", shortcut: "mod+shift+n" },
+            { label: "Toggle sidebar", shortcut: "mod+/" },
+          ],
+        },
+        {
+          label: "Composing",
+          items: [
+            { label: "Send message", shortcut: "mod+enter", keywords: "submit" },
+            { label: "Attach a file", shortcut: "mod+shift+a" },
+          ],
+        },
+      ];
+      function Demo() {
+        var a = useState("mod+shift+k"),
+          sc = a[0],
+          setSc = a[1];
+        var b = useState(null),
+          sc2 = b[0],
+          setSc2 = b[1];
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            group(
+              "Recorder with a value",
+              h(A.ShortcutRecorder, {
+                label: "Move to Reply later",
+                platform: "mac",
+                value: sc,
+                onValueChange: function (v) {
+                  setSc(v);
+                },
+                resetValue: "mod+shift+k",
+                bindings: BINDINGS,
+                description: "Works in every account.",
+              }),
+            ),
+            group(
+              "Empty",
+              h(A.ShortcutRecorder, {
+                label: "Snooze conversation",
+                platform: "mac",
+                value: sc2,
+                onValueChange: function (v) {
+                  setSc2(v);
+                },
+                bindings: BINDINGS,
+                placeholder: "Record shortcut",
+              }),
+            ),
+            group(
+              "Kbd and ShortcutKeys",
+              h(
+                "div",
+                { className: "ax-keys" },
+                h("p", { className: "ax-text" }, "Press ", h(A.Kbd, { size: "sm" }, "Esc"), " to close"),
+                h(A.ShortcutKeys, { shortcut: "mod+shift+p", platform: "mac", size: "sm" }),
+              ),
+            ),
+          ),
+          group(
+            "ShortcutList cheatsheet",
+            h(A.ShortcutList, { label: "Keyboard shortcuts", groups: GROUPS, platform: "mac" }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -2,7 +2,15 @@
 
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useIsPresent,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
 import type { AnimationPlaybackControls, Transition, Variants } from "motion/react";
 import { ArrowRight, ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
@@ -59,29 +67,62 @@ export interface AnnouncementBarProps {
 const storageKey = (id: string) => `iris-announcement:${id}`;
 /** Forgets a remembered dismissal so the bar with this id shows again. */
 export function clearAnnouncementDismissal(id: string) {
-  try { window.localStorage.removeItem(storageKey(id)); } catch { /* Storage can be blocked. */ }
+  try {
+    window.localStorage.removeItem(storageKey(id));
+  } catch {
+    /* Storage can be blocked. */
+  }
 }
 
 type Bezier = [number, number, number, number];
 const enter = [...motionTokens.ease.enter] as Bezier;
 const standard = [...motionTokens.ease.standard] as Bezier;
 const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = 2 * Math.PI / (visualDuration * 1.2);
+  const root = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
 };
-const RISE = physical(.46, 0), HEIGHT = physical(.42, 0), COLLAPSE = physical(.44, 0);
+const RISE = physical(0.46, 0),
+  HEIGHT = physical(0.42, 0),
+  COLLAPSE = physical(0.44, 0);
 
 /** Next rises from below and leaves upward; previous runs the other way. */
 const faceVariants: Variants = {
   hidden: (direction: number) => ({ opacity: 0, y: `${direction * 70}%`, filter: `blur(${motionTokens.blur.soft}px)` }),
-  shown: { opacity: 1, y: "0%", filter: "blur(0px)", transition: { y: RISE, opacity: { duration: motionTokens.duration.standard, ease: enter }, filter: { duration: motionTokens.duration.standard, ease: enter } } },
-  gone: (direction: number) => ({ opacity: 0, y: `${direction * -60}%`, filter: `blur(${motionTokens.blur.soft}px)`, transition: { y: RISE, opacity: { duration: motionTokens.duration.fast, ease: standard }, filter: { duration: motionTokens.duration.fast, ease: standard } } }),
+  shown: {
+    opacity: 1,
+    y: "0%",
+    filter: "blur(0px)",
+    transition: {
+      y: RISE,
+      opacity: { duration: motionTokens.duration.standard, ease: enter },
+      filter: { duration: motionTokens.duration.standard, ease: enter },
+    },
+  },
+  gone: (direction: number) => ({
+    opacity: 0,
+    y: `${direction * -60}%`,
+    filter: `blur(${motionTokens.blur.soft}px)`,
+    transition: {
+      y: RISE,
+      opacity: { duration: motionTokens.duration.fast, ease: standard },
+      filter: { duration: motionTokens.duration.fast, ease: standard },
+    },
+  }),
 };
-const fadeVariants: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: motionTokens.duration.standard, ease: standard } }, gone: { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } } };
+const fadeVariants: Variants = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: motionTokens.duration.standard, ease: standard } },
+  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } },
+};
 
 function parts(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000));
-  return { d: Math.floor(total / 86400), h: Math.floor(total % 86400 / 3600), m: Math.floor(total % 3600 / 60), s: total % 60 };
+  return {
+    d: Math.floor(total / 86400),
+    h: Math.floor((total % 86400) / 3600),
+    m: Math.floor((total % 3600) / 60),
+    s: total % 60,
+  };
 }
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -90,29 +131,59 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * The invisible sizer keeps the cell in the text flow, so it shares the baseline of the words around it.
  */
 function Digit({ char, reduced }: { char: string; reduced: boolean }) {
-  return <span className="relative inline-block overflow-clip text-center">
-    <span className="invisible" aria-hidden="true">0</span>
-    <AnimatePresence initial={false}>
-      <motion.span key={char} className="absolute inset-0 block"
-        initial={reduced ? { opacity: 0 } : { y: "-70%", opacity: 0 }} animate={{ y: "0%", opacity: 1 }} exit={reduced ? { opacity: 0 } : { y: "70%", opacity: 0 }}
-        transition={reduced ? { duration: motionTokens.duration.instant } : { y: physical(.32, 0), opacity: { duration: motionTokens.duration.fast, ease: standard } }}>{char}</motion.span>
-    </AnimatePresence>
-  </span>;
+  return (
+    <span className="relative inline-block overflow-clip text-center">
+      <span className="invisible" aria-hidden="true">
+        0
+      </span>
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={char}
+          className="absolute inset-0 block"
+          initial={reduced ? { opacity: 0 } : { y: "-70%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={reduced ? { opacity: 0 } : { y: "70%", opacity: 0 }}
+          transition={
+            reduced
+              ? { duration: motionTokens.duration.instant }
+              : { y: physical(0.32, 0), opacity: { duration: motionTokens.duration.fast, ease: standard } }
+          }
+        >
+          {char}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
 }
 
-function Countdown({ to, label, reduced, onEnd }: { to: Date | string | number; label?: string; reduced: boolean; onEnd?: () => void }) {
+function Countdown({
+  to,
+  label,
+  reduced,
+  onEnd,
+}: {
+  to: Date | string | number;
+  label?: string;
+  reduced: boolean;
+  onEnd?: () => void;
+}) {
   const target = new Date(to).getTime();
   const [now, setNow] = useState<number | null>(null);
   const ended = useRef(false);
   const endRef = useRef(onEnd);
-  useEffect(() => { endRef.current = onEnd; }, [onEnd]);
+  useEffect(() => {
+    endRef.current = onEnd;
+  }, [onEnd]);
   useEffect(() => {
     let timer = 0;
     const tick = () => {
       const current = Date.now();
       setNow(current);
       if (current >= target) {
-        if (!ended.current) { ended.current = true; endRef.current?.(); }
+        if (!ended.current) {
+          ended.current = true;
+          endRef.current?.();
+        }
         return;
       }
       // Wake just after each whole second so digits change on the beat.
@@ -124,17 +195,72 @@ function Countdown({ to, label, reduced, onEnd }: { to: Date | string | number; 
   const { d, h, m, s } = parts(now === null ? 0 : target - now);
   const pending = now === null;
   const spoken = pending ? "" : `${d ? `${d} days ` : ""}${h} hours ${m} minutes`;
-  const digits = (value: string, key: string) => value.split("").map((char, index) => <Digit key={`${key}${value.length - index}`} char={pending ? "0" : char} reduced={reduced} />);
-  return <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-(color:--muted)">
-    {label ? <span className="text-inherit">{label}</span> : null}
-    <span role="timer" aria-live="off" aria-label={spoken} className="inline-flex items-baseline leading-[inherit] font-medium text-ink tabular-nums group-data-[tone=inverted]/bar:text-page data-pending:opacity-0" data-pending={pending || undefined}>
-      {d ? <><span className="inline-flex items-baseline">{digits(String(d), "d")}<span className="ml-px font-normal text-(color:--muted)" aria-hidden="true">d</span></span><span className="inline-block w-[.4em]" aria-hidden="true" /></> : null}
-      {digits(pad(h), "h")}<span className="inline-block px-px font-normal text-(color:--muted) [font-feature-settings:'case']" aria-hidden="true">:</span>{digits(pad(m), "m")}<span className="inline-block px-px font-normal text-(color:--muted) [font-feature-settings:'case']" aria-hidden="true">:</span>{digits(pad(s), "s")}
+  const digits = (value: string, key: string) =>
+    value
+      .split("")
+      .map((char, index) => (
+        <Digit key={`${key}${value.length - index}`} char={pending ? "0" : char} reduced={reduced} />
+      ));
+  return (
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-(color:--muted)">
+      {label ? <span className="text-inherit">{label}</span> : null}
+      <span
+        role="timer"
+        aria-live="off"
+        aria-label={spoken}
+        className="inline-flex items-baseline leading-[inherit] font-medium text-ink tabular-nums group-data-[tone=inverted]/bar:text-page data-pending:opacity-0"
+        data-pending={pending || undefined}
+      >
+        {d ? (
+          <>
+            <span className="inline-flex items-baseline">
+              {digits(String(d), "d")}
+              <span className="ml-px font-normal text-(color:--muted)" aria-hidden="true">
+                d
+              </span>
+            </span>
+            <span className="inline-block w-[.4em]" aria-hidden="true" />
+          </>
+        ) : null}
+        {digits(pad(h), "h")}
+        <span
+          className="inline-block px-px font-normal text-(color:--muted) [font-feature-settings:'case']"
+          aria-hidden="true"
+        >
+          :
+        </span>
+        {digits(pad(m), "m")}
+        <span
+          className="inline-block px-px font-normal text-(color:--muted) [font-feature-settings:'case']"
+          aria-hidden="true"
+        >
+          :
+        </span>
+        {digits(pad(s), "s")}
+      </span>
     </span>
-  </span>;
+  );
 }
 
-function Face({ announcement, direction, reduced, position, total, onSize, onAction, onCountdownEnd }: { announcement: Announcement; direction: number; reduced: boolean; position: number; total: number; onSize: (height: number) => void; onAction?: (announcement: Announcement) => void; onCountdownEnd?: (announcement: Announcement) => void }) {
+function Face({
+  announcement,
+  direction,
+  reduced,
+  position,
+  total,
+  onSize,
+  onAction,
+  onCountdownEnd,
+}: {
+  announcement: Announcement;
+  direction: number;
+  reduced: boolean;
+  position: number;
+  total: number;
+  onSize: (height: number) => void;
+  onAction?: (announcement: Announcement) => void;
+  onCountdownEnd?: (announcement: Announcement) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const present = useIsPresent();
   useLayoutEffect(() => {
@@ -148,25 +274,87 @@ function Face({ announcement, direction, reduced, position, total, onSize, onAct
     return () => observer.disconnect();
   }, [onSize, present]);
   const { action, countdown } = announcement;
-  const cta = action ? action.href
-    ? <a className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none" href={action.href} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></a>
-    : <button type="button" className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none" onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></button> : null;
-  return <motion.div ref={ref} className="absolute top-0 right-0 left-0 flex min-h-8 items-center justify-center @max-[560px]:justify-start" custom={direction} variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone"
-    role={total > 1 ? "group" : undefined} aria-roledescription={total > 1 ? "slide" : undefined} aria-label={total > 1 ? `${position} of ${total}` : undefined} inert={!present || undefined}>
-    <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 px-0 py-1.5 text-center text-(length:--text-sm) leading-body text-balance @max-[560px]:justify-start @max-[560px]:gap-x-2.5 @max-[560px]:text-left">
-      <span className="min-w-0">{announcement.message}</span>
-      {countdown ? <Countdown to={countdown.to} label={countdown.label} reduced={reduced} onEnd={() => onCountdownEnd?.(announcement)} /> : null}
-      {cta}
-    </p>
-  </motion.div>;
+  const cta = action ? (
+    action.href ? (
+      <a
+        className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none"
+        href={action.href}
+        onClick={() => {
+          action.onClick?.();
+          onAction?.(announcement);
+        }}
+      >
+        {action.label}
+        <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+      </a>
+    ) : (
+      <button
+        type="button"
+        className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none"
+        onClick={() => {
+          action.onClick?.();
+          onAction?.(announcement);
+        }}
+      >
+        {action.label}
+        <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    )
+  ) : null;
+  return (
+    <motion.div
+      ref={ref}
+      className="absolute top-0 right-0 left-0 flex min-h-8 items-center justify-center @max-[560px]:justify-start"
+      custom={direction}
+      variants={reduced ? fadeVariants : faceVariants}
+      initial="hidden"
+      animate="shown"
+      exit="gone"
+      role={total > 1 ? "group" : undefined}
+      aria-roledescription={total > 1 ? "slide" : undefined}
+      aria-label={total > 1 ? `${position} of ${total}` : undefined}
+      inert={!present || undefined}
+    >
+      <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 px-0 py-1.5 text-center text-(length:--text-sm) leading-body text-balance @max-[560px]:justify-start @max-[560px]:gap-x-2.5 @max-[560px]:text-left">
+        <span className="min-w-0">{announcement.message}</span>
+        {countdown ? (
+          <Countdown
+            to={countdown.to}
+            label={countdown.label}
+            reduced={reduced}
+            onEnd={() => onCountdownEnd?.(announcement)}
+          />
+        ) : null}
+        {cta}
+      </p>
+    </motion.div>
+  );
 }
 
 const RING = 2 * Math.PI * 8;
 
-export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(function AnnouncementBar({
-  messages, id, open: openProp, defaultOpen = true, onOpenChange, index: indexProp, defaultIndex = 0, onIndexChange,
-  interval = 6000, autoPlay = true, controls = false, dismissible = true, tone = "neutral", onAction, onCountdownEnd, label = "Announcements", className,
-}, ref) {
+export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(function AnnouncementBar(
+  {
+    messages,
+    id,
+    open: openProp,
+    defaultOpen = true,
+    onOpenChange,
+    index: indexProp,
+    defaultIndex = 0,
+    onIndexChange,
+    interval = 6000,
+    autoPlay = true,
+    controls = false,
+    dismissible = true,
+    tone = "neutral",
+    onAction,
+    onCountdownEnd,
+    label = "Announcements",
+    className,
+  },
+  ref,
+) {
   const reduced = !!useReducedMotion();
   const uid = useId();
   const total = messages.length;
@@ -177,7 +365,11 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
   useLayoutEffect(() => {
     if (!id || openProp !== undefined) return;
     let stored = false;
-    try { stored = window.localStorage.getItem(storageKey(id)) === "dismissed"; } catch { /* Storage can be blocked. */ }
+    try {
+      stored = window.localStorage.getItem(storageKey(id)) === "dismissed";
+    } catch {
+      /* Storage can be blocked. */
+    }
     // Storage is only readable on the client; hide before paint so a dismissed bar never flashes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setRemembered(true);
@@ -185,22 +377,31 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
   const open = openProp ?? (openInternal && !remembered);
 
   const dismiss = () => {
-    if (id) { try { window.localStorage.setItem(storageKey(id), "dismissed"); } catch { /* Storage can be blocked. */ } }
+    if (id) {
+      try {
+        window.localStorage.setItem(storageKey(id), "dismissed");
+      } catch {
+        /* Storage can be blocked. */
+      }
+    }
     if (openProp === undefined) setOpenInternal(false);
     onOpenChange?.(false);
   };
 
   /* Rotation. */
   const [indexInternal, setIndexInternal] = useState(defaultIndex);
-  const current = total ? ((indexProp ?? indexInternal) % total + total) % total : 0;
+  const current = total ? (((indexProp ?? indexInternal) % total) + total) % total : 0;
   const [direction, setDirection] = useState(1);
-  const go = useCallback((step: number) => {
-    if (total < 2) return;
-    const next = ((current + step) % total + total) % total;
-    setDirection(step > 0 ? 1 : -1);
-    if (indexProp === undefined) setIndexInternal(next);
-    onIndexChange?.(next);
-  }, [current, indexProp, onIndexChange, total]);
+  const go = useCallback(
+    (step: number) => {
+      if (total < 2) return;
+      const next = (((current + step) % total) + total) % total;
+      setDirection(step > 0 ? 1 : -1);
+      if (indexProp === undefined) setIndexInternal(next);
+      onIndexChange?.(next);
+    },
+    [current, indexProp, onIndexChange, total],
+  );
 
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -216,15 +417,23 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
 
   /* The ring is the clock: its progress runs to one, then advances. Pausing stops it where it is; resuming finishes the rest. */
   const progress = useMotionValue(0);
-  const dash = useTransform(progress, value => RING * (1 - value));
+  const dash = useTransform(progress, (value) => RING * (1 - value));
   const goRef = useRef(go);
-  useEffect(() => { goRef.current = go; }, [go]);
-  useEffect(() => { progress.jump(0); }, [current, progress]);
+  useEffect(() => {
+    goRef.current = go;
+  }, [go]);
+  useEffect(() => {
+    progress.jump(0);
+  }, [current, progress]);
   useEffect(() => {
     if (!running) return;
     let controls: AnimationPlaybackControls | null = animate(progress, 1, {
-      duration: interval / 1000 * (1 - progress.get()), ease: "linear",
-      onComplete: () => { controls = null; goRef.current(1); },
+      duration: (interval / 1000) * (1 - progress.get()),
+      ease: "linear",
+      onComplete: () => {
+        controls = null;
+        goRef.current(1);
+      },
     });
     return () => controls?.stop();
   }, [running, current, interval, progress]);
@@ -232,52 +441,155 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
   /* The viewport springs to the height of the current message, which can wrap on narrow screens. */
   const height = useMotionValue<number | "auto">("auto");
   const measured = useRef(0);
-  const onSize = useCallback((next: number) => {
-    if (Math.abs(next - measured.current) < .5) return;
-    const first = measured.current === 0;
-    measured.current = next;
-    if (first || reduced) height.jump(next);
-    else animate(height, next, HEIGHT);
-  }, [height, reduced]);
+  const onSize = useCallback(
+    (next: number) => {
+      if (Math.abs(next - measured.current) < 0.5) return;
+      const first = measured.current === 0;
+      measured.current = next;
+      if (first || reduced) height.jump(next);
+      else animate(height, next, HEIGHT);
+    },
+    [height, reduced],
+  );
 
   const announcement = messages[current];
   if (!announcement) return null;
   const navigable = controls && total > 1;
   const controlCount = (navigable ? 2 + (rotating ? 1 : 0) : 0) + (dismissible ? 1 : 0);
 
-  return <AnimatePresence initial={false}>
-    {open ? <motion.section key="bar" ref={ref} className={cn("@container overflow-hidden font-body tracking-body", className)} aria-label={label}
-      aria-roledescription={total > 1 ? "carousel" : undefined}
-      initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-      exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.fast } } : { height: 0, opacity: 0, transition: { height: COLLAPSE, opacity: { duration: motionTokens.duration.exit, ease: standard } } }}
-      transition={reduced ? { duration: motionTokens.duration.fast } : { height: COLLAPSE, opacity: { duration: motionTokens.duration.standard, ease: enter } }}
-      onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
-      <div className="group/bar grid grid-cols-[calc(var(--controls,0)_*_var(--icon)_+_max(var(--controls,0)_-_1,0)_*_var(--control-gap))_minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-hover py-1.5 pr-2 pl-4 text-ink [--control-gap:2px] [--icon:32px] [--muted:var(--ink-2)] data-[tone=inverted]:border-b-transparent data-[tone=inverted]:bg-ink data-[tone=inverted]:text-page data-[tone=inverted]:[--muted:color-mix(in_oklab,var(--page)_66%,transparent)] @max-[560px]:grid-cols-[0_minmax(0,1fr)_auto] @max-[560px]:gap-x-2 @max-[560px]:gap-y-0 @max-[560px]:pl-3.5" data-tone={tone} style={{ "--controls": controlCount } as CSSProperties}>
-        <div className="min-w-0" aria-hidden="true" />
-        <motion.div className="relative min-h-8 overflow-hidden" style={{ height }} id={`${uid}-slides`} aria-live={running ? "off" : "polite"} aria-atomic="false">
-          <AnimatePresence initial={false} custom={direction}>
-            <Face key={announcement.id} announcement={announcement} direction={direction} reduced={reduced} position={current + 1} total={total}
-              onSize={onSize} onAction={onAction} onCountdownEnd={onCountdownEnd} />
-          </AnimatePresence>
-        </motion.div>
-        <div className="flex items-center gap-(--control-gap)">
-          {navigable ? <>
-            <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)}><ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-            {rotating ? <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label={userPaused ? "Resume announcements" : "Pause announcements"} aria-pressed={userPaused} onClick={() => setUserPaused(paused => !paused)}>
-              <svg viewBox="0 0 20 20" className="size-5 -rotate-90 overflow-visible" aria-hidden="true">
-                <circle cx="10" cy="10" r="8" className="fill-none stroke-current stroke-[1.75] [stroke-opacity:.22]" />
-                <motion.circle cx="10" cy="10" r="8" className="fill-none stroke-current stroke-[1.75] [stroke-linecap:round]" strokeDasharray={RING} style={{ strokeDashoffset: dash }} />
-              </svg>
-              <span className="absolute inset-0 grid place-items-center">{userPaused ? <Play size={9} strokeWidth={2.4} className="size-[9px] fill-current" aria-hidden="true" /> : <Pause size={9} strokeWidth={2.4} className="size-[9px] fill-current" aria-hidden="true" />}</span>
-            </button> : null}
-            <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-          </> : null}
-          {dismissible ? <button type="button" className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none" aria-label="Dismiss" onClick={dismiss}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button> : null}
-        </div>
-      </div>
-    </motion.section> : null}
-  </AnimatePresence>;
+  return (
+    <AnimatePresence initial={false}>
+      {open ? (
+        <motion.section
+          key="bar"
+          ref={ref}
+          className={cn("@container overflow-hidden font-body tracking-body", className)}
+          aria-label={label}
+          aria-roledescription={total > 1 ? "carousel" : undefined}
+          initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={
+            reduced
+              ? { opacity: 0, transition: { duration: motionTokens.duration.fast } }
+              : {
+                  height: 0,
+                  opacity: 0,
+                  transition: { height: COLLAPSE, opacity: { duration: motionTokens.duration.exit, ease: standard } },
+                }
+          }
+          transition={
+            reduced
+              ? { duration: motionTokens.duration.fast }
+              : { height: COLLAPSE, opacity: { duration: motionTokens.duration.standard, ease: enter } }
+          }
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setHovered(true);
+          }}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+          }}
+        >
+          <div
+            className="group/bar grid grid-cols-[calc(var(--controls,0)_*_var(--icon)_+_max(var(--controls,0)_-_1,0)_*_var(--control-gap))_minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-hover py-1.5 pr-2 pl-4 text-ink [--control-gap:2px] [--icon:32px] [--muted:var(--ink-2)] data-[tone=inverted]:border-b-transparent data-[tone=inverted]:bg-ink data-[tone=inverted]:text-page data-[tone=inverted]:[--muted:color-mix(in_oklab,var(--page)_66%,transparent)] @max-[560px]:grid-cols-[0_minmax(0,1fr)_auto] @max-[560px]:gap-x-2 @max-[560px]:gap-y-0 @max-[560px]:pl-3.5"
+            data-tone={tone}
+            style={{ "--controls": controlCount } as CSSProperties}
+          >
+            <div className="min-w-0" aria-hidden="true" />
+            <motion.div
+              className="relative min-h-8 overflow-hidden"
+              style={{ height }}
+              id={`${uid}-slides`}
+              aria-live={running ? "off" : "polite"}
+              aria-atomic="false"
+            >
+              <AnimatePresence initial={false} custom={direction}>
+                <Face
+                  key={announcement.id}
+                  announcement={announcement}
+                  direction={direction}
+                  reduced={reduced}
+                  position={current + 1}
+                  total={total}
+                  onSize={onSize}
+                  onAction={onAction}
+                  onCountdownEnd={onCountdownEnd}
+                />
+              </AnimatePresence>
+            </motion.div>
+            <div className="flex items-center gap-(--control-gap)">
+              {navigable ? (
+                <>
+                  <button
+                    type="button"
+                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                    aria-label="Previous announcement"
+                    aria-controls={`${uid}-slides`}
+                    onClick={() => go(-1)}
+                  >
+                    <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  {rotating ? (
+                    <button
+                      type="button"
+                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                      aria-label={userPaused ? "Resume announcements" : "Pause announcements"}
+                      aria-pressed={userPaused}
+                      onClick={() => setUserPaused((paused) => !paused)}
+                    >
+                      <svg viewBox="0 0 20 20" className="size-5 -rotate-90 overflow-visible" aria-hidden="true">
+                        <circle
+                          cx="10"
+                          cy="10"
+                          r="8"
+                          className="fill-none stroke-current stroke-[1.75] [stroke-opacity:.22]"
+                        />
+                        <motion.circle
+                          cx="10"
+                          cy="10"
+                          r="8"
+                          className="fill-none stroke-current stroke-[1.75] [stroke-linecap:round]"
+                          strokeDasharray={RING}
+                          style={{ strokeDashoffset: dash }}
+                        />
+                      </svg>
+                      <span className="absolute inset-0 grid place-items-center">
+                        {userPaused ? (
+                          <Play size={9} strokeWidth={2.4} className="size-[9px] fill-current" aria-hidden="true" />
+                        ) : (
+                          <Pause size={9} strokeWidth={2.4} className="size-[9px] fill-current" aria-hidden="true" />
+                        )}
+                      </span>
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                    aria-label="Next announcement"
+                    aria-controls={`${uid}-slides`}
+                    onClick={() => go(1)}
+                  >
+                    <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </>
+              ) : null}
+              {dismissible ? (
+                <button
+                  type="button"
+                  className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-(color:--muted) [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                  aria-label="Dismiss"
+                  onClick={dismiss}
+                >
+                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
 });
 
 export default AnnouncementBar;

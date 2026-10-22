@@ -1,24 +1,43 @@
 <!-- @dsCard group="Data display" height=240 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>MetricCard — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  function Demo() {
-    return h(React.Fragment, null,
-      h(A.MetricCard, { label: 'Sessions', value: 1284, context: 'This month, all purposes', change: '+12%' }),
-      h(A.MetricCard, { label: 'Approval rate', value: 91, suffix: '%', context: 'Last 30 days, all countries', change: '-2%' }),
-      h(A.MetricCard, { label: 'Waiting for review', value: 4, context: 'Rentals GR workspace' })
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>MetricCard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(A.MetricCard, { label: "Sessions", value: 1284, context: "This month, all purposes", change: "+12%" }),
+          h(A.MetricCard, {
+            label: "Approval rate",
+            value: 91,
+            suffix: "%",
+            context: "Last 30 days, all countries",
+            change: "-2%",
+          }),
+          h(A.MetricCard, { label: "Waiting for review", value: 4, context: "Rentals GR workspace" }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

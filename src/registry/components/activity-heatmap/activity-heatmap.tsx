@@ -41,8 +41,14 @@ export interface ActivityHeatmapProps {
 }
 
 type Model = {
-  start: number; length: number; lead: number; weeks: number; total: number;
-  counts: number[]; levels: number[]; thresholds: [number, number, number];
+  start: number;
+  length: number;
+  lead: number;
+  weeks: number;
+  total: number;
+  counts: number[];
+  levels: number[];
+  thresholds: [number, number, number];
   months: { month: number; col: number; label: string }[];
   /** How many days in the range sit at each level. */
   perLevel: number[];
@@ -54,14 +60,16 @@ type Change = 1 | -1 | 0 | "instant";
 const DAY = 86_400_000;
 const LEVELS = [0, 1, 2, 3, 4] as const;
 /** Splits text into user-perceived characters, so a digit or letter never splits into code points. */
-const graphemes = (text: string) => Array.from(new Intl.Segmenter().segment(text), part => part.segment);
+const graphemes = (text: string) => Array.from(new Intl.Segmenter().segment(text), (part) => part.segment);
 /** Levels are tints of the accent over a neutral empty square, so the grid follows the selected accent and both themes. */
-const levelColors = "[--level-0:color-mix(in_oklab,var(--ink)_6.5%,var(--surface))] [--level-1:color-mix(in_oklab,var(--accent)_26%,var(--level-0))] [--level-2:color-mix(in_oklab,var(--accent)_50%,var(--level-0))] [--level-3:color-mix(in_oklab,var(--accent)_76%,var(--level-0))] [--level-4:var(--accent)]";
+const levelColors =
+  "[--level-0:color-mix(in_oklab,var(--ink)_6.5%,var(--surface))] [--level-1:color-mix(in_oklab,var(--accent)_26%,var(--level-0))] [--level-2:color-mix(in_oklab,var(--accent)_50%,var(--level-0))] [--level-3:color-mix(in_oklab,var(--accent)_76%,var(--level-0))] [--level-4:var(--accent)]";
 /**
  * One square per day. The wave delay rides a custom property so a reveal and a recolor sweep the same diagonal.
  * Before the reveal the squares wait small and transparent; a highlighted level keeps full opacity and the rest step back.
  */
-const cellBase = "block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none]";
+const cellBase =
+  "block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none]";
 /** Days outside the range shrink away in the sweep and grow back when a range needs them. */
 const emptyCell = `${cellBase} bg-(--level-0) [transform:scale(0)] group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:[transform:none] motion-reduce:opacity-0`;
 const dayCell = [
@@ -70,10 +78,20 @@ const dayCell = [
   "bg-(--level-2) group-data-highlight/grid:not-group-data-[highlight=2]/grid:opacity-20",
   "bg-(--level-3) group-data-highlight/grid:not-group-data-[highlight=3]/grid:opacity-20",
   "bg-(--level-4) group-data-highlight/grid:not-group-data-[highlight=4]/grid:opacity-20",
-].map(level => `${cellBase} ${level} hover:outline-[color-mix(in_oklab,var(--ink)_45%,transparent)] group-data-[reveal=hidden]/grid:[transform:scale(.5)] not-group-data-highlight/grid:group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:[transform:none]`);
+].map(
+  (level) =>
+    `${cellBase} ${level} hover:outline-[color-mix(in_oklab,var(--ink)_45%,transparent)] group-data-[reveal=hidden]/grid:[transform:scale(.5)] not-group-data-highlight/grid:group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:[transform:none]`,
+);
 /** The visible square stays the size of a day while the button keeps a comfortable target around it. */
-const swatchBase = "relative grid h-5 w-[15px] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] before:size-[11px] before:rounded-[3px] before:content-[''] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--ink)]";
-const swatchLevel = ["before:bg-(--level-0)", "before:bg-(--level-1)", "before:bg-(--level-2)", "before:bg-(--level-3)", "before:bg-(--level-4)"];
+const swatchBase =
+  "relative grid h-5 w-[15px] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] before:size-[11px] before:rounded-[3px] before:content-[''] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--ink)]";
+const swatchLevel = [
+  "before:bg-(--level-0)",
+  "before:bg-(--level-1)",
+  "before:bg-(--level-2)",
+  "before:bg-(--level-3)",
+  "before:bg-(--level-4)",
+];
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 /** Total wave travel in ms, kept under the system's stagger budget however many weeks the range spans. */
@@ -81,44 +99,97 @@ const WAVE = 420;
 const toUtc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const toIso = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-function buildModel(days: ActivityDay[], weekStartsOn: 0 | 1, thresholds: [number, number, number] | undefined, locale: string): Model {
-  const dates = days.map(day => toUtc(day.date)).filter(Number.isFinite);
+function buildModel(
+  days: ActivityDay[],
+  weekStartsOn: 0 | 1,
+  thresholds: [number, number, number] | undefined,
+  locale: string,
+): Model {
+  const dates = days.map((day) => toUtc(day.date)).filter(Number.isFinite);
   const start = dates.length ? Math.min(...dates) : toUtc("2025-01-01");
   const length = dates.length ? Math.round((Math.max(...dates) - start) / DAY) + 1 : 0;
   const counts = Array.from({ length }, () => 0);
-  days.forEach(day => { const index = Math.round((toUtc(day.date) - start) / DAY); if (index >= 0 && index < length) counts[index]! += Math.max(0, day.count); });
+  days.forEach((day) => {
+    const index = Math.round((toUtc(day.date) - start) / DAY);
+    if (index >= 0 && index < length) counts[index]! += Math.max(0, day.count);
+  });
   const max = counts.reduce((a, b) => Math.max(a, b), 0);
-  const bounds = thresholds ?? [Math.max(1, Math.ceil(max * .25)), Math.max(2, Math.ceil(max * .5)), Math.max(3, Math.ceil(max * .75))] as [number, number, number];
-  const levels = counts.map(count => count <= 0 ? 0 : count <= bounds[0] ? 1 : count <= bounds[1] ? 2 : count <= bounds[2] ? 3 : 4);
+  const bounds =
+    thresholds ??
+    ([Math.max(1, Math.ceil(max * 0.25)), Math.max(2, Math.ceil(max * 0.5)), Math.max(3, Math.ceil(max * 0.75))] as [
+      number,
+      number,
+      number,
+    ]);
+  const levels = counts.map((count) =>
+    count <= 0 ? 0 : count <= bounds[0] ? 1 : count <= bounds[1] ? 2 : count <= bounds[2] ? 3 : 4,
+  );
   const lead = (new Date(start).getUTCDay() - weekStartsOn + 7) % 7;
   const weeks = Math.ceil((lead + length) / 7);
   const monthName = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   const months: Model["months"] = [];
   for (let index = 0; index < length; index++) {
     const date = new Date(start + index * DAY);
-    if (index === 0 || date.getUTCDate() === 1) months.push({ month: date.getUTCFullYear() * 12 + date.getUTCMonth(), col: Math.floor((lead + index) / 7), label: monthName.format(date) });
+    if (index === 0 || date.getUTCDate() === 1)
+      months.push({
+        month: date.getUTCFullYear() * 12 + date.getUTCMonth(),
+        col: Math.floor((lead + index) / 7),
+        label: monthName.format(date),
+      });
   }
   // A partial first month keeps its label only when there is room before the next one.
   if (months.length > 1 && months[1]!.col - months[0]!.col < 3) months.shift();
   const perLevel = [0, 0, 0, 0, 0];
-  levels.forEach(level => perLevel[level]!++);
-  return { start, length, lead, weeks, total: counts.reduce((a, b) => a + b, 0), counts, levels, thresholds: bounds, months, perLevel };
+  levels.forEach((level) => perLevel[level]!++);
+  return {
+    start,
+    length,
+    lead,
+    weeks,
+    total: counts.reduce((a, b) => a + b, 0),
+    counts,
+    levels,
+    thresholds: bounds,
+    months,
+    perLevel,
+  };
 }
 
 const CONTRIBUTIONS = { one: "contribution", other: "contributions" };
-const noun = (count: number, unit: { one: string; other: string }) => count === 1 ? unit.one : unit.other;
+const noun = (count: number, unit: { one: string; other: string }) => (count === 1 ? unit.one : unit.other);
 const noopSubscribe = () => () => {};
 /** Reduced motion only after hydration, so the server and the first client render agree. */
 function useReducedMotionSafe() {
-  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
   const reduced = useReducedMotion();
   return hydrated && !!reduced;
 }
 
 const tipText = (reduced: boolean): Variants => ({
-  from: (change: Change) => change === "instant" ? { opacity: 1, y: "0em", filter: "blur(0px)" } : reduced ? { opacity: 0 } : { opacity: 0, y: `${.3 * (change || 1)}em`, filter: `blur(${change ? motionTokens.blur.soft : motionTokens.blur.subtle}px)` },
+  from: (change: Change) =>
+    change === "instant"
+      ? { opacity: 1, y: "0em", filter: "blur(0px)" }
+      : reduced
+        ? { opacity: 0 }
+        : {
+            opacity: 0,
+            y: `${0.3 * (change || 1)}em`,
+            filter: `blur(${change ? motionTokens.blur.soft : motionTokens.blur.subtle}px)`,
+          },
   to: { opacity: 1, y: "0em", filter: "blur(0px)" },
-  gone: (change: Change) => change === "instant" || reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: `${-.3 * (change || 1)}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: standard } },
+  gone: (change: Change) =>
+    change === "instant" || reduced
+      ? { opacity: 0, transition: { duration: 0 } }
+      : {
+          opacity: 0,
+          y: `${-0.3 * (change || 1)}em`,
+          filter: `blur(${motionTokens.blur.subtle}px)`,
+          transition: { duration: motionTokens.duration.instant, ease: standard },
+        },
 });
 
 /** A total that rolls digit by digit in the direction it moved. Places keep their identity, so only changed digits turn,
@@ -128,7 +199,8 @@ function RollingNumber({ value, locale, reduced }: { value: number; locale: stri
   if (state.value !== value) setState({ value, direction: value > state.value ? 1 : -1 });
   const inner = useRef<HTMLSpanElement>(null);
   const width = useMotionValue<number | "auto">("auto");
-  const armedUntil = useRef(0), lastValue = useRef(value);
+  const armedUntil = useRef(0),
+    lastValue = useRef(value);
   useLayoutEffect(() => {
     if (lastValue.current === value) return;
     lastValue.current = value;
@@ -147,36 +219,99 @@ function RollingNumber({ value, locale, reduced }: { value: number; locale: stri
   }, [reduced, width]);
   const chars = graphemes(new Intl.NumberFormat(locale).format(value));
   const variants: Variants = {
-    from: (direction: number) => reduced ? { opacity: 0 } : { opacity: 0, y: `${.3 * direction}em`, filter: `blur(${motionTokens.blur.soft}px)` },
+    from: (direction: number) =>
+      reduced ? { opacity: 0 } : { opacity: 0, y: `${0.3 * direction}em`, filter: `blur(${motionTokens.blur.soft}px)` },
     to: { opacity: 1, y: "0em", filter: "blur(0px)" },
-    gone: (direction: number) => reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: `${-.3 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: standard } },
+    gone: (direction: number) =>
+      reduced
+        ? { opacity: 0, transition: { duration: 0 } }
+        : {
+            opacity: 0,
+            y: `${-0.3 * direction}em`,
+            filter: `blur(${motionTokens.blur.subtle}px)`,
+            transition: { duration: motionTokens.duration.instant, ease: standard },
+          },
   };
-  return <motion.span className="inline-flex justify-end overflow-clip [overflow-clip-margin:.2em]" style={{ width }} aria-hidden="true"><span ref={inner} className="inline-flex flex-none">
-    {chars.map((char, index) => {
-      const place = chars.length - index;
-      // Each place is its own window, so a turning digit clips at the line instead of brushing the next line of text.
-      return <span key={place} className="relative inline-flex overflow-clip [overflow-clip-margin:.15em]">
-        <AnimatePresence mode="popLayout" initial={false} custom={state.direction}>
-          <motion.span key={char} className="inline-block" custom={state.direction} variants={variants} initial="from" animate="to" exit="gone"
-            transition={reduced ? { duration: motionTokens.duration.fast } : { duration: motionTokens.duration.standard, ease: enter, delay: Math.min(place * .018, .09) }}>{char}</motion.span>
-        </AnimatePresence>
-      </span>;
-    })}
-  </span></motion.span>;
+  return (
+    <motion.span
+      className="inline-flex justify-end overflow-clip [overflow-clip-margin:.2em]"
+      style={{ width }}
+      aria-hidden="true"
+    >
+      <span ref={inner} className="inline-flex flex-none">
+        {chars.map((char, index) => {
+          const place = chars.length - index;
+          // Each place is its own window, so a turning digit clips at the line instead of brushing the next line of text.
+          return (
+            <span key={place} className="relative inline-flex overflow-clip [overflow-clip-margin:.15em]">
+              <AnimatePresence mode="popLayout" initial={false} custom={state.direction}>
+                <motion.span
+                  key={char}
+                  className="inline-block"
+                  custom={state.direction}
+                  variants={variants}
+                  initial="from"
+                  animate="to"
+                  exit="gone"
+                  transition={
+                    reduced
+                      ? { duration: motionTokens.duration.fast }
+                      : { duration: motionTokens.duration.standard, ease: enter, delay: Math.min(place * 0.018, 0.09) }
+                  }
+                >
+                  {char}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          );
+        })}
+      </span>
+    </motion.span>
+  );
 }
 
 /** A short word that changes rises in from a soft blur while the old one lifts away a little faster. */
 function RiseText({ text, reduced, children }: { text: string; reduced: boolean; children?: ReactNode }) {
-  return <span className="relative inline-flex" aria-hidden="true">
-    <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span key={text} className="inline-block" initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
-        exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: standard } }}
-        transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}>{children ?? text}</motion.span>
-    </AnimatePresence>
-  </span>;
+  return (
+    <span className="relative inline-flex" aria-hidden="true">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={text}
+          className="inline-block"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
+          animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
+          exit={
+            reduced
+              ? { opacity: 0, transition: { duration: 0 } }
+              : {
+                  opacity: 0,
+                  y: "-0.3em",
+                  filter: `blur(${motionTokens.blur.subtle}px)`,
+                  transition: { duration: motionTokens.duration.instant, ease: standard },
+                }
+          }
+          transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}
+        >
+          {children ?? text}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
 }
 
-export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", className }: ActivityHeatmapProps) {
+export function ActivityHeatmap({
+  days,
+  label,
+  period,
+  unit: unitProp = CONTRIBUTIONS,
+  thresholds,
+  weekStartsOn = 0,
+  selectedDate = null,
+  onSelectDate,
+  actions,
+  locale = "en-US",
+  className,
+}: ActivityHeatmapProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
   // Keyed by its words, so an inline unit object does not rebuild every cell on each render.
@@ -187,15 +322,33 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const scrollerRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
-  const inView = useInView(plotRef, { once: true, amount: .35 });
+  const inView = useInView(plotRef, { once: true, amount: 0.35 });
 
-  const model = useMemo(() => buildModel(days, weekStartsOn, thresholds, locale), [days, weekStartsOn, thresholds, locale]);
-  const formats = useMemo(() => ({
-    long: new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }),
-    short: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-    weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
-    number: new Intl.NumberFormat(locale),
-  }), [locale]);
+  const model = useMemo(
+    () => buildModel(days, weekStartsOn, thresholds, locale),
+    [days, weekStartsOn, thresholds, locale],
+  );
+  const formats = useMemo(
+    () => ({
+      long: new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+      short: new Intl.DateTimeFormat(locale, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+      weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
+      number: new Intl.NumberFormat(locale),
+    }),
+    [locale],
+  );
 
   // A new range sweeps forward when it is later than the last one and back when it is earlier.
   const [range, setRange] = useState({ start: model.start, direction: 1 });
@@ -216,7 +369,8 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const selectedIndex = selectedDate ? Math.round((toUtc(selectedDate) - model.start) / DAY) : -1;
   const hasSelection = selectedIndex >= 0 && selectedIndex < model.length;
   const [focusIndex, setFocusIndex] = useState<number | null>(null);
-  const tabIndexDay = focusIndex !== null && focusIndex < model.length ? focusIndex : hasSelection ? selectedIndex : model.length - 1;
+  const tabIndexDay =
+    focusIndex !== null && focusIndex < model.length ? focusIndex : hasSelection ? selectedIndex : model.length - 1;
 
   // Legend: hovering or focusing a level previews it on the grid, clicking pins it. The caption says how many days sit at that level.
   const [preview, setPreview] = useState<number | null>(null);
@@ -224,7 +378,11 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const [legendFocus, setLegendFocus] = useState(0);
   const previewTimer = useRef(0);
   const highlight = preview ?? pinned;
-  const previewLevel = (level: number | null) => { window.clearTimeout(previewTimer.current); if (level !== null) setPreview(level); else previewTimer.current = window.setTimeout(() => setPreview(null), 90); };
+  const previewLevel = (level: number | null) => {
+    window.clearTimeout(previewTimer.current);
+    if (level !== null) setPreview(level);
+    else previewTimer.current = window.setTimeout(() => setPreview(null), 90);
+  };
   useEffect(() => () => window.clearTimeout(previewTimer.current), []);
 
   // Tooltip: one bubble for the whole grid. It jumps into place when it opens and glides on a spring between cells after that.
@@ -233,21 +391,44 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const [change, setChange] = useState<Change>("instant");
   const openRef = useRef(false);
   const hideTimer = useRef(0);
-  const tipX = useMotionValue(0), tipY = useMotionValue(0), tipWidth = useMotionValue<number | "auto">("auto");
+  const tipX = useMotionValue(0),
+    tipY = useMotionValue(0),
+    tipWidth = useMotionValue<number | "auto">("auto");
 
   function contentFor(index: number, anchor: HTMLElement): Tip {
     const count = model.counts[index]!;
     const date = new Date(model.start + index * DAY);
-    return { key: `day-${toIso(date.getTime())}`, primary: count ? `${formats.number.format(count)} ${noun(count, unit)}` : `No ${unit.other}`, secondary: formats.short.format(date), value: count, anchor };
+    return {
+      key: `day-${toIso(date.getTime())}`,
+      primary: count ? `${formats.number.format(count)} ${noun(count, unit)}` : `No ${unit.other}`,
+      secondary: formats.short.format(date),
+      value: count,
+      anchor,
+    };
   }
   const [a, b, c] = model.thresholds;
-  const ranges = [`no ${unit.other}`, a === 1 ? `1 ${unit.one}` : `1 to ${a} ${unit.other}`, `${a + 1} to ${b} ${unit.other}`, `${b + 1} to ${c} ${unit.other}`, `${c + 1} or more ${unit.other}`];
-  const shortRanges = [`no ${unit.other}`, a === 1 ? `1 ${unit.one}` : `1–${a} ${unit.other}`, `${a + 1}–${b} ${unit.other}`, `${b + 1}–${c} ${unit.other}`, `${c + 1}+ ${unit.other}`];
-  const dayCount = highlight === null ? "" : `${formats.number.format(model.perLevel[highlight]!)} ${model.perLevel[highlight] === 1 ? "day" : "days"}`;
+  const ranges = [
+    `no ${unit.other}`,
+    a === 1 ? `1 ${unit.one}` : `1 to ${a} ${unit.other}`,
+    `${a + 1} to ${b} ${unit.other}`,
+    `${b + 1} to ${c} ${unit.other}`,
+    `${c + 1} or more ${unit.other}`,
+  ];
+  const shortRanges = [
+    `no ${unit.other}`,
+    a === 1 ? `1 ${unit.one}` : `1–${a} ${unit.other}`,
+    `${a + 1}–${b} ${unit.other}`,
+    `${b + 1}–${c} ${unit.other}`,
+    `${c + 1}+ ${unit.other}`,
+  ];
+  const dayCount =
+    highlight === null
+      ? ""
+      : `${formats.number.format(model.perLevel[highlight]!)} ${model.perLevel[highlight] === 1 ? "day" : "days"}`;
   const caption = highlight === null ? "" : `${dayCount} with ${shortRanges[highlight]}`;
   function show(next: Tip) {
     window.clearTimeout(hideTimer.current);
-    setChange(tip && openRef.current ? Math.sign(next.value - tip.value) as Change : "instant");
+    setChange(tip && openRef.current ? (Math.sign(next.value - tip.value) as Change) : "instant");
     setTip(next);
     setOpen(true);
   }
@@ -258,10 +439,12 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
   useLayoutEffect(() => {
-    const root = rootRef.current, measure = measureRef.current;
+    const root = rootRef.current,
+      measure = measureRef.current;
     if (!tip || !root || !measure) return;
     const place = (glide: boolean) => {
-      const box = root.getBoundingClientRect(), cell = tip.anchor.getBoundingClientRect();
+      const box = root.getBoundingClientRect(),
+        cell = tip.anchor.getBoundingClientRect();
       const width = Math.ceil(measure.getBoundingClientRect().width);
       const half = width / 2 + 13;
       const x = Math.min(Math.max(cell.left - box.left + cell.width / 2, half + 2), box.width - half - 2);
@@ -270,7 +453,11 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
         animate(tipX, x, motionTokens.spring.snappy);
         animate(tipY, y, motionTokens.spring.snappy);
         animate(tipWidth, width, motionTokens.spring.morph);
-      } else { tipX.jump(x); tipY.jump(y); tipWidth.jump(width); }
+      } else {
+        tipX.jump(x);
+        tipY.jump(y);
+        tipWidth.jump(width);
+      }
     };
     place(open && openRef.current && !reduced);
     openRef.current = open;
@@ -311,7 +498,14 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   function onGridKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const hit = indexOf(event.target as Element);
     if (!hit) return;
-    const moves: Record<string, number> = { ArrowUp: hit.index - 1, ArrowDown: hit.index + 1, ArrowLeft: hit.index - 7, ArrowRight: hit.index + 7, Home: 0, End: model.length - 1 };
+    const moves: Record<string, number> = {
+      ArrowUp: hit.index - 1,
+      ArrowDown: hit.index + 1,
+      ArrowLeft: hit.index - 7,
+      ArrowRight: hit.index + 7,
+      Home: 0,
+      End: model.length - 1,
+    };
     if (event.key in moves) {
       event.preventDefault();
       focusDay(Math.min(Math.max(moves[event.key]!, 0), model.length - 1));
@@ -326,7 +520,10 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
 
   function onLegendKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const moves: Record<string, number> = { ArrowLeft: legendFocus - 1, ArrowRight: legendFocus + 1, Home: 0, End: 4 };
-    if (event.key === "Escape") { previewLevel(null); return; }
+    if (event.key === "Escape") {
+      previewLevel(null);
+      return;
+    }
     if (!(event.key in moves)) return;
     event.preventDefault();
     const next = Math.min(Math.max(moves[event.key]!, 0), 4);
@@ -348,99 +545,239 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
 
   const maxDiagonal = Math.max(1, model.weeks - 1 + 6);
   const step = Math.min(12, WAVE / maxDiagonal);
-  const cells = useMemo(() => Array.from({ length: 7 }, (_, row) => <div key={row} role="row" className="flex gap-(--gap)">
-    {Array.from({ length: model.weeks }, (_, col) => {
-      const index = col * 7 + row - model.lead;
-      const inRange = index >= 0 && index < model.length;
-      const wave = { "--wave": `${Math.round((col + row) * step)}ms`, "--wave-back": `${Math.round((maxDiagonal - col - row) * step)}ms` } as CSSProperties;
-      if (!inRange) return <span key={col} className={emptyCell} data-empty="" style={wave} aria-hidden="true" />;
-      const count = model.counts[index]!;
-      const date = new Date(model.start + index * DAY);
-      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the day is the focusable gridcell of the ARIA grid pattern; the grid handles its keys
-      return <span key={col} role="gridcell" className={dayCell[model.levels[index]!]} style={wave} data-index={index} data-level={model.levels[index]} tabIndex={index === tabIndexDay ? 0 : -1}
-        aria-selected={onSelectDate ? index === selectedIndex : undefined} aria-label={`${count ? formats.number.format(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
-        onClick={() => onSelectDate?.(toIso(date.getTime()))} />;
-    })}
-  </div>), [model, step, maxDiagonal, tabIndexDay, selectedIndex, formats, unit, onSelectDate]);
+  const cells = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, row) => (
+        <div key={row} role="row" className="flex gap-(--gap)">
+          {Array.from({ length: model.weeks }, (_, col) => {
+            const index = col * 7 + row - model.lead;
+            const inRange = index >= 0 && index < model.length;
+            const wave = {
+              "--wave": `${Math.round((col + row) * step)}ms`,
+              "--wave-back": `${Math.round((maxDiagonal - col - row) * step)}ms`,
+            } as CSSProperties;
+            if (!inRange) return <span key={col} className={emptyCell} data-empty="" style={wave} aria-hidden="true" />;
+            const count = model.counts[index]!;
+            const date = new Date(model.start + index * DAY);
+            return (
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the day is the focusable gridcell of the ARIA grid pattern; the grid handles its keys
+              <span
+                key={col}
+                role="gridcell"
+                className={dayCell[model.levels[index]!]}
+                style={wave}
+                data-index={index}
+                data-level={model.levels[index]}
+                tabIndex={index === tabIndexDay ? 0 : -1}
+                aria-selected={onSelectDate ? index === selectedIndex : undefined}
+                aria-label={`${count ? formats.number.format(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
+                onClick={() => onSelectDate?.(toIso(date.getTime()))}
+              />
+            );
+          })}
+        </div>
+      )),
+    [model, step, maxDiagonal, tabIndexDay, selectedIndex, formats, unit, onSelectDate],
+  );
 
-  const weekdayLabels = useMemo(() => Array.from({ length: 7 }, (_, row) => {
-    const weekday = (row + weekStartsOn) % 7;
-    // January 4, 1970 was a Sunday.
-    return weekday % 2 === 1 ? formats.weekday.format(new Date((3 + weekday) * DAY)) : "";
-  }), [formats, weekStartsOn]);
+  const weekdayLabels = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, row) => {
+        const weekday = (row + weekStartsOn) % 7;
+        // January 4, 1970 was a Sunday.
+        return weekday % 2 === 1 ? formats.weekday.format(new Date((3 + weekday) * DAY)) : "";
+      }),
+    [formats, weekStartsOn],
+  );
 
   const selectedCol = hasSelection ? Math.floor((selectedIndex + model.lead) / 7) : 0;
   const selectedRow = hasSelection ? (selectedIndex + model.lead) % 7 : 0;
   const summary = `${formats.number.format(model.total)} ${noun(model.total, unit)} in ${period}`;
 
-  return <div ref={rootRef} className={cn(levelColors, "@container relative grid min-w-0 gap-4 text-ink", className)}>
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-[.3em] text-sm leading-body text-ink-2 tabular-nums">
-        <span className="font-medium whitespace-nowrap text-ink"><RollingNumber value={model.total} locale={locale} reduced={reduced} /> {noun(model.total, unit)}</span>{" "}
-        <span className="whitespace-nowrap">in <RiseText text={period} reduced={reduced} /></span>
-        <span className="sr-only" role="status">{summary}</span>
-      </p>
-      {actions && <div className="flex flex-none items-center">{actions}</div>}
-    </div>
+  return (
+    <div ref={rootRef} className={cn(levelColors, "@container relative grid min-w-0 gap-4 text-ink", className)}>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-[.3em] text-sm leading-body text-ink-2 tabular-nums">
+          <span className="font-medium whitespace-nowrap text-ink">
+            <RollingNumber value={model.total} locale={locale} reduced={reduced} /> {noun(model.total, unit)}
+          </span>{" "}
+          <span className="whitespace-nowrap">
+            in <RiseText text={period} reduced={reduced} />
+          </span>
+          <span className="sr-only" role="status">
+            {summary}
+          </span>
+        </p>
+        {actions && <div className="flex flex-none items-center">{actions}</div>}
+      </div>
 
-    {/* The scroller starts at its right edge on narrow screens (the most recent weeks) without script, through its writing direction. */}
-    <div ref={scrollerRef} className="-m-[6px] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px] [direction:rtl] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]">
-      <div className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi_-_var(--label)_-_var(--gap)_*_53)_/_53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)_+_var(--gap))] [direction:ltr]" style={{ "--weeks": model.weeks } as CSSProperties}>
-        <div className="relative h-4 text-xs leading-4 text-ink-3 [grid-column:2] [grid-row:1]" aria-hidden="true">
-          {model.months.map((month, order) => <span key={`${month.month % 12}-${model.months.findIndex(item => item.month % 12 === month.month % 12) === order ? 0 : 1}`} className="absolute top-0 left-0 whitespace-nowrap [transform:translateX(calc(var(--col)*var(--step)))] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]" style={{ "--col": month.col } as CSSProperties}>{month.label}</span>)}
-        </div>
-        {/* Weekday labels stay pinned while a narrow grid scrolls under them. Set --heatmap-surface when the heatmap sits on another surface. */}
-        <div className="sticky -left-[6px] z-1 my-0 mr-[calc(var(--gap)*-1)] -ml-[6px] grid grid-rows-[repeat(7,var(--cell))] content-end gap-y-(--gap) bg-[var(--heatmap-surface,var(--surface))] py-0 pr-(--gap) pl-[6px] text-(length:--text-xs) text-ink-3 [grid-column:1] [grid-row:1/3]" aria-hidden="true">{weekdayLabels.map((text, row) => <span key={row} className="flex h-(--cell) items-center leading-none whitespace-nowrap">{text}</span>)}</div>
-        <div ref={plotRef} className="relative [grid-column:2] [grid-row:2]">
-          {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the day cells through a roving tabindex, per the ARIA grid pattern */}
-          <div ref={gridRef} role="grid" aria-label={label} aria-readonly="true" aria-describedby={`${id}-legend`} className="group/grid grid gap-(--gap) outline-none"
-            data-reveal={reveal} data-direction={range.direction < 0 ? "back" : undefined} data-highlight={highlight ?? undefined}
-            onPointerOver={onGridPointerOver} onPointerLeave={onGridPointerLeave} onFocus={onGridFocus} onBlur={onGridBlur} onKeyDown={onGridKeyDown}>
-            {cells}
+      {/* The scroller starts at its right edge on narrow screens (the most recent weeks) without script, through its writing direction. */}
+      <div
+        ref={scrollerRef}
+        className="-m-[6px] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px] [direction:rtl] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]"
+      >
+        <div
+          className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi_-_var(--label)_-_var(--gap)_*_53)_/_53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)_+_var(--gap))] [direction:ltr]"
+          style={{ "--weeks": model.weeks } as CSSProperties}
+        >
+          <div className="relative h-4 text-xs leading-4 text-ink-3 [grid-column:2] [grid-row:1]" aria-hidden="true">
+            {model.months.map((month, order) => (
+              <span
+                key={`${month.month % 12}-${model.months.findIndex((item) => item.month % 12 === month.month % 12) === order ? 0 : 1}`}
+                className="absolute top-0 left-0 whitespace-nowrap [transform:translateX(calc(var(--col)*var(--step)))] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
+                style={{ "--col": month.col } as CSSProperties}
+              >
+                {month.label}
+              </span>
+            ))}
           </div>
-          {/* The selection ring glides between days, and follows its day when the range changes. */}
-          <span ref={ringRef} className="pointer-events-none absolute -top-[3px] -left-[3px] size-[calc(var(--cell)+6px)] rounded-[calc(var(--cell)*.28+3px)] border-[1.5px] border-ink opacity-0 [transform:translate(calc(var(--col)*var(--step)),calc(var(--row)*var(--step)))] [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] data-shown:opacity-100 motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]" data-shown={ringShown || undefined} style={{ "--col": selectedCol, "--row": selectedRow } as CSSProperties} aria-hidden="true" />
+          {/* Weekday labels stay pinned while a narrow grid scrolls under them. Set --heatmap-surface when the heatmap sits on another surface. */}
+          <div
+            className="sticky -left-[6px] z-1 my-0 mr-[calc(var(--gap)*-1)] -ml-[6px] grid grid-rows-[repeat(7,var(--cell))] content-end gap-y-(--gap) bg-[var(--heatmap-surface,var(--surface))] py-0 pr-(--gap) pl-[6px] text-(length:--text-xs) text-ink-3 [grid-column:1] [grid-row:1/3]"
+            aria-hidden="true"
+          >
+            {weekdayLabels.map((text, row) => (
+              <span key={row} className="flex h-(--cell) items-center leading-none whitespace-nowrap">
+                {text}
+              </span>
+            ))}
+          </div>
+          <div ref={plotRef} className="relative [grid-column:2] [grid-row:2]">
+            {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the day cells through a roving tabindex, per the ARIA grid pattern */}
+            <div
+              ref={gridRef}
+              role="grid"
+              aria-label={label}
+              aria-readonly="true"
+              aria-describedby={`${id}-legend`}
+              className="group/grid grid gap-(--gap) outline-none"
+              data-reveal={reveal}
+              data-direction={range.direction < 0 ? "back" : undefined}
+              data-highlight={highlight ?? undefined}
+              onPointerOver={onGridPointerOver}
+              onPointerLeave={onGridPointerLeave}
+              onFocus={onGridFocus}
+              onBlur={onGridBlur}
+              onKeyDown={onGridKeyDown}
+            >
+              {cells}
+            </div>
+            {/* The selection ring glides between days, and follows its day when the range changes. */}
+            <span
+              ref={ringRef}
+              className="pointer-events-none absolute -top-[3px] -left-[3px] size-[calc(var(--cell)+6px)] rounded-[calc(var(--cell)*.28+3px)] border-[1.5px] border-ink opacity-0 [transform:translate(calc(var(--col)*var(--step)),calc(var(--row)*var(--step)))] [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] data-shown:opacity-100 motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
+              data-shown={ringShown || undefined}
+              style={{ "--col": selectedCol, "--row": selectedRow } as CSSProperties}
+              aria-hidden="true"
+            />
+          </div>
         </div>
       </div>
-    </div>
 
-    <div className="flex min-w-0 items-center justify-between gap-3 text-(length:--text-xs) text-ink-3">
-      <span id={`${id}-legend`} className="sr-only">Darker squares mean more {unit.other}. Levels: {ranges.join(", ")}.</span>
-      {/* The caption names the previewed level; it sits apart from the scale so its changing width never nudges the swatches. Narrow cards keep the day count. */}
-      <span className="relative min-w-0 truncate text-ink-2 tabular-nums" aria-live="polite">
-        <RiseText text={caption} reduced={reduced}>{caption && <><span className="[@container(max-width:440px)]:hidden">{caption}</span><span className="hidden [@container(max-width:440px)]:inline">{dayCount}</span></>}</RiseText>
-        <span className="sr-only">{caption}</span>
-      </span>
-      <span className="flex flex-none items-center gap-2">
-      <span className="leading-none" aria-hidden="true">Less</span>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a group of swatch buttons with delegated arrow-key navigation, not a form */}
-      <div className="flex" role="group" aria-label="Highlight days by level" onKeyDown={onLegendKeyDown}>
-        {LEVELS.map(level => <button key={level} type="button" className={cn(swatchBase, swatchLevel[level])} data-level-key={level} data-level={level} tabIndex={level === legendFocus ? 0 : -1}
-          aria-pressed={pinned === level} aria-label={`Highlight days with ${ranges[level]}`}
-          onClick={() => setPinned(current => current === level ? null : level)}
-          onPointerEnter={() => previewLevel(level)} onPointerLeave={() => previewLevel(null)}
-          onFocus={() => { setLegendFocus(level); previewLevel(level); }} onBlur={() => previewLevel(null)} />)}
+      <div className="flex min-w-0 items-center justify-between gap-3 text-(length:--text-xs) text-ink-3">
+        <span id={`${id}-legend`} className="sr-only">
+          Darker squares mean more {unit.other}. Levels: {ranges.join(", ")}.
+        </span>
+        {/* The caption names the previewed level; it sits apart from the scale so its changing width never nudges the swatches. Narrow cards keep the day count. */}
+        <span className="relative min-w-0 truncate text-ink-2 tabular-nums" aria-live="polite">
+          <RiseText text={caption} reduced={reduced}>
+            {caption && (
+              <>
+                <span className="[@container(max-width:440px)]:hidden">{caption}</span>
+                <span className="hidden [@container(max-width:440px)]:inline">{dayCount}</span>
+              </>
+            )}
+          </RiseText>
+          <span className="sr-only">{caption}</span>
+        </span>
+        <span className="flex flex-none items-center gap-2">
+          <span className="leading-none" aria-hidden="true">
+            Less
+          </span>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a group of swatch buttons with delegated arrow-key navigation, not a form */}
+          <div className="flex" role="group" aria-label="Highlight days by level" onKeyDown={onLegendKeyDown}>
+            {LEVELS.map((level) => (
+              <button
+                key={level}
+                type="button"
+                className={cn(swatchBase, swatchLevel[level])}
+                data-level-key={level}
+                data-level={level}
+                tabIndex={level === legendFocus ? 0 : -1}
+                aria-pressed={pinned === level}
+                aria-label={`Highlight days with ${ranges[level]}`}
+                onClick={() => setPinned((current) => (current === level ? null : level))}
+                onPointerEnter={() => previewLevel(level)}
+                onPointerLeave={() => previewLevel(null)}
+                onFocus={() => {
+                  setLegendFocus(level);
+                  previewLevel(level);
+                }}
+                onBlur={() => previewLevel(null)}
+              />
+            ))}
+          </div>
+          <span className="leading-none" aria-hidden="true">
+            More
+          </span>
+        </span>
       </div>
-      <span className="leading-none" aria-hidden="true">More</span>
-      </span>
-    </div>
 
-    {/* One bubble for the whole grid. The outer layer glides between cells; the bubble fades and scales from its tail. */}
-    <motion.div className="pointer-events-none absolute top-0 left-0 z-5 size-0" style={{ x: tipX, y: tipY }} aria-hidden="true">
-      <motion.div className="absolute bottom-2 left-0 block origin-bottom rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-3 pt-[7px] pb-2 text-page shadow-raised will-change-[transform,opacity]" style={{ x: "-50%" }} initial={false} animate={open && tip ? { opacity: 1, scale: 1 } : { opacity: 0, scale: reduced ? 1 : .96 }}
-        transition={reduced ? { duration: open ? motionTokens.duration.fast : motionTokens.duration.instant } : open ? { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } : { duration: motionTokens.duration.instant, ease: standard }}>
-        <motion.span className="relative block overflow-clip [overflow-clip-margin:8px]" style={{ width: tipWidth }}>
-          <span ref={measureRef} className="invisible absolute top-0 left-0 grid w-max"><span className="text-sm leading-[1.3] font-medium whitespace-nowrap tabular-nums">{tip?.primary}</span><span className="text-xs leading-[1.35] whitespace-nowrap text-[color-mix(in_oklab,var(--page)_68%,var(--ink))]">{tip?.secondary}</span></span>
-          <AnimatePresence mode="popLayout" initial={false} custom={change}>
-            {tip && <motion.span key={tip.key} className="grid w-max" custom={change} variants={tipText(reduced)} initial="from" animate="to" exit="gone" transition={{ duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard, ease: enter }}>
-              <span className="text-sm leading-[1.3] font-medium whitespace-nowrap tabular-nums">{tip.primary}</span>
-              <span className="text-xs leading-[1.35] whitespace-nowrap text-[color-mix(in_oklab,var(--page)_68%,var(--ink))]">{tip.secondary}</span>
-            </motion.span>}
-          </AnimatePresence>
-        </motion.span>
+      {/* One bubble for the whole grid. The outer layer glides between cells; the bubble fades and scales from its tail. */}
+      <motion.div
+        className="pointer-events-none absolute top-0 left-0 z-5 size-0"
+        style={{ x: tipX, y: tipY }}
+        aria-hidden="true"
+      >
+        <motion.div
+          className="absolute bottom-2 left-0 block origin-bottom rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-3 pt-[7px] pb-2 text-page shadow-raised will-change-[transform,opacity]"
+          style={{ x: "-50%" }}
+          initial={false}
+          animate={open && tip ? { opacity: 1, scale: 1 } : { opacity: 0, scale: reduced ? 1 : 0.96 }}
+          transition={
+            reduced
+              ? { duration: open ? motionTokens.duration.fast : motionTokens.duration.instant }
+              : open
+                ? { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } }
+                : { duration: motionTokens.duration.instant, ease: standard }
+          }
+        >
+          <motion.span className="relative block overflow-clip [overflow-clip-margin:8px]" style={{ width: tipWidth }}>
+            <span ref={measureRef} className="invisible absolute top-0 left-0 grid w-max">
+              <span className="text-sm leading-[1.3] font-medium whitespace-nowrap tabular-nums">{tip?.primary}</span>
+              <span className="text-xs leading-[1.35] whitespace-nowrap text-[color-mix(in_oklab,var(--page)_68%,var(--ink))]">
+                {tip?.secondary}
+              </span>
+            </span>
+            <AnimatePresence mode="popLayout" initial={false} custom={change}>
+              {tip && (
+                <motion.span
+                  key={tip.key}
+                  className="grid w-max"
+                  custom={change}
+                  variants={tipText(reduced)}
+                  initial="from"
+                  animate="to"
+                  exit="gone"
+                  transition={{
+                    duration: reduced ? motionTokens.duration.fast : motionTokens.duration.standard,
+                    ease: enter,
+                  }}
+                >
+                  <span className="text-sm leading-[1.3] font-medium whitespace-nowrap tabular-nums">
+                    {tip.primary}
+                  </span>
+                  <span className="text-xs leading-[1.35] whitespace-nowrap text-[color-mix(in_oklab,var(--page)_68%,var(--ink))]">
+                    {tip.secondary}
+                  </span>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.span>
+        </motion.div>
       </motion.div>
-    </motion.div>
-  </div>;
+    </div>
+  );
 }
 
 export default ActivityHeatmap;

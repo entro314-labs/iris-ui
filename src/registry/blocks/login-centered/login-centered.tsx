@@ -1,7 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle, type Transition, type Variants } from "motion/react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type PointerEvent,
+} from "react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionStyle,
+  type Transition,
+  type Variants,
+} from "motion/react";
 import { Check, FingerprintPattern, Mail } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
 import { Input } from "@/registry/components/input/input";
@@ -35,70 +55,171 @@ const ringClass = `${ringBase} [transform:translate(calc(var(--dx,0px)*var(--k,1
 const axisClass = `${ringBase} stroke-line-soft [transform:translate(var(--dx,0px),var(--dy,0px))]`;
 const barClass = "flex min-w-0 items-center justify-between gap-4 px-6 @max-[520px]/login-centered:px-4";
 const stepClass = "grid min-w-0 p-8 @max-[520px]/login-centered:p-6 @max-[400px]/login-centered:px-5";
-const headingClass = "mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance @max-[400px]/login-centered:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2";
+const headingClass =
+  "mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance @max-[400px]/login-centered:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2";
 const addressClass = "text-ink [overflow-wrap:anywhere]";
-const textButtonClass = "relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-full px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none";
+const textButtonClass =
+  "relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-full px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none";
 
 const RESEND_SECONDS = 30;
 /** The official four-colour Google "G"; Apple and GitHub ship monochrome marks, drawn in currentColor. */
 function GoogleLogo({ className }: { className?: string }) {
-  return <svg className={className} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-  </svg>;
+  return (
+    <svg className={className} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+      />
+    </svg>
+  );
 }
 
 const providers: Provider[] = ["Google", "Apple", "GitHub"];
 /** Monochrome provider marks in currentColor, so they stay neutral in both themes. */
 const providerMarks: Record<Provider, string> = {
-  Google: "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z",
-  Apple: "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701",
-  GitHub: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
+  Google:
+    "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z",
+  Apple:
+    "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701",
+  GitHub:
+    "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
 };
 /** Concentric rings behind the card. Outer rings drift further, so the set reads as depth rather than a flat pattern. */
-const rings = Array.from({ length: 14 }, (_, index) => ({ r: 224 + index * 60, k: 1 + index * .34, major: index % 3 === 2 }));
+const rings = Array.from({ length: 14 }, (_, index) => ({
+  r: 224 + index * 60,
+  k: 1 + index * 0.34,
+  major: index % 3 === 2,
+}));
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
 /** Steps rise into place out of a small blur; going back, they settle down from above. */
 const stepMotion: Variants = {
-  enter: ({ direction, reduce }: StepCustom) => reduce ? { opacity: 0 } : { opacity: 0, y: direction * 12, filter: `blur(${motionTokens.blur.soft}px)` },
-  center: ({ reduce }: StepCustom) => ({ opacity: 1, y: 0, filter: "blur(0px)", transition: reduce ? { duration: motionTokens.duration.instant } : { y: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: .06 }, filter: { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: .04 } } }),
-  exit: ({ direction, reduce }: StepCustom) => reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: direction * -8, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.exit, ease: motionTokens.ease.standard } },
+  enter: ({ direction, reduce }: StepCustom) =>
+    reduce ? { opacity: 0 } : { opacity: 0, y: direction * 12, filter: `blur(${motionTokens.blur.soft}px)` },
+  center: ({ reduce }: StepCustom) => ({
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: reduce
+      ? { duration: motionTokens.duration.instant }
+      : {
+          y: motionTokens.spring.smooth,
+          opacity: { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: 0.06 },
+          filter: { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: 0.04 },
+        },
+  }),
+  exit: ({ direction, reduce }: StepCustom) =>
+    reduce
+      ? { opacity: 0, transition: { duration: 0 } }
+      : {
+          opacity: 0,
+          y: direction * -8,
+          filter: `blur(${motionTokens.blur.soft}px)`,
+          transition: { duration: motionTokens.duration.exit, ease: motionTokens.ease.standard },
+        },
 };
 const swap = (reduce: boolean) => ({
   initial: reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.soft}px)` },
   animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  exit: reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast } },
-  transition: (reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }) as Transition,
+  exit: reduce
+    ? { opacity: 0, transition: { duration: 0 } }
+    : {
+        opacity: 0,
+        y: -4,
+        filter: `blur(${motionTokens.blur.subtle}px)`,
+        transition: { duration: motionTokens.duration.fast },
+      },
+  transition: (reduce
+    ? { duration: motionTokens.duration.instant }
+    : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }) as Transition,
 });
 /** Both header labels share one cell and cross-fade in place, so the switch never changes width when the mode flips. */
-const labelState = (active: boolean, reduce: boolean) => active ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: reduce ? 0 : -6, filter: `blur(${reduce ? 0 : motionTokens.blur.subtle}px)` };
-const labelTransition = (reduce: boolean): Transition => reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
+const labelState = (active: boolean, reduce: boolean) =>
+  active
+    ? { opacity: 1, y: 0, filter: "blur(0px)" }
+    : { opacity: 0, y: reduce ? 0 : -6, filter: `blur(${reduce ? 0 : motionTokens.blur.subtle}px)` };
+const labelTransition = (reduce: boolean): Transition =>
+  reduce
+    ? { duration: motionTokens.duration.instant }
+    : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
 /** Seconds roll down while the timer runs and back up when a new code restarts it. */
 const roll: Variants = {
-  enter: (direction: number) => ({ opacity: 0, y: `${-0.7 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)` }),
+  enter: (direction: number) => ({
+    opacity: 0,
+    y: `${-0.7 * direction}em`,
+    filter: `blur(${motionTokens.blur.subtle}px)`,
+  }),
   center: { opacity: 1, y: 0, filter: "blur(0px)" },
-  exit: (direction: number) => ({ opacity: 0, y: `${0.7 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)` }),
+  exit: (direction: number) => ({
+    opacity: 0,
+    y: `${0.7 * direction}em`,
+    filter: `blur(${motionTokens.blur.subtle}px)`,
+  }),
 };
 
 function RollingTime({ seconds, reduce }: { seconds: number; reduce: boolean }) {
   const [shown, setShown] = useState({ seconds, direction: 1 });
   if (shown.seconds !== seconds) setShown({ seconds, direction: seconds < shown.seconds ? 1 : -1 });
   const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  const transition: Transition = reduce ? { duration: 0 } : { y: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast }, filter: { duration: motionTokens.duration.fast } };
-  return <span className="inline-flex tabular-nums">{text.split("").map((character, index) => <span key={index} className="relative inline-flex justify-center *:inline-block">
-    <AnimatePresence initial={false} mode="popLayout" custom={shown.direction}><motion.span key={character} custom={shown.direction} variants={roll} initial="enter" animate="center" exit="exit" transition={transition}>{character}</motion.span></AnimatePresence>
-  </span>)}</span>;
+  const transition: Transition = reduce
+    ? { duration: 0 }
+    : {
+        y: motionTokens.spring.snappy,
+        opacity: { duration: motionTokens.duration.fast },
+        filter: { duration: motionTokens.duration.fast },
+      };
+  return (
+    <span className="inline-flex tabular-nums">
+      {text.split("").map((character, index) => (
+        <span key={index} className="relative inline-flex justify-center *:inline-block">
+          <AnimatePresence initial={false} mode="popLayout" custom={shown.direction}>
+            <motion.span
+              key={character}
+              custom={shown.direction}
+              variants={roll}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={transition}
+            >
+              {character}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** Two rings leave the fingerprint while the device is asked, then stop on their own. */
 function PasskeyPulse({ reduce }: { reduce: boolean }) {
-  return <span className="relative inline-grid place-items-center">
-    {!reduce && [0, 1].map(index => <motion.span key={index} className="pointer-events-none absolute -inset-0.5 rounded-full border-[1.5px] border-current" initial={{ scale: .7, opacity: 0 }} animate={{ scale: [.7, 2.1], opacity: [.6, 0] }} transition={{ duration: 1.2, ease: [...motionTokens.ease.standard], delay: index * .6 }} />)}
-    <FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />
-  </span>;
+  return (
+    <span className="relative inline-grid place-items-center">
+      {!reduce &&
+        [0, 1].map((index) => (
+          <motion.span
+            key={index}
+            className="pointer-events-none absolute -inset-0.5 rounded-full border-[1.5px] border-current"
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: [0.7, 2.1], opacity: [0.6, 0] }}
+            transition={{ duration: 1.2, ease: [...motionTokens.ease.standard], delay: index * 0.6 }}
+          />
+        ))}
+      <FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />
+    </span>
+  );
 }
 
 /** The card follows its content on a spring only while the view changes; otherwise it stays auto, so field messages open without lag. */
@@ -108,10 +229,19 @@ function useViewHeight(view: string, reduce: boolean) {
   const measured = useRef(0);
   const gliding = useRef(false);
   const lastView = useRef(view);
-  const glide = useCallback((to: number) => {
-    gliding.current = true;
-    animate(height, to, { ...motionTokens.spring.smooth, onComplete: () => { gliding.current = false; height.jump("auto"); } });
-  }, [height]);
+  const glide = useCallback(
+    (to: number) => {
+      gliding.current = true;
+      animate(height, to, {
+        ...motionTokens.spring.smooth,
+        onComplete: () => {
+          gliding.current = false;
+          height.jump("auto");
+        },
+      });
+    },
+    [height],
+  );
   useEffect(() => {
     const node = track.current;
     if (!node || typeof ResizeObserver === "undefined") return;
@@ -129,7 +259,11 @@ function useViewHeight(view: string, reduce: boolean) {
     const current = height.get();
     const from = typeof current === "number" ? current : measured.current;
     const to = track.current?.offsetHeight ?? 0;
-    if (reduce || !from || !to) { gliding.current = false; height.jump("auto"); return; }
+    if (reduce || !from || !to) {
+      gliding.current = false;
+      height.jump("auto");
+      return;
+    }
     if (current === "auto") height.jump(from);
     glide(to);
   }, [view, reduce, height, glide]);
@@ -140,15 +274,17 @@ function useViewHeight(view: string, reduce: boolean) {
 function useDrift(reduce: boolean) {
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const x = useSpring(pointerX, { visualDuration: .9, bounce: 0 });
-  const y = useSpring(pointerY, { visualDuration: .9, bounce: 0 });
-  const dx = useTransform(x, value => `${value.toFixed(2)}px`);
-  const dy = useTransform(y, value => `${value.toFixed(2)}px`);
+  const x = useSpring(pointerX, { visualDuration: 0.9, bounce: 0 });
+  const y = useSpring(pointerY, { visualDuration: 0.9, bounce: 0 });
+  const dx = useTransform(x, (value) => `${value.toFixed(2)}px`);
+  const dy = useTransform(y, (value) => `${value.toFixed(2)}px`);
   const canHover = useRef(false);
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const query = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const sync = () => { canHover.current = query.matches; };
+    const sync = () => {
+      canHover.current = query.matches;
+    };
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
@@ -156,14 +292,25 @@ function useDrift(reduce: boolean) {
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     if (reduce || !canHover.current || event.pointerType !== "mouse") return;
     const box = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - box.left) / box.width - .5) * -2);
-    pointerY.set(((event.clientY - box.top) / box.height - .5) * -2);
+    pointerX.set(((event.clientX - box.left) / box.width - 0.5) * -2);
+    pointerY.set(((event.clientY - box.top) / box.height - 0.5) * -2);
   };
-  const onPointerLeave = () => { pointerX.set(0); pointerY.set(0); };
+  const onPointerLeave = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
   return { style: { "--dx": dx, "--dy": dy } as MotionStyle, onPointerMove, onPointerLeave };
 }
 
-export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEmail = "katerina@studio.example", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
+export function LoginCentered({
+  demoCode = "482913",
+  fullScreen = false,
+  demoEmail = "katerina@studio.example",
+  termsHref = "#terms",
+  privacyHref = "#privacy",
+  onSignIn,
+  className,
+}: LoginCenteredProps) {
   const reduce = !!useReducedMotion();
   const [step, setStep] = useState<Step>("passkey");
   const [mode, setMode] = useState<Mode>("sign-in");
@@ -190,14 +337,22 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
   const { track, height } = useViewHeight(view, reduce);
   const drift = useDrift(reduce);
 
-  const emailError = (touched || attempted) && !isEmail(email) ? (email.trim() ? "Enter a full address, like name@example.com." : "Enter your email address.") : "";
+  const emailError =
+    (touched || attempted) && !isEmail(email)
+      ? email.trim()
+        ? "Enter a full address, like name@example.com."
+        : "Enter your email address."
+      : "";
   const custom: StepCustom = { direction, reduce };
   const signingUp = mode === "sign-up";
 
-  useEffect(() => { const pending = timers; return () => pending.current.forEach(window.clearTimeout); }, []);
+  useEffect(() => {
+    const pending = timers;
+    return () => pending.current.forEach(window.clearTimeout);
+  }, []);
   useEffect(() => {
     if (step !== "code" || resendIn <= 0) return;
-    const timer = window.setTimeout(() => setResendIn(seconds => Math.max(0, seconds - 1)), 1000);
+    const timer = window.setTimeout(() => setResendIn((seconds) => Math.max(0, seconds - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [step, resendIn]);
   useEffect(() => {
@@ -209,9 +364,16 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     if (view === "code") codeRef.current?.querySelector("input")?.focus();
   }, [view]);
 
-  function later(run: () => void, ms: number) { timers.current.push(window.setTimeout(run, ms)); }
+  function later(run: () => void, ms: number) {
+    timers.current.push(window.setTimeout(run, ms));
+  }
   /** Any new direction cancels whatever the previous one was still waiting on. */
-  function settle() { timers.current.forEach(window.clearTimeout); timers.current = []; setBusy(null); setVerified(false); }
+  function settle() {
+    timers.current.forEach(window.clearTimeout);
+    timers.current = [];
+    setBusy(null);
+    setVerified(false);
+  }
   function go(next: Step, towards: number, focus: Step | null = next === "code" ? null : next) {
     focusNext.current = focus;
     setDirection(towards);
@@ -225,7 +387,9 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     setAccount(address);
     setMethod(how);
     go("done", 1);
-    setStatus(`${signingUp ? "Account created" : "Signed in"} with ${how === "Email code" ? "an email code" : how === "Passkey" ? "a passkey" : how}`);
+    setStatus(
+      `${signingUp ? "Account created" : "Signed in"} with ${how === "Email code" ? "an email code" : how === "Passkey" ? "a passkey" : how}`,
+    );
     onSignIn?.(address, how, mode);
   }
 
@@ -267,7 +431,10 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     event.preventDefault();
     if (busy) return;
     setAttempted(true);
-    if (!isEmail(email)) { emailRef.current?.focus(); return; }
+    if (!isEmail(email)) {
+      emailRef.current?.focus();
+      return;
+    }
     setBusy("email");
     setStatus("Sending a code");
     later(() => {
@@ -284,7 +451,11 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
 
   function verify(value: string) {
     if (busy || verified) return;
-    if (value.length < 6) { setCodeError("Enter all 6 digits."); focusCode(); return; }
+    if (value.length < 6) {
+      setCodeError("Enter all 6 digits.");
+      focusCode();
+      return;
+    }
     setBusy("code");
     setStatus("Checking code");
     later(() => {
@@ -336,7 +507,12 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     settle();
     setAttempted(false);
     setCode("");
-    if (signingUp) { setMode("sign-in"); go("passkey", -1); setStatus("Sign in to your account"); return; }
+    if (signingUp) {
+      setMode("sign-in");
+      go("passkey", -1);
+      setStatus("Sign in to your account");
+      return;
+    }
     setMode("sign-up");
     go("email", 1);
     setStatus("Create an account with your email");
@@ -361,16 +537,54 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
     };
   }
 
-  const passkeyLabel = passkey === "waiting" ? <><PasskeyPulse reduce={reduce} />Waiting for your device</> : passkey === "verified" ? <><Check size={16} strokeWidth={2} aria-hidden="true" />Passkey verified</> : <><FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />Sign in with passkey</>;
+  const passkeyLabel =
+    passkey === "waiting" ? (
+      <>
+        <PasskeyPulse reduce={reduce} />
+        Waiting for your device
+      </>
+    ) : passkey === "verified" ? (
+      <>
+        <Check size={16} strokeWidth={2} aria-hidden="true" />
+        Passkey verified
+      </>
+    ) : (
+      <>
+        <FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />
+        Sign in with passkey
+      </>
+    );
 
   return (
-    <section className={cn("relative isolate grid w-full min-w-0 grid-rows-[var(--bar)_minmax(0,1fr)_var(--bar)] self-stretch justify-self-stretch overflow-hidden bg-page font-body tracking-body text-ink [--bar:64px] @container/login-centered", fullScreen ? "min-h-dvh rounded-[0] border-0" : "min-h-[640px] rounded-panel border border-line", className)} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
-      <motion.div className="pointer-events-none absolute inset-0 -z-1 [mask-image:radial-gradient(ellipse_72%_78%_at_50%_50%,#000_38%,transparent_100%)]" style={drift.style} aria-hidden="true">
+    <section
+      className={cn(
+        "relative isolate grid w-full min-w-0 grid-rows-[var(--bar)_minmax(0,1fr)_var(--bar)] self-stretch justify-self-stretch overflow-hidden bg-page font-body tracking-body text-ink [--bar:64px] @container/login-centered",
+        fullScreen ? "min-h-dvh rounded-[0] border-0" : "min-h-[640px] rounded-panel border border-line",
+        className,
+      )}
+      aria-label={signingUp ? "Create an account" : "Sign in"}
+      onPointerMove={drift.onPointerMove}
+      onPointerLeave={drift.onPointerLeave}
+    >
+      <motion.div
+        className="pointer-events-none absolute inset-0 -z-1 [mask-image:radial-gradient(ellipse_72%_78%_at_50%_50%,#000_38%,transparent_100%)]"
+        style={drift.style}
+        aria-hidden="true"
+      >
         <svg className="absolute inset-0 size-full overflow-visible">
           <svg x="50%" y="50%" overflow="visible">
             <line className={axisClass} x1="-2400" x2="2400" y1="0" y2="0" />
             <line className={axisClass} x1="0" x2="0" y1="-2400" y2="2400" />
-            {rings.map(ring => <circle key={ring.r} className={cn(ringClass, ring.major ? "stroke-line" : "stroke-line-soft")} r={ring.r} cx="0" cy="0" style={{ "--k": ring.k } as CSSProperties} />)}
+            {rings.map((ring) => (
+              <circle
+                key={ring.r}
+                className={cn(ringClass, ring.major ? "stroke-line" : "stroke-line-soft")}
+                r={ring.r}
+                cx="0"
+                cy="0"
+                style={{ "--k": ring.k } as CSSProperties}
+              />
+            ))}
           </svg>
         </svg>
       </motion.div>
@@ -378,8 +592,37 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
       <header className={barClass}>
         <span className="inline-flex items-center gap-2 text-base/none font-medium [&_svg]:text-accent">Polaris</span>
         <p className="m-0 inline-flex min-w-0 items-center gap-1 text-sm leading-body whitespace-nowrap text-ink-2">
-          <span className="relative inline-grid justify-items-end *:[grid-area:1/1]">{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden={option !== mode || undefined} initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Have an account?" : "No account?"}</motion.span>)}</span>
-          <button type="button" className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-full px-3 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2" aria-label={signingUp ? "Sign in" : "Sign up"} onClick={switchMode}>{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden="true" initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Sign in" : "Sign up"}</motion.span>)}</button>
+          <span className="relative inline-grid justify-items-end *:[grid-area:1/1]">
+            {(["sign-in", "sign-up"] as const).map((option) => (
+              <motion.span
+                key={option}
+                aria-hidden={option !== mode || undefined}
+                initial={false}
+                animate={labelState(option === mode, reduce)}
+                transition={labelTransition(reduce)}
+              >
+                {option === "sign-up" ? "Have an account?" : "No account?"}
+              </motion.span>
+            ))}
+          </span>
+          <button
+            type="button"
+            className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-full px-3 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2"
+            aria-label={signingUp ? "Sign in" : "Sign up"}
+            onClick={switchMode}
+          >
+            {(["sign-in", "sign-up"] as const).map((option) => (
+              <motion.span
+                key={option}
+                aria-hidden="true"
+                initial={false}
+                animate={labelState(option === mode, reduce)}
+                transition={labelTransition(reduce)}
+              >
+                {option === "sign-up" ? "Sign in" : "Sign up"}
+              </motion.span>
+            ))}
+          </button>
         </p>
       </header>
 
@@ -388,52 +631,295 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
           <motion.div className="overflow-hidden" style={{ height }}>
             <div ref={track} className="relative">
               <AnimatePresence mode="popLayout" initial={false} custom={custom}>
-                {step === "passkey" && <motion.div key="passkey" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={headingClass}><h2>Sign in to Polaris</h2><p>Use the passkey saved on this device to open Launch desk. No password needed.</p></div>
-                  <div className="grid gap-3">
-                    <Button ref={passkeyRef} type="button" className="w-full" aria-busy={passkey === "waiting" || undefined} aria-disabled={passkey !== "idle" || !!busy || undefined} onClick={startPasskey}>{passkeyLabel}</Button>
-                    <Button type="button" variant="secondary" className="w-full" aria-disabled={passkey === "verified" || !!busy || undefined} onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}>{passkey === "waiting" ? "Cancel" : <><Mail size={16} strokeWidth={1.75} aria-hidden="true" />Use email instead</>}</Button>
-                  </div>
-                  <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">or</div>
-                  <fieldset className="grid min-w-0 grid-cols-3 gap-2" aria-label="Single sign-on">
-                    {providers.map(provider => <Button key={provider} type="button" variant="secondary" className="min-w-0 px-2 @max-[400px]/login-centered:gap-1.5 @max-[400px]/login-centered:px-1 @max-[400px]/login-centered:text-xs" aria-label={`Continue with ${provider}`} aria-disabled={passkey !== "idle" || (!!busy && busy !== provider) || undefined} loading={busy === provider} onClick={() => signInWith(provider)}>{provider === "Google" ? <GoogleLogo /> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={providerMarks[provider]} /></svg>}{provider}</Button>)}
-                  </fieldset>
-                </motion.div>}
+                {step === "passkey" && (
+                  <motion.div
+                    key="passkey"
+                    className={stepClass}
+                    custom={custom}
+                    variants={stepMotion}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    <div className={headingClass}>
+                      <h2>Sign in to Polaris</h2>
+                      <p>Use the passkey saved on this device to open Launch desk. No password needed.</p>
+                    </div>
+                    <div className="grid gap-3">
+                      <Button
+                        ref={passkeyRef}
+                        type="button"
+                        className="w-full"
+                        aria-busy={passkey === "waiting" || undefined}
+                        aria-disabled={passkey !== "idle" || !!busy || undefined}
+                        onClick={startPasskey}
+                      >
+                        {passkeyLabel}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="w-full"
+                        aria-disabled={passkey === "verified" || !!busy || undefined}
+                        onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}
+                      >
+                        {passkey === "waiting" ? (
+                          "Cancel"
+                        ) : (
+                          <>
+                            <Mail size={16} strokeWidth={1.75} aria-hidden="true" />
+                            Use email instead
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                    <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
+                      or
+                    </div>
+                    <fieldset className="grid min-w-0 grid-cols-3 gap-2" aria-label="Single sign-on">
+                      {providers.map((provider) => (
+                        <Button
+                          key={provider}
+                          type="button"
+                          variant="secondary"
+                          className="min-w-0 px-2 @max-[400px]/login-centered:gap-1.5 @max-[400px]/login-centered:px-1 @max-[400px]/login-centered:text-xs"
+                          aria-label={`Continue with ${provider}`}
+                          aria-disabled={passkey !== "idle" || (!!busy && busy !== provider) || undefined}
+                          loading={busy === provider}
+                          onClick={() => signInWith(provider)}
+                        >
+                          {provider === "Google" ? (
+                            <GoogleLogo />
+                          ) : (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <path d={providerMarks[provider]} />
+                            </svg>
+                          )}
+                          {provider}
+                        </Button>
+                      ))}
+                    </fieldset>
+                  </motion.div>
+                )}
 
-                {step === "email" && <motion.div key={`email-${mode}`} className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={headingClass}>{signingUp ? <><h2>Create your account</h2><p>Enter your work email. We will send a code to confirm it.</p></> : <><h2>Sign in with email</h2><p>We will send a 6 digit code to your inbox.</p></>}</div>
-                  <form className="grid gap-4" onSubmit={submitEmail} noValidate>
-                    <Input ref={emailRef} label={signingUp ? "Work email" : "Email"} type="email" name="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} readOnly={busy === "email"} error={emailError} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email.trim()) setTouched(true); }} />
-                    <Button type="submit" className="w-full" loading={busy === "email"}>{signingUp ? "Create account" : "Send code"}</Button>
-                  </form>
-                  {!signingUp && <button type="button" className={textButtonClass} onClick={switchToPasskey}><FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />Use a passkey instead</button>}
-                </motion.div>}
+                {step === "email" && (
+                  <motion.div
+                    key={`email-${mode}`}
+                    className={stepClass}
+                    custom={custom}
+                    variants={stepMotion}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    <div className={headingClass}>
+                      {signingUp ? (
+                        <>
+                          <h2>Create your account</h2>
+                          <p>Enter your work email. We will send a code to confirm it.</p>
+                        </>
+                      ) : (
+                        <>
+                          <h2>Sign in with email</h2>
+                          <p>We will send a 6 digit code to your inbox.</p>
+                        </>
+                      )}
+                    </div>
+                    <form className="grid gap-4" onSubmit={submitEmail} noValidate>
+                      <Input
+                        ref={emailRef}
+                        label={signingUp ? "Work email" : "Email"}
+                        type="email"
+                        name="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="name@example.com"
+                        value={email}
+                        readOnly={busy === "email"}
+                        error={emailError}
+                        onChange={(event) => setEmail(event.target.value)}
+                        onBlur={() => {
+                          if (email.trim()) setTouched(true);
+                        }}
+                      />
+                      <Button type="submit" className="w-full" loading={busy === "email"}>
+                        {signingUp ? "Create account" : "Send code"}
+                      </Button>
+                    </form>
+                    {!signingUp && (
+                      <button type="button" className={textButtonClass} onClick={switchToPasskey}>
+                        <FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />
+                        Use a passkey instead
+                      </button>
+                    )}
+                  </motion.div>
+                )}
 
-                {step === "code" && <motion.div key="code" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={headingClass}><h2>Check your email</h2><p>Enter the code sent to <span className={addressClass}>{account}</span>. <button type="button" className="cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none" onClick={changeEmail}>Change</button></p></div>
-                  <form className="grid gap-4" onSubmit={event => { event.preventDefault(); verify(code); }} noValidate>
-                    <div ref={codeRef}><OtpInput label="Verification code" description={`Demo code: ${demoCode}`} value={code} onChange={changeCode} error={codeError} /></div>
-                    <Button type="submit" className="w-full" loading={busy === "code"} aria-disabled={verified || undefined}>{verified ? <><Check size={16} strokeWidth={2} aria-hidden="true" />Verified</> : signingUp ? "Verify and create account" : "Verify"}</Button>
-                  </form>
-                  <button type="button" className={textButtonClass} aria-disabled={resendIn > 0 || verified || undefined} aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"} onClick={resend}>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span key={resendIn > 0 ? "wait" : "ready"} className="inline-flex items-baseline gap-[.3em] whitespace-nowrap" {...swap(reduce)}>{resendIn > 0 ? <>Resend code in <RollingTime seconds={resendIn} reduce={reduce} /></> : "Resend code"}</motion.span>
-                    </AnimatePresence>
-                  </button>
-                </motion.div>}
+                {step === "code" && (
+                  <motion.div
+                    key="code"
+                    className={stepClass}
+                    custom={custom}
+                    variants={stepMotion}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    <div className={headingClass}>
+                      <h2>Check your email</h2>
+                      <p>
+                        Enter the code sent to <span className={addressClass}>{account}</span>.{" "}
+                        <button
+                          type="button"
+                          className="cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
+                          onClick={changeEmail}
+                        >
+                          Change
+                        </button>
+                      </p>
+                    </div>
+                    <form
+                      className="grid gap-4"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        verify(code);
+                      }}
+                      noValidate
+                    >
+                      <div ref={codeRef}>
+                        <OtpInput
+                          label="Verification code"
+                          description={`Demo code: ${demoCode}`}
+                          value={code}
+                          onChange={changeCode}
+                          error={codeError}
+                        />
+                      </div>
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        loading={busy === "code"}
+                        aria-disabled={verified || undefined}
+                      >
+                        {verified ? (
+                          <>
+                            <Check size={16} strokeWidth={2} aria-hidden="true" />
+                            Verified
+                          </>
+                        ) : signingUp ? (
+                          "Verify and create account"
+                        ) : (
+                          "Verify"
+                        )}
+                      </Button>
+                    </form>
+                    <button
+                      type="button"
+                      className={textButtonClass}
+                      aria-disabled={resendIn > 0 || verified || undefined}
+                      aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"}
+                      onClick={resend}
+                    >
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={resendIn > 0 ? "wait" : "ready"}
+                          className="inline-flex items-baseline gap-[.3em] whitespace-nowrap"
+                          {...swap(reduce)}
+                        >
+                          {resendIn > 0 ? (
+                            <>
+                              Resend code in <RollingTime seconds={resendIn} reduce={reduce} />
+                            </>
+                          ) : (
+                            "Resend code"
+                          )}
+                        </motion.span>
+                      </AnimatePresence>
+                    </button>
+                  </motion.div>
+                )}
 
-                {step === "done" && <motion.div key="done" className={stepClass} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <svg className="mb-6 block size-12 overflow-visible text-green" viewBox="0 0 48 48" aria-hidden="true">
-                    <g transform="rotate(-90 24 24)"><motion.circle cx="24" cy="24" r="22.25" fill="none" stroke="currentColor" strokeWidth="1.5" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.considered, ease: [...motionTokens.ease.inOut], delay: .16 }, opacity: { duration: motionTokens.duration.instant, delay: .16 } }} /></g>
-                    <motion.path d="M15.5 24.5l5.5 5.5 11.5-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.standard + .08, ease: [...motionTokens.ease.enter], delay: .52 }, opacity: { duration: motionTokens.duration.instant, delay: .52 } }} />
-                  </svg>
-                  <div className={headingClass}><h2 ref={doneRef} tabIndex={-1}>{signingUp ? "Welcome to Polaris" : "Welcome back"}</h2><p>{signingUp ? "Your account is ready. " : "You are signed in to Launch desk as "}<span className={addressClass}>{account}</span>{signingUp ? "" : "."}</p></div>
-                  <dl className="mx-0 -mt-2 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
-                    <div><dt>Method</dt><dd>{method}</dd></div>
-                    <div><dt>This device</dt><dd>Remembered for 30 days</dd></div>
-                  </dl>
-                  <Button type="button" variant="secondary" className="w-full" onClick={signOut}>Sign out</Button>
-                </motion.div>}
+                {step === "done" && (
+                  <motion.div
+                    key="done"
+                    className={stepClass}
+                    custom={custom}
+                    variants={stepMotion}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    <svg
+                      className="mb-6 block size-12 overflow-visible text-green"
+                      viewBox="0 0 48 48"
+                      aria-hidden="true"
+                    >
+                      <g transform="rotate(-90 24 24)">
+                        <motion.circle
+                          cx="24"
+                          cy="24"
+                          r="22.25"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{
+                            pathLength: {
+                              duration: motionTokens.duration.considered,
+                              ease: [...motionTokens.ease.inOut],
+                              delay: 0.16,
+                            },
+                            opacity: { duration: motionTokens.duration.instant, delay: 0.16 },
+                          }}
+                        />
+                      </g>
+                      <motion.path
+                        d="M15.5 24.5l5.5 5.5 11.5-12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{
+                          pathLength: {
+                            duration: motionTokens.duration.standard + 0.08,
+                            ease: [...motionTokens.ease.enter],
+                            delay: 0.52,
+                          },
+                          opacity: { duration: motionTokens.duration.instant, delay: 0.52 },
+                        }}
+                      />
+                    </svg>
+                    <div className={headingClass}>
+                      <h2 ref={doneRef} tabIndex={-1}>
+                        {signingUp ? "Welcome to Polaris" : "Welcome back"}
+                      </h2>
+                      <p>
+                        {signingUp ? "Your account is ready. " : "You are signed in to Launch desk as "}
+                        <span className={addressClass}>{account}</span>
+                        {signingUp ? "" : "."}
+                      </p>
+                    </div>
+                    <dl className="mx-0 -mt-2 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
+                      <div>
+                        <dt>Method</dt>
+                        <dd>{method}</dd>
+                      </div>
+                      <div>
+                        <dt>This device</dt>
+                        <dd>Remembered for 30 days</dd>
+                      </div>
+                    </dl>
+                    <Button type="button" variant="secondary" className="w-full" onClick={signOut}>
+                      Sign out
+                    </Button>
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
           </motion.div>
@@ -441,11 +927,29 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
       </div>
 
       <footer className={cn(barClass, "text-xs leading-body text-ink-3")}>
-        <output className="sr-only" aria-live="polite">{status}</output>
-        <span className="relative block min-w-0 flex-1 *:block *:overflow-hidden *:text-ellipsis *:whitespace-nowrap" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><motion.span key={status} {...swap(reduce)}>{status}</motion.span></AnimatePresence></span>
-        <nav className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-full [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none" aria-label="Legal">
-          <a href={termsHref} onClick={openLegal(termsHref, "Terms")}>Terms</a>
-          <a href={privacyHref} onClick={openLegal(privacyHref, "Privacy policy")}>Privacy</a>
+        <output className="sr-only" aria-live="polite">
+          {status}
+        </output>
+        <span
+          className="relative block min-w-0 flex-1 *:block *:overflow-hidden *:text-ellipsis *:whitespace-nowrap"
+          aria-hidden="true"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={status} {...swap(reduce)}>
+              {status}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <nav
+          className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-full [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none"
+          aria-label="Legal"
+        >
+          <a href={termsHref} onClick={openLegal(termsHref, "Terms")}>
+            Terms
+          </a>
+          <a href={privacyHref} onClick={openLegal(privacyHref, "Privacy policy")}>
+            Privacy
+          </a>
         </nav>
       </footer>
     </section>

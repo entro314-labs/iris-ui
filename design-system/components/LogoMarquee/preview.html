@@ -1,27 +1,40 @@
 <!-- @dsCard group="Blocks" width=1200 height=330 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>LogoMarquee — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  // Our own products as text wordmarks: a brand with an empty `icon` renders its name alone.
-  var brands = ['CapyDB', 'notdocs', 'MyRoomie', 'ErmisAI', 'Anasa', 'Entrolytics', 'OpsisID'].map(function (name) { return { name: name, icon: '' }; });
-  function Demo() {
-    return h(A.LogoMarquee, {
-      title: 'Products from one studio',
-      description: 'From managed Postgres to a newsroom desk, each product has its own people and its own interface.',
-      brands: brands,
-      tone: 'mono'
-    });
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>LogoMarquee — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // Our own products as text wordmarks: a brand with an empty `icon` renders its name alone.
+      var brands = ["CapyDB", "notdocs", "MyRoomie", "ErmisAI", "Anasa", "Entrolytics", "OpsisID"].map(function (name) {
+        return { name: name, icon: "" };
+      });
+      function Demo() {
+        return h(A.LogoMarquee, {
+          title: "Products from one studio",
+          description:
+            "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
+          brands: brands,
+          tone: "mono",
+        });
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

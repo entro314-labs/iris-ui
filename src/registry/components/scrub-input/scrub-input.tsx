@@ -1,7 +1,23 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
-import type { FocusEvent, InputHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type {
+  FocusEvent,
+  InputHTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import type { Transition } from "motion/react";
@@ -23,7 +39,10 @@ export interface ScrubInputChangeDetails {
  * `max` the field strains past the limit with rubber band resistance and springs back on release. Arrow keys step, Enter commits, Escape
  * restores the last value, and a double click on the label restores `resetValue`.
  */
-export interface ScrubInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange" | "type" | "size" | "min" | "max" | "step" | "prefix"> {
+export interface ScrubInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "value" | "defaultValue" | "onChange" | "type" | "size" | "min" | "max" | "step" | "prefix"
+> {
   /** Text or a 16px icon. Icon labels need `aria-label` so the field keeps an accessible name. */
   label: ReactNode;
   value?: number;
@@ -64,61 +83,101 @@ export interface ScrubInputProps extends Omit<InputHTMLAttributes<HTMLInputEleme
 
 const { spring, duration, ease } = motionTokens;
 /** Movement before a press on the label becomes a scrub, and the most pixels the field strains past a limit. */
-const SLOP = 3, STRAIN = 12, OVERSHOOT_CAP = 90;
+const SLOP = 3,
+  STRAIN = 12,
+  OVERSHOOT_CAP = 90;
 const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = 2 * Math.PI / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .01, restSpeed: .5 };
+  const root = (2 * Math.PI) / (visualDuration * 1.2);
+  return {
+    type: "spring",
+    stiffness: root * root,
+    damping: 2 * (1 - bounce) * root,
+    mass: 1,
+    restDelta: 0.01,
+    restSpeed: 0.5,
+  };
 };
-const settle = physical(.34, 0), shake = physical(.3, 0);
+const settle = physical(0.34, 0),
+  shake = physical(0.3, 0);
 /** The unit sits after the number; with several units it is a button that cycles them and gives a little under the press. */
-const unitBase = "relative inline-flex h-[22px] min-w-[18px] flex-none items-center justify-center rounded-chip border-0 bg-transparent px-1 text-xs/[inherit] text-ink-3 [-webkit-tap-highlight-color:transparent]";
-const unitCycle = "cursor-pointer transition-[background-color,color,scale] duration-fast ease-standard hover:enabled:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:enabled:text-ink active:scale-[.94] motion-reduce:duration-instant motion-reduce:active:scale-100";
+const unitBase =
+  "relative inline-flex h-[22px] min-w-[18px] flex-none items-center justify-center rounded-chip border-0 bg-transparent px-1 text-xs/[inherit] text-ink-3 [-webkit-tap-highlight-color:transparent]";
+const unitCycle =
+  "cursor-pointer transition-[background-color,color,scale] duration-fast ease-standard hover:enabled:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:enabled:text-ink active:scale-[.94] motion-reduce:duration-instant motion-reduce:active:scale-100";
 
 const decimalsOf = (value: number) => {
   const text = String(value);
   if (text.includes("e-")) return Number(text.split("e-")[1]);
   return (text.split(".")[1] ?? "").length;
 };
-const roundTo = (value: number, places: number) => { const f = 10 ** places; return Math.round(value * f) / f; };
+const roundTo = (value: number, places: number) => {
+  const f = 10 ** places;
+  return Math.round(value * f) / f;
+};
 /** Rubber-band resistance, as in overscroll: each extra pixel gives less, and the strain never exceeds `limit`. */
-const rubber = (distance: number, limit = STRAIN) => Math.sign(distance) * (1 - 1 / (Math.abs(distance) * .55 / limit + 1)) * limit;
+const rubber = (distance: number, limit = STRAIN) =>
+  Math.sign(distance) * (1 - 1 / ((Math.abs(distance) * 0.55) / limit + 1)) * limit;
 const format = (value: number, places: number) => String(roundTo(value, places)).replace(/^-0$/, "0");
 
 type Parsed = { value: number; unit?: string } | null;
 
 /** Evaluates + - * / and parentheses over numbers that may carry a unit. Returns null for anything else, or for an unknown unit. */
 export function evaluateScrubExpression(text: string, units: readonly string[]): Parsed {
-  const source = text.trim().replace(/,/g, ".").replace(/[×x](?=\s*[\d(.])/gi, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  const source = text
+    .trim()
+    .replace(/,/g, ".")
+    .replace(/[×x](?=\s*[\d(.])/gi, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-");
   if (!source) return null;
   const tokens = source.match(/\d*\.?\d+(?:e[+-]?\d+)?|[a-z%°]+|[-+*/()]|\S/gi);
   if (!tokens) return null;
-  let index = 0, unit: string | undefined, bad = false;
-  const known = units.map(entry => entry.toLowerCase());
+  let index = 0,
+    unit: string | undefined,
+    bad = false;
+  const known = units.map((entry) => entry.toLowerCase());
   const peek = () => tokens[index];
   function primary(): number {
     const token = tokens![index++];
-    if (token === "(") { const inner = sum(); if (tokens![index++] !== ")") bad = true; return inner; }
+    if (token === "(") {
+      const inner = sum();
+      if (tokens![index++] !== ")") bad = true;
+      return inner;
+    }
     if (token === "-") return -primary();
     if (token === "+") return primary();
-    if (token === undefined || !/^\d*\.?\d+/.test(token)) { bad = true; return 0; }
+    if (token === undefined || !/^\d*\.?\d+/.test(token)) {
+      bad = true;
+      return 0;
+    }
     const number = Number(token);
     const next = peek();
     if (next && /^[a-z%°]+$/i.test(next)) {
       index++;
-      const word = next.toLowerCase(), alias = word === "°" ? "deg" : word === "deg" ? "°" : word;
+      const word = next.toLowerCase(),
+        alias = word === "°" ? "deg" : word === "deg" ? "°" : word;
       const found = known.includes(word) ? known.indexOf(word) : known.indexOf(alias);
-      if (found < 0) bad = true; else unit = units[found];
+      if (found < 0) bad = true;
+      else unit = units[found];
     }
     return number;
   }
   function product(): number {
     let left = primary();
-    while (peek() === "*" || peek() === "/") { const op = tokens![index++]; const right = primary(); left = op === "*" ? left * right : left / right; }
+    while (peek() === "*" || peek() === "/") {
+      const op = tokens![index++];
+      const right = primary();
+      left = op === "*" ? left * right : left / right;
+    }
     return left;
   }
   function sum(): number {
     let left = product();
-    while (peek() === "+" || peek() === "-") { const op = tokens![index++]; const right = product(); left = op === "+" ? left + right : left - right; }
+    while (peek() === "+" || peek() === "-") {
+      const op = tokens![index++];
+      const right = product();
+      left = op === "+" ? left + right : left - right;
+    }
     return left;
   }
   const value = sum();
@@ -127,15 +186,59 @@ export function evaluateScrubExpression(text: string, units: readonly string[]):
 }
 
 const subscribe = () => () => {};
-function useHydrated() { return useSyncExternalStore(subscribe, () => true, () => false); }
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
 
-type Drag = { id: number; lastX: number; travel: number; raw: number; start: number; moved: boolean; locked: boolean; mouse: boolean };
+type Drag = {
+  id: number;
+  lastX: number;
+  travel: number;
+  raw: number;
+  start: number;
+  moved: boolean;
+  locked: boolean;
+  mouse: boolean;
+};
 
-export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function ScrubInput({
-  label, value, defaultValue = 0, onValueChange, onValueCommit, min = -Infinity, max = Infinity, step = 1, fineStep, coarseStep, precision,
-  pixelsPerStep = 2, wrap = false, unit: unitProp, defaultUnit, units, onUnitChange, resetValue, track, size = "md", pointerLock = true,
-  className, disabled, id: idProp, onFocus, onBlur, onKeyDown, "aria-label": ariaLabel, ...rest
-}, forwarded) {
+export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function ScrubInput(
+  {
+    label,
+    value,
+    defaultValue = 0,
+    onValueChange,
+    onValueCommit,
+    min = -Infinity,
+    max = Infinity,
+    step = 1,
+    fineStep,
+    coarseStep,
+    precision,
+    pixelsPerStep = 2,
+    wrap = false,
+    unit: unitProp,
+    defaultUnit,
+    units,
+    onUnitChange,
+    resetValue,
+    track,
+    size = "md",
+    pointerLock = true,
+    className,
+    disabled,
+    id: idProp,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    "aria-label": ariaLabel,
+    ...rest
+  },
+  forwarded,
+) {
   const uid = useId();
   const id = idProp ?? `scrub-${uid.replace(/[^a-zA-Z0-9-]/g, "")}`;
   const hydrated = useHydrated();
@@ -145,7 +248,8 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   const handleRef = useRef<HTMLLabelElement>(null);
   useImperativeHandle(forwarded, () => inputRef.current!, []);
 
-  const fine = fineStep ?? step / 10, coarse = coarseStep ?? step * 10;
+  const fine = fineStep ?? step / 10,
+    coarse = coarseStep ?? step * 10;
   const places = precision ?? Math.max(decimalsOf(step), decimalsOf(fine));
   const canWrap = wrap && Number.isFinite(min) && Number.isFinite(max) && max > min;
   const showTrack = (track ?? true) && Number.isFinite(min) && Number.isFinite(max) && max > min;
@@ -161,7 +265,9 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   const [invalid, setInvalid] = useState(false);
 
   const latest = useRef({ current, unit });
-  useEffect(() => { latest.current = { current, unit }; }, [current, unit]);
+  useEffect(() => {
+    latest.current = { current, unit };
+  }, [current, unit]);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
   const invalidTimer = useRef(0);
@@ -171,11 +277,12 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   const strain = useMotionValue(0);
   const shellWidth = useMotionValue(160);
   const shellScale = useTransform(() => 1 + Math.abs(strain.get()) / Math.max(1, shellWidth.get()));
-  const shellOrigin = useTransform(strain, s => (s >= 0 ? 0 : 1));
-  const lean = useTransform(strain, s => s * .5);
+  const shellOrigin = useTransform(strain, (s) => (s >= 0 ? 0 : 1));
+  const lean = useTransform(strain, (s) => s * 0.5);
   const fraction = showTrack ? Math.min(1, Math.max(0, (current - min) / (max - min))) : 0;
   const fill = useMotionValue(fraction);
-  const cursorX = useMotionValue(0), cursorY = useMotionValue(0);
+  const cursorX = useMotionValue(0),
+    cursorY = useMotionValue(0);
 
   useEffect(() => {
     const node = shellRef.current;
@@ -187,24 +294,33 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
 
   // The fill follows a drag 1:1 and glides to typed or stepped values.
   useEffect(() => {
-    if (reduced || drag.current?.moved) { fill.jump(fraction); return; }
+    if (reduced || drag.current?.moved) {
+      fill.jump(fraction);
+      return;
+    }
     const controls = animate(fill, fraction, spring.smooth);
     return () => controls.stop();
   }, [fill, fraction, reduced]);
 
-  const emit = useCallback((next: number, source: ScrubInputSource, commit: boolean, nextUnit = latest.current.unit) => {
-    const changed = next !== latest.current.current;
-    if (changed) {
-      latest.current = { current: next, unit: nextUnit };
-      if (value === undefined) setInner(next);
-      onValueChange?.(next, { source, unit: nextUnit });
-    }
-    if (commit) onValueCommit?.(next, { source, unit: nextUnit });
-  }, [onValueChange, onValueCommit, value]);
+  const emit = useCallback(
+    (next: number, source: ScrubInputSource, commit: boolean, nextUnit = latest.current.unit) => {
+      const changed = next !== latest.current.current;
+      if (changed) {
+        latest.current = { current: next, unit: nextUnit };
+        if (value === undefined) setInner(next);
+        onValueChange?.(next, { source, unit: nextUnit });
+      }
+      if (commit) onValueCommit?.(next, { source, unit: nextUnit });
+    },
+    [onValueChange, onValueCommit, value],
+  );
 
   const constrain = (next: number) => {
     const rounded = roundTo(next, places);
-    if (canWrap) { const span = max - min; return roundTo(((rounded - min) % span + span) % span + min, places); }
+    if (canWrap) {
+      const span = max - min;
+      return roundTo(((((rounded - min) % span) + span) % span) + min, places);
+    }
     return Math.min(max, Math.max(min, rounded));
   };
 
@@ -226,7 +342,10 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
     if (text === null) return true;
     if (text.trim() === format(current, places)) return true;
     const parsed = evaluateScrubExpression(text, unitList);
-    if (!parsed) { flagInvalid(); return false; }
+    if (!parsed) {
+      flagInvalid();
+      return false;
+    }
     let nextUnit = latest.current.unit;
     if (parsed.unit && parsed.unit !== nextUnit) {
       nextUnit = parsed.unit;
@@ -242,50 +361,85 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   function stepBy(direction: 1 | -1, event: { shiftKey: boolean; altKey: boolean }) {
     const amount = event.shiftKey ? coarse : event.altKey ? fine : step;
     const base = latest.current.current;
-    if (!canWrap && ((direction > 0 && base >= max) || (direction < 0 && base <= min))) { bump(direction); return; }
+    if (!canWrap && ((direction > 0 && base >= max) || (direction < 0 && base <= min))) {
+      bump(direction);
+      return;
+    }
     // Coarse steps land on the coarse grid, so 13 with Shift goes to 20, not 23.
-    const snapped = event.shiftKey ? (direction > 0 ? Math.floor(base / amount + 1e-9) + 1 : Math.ceil(base / amount - 1e-9) - 1) * amount : base + direction * amount;
+    const snapped = event.shiftKey
+      ? (direction > 0 ? Math.floor(base / amount + 1e-9) + 1 : Math.ceil(base / amount - 1e-9) - 1) * amount
+      : base + direction * amount;
     emit(constrain(snapped), "key", true);
   }
 
   // ---- Scrubbing ----------------------------------------------------------------------------------------------------------------
-  const endScrub = useCallback((cancel: boolean) => {
-    const state = drag.current;
-    drag.current = null;
-    if (!state) return;
-    document.documentElement.style.removeProperty("cursor");
-    if (document.pointerLockElement === handleRef.current) document.exitPointerLock?.();
-    setScrubbing(null);
-    setModifier(null);
-    if (!state.moved) return;
-    suppressClick.current = true;
-    if (cancel) emit(state.start, "scrub", true);
-    else onValueCommit?.(latest.current.current, { source: "scrub", unit: latest.current.unit });
-    if (reduced) strain.jump(0); else animate(strain, 0, settle);
-  }, [emit, onValueCommit, reduced, strain]);
+  const endScrub = useCallback(
+    (cancel: boolean) => {
+      const state = drag.current;
+      drag.current = null;
+      if (!state) return;
+      document.documentElement.style.removeProperty("cursor");
+      if (document.pointerLockElement === handleRef.current) document.exitPointerLock?.();
+      setScrubbing(null);
+      setModifier(null);
+      if (!state.moved) return;
+      suppressClick.current = true;
+      if (cancel) emit(state.start, "scrub", true);
+      else onValueCommit?.(latest.current.current, { source: "scrub", unit: latest.current.unit });
+      if (reduced) strain.jump(0);
+      else animate(strain, 0, settle);
+    },
+    [emit, onValueCommit, reduced, strain],
+  );
 
   useEffect(() => {
     if (!scrubbing) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); endScrub(true); return; }
-      if (event.key === "Shift" || event.key === "Alt") setModifier(event.shiftKey ? "coarse" : event.altKey ? "fine" : null);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        endScrub(true);
+        return;
+      }
+      if (event.key === "Shift" || event.key === "Alt")
+        setModifier(event.shiftKey ? "coarse" : event.altKey ? "fine" : null);
     };
-    const onLock = () => { if (drag.current?.locked && document.pointerLockElement !== handleRef.current) endScrub(false); };
+    const onLock = () => {
+      if (drag.current?.locked && document.pointerLockElement !== handleRef.current) endScrub(false);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
     document.addEventListener("pointerlockchange", onLock);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", onKey); document.removeEventListener("pointerlockchange", onLock); };
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      document.removeEventListener("pointerlockchange", onLock);
+    };
   }, [endScrub, scrubbing]);
 
-  useEffect(() => () => { document.documentElement.style.removeProperty("cursor"); }, []);
+  useEffect(
+    () => () => {
+      document.documentElement.style.removeProperty("cursor");
+    },
+    [],
+  );
 
   function onHandleDown(event: ReactPointerEvent<HTMLLabelElement>) {
     if (disabled || drag.current || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
     if (draft !== null) commitDraft();
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { id: event.pointerId, lastX: event.clientX, travel: 0, raw: latest.current.current, start: latest.current.current, moved: false, locked: false, mouse: event.pointerType === "mouse" };
-    cursorX.jump(event.clientX); cursorY.jump(event.clientY);
+    drag.current = {
+      id: event.pointerId,
+      lastX: event.clientX,
+      travel: 0,
+      raw: latest.current.current,
+      start: latest.current.current,
+      moved: false,
+      locked: false,
+      mouse: event.pointerType === "mouse",
+    };
+    cursorX.jump(event.clientX);
+    cursorY.jump(event.clientY);
   }
 
   function onHandleMove(event: ReactPointerEvent<HTMLLabelElement>) {
@@ -304,17 +458,25 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
         try {
           const request = handleRef.current.requestPointerLock() as unknown;
           if (request instanceof Promise) request.catch(() => {});
-        } catch { /* Pointer lock is optional. */ }
+        } catch {
+          /* Pointer lock is optional. */
+        }
       }
       setScrubbing({ locked: false, mouse: state.mouse });
     }
-    if (locked && !state.locked) { state.locked = true; setScrubbing({ locked: true, mouse: true }); }
+    if (locked && !state.locked) {
+      state.locked = true;
+      setScrubbing({ locked: true, mouse: true });
+    }
 
     // A virtual cursor stands in for the locked pointer and wraps at the window edges, the way long scrubs do in design tools.
     if (locked) {
       const width = window.innerWidth;
-      cursorX.jump(((cursorX.get() + dx) % width + width) % width);
-    } else { cursorX.jump(event.clientX); cursorY.jump(event.clientY); }
+      cursorX.jump((((cursorX.get() + dx) % width) + width) % width);
+    } else {
+      cursorX.jump(event.clientX);
+      cursorY.jump(event.clientY);
+    }
 
     const amount = event.shiftKey ? coarse : event.altKey ? fine : step;
     const mode = event.shiftKey ? "coarse" : event.altKey ? "fine" : null;
@@ -340,7 +502,11 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   }
 
   function onHandleClick(event: ReactMouseEvent<HTMLLabelElement>) {
-    if (suppressClick.current) { suppressClick.current = false; event.preventDefault(); return; }
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      event.preventDefault();
+      return;
+    }
     if (disabled) return;
     event.preventDefault();
     inputRef.current?.focus();
@@ -396,81 +562,166 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
 
   const text = draft ?? format(current, places);
   const valueText = `${format(current, places)}${unit ? ` ${unit === "%" ? "percent" : unit === "deg" || unit === "°" ? "degrees" : unit}` : ""}`;
-  const multiplier = modifier === "coarse" ? `×${format(coarse / step, 2)}` : modifier === "fine" ? `×${format(fine / step, 3)}` : null;
+  const multiplier =
+    modifier === "coarse" ? `×${format(coarse / step, 2)}` : modifier === "fine" ? `×${format(fine / step, 3)}` : null;
   const labelIsText = typeof label === "string" || typeof label === "number";
 
   // One row: a scrub handle, the number, and its unit. The shell is a separate layer behind them so it can strain past a limit without
   // stretching the text. Set --scrub-input-width to size the field; it defaults to filling its column. Hover and focus speak through
   // the shell's edge; a scrub darkens the label so the grab reads as held.
-  return <div className={cn("group/scrub relative isolate grid h-(--scrub-height) w-[var(--scrub-input-width,100%)] min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch font-body text-sm/[inherit] tracking-body text-ink [--scrub-fill:color-mix(in_oklab,var(--ink)_6%,transparent)] [--scrub-height:var(--control-height-sm)] [--scrub-radius:calc(var(--radius-control)_-_6px)] data-disabled:opacity-50 data-scrubbing:[--scrub-fill:color-mix(in_oklab,var(--ink)_10%,transparent)] data-[size=sm]:text-xs/[inherit] data-[size=sm]:[--scrub-height:30px] data-[size=sm]:[--scrub-radius:9px]", className)} data-size={size} data-disabled={disabled ? "" : undefined}
-    data-scrubbing={scrubbing ? "" : undefined} data-invalid={invalid ? "" : undefined}>
-    <motion.div ref={shellRef} className={cn("absolute inset-0 -z-1 overflow-hidden rounded-(--scrub-radius) border border-transparent bg-hover transition-[background-color,border-color] duration-fast ease-standard will-change-transform group-focus-within/scrub:border-line-strong group-focus-within/scrub:bg-surface group-data-scrubbing/scrub:border-line-strong group-data-invalid/scrub:border-red motion-reduce:duration-instant", !disabled && "group-hover/scrub:border-line group-hover/scrub:group-focus-within/scrub:border-line-strong")} aria-hidden="true" style={{ scaleX: shellScale, originX: shellOrigin }}>
-      {showTrack && <motion.span className="pointer-events-none absolute inset-0 origin-left bg-(--scrub-fill)" style={{ scaleX: fill }} />}
-    </motion.div>
-    {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the label is the scrub handle for pointers; keyboard users type in and step the input it labels */}
-    <label ref={handleRef} htmlFor={id} className="flex min-w-[30px] cursor-ew-resize touch-pan-y items-center justify-center pr-1 pl-2.5 text-ink-3 transition-[color] duration-fast ease-standard select-none [-webkit-tap-highlight-color:transparent] hover:text-ink data-text:font-medium group-data-disabled/scrub:cursor-not-allowed group-data-scrubbing/scrub:text-ink motion-reduce:duration-instant [&_svg]:size-3.5 [&_svg]:flex-none" data-text={labelIsText ? "" : undefined}
-      onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp}
-      onClick={onHandleClick} onDoubleClick={onHandleDoubleClick}>
-      {label}
-    </label>
-    <motion.div className="flex min-w-0 items-center gap-0.5 pr-2.5" style={{ x: lean }}>
-      <input
-        {...rest}
-        ref={inputRef}
-        id={id}
-        className="m-0 h-full w-full min-w-0 flex-1 border-0 bg-transparent py-0 pr-0 pl-1 text-ellipsis tabular-nums outline-none selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] focus-visible:outline-none disabled:cursor-not-allowed"
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        spellCheck={false}
-        role="spinbutton"
-        aria-label={ariaLabel}
-        aria-valuenow={current}
-        aria-valuemin={Number.isFinite(min) ? min : undefined}
-        aria-valuemax={Number.isFinite(max) ? max : undefined}
-        aria-valuetext={valueText}
-        aria-invalid={invalid || undefined}
-        disabled={disabled}
-        value={text}
-        onChange={event => setDraft(event.target.value)}
-        onFocus={onInputFocus}
-        onBlur={onInputBlur}
-        onKeyDown={onInputKeyDown}
-      />
-      {unit && (unitList.length > 1
-        ? <button type="button" className={cn(unitBase, unitCycle)} data-cycle="" disabled={disabled} onClick={cycleUnit} aria-label={`Unit: ${unit}. Change unit`}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={unit} className="block"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(2px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(2px)", transition: { duration: duration.instant } }}
-                transition={reduced ? { duration: duration.instant } : spring.snappy}>{unit}</motion.span>
-            </AnimatePresence>
-          </button>
-        : <span className={unitBase} aria-hidden="true">{unit}</span>)}
-    </motion.div>
-    <AnimatePresence>
-      {multiplier && !scrubbing?.locked && <motion.span key="tag" className="pointer-events-none absolute bottom-[calc(100%_+_6px)] left-1.5 z-2 rounded-full bg-ink px-[7px] py-0.5 text-xs/4 text-page tabular-nums" aria-hidden="true"
-        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={reduced ? { duration: duration.instant } : spring.snappy}>
-        {multiplier}
-      </motion.span>}
-    </AnimatePresence>
-    {/* The stand-in cursor while the pointer is locked. It lives on the body, so it uses literal colors that read on any page. */}
-    {hydrated && scrubbing?.locked && createPortal(
-      <motion.div className="pointer-events-none fixed top-0 left-0 z-[2147483647] -mt-2 -ml-[13px] flex items-center gap-1" style={{ x: cursorX, y: cursorY }} aria-hidden="true"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: duration.instant, ease: [...ease.standard] }}>
-        <svg width="26" height="16" viewBox="0 0 26 16" className="block drop-shadow-[0_1px_2px_oklch(0%_0_0/.3)] [&_path]:fill-[oklch(15%_0_0)] [&_path]:stroke-white [&_path]:[stroke-linejoin:round] [&_path]:[stroke-width:1.4]">
-          <path d="M1.5 8 L7.5 2.5 V6 H18.5 V2.5 L24.5 8 L18.5 13.5 V10 H7.5 V13.5 Z" />
-        </svg>
-        <AnimatePresence>
-          {multiplier && <motion.span key="multiplier" className="rounded-full bg-[oklch(15%_0_0)] px-1.5 py-px font-body text-xs/4 text-white tabular-nums"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: -2 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={reduced ? { duration: duration.instant } : spring.snappy}>
+  return (
+    <div
+      className={cn(
+        "group/scrub relative isolate grid h-(--scrub-height) w-[var(--scrub-input-width,100%)] min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch font-body text-sm/[inherit] tracking-body text-ink [--scrub-fill:color-mix(in_oklab,var(--ink)_6%,transparent)] [--scrub-height:var(--control-height-sm)] [--scrub-radius:calc(var(--radius-control)_-_6px)] data-disabled:opacity-50 data-scrubbing:[--scrub-fill:color-mix(in_oklab,var(--ink)_10%,transparent)] data-[size=sm]:text-xs/[inherit] data-[size=sm]:[--scrub-height:30px] data-[size=sm]:[--scrub-radius:9px]",
+        className,
+      )}
+      data-size={size}
+      data-disabled={disabled ? "" : undefined}
+      data-scrubbing={scrubbing ? "" : undefined}
+      data-invalid={invalid ? "" : undefined}
+    >
+      <motion.div
+        ref={shellRef}
+        className={cn(
+          "absolute inset-0 -z-1 overflow-hidden rounded-(--scrub-radius) border border-transparent bg-hover transition-[background-color,border-color] duration-fast ease-standard will-change-transform group-focus-within/scrub:border-line-strong group-focus-within/scrub:bg-surface group-data-scrubbing/scrub:border-line-strong group-data-invalid/scrub:border-red motion-reduce:duration-instant",
+          !disabled && "group-hover/scrub:border-line group-hover/scrub:group-focus-within/scrub:border-line-strong",
+        )}
+        aria-hidden="true"
+        style={{ scaleX: shellScale, originX: shellOrigin }}
+      >
+        {showTrack && (
+          <motion.span
+            className="pointer-events-none absolute inset-0 origin-left bg-(--scrub-fill)"
+            style={{ scaleX: fill }}
+          />
+        )}
+      </motion.div>
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the label is the scrub handle for pointers; keyboard users type in and step the input it labels */}
+      <label
+        ref={handleRef}
+        htmlFor={id}
+        className="flex min-w-[30px] cursor-ew-resize touch-pan-y items-center justify-center pr-1 pl-2.5 text-ink-3 transition-[color] duration-fast ease-standard select-none [-webkit-tap-highlight-color:transparent] hover:text-ink data-text:font-medium group-data-disabled/scrub:cursor-not-allowed group-data-scrubbing/scrub:text-ink motion-reduce:duration-instant [&_svg]:size-3.5 [&_svg]:flex-none"
+        data-text={labelIsText ? "" : undefined}
+        onPointerDown={onHandleDown}
+        onPointerMove={onHandleMove}
+        onPointerUp={onHandleUp}
+        onPointerCancel={onHandleUp}
+        onClick={onHandleClick}
+        onDoubleClick={onHandleDoubleClick}
+      >
+        {label}
+      </label>
+      <motion.div className="flex min-w-0 items-center gap-0.5 pr-2.5" style={{ x: lean }}>
+        <input
+          {...rest}
+          ref={inputRef}
+          id={id}
+          className="m-0 h-full w-full min-w-0 flex-1 border-0 bg-transparent py-0 pr-0 pl-1 text-ellipsis tabular-nums outline-none selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] focus-visible:outline-none disabled:cursor-not-allowed"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          spellCheck={false}
+          role="spinbutton"
+          aria-label={ariaLabel}
+          aria-valuenow={current}
+          aria-valuemin={Number.isFinite(min) ? min : undefined}
+          aria-valuemax={Number.isFinite(max) ? max : undefined}
+          aria-valuetext={valueText}
+          aria-invalid={invalid || undefined}
+          disabled={disabled}
+          value={text}
+          onChange={(event) => setDraft(event.target.value)}
+          onFocus={onInputFocus}
+          onBlur={onInputBlur}
+          onKeyDown={onInputKeyDown}
+        />
+        {unit &&
+          (unitList.length > 1 ? (
+            <button
+              type="button"
+              className={cn(unitBase, unitCycle)}
+              data-cycle=""
+              disabled={disabled}
+              onClick={cycleUnit}
+              aria-label={`Unit: ${unit}. Change unit`}
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={unit}
+                  className="block"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(2px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={
+                    reduced
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: -6, filter: "blur(2px)", transition: { duration: duration.instant } }
+                  }
+                  transition={reduced ? { duration: duration.instant } : spring.snappy}
+                >
+                  {unit}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          ) : (
+            <span className={unitBase} aria-hidden="true">
+              {unit}
+            </span>
+          ))}
+      </motion.div>
+      <AnimatePresence>
+        {multiplier && !scrubbing?.locked && (
+          <motion.span
+            key="tag"
+            className="pointer-events-none absolute bottom-[calc(100%_+_6px)] left-1.5 z-2 rounded-full bg-ink px-[7px] py-0.5 text-xs/4 text-page tabular-nums"
+            aria-hidden="true"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, transition: { duration: duration.instant } }}
+            transition={reduced ? { duration: duration.instant } : spring.snappy}
+          >
             {multiplier}
-          </motion.span>}
-        </AnimatePresence>
-      </motion.div>, document.body)}
-  </div>;
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {/* The stand-in cursor while the pointer is locked. It lives on the body, so it uses literal colors that read on any page. */}
+      {hydrated &&
+        scrubbing?.locked &&
+        createPortal(
+          <motion.div
+            className="pointer-events-none fixed top-0 left-0 z-[2147483647] -mt-2 -ml-[13px] flex items-center gap-1"
+            style={{ x: cursorX, y: cursorY }}
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: duration.instant, ease: [...ease.standard] }}
+          >
+            <svg
+              width="26"
+              height="16"
+              viewBox="0 0 26 16"
+              className="block drop-shadow-[0_1px_2px_oklch(0%_0_0/.3)] [&_path]:fill-[oklch(15%_0_0)] [&_path]:stroke-white [&_path]:[stroke-linejoin:round] [&_path]:[stroke-width:1.4]"
+            >
+              <path d="M1.5 8 L7.5 2.5 V6 H18.5 V2.5 L24.5 8 L18.5 13.5 V10 H7.5 V13.5 Z" />
+            </svg>
+            <AnimatePresence>
+              {multiplier && (
+                <motion.span
+                  key="multiplier"
+                  className="rounded-full bg-[oklch(15%_0_0)] px-1.5 py-px font-body text-xs/4 text-white tabular-nums"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -2 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, transition: { duration: duration.instant } }}
+                  transition={reduced ? { duration: duration.instant } : spring.snappy}
+                >
+                  {multiplier}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.div>,
+          document.body,
+        )}
+    </div>
+  );
 });
 
 export default ScrubInput;

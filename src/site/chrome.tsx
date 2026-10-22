@@ -34,8 +34,21 @@ export function Footer() {
       tagline="Interface pieces for products that think out loud."
       year={2026}
       columns={[
-        { title: "Library", links: [{ label: "Components", href: "/components" }, { label: "Blocks", href: "/components#blocks" }, { label: "Registry", href: "/r/registry.json" }] },
-        { title: "Guides", links: [{ label: "Brand book", href: "/brand" }, { label: "Install", href: "/components#install" }] },
+        {
+          title: "Library",
+          links: [
+            { label: "Components", href: "/components" },
+            { label: "Blocks", href: "/components#blocks" },
+            { label: "Registry", href: "/r/registry.json" },
+          ],
+        },
+        {
+          title: "Guides",
+          links: [
+            { label: "Brand book", href: "/brand" },
+            { label: "Install", href: "/components#install" },
+          ],
+        },
       ]}
       legal={[{ label: "MIT license", href: "https://opensource.org/license/mit" }]}
       socials={[]}

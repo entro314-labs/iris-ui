@@ -1,40 +1,137 @@
 <!-- @dsCard group="AI interface" height=520 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>RecordsTable — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-3); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
+  <head>
+    <meta charset="utf-8" />
+    <title>RecordsTable — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        background: var(--canvas);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-hairline);
+        padding: var(--space-3);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
 
-  // FundDaddy firms (fictional); tags use the component's stage and focus palette.
-  var rows = [
-    { id: 'halcyon-ridge', name: 'Halcyon Ridge Ventures — Berlin', tags: ['Seed', 'SaaS'], last: '2 days ago', strength: 'strong', website: 'halcyonridge.example' },
-    { id: 'aegean-seed', name: 'Aegean Seed Partners — Athens', tags: ['Seed', 'B2B'], last: '9 days ago', strength: 'strong', website: 'aegeanseed.example' },
-    { id: 'northlight', name: 'Northlight Angels — Copenhagen', tags: ['Pre-seed', 'Climate'], last: '3 weeks ago', strength: 'weak', website: 'northlight.example' },
-    { id: 'kiln-street', name: 'Kiln Street Labs — Amsterdam', tags: ['Pre-seed', 'Generalist'], last: '15 days ago', strength: 'weak', website: 'kilnstreet.example' },
-    { id: 'ferrovia', name: 'Ferrovia Growth — Milan', tags: ['Growth', 'Fintech'], last: '2 months ago', strength: 'veryweak', website: 'ferrovia.example' },
-    { id: 'morrow', name: 'Morrow Corporate Ventures — Paris', tags: ['Series A', 'Mobility'], last: 'over 1 year ago', strength: 'veryweak' },
-    { id: 'quayside', name: 'Quayside Fund — Dublin', tags: ['Series A', 'AI/ML', 'DevTools'], last: '4 days ago', strength: 'strong', website: 'quayside.example' },
-    { id: 'saltmarsh', name: 'Saltmarsh Seed — Lisbon', tags: ['Pre-seed'], last: 'No contact', strength: 'none', website: 'saltmarsh.example' },
-    { id: 'pebble-coast', name: 'Pebble Coast Capital — Porto', tags: ['Seed', 'Fintech'], last: '5 months ago', strength: 'veryweak', website: 'pebblecoast.example' },
-    { id: 'ironleaf', name: 'Ironleaf Partners — Munich', tags: ['Series A', 'Mobility'], last: '18 days ago', strength: 'weak', website: 'ironleaf.example' }
-  ];
+      // FundDaddy firms (fictional); tags use the component's stage and focus palette.
+      var rows = [
+        {
+          id: "halcyon-ridge",
+          name: "Halcyon Ridge Ventures — Berlin",
+          tags: ["Seed", "SaaS"],
+          last: "2 days ago",
+          strength: "strong",
+          website: "halcyonridge.example",
+        },
+        {
+          id: "aegean-seed",
+          name: "Aegean Seed Partners — Athens",
+          tags: ["Seed", "B2B"],
+          last: "9 days ago",
+          strength: "strong",
+          website: "aegeanseed.example",
+        },
+        {
+          id: "northlight",
+          name: "Northlight Angels — Copenhagen",
+          tags: ["Pre-seed", "Climate"],
+          last: "3 weeks ago",
+          strength: "weak",
+          website: "northlight.example",
+        },
+        {
+          id: "kiln-street",
+          name: "Kiln Street Labs — Amsterdam",
+          tags: ["Pre-seed", "Generalist"],
+          last: "15 days ago",
+          strength: "weak",
+          website: "kilnstreet.example",
+        },
+        {
+          id: "ferrovia",
+          name: "Ferrovia Growth — Milan",
+          tags: ["Growth", "Fintech"],
+          last: "2 months ago",
+          strength: "veryweak",
+          website: "ferrovia.example",
+        },
+        {
+          id: "morrow",
+          name: "Morrow Corporate Ventures — Paris",
+          tags: ["Series A", "Mobility"],
+          last: "over 1 year ago",
+          strength: "veryweak",
+        },
+        {
+          id: "quayside",
+          name: "Quayside Fund — Dublin",
+          tags: ["Series A", "AI/ML", "DevTools"],
+          last: "4 days ago",
+          strength: "strong",
+          website: "quayside.example",
+        },
+        {
+          id: "saltmarsh",
+          name: "Saltmarsh Seed — Lisbon",
+          tags: ["Pre-seed"],
+          last: "No contact",
+          strength: "none",
+          website: "saltmarsh.example",
+        },
+        {
+          id: "pebble-coast",
+          name: "Pebble Coast Capital — Porto",
+          tags: ["Seed", "Fintech"],
+          last: "5 months ago",
+          strength: "veryweak",
+          website: "pebblecoast.example",
+        },
+        {
+          id: "ironleaf",
+          name: "Ironleaf Partners — Munich",
+          tags: ["Series A", "Mobility"],
+          last: "18 days ago",
+          strength: "weak",
+          website: "ironleaf.example",
+        },
+      ];
 
-  function Demo() {
-    return h('div', { className: 'ax-cell' },
-      h('div', { className: 'ax-label' }, 'Click a header to configure the property, or + to add an AI column'),
-      h('div', { className: 'ax-frame' }, h(A.RecordsTable, { rows: rows })));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-cell" },
+          h("div", { className: "ax-label" }, "Click a header to configure the property, or + to add an AI column"),
+          h("div", { className: "ax-frame" }, h(A.RecordsTable, { rows: rows })),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

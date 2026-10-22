@@ -1,52 +1,118 @@
 <!-- @dsCard group="Data display" height=340 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>EmptyState — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
-  .ax-panel { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .ax-row { display: flex; gap: 8px; justify-content: center; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  function svg(paths) {
-    return h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-      paths.map(function (d, i) { return h('path', { key: i, d: d }); }));
-  }
-  function SearchIcon() { return svg(['M11 18a7 7 0 100-14 7 7 0 000 14z', 'M20 20l-4-4']); }
-  function CheckIcon() { return svg(['M12 21a9 9 0 100-18 9 9 0 000 18z', 'M8 12.5l2.7 2.7L16 10']); }
-  function Demo() {
-    var s = React.useState(false), done = s[0], setDone = s[1];
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-panel' },
-        h(A.EmptyState, {
-          title: 'No projects yet',
-          description: 'Create a project to get its own Postgres database cell and connection strings.',
-          action: h(A.Button, { size: 'sm' }, 'New project')
-        })
-      ),
-      h('div', { className: 'ax-panel' },
-        done
-          ? h(A.EmptyState, {
-              icon: h(CheckIcon),
-              title: 'Filters cleared',
-              description: 'Showing all 214 documents again.',
-              action: h(A.Button, { size: 'sm', variant: 'ghost', onClick: function () { setDone(false); } }, 'Undo')
-            })
-          : h(A.EmptyState, {
-              icon: h(SearchIcon),
-              title: 'No documents match “launch checklist”',
-              description: 'Try a broader term or clear the filters to search every document in the project.',
-              action: h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setDone(true); } }, 'Clear filters')
-            })
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>EmptyState — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .ax-panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+      .ax-row {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function svg(paths) {
+        return h(
+          "svg",
+          {
+            width: 24,
+            height: 24,
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.5,
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+            "aria-hidden": true,
+          },
+          paths.map(function (d, i) {
+            return h("path", { key: i, d: d });
+          }),
+        );
+      }
+      function SearchIcon() {
+        return svg(["M11 18a7 7 0 100-14 7 7 0 000 14z", "M20 20l-4-4"]);
+      }
+      function CheckIcon() {
+        return svg(["M12 21a9 9 0 100-18 9 9 0 000 18z", "M8 12.5l2.7 2.7L16 10"]);
+      }
+      function Demo() {
+        var s = React.useState(false),
+          done = s[0],
+          setDone = s[1];
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-panel" },
+            h(A.EmptyState, {
+              title: "No projects yet",
+              description: "Create a project to get its own Postgres database cell and connection strings.",
+              action: h(A.Button, { size: "sm" }, "New project"),
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-panel" },
+            done
+              ? h(A.EmptyState, {
+                  icon: h(CheckIcon),
+                  title: "Filters cleared",
+                  description: "Showing all 214 documents again.",
+                  action: h(
+                    A.Button,
+                    {
+                      size: "sm",
+                      variant: "ghost",
+                      onClick: function () {
+                        setDone(false);
+                      },
+                    },
+                    "Undo",
+                  ),
+                })
+              : h(A.EmptyState, {
+                  icon: h(SearchIcon),
+                  title: "No documents match “launch checklist”",
+                  description: "Try a broader term or clear the filters to search every document in the project.",
+                  action: h(
+                    A.Button,
+                    {
+                      size: "sm",
+                      variant: "secondary",
+                      onClick: function () {
+                        setDone(true);
+                      },
+                    },
+                    "Clear filters",
+                  ),
+                }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

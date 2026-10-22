@@ -23,21 +23,61 @@ const RAINBOW = accentChain([
  * Variants: Rounded (card radius) · Pill (full radius).
  * ───────────────────────────────────────────────────────── */
 
-function Icon({ children, size = 15, strokeWidth = 1.8 }: { children: React.ReactNode; size?: number; strokeWidth?: number }) {
+function Icon({
+  children,
+  size = 15,
+  strokeWidth = 1.8,
+}: {
+  children: React.ReactNode;
+  size?: number;
+  strokeWidth?: number;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {children}
     </svg>
   );
 }
 
 const GLYPHS = {
-  clip: <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />,
+  clip: (
+    <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+  ),
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
-  layers: <g><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5M2 12l10 5 10-5" /></g>,
-  globe: <g><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></g>,
-  file: <g><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></g>,
-  bell: <g><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></g>,
+  layers: (
+    <g>
+      <path d="M12 2 2 7l10 5 10-5-10-5z" />
+      <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+    </g>
+  ),
+  globe: (
+    <g>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </g>
+  ),
+  file: (
+    <g>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6M8 13h8M8 17h5" />
+    </g>
+  ),
+  bell: (
+    <g>
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </g>
+  ),
   send: <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />,
 };
 
@@ -170,8 +210,8 @@ export default function PromptBar({
   };
 
   const token = dismissed ? null : parseToken(draft);
-  const menu: "at" | "slash" | null = plusOpen ? "at" : token?.kind ?? null;
-  const query = plusOpen ? "" : token?.query ?? "";
+  const menu: "at" | "slash" | null = plusOpen ? "at" : (token?.kind ?? null);
+  const query = plusOpen ? "" : (token?.query ?? "");
 
   const rows: { key: string; name: string; desc: string }[] =
     menu === "at"
@@ -181,6 +221,7 @@ export default function PromptBar({
         : [];
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- a new menu or query resets the highlighted row
     setActive(0);
     setEngaged(false);
   }, [menu, query]);
@@ -212,6 +253,7 @@ export default function PromptBar({
   }, [modelOpen, wide, model.name]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- closing the model menu clears its hover
     if (!modelOpen) setModelHovered(null);
   }, [modelOpen]);
 
@@ -283,6 +325,7 @@ export default function PromptBar({
   useEffect(() => {
     if (!auto) return;
     const step = AUTO_STEPS[autoStep % AUTO_STEPS.length];
+    // oxlint-disable-next-line react/set-state-in-effect -- the autoplay demo applies one scripted step per tick
     setDraft(step.draft);
     if (step.active !== undefined) setActive(step.active);
     if (step.connect !== undefined) setConnected(step.connect);
@@ -381,304 +424,324 @@ export default function PromptBar({
     >
       {/* composer is the anchor — menus grow up from its top edge */}
       <div ref={composerAnchorRef} className="relative">
-      {/* ── @ / slash menu ─────────────────────────────── */}
-      {menu && (
-        <div
-          onMouseLeave={() => setEngaged(false)}
-          className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
-        >
-          {/* single gliding highlight — appears once a row is hovered */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
-            style={{
-              top: rowBox?.top ?? 0,
-              height: rowBox?.height ?? 0,
-              opacity: rowBox && engaged && rows.length > 0 ? 1 : 0,
-              transition:
-                "top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease",
-            }}
-          />
-          {rows.map((row, i) => {
-            const source = menu === "at" ? SOURCES.find((s) => s.key === row.key) : undefined;
-            /* the row picks; a source that needs connecting carries its own Connect button beside it */
-            return (
-              <div
-                key={row.key}
-                ref={(el) => {
-                  rowRefs.current[i] = el;
-                }}
-                onMouseEnter={() => {
-                  setActive(i);
-                  setEngaged(true);
-                }}
-                className="relative z-10 flex h-9 w-full items-center rounded-[6px]"
-              >
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => pick(row)}
-                  className={`flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2 text-left ${source?.connect ? "pr-2.5" : "pr-2"}`}
+        {/* ── @ / slash menu ─────────────────────────────── */}
+        {menu && (
+          <div
+            onMouseLeave={() => setEngaged(false)}
+            className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
+          >
+            {/* single gliding highlight — appears once a row is hovered */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
+              style={{
+                top: rowBox?.top ?? 0,
+                height: rowBox?.height ?? 0,
+                opacity: rowBox && engaged && rows.length > 0 ? 1 : 0,
+                transition:
+                  "top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease",
+              }}
+            />
+            {rows.map((row, i) => {
+              const source = menu === "at" ? SOURCES.find((s) => s.key === row.key) : undefined;
+              /* the row picks; a source that needs connecting carries its own Connect button beside it */
+              return (
+                <div
+                  key={row.key}
+                  ref={(el) => {
+                    rowRefs.current[i] = el;
+                  }}
+                  onMouseEnter={() => {
+                    setActive(i);
+                    setEngaged(true);
+                  }}
+                  className="relative z-10 flex h-9 w-full items-center rounded-[6px]"
                 >
-                  {source && (
-                    <span className="flex size-5.5 shrink-0 items-center justify-center text-ink-2">
-                      <Icon size={15}>{GLYPHS[source.glyph]}</Icon>
-                    </span>
-                  )}
-                  <span className="shrink-0 text-[12.5px] font-medium text-ink">
-                    {row.name}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{row.desc}</span>
-                </button>
-                {source?.connect && (
                   <button
                     type="button"
-                    tabIndex={-1}
                     onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => setConnected((current) => !current)}
-                    className={`shrink-0 pr-2 text-[12px] font-medium transition-colors duration-100 ${
-                      connected ? "text-green" : "text-accent-ink hover:underline"
-                    }`}
+                    onClick={() => pick(row)}
+                    className={`flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2 text-left ${source?.connect ? "pr-2.5" : "pr-2"}`}
                   >
-                    {connected ? "Connected" : "Connect"}
+                    {source && (
+                      <span className="flex size-5.5 shrink-0 items-center justify-center text-ink-2">
+                        <Icon size={15}>{GLYPHS[source.glyph]}</Icon>
+                      </span>
+                    )}
+                    <span className="shrink-0 text-[12.5px] font-medium text-ink">{row.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{row.desc}</span>
                   </button>
-                )}
-              </div>
-            );
-          })}
-          {rows.length === 0 && (
-            <div className="flex h-9 items-center px-2 text-[12px] text-ink-3">
-              No matches for “{query}”
+                  {source?.connect && (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => setConnected((current) => !current)}
+                      className={`shrink-0 pr-2 text-[12px] font-medium transition-colors duration-100 ${
+                        connected ? "text-green" : "text-accent-ink hover:underline"
+                      }`}
+                    >
+                      {connected ? "Connected" : "Connect"}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            {rows.length === 0 && (
+              <div className="flex h-9 items-center px-2 text-[12px] text-ink-3">No matches for “{query}”</div>
+            )}
+            <div className="mt-1 border-t border-line px-2 pt-1.5 pb-1 text-[11px] text-ink-3">
+              {menu === "at" ? "Type to search sources & files" : "Type to search commands"}
             </div>
-          )}
-          <div className="mt-1 border-t border-line px-2 pt-1.5 pb-1 text-[11px] text-ink-3">
-            {menu === "at" ? "Type to search sources & files" : "Type to search commands"}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ── model menu ─────────────────────────────────── */}
-      {modelOpen && (
-        <div
-          onMouseLeave={() => setModelHovered(null)}
-          className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
-          style={{ left: modelMenuLeft, bottom: modelMenuBottom }}
-        >
-          {/* single gliding highlight — floats to the hovered / selected row */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
-            style={{
-              top: modelBox?.top ?? 0,
-              height: modelBox?.height ?? 0,
-              opacity: modelBox && modelHovered !== null ? 1 : 0,
-              transition:
-                "top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease",
-            }}
-          />
-          {MODELS.map((m, i) => (
-            <button
-              key={m.key}
-              type="button"
-              ref={(el) => {
-                modelRowRefs.current[i] = el;
+        {/* ── model menu ─────────────────────────────────── */}
+        {modelOpen && (
+          <div
+            onMouseLeave={() => setModelHovered(null)}
+            className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
+            style={{ left: modelMenuLeft, bottom: modelMenuBottom }}
+          >
+            {/* single gliding highlight — floats to the hovered / selected row */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
+              style={{
+                top: modelBox?.top ?? 0,
+                height: modelBox?.height ?? 0,
+                opacity: modelBox && modelHovered !== null ? 1 : 0,
+                transition:
+                  "top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease",
               }}
-              onMouseDown={(event) => event.preventDefault()}
-              onMouseEnter={() => setModelHovered(i)}
-              onClick={() => {
-                selectModel(m);
-                inputRef.current?.focus();
-              }}
-              className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[6px] px-2 text-left"
-            >
-              <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">{m.name}</span>
-              <span className="shrink-0 text-[11px] text-ink-3">{m.tag}</span>
-              <span className={`shrink-0 text-ink ${m.key === model.key ? "" : "invisible"}`}>
-                <Icon size={13} strokeWidth={2.5}><path d="M20 6L9 17l-5-5" /></Icon>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* ── composer ───────────────────────────────────── */}
-      <div
-        className={`relative isolate flex flex-col overflow-hidden border border-line bg-surface shadow-card transition-[border-color,border-radius] duration-150 focus-within:border-line-strong ${
-          tall ? "gap-2.5 p-3.5" : "gap-1.5 p-1.5"
-        } ${
-          pill ? (attachments.length > 0 || wide ? "rounded-[24px]" : "rounded-full") : tall ? "rounded-[22px]" : "rounded-[14px]"
-        }`}
-      >
-        {/* rainbow glimm sweep — plays across the interior on model change.
-            explicit w/h: a <canvas> is a replaced element and won't stretch
-            to inset-0 alone, which feeds back into the shader's ResizeObserver. */}
-        <canvas
-          ref={glimmRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-          style={{ borderRadius: "inherit" }}
-        />
-        <span
-          ref={measureRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute invisible whitespace-pre text-[13px] leading-[18px]"
-        >
-          {draft}
-        </span>
-
-        {attachments.length > 0 && (
-          <div className={`flex flex-wrap gap-1.5 pt-0.5 ${pill ? "px-1" : "px-0.5"}`}>
-            {attachments.map((file, i) => (
-              <span
-                key={`${file}-${i}`}
-                className={`flex h-6.5 animate-prompt-bar-chip-in items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-[11.5px] text-ink-2 shadow-hairline ${
-                  pill ? "rounded-full" : "rounded-chip"
-                }`}
+            />
+            {MODELS.map((m, i) => (
+              <button
+                key={m.key}
+                type="button"
+                ref={(el) => {
+                  modelRowRefs.current[i] = el;
+                }}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setModelHovered(i)}
+                onClick={() => {
+                  selectModel(m);
+                  inputRef.current?.focus();
+                }}
+                className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[6px] px-2 text-left"
               >
-                <Icon size={12}><g><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></g></Icon>
-                <span className="max-w-36 truncate">{file}</span>
-                <button
-                  type="button"
-                  aria-label={`Remove ${file}`}
-                  onClick={() => setAttachments((current) => current.filter((_, j) => j !== i))}
-                  className={`-my-1 flex size-6 items-center justify-center text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink ${
-                    pill ? "rounded-full" : "rounded-[5px]"
-                  }`}
-                >
-                  <Icon size={10} strokeWidth={2.5}><path d="M18 6L6 18M6 6l12 12" /></Icon>
-                </button>
-              </span>
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">{m.name}</span>
+                <span className="shrink-0 text-[11px] text-ink-3">{m.tag}</span>
+                <span className={`shrink-0 text-ink ${m.key === model.key ? "" : "invisible"}`}>
+                  <Icon size={13} strokeWidth={2.5}>
+                    <path d="M20 6L9 17l-5-5" />
+                  </Icon>
+                </span>
+              </button>
             ))}
           </div>
         )}
 
+        {/* ── composer ───────────────────────────────────── */}
         <div
-          ref={controlsRef}
-          className={`grid items-end gap-x-1 gap-y-1.5 ${
-            wide
-              ? "grid-cols-[28px_auto_minmax(0,1fr)_28px_28px]"
-              : "grid-cols-[28px_minmax(0,1fr)_auto_28px_28px]"
+          className={`relative isolate flex flex-col overflow-hidden border border-line bg-surface shadow-card transition-[border-color,border-radius] duration-150 focus-within:border-line-strong ${
+            tall ? "gap-2.5 p-3.5" : "gap-1.5 p-1.5"
+          } ${
+            pill
+              ? attachments.length > 0 || wide
+                ? "rounded-[24px]"
+                : "rounded-full"
+              : tall
+                ? "rounded-[22px]"
+                : "rounded-[14px]"
           }`}
         >
-          <button
-            type="button"
-            aria-label="Add attachments and sources"
-            aria-expanded={plusOpen}
-            onClick={() => {
-              setModelOpen(false);
-              setPlusOpen((current) => !current);
-              inputRef.current?.focus();
-            }}
-            className={`flex size-7 shrink-0 items-center justify-center justify-self-start text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] ${
-              pill ? "rounded-full" : "rounded-[8px]"
-            } ${plusOpen ? "bg-hover text-ink" : ""} ${wide ? "col-start-1 row-start-2" : "col-start-1 row-start-1"}`}
-          >
-            <Icon size={16} strokeWidth={2}><path d="M12 5v14M5 12h14" /></Icon>
-          </button>
-
-          <textarea
-            ref={inputRef}
-            rows={1}
-            value={draft}
-            onChange={(event) => {
-              setDraft(event.target.value);
-              setDismissed(false);
-              setPlusOpen(false);
-            }}
-            onKeyDown={(event) => {
-              if (menu && rows.length > 0) {
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  setEngaged(true);
-                  setActive((current) => (current + (event.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length);
-                  return;
-                }
-                if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
-                  event.preventDefault();
-                  pick(rows[active]);
-                  return;
-                }
-              }
-              if (event.key === "Escape") {
-                setDismissed(true);
-                closeMenus();
-                return;
-              }
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                send();
-              }
-            }}
-            placeholder={listening ? "Listening…" : placeholder ?? "Write a message…"}
-            aria-label="Prompt"
-            className={`${tall ? "min-h-[68px] px-2 py-2 text-[14px] leading-5" : "min-h-7 px-1 py-[5px] text-[13px] leading-[18px]"} min-w-0 w-full resize-none bg-transparent text-ink outline-none [overflow-wrap:anywhere] placeholder:text-ink-3 ${
-              wide ? "col-span-full col-start-1 row-start-1" : "col-start-2 row-start-1"
-            }`}
+          {/* rainbow glimm sweep — plays across the interior on model change.
+            explicit w/h: a <canvas> is a replaced element and won't stretch
+            to inset-0 alone, which feeds back into the shader's ResizeObserver. */}
+          <canvas
+            ref={glimmRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+            style={{ borderRadius: "inherit" }}
           />
-
-          {/* model picker */}
-          <button
-            ref={modelRef}
-            type="button"
-            aria-expanded={modelOpen}
-            aria-label="Choose model"
-            onClick={() => {
-              setPlusOpen(false);
-              setModelOpen((current) => !current);
-            }}
-            className={`flex h-7 shrink-0 items-center gap-1 px-1.5 text-[12px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${
-              pill ? "rounded-full" : "rounded-[8px]"
-            } ${wide ? "col-start-2 row-start-2 justify-self-start" : "col-start-3 row-start-1"}`}
+          <span
+            ref={measureRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute invisible whitespace-pre text-[13px] leading-[18px]"
           >
-            {model.name}
-            <span className="text-ink-3">
-              <Icon size={11} strokeWidth={2.4}><path d="M6 9l6 6 6-6" /></Icon>
-            </span>
-          </button>
+            {draft}
+          </span>
 
-          {/* dictation */}
-          <button
-            type="button"
-            aria-label={listening ? "Stop dictation" : "Start dictation"}
-            aria-pressed={listening}
-            onClick={() => setListening((current) => !current)}
-            className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] ${
-              pill ? "rounded-full" : "rounded-[8px]"
-            } ${listening ? "bg-accent-tint text-accent-ink" : "text-ink-3 hover:bg-hover hover:text-ink"} ${wide ? "col-start-4 row-start-2" : "col-start-4 row-start-1"}`}
+          {attachments.length > 0 && (
+            <div className={`flex flex-wrap gap-1.5 pt-0.5 ${pill ? "px-1" : "px-0.5"}`}>
+              {attachments.map((file, i) => (
+                <span
+                  key={`${file}-${i}`}
+                  className={`flex h-6.5 animate-prompt-bar-chip-in items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-[11.5px] text-ink-2 shadow-hairline ${
+                    pill ? "rounded-full" : "rounded-chip"
+                  }`}
+                >
+                  <Icon size={12}>
+                    <g>
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </g>
+                  </Icon>
+                  <span className="max-w-36 truncate">{file}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${file}`}
+                    onClick={() => setAttachments((current) => current.filter((_, j) => j !== i))}
+                    className={`-my-1 flex size-6 items-center justify-center text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink ${
+                      pill ? "rounded-full" : "rounded-[5px]"
+                    }`}
+                  >
+                    <Icon size={10} strokeWidth={2.5}>
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </Icon>
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div
+            ref={controlsRef}
+            className={`grid items-end gap-x-1 gap-y-1.5 ${
+              wide ? "grid-cols-[28px_auto_minmax(0,1fr)_28px_28px]" : "grid-cols-[28px_minmax(0,1fr)_auto_28px_28px]"
+            }`}
           >
-            {listening ? (
-              <span className="flex h-3.5 items-center gap-[2.5px]">
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    className="h-full w-[2.5px] animate-prompt-bar-eq rounded-full bg-current"
-                    style={{ animationDelay: `${i * 150}ms` }}
-                  />
-                ))}
+            <button
+              type="button"
+              aria-label="Add attachments and sources"
+              aria-expanded={plusOpen}
+              onClick={() => {
+                setModelOpen(false);
+                setPlusOpen((current) => !current);
+                inputRef.current?.focus();
+              }}
+              className={`flex size-7 shrink-0 items-center justify-center justify-self-start text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] ${
+                pill ? "rounded-full" : "rounded-[8px]"
+              } ${plusOpen ? "bg-hover text-ink" : ""} ${wide ? "col-start-1 row-start-2" : "col-start-1 row-start-1"}`}
+            >
+              <Icon size={16} strokeWidth={2}>
+                <path d="M12 5v14M5 12h14" />
+              </Icon>
+            </button>
+
+            <textarea
+              ref={inputRef}
+              rows={1}
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setDismissed(false);
+                setPlusOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (menu && rows.length > 0) {
+                  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setEngaged(true);
+                    setActive((current) => (current + (event.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length);
+                    return;
+                  }
+                  if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
+                    event.preventDefault();
+                    pick(rows[active]);
+                    return;
+                  }
+                }
+                if (event.key === "Escape") {
+                  setDismissed(true);
+                  closeMenus();
+                  return;
+                }
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  send();
+                }
+              }}
+              placeholder={listening ? "Listening…" : (placeholder ?? "Write a message…")}
+              aria-label="Prompt"
+              className={`${tall ? "min-h-[68px] px-2 py-2 text-[14px] leading-5" : "min-h-7 px-1 py-[5px] text-[13px] leading-[18px]"} min-w-0 w-full resize-none bg-transparent text-ink outline-none [overflow-wrap:anywhere] placeholder:text-ink-3 ${
+                wide ? "col-span-full col-start-1 row-start-1" : "col-start-2 row-start-1"
+              }`}
+            />
+
+            {/* model picker */}
+            <button
+              ref={modelRef}
+              type="button"
+              aria-expanded={modelOpen}
+              aria-label="Choose model"
+              onClick={() => {
+                setPlusOpen(false);
+                setModelOpen((current) => !current);
+              }}
+              className={`flex h-7 shrink-0 items-center gap-1 px-1.5 text-[12px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${
+                pill ? "rounded-full" : "rounded-[8px]"
+              } ${wide ? "col-start-2 row-start-2 justify-self-start" : "col-start-3 row-start-1"}`}
+            >
+              {model.name}
+              <span className="text-ink-3">
+                <Icon size={11} strokeWidth={2.4}>
+                  <path d="M6 9l6 6 6-6" />
+                </Icon>
               </span>
-            ) : (
-              <Icon size={15} strokeWidth={2}><g><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" /></g></Icon>
-            )}
-          </button>
+            </button>
 
-          {/* send — tactile square (round in the pill variant) */}
-          <button
-            type="button"
-            aria-label="Send"
-            disabled={!canSend}
-            onClick={send}
-            className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] ${
-              pill ? "rounded-full" : "rounded-[8px]"
-            } ${wide ? "col-start-5 row-start-2" : "col-start-5 row-start-1"}`}
-            style={{
-              background: canSend ? "var(--ink)" : "var(--line-strong)",
-              color: canSend ? "var(--surface)" : "var(--ink-2)",
-            }}
-          >
-            <Icon size={16} strokeWidth={2.4}><path d="M12 19V5M5 12l7-7 7 7" /></Icon>
-          </button>
+            {/* dictation */}
+            <button
+              type="button"
+              aria-label={listening ? "Stop dictation" : "Start dictation"}
+              aria-pressed={listening}
+              onClick={() => setListening((current) => !current)}
+              className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] ${
+                pill ? "rounded-full" : "rounded-[8px]"
+              } ${listening ? "bg-accent-tint text-accent-ink" : "text-ink-3 hover:bg-hover hover:text-ink"} ${wide ? "col-start-4 row-start-2" : "col-start-4 row-start-1"}`}
+            >
+              {listening ? (
+                <span className="flex h-3.5 items-center gap-[2.5px]">
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="h-full w-[2.5px] animate-prompt-bar-eq rounded-full bg-current"
+                      style={{ animationDelay: `${i * 150}ms` }}
+                    />
+                  ))}
+                </span>
+              ) : (
+                <Icon size={15} strokeWidth={2}>
+                  <g>
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+                  </g>
+                </Icon>
+              )}
+            </button>
+
+            {/* send — tactile square (round in the pill variant) */}
+            <button
+              type="button"
+              aria-label="Send"
+              disabled={!canSend}
+              onClick={send}
+              className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] ${
+                pill ? "rounded-full" : "rounded-[8px]"
+              } ${wide ? "col-start-5 row-start-2" : "col-start-5 row-start-1"}`}
+              style={{
+                background: canSend ? "var(--ink)" : "var(--line-strong)",
+                color: canSend ? "var(--surface)" : "var(--ink-2)",
+              }}
+            >
+              <Icon size={16} strokeWidth={2.4}>
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </Icon>
+            </button>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );

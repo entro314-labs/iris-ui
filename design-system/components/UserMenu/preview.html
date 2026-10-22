@@ -1,46 +1,130 @@
 <!-- @dsCard group="Actions" height=390 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>UserMenu — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; }
-  .ax-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 620px; padding: 8px 12px 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-xs); }
-  .ax-word { font: 600 15px/1 var(--font-display); letter-spacing: -0.02em; color: var(--ink); }
-  .ax-nav { display: flex; gap: 16px; font: 500 13px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function ic(ds, s) { s = s || 15; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
-  var USER = ['M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2', 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'];
-  var SLIDERS = ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'];
-  var CARD = ['M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'M2 10h20'];
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function Demo() {
-    var s = useState('available'), status = s[0], setStatus = s[1];
-    var t = useState('system'), theme = t[0], setTheme = t[1];
-    return h('div', { className: 'ax-bar' },
-      h('span', { className: 'ax-word' }, 'notdocs'),
-      h('div', { className: 'ax-nav' }, h('span', null, 'Pages'), h('span', null, 'Tasks'), h('span', null, 'Decisions')),
-      h(A.UserMenu, {
-        defaultOpen: true, showName: true,
-        user: { name: 'Katerina Vlachou', email: 'katerina@studio.example', plan: 'Team' },
-        status: status, onStatusChange: setStatus,
-        theme: theme, onThemeChange: setTheme,
-        items: [
-          { label: 'Profile', icon: ic(USER) },
-          { label: 'Settings', icon: ic(SLIDERS), keys: ['⌘', ','] },
-          { label: 'Billing', icon: ic(CARD) }
-        ],
-        signOutKeys: ['⇧', '⌘', 'Q'],
-        onSignOut: function () { return wait(900); }
-      })
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>UserMenu — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .ax-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        max-width: 620px;
+        padding: 8px 12px 8px 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        box-shadow: var(--shadow-xs);
+      }
+      .ax-word {
+        font: 600 15px/1 var(--font-display);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .ax-nav {
+        display: flex;
+        gap: 16px;
+        font: 500 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function ic(ds, s) {
+        s = s || 15;
+        return h(
+          "svg",
+          {
+            width: s,
+            height: s,
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.75,
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+            "aria-hidden": "true",
+          },
+          ds.map(function (d, i) {
+            return h("path", { key: i, d: d });
+          }),
+        );
+      }
+      var USER = ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"];
+      var SLIDERS = [
+        "M4 21v-7",
+        "M4 10V3",
+        "M12 21v-9",
+        "M12 8V3",
+        "M20 21v-5",
+        "M20 12V3",
+        "M1 14h6",
+        "M9 8h6",
+        "M17 16h6",
+      ];
+      var CARD = ["M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z", "M2 10h20"];
+      function wait(ms) {
+        return new Promise(function (r) {
+          setTimeout(r, ms);
+        });
+      }
+      function Demo() {
+        var s = useState("available"),
+          status = s[0],
+          setStatus = s[1];
+        var t = useState("system"),
+          theme = t[0],
+          setTheme = t[1];
+        return h(
+          "div",
+          { className: "ax-bar" },
+          h("span", { className: "ax-word" }, "notdocs"),
+          h(
+            "div",
+            { className: "ax-nav" },
+            h("span", null, "Pages"),
+            h("span", null, "Tasks"),
+            h("span", null, "Decisions"),
+          ),
+          h(A.UserMenu, {
+            defaultOpen: true,
+            showName: true,
+            user: { name: "Katerina Vlachou", email: "katerina@studio.example", plan: "Team" },
+            status: status,
+            onStatusChange: setStatus,
+            theme: theme,
+            onThemeChange: setTheme,
+            items: [
+              { label: "Profile", icon: ic(USER) },
+              { label: "Settings", icon: ic(SLIDERS), keys: ["⌘", ","] },
+              { label: "Billing", icon: ic(CARD) },
+            ],
+            signOutKeys: ["⇧", "⌘", "Q"],
+            onSignOut: function () {
+              return wait(900);
+            },
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

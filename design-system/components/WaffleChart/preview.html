@@ -1,53 +1,145 @@
 <!-- @dsCard group="Charts" height=380 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>WaffleChart — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-panel { box-sizing: border-box; width: 600px; max-width: 100%; display: grid; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-  .ax-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-  .ax-title { font: 500 14px/1.4 var(--font-body); color: var(--ink); }
-  .ax-sub { font: 400 12.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-switch { display: flex; gap: 2px; padding: 2px; background: var(--hover); border-radius: var(--radius-control); }
-  .ax-opt { border: 0; background: transparent; color: var(--ink-2); font: 500 12px/1 var(--font-body); padding: 7px 10px; border-radius: calc(var(--radius-control) - 2px); cursor: pointer; }
-  .ax-opt[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  // How Epafi resolved the duplicate pairs it found. Same keys in both months, so cells fly to their new group on switch.
-  var months = {
-    sep: { label: 'September 2026', data: [
-      { key: 'auto', label: 'Auto merged', value: 418 },
-      { key: 'merged', label: 'Merged after review', value: 101 },
-      { key: 'rejected', label: 'Rejected', value: 59 },
-      { key: 'pending', label: 'Pending review', value: 23 },
-      { key: 'unmerged', label: 'Unmerged', value: 11 }
-    ] },
-    aug: { label: 'August 2026', data: [
-      { key: 'auto', label: 'Auto merged', value: 286 },
-      { key: 'merged', label: 'Merged after review', value: 148 },
-      { key: 'rejected', label: 'Rejected', value: 71 },
-      { key: 'pending', label: 'Pending review', value: 40 },
-      { key: 'unmerged', label: 'Unmerged', value: 19 }
-    ] }
-  };
-  function Demo() {
-    var m = useState('sep'), month = m[0], setMonth = m[1];
-    return h('div', { className: 'ax-panel' },
-      h('div', { className: 'ax-head' },
-        h('div', null,
-          h('div', { className: 'ax-title' }, 'How duplicate pairs were resolved'),
-          h('div', { className: 'ax-sub' }, months[month].label + ' · one square is 1%')),
-        h('div', { className: 'ax-switch', role: 'group', 'aria-label': 'Month' }, [['aug', 'Aug'], ['sep', 'Sep']].map(function (o) {
-          return h('button', { key: o[0], type: 'button', className: 'ax-opt', 'aria-pressed': month === o[0], onClick: function () { setMonth(o[0]); } }, o[1]);
-        }))),
-      h(A.WaffleChart, { data: months[month].data, label: 'Duplicate pairs by outcome, ' + months[month].label, unit: 'pairs' }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>WaffleChart — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        width: 600px;
+        max-width: 100%;
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+      }
+      .ax-title {
+        font: 500 14px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-sub {
+        font: 400 12.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-switch {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        background: var(--hover);
+        border-radius: var(--radius-control);
+      }
+      .ax-opt {
+        border: 0;
+        background: transparent;
+        color: var(--ink-2);
+        font: 500 12px/1 var(--font-body);
+        padding: 7px 10px;
+        border-radius: calc(var(--radius-control) - 2px);
+        cursor: pointer;
+      }
+      .ax-opt[aria-pressed="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: var(--shadow-xs);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      // How Epafi resolved the duplicate pairs it found. Same keys in both months, so cells fly to their new group on switch.
+      var months = {
+        sep: {
+          label: "September 2026",
+          data: [
+            { key: "auto", label: "Auto merged", value: 418 },
+            { key: "merged", label: "Merged after review", value: 101 },
+            { key: "rejected", label: "Rejected", value: 59 },
+            { key: "pending", label: "Pending review", value: 23 },
+            { key: "unmerged", label: "Unmerged", value: 11 },
+          ],
+        },
+        aug: {
+          label: "August 2026",
+          data: [
+            { key: "auto", label: "Auto merged", value: 286 },
+            { key: "merged", label: "Merged after review", value: 148 },
+            { key: "rejected", label: "Rejected", value: 71 },
+            { key: "pending", label: "Pending review", value: 40 },
+            { key: "unmerged", label: "Unmerged", value: 19 },
+          ],
+        },
+      };
+      function Demo() {
+        var m = useState("sep"),
+          month = m[0],
+          setMonth = m[1];
+        return h(
+          "div",
+          { className: "ax-panel" },
+          h(
+            "div",
+            { className: "ax-head" },
+            h(
+              "div",
+              null,
+              h("div", { className: "ax-title" }, "How duplicate pairs were resolved"),
+              h("div", { className: "ax-sub" }, months[month].label + " · one square is 1%"),
+            ),
+            h(
+              "div",
+              { className: "ax-switch", role: "group", "aria-label": "Month" },
+              [
+                ["aug", "Aug"],
+                ["sep", "Sep"],
+              ].map(function (o) {
+                return h(
+                  "button",
+                  {
+                    key: o[0],
+                    type: "button",
+                    className: "ax-opt",
+                    "aria-pressed": month === o[0],
+                    onClick: function () {
+                      setMonth(o[0]);
+                    },
+                  },
+                  o[1],
+                );
+              }),
+            ),
+          ),
+          h(A.WaffleChart, {
+            data: months[month].data,
+            label: "Duplicate pairs by outcome, " + months[month].label,
+            unit: "pairs",
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

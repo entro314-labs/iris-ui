@@ -58,10 +58,7 @@ export default function FilterTable({
   return (
     <div className="w-full max-w-105">
       {/* filter chips */}
-      <div
-        className="-mx-1 mb-1 flex items-center gap-1 overflow-x-auto px-1 py-1"
-        style={{ scrollbarWidth: "none" }}
-      >
+      <div className="-mx-1 mb-1 flex items-center gap-1 overflow-x-auto px-1 py-1" style={{ scrollbarWidth: "none" }}>
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (

@@ -11,7 +11,8 @@ export interface CtaAction {
 export const ctaCopy = {
   centered: {
     title: "Keep your docs where your code is",
-    description: "Connect a repository, write the first spec, and let your agents edit the same files. Free for 1 seat.",
+    description:
+      "Connect a repository, write the first spec, and let your agents edit the same files. Free for 1 seat.",
     primary: { label: "Start for free", confirmedLabel: "Organization created" },
     secondary: { label: "Compare plans", confirmedLabel: "Plans opened" },
     note: "Solo €12/month, Team €39/month",
@@ -21,18 +22,28 @@ export const ctaCopy = {
     description: "Connect a repository, bring your team in, and let agents work on the same markdown files you do.",
     primary: { label: "Create an organization", confirmedLabel: "Organization created" },
     secondary: { label: "Read the docs", confirmedLabel: "Docs opened" },
-    points: ["Pages, tasks and decisions are markdown files", "Agents edit over MCP and a CLI", "One history, nothing to sync"],
+    points: [
+      "Pages, tasks and decisions are markdown files",
+      "Agents edit over MCP and a CLI",
+      "One history, nothing to sync",
+    ],
   },
   banner: {
     title: "The workspace fits a phone",
     description: "Version 1.5.0 also adds print preview.",
     primary: { label: "See the changelog", confirmedLabel: "Opened" },
   },
-} satisfies Record<string, { title: string; description: string; primary: CtaAction; secondary?: CtaAction; note?: string; points?: string[] }>;
+} satisfies Record<
+  string,
+  { title: string; description: string; primary: CtaAction; secondary?: CtaAction; note?: string; points?: string[] }
+>;
 
 /** A flat initials avatar as an inline SVG, so the samples need no portrait files. */
 function initials(name: string) {
-  const letters = name.split(" ").map(part => part[0]).join("");
+  const letters = name
+    .split(" ")
+    .map((part) => part[0])
+    .join("");
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#d3d9e3'/><text x='20' y='25' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='600' fill='#4a5263'>${letters}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

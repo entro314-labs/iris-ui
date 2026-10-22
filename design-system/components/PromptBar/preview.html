@@ -1,51 +1,94 @@
 <!-- @dsCard group="AI interface" height=386 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>PromptBar — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-col { display: flex; flex-direction: column; gap: 16px; flex: 1 1 0; min-width: 0; }
-  .ax-cell { display: flex; flex-direction: column; gap: 8px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-5); }
-  .ax-menu-room { padding-top: 250px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>PromptBar — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        background: var(--canvas);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-hairline);
+        padding: var(--space-5);
+      }
+      .ax-menu-room {
+        padding-top: 250px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  // Types "/" into the composer once mounted so the command menu is open in the still frame.
-  function WithCommands() {
-    var ref = useRef(null);
-    useEffect(function () {
-      var input = ref.current ? ref.current.querySelector('textarea') : null;
-      if (!input) return;
-      var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
-      setter.call(input, '/');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }, []);
-    return h('div', { ref: ref }, h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask the desk' }));
-  }
+      // Types "/" into the composer once mounted so the command menu is open in the still frame.
+      function WithCommands() {
+        var ref = useRef(null);
+        useEffect(function () {
+          var input = ref.current ? ref.current.querySelector("textarea") : null;
+          if (!input) return;
+          var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
+          setter.call(input, "/");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }, []);
+        return h("div", { ref: ref }, h(A.PromptBar, { variant: "Rounded", demo: false, placeholder: "Ask the desk" }));
+      }
 
-  function Cell(label, child, extra) {
-    return h('div', { className: 'ax-cell' },
-      h('div', { className: 'ax-label' }, label),
-      h('div', { className: 'ax-frame' + (extra ? ' ' + extra : '') }, child));
-  }
+      function Cell(label, child, extra) {
+        return h(
+          "div",
+          { className: "ax-cell" },
+          h("div", { className: "ax-label" }, label),
+          h("div", { className: "ax-frame" + (extra ? " " + extra : "") }, child),
+        );
+      }
 
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' },
-        Cell('Rounded — "/" opens commands', h(WithCommands), 'ax-menu-room')),
-      h('div', { className: 'ax-col' },
-        Cell('Pill', h(A.PromptBar, { variant: 'Pill', demo: false, placeholder: 'Ask the desk' })),
-        Cell('Tall — hero sizing', h(A.PromptBar, { variant: 'Rounded', tall: true, demo: false, placeholder: 'What should Lyra draft?' })))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h("div", { className: "ax-col" }, Cell('Rounded — "/" opens commands', h(WithCommands), "ax-menu-room")),
+          h(
+            "div",
+            { className: "ax-col" },
+            Cell("Pill", h(A.PromptBar, { variant: "Pill", demo: false, placeholder: "Ask the desk" })),
+            Cell(
+              "Tall — hero sizing",
+              h(A.PromptBar, { variant: "Rounded", tall: true, demo: false, placeholder: "What should Lyra draft?" }),
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

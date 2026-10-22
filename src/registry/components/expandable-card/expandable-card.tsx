@@ -8,7 +8,22 @@ import { ChevronDown as NavArrowDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 
-export interface ExpandableCardProps extends Omit<ComponentPropsWithoutRef<"article">, "title" | "children" | "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd" | "onDragOver" | "onDragLeave" | "onDragEnter" | "onDragExit" | "onDrop"> {
+export interface ExpandableCardProps extends Omit<
+  ComponentPropsWithoutRef<"article">,
+  | "title"
+  | "children"
+  | "onAnimationStart"
+  | "onAnimationEnd"
+  | "onAnimationIteration"
+  | "onDrag"
+  | "onDragStart"
+  | "onDragEnd"
+  | "onDragOver"
+  | "onDragLeave"
+  | "onDragEnter"
+  | "onDragExit"
+  | "onDrop"
+> {
   title: string;
   description?: string;
   children: ReactNode;
@@ -28,29 +43,67 @@ const morph = motionTokens.spring.smooth;
 const closeHold = 0.06;
 /** A close that reverses an open still in flight skips the hold, so the spring turns around with its velocity instead of stalling. */
 const settleTime = 450;
-const boxTransition = (expanded: boolean, hold: boolean): Transition => expanded || !hold ? morph : { ...morph, delay: closeHold };
-const contentTransition = (expanded: boolean): Transition => expanded
-  ? { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: 0.12 }
-  : { duration: 0.1, ease: [...motionTokens.ease.standard] };
+const boxTransition = (expanded: boolean, hold: boolean): Transition =>
+  expanded || !hold ? morph : { ...morph, delay: closeHold };
+const contentTransition = (expanded: boolean): Transition =>
+  expanded
+    ? { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: 0.12 }
+    : { duration: 0.1, ease: [...motionTokens.ease.standard] };
 const still: Transition = { duration: 0 };
 
 /** Changed words in the summary rise in; unchanged words hold still. */
 const wordMotion: Variants = {
   enter: { opacity: 0, y: ".35em", filter: `blur(${motionTokens.blur.soft}px)` },
-  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } },
-  exit: { opacity: 0, y: "-.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } },
+  center: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
+  },
+  exit: {
+    opacity: 0,
+    y: "-.3em",
+    filter: `blur(${motionTokens.blur.subtle}px)`,
+    transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
+  },
 };
 
 function RollingText({ text, reduced }: { text: string; reduced: boolean }) {
-  return <span className="relative block">
-    <span className="sr-only">{text}</span>
-    <span aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}>
-      {text.split(/(\s+)/).map((word, index) => <motion.span key={`${index}:${word}`} className="inline-block whitespace-pre" variants={wordMotion} initial={reduced ? false : "enter"} animate="center" exit={reduced ? undefined : "exit"}>{word}</motion.span>)}
-    </AnimatePresence></span>
-  </span>;
+  return (
+    <span className="relative block">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {text.split(/(\s+)/).map((word, index) => (
+            <motion.span
+              key={`${index}:${word}`}
+              className="inline-block whitespace-pre"
+              variants={wordMotion}
+              initial={reduced ? false : "enter"}
+              animate="center"
+              exit={reduced ? undefined : "exit"}
+            >
+              {word}
+            </motion.span>
+          ))}
+        </AnimatePresence>
+      </span>
+    </span>
+  );
 }
 
-export function ExpandableCard({ title, description, children, defaultExpanded = false, width, expandedWidth, className, style, onKeyDown, ...rest }: ExpandableCardProps) {
+export function ExpandableCard({
+  title,
+  description,
+  children,
+  defaultExpanded = false,
+  width,
+  expandedWidth,
+  className,
+  style,
+  onKeyDown,
+  ...rest
+}: ExpandableCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [hold, setHold] = useState(true);
   const lastToggle = useRef(0);
@@ -72,7 +125,7 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
   }, []);
 
   const openCap = expandedWidth ?? width;
-  const fit = (cap: number | undefined) => room === null ? undefined : Math.min(room, cap ?? room);
+  const fit = (cap: number | undefined) => (room === null ? undefined : Math.min(room, cap ?? room));
   const boxWidth = fit(expanded ? openCap : width);
   // The details are laid out at their final width the whole time, so nothing reflows while the box changes size.
   const innerWidth = fit(openCap);
@@ -83,14 +136,26 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
   const widthTransition = reduceMotion ? still : boxTransition(expanded, hold);
   useLayoutEffect(() => {
     if (boxWidth === undefined) return;
-    if (!placed.current) { placed.current = true; boxWidthValue.jump(boxWidth); return; }
+    if (!placed.current) {
+      placed.current = true;
+      boxWidthValue.jump(boxWidth);
+      return;
+    }
     const controls = animate(boxWidthValue, boxWidth, widthTransition);
     return () => controls.stop();
   }, [boxWidth, boxWidthValue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Caps for the first paint, before the room is measured. Once measured, the width is animated in px, so the CSS cap steps aside and never clamps the morph.
-  const cap = room !== null ? "max-w-full" : expanded ? "max-w-[var(--expandable-card-expanded-width,var(--expandable-card-width,100%))]" : "max-w-[var(--expandable-card-width,100%)]";
-  const capVars = { "--expandable-card-width": width ? `${width}px` : undefined, "--expandable-card-expanded-width": openCap ? `${openCap}px` : undefined } as CSSProperties;
+  const cap =
+    room !== null
+      ? "max-w-full"
+      : expanded
+        ? "max-w-[var(--expandable-card-expanded-width,var(--expandable-card-width,100%))]"
+        : "max-w-[var(--expandable-card-width,100%)]";
+  const capVars = {
+    "--expandable-card-width": width ? `${width}px` : undefined,
+    "--expandable-card-expanded-width": openCap ? `${openCap}px` : undefined,
+  } as CSSProperties;
 
   const toggle = (next: boolean) => {
     const now = performance.now();
@@ -107,26 +172,71 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
   };
 
   // The track centers the card and measures the room it may grow into.
-  return <div ref={trackRef} className="flex w-full min-w-0 justify-center">
-    <motion.article
-      {...rest}
-      className={cn("w-full overflow-hidden rounded-surface border border-line bg-surface shadow-resting", cap, className)}
-      data-expanded={expanded}
-      data-measured={room === null ? undefined : ""}
-      style={{ ...style, ...capVars, width: boxWidthValue }}
-      onKeyDown={handleKeyDown}
-    >
-      <button ref={triggerRef} type="button" className="group/trigger flex min-h-16 w-full cursor-pointer items-center justify-between gap-5 border-0 bg-transparent px-5 py-4 text-left text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none" aria-expanded={expanded} aria-controls={panelId} onClick={() => toggle(!expanded)}>
-        <span className="min-w-0"><strong className="block text-(length:--text-sm) font-medium">{title}</strong>{description && <span className="mt-1 block text-(length:--text-xs) text-ink-3 tabular-nums"><RollingText text={description} reduced={reduceMotion} /></span>}</span>
-        <motion.span className={cn("inline-flex flex-none items-center justify-center text-ink-3 transition-[color] duration-fast ease-standard group-hover/trigger:text-ink motion-reduce:transition-none", expanded && "text-ink")} initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduceMotion ? still : boxTransition(expanded, hold)}><NavArrowDown width={18} height={18} aria-hidden="true" /></motion.span>
-      </button>
-      {/* The panel stays mounted so a second click mid-animation reverses from where it is; inert keeps closed details out of reach.
+  return (
+    <div ref={trackRef} className="flex w-full min-w-0 justify-center">
+      <motion.article
+        {...rest}
+        className={cn(
+          "w-full overflow-hidden rounded-surface border border-line bg-surface shadow-resting",
+          cap,
+          className,
+        )}
+        data-expanded={expanded}
+        data-measured={room === null ? undefined : ""}
+        style={{ ...style, ...capVars, width: boxWidthValue }}
+        onKeyDown={handleKeyDown}
+      >
+        <button
+          ref={triggerRef}
+          type="button"
+          className="group/trigger flex min-h-16 w-full cursor-pointer items-center justify-between gap-5 border-0 bg-transparent px-5 py-4 text-left text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          onClick={() => toggle(!expanded)}
+        >
+          <span className="min-w-0">
+            <strong className="block text-(length:--text-sm) font-medium">{title}</strong>
+            {description && (
+              <span className="mt-1 block text-(length:--text-xs) text-ink-3 tabular-nums">
+                <RollingText text={description} reduced={reduceMotion} />
+              </span>
+            )}
+          </span>
+          <motion.span
+            className={cn(
+              "inline-flex flex-none items-center justify-center text-ink-3 transition-[color] duration-fast ease-standard group-hover/trigger:text-ink motion-reduce:transition-none",
+              expanded && "text-ink",
+            )}
+            initial={false}
+            animate={{ rotate: expanded ? 180 : 0 }}
+            transition={reduceMotion ? still : boxTransition(expanded, hold)}
+          >
+            <NavArrowDown width={18} height={18} aria-hidden="true" />
+          </motion.span>
+        </button>
+        {/* The panel stays mounted so a second click mid-animation reverses from where it is; inert keeps closed details out of reach.
           The divider is an inset line rather than a border, so a collapsed panel is truly zero height and nothing pops at the end of the close. */}
-      <motion.div id={panelId} className="overflow-hidden bg-hover text-(length:--text-sm) text-ink-2 shadow-[inset_0_1px_0_var(--line)]" inert={!expanded} initial={false} animate={{ height: expanded ? "auto" : 0 }} transition={reduceMotion ? still : boxTransition(expanded, hold)}>
-        <motion.div className="max-w-none px-5 pt-4 pb-5" style={innerWidth === undefined ? undefined : { width: innerWidth - 2 }} initial={false} animate={{ opacity: expanded ? 1 : 0 }} transition={reduceMotion ? still : contentTransition(expanded)}>{children}</motion.div>
-      </motion.div>
-    </motion.article>
-  </div>;
+        <motion.div
+          id={panelId}
+          className="overflow-hidden bg-hover text-(length:--text-sm) text-ink-2 shadow-[inset_0_1px_0_var(--line)]"
+          inert={!expanded}
+          initial={false}
+          animate={{ height: expanded ? "auto" : 0 }}
+          transition={reduceMotion ? still : boxTransition(expanded, hold)}
+        >
+          <motion.div
+            className="max-w-none px-5 pt-4 pb-5"
+            style={innerWidth === undefined ? undefined : { width: innerWidth - 2 }}
+            initial={false}
+            animate={{ opacity: expanded ? 1 : 0 }}
+            transition={reduceMotion ? still : contentTransition(expanded)}
+          >
+            {children}
+          </motion.div>
+        </motion.div>
+      </motion.article>
+    </div>
+  );
 }
 
 export default ExpandableCard;

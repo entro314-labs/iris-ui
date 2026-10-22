@@ -13,8 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 const PURPLE = "#9a5cff";
 const AMBER = "#f09a2f";
 
-const mix = (hue: string, pct: number, base = "var(--surface)") =>
-  `color-mix(in srgb, ${hue} ${pct}%, ${base})`;
+const mix = (hue: string, pct: number, base = "var(--surface)") => `color-mix(in srgb, ${hue} ${pct}%, ${base})`;
 
 /* ── layout constants ── */
 const PAD_Y = 24;
@@ -76,7 +75,16 @@ const CHECKS = [
 /* ── icons ── */
 function ShieldIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
       <path d="m9 12 2 2 4-4" />
     </svg>
@@ -85,7 +93,17 @@ function ShieldIcon({ size = 16 }: { size?: number }) {
 
 function Chevron() {
   return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3">
+    <svg
+      width="11"
+      height="11"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0 text-ink-3"
+    >
       <path d="m6 9 6 6 6-6" />
     </svg>
   );
@@ -104,7 +122,16 @@ function Handle() {
 
 function CheckIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M20 6L9 17l-5-5" />
     </svg>
   );
@@ -227,15 +254,7 @@ function SelectChip({
         <span className="min-w-0 truncate">{value}</span>
         <Chevron />
       </button>
-      {open && (
-        <Menu
-          items={items}
-          value={value}
-          width={width}
-          align={align}
-          onPick={(name) => onPick(id, name)}
-        />
-      )}
+      {open && <Menu items={items} value={value} width={width} align={align} onPick={(name) => onPick(id, name)} />}
     </span>
   );
 }
@@ -284,7 +303,11 @@ function ConditionBody() {
         <Handle />
         <span className="w-7 text-[12.5px] text-ink-2">If</span>
         <SourceChip />
-        {chip("prop1", PROPERTIES.map((name) => ({ name })), "w-36")}
+        {chip(
+          "prop1",
+          PROPERTIES.map((name) => ({ name })),
+          "w-36",
+        )}
         <span className="text-[12.5px] text-ink-2">is</span>
         {chip("val1", PURPOSES, "w-44", { dot: true, align: "right" })}
       </div>
@@ -292,11 +315,13 @@ function ConditionBody() {
         <Handle />
         <span className="w-7 text-[12.5px] text-ink-2">and</span>
         <SourceChip />
-        {chip("prop2", PROPERTIES.map((name) => ({ name })), "w-36")}
+        {chip(
+          "prop2",
+          PROPERTIES.map((name) => ({ name })),
+          "w-36",
+        )}
         <span className="text-[12.5px] text-ink-2">is</span>
-        <span className="max-w-full pl-[49px]">
-          {chip("val2", CHECKS, "w-64", { dot: true })}
-        </span>
+        <span className="max-w-full pl-[49px]">{chip("val2", CHECKS, "w-64", { dot: true })}</span>
       </div>
     </div>
   );
@@ -371,9 +396,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
 
   /* rows → y offsets from measured node heights */
   const rows = [...new Set(steps.map((n) => n.row))].toSorted((a, b) => a - b);
-  const rowH = rows.map((r) =>
-    Math.max(...steps.filter((n) => n.row === r).map((n) => heights[n.id] ?? 90)),
-  );
+  const rowH = rows.map((r) => Math.max(...steps.filter((n) => n.row === r).map((n) => heights[n.id] ?? 90)));
   const rowY: number[] = [];
   rows.forEach((_, i) => {
     rowY[i] = i === 0 ? PAD_Y : rowY[i - 1] + rowH[i - 1] + ROW_GAP;
@@ -453,8 +476,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
 
   const wasDragged = () => drag.current?.moved === true;
 
-  const isLit = (edge: { from: string; to: string }) =>
-    selected === edge.from || selected === edge.to;
+  const isLit = (edge: { from: string; to: string }) => selected === edge.from || selected === edge.to;
 
   return (
     <div

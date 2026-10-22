@@ -1,41 +1,107 @@
 <!-- @dsCard group="Blocks" width=1200 height=1230 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>SiteFooter — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: -8px; }
-  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  // No mark is passed, so the brand renders as a plain-type wordmark.
-  var brand = { name: 'Iris UI' };
-  var columns = [
-    { title: 'Library', links: [{ label: 'Components' }, { label: 'Blocks' }, { label: 'AI interface' }, { label: 'Charts' }] },
-    { title: 'Guides', links: [{ label: 'Install' }, { label: 'Brand book' }, { label: 'Writing rules' }, { label: 'Motion' }] },
-    { title: 'Project', links: [{ label: 'Changelog' }, { label: 'Registry' }, { label: 'Card guidelines' }, { label: 'Tokens' }] }
-  ];
-  var legal = [{ label: 'License' }, { label: 'Credits' }, { label: 'Privacy' }];
-  var socials = [{ label: 'Repository', external: true }, { label: 'Releases', external: true }];
-  var common = { brand: brand, columns: columns, legal: legal, socials: socials, year: 2026, tagline: 'Interface pieces for products that think out loud.' };
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-label' }, 'variant="columns" · with newsletter'),
-      h('div', { className: 'ax-frame' }, h(A.SiteFooter, Object.assign({ variant: 'columns',
-        newsletter: { title: 'Get the release notes', description: 'One email per release. Unsubscribe anytime.', placeholder: 'you@studio.example', onSubscribe: function () { return new Promise(function (r) { setTimeout(r, 500); }); } }
-      }, common))),
-      h('div', { className: 'ax-label' }, 'variant="minimal"'),
-      h('div', { className: 'ax-frame' }, h(A.SiteFooter, Object.assign({ variant: 'minimal', status: { label: 'All systems normal', tone: 'success' } }, common))),
-      h('div', { className: 'ax-label' }, 'variant="logo" · ends in a large faded wordmark'),
-      h('div', { className: 'ax-frame' }, h(A.SiteFooter, Object.assign({ variant: 'logo' }, common)))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>SiteFooter — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: -8px;
+      }
+      .ax-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // No mark is passed, so the brand renders as a plain-type wordmark.
+      var brand = { name: "Iris UI" };
+      var columns = [
+        {
+          title: "Library",
+          links: [{ label: "Components" }, { label: "Blocks" }, { label: "AI interface" }, { label: "Charts" }],
+        },
+        {
+          title: "Guides",
+          links: [{ label: "Install" }, { label: "Brand book" }, { label: "Writing rules" }, { label: "Motion" }],
+        },
+        {
+          title: "Project",
+          links: [{ label: "Changelog" }, { label: "Registry" }, { label: "Card guidelines" }, { label: "Tokens" }],
+        },
+      ];
+      var legal = [{ label: "License" }, { label: "Credits" }, { label: "Privacy" }];
+      var socials = [
+        { label: "Repository", external: true },
+        { label: "Releases", external: true },
+      ];
+      var common = {
+        brand: brand,
+        columns: columns,
+        legal: legal,
+        socials: socials,
+        year: 2026,
+        tagline: "Interface pieces for products that think out loud.",
+      };
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h("div", { className: "ax-label" }, 'variant="columns" · with newsletter'),
+          h(
+            "div",
+            { className: "ax-frame" },
+            h(
+              A.SiteFooter,
+              Object.assign(
+                {
+                  variant: "columns",
+                  newsletter: {
+                    title: "Get the release notes",
+                    description: "One email per release. Unsubscribe anytime.",
+                    placeholder: "you@studio.example",
+                    onSubscribe: function () {
+                      return new Promise(function (r) {
+                        setTimeout(r, 500);
+                      });
+                    },
+                  },
+                },
+                common,
+              ),
+            ),
+          ),
+          h("div", { className: "ax-label" }, 'variant="minimal"'),
+          h(
+            "div",
+            { className: "ax-frame" },
+            h(
+              A.SiteFooter,
+              Object.assign({ variant: "minimal", status: { label: "All systems normal", tone: "success" } }, common),
+            ),
+          ),
+          h("div", { className: "ax-label" }, 'variant="logo" · ends in a large faded wordmark'),
+          h("div", { className: "ax-frame" }, h(A.SiteFooter, Object.assign({ variant: "logo" }, common))),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

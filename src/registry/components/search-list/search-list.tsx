@@ -44,9 +44,7 @@ export default function SearchList({
   variant?: string;
 } = {}) {
   const [query, setQuery] = useState("");
-  const results = query
-    ? items.filter((i) => i.toLowerCase().includes(query.toLowerCase()))
-    : items.slice(0, 5);
+  const results = query ? items.filter((i) => i.toLowerCase().includes(query.toLowerCase())) : items.slice(0, 5);
   const empty = query.length > 2 && results.length === 0;
 
   return (
@@ -54,7 +52,16 @@ export default function SearchList({
       <div className="w-full self-start overflow-hidden rounded-card bg-surface shadow-raised">
         {/* input row */}
         <div className="flex h-10 items-center gap-2 border-b border-line px-3 transition-colors duration-100 hover:bg-hover">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" className="shrink-0">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--ink-3)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="shrink-0"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.3-4.3" />
           </svg>
@@ -73,7 +80,15 @@ export default function SearchList({
               className="flex size-6 items-center justify-center rounded-full text-ink-3
                 animate-search-list-clear-in transition-colors duration-100 hover:bg-line/70 hover:text-ink"
             >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
@@ -84,7 +99,15 @@ export default function SearchList({
         {empty ? (
           <div className="flex animate-search-list-empty-in flex-col items-center justify-center gap-1 px-4 py-8">
             <span className="mb-1.5 flex size-8 items-center justify-center rounded-control bg-inset text-ink-3 shadow-hairline">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
                 <circle cx="11" cy="11" r="7" />
                 <path d="M21 21l-4.3-4.3" />
               </svg>

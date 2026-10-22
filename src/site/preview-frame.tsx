@@ -25,7 +25,9 @@ export function PreviewFrame({ card, height, width }: { card: string; height: nu
         title={`${card} preview`}
         src={`/preview/${card}?theme=${theme}`}
         loading="lazy"
-        style={width ? { width, height, transform: `scale(${scale})`, transformOrigin: "0 0" } : { width: "100%", height }}
+        style={
+          width ? { width, height, transform: `scale(${scale})`, transformOrigin: "0 0" } : { width: "100%", height }
+        }
       />
     </div>
   );

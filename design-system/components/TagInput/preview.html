@@ -1,31 +1,71 @@
 <!-- @dsCard group="Inputs" height=190 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>TagInput — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(2, 430px); gap: 28px 32px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>TagInput — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 430px);
+        gap: 28px 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  function Demo() {
-    var s = useState(['focus', 'reading', 'garden']);
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'With tags'),
-        h(A.TagInput, { label: 'Tags', value: s[0], onValueChange: s[1], description: 'Press Enter or comma to add a tag.' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Empty'),
-        h(A.TagInput, { label: 'Tags for Morning pages', placeholder: 'Add a tag and press Enter' }))
-    );
-  }
+      function Demo() {
+        var s = useState(["focus", "reading", "garden"]);
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "With tags"),
+            h(A.TagInput, {
+              label: "Tags",
+              value: s[0],
+              onValueChange: s[1],
+              description: "Press Enter or comma to add a tag.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Empty"),
+            h(A.TagInput, { label: "Tags for Morning pages", placeholder: "Add a tag and press Enter" }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

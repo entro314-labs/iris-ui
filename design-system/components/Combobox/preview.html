@@ -1,46 +1,105 @@
 <!-- @dsCard group="Inputs" height=380 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Combobox — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(3, 260px); gap: 28px 32px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>Combobox — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 260px);
+        gap: 28px 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  var versions = [
-    { value: 'pg17', label: 'Postgres 17 (default)', keywords: ['17'] },
-    { value: 'pg18', label: 'Postgres 18', keywords: ['18'] },
-    { value: 'pg16', label: 'Postgres 16', keywords: ['16'] },
-    { value: 'pg19', label: 'Postgres 19 (beta)', disabled: true }
-  ];
-  var people = [
-    { value: 'stelios', label: 'Stelios Antoniou' },
-    { value: 'katerina', label: 'Katerina Vlachou' },
-    { value: 'tomasz', label: 'Tomasz Wrona' }
-  ];
-  function Demo() {
-    var ref = useRef(null);
-    var r = useState('pg17'), version = r[0], setVersion = r[1];
-    useEffect(function () { var t = setTimeout(function () { if (ref.current) ref.current.focus(); }, 60); return function () { clearTimeout(t); }; }, []);
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Open'),
-        h(A.Combobox, { ref: ref, label: 'Postgres version', options: versions, value: version, onValueChange: setVersion })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Selected, with description'),
-        h(A.Combobox, { label: 'Project owner', options: people, defaultValue: 'stelios', description: 'Owners can rotate credentials and restore backups.' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.Combobox, { label: 'Reviewer', options: people, placeholder: 'Search teammates', disabled: true }))
-    );
-  }
+      var versions = [
+        { value: "pg17", label: "Postgres 17 (default)", keywords: ["17"] },
+        { value: "pg18", label: "Postgres 18", keywords: ["18"] },
+        { value: "pg16", label: "Postgres 16", keywords: ["16"] },
+        { value: "pg19", label: "Postgres 19 (beta)", disabled: true },
+      ];
+      var people = [
+        { value: "stelios", label: "Stelios Antoniou" },
+        { value: "katerina", label: "Katerina Vlachou" },
+        { value: "tomasz", label: "Tomasz Wrona" },
+      ];
+      function Demo() {
+        var ref = useRef(null);
+        var r = useState("pg17"),
+          version = r[0],
+          setVersion = r[1];
+        useEffect(function () {
+          var t = setTimeout(function () {
+            if (ref.current) ref.current.focus();
+          }, 60);
+          return function () {
+            clearTimeout(t);
+          };
+        }, []);
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Open"),
+            h(A.Combobox, {
+              ref: ref,
+              label: "Postgres version",
+              options: versions,
+              value: version,
+              onValueChange: setVersion,
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Selected, with description"),
+            h(A.Combobox, {
+              label: "Project owner",
+              options: people,
+              defaultValue: "stelios",
+              description: "Owners can rotate credentials and restore backups.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Disabled"),
+            h(A.Combobox, { label: "Reviewer", options: people, placeholder: "Search teammates", disabled: true }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

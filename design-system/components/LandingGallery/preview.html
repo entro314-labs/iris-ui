@@ -1,140 +1,653 @@
 <!-- @dsCard group="Landing pages" height=3180 width=960 page=true subtitle="Gallery landing page — a rail and numbered live sections" -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>LandingGallery — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-site { min-height: 100vh; padding: 0; }
-  .ax-main { position: relative; max-width: 960px; margin: 0 auto; background: var(--page); box-shadow: 0 0 0 1px var(--line); display: grid; grid-template-columns: 288px minmax(0, 1fr); }
-  /* left rail */
-  .ax-rail { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; border-right: 1px dashed var(--line); padding: 64px 28px 28px; box-sizing: border-box; }
-  .ax-brand { display: flex; align-items: center; justify-content: space-between; }
-  .ax-word { font: 600 22px/1 var(--font-display); letter-spacing: -0.035em; color: var(--ink); }
-  .ax-ver { font: 500 11px/1 var(--font-code); color: var(--ink-3); padding: 4px 7px; border-radius: var(--radius-pill); background: var(--field); box-shadow: var(--shadow-hairline); }
-  .ax-h1 { margin: 48px 0 0; font: 600 21px/1.375 var(--font-body); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
-  .ax-navwrap { margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--line); }
-  .ax-navhead { margin: 0 0 8px; font: 400 11.5px/1.4 var(--font-body); color: var(--ink-3); }
-  .ax-nav { display: flex; flex-direction: column; }
-  .ax-nav a { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; font: 500 13px/1.4 var(--font-body); color: var(--ink-2); text-decoration: none; letter-spacing: -0.01em; }
-  .ax-nav a:hover, .ax-nav a.is-on { background: var(--hover); color: var(--ink); }
-  .ax-nav span { font: 400 11px/1 var(--font-code); color: var(--ink-3); width: 18px; }
-  .ax-railfoot { margin-top: 24px; padding: 4px 8px; }
-  .ax-railfoot b { display: block; font: 500 12.5px/1.3 var(--font-body); color: var(--ink); }
-  .ax-railfoot p { margin: 4px 0 0; font: 400 12px/1.5 var(--font-body); color: var(--ink-2); }
-  .ax-pill { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--field); box-shadow: var(--shadow-btn); font: 500 11.5px/1 var(--font-body); color: var(--ink); cursor: pointer; }
-  /* sections */
-  .ax-sec { display: flex; flex-direction: column; padding: 40px 32px; border-bottom: 1px dashed var(--line); }
-  .ax-sechead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
-  .ax-num { font: 400 11px/1 var(--font-code); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .ax-sechead h3 { margin: 0; font: 600 13px/1.4 var(--font-body); color: var(--ink); white-space: nowrap; letter-spacing: -0.01em; }
-  .ax-sechead p { margin: 0; font: 400 12.5px/1.4 var(--font-body); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ax-demo { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-window); background: var(--canvas); padding: 12px; box-shadow: var(--shadow-hairline); min-height: 200px; }
-  .ax-demo > .ax-fit { width: 100%; max-width: 480px; }
-  .ax-demo > .ax-fit > * { margin-left: auto; margin-right: auto; }
-  .ax-demo.is-wide > .ax-fit { max-width: 600px; }
-  .ax-chart { background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 16px; }
-  .ax-kicker { font: 500 12px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-fig { display: block; margin: 2px 0 8px; font: 500 28px/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .ax-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
-  /* email capture */
-  .ax-capture { padding: 56px 32px; border-bottom: 1px dashed var(--line); }
-  .ax-capture h2 { margin: 0; max-width: 28rem; font: 600 19px/1.375 var(--font-body); letter-spacing: -0.02em; color: var(--ink); }
-  .ax-capture p { margin: 8px 0 0; max-width: 28rem; font: 400 13px/1.6 var(--font-body); color: var(--ink-2); }
-  .ax-form { margin-top: 20px; display: flex; gap: 8px; max-width: 28rem; }
-  .ax-field { flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--radius-control); background: var(--inset); box-shadow: var(--shadow-inset-field); }
-  .ax-field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: 400 13px/1 var(--font-body); color: var(--ink); }
-  .ax-field input::placeholder { color: var(--ink-3); }
-  .ax-go { height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--ink); color: var(--canvas); font: 500 12.5px/1 var(--font-body); cursor: pointer; }
-  .ax-done { margin-top: 20px; display: flex; align-items: center; gap: 8px; font: 500 13px/1.4 var(--font-body); color: var(--ink); }
-  .ax-done i { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: var(--surface); display: grid; place-items: center; font-style: normal; font-size: 12px; }
-  .ax-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 32px; font: 400 12px/1.4 var(--font-body); color: var(--ink-3); }
-  .ax-foot nav { display: flex; gap: 16px; }
-  .ax-foot a { color: var(--ink-3); text-decoration: none; }
-  .ax-foot a:hover { color: var(--ink); }
-</style>
-</head>
-<body class="iris-stripes">
-<div id="root" class="ax-site"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
+  <head>
+    <meta charset="utf-8" />
+    <title>LandingGallery — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-site {
+        min-height: 100vh;
+        padding: 0;
+      }
+      .ax-main {
+        position: relative;
+        max-width: 960px;
+        margin: 0 auto;
+        background: var(--page);
+        box-shadow: 0 0 0 1px var(--line);
+        display: grid;
+        grid-template-columns: 288px minmax(0, 1fr);
+      }
+      /* left rail */
+      .ax-rail {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px dashed var(--line);
+        padding: 64px 28px 28px;
+        box-sizing: border-box;
+      }
+      .ax-brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .ax-word {
+        font: 600 22px/1 var(--font-display);
+        letter-spacing: -0.035em;
+        color: var(--ink);
+      }
+      .ax-ver {
+        font: 500 11px/1 var(--font-code);
+        color: var(--ink-3);
+        padding: 4px 7px;
+        border-radius: var(--radius-pill);
+        background: var(--field);
+        box-shadow: var(--shadow-hairline);
+      }
+      .ax-h1 {
+        margin: 48px 0 0;
+        font: 600 21px/1.375 var(--font-body);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+      .ax-navwrap {
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px dashed var(--line);
+      }
+      .ax-navhead {
+        margin: 0 0 8px;
+        font: 400 11.5px/1.4 var(--font-body);
+        color: var(--ink-3);
+      }
+      .ax-nav {
+        display: flex;
+        flex-direction: column;
+      }
+      .ax-nav a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 8px;
+        border-radius: 7px;
+        font: 500 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .ax-nav a:hover,
+      .ax-nav a.is-on {
+        background: var(--hover);
+        color: var(--ink);
+      }
+      .ax-nav span {
+        font: 400 11px/1 var(--font-code);
+        color: var(--ink-3);
+        width: 18px;
+      }
+      .ax-railfoot {
+        margin-top: 24px;
+        padding: 4px 8px;
+      }
+      .ax-railfoot b {
+        display: block;
+        font: 500 12.5px/1.3 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-railfoot p {
+        margin: 4px 0 0;
+        font: 400 12px/1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-pill {
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--field);
+        box-shadow: var(--shadow-btn);
+        font: 500 11.5px/1 var(--font-body);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      /* sections */
+      .ax-sec {
+        display: flex;
+        flex-direction: column;
+        padding: 40px 32px;
+        border-bottom: 1px dashed var(--line);
+      }
+      .ax-sechead {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .ax-num {
+        font: 400 11px/1 var(--font-code);
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+      }
+      .ax-sechead h3 {
+        margin: 0;
+        font: 600 13px/1.4 var(--font-body);
+        color: var(--ink);
+        white-space: nowrap;
+        letter-spacing: -0.01em;
+      }
+      .ax-sechead p {
+        margin: 0;
+        font: 400 12.5px/1.4 var(--font-body);
+        color: var(--ink-3);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ax-demo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: var(--radius-window);
+        background: var(--canvas);
+        padding: 12px;
+        box-shadow: var(--shadow-hairline);
+        min-height: 200px;
+      }
+      .ax-demo > .ax-fit {
+        width: 100%;
+        max-width: 480px;
+      }
+      .ax-demo > .ax-fit > * {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .ax-demo.is-wide > .ax-fit {
+        max-width: 600px;
+      }
+      .ax-chart {
+        background: var(--surface);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        padding: 16px;
+      }
+      .ax-kicker {
+        font: 500 12px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-fig {
+        display: block;
+        margin: 2px 0 8px;
+        font: 500 28px/1.1 var(--font-display);
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .ax-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+      }
+      /* email capture */
+      .ax-capture {
+        padding: 56px 32px;
+        border-bottom: 1px dashed var(--line);
+      }
+      .ax-capture h2 {
+        margin: 0;
+        max-width: 28rem;
+        font: 600 19px/1.375 var(--font-body);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .ax-capture p {
+        margin: 8px 0 0;
+        max-width: 28rem;
+        font: 400 13px/1.6 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-form {
+        margin-top: 20px;
+        display: flex;
+        gap: 8px;
+        max-width: 28rem;
+      }
+      .ax-field {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: var(--radius-control);
+        background: var(--inset);
+        box-shadow: var(--shadow-inset-field);
+      }
+      .ax-field input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        outline: none;
+        font: 400 13px/1 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-field input::placeholder {
+        color: var(--ink-3);
+      }
+      .ax-go {
+        height: 36px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: var(--radius-control);
+        background: var(--ink);
+        color: var(--canvas);
+        font: 500 12.5px/1 var(--font-body);
+        cursor: pointer;
+      }
+      .ax-done {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font: 500 13px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-done i {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--green);
+        color: var(--surface);
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        font-size: 12px;
+      }
+      .ax-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 24px 32px;
+        font: 400 12px/1.4 var(--font-body);
+        color: var(--ink-3);
+      }
+      .ax-foot nav {
+        display: flex;
+        gap: 16px;
+      }
+      .ax-foot a {
+        color: var(--ink-3);
+        text-decoration: none;
+      }
+      .ax-foot a:hover {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body class="iris-stripes">
+    <div id="root" class="ax-site"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
 
-  /* ── data ── */
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  var rand = rng(11), MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var series = [], end = Date.UTC(2026, 9, 21);
-  for (var i = 0; i < 30; i++) {
-    var d = new Date(end - (29 - i) * 864e5), wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
-    var runs = Math.round(1200 * (1 + i / 30 * 0.45) * (wk ? 0.66 : 1) * (0.92 + rand() * 0.16));
-    series.push({ key: d.toISOString().slice(0, 10), label: MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate(), axisLabel: i % 7 === 1 || i === 29 ? MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() : undefined, values: { runs: runs, previous: Math.round(runs * (0.78 + rand() * 0.08)) } });
-  }
-  var totalRuns = series.reduce(function (s, p) { return s + p.values.runs; }, 0);
-  var questions = [
-    { q: 'Which spec should I draft first?', type: 'radio', options: ['Search (12 tasks)', 'Seat-based pricing (4 tasks)', 'Agent connections (7 tasks)'] },
-    { q: 'Which sources can I read?', type: 'check', options: ['Roadmap page', 'Decision records', 'Task history'] }
-  ];
-  var tasks = [
-    { key: 'verify', label: 'Verified the notdocs backup', amount: '3.1 GiB', status: 'done', details: [{ label: 'Checksums matched', meta: '2/2' }] },
-    { key: 'index', label: 'Index the notdocs workspace', amount: '412 pages', status: 'running', step: 2, details: [{ label: 'Embedding chunks', meta: '68%' }] },
-    { key: 'draft', label: 'Draft release notes', amount: '2 entries', status: 'sequence', step: 3, details: [{ label: 'Postgres 18, first class', meta: 'draft' }] }
-  ];
-  function words(s) { return s.split(' ').map(function (t) { return { text: t }; }); }
-  var answer = words('Wake time on CapyDB cells fell to 308 ms at p50 after the pooler moved onto each node.').concat([{ text: '', cite: true }]).concat(words('Cold starts above 1 s now happen in fewer than 1 in 50 connections.'));
-  function mark(fill) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="' + fill + '"/><rect x="16" y="22" width="32" height="6" rx="3" fill="#fff"/><rect x="16" y="34" width="22" height="6" rx="3" fill="#fff"/></svg>'); }
-  var sources = [
-    { name: 'Wake time benchmark', domain: 'capydb.dev', href: '#', image: mark('#6f7f97') },
-    { name: 'Pooler release notes', domain: 'capydb.dev', href: '#', image: mark('#8796ab') },
-    { name: 'Connection logs', domain: 'logs.capydb.dev', href: '#', image: mark('#5c6b82') }
-  ];
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      /* ── data ── */
+      function rng(seed) {
+        return function () {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      var rand = rng(11),
+        MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var series = [],
+        end = Date.UTC(2026, 9, 21);
+      for (var i = 0; i < 30; i++) {
+        var d = new Date(end - (29 - i) * 864e5),
+          wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+        var runs = Math.round(1200 * (1 + (i / 30) * 0.45) * (wk ? 0.66 : 1) * (0.92 + rand() * 0.16));
+        series.push({
+          key: d.toISOString().slice(0, 10),
+          label: MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(),
+          axisLabel: i % 7 === 1 || i === 29 ? MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() : undefined,
+          values: { runs: runs, previous: Math.round(runs * (0.78 + rand() * 0.08)) },
+        });
+      }
+      var totalRuns = series.reduce(function (s, p) {
+        return s + p.values.runs;
+      }, 0);
+      var questions = [
+        {
+          q: "Which spec should I draft first?",
+          type: "radio",
+          options: ["Search (12 tasks)", "Seat-based pricing (4 tasks)", "Agent connections (7 tasks)"],
+        },
+        {
+          q: "Which sources can I read?",
+          type: "check",
+          options: ["Roadmap page", "Decision records", "Task history"],
+        },
+      ];
+      var tasks = [
+        {
+          key: "verify",
+          label: "Verified the notdocs backup",
+          amount: "3.1 GiB",
+          status: "done",
+          details: [{ label: "Checksums matched", meta: "2/2" }],
+        },
+        {
+          key: "index",
+          label: "Index the notdocs workspace",
+          amount: "412 pages",
+          status: "running",
+          step: 2,
+          details: [{ label: "Embedding chunks", meta: "68%" }],
+        },
+        {
+          key: "draft",
+          label: "Draft release notes",
+          amount: "2 entries",
+          status: "sequence",
+          step: 3,
+          details: [{ label: "Postgres 18, first class", meta: "draft" }],
+        },
+      ];
+      function words(s) {
+        return s.split(" ").map(function (t) {
+          return { text: t };
+        });
+      }
+      var answer = words("Wake time on CapyDB cells fell to 308 ms at p50 after the pooler moved onto each node.")
+        .concat([{ text: "", cite: true }])
+        .concat(words("Cold starts above 1 s now happen in fewer than 1 in 50 connections."));
+      function mark(fill) {
+        return (
+          "data:image/svg+xml," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="' +
+              fill +
+              '"/><rect x="16" y="22" width="32" height="6" rx="3" fill="#fff"/><rect x="16" y="34" width="22" height="6" rx="3" fill="#fff"/></svg>',
+          )
+        );
+      }
+      var sources = [
+        { name: "Wake time benchmark", domain: "capydb.dev", href: "#", image: mark("#6f7f97") },
+        { name: "Pooler release notes", domain: "capydb.dev", href: "#", image: mark("#8796ab") },
+        { name: "Connection logs", domain: "logs.capydb.dev", href: "#", image: mark("#5c6b82") },
+      ];
+      function wait(ms) {
+        return new Promise(function (r) {
+          setTimeout(r, ms);
+        });
+      }
 
-  /* ── sections ── */
-  var SECTIONS = [
-    { id: 'thinking', title: 'Thinking', caption: 'Expandable traces: steps, reasoning, search, code.', demo: function () { return h(A.ThinkingState, { variant: 'Steps', rows: [{ primary: 'Reading the cell metrics for shop' }, { primary: 'Checking the pooler settings' }, { primary: 'Drafting the wake time summary', secondary: '3 sources' }] }); } },
-    { id: 'streaming', title: 'Streaming answer', caption: 'Words arrive as tokens do, with inline citations.', demo: function () { return h(A.StreamingText, { content: answer, sources: sources, followUps: ['Which cells wake slowest'], labels: { sources: '3 sources' }, loop: false }); } },
-    { id: 'approval', title: 'Approval card', caption: 'Human-in-the-loop questions the agent asks before acting.', demo: function () { return h(A.ApprovalCard, { questions: questions }); } },
-    { id: 'tools', title: 'Tool chips', caption: 'What each tool call did, with diffs on hover.', demo: function () { return h(A.ToolChips); } },
-    { id: 'tasks', title: 'Task rows', caption: 'Long-running work as a live checklist.', demo: function () { return h(A.TaskRows, { variant: 'Capsules', rows: tasks }); } },
-    { id: 'metrics', title: 'Line chart', caption: 'Ranges redraw against the previous period.', wide: true, demo: function () {
-        return h('div', { className: 'ax-chart' }, h('span', { className: 'ax-kicker' }, 'Agent runs in notdocs, last 30 days'), h('span', { className: 'ax-fig' }, totalRuns.toLocaleString('en-US')),
-          h(A.LineChart, { label: 'Daily agent runs', data: series, series: [{ key: 'runs', label: 'Runs' }, { key: 'previous', label: 'Previous 30 days', dashed: true }], unit: 'runs', height: 180 })); } },
-    { id: 'confirm', title: 'Confirm in place', caption: 'Destructive actions ask, act and offer undo without a dialog.', demo: function () {
-        return h('div', { className: 'ax-row' }, h(A.ConfirmMorph, { label: 'Delete preview', prompt: 'Delete preview pr-142?', onConfirm: function () { return wait(1100); }, onUndo: function () { return wait(700); } }),
-          h(A.ConfirmMorph, { label: 'Archive 12 files', defaultState: 'done', doneLabel: 'Archived 12 files', resultTimeout: 0, onUndo: function () { return wait(700); } })); } },
-    { id: 'prompt', title: 'Prompt bar', caption: 'The composer: attachments, model picker, commands.', demo: function () { return h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask about your CapyDB cells' }); } }
-  ];
+      /* ── sections ── */
+      var SECTIONS = [
+        {
+          id: "thinking",
+          title: "Thinking",
+          caption: "Expandable traces: steps, reasoning, search, code.",
+          demo: function () {
+            return h(A.ThinkingState, {
+              variant: "Steps",
+              rows: [
+                { primary: "Reading the cell metrics for shop" },
+                { primary: "Checking the pooler settings" },
+                { primary: "Drafting the wake time summary", secondary: "3 sources" },
+              ],
+            });
+          },
+        },
+        {
+          id: "streaming",
+          title: "Streaming answer",
+          caption: "Words arrive as tokens do, with inline citations.",
+          demo: function () {
+            return h(A.StreamingText, {
+              content: answer,
+              sources: sources,
+              followUps: ["Which cells wake slowest"],
+              labels: { sources: "3 sources" },
+              loop: false,
+            });
+          },
+        },
+        {
+          id: "approval",
+          title: "Approval card",
+          caption: "Human-in-the-loop questions the agent asks before acting.",
+          demo: function () {
+            return h(A.ApprovalCard, { questions: questions });
+          },
+        },
+        {
+          id: "tools",
+          title: "Tool chips",
+          caption: "What each tool call did, with diffs on hover.",
+          demo: function () {
+            return h(A.ToolChips);
+          },
+        },
+        {
+          id: "tasks",
+          title: "Task rows",
+          caption: "Long-running work as a live checklist.",
+          demo: function () {
+            return h(A.TaskRows, { variant: "Capsules", rows: tasks });
+          },
+        },
+        {
+          id: "metrics",
+          title: "Line chart",
+          caption: "Ranges redraw against the previous period.",
+          wide: true,
+          demo: function () {
+            return h(
+              "div",
+              { className: "ax-chart" },
+              h("span", { className: "ax-kicker" }, "Agent runs in notdocs, last 30 days"),
+              h("span", { className: "ax-fig" }, totalRuns.toLocaleString("en-US")),
+              h(A.LineChart, {
+                label: "Daily agent runs",
+                data: series,
+                series: [
+                  { key: "runs", label: "Runs" },
+                  { key: "previous", label: "Previous 30 days", dashed: true },
+                ],
+                unit: "runs",
+                height: 180,
+              }),
+            );
+          },
+        },
+        {
+          id: "confirm",
+          title: "Confirm in place",
+          caption: "Destructive actions ask, act and offer undo without a dialog.",
+          demo: function () {
+            return h(
+              "div",
+              { className: "ax-row" },
+              h(A.ConfirmMorph, {
+                label: "Delete preview",
+                prompt: "Delete preview pr-142?",
+                onConfirm: function () {
+                  return wait(1100);
+                },
+                onUndo: function () {
+                  return wait(700);
+                },
+              }),
+              h(A.ConfirmMorph, {
+                label: "Archive 12 files",
+                defaultState: "done",
+                doneLabel: "Archived 12 files",
+                resultTimeout: 0,
+                onUndo: function () {
+                  return wait(700);
+                },
+              }),
+            );
+          },
+        },
+        {
+          id: "prompt",
+          title: "Prompt bar",
+          caption: "The composer: attachments, model picker, commands.",
+          demo: function () {
+            return h(A.PromptBar, { variant: "Rounded", demo: false, placeholder: "Ask about your CapyDB cells" });
+          },
+        },
+      ];
 
-  function Section(s, i) {
-    return h('section', { key: s.id, id: s.id, className: 'ax-sec' },
-      h('div', { className: 'ax-sechead' }, h('span', { className: 'ax-num' }, String(i + 1).padStart(2, '0')), h('h3', null, s.title), h('p', null, s.caption)),
-      h('div', { className: 'ax-demo' + (s.wide ? ' is-wide' : '') }, h('div', { className: 'ax-fit' }, s.demo())));
-  }
+      function Section(s, i) {
+        return h(
+          "section",
+          { key: s.id, id: s.id, className: "ax-sec" },
+          h(
+            "div",
+            { className: "ax-sechead" },
+            h("span", { className: "ax-num" }, String(i + 1).padStart(2, "0")),
+            h("h3", null, s.title),
+            h("p", null, s.caption),
+          ),
+          h("div", { className: "ax-demo" + (s.wide ? " is-wide" : "") }, h("div", { className: "ax-fit" }, s.demo())),
+        );
+      }
 
-  function Capture() {
-    var st = useState(false), done = st[0], setDone = st[1];
-    return h('section', { className: 'ax-capture' },
-      h('h2', null, 'New components, in your inbox.'),
-      h('p', null, 'Get new primitives and blocks as they ship. One short note when something lands; unsubscribe anytime.'),
-      done ? h('div', { className: 'ax-done' }, h('i', { 'aria-hidden': 'true' }, '✓'), 'You’re on the list.')
-        : h('form', { className: 'ax-form', onSubmit: function (e) { e.preventDefault(); setDone(true); } },
-          h('label', { className: 'ax-field' }, h('input', { type: 'email', placeholder: 'you@company.com', 'aria-label': 'Email address' })),
-          h('button', { className: 'ax-go', type: 'submit' }, 'Notify me')));
-  }
+      function Capture() {
+        var st = useState(false),
+          done = st[0],
+          setDone = st[1];
+        return h(
+          "section",
+          { className: "ax-capture" },
+          h("h2", null, "New components, in your inbox."),
+          h(
+            "p",
+            null,
+            "Get new primitives and blocks as they ship. One short note when something lands; unsubscribe anytime.",
+          ),
+          done
+            ? h("div", { className: "ax-done" }, h("i", { "aria-hidden": "true" }, "✓"), "You’re on the list.")
+            : h(
+                "form",
+                {
+                  className: "ax-form",
+                  onSubmit: function (e) {
+                    e.preventDefault();
+                    setDone(true);
+                  },
+                },
+                h(
+                  "label",
+                  { className: "ax-field" },
+                  h("input", { type: "email", placeholder: "you@company.com", "aria-label": "Email address" }),
+                ),
+                h("button", { className: "ax-go", type: "submit" }, "Notify me"),
+              ),
+        );
+      }
 
-  function Page() {
-    return h('main', { className: 'ax-main' },
-      h('aside', { className: 'ax-rail' },
-        h('div', { className: 'ax-brand' }, h('span', { className: 'ax-word' }, 'Iris UI'), h('span', { className: 'ax-ver' }, 'v0.1')),
-        h('h1', { className: 'ax-h1' }, 'Interface pieces for products that think out loud.'),
-        h('div', { className: 'ax-navwrap' }, h('p', { className: 'ax-navhead' }, 'Components'),
-          h('nav', { className: 'ax-nav' }, SECTIONS.map(function (s, i) { return h('a', { key: s.id, href: '#' + s.id, className: i === 0 ? 'is-on' : '' }, h('span', null, String(i + 1).padStart(2, '0')), s.title); }))),
-        h('div', { className: 'ax-railfoot' }, h('b', null, '164 components, one token set'), h('p', null, 'Every card on this page is live. Install any of them with the shadcn CLI.'),
-          h('button', { className: 'ax-pill', type: 'button' }, 'Read the brand book', h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, h('path', { d: 'M5 12h14M13 6l6 6-6 6' }))))),
-      h('div', { style: { minWidth: 0 } },
-        SECTIONS.map(Section),
-        h(Capture),
-        h('footer', { className: 'ax-foot' }, h('span', null, '© 2026 Iris UI'), h('nav', null, h('a', { href: '#' }, 'Changelog'), h('a', { href: '#' }, 'Brand book'), h('a', { href: '#' }, 'License')))));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Page));
-</script>
-</body>
+      function Page() {
+        return h(
+          "main",
+          { className: "ax-main" },
+          h(
+            "aside",
+            { className: "ax-rail" },
+            h(
+              "div",
+              { className: "ax-brand" },
+              h("span", { className: "ax-word" }, "Iris UI"),
+              h("span", { className: "ax-ver" }, "v0.1"),
+            ),
+            h("h1", { className: "ax-h1" }, "Interface pieces for products that think out loud."),
+            h(
+              "div",
+              { className: "ax-navwrap" },
+              h("p", { className: "ax-navhead" }, "Components"),
+              h(
+                "nav",
+                { className: "ax-nav" },
+                SECTIONS.map(function (s, i) {
+                  return h(
+                    "a",
+                    { key: s.id, href: "#" + s.id, className: i === 0 ? "is-on" : "" },
+                    h("span", null, String(i + 1).padStart(2, "0")),
+                    s.title,
+                  );
+                }),
+              ),
+            ),
+            h(
+              "div",
+              { className: "ax-railfoot" },
+              h("b", null, "164 components, one token set"),
+              h("p", null, "Every card on this page is live. Install any of them with the shadcn CLI."),
+              h(
+                "button",
+                { className: "ax-pill", type: "button" },
+                "Read the brand book",
+                h(
+                  "svg",
+                  {
+                    width: 13,
+                    height: 13,
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    strokeWidth: 2.2,
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                    "aria-hidden": "true",
+                  },
+                  h("path", { d: "M5 12h14M13 6l6 6-6 6" }),
+                ),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { style: { minWidth: 0 } },
+            SECTIONS.map(Section),
+            h(Capture),
+            h(
+              "footer",
+              { className: "ax-foot" },
+              h("span", null, "© 2026 Iris UI"),
+              h(
+                "nav",
+                null,
+                h("a", { href: "#" }, "Changelog"),
+                h("a", { href: "#" }, "Brand book"),
+                h("a", { href: "#" }, "License"),
+              ),
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Page));
+    </script>
+  </body>
 </html>

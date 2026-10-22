@@ -105,11 +105,21 @@
 }
 
 /* durations: instant 120 · fast 160 · standard 240 · considered 480 · spring 580 */
-@utility duration-instant { transition-duration: var(--duration-instant); }
-@utility duration-fast { transition-duration: var(--duration-fast); }
-@utility duration-standard { transition-duration: var(--duration-standard); }
-@utility duration-considered { transition-duration: var(--duration-considered); }
-@utility duration-spring { transition-duration: var(--duration-spring); }
+@utility duration-instant {
+  transition-duration: var(--duration-instant);
+}
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-standard {
+  transition-duration: var(--duration-standard);
+}
+@utility duration-considered {
+  transition-duration: var(--duration-considered);
+}
+@utility duration-spring {
+  transition-duration: var(--duration-spring);
+}
 
 /* component keyframes, one section per component */
 @import "./animations.css";
@@ -186,7 +196,6 @@ label:has(input),
 a {
   cursor: pointer;
 }
-
 
 /* Focus rings: see extras.css (keyboard-only, in the accent). */
 

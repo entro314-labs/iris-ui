@@ -1,52 +1,113 @@
 <!-- @dsCard group="Blocks" width=1200 height=1215 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>BlogGrid — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  // Flat placeholder covers: simple shapes in muted blue-grey, no photos.
-  function cover(v) {
-    var shapes = [
-      "<circle cx='880' cy='260' r='170' fill='#bcc7d6'/><rect x='120' y='420' width='620' height='120' rx='16' fill='#cdd5e1'/>",
-      "<rect x='140' y='140' width='420' height='420' rx='24' fill='#c6cfdc'/><rect x='640' y='240' width='420' height='320' rx='24' fill='#b3bfd0'/>",
-      "<path d='M0 560 380 200 700 480 940 300 1200 560z' fill='#bcc7d6'/><circle cx='980' cy='160' r='70' fill='#cdd5e1'/>",
-      "<rect x='160' y='120' width='880' height='80' rx='12' fill='#cdd5e1'/><rect x='160' y='240' width='600' height='80' rx='12' fill='#bcc7d6'/><rect x='160' y='360' width='740' height='80' rx='12' fill='#c6cfdc'/>"
-    ][v];
-    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700'><rect width='1200' height='700' fill='#e3e8f0'/>" + shapes + "</svg>");
-  }
-  var posts = [
-    { id: 'files-in-your-repo', featured: true, category: 'Product', date: '2026-10-06', readTime: 7, author: { name: 'Katerina Vlachou', role: 'Product lead' },
-      title: 'Your workspace is a folder in your repo', excerpt: 'Pages, tasks and decisions are markdown files. People edit them in the browser, agents edit them over MCP, and nothing syncs.',
-      image: { src: cover(0), alt: 'Abstract cover with a circle and a bar' },
-      body: ['notdocs keeps every document as a markdown file in the project repository. The web editor, the CLI and the MCP server all write to the same files.', 'There is no second copy to keep in step, so there is one history: the commits.'] },
-    { id: 'typing-lost', category: 'Engineering', date: '2026-09-24', readTime: 9, author: { name: 'Stelios Antoniou', role: 'Backend engineer' },
-      title: 'At most 1.5 s of typing lost on a crash', excerpt: 'How the editor writes back to the file while you type.', image: { src: cover(1), alt: 'Abstract cover with two blocks' },
-      body: ['If the server stops mid sentence, you lose at most the last 1.5 s of typing.'] },
-    { id: 'fits-a-phone', category: 'Design', date: '2026-09-26', readTime: 5, author: { name: 'Nefeli Kontou', role: 'Product designer' },
-      title: 'The workspace fits a phone', excerpt: 'Reading a decision on the train should not take pinching and sideways scrolling.', image: { src: cover(2), alt: 'Abstract cover with a mountain line' },
-      body: ['Since 1.5.0 documents use the full width of a phone.'] },
-    { id: 'seat-based-pricing', category: 'Company', date: '2026-09-15', readTime: 4, author: { name: 'Katerina Vlachou', role: 'Product lead' },
-      title: 'Why we moved to seat-based pricing', excerpt: 'Free at €0, Solo at €12/month for 3 seats, Team at €39/month for 10 seats.', image: { src: cover(3), alt: 'Abstract cover with stacked bars' },
-      body: ['We wrote the pricing change as a decision in our own workspace and accepted it on 15 Sep 2026.'] }
-  ];
-  function Demo() {
-    return h('div', { className: 'ax-frame' }, h(A.BlogGrid, {
-      title: 'The notdocs blog',
-      description: 'Release notes, design decisions and engineering write-ups from the notdocs team.',
-      posts: posts,
-      categories: ['Product', 'Design', 'Engineering', 'Company'],
-      pageSize: 3
-    }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>BlogGrid — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // Flat placeholder covers: simple shapes in muted blue-grey, no photos.
+      function cover(v) {
+        var shapes = [
+          "<circle cx='880' cy='260' r='170' fill='#bcc7d6'/><rect x='120' y='420' width='620' height='120' rx='16' fill='#cdd5e1'/>",
+          "<rect x='140' y='140' width='420' height='420' rx='24' fill='#c6cfdc'/><rect x='640' y='240' width='420' height='320' rx='24' fill='#b3bfd0'/>",
+          "<path d='M0 560 380 200 700 480 940 300 1200 560z' fill='#bcc7d6'/><circle cx='980' cy='160' r='70' fill='#cdd5e1'/>",
+          "<rect x='160' y='120' width='880' height='80' rx='12' fill='#cdd5e1'/><rect x='160' y='240' width='600' height='80' rx='12' fill='#bcc7d6'/><rect x='160' y='360' width='740' height='80' rx='12' fill='#c6cfdc'/>",
+        ][v];
+        return (
+          "data:image/svg+xml," +
+          encodeURIComponent(
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700'><rect width='1200' height='700' fill='#e3e8f0'/>" +
+              shapes +
+              "</svg>",
+          )
+        );
+      }
+      var posts = [
+        {
+          id: "files-in-your-repo",
+          featured: true,
+          category: "Product",
+          date: "2026-10-06",
+          readTime: 7,
+          author: { name: "Katerina Vlachou", role: "Product lead" },
+          title: "Your workspace is a folder in your repo",
+          excerpt:
+            "Pages, tasks and decisions are markdown files. People edit them in the browser, agents edit them over MCP, and nothing syncs.",
+          image: { src: cover(0), alt: "Abstract cover with a circle and a bar" },
+          body: [
+            "notdocs keeps every document as a markdown file in the project repository. The web editor, the CLI and the MCP server all write to the same files.",
+            "There is no second copy to keep in step, so there is one history: the commits.",
+          ],
+        },
+        {
+          id: "typing-lost",
+          category: "Engineering",
+          date: "2026-09-24",
+          readTime: 9,
+          author: { name: "Stelios Antoniou", role: "Backend engineer" },
+          title: "At most 1.5 s of typing lost on a crash",
+          excerpt: "How the editor writes back to the file while you type.",
+          image: { src: cover(1), alt: "Abstract cover with two blocks" },
+          body: ["If the server stops mid sentence, you lose at most the last 1.5 s of typing."],
+        },
+        {
+          id: "fits-a-phone",
+          category: "Design",
+          date: "2026-09-26",
+          readTime: 5,
+          author: { name: "Nefeli Kontou", role: "Product designer" },
+          title: "The workspace fits a phone",
+          excerpt: "Reading a decision on the train should not take pinching and sideways scrolling.",
+          image: { src: cover(2), alt: "Abstract cover with a mountain line" },
+          body: ["Since 1.5.0 documents use the full width of a phone."],
+        },
+        {
+          id: "seat-based-pricing",
+          category: "Company",
+          date: "2026-09-15",
+          readTime: 4,
+          author: { name: "Katerina Vlachou", role: "Product lead" },
+          title: "Why we moved to seat-based pricing",
+          excerpt: "Free at €0, Solo at €12/month for 3 seats, Team at €39/month for 10 seats.",
+          image: { src: cover(3), alt: "Abstract cover with stacked bars" },
+          body: ["We wrote the pricing change as a decision in our own workspace and accepted it on 15 Sep 2026."],
+        },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-frame" },
+          h(A.BlogGrid, {
+            title: "The notdocs blog",
+            description: "Release notes, design decisions and engineering write-ups from the notdocs team.",
+            posts: posts,
+            categories: ["Product", "Design", "Engineering", "Company"],
+            pageSize: 3,
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

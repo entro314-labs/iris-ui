@@ -27,19 +27,23 @@ function useTick(intervals: number[]) {
 }
 
 function SpinnerRing({ active, children }: { active?: boolean; children?: React.ReactNode }) {
-  const size = 24, stroke = 2;
+  const size = 24,
+    stroke = 2;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <svg
-        width={size} height={size} className={cn("absolute inset-0", active && "animate-task-rows-ring")}
-      >
+      <svg width={size} height={size} className={cn("absolute inset-0", active && "animate-task-rows-ring")}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
         {active && (
           <circle
-            cx={size / 2} cy={size / 2} r={r} fill="none"
-            stroke="var(--ink-3)" strokeWidth={stroke} strokeLinecap="round"
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="var(--ink-3)"
+            strokeWidth={stroke}
+            strokeLinecap="round"
             strokeDasharray={`${c * 0.28} ${c * 0.72}`}
           />
         )}
@@ -63,13 +67,45 @@ function Badge({ tone, children }: { tone: "red" | "green"; children: React.Reac
 }
 
 const XIcon = (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3.5"
+    strokeLinecap="round"
+  >
+    <path d="M18 6L6 18M6 6l12 12" />
+  </svg>
 );
 const CheckIcon = (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
 );
 const RetryIcon = (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></svg>
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+  </svg>
 );
 
 /* One detail line shown when a task row is expanded. */
@@ -214,12 +250,8 @@ export default function TaskRows({
               }}
               className="flex h-11 w-full items-center gap-2.5 px-2.5 text-left"
             >
-              <span className="flex size-6 shrink-0 items-center justify-center">
-                {badgeFor(row)}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">
-                {row.label}
-              </span>
+              <span className="flex size-6 shrink-0 items-center justify-center">{badgeFor(row)}</span>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{row.label}</span>
               <span className="text-[12.5px] text-ink-2 tabular-nums">{row.amount}</span>
               {pillFor(row)}
               <span
@@ -227,7 +259,14 @@ export default function TaskRows({
                 className="-ml-2 flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3"
               >
                 <svg
-                  width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   className="transition-transform duration-300"
                   style={{ transform: open ? "rotate(180deg)" : "rotate(0)" }}
                 >
@@ -239,32 +278,30 @@ export default function TaskRows({
             {/* dropdown detail — same expandable grammar as Chain of Thought */}
             <div
               className="grid transition-[grid-template-rows,opacity] duration-300"
-                style={{
-                  gridTemplateRows: open ? "1fr" : "0fr",
-                  opacity: open ? 1 : 0,
-                  transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
-                }}
-              >
-                <div className="overflow-hidden">
-                  <div className="mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5">
-                    <span aria-hidden className="mx-auto h-full w-px bg-line" />
-                    <div className="flex flex-col gap-1.5">
-                      {row.details.map((d, j) => (
-                        <div
-                          key={d.label}
-                          className={cn("flex items-center justify-between", open && "animate-task-rows-detail-in")}
-                          style={open ? { animationDelay: `${120 + j * 100}ms` } : undefined}
-                        >
-                          <span className="text-[12px] text-ink-2">{d.label}</span>
-                          <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">
-                            {d.meta}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+              style={{
+                gridTemplateRows: open ? "1fr" : "0fr",
+                opacity: open ? 1 : 0,
+                transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+              }}
+            >
+              <div className="overflow-hidden">
+                <div className="mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5">
+                  <span aria-hidden className="mx-auto h-full w-px bg-line" />
+                  <div className="flex flex-col gap-1.5">
+                    {row.details.map((d, j) => (
+                      <div
+                        key={d.label}
+                        className={cn("flex items-center justify-between", open && "animate-task-rows-detail-in")}
+                        style={open ? { animationDelay: `${120 + j * 100}ms` } : undefined}
+                      >
+                        <span className="text-[12px] text-ink-2">{d.label}</span>
+                        <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">{d.meta}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
+            </div>
           </div>
         );
       })}

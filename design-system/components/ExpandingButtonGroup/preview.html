@@ -1,53 +1,127 @@
 <!-- @dsCard group="Actions" height=185 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ExpandingButtonGroup — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
-  .ax-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  function ic(ds, s) { s = s || 16; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
-  var REPLY = ['M9 17l-5-5 5-5', 'M20 18v-2a4 4 0 0 0-4-4H4'];
-  var ARCHIVE = ['M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8', 'M10 12h4'];
-  var CLOCK = ['M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0', 'M12 7v5l3 2'];
-  var BOOK = ['m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'];
-  var TRASH = ['M3 6h18', 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6', 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'];
-  var COPY = ['M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z', 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'];
-  var EDIT = ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'];
-  var REFRESH = ['M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16', 'M8 16H3v5'];
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
-  function Demo() {
-    return h(React.Fragment, null,
-      group('Letter actions — point at an icon to expand it', h(A.ExpandingButtonGroup, {
-        label: 'Letter actions',
-        items: [
-          { id: 'reply', label: 'Reply', icon: ic(REPLY) },
-          { id: 'archive', label: 'Archive', doneLabel: 'Archived', icon: ic(ARCHIVE), onSelect: function () { return wait(500); } },
-          { id: 'snooze', label: 'Snooze', doneLabel: 'Snoozed', icon: ic(CLOCK) },
-          { id: 'save', label: 'Save', doneLabel: 'Saved', icon: ic(BOOK) },
-          { id: 'delete', label: 'Delete', doneLabel: 'Deleted', icon: ic(TRASH), tone: 'danger' }
-        ]
-      })),
-      group('Small, a different action at rest', h(A.ExpandingButtonGroup, {
-        label: 'Draft actions', size: 'sm', defaultExpanded: 'regenerate',
-        items: [
-          { id: 'copy', label: 'Copy', doneLabel: 'Copied', icon: ic(COPY) },
-          { id: 'edit', label: 'Edit', icon: ic(EDIT) },
-          { id: 'regenerate', label: 'Regenerate', icon: ic(REFRESH) },
-          { id: 'delete', label: 'Delete', icon: ic(TRASH), tone: 'danger', disabled: true }
-        ]
-      }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ExpandingButtonGroup — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function ic(ds, s) {
+        s = s || 16;
+        return h(
+          "svg",
+          {
+            width: s,
+            height: s,
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.75,
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+            "aria-hidden": "true",
+          },
+          ds.map(function (d, i) {
+            return h("path", { key: i, d: d });
+          }),
+        );
+      }
+      var REPLY = ["M9 17l-5-5 5-5", "M20 18v-2a4 4 0 0 0-4-4H4"];
+      var ARCHIVE = [
+        "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z",
+        "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8",
+        "M10 12h4",
+      ];
+      var CLOCK = ["M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0", "M12 7v5l3 2"];
+      var BOOK = ["m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"];
+      var TRASH = ["M3 6h18", "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"];
+      var COPY = [
+        "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z",
+        "M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2",
+      ];
+      var EDIT = ["M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"];
+      var REFRESH = [
+        "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+        "M21 3v5h-5",
+        "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+        "M8 16H3v5",
+      ];
+      function wait(ms) {
+        return new Promise(function (r) {
+          setTimeout(r, ms);
+        });
+      }
+      function group(label, child) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          group(
+            "Letter actions — point at an icon to expand it",
+            h(A.ExpandingButtonGroup, {
+              label: "Letter actions",
+              items: [
+                { id: "reply", label: "Reply", icon: ic(REPLY) },
+                {
+                  id: "archive",
+                  label: "Archive",
+                  doneLabel: "Archived",
+                  icon: ic(ARCHIVE),
+                  onSelect: function () {
+                    return wait(500);
+                  },
+                },
+                { id: "snooze", label: "Snooze", doneLabel: "Snoozed", icon: ic(CLOCK) },
+                { id: "save", label: "Save", doneLabel: "Saved", icon: ic(BOOK) },
+                { id: "delete", label: "Delete", doneLabel: "Deleted", icon: ic(TRASH), tone: "danger" },
+              ],
+            }),
+          ),
+          group(
+            "Small, a different action at rest",
+            h(A.ExpandingButtonGroup, {
+              label: "Draft actions",
+              size: "sm",
+              defaultExpanded: "regenerate",
+              items: [
+                { id: "copy", label: "Copy", doneLabel: "Copied", icon: ic(COPY) },
+                { id: "edit", label: "Edit", icon: ic(EDIT) },
+                { id: "regenerate", label: "Regenerate", icon: ic(REFRESH) },
+                { id: "delete", label: "Delete", icon: ic(TRASH), tone: "danger", disabled: true },
+              ],
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

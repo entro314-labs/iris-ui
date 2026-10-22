@@ -1,27 +1,65 @@
 <!-- @dsCard group="Feedback" height=550 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>NotificationCenter — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; justify-content: center; align-items: flex-start; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  var items = [
-    { id: 'n1', title: 'Central bank story published', description: 'Myrto Lekka approved the quick brief from 5 sources.', time: '2m', tone: 'success' },
-    { id: 'n2', title: '2 conflicts on Greek bond yields story', description: 'Sources disagree on the yield figure.', time: '18m', tone: 'warning' },
-    { id: 'n3', title: 'New comment on Ferry strike draft', description: 'Myrto Lekka: Holding this for the 14:00 update.', time: '1h', tone: 'info' },
-    { id: 'n4', title: 'Feeds refreshed', description: '342 of 350 sources monitored today.', time: 'Yesterday', tone: 'success', read: true }
-  ];
-  function Demo() {
-    var s = useState(true), open = s[0], setOpen = s[1];
-    return h(A.NotificationCenter, { notifications: items, open: open, onOpenChange: setOpen });
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>NotificationCenter — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      var items = [
+        {
+          id: "n1",
+          title: "Central bank story published",
+          description: "Myrto Lekka approved the quick brief from 5 sources.",
+          time: "2m",
+          tone: "success",
+        },
+        {
+          id: "n2",
+          title: "2 conflicts on Greek bond yields story",
+          description: "Sources disagree on the yield figure.",
+          time: "18m",
+          tone: "warning",
+        },
+        {
+          id: "n3",
+          title: "New comment on Ferry strike draft",
+          description: "Myrto Lekka: Holding this for the 14:00 update.",
+          time: "1h",
+          tone: "info",
+        },
+        {
+          id: "n4",
+          title: "Feeds refreshed",
+          description: "342 of 350 sources monitored today.",
+          time: "Yesterday",
+          tone: "success",
+          read: true,
+        },
+      ];
+      function Demo() {
+        var s = useState(true),
+          open = s[0],
+          setOpen = s[1];
+        return h(A.NotificationCenter, { notifications: items, open: open, onOpenChange: setOpen });
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -140,25 +140,23 @@ function RailButton({
       <span className={`flex size-5 shrink-0 items-center justify-center ${active ? "text-ink" : "text-ink-2"}`}>
         {icon}
       </span>
-      <span className={cn("ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium", COPY, active ? "text-ink" : "text-ink-2")}>
+      <span
+        className={cn(
+          "ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium",
+          COPY,
+          active ? "text-ink" : "text-ink-2",
+        )}
+      >
         {label}
       </span>
       {count && (
-        <span className={cn("mr-2 shrink-0 text-[12px] font-medium tabular-nums text-ink-3", COPY)}>
-          {count}
-        </span>
+        <span className={cn("mr-2 shrink-0 text-[12px] font-medium tabular-nums text-ink-3", COPY)}>{count}</span>
       )}
     </button>
   );
 }
 
-function WorkspaceMenu({
-  position,
-  onClose,
-}: {
-  position: { top: number; left: number };
-  onClose: () => void;
-}) {
+function WorkspaceMenu({ position, onClose }: { position: { top: number; left: number }; onClose: () => void }) {
   return createPortal(
     <div
       data-workspace-menu
@@ -176,7 +174,9 @@ function WorkspaceMenu({
             {WORKSPACE.monogram}
           </span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">{WORKSPACE.name}</span>
-          <span className="shrink-0 text-ink"><Check size={18} /></span>
+          <span className="shrink-0 text-ink">
+            <Check size={18} />
+          </span>
         </button>
         <div className="my-1 h-px bg-line" />
         {[
@@ -202,7 +202,9 @@ function WorkspaceMenu({
           onClick={onClose}
           className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[8px] px-2 text-left"
         >
-          <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><LogOut size={16} /></span>
+          <span className="flex size-5 shrink-0 items-center justify-center text-ink-2">
+            <LogOut size={16} />
+          </span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">Sign out</span>
         </button>
       </GlideMenu>
@@ -270,14 +272,16 @@ export default function SidebarNav({
       data-sidebar-collapsed={collapsed}
       aria-label="Workspace navigation"
       className={`group/sidebar relative flex shrink-0 overflow-hidden transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
-      style={{
-        width: collapsed ? SIDEBAR_MOTION.collapsedWidth : SIDEBAR_MOTION.expandedWidth,
-        transitionDuration: `${SIDEBAR_MOTION.duration}ms`,
-        transitionTimingFunction: SIDEBAR_MOTION.easing,
-        "--sidebar-copy-duration": `${SIDEBAR_MOTION.copyDuration}ms`,
-        "--sidebar-copy-offset": `${SIDEBAR_MOTION.copyOffset}px`,
-        "--sidebar-easing": SIDEBAR_MOTION.easing,
-      } as CSSProperties}
+      style={
+        {
+          width: collapsed ? SIDEBAR_MOTION.collapsedWidth : SIDEBAR_MOTION.expandedWidth,
+          transitionDuration: `${SIDEBAR_MOTION.duration}ms`,
+          transitionTimingFunction: SIDEBAR_MOTION.easing,
+          "--sidebar-copy-duration": `${SIDEBAR_MOTION.copyDuration}ms`,
+          "--sidebar-copy-offset": `${SIDEBAR_MOTION.copyOffset}px`,
+          "--sidebar-easing": SIDEBAR_MOTION.easing,
+        } as CSSProperties
+      }
     >
       <div className="flex min-h-0 w-[224px] shrink-0 flex-col">
         <div className="relative mb-2.5 h-10 shrink-0">
@@ -316,7 +320,10 @@ export default function SidebarNav({
             aria-hidden={collapsed}
             tabIndex={collapsed ? -1 : 0}
             onClick={collapse}
-            className={cn("absolute right-2 top-1 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color] hover:bg-hover-2 hover:text-ink", HIDE_COLLAPSED)}
+            className={cn(
+              "absolute right-2 top-1 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color] hover:bg-hover-2 hover:text-ink",
+              HIDE_COLLAPSED,
+            )}
           >
             <PanelLeft size={18} />
           </button>
@@ -359,7 +366,10 @@ export default function SidebarNav({
             <div
               aria-hidden={searchOpen}
               className={`absolute inset-0 flex items-center gap-1.5 px-2 text-[12.5px] font-medium text-ink-3 transition-[opacity,transform] ${searchOpen ? "pointer-events-none -translate-x-1 opacity-0" : "translate-x-0 opacity-100"}`}
-              style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`, transitionTimingFunction: CHAT_SEARCH_MOTION.easing }}
+              style={{
+                transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
+                transitionTimingFunction: CHAT_SEARCH_MOTION.easing,
+              }}
             >
               <ChevronDown size={16} />
               <span>Chats</span>
@@ -435,7 +445,13 @@ export default function SidebarNav({
                     active && "bg-hover-2 group-hover/glide:bg-transparent",
                   )}
                 >
-                  <span className={cn("min-w-0 flex-1 truncate text-[14px] font-medium", COPY, active ? "text-ink" : "text-ink-2")}>
+                  <span
+                    className={cn(
+                      "min-w-0 flex-1 truncate text-[14px] font-medium",
+                      COPY,
+                      active ? "text-ink" : "text-ink-2",
+                    )}
+                  >
                     {item.label}
                   </span>
                 </button>

@@ -7,7 +7,7 @@ Compiled 2026-10-22 from each product's repo: READMEs, landing copy, brand docs,
 ## How to use this file
 
 - **What a product does** comes only from its files. Do not add features in demo copy.
-- **Sample records are example data.** A record marked *seed* or *verbatim* is copied from the repo (casing may be normalised to sentence case). Everything else is composed on the product's real fields, units and markets. Composed numbers must never be presented as real traction.
+- **Sample records are example data.** A record marked _seed_ or _verbatim_ is copied from the repo (casing may be normalised to sentence case). Everything else is composed on the product's real fields, units and markets. Composed numbers must never be presented as real traction.
 - **Copy rules** (same as `docs/card-brief.md`): English, sentence case, no emoji, no exclamation marks, no lorem ipsum, digits with units (`14 m²`, `€420/month`, `308 ms`, `3.1 GiB`).
 - **Money:** `€1,200/month`, `$15.99/mo`, thousands with commas. Each product has its own currency, listed in its section. Do not switch currencies inside one demo.
 - **Dates:** `22 Oct 2026` in UI text, `2026-10-22` in file names, frontmatter and logs. Times 24 h (`09:41`).
@@ -15,29 +15,29 @@ Compiled 2026-10-22 from each product's repo: READMEs, landing copy, brand docs,
 
 ### Names and casing
 
-| Write | Not | Why |
-|---|---|---|
-| MyRoomie | Myroomie, myroomie | 46 uses in `myroomiev3` English landing strings, 0 of "Myroomie" |
-| RoomieRadr | Roomie Radar | Product's own spelling; repo is `roomie-radar` |
-| ReloFly | Relofly | README and landing |
-| OpsisID | Opsis ID, OpsisId | README |
-| PropertyOS | Property OS | README, brand guide |
-| FairRent | Fairrent, Fair Rent | Introduced as "FairRent by PropertyOS" on first mention |
-| Polaris | PolarisAI | Product copy says "Polaris"; "Polaris AI" only as app name and copyright |
-| CapyDB | Capydb, CapyDb | README, site |
-| notdocs | Notdocs, NotDocs | Always lowercase, also at the start of a sentence |
-| Moria | — | README |
-| Entrolytics | — | package and landing |
-| Meltemi | — | README |
-| Anasa | — | README |
-| Nami | — | BRAND.md (from 波, "wave"; not a Greek word) |
-| mpath | MPath, Mpath | Lowercase; README title is "Mountain Path (mpath)" |
-| Kumbatio | — | site |
-| Entropost | Entromail | Repo folder and env vars say entromail; product, site and code say Entropost |
-| ErmisAI | HermesAI | README, package name `ermisai`, 173 uses in `messages/en.json`; HermesAI is only the folder and plugin prefix |
-| Epafi | — | README |
-| FundDaddy | Fund Daddy | README |
-| Press Hub | pressdb, PressHub | Page titles; repo is `pressdb` |
+| Write       | Not                 | Why                                                                                                           |
+| ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| MyRoomie    | Myroomie, myroomie  | 46 uses in `myroomiev3` English landing strings, 0 of "Myroomie"                                              |
+| RoomieRadr  | Roomie Radar        | Product's own spelling; repo is `roomie-radar`                                                                |
+| ReloFly     | Relofly             | README and landing                                                                                            |
+| OpsisID     | Opsis ID, OpsisId   | README                                                                                                        |
+| PropertyOS  | Property OS         | README, brand guide                                                                                           |
+| FairRent    | Fairrent, Fair Rent | Introduced as "FairRent by PropertyOS" on first mention                                                       |
+| Polaris     | PolarisAI           | Product copy says "Polaris"; "Polaris AI" only as app name and copyright                                      |
+| CapyDB      | Capydb, CapyDb      | README, site                                                                                                  |
+| notdocs     | Notdocs, NotDocs    | Always lowercase, also at the start of a sentence                                                             |
+| Moria       | —                   | README                                                                                                        |
+| Entrolytics | —                   | package and landing                                                                                           |
+| Meltemi     | —                   | README                                                                                                        |
+| Anasa       | —                   | README                                                                                                        |
+| Nami        | —                   | BRAND.md (from 波, "wave"; not a Greek word)                                                                  |
+| mpath       | MPath, Mpath        | Lowercase; README title is "Mountain Path (mpath)"                                                            |
+| Kumbatio    | —                   | site                                                                                                          |
+| Entropost   | Entromail           | Repo folder and env vars say entromail; product, site and code say Entropost                                  |
+| ErmisAI     | HermesAI            | README, package name `ermisai`, 173 uses in `messages/en.json`; HermesAI is only the folder and plugin prefix |
+| Epafi       | —                   | README                                                                                                        |
+| FundDaddy   | Fund Daddy          | README                                                                                                        |
+| Press Hub   | pressdb, PressHub   | Page titles; repo is `pressdb`                                                                                |
 
 ### Product nouns that must not drift
 
@@ -71,18 +71,18 @@ Grouped by domain: homes and rentals, property data, developer and data tools, e
 
 **Sample records: listings** (currency EUR; London seed is GBP)
 
-| Title | City | Rent | Size | Status | Source |
-|---|---|---|---|---|---|
-| Bright double room in Pangrati | Athens | €420/month | 14 m² | verified | composed |
-| Studio in Exarchia | Athens | €560/month | 28 m² | available, FairRent B+ | composed |
-| Room with balcony in Kypseli | Athens | €390/month | 13 m² | pending | composed |
-| Room in a 3-bed flat near Aristotle University | Thessaloniki | €330/month | 12 m² | available | composed |
-| Furnished room near Koukaki metro | Athens | €470/month | 15 m² | available | composed |
-| Modern 3-bedroom apartment in Mitte | Berlin | €1,200/month | 95 m² | available | seed |
-| Bright room | Berlin | €380/month | 14 m² | available | seed |
-| Student house near TUM campus | Munich | €800/month | — | available | seed |
-| Sunny double room in Camden | London | £950/month | 68 m² | verified | seed |
-| Double room B | London | £900/month | 14 m² | occupied | seed |
+| Title                                          | City         | Rent         | Size  | Status                 | Source   |
+| ---------------------------------------------- | ------------ | ------------ | ----- | ---------------------- | -------- |
+| Bright double room in Pangrati                 | Athens       | €420/month   | 14 m² | verified               | composed |
+| Studio in Exarchia                             | Athens       | €560/month   | 28 m² | available, FairRent B+ | composed |
+| Room with balcony in Kypseli                   | Athens       | €390/month   | 13 m² | pending                | composed |
+| Room in a 3-bed flat near Aristotle University | Thessaloniki | €330/month   | 12 m² | available              | composed |
+| Furnished room near Koukaki metro              | Athens       | €470/month   | 15 m² | available              | composed |
+| Modern 3-bedroom apartment in Mitte            | Berlin       | €1,200/month | 95 m² | available              | seed     |
+| Bright room                                    | Berlin       | €380/month   | 14 m² | available              | seed     |
+| Student house near TUM campus                  | Munich       | €800/month   | —     | available              | seed     |
+| Sunny double room in Camden                    | London       | £950/month   | 68 m² | verified               | seed     |
+| Double room B                                  | London       | £900/month   | 14 m² | occupied               | seed     |
 
 **Sample records: matches and pipeline**
 
@@ -115,16 +115,16 @@ Grouped by domain: homes and rentals, property data, developer and data tools, e
 
 **Sample records** (type names verbatim from the seed)
 
-| Type | Name | Best match | Score |
-|---|---|---|---|
-| ENFJ | The social coordinator | INFP | 95 % |
-| ENFP | The enthusiastic connector | INFJ | 94 % |
-| INFJ | The thoughtful harmonizer | ENFP | 94 % |
-| INTJ | The strategic planner | ENTP | 93 % |
-| ISFJ | The caring supporter | — | — |
-| ESFJ | The warm host | — | — |
-| ISTP | The practical problem-solver | — | — |
-| ISFP | The gentle artist | — | — |
+| Type | Name                         | Best match | Score |
+| ---- | ---------------------------- | ---------- | ----- |
+| ENFJ | The social coordinator       | INFP       | 95 %  |
+| ENFP | The enthusiastic connector   | INFJ       | 94 %  |
+| INFJ | The thoughtful harmonizer    | ENFP       | 94 %  |
+| INTJ | The strategic planner        | ENTP       | 93 %  |
+| ISFJ | The caring supporter         | —          | —     |
+| ESFJ | The warm host                | —          | —     |
+| ISTP | The practical problem-solver | —          | —     |
+| ISFP | The gentle artist            | —          | —     |
 
 **Real values:** 24 questions, 16 types, "about 2 min", free. Pair scores are on a 0–1 scale (same-type pairs 0.75–0.85). Locales cs, de, el, en, nl, pl, pt, ro.
 
@@ -146,13 +146,13 @@ Grouped by domain: homes and rentals, property data, developer and data tools, e
 
 **Sample records** (all composed; the repo has no seed data)
 
-| Relocation | Employee | Status | Budget used | Phase |
-|---|---|---|---|---|
-| Lisbon to Athens | Ana Ferreira | `visa_in_progress` | €2,140 of €6,500 | 3 |
-| Berlin to Athens | Clara Weiss | `viewing_scheduled` | €900 of €5,000 | 2 |
-| Athens to Kraków | Stelios Antoniou | `paperwork_in_progress` | €3,400 of €7,200 | 4 |
-| Milan to Thessaloniki | Giulia Ferri | `settling_in` | €5,600 of €6,000 | 6 |
-| Copenhagen to Athens | Henrik Aas | `initiated` | €0 of €8,000 | 1 |
+| Relocation            | Employee         | Status                  | Budget used      | Phase |
+| --------------------- | ---------------- | ----------------------- | ---------------- | ----- |
+| Lisbon to Athens      | Ana Ferreira     | `visa_in_progress`      | €2,140 of €6,500 | 3     |
+| Berlin to Athens      | Clara Weiss      | `viewing_scheduled`     | €900 of €5,000   | 2     |
+| Athens to Kraków      | Stelios Antoniou | `paperwork_in_progress` | €3,400 of €7,200 | 4     |
+| Milan to Thessaloniki | Giulia Ferri     | `settling_in`           | €5,600 of €6,000 | 6     |
+| Copenhagen to Athens  | Henrik Aas       | `initiated`             | €0 of €8,000     | 1     |
 
 Tasks: "Register for a tax number (AFM)", "Book temporary housing for 14 nights", "Open a local bank account". Expense "Temporary housing, 14 nights", €980, `pending`.
 
@@ -174,15 +174,15 @@ Tasks: "Register for a tax number (AFM)", "Book temporary housing for 14 nights"
 
 **Sample records: sessions**
 
-| Purpose | Country | Level | Outcome | Note | Source |
-|---|---|---|---|---|---|
-| `rental_lister` | GR | 1 | `review` | email passed, phone passed, name passed (eID), property link running (reviewer, utility bill) | verbatim figure |
-| `rental_seeker` | PL | 0 | `approved` | email and phone passed | composed |
-| `rental_seeker` | GR | 2 | `approved` | identity and face match passed | composed |
-| `aml_cdd` | GR | — | `review` | decision case open, sanctions check passed | composed |
-| `age_check` | IT | — | `approved` | adult verified | composed |
-| `employment_screening` | DE | — | `incomplete` | document not uploaded | composed |
-| `identity_proofing` | NL | — | `rejected` | face match failed | composed |
+| Purpose                | Country | Level | Outcome      | Note                                                                                          | Source          |
+| ---------------------- | ------- | ----- | ------------ | --------------------------------------------------------------------------------------------- | --------------- |
+| `rental_lister`        | GR      | 1     | `review`     | email passed, phone passed, name passed (eID), property link running (reviewer, utility bill) | verbatim figure |
+| `rental_seeker`        | PL      | 0     | `approved`   | email and phone passed                                                                        | composed        |
+| `rental_seeker`        | GR      | 2     | `approved`   | identity and face match passed                                                                | composed        |
+| `aml_cdd`              | GR      | —     | `review`     | decision case open, sanctions check passed                                                    | composed        |
+| `age_check`            | IT      | —     | `approved`   | adult verified                                                                                | composed        |
+| `employment_screening` | DE      | —     | `incomplete` | document not uploaded                                                                         | composed        |
+| `identity_proofing`    | NL      | —     | `rejected`   | face match failed                                                                             | composed        |
 
 **Real values:** hosted link valid 24 h, one-time code 10 min, sanctions list refreshed every 24 h. Retention: AML 1,826 days, identity proofing 180 days, age check 30 days, rental 1,095 days (files 30 days). Check validity: email and phone 1 year, name 2 years, identity 3 years. Policy version `2026-10-14.1`. Webhook header `Opsisid-Signature`. Pricing is quote-only.
 
@@ -206,22 +206,22 @@ Tasks: "Register for a tax number (AFM)", "Book temporary housing for 14 nights"
 
 **Sample records: dataset catalog** (id, name, category and source verbatim from `datasets_analytics.json`; grades and coverage composed)
 
-| Dataset | Category | Source | Unit | Frequency | Grade | Coverage |
-|---|---|---|---|---|---|---|
-| Mortgage lending volume | real_estate | ECB | million EUR | monthly | A | 27 countries |
-| Bank interest rates on loans | banking | ECB | % | monthly | A | 27 countries |
-| Building permits issued | construction | Eurostat | index | quarterly | B | 24 countries |
-| Nights spent at tourist accommodation | tourism | Eurostat | count | monthly | A | 27 countries |
-| At-risk-of-poverty rate | social | Eurostat | % | yearly | B | 27 countries |
-| Heating degree days | climate | Eurostat | count | yearly | C | 22 countries |
+| Dataset                               | Category     | Source   | Unit        | Frequency | Grade | Coverage     |
+| ------------------------------------- | ------------ | -------- | ----------- | --------- | ----- | ------------ |
+| Mortgage lending volume               | real_estate  | ECB      | million EUR | monthly   | A     | 27 countries |
+| Bank interest rates on loans          | banking      | ECB      | %           | monthly   | A     | 27 countries |
+| Building permits issued               | construction | Eurostat | index       | quarterly | B     | 24 countries |
+| Nights spent at tourist accommodation | tourism      | Eurostat | count       | monthly   | A     | 27 countries |
+| At-risk-of-poverty rate               | social       | Eurostat | %           | yearly    | B     | 27 countries |
+| Heating degree days                   | climate      | Eurostat | count       | yearly    | C     | 22 countries |
 
 **Sample records: portfolio** (composed; fields location, rent, size, quality 1–10)
 
-| Unit | Size | Rent | Quality | Score |
-|---|---|---|---|---|
-| Athens 1B | 62 m² | €820/month | 7 | 58 · C |
-| Athens 3A | 48 m² | €610/month | 5 | 66 · B |
-| Athens 4C | 75 m² | €1,350/month | 8 | 31 · D |
+| Unit      | Size  | Rent         | Quality | Score  |
+| --------- | ----- | ------------ | ------- | ------ |
+| Athens 1B | 62 m² | €820/month   | 7       | 58 · C |
+| Athens 3A | 48 m² | €610/month   | 5       | 66 · B |
+| Athens 4C | 75 m² | €1,350/month | 8       | 31 · D |
 
 **Verbatim API example:** Germany, 60 m², €1,500/month, quality 5, entire property, unfurnished: score 12, grade F, "Likely overpriced", market 14.81 €/m² against actual 25.0 €/m², €611.33/month above market.
 
@@ -247,25 +247,25 @@ Tasks: "Register for a tax number (AFM)", "Book temporary housing for 14 nights"
 
 **Sample records: score calls** (first row verbatim from the MyRoomie integration doc; others composed using the country rent anchor as the benchmark)
 
-| Country | Size | Rent | Actual vs market €/m² | Score | Grade | Verdict |
-|---|---|---|---|---|---|---|
-| GR | — | — | 13.9 vs 14.9 | 62 | B | Good value |
-| NL | 70 m² | €1,450/month | 20.71 vs 24.17 | 61 | B | Good value |
-| PT | 45 m² | €650/month | 14.44 vs 18.59 | 68 | B | Good value |
-| RO | 50 m² | €420/month | 8.40 vs 11.52 | 72 | B | Good value |
-| IE | 55 m² | €2,400/month | 43.64 vs 35.67 | 35 | D | Potentially overpriced |
-| FR | 40 m² | €1,600/month | 40.00 vs 28.62 | 25 | F | Likely overpriced |
+| Country | Size  | Rent         | Actual vs market €/m² | Score | Grade | Verdict                |
+| ------- | ----- | ------------ | --------------------- | ----- | ----- | ---------------------- |
+| GR      | —     | —            | 13.9 vs 14.9          | 62    | B     | Good value             |
+| NL      | 70 m² | €1,450/month | 20.71 vs 24.17        | 61    | B     | Good value             |
+| PT      | 45 m² | €650/month   | 14.44 vs 18.59        | 68    | B     | Good value             |
+| RO      | 50 m² | €420/month   | 8.40 vs 11.52         | 72    | B     | Good value             |
+| IE      | 55 m² | €2,400/month | 43.64 vs 35.67        | 35    | D     | Potentially overpriced |
+| FR      | 40 m² | €1,600/month | 40.00 vs 28.62        | 25    | F     | Likely overpriced      |
 
 **Sample records: country models** (verbatim from local model artifacts)
 
-| Model | CV R² | Samples | Status |
-|---|---|---|---|
-| DE_6.0_20260815 | 0.978 | 356 | healthy |
-| NL_6.0_20260815 | 0.965 | 356 | healthy |
-| PL_6.0_20260815 | 0.862 | 308 | healthy |
-| GR_6.0_20260825 | 0.678 | 344 | healthy |
-| IE_6.0_20260714 | 0.474 | 272 | warning |
-| ES_6.0_20260714 | −2.25 | 359 | needs retraining (below the R² 0.3 gate) |
+| Model           | CV R² | Samples | Status                                   |
+| --------------- | ----- | ------- | ---------------------------------------- |
+| DE_6.0_20260815 | 0.978 | 356     | healthy                                  |
+| NL_6.0_20260815 | 0.965 | 356     | healthy                                  |
+| PL_6.0_20260815 | 0.862 | 308     | healthy                                  |
+| GR_6.0_20260825 | 0.678 | 344     | healthy                                  |
+| IE_6.0_20260714 | 0.474 | 272     | warning                                  |
+| ES_6.0_20260714 | −2.25 | 359     | needs retraining (below the R² 0.3 gate) |
 
 **Real values:** 27 countries, 9 volatile (LV, CZ, BG, ES, HR, SI, SK, RO, IE). Retraining on the 1st and 15th of each month. Score = 50 − 50·log2(price ratio). Rent anchors 2025 in €/m²: GR 16.14, PL 15.55, DE 19.16, NL 24.17, IE 35.67, FR 28.62, ES 23.43, DK 31.8, BG 9.32, RO 11.52, CY 10.28.
 
@@ -309,14 +309,14 @@ Tasks: "Register for a tax number (AFM)", "Book temporary housing for 14 nights"
 
 **Sample records: drafts** (composed; topics drawn from other products in this file)
 
-| Title | Type | Channel | Status | Voice score | Claims |
-|---|---|---|---|---|---|
-| FairRent API launch post | blog post | blog | `approved` | 88 | 0 flags |
-| PropertyOS Q3 coverage update | social | linkedin | `review` | 82 | 1 inferred |
-| Dataset catalog newsletter | email | email | `draft` | — | validation pending |
-| Rent fairness explainer thread | social | twitter | `failed` | 76 | publish error: rate limited |
-| Landlord portfolio ad | ad copy | facebook | `scheduled` | 71 | 0 flags |
-| Market claim draft | social | linkedin | `review` | 64 | 1 unverifiable, blocked by the gate |
+| Title                          | Type      | Channel  | Status      | Voice score | Claims                              |
+| ------------------------------ | --------- | -------- | ----------- | ----------- | ----------------------------------- |
+| FairRent API launch post       | blog post | blog     | `approved`  | 88          | 0 flags                             |
+| PropertyOS Q3 coverage update  | social    | linkedin | `review`    | 82          | 1 inferred                          |
+| Dataset catalog newsletter     | email     | email    | `draft`     | —           | validation pending                  |
+| Rent fairness explainer thread | social    | twitter  | `failed`    | 76          | publish error: rate limited         |
+| Landlord portfolio ad          | ad copy   | facebook | `scheduled` | 71          | 0 flags                             |
+| Market claim draft             | social    | linkedin | `review`    | 64          | 1 unverifiable, blocked by the gate |
 
 Verbatim from the site: brief "Write a LinkedIn post about our Q3 launch."; source "Q3 launch announcement", meta "Claims traced to source · voice check passed"; flagged claim "the fastest platform on the market", reason "No source"; proof label "draft · linkedin post · 2 flags".
 
@@ -342,17 +342,17 @@ Verbatim from the site: brief "Write a LinkedIn post about our Q3 launch."; sour
 
 **Sample records: projects** (first four names verbatim from the site figure; the rest composed)
 
-| Project | Kind | Postgres | Plan | Storage | Connections | State |
-|---|---|---|---|---|---|---|
-| shop | production | 17 | Ship | 4.2 GiB of 10 GiB | 18 of 30 | Ready |
-| api | production | 17 | Ship | 2.6 GiB of 10 GiB | 11 of 30 | Ready |
-| blog | production | 16 | Vibe | 0.3 GiB of 2 GiB | 0 of 15 | Paused |
-| pr-142 | preview of shop (clone) | 17 | — | 1.0 GiB | 2 | Ready, expires in 18 h |
-| notdocs | production | 17 | Ship | 3.1 GiB of 10 GiB | 12 of 30 | Ready |
-| meltemi-site | production | 18 | Vibe | 0.4 GiB of 2 GiB | 3 of 15 | Ready |
-| myroomie | production | 17 | Ship | 6.8 GiB of 10 GiB | 21 of 30 | Backing up |
-| entrolytics | production | 16 | Ship | 5.5 GiB of 10 GiB | 0 of 30 | Paused |
-| ephemeral-7f3a91c2 | ephemeral | 18 | — | 0.1 GiB | 1 | Ready, 72 h to claim |
+| Project            | Kind                    | Postgres | Plan | Storage           | Connections | State                  |
+| ------------------ | ----------------------- | -------- | ---- | ----------------- | ----------- | ---------------------- |
+| shop               | production              | 17       | Ship | 4.2 GiB of 10 GiB | 18 of 30    | Ready                  |
+| api                | production              | 17       | Ship | 2.6 GiB of 10 GiB | 11 of 30    | Ready                  |
+| blog               | production              | 16       | Vibe | 0.3 GiB of 2 GiB  | 0 of 15     | Paused                 |
+| pr-142             | preview of shop (clone) | 17       | —    | 1.0 GiB           | 2           | Ready, expires in 18 h |
+| notdocs            | production              | 17       | Ship | 3.1 GiB of 10 GiB | 12 of 30    | Ready                  |
+| meltemi-site       | production              | 18       | Vibe | 0.4 GiB of 2 GiB  | 3 of 15     | Ready                  |
+| myroomie           | production              | 17       | Ship | 6.8 GiB of 10 GiB | 21 of 30    | Backing up             |
+| entrolytics        | production              | 16       | Ship | 5.5 GiB of 10 GiB | 0 of 30     | Paused                 |
+| ephemeral-7f3a91c2 | ephemeral               | 18       | —    | 0.1 GiB           | 1           | Ready, 72 h to claim   |
 
 All in region `eu-north-1` (EU North, Helsinki). Backups: "Nightly · 02:00 · 3.1 GiB · Completed · Verified", "Restore point before migration 0042 · Completed · Verification pending" (composed).
 
@@ -382,20 +382,20 @@ All in region `eu-north-1` (EU North, Helsinki). Backups: "Nightly · 02:00 · 3
 
 **Sample records: documents** (Roadmap and the two starter tasks are verbatim; the other rows use verbatim metadata from the docs (type, status, priority, dates) with titles composed where the docs give none; people renamed to the cast)
 
-| Title | Type | Status | Priority | Owner | Date |
-|---|---|---|---|---|---|
-| Roadmap | page | — | — | — | — |
-| Write the first spec | task | todo | — | — | — |
-| Connect an agent | task | todo | — | — | — |
-| Add login | task | doing | p1 | katerina | due 2026-09-22 |
-| Search | spec | draft | — | stelios | — |
-| Seat-based pricing | decision | accepted | — | — | 2026-09-15 |
-| API outage | postmortem | draft | — | — | 2026-09-16 |
-| Weekly sync | meeting | — | — | katerina, stelios | 2026-09-16 |
-| Changelog launch | launch | ready | — | — | 2026-09-22 |
-| Activation experiment | experiment | running | — | katerina | — |
-| Use CapyDB for the hosted index | decision | accepted | — | — | composed |
-| Move pricing page to EUR | task | review | p2 | nefeli | composed |
+| Title                           | Type       | Status   | Priority | Owner             | Date           |
+| ------------------------------- | ---------- | -------- | -------- | ----------------- | -------------- |
+| Roadmap                         | page       | —        | —        | —                 | —              |
+| Write the first spec            | task       | todo     | —        | —                 | —              |
+| Connect an agent                | task       | todo     | —        | —                 | —              |
+| Add login                       | task       | doing    | p1       | katerina          | due 2026-09-22 |
+| Search                          | spec       | draft    | —        | stelios           | —              |
+| Seat-based pricing              | decision   | accepted | —        | —                 | 2026-09-15     |
+| API outage                      | postmortem | draft    | —        | —                 | 2026-09-16     |
+| Weekly sync                     | meeting    | —        | —        | katerina, stelios | 2026-09-16     |
+| Changelog launch                | launch     | ready    | —        | —                 | 2026-09-22     |
+| Activation experiment           | experiment | running  | —        | katerina          | —              |
+| Use CapyDB for the hosted index | decision   | accepted | —        | —                 | composed       |
+| Move pricing page to EUR        | task       | review   | p2       | nefeli            | composed       |
 
 Agents (verbatim): `docs-bot@agent`, `claude-code@agent`, `deploy-bot@agent`.
 
@@ -425,18 +425,18 @@ Agents (verbatim): `docs-bot@agent`, `claude-code@agent`, `deploy-bot@agent`.
 
 **Sample records: search results** (the first six rows are verbatim from the site apart from sizes; the lease rows use file names from the product's iso figure with folders, matches and sizes composed)
 
-| Query | Result | Folder | Match | Kind | Size |
-|---|---|---|---|---|---|
-| `invoice ext:pdf modified:<30d` | Invoice-2026-09.pdf | ~/Documents/Clients | Name | pdf | 182 KB |
-| same | Re: invoice #4417.emlx | ~/Library/Mail | Name | document | 24 KB |
-| `beach kind:image` | IMG_2041.heic | ~/Pictures/Trip | Text in image | image | 2.8 MB |
-| same | beach-sunset.png | ~/Desktop | Name | image | 4.1 MB |
-| `/api.*token/ kind:code` | auth.swift | ~/Dev/app/Sources | Regex | code | 12 KB |
-| same | client.ts | ~/Dev/web/src | Regex | code | 9 KB |
-| `lease` | Lease notes.md | ~/Documents/Flat | Contents | text | 6 KB |
-| same | lease-template.docx | ~/Documents/Flat | Name | document | 48 KB |
-| same | Deposit receipt.pdf | ~/Documents/Flat | Contents | pdf | 210 KB |
-| same | Scan 2026-04-12.pdf | ~/Downloads | Text in image | pdf | 1.4 MB |
+| Query                           | Result                 | Folder              | Match         | Kind     | Size   |
+| ------------------------------- | ---------------------- | ------------------- | ------------- | -------- | ------ |
+| `invoice ext:pdf modified:<30d` | Invoice-2026-09.pdf    | ~/Documents/Clients | Name          | pdf      | 182 KB |
+| same                            | Re: invoice #4417.emlx | ~/Library/Mail      | Name          | document | 24 KB  |
+| `beach kind:image`              | IMG_2041.heic          | ~/Pictures/Trip     | Text in image | image    | 2.8 MB |
+| same                            | beach-sunset.png       | ~/Desktop           | Name          | image    | 4.1 MB |
+| `/api.*token/ kind:code`        | auth.swift             | ~/Dev/app/Sources   | Regex         | code     | 12 KB  |
+| same                            | client.ts              | ~/Dev/web/src       | Regex         | code     | 9 KB   |
+| `lease`                         | Lease notes.md         | ~/Documents/Flat    | Contents      | text     | 6 KB   |
+| same                            | lease-template.docx    | ~/Documents/Flat    | Name          | document | 48 KB  |
+| same                            | Deposit receipt.pdf    | ~/Documents/Flat    | Contents      | pdf      | 210 KB |
+| same                            | Scan 2026-04-12.pdf    | ~/Downloads         | Text in image | pdf      | 1.4 MB |
 
 The site also shows Greek queries (`απόδειξη` finding `αποδείξεις 2025.pdf`); Greek stemming is a selling point, but keep demo copy English unless the demo is about search language support. The site's "Q3 invoice — Acme.pdf" uses Acme; replace it.
 
@@ -462,14 +462,14 @@ The site also shows Greek queries (`απόδειξη` finding `αποδείξε�
 
 **Sample records: top pages** (composed on the real columns path, referrer, country, device; the tracked sites are the owner's own domains)
 
-| Website | Path | Visitors | Top referrer | Country | Device |
-|---|---|---|---|---|---|
-| capydb.dev | /pricing | 4,210 | news.ycombinator.com | DE | desktop |
-| capydb.dev | /docs/getting-started | 2,980 | google.com | US | desktop |
-| notdocs.dev | / | 2,140 | github.com | GB | desktop |
-| entrolytics.dev | /blog | 1,140 | google.com | GR | mobile |
-| notdocs.dev | /docs/documents | 860 | notdocs.dev | NL | desktop |
-| capydb.dev | /changelog | 640 | x.com | FR | mobile |
+| Website         | Path                  | Visitors | Top referrer         | Country | Device  |
+| --------------- | --------------------- | -------- | -------------------- | ------- | ------- |
+| capydb.dev      | /pricing              | 4,210    | news.ycombinator.com | DE      | desktop |
+| capydb.dev      | /docs/getting-started | 2,980    | google.com           | US      | desktop |
+| notdocs.dev     | /                     | 2,140    | github.com           | GB      | desktop |
+| entrolytics.dev | /blog                 | 1,140    | google.com           | GR      | mobile  |
+| notdocs.dev     | /docs/documents       | 860      | notdocs.dev          | NL      | desktop |
+| capydb.dev      | /changelog            | 640      | x.com                | FR      | mobile  |
 
 **Verbatim demo data:** funnel Visitors 12,847 → Signups 4,521 → Activated 2,103 → Converted 847. Events `signup_click` 234 (+12 %), `add_to_cart` 189 (+8 %), `checkout` 67 (+23 %). Journey `/` 0 s → `/pricing` 23 s → `/signup` 1 min 12 s. Live counters: 847 visitors, 3,421 pageviews, 1,294 events.
 
@@ -497,16 +497,16 @@ The site also shows Greek queries (`απόδειξη` finding `αποδείξε�
 
 **Sample records: inbox** (subjects verbatim from the seed; attachment name adjusted)
 
-| From | Subject | Category |
-|---|---|---|
-| Elena Papadaki | Ferry tickets for the Heraklion trip (ferry-eticket.pdf 180 KB, cabin-plan.png 92 KB) | personal |
-| Nord Hosting | Invoice #8841 - payment due Friday (€64.00) | updates |
-| Márta Kovács | Re: sync engine PR - two blocking comments | personal |
-| Dr. Sifaki's office | Appointment reminder - Tuesday 09:30 | updates |
-| Iris Chen | Type pairing for the reading pane | personal |
-| Uptime Sentinel | Resolved: api.myroomie.gr latency back to normal (peak 2.4 s, 7 min) | updates |
-| The Kernel Letter | How io_uring changed the mail server | newsletters |
-| Cloud Metrics | Your June cost report is ready (€118.40, −12 % vs May) | archive |
+| From                | Subject                                                                               | Category    |
+| ------------------- | ------------------------------------------------------------------------------------- | ----------- |
+| Elena Papadaki      | Ferry tickets for the Heraklion trip (ferry-eticket.pdf 180 KB, cabin-plan.png 92 KB) | personal    |
+| Nord Hosting        | Invoice #8841 - payment due Friday (€64.00)                                           | updates     |
+| Márta Kovács        | Re: sync engine PR - two blocking comments                                            | personal    |
+| Dr. Sifaki's office | Appointment reminder - Tuesday 09:30                                                  | updates     |
+| Iris Chen           | Type pairing for the reading pane                                                     | personal    |
+| Uptime Sentinel     | Resolved: api.myroomie.gr latency back to normal (peak 2.4 s, 7 min)                  | updates     |
+| The Kernel Letter   | How io_uring changed the mail server                                                  | newsletters |
+| Cloud Metrics       | Your June cost report is ready (€118.40, −12 % vs May)                                | archive     |
 
 **Real values:** version 0.9.0; undo window grows from 5 s to 20 s as energy drops; ranked search above 20,000 messages; AI budget warning at 80 %. Price undecided ("There is no number on this site"); beta.
 
@@ -534,14 +534,14 @@ The site also shows Greek queries (`απόδειξη` finding `αποδείξε�
 
 **Sample records: notes** (verbatim from the app mock)
 
-| Note | Folder | Words |
-|---|---|---|
-| Morning pages | Daily / 2026 | 214 |
-| Today's note | Daily / 2026 | 86 |
-| Anasa launch | Projects | 1,200 |
-| Reading list | Projects | 452 |
-| Zettelkasten | Projects | 960 |
-| Weekly goals | — | unsaved |
+| Note          | Folder       | Words   |
+| ------------- | ------------ | ------- |
+| Morning pages | Daily / 2026 | 214     |
+| Today's note  | Daily / 2026 | 86      |
+| Anasa launch  | Projects     | 1,200   |
+| Reading list  | Projects     | 452     |
+| Zettelkasten  | Projects     | 960     |
+| Weekly goals  | —            | unsaved |
 
 Note body (verbatim): "Three quiet pages before the day begins. Today I want to map the [[Anasa Launch]] and revisit #focus." Tasks: "Draft the energy section" (done), "Sketch the knowledge graph", "Write tomorrow's intention". Status bar: "Saved 09:24 · My Vault / Daily / Morning Pages · 214 words". Templates: Daily note, Meeting notes, Project plan, Daily journal, Research notes, Book notes. Composed task with real syntax: `- [ ] Order garlic @due:2026-10-12 @priority:high` in `Garden plan.md`.
 
@@ -601,17 +601,17 @@ Note body (verbatim): "Three quiet pages before the day begins. Today I want to 
 
 **Sample records** (verbatim unless marked)
 
-| Item | Kind | State | Detail |
-|---|---|---|---|
-| Public launch | expedition | ascent | — |
-| Legal pages | waypoint | reached | — |
-| Beta invites | waypoint | reached | — |
-| Pricing page | waypoint | in progress | — |
-| Launch notes | waypoint | not reached | — |
-| Publish legal information pages | task | on trail | Best fit: medium energy |
-| Draft pricing page copy | task | on trail | high, reach by 2026-11-04, deep focus (composed) |
-| Review cookie notice | task | trailhead | normal (composed) |
-| Launch go/no-go | Summit Circle | — | sync, 5 seats (composed) |
+| Item                            | Kind          | State       | Detail                                           |
+| ------------------------------- | ------------- | ----------- | ------------------------------------------------ |
+| Public launch                   | expedition    | ascent      | —                                                |
+| Legal pages                     | waypoint      | reached     | —                                                |
+| Beta invites                    | waypoint      | reached     | —                                                |
+| Pricing page                    | waypoint      | in progress | —                                                |
+| Launch notes                    | waypoint      | not reached | —                                                |
+| Publish legal information pages | task          | on trail    | Best fit: medium energy                          |
+| Draft pricing page copy         | task          | on trail    | high, reach by 2026-11-04, deep focus (composed) |
+| Review cookie notice            | task          | trailhead   | normal (composed)                                |
+| Launch go/no-go                 | Summit Circle | —           | sync, 5 seats (composed)                         |
 
 Cairns (verbatim): "Public launch brief" (plan, 2026-03-02), "Why we chose Clerk" (guide, 2026-03-19), "Contracting entity" (article, 2026-04-07), "Launch retrospective" (2026-05-28), "Launch summit record" (summary, 2026-06-12).
 
@@ -639,17 +639,17 @@ Cairns (verbatim): "Public launch brief" (plan, 2026-03-02), "Why we chose Clerk
 
 **Sample records: the demand ledger** (verbatim; time, from, what it wants, minutes of attention)
 
-| Time | From | Wants | Cost |
-|---|---|---|---|
-| 07:58 | Newsletter #4,092 | attention | 3 min |
-| 08:14 | Recruiter | "15 min to connect" | 15 min |
-| 08:41 | Reply-all thread (41) | a decision | 40 min |
-| 09:37 | Calendar invite | tomorrow, 14:00 | 60 min |
-| 10:05 | Shipping notification | nothing, arrives anyway | 2 min |
-| 11:12 | Invoice overdue | money and admin | 30 min |
-| 14:55 | Approval request | a signature | 10 min |
-| 15:38 | Group chat, forwarded | a reaction | 5 min |
-| 17:52 | "Just bumping this" | your evening | 35 min |
+| Time  | From                  | Wants                   | Cost   |
+| ----- | --------------------- | ----------------------- | ------ |
+| 07:58 | Newsletter #4,092     | attention               | 3 min  |
+| 08:14 | Recruiter             | "15 min to connect"     | 15 min |
+| 08:41 | Reply-all thread (41) | a decision              | 40 min |
+| 09:37 | Calendar invite       | tomorrow, 14:00         | 60 min |
+| 10:05 | Shipping notification | nothing, arrives anyway | 2 min  |
+| 11:12 | Invoice overdue       | money and admin         | 30 min |
+| 14:55 | Approval request      | a signature             | 10 min |
+| 15:38 | Group chat, forwarded | a reaction              | 5 min  |
+| 17:52 | "Just bumping this"   | your evening            | 35 min |
 
 Products in the ecosystem (verbatim statuses): Anasa "Public alpha", mpath "In design", Nami "In design"; integrations Meltemi "Email client · private beta", Equidock "Desktop canvas · pre-release". Paper: "Energy > Time: A framework for humane work design".
 
@@ -671,12 +671,12 @@ Products in the ecosystem (verbatim statuses): Anasa "Public alpha", mpath "In d
 
 **Sample records: letters** (first four verbatim from the landing; senders are the landing's fictional names)
 
-| From | Time | Subject | State |
-|---|---|---|---|
-| Maya Lindholm | 09:41 | Type proofs for the spring catalogue | unread |
-| Arturo Vega | 09:12 | Re: the venue holds Friday for us | unread |
-| Accounts | 08:56 | Invoice 2041 - settled in full | read |
-| The Fold | 07:30 | Sunday edition: slow software | read |
+| From          | Time  | Subject                                  | State             |
+| ------------- | ----- | ---------------------------------------- | ----------------- |
+| Maya Lindholm | 09:41 | Type proofs for the spring catalogue     | unread            |
+| Arturo Vega   | 09:12 | Re: the venue holds Friday for us        | unread            |
+| Accounts      | 08:56 | Invoice 2041 - settled in full           | read              |
+| The Fold      | 07:30 | Sunday edition: slow software            | read              |
 | Nefeli Kontou | 07:05 | Revised floor plans for the Kypseli flat | unread (composed) |
 
 Accounts (stamps, verbatim): Gmail `oauth`, Outlook `oauth`, Any IMAP `imap · smtp`, Your domain `hosted`. Later presets: Later today 18:00, Tomorrow morning 08:00, This weekend, Next week. Toast: "Snoozed until tomorrow morning".
@@ -705,17 +705,17 @@ Accounts (stamps, verbatim): Gmail `oauth`, Outlook `oauth`, Any IMAP `imap · s
 
 **Sample records: stories** (headlines 1–6 verbatim from the site; all numbers composed, consistent with the scoring bands)
 
-| Headline | Sources | Signal | Lang | State | Flags |
-|---|---|---|---|---|---|
-| Greek bond yields touch 18-month low ahead of surplus announcement | 3 | 74 Developing | el | in review | 2 conflicts |
-| ECB signals further rate adjustments as eurozone inflation stabilises below target | 6 | 91 Verified signal | en | draft | — |
-| UN Security Council convenes emergency session over Black Sea corridor dispute | 5 | 86 Strong | en | in review | sensitive, high |
-| Brussels proposes unified AI liability framework covering newsroom automation tools | 4 | 78 Strong | en | in review | — |
-| Eastern Mediterranean energy consortium reaches preliminary pipeline agreement | 3 | 71 Developing | en | in review | — |
-| Ferry strike halts morning routes | 1 | 62 Developing | el | in review | sensitive, high |
-| Central bank holds rates for a third month | 5 | 88 Strong | en | published | quick brief |
-| Athens metro extension opens two new stations | 2 | 64 Developing | el | rejected | — |
-| Regional airports report record September traffic | 4 | 80 Strong | it | published | digest block |
+| Headline                                                                            | Sources | Signal             | Lang | State     | Flags           |
+| ----------------------------------------------------------------------------------- | ------- | ------------------ | ---- | --------- | --------------- |
+| Greek bond yields touch 18-month low ahead of surplus announcement                  | 3       | 74 Developing      | el   | in review | 2 conflicts     |
+| ECB signals further rate adjustments as eurozone inflation stabilises below target  | 6       | 91 Verified signal | en   | draft     | —               |
+| UN Security Council convenes emergency session over Black Sea corridor dispute      | 5       | 86 Strong          | en   | in review | sensitive, high |
+| Brussels proposes unified AI liability framework covering newsroom automation tools | 4       | 78 Strong          | en   | in review | —               |
+| Eastern Mediterranean energy consortium reaches preliminary pipeline agreement      | 3       | 71 Developing      | en   | in review | —               |
+| Ferry strike halts morning routes                                                   | 1       | 62 Developing      | el   | in review | sensitive, high |
+| Central bank holds rates for a third month                                          | 5       | 88 Strong          | en   | published | quick brief     |
+| Athens metro extension opens two new stations                                       | 2       | 64 Developing      | el   | rejected  | —               |
+| Regional airports report record September traffic                                   | 4       | 80 Strong          | it   | published | digest block    |
 
 **Plans** (EUR, verbatim): Free €0 (20 sources, 20 deliveries/day); Plus €20/month (80 sources, 100/day); Pro €80/month (350 sources, 500/day); Business Plus €79/month for 5 seats, then €15/seat; Business Pro €239/month for 5 seats, then €39/seat; Enterprise custom (2,000 sources).
 
@@ -743,16 +743,16 @@ Accounts (stamps, verbatim): Gmail `oauth`, Outlook `oauth`, Any IMAP `imap · s
 
 **Sample records: duplicate pairs** (rows 1–2 verbatim from the landing; others composed with fictional names; Greek and Latin forms of one name are the product's core case)
 
-| Record A | Record B | Signal | Score | Recommendation | Status |
-|---|---|---|---|---|---|
-| John Smith, john@company.com | J. Smith, jsmith@company.com | same phone | 94 % | review and merge | pending |
-| Maria Garcia | Maria G. | same phone | 87 % | review and merge | pending |
-| Γιώργος Ανδριώτης | Giorgos Andriotis | same mobile | 96 % | auto merge | auto merged |
-| Ελένη Μαυρίδου | ELENI MAVRIDOU | accents and case only | 100 % | auto merge | auto merged |
-| Βασίλης Καραλής | Vassilis Karalis | same email | 91 % | review and merge | merged |
-| Κώστας Δρακόπουλος | Konstantinos Drakopoulos | nickname, same domain | 89 % | review and merge | pending |
-| Τάσος Ζερβός | Anastasios Zervos | nickname | 84 % | review | pending |
-| Maria Theodorou | Marianna Theodorou | different email | 49 % | no action | rejected |
+| Record A                     | Record B                     | Signal                | Score | Recommendation   | Status      |
+| ---------------------------- | ---------------------------- | --------------------- | ----- | ---------------- | ----------- |
+| John Smith, john@company.com | J. Smith, jsmith@company.com | same phone            | 94 %  | review and merge | pending     |
+| Maria Garcia                 | Maria G.                     | same phone            | 87 %  | review and merge | pending     |
+| Γιώργος Ανδριώτης            | Giorgos Andriotis            | same mobile           | 96 %  | auto merge       | auto merged |
+| Ελένη Μαυρίδου               | ELENI MAVRIDOU               | accents and case only | 100 % | auto merge       | auto merged |
+| Βασίλης Καραλής              | Vassilis Karalis             | same email            | 91 %  | review and merge | merged      |
+| Κώστας Δρακόπουλος           | Konstantinos Drakopoulos     | nickname, same domain | 89 %  | review and merge | pending     |
+| Τάσος Ζερβός                 | Anastasios Zervos            | nickname              | 84 %  | review           | pending     |
+| Maria Theodorou              | Marianna Theodorou           | different email       | 49 %  | no action        | rejected    |
 
 Imports (verbatim): contacts.csv mapped, 14 fields; google-contacts.csv mapped, 12 fields; linkedin.csv queued.
 
@@ -782,16 +782,16 @@ Imports (verbatim): contacts.csv mapped, 14 fields; google-contacts.csv mapped, 
 
 **Sample records: firms** (all fictional, in the seed's field shapes)
 
-| Firm | Type | City | Cheque | Stage | Focus | Profile |
-|---|---|---|---|---|---|---|
-| Halcyon Ridge Ventures | Venture capital | Berlin | $500K – $3M | Pre-seed, Seed | SaaS, B2B | rich |
-| Kestrel Bay Capital | Micro VC | Lisbon | $100K – $750K | Pre-seed | Marketplaces | solid |
-| Aegean Seed Partners | Venture capital | Athens | €300K – €2M | Seed | B2B, Deep tech | rich |
-| Northlight Angels | Angel network | Copenhagen | $25K – $150K | Pre-seed | Climate, Energy | sparse |
-| Ferrovia Growth | Private equity | Milan | $20M+ | Growth | Fintech | solid |
-| Kiln Street Labs | Accelerator | Amsterdam | $125K | Pre-seed | Generalist | solid |
-| Morrow Corporate Ventures | Corporate VC | Paris | not on file | Series A | Mobility | sparse |
-| Quayside Fund | Venture capital | Dublin | $2M – $10M | Series A, Series B+ | AI/ML, DevTools | rich |
+| Firm                      | Type            | City       | Cheque        | Stage               | Focus           | Profile |
+| ------------------------- | --------------- | ---------- | ------------- | ------------------- | --------------- | ------- |
+| Halcyon Ridge Ventures    | Venture capital | Berlin     | $500K – $3M   | Pre-seed, Seed      | SaaS, B2B       | rich    |
+| Kestrel Bay Capital       | Micro VC        | Lisbon     | $100K – $750K | Pre-seed            | Marketplaces    | solid   |
+| Aegean Seed Partners      | Venture capital | Athens     | €300K – €2M   | Seed                | B2B, Deep tech  | rich    |
+| Northlight Angels         | Angel network   | Copenhagen | $25K – $150K  | Pre-seed            | Climate, Energy | sparse  |
+| Ferrovia Growth           | Private equity  | Milan      | $20M+         | Growth              | Fintech         | solid   |
+| Kiln Street Labs          | Accelerator     | Amsterdam  | $125K         | Pre-seed            | Generalist      | solid   |
+| Morrow Corporate Ventures | Corporate VC    | Paris      | not on file   | Series A            | Mobility        | sparse  |
+| Quayside Fund             | Venture capital | Dublin     | $2M – $10M    | Series A, Series B+ | AI/ML, DevTools | rich    |
 
 The seed stores cheque bounds as raw strings, so a € row among $ rows is plausible in this one table; switch it to $ if the demo needs a single currency.
 
@@ -825,13 +825,13 @@ Pipeline: Halcyon Ridge Ventures in list "Series A investors" (verbatim placehol
 - Audience resolution: 4,000 filtered contacts; removed no address 1,731, suppressed 834, hard-bounced 412, already reached 211; result 812 recipients.
 - Campaign report: sent 812, delivered 786, opened 231, unconfirmed 9.
 
-| Outlet | Category | Country | Language | Topic | Prominence |
-|---|---|---|---|---|---|
-| Il Mercato Quotidiano | Daily newspaper | IT | it | Business | 94 |
-| Wirtschaftsbrief | Newsletter | DE | de | Startups & VC | 71 |
-| Agora Business Review | Magazine | GR | el | Business | 63 |
-| Fintech Lisboa | Podcast | PT | pt | Finance & markets | 38 |
-| Nordic Ledger | News portal | SE | sv | Technology | 57 |
+| Outlet                | Category        | Country | Language | Topic             | Prominence |
+| --------------------- | --------------- | ------- | -------- | ----------------- | ---------- |
+| Il Mercato Quotidiano | Daily newspaper | IT      | it       | Business          | 94         |
+| Wirtschaftsbrief      | Newsletter      | DE      | de       | Startups & VC     | 71         |
+| Agora Business Review | Magazine        | GR      | el       | Business          | 63         |
+| Fintech Lisboa        | Podcast         | PT      | pt       | Finance & markets | 38         |
+| Nordic Ledger         | News portal     | SE      | sv       | Technology        | 57         |
 
 Contacts: "Chiara Bellandi, business editor, Il Mercato Quotidiano, Deliverable"; "news desk mailbox, Wirtschaftsbrief, Risky". Invented addresses go on `.example` domains.
 
@@ -851,23 +851,23 @@ Contacts: "Chiara Bellandi, business editor, Il Mercato Quotidiano, Deliverable"
 
 Fictional people for avatars, assignees, authors, senders and comment threads. None appears in the product repos or the current Iris UI demos (avoid Lena Ostrova, Mateo Alvarez, Maya Lindqvist, Oda Lindqvist, Sofia Ramirez, Theo Ramirez, which are already used). None is meant to be a real public figure. The owner's own name and email stay out.
 
-| Name | Initials | Based in | Role | Fits |
-|---|---|---|---|---|
-| Katerina Vlachou | KV | Athens | Product lead | notdocs owner, mpath expedition lead, Polaris admin |
-| Stelios Antoniou | SA | Athens | Backend engineer | CapyDB projects, notdocs specs, incident threads |
-| Nefeli Kontou | NK | Athens | Product designer | comments, Entropost sender, design reviews |
-| Myrto Lekka | ML | Athens | Desk editor | ErmisAI review queue, Press Hub campaigns |
-| Thanos Galanis | TG | Thessaloniki | Property manager | MyRoomie buildings, maintenance, viewings |
-| Ioanna Sarri | IS | Athens | Compliance reviewer | OpsisID review queue and cases |
-| Dafni Rokka | DR | Patras | Student, room seeker | MyRoomie listings, RoomieRadr results |
-| Pavlos Kyriazis | PK | Heraklion | Founder | FundDaddy raise list, Press Hub release |
-| Ana Ferreira | AF | Lisbon | Relocating engineer | ReloFly, MyRoomie Move for Work |
-| Clara Weiss | CW | Berlin | Data analyst | PropertyOS datasets, Entrolytics boards |
-| Giulia Ferri | GF | Milan | Marketing manager | Polaris drafts and approvals |
-| Tomasz Wrona | TW | Kraków | Frontend engineer | notdocs tasks, Entrolytics websites |
-| Henrik Aas | HA | Copenhagen | Operations lead | ReloFly employer, billing settings |
-| Noor Haddad | NH | Amsterdam | Growth lead | Entrolytics funnels, Polaris campaigns |
-| Liam Doyle | LD | Dublin | Investor relations | FundDaddy pipeline (as founder-side contact) |
+| Name             | Initials | Based in     | Role                 | Fits                                                |
+| ---------------- | -------- | ------------ | -------------------- | --------------------------------------------------- |
+| Katerina Vlachou | KV       | Athens       | Product lead         | notdocs owner, mpath expedition lead, Polaris admin |
+| Stelios Antoniou | SA       | Athens       | Backend engineer     | CapyDB projects, notdocs specs, incident threads    |
+| Nefeli Kontou    | NK       | Athens       | Product designer     | comments, Entropost sender, design reviews          |
+| Myrto Lekka      | ML       | Athens       | Desk editor          | ErmisAI review queue, Press Hub campaigns           |
+| Thanos Galanis   | TG       | Thessaloniki | Property manager     | MyRoomie buildings, maintenance, viewings           |
+| Ioanna Sarri     | IS       | Athens       | Compliance reviewer  | OpsisID review queue and cases                      |
+| Dafni Rokka      | DR       | Patras       | Student, room seeker | MyRoomie listings, RoomieRadr results               |
+| Pavlos Kyriazis  | PK       | Heraklion    | Founder              | FundDaddy raise list, Press Hub release             |
+| Ana Ferreira     | AF       | Lisbon       | Relocating engineer  | ReloFly, MyRoomie Move for Work                     |
+| Clara Weiss      | CW       | Berlin       | Data analyst         | PropertyOS datasets, Entrolytics boards             |
+| Giulia Ferri     | GF       | Milan        | Marketing manager    | Polaris drafts and approvals                        |
+| Tomasz Wrona     | TW       | Kraków       | Frontend engineer    | notdocs tasks, Entrolytics websites                 |
+| Henrik Aas       | HA       | Copenhagen   | Operations lead      | ReloFly employer, billing settings                  |
+| Noor Haddad      | NH       | Amsterdam    | Growth lead          | Entrolytics funnels, Polaris campaigns              |
+| Liam Doyle       | LD       | Dublin       | Investor relations   | FundDaddy pipeline (as founder-side contact)        |
 
 Handles for code-like contexts: `katerina`, `stelios`, `nefeli`, `myrto`; emails on `.example` domains (`katerina@studio.example`). Agents in notdocs style: `claude-code@agent`, `docs-bot@agent`, `deploy-bot@agent`.
 
@@ -875,18 +875,18 @@ Handles for code-like contexts: `katerina`, `stelios`, `nefeli`, `myrto`; emails
 
 Drawn from each product's own grouping noun.
 
-| Name | Kind | Product |
-|---|---|---|
-| Pangrati house | building | MyRoomie |
-| Kypseli portfolio | portfolio (organization) | MyRoomie |
-| Rentals GR | workspace | OpsisID |
-| Aegean evening desk | newsroom | ErmisAI |
-| Public launch | expedition | mpath |
-| North ridge team | team | mpath |
-| Launch desk | workspace | Polaris |
-| Series A launch | workspace list | Press Hub |
-| Seed raise | list | FundDaddy |
-| My Vault | vault | Anasa (verbatim) |
+| Name                | Kind                     | Product          |
+| ------------------- | ------------------------ | ---------------- |
+| Pangrati house      | building                 | MyRoomie         |
+| Kypseli portfolio   | portfolio (organization) | MyRoomie         |
+| Rentals GR          | workspace                | OpsisID          |
+| Aegean evening desk | newsroom                 | ErmisAI          |
+| Public launch       | expedition               | mpath            |
+| North ridge team    | team                     | mpath            |
+| Launch desk         | workspace                | Polaris          |
+| Series A launch     | workspace list           | Press Hub        |
+| Seed raise          | list                     | FundDaddy        |
+| My Vault            | vault                    | Anasa (verbatim) |
 
 For a code-flavoured org slug, the owner's studio appears as `entro314` / Entro314 Labs in several repos; it is real, so use it only where the owner's own org is meant.
 
@@ -894,32 +894,32 @@ For a code-flavoured org slug, the owner's studio appears as `entro314` / Entro3
 
 ## 3. Which product for which demo
 
-| Demo need | Best fit | Example content |
-|---|---|---|
-| Data table rows | CapyDB projects; MyRoomie listings; Epafi duplicate pairs | `shop` · PG 17 · Ship · 4.2 GiB of 10 GiB · 18 of 30 connections · Ready. "Bright double room in Pangrati" · Athens · €420/month · 14 m² · verified |
-| Records table with tags (replaces Northwind/Halden rows) | FundDaddy firms; Press Hub outlets | "Halcyon Ridge Ventures · Berlin" tags Seed, SaaS · last activity 2 days ago · profile rich |
-| KPI stat tiles | OpsisID overview; ErmisAI desk; Epafi | Approval rate 91 %, Waiting for review 4, Median time to decision 6 min |
-| Chart series | Entrolytics; FairRent; CapyDB benchmarks | Weekly visitors for capydb.dev and notdocs.dev; funnel 12,847 → 4,521 → 2,103 → 847; R² by country DE 0.978, NL 0.965, PL 0.862, GR 0.678; wake time p50 308 ms |
-| Notifications | CapyDB; ErmisAI; OpsisID; Press Hub | "Backup verified for notdocs · 3.1 GiB"; "Preview pr-142 expires in 18 h"; "2 conflicts flagged on Greek bond yields story"; "Session for rental_lister moved to review"; "Campaign Series A · wave 1 delivered to 786 of 812" |
-| Chat or agent conversation | Nami; Polaris; Moria Ask; CapyDB agent setup | Nami: "I keep not booking the dentist. It has been three months." / "Find the number today; that is the whole task." Polaris: "Write a LinkedIn post about our Q3 launch." with phases retrieving, thinking, composing, validating and a flag "No source" |
-| Pricing tiers | CapyDB (USD); notdocs (EUR); Anasa (EUR); ErmisAI (EUR) | Vibe $3.99/mo · Ship $15.99/mo · Business contact us. Free €0 · Solo €12/month · Team €39/month |
-| File names | Moria; notdocs; Meltemi attachments | Invoice-2026-09.pdf · 182 KB; Lease notes.md; `docs/decisions/seat-based-pricing.md`; cabin-plan.png · 92 KB |
-| Changelog entries | CapyDB; notdocs; Meltemi; Entrolytics | "Postgres 18, first class"; "The workspace fits a phone."; "An Outbox."; "Segments count their members." |
-| Calendar events | mpath; MyRoomie; Press Hub; FairRent | "Launch go/no-go" Summit Circle, Thu 11:00, 5 seats; viewing "Studio in Exarchia" Thu 18:30; "Series A · wave 1" embargo 08:00 CET; model retraining 1st and 15th, 03:30 |
-| Search results / command palette | Moria; notdocs | `invoice ext:pdf modified:<30d` → Invoice-2026-09.pdf (Name), Re: invoice #4417.emlx (Name); notdocs "Search" spec, "Roadmap" page |
-| User and team menus | notdocs organizations; CapyDB organization; Polaris workspace | Katerina Vlachou · Owner · Launch desk; switch to Rentals GR, Aegean evening desk; plan badge "Team" |
-| Onboarding checklist | CapyDB; notdocs starter; MyRoomie profile | Create a project · Copy the pooled connection string · Create a preview database. notdocs: Write the first spec · Connect an agent |
-| Comments and review threads | ErmisAI review; Polaris approvals; notdocs comments | Myrto Lekka: "Second source contradicts the yield figure; holding for the 14:00 update." Status `changes_requested` on "Market claim draft" |
-| Inbox / mail list | Entropost; Meltemi | "Type proofs for the spring catalogue" · 09:41 · unread; "Invoice #8841 - payment due Friday (€64.00)" |
-| Kanban board | notdocs tasks; mpath Trail Markers; Nami board | Columns todo, doing, blocked, review, done with "Add login" (p1, doing) |
-| Status badges | CapyDB project state; OpsisID outcome; Epafi duplicate | Ready, Paused, Backing up; approved, review, rejected; pending, auto merged |
-| Progress and usage meters | Anasa credits; Entrolytics allowance; CapyDB storage | 320 of 400 credits; 71 % of 25,000 pageviews; 3.1 GiB of 10 GiB |
-| Timeline / activity feed | Kumbatio demand ledger; FundDaddy activity | 08:41 Reply-all thread (41) · a decision · 40 min; "Moved to Meeting" |
-| Logo marquee ("teams that ship with") | The products themselves | CapyDB, notdocs, MyRoomie, ErmisAI, Anasa, Entrolytics, Polaris, OpsisID (text wordmarks, no third-party logos) |
-| Forms | MyRoomie listing; OpsisID session; FairRent request | Rent €420/month, size 14 m², rental type private room, furnishing furnished; purpose `rental_seeker`, country GR |
-| Image placeholders and cards | MyRoomie floor plan; Anasa notes | Flat shapes suggesting a floor plan or a note page, per the card brief |
-| Testimonials | Avoid | No quotes attributed to real or composed customers. Use a product fact instead ("Every project gets its own database cell"). |
-| Energy or capacity controls | Kumbatio levels (Peak · Active · Steady · Low · Rest); Anasa (Full · Balanced · Quiet · Focus · Blank) | "Steady · 50"; never a percentage for wellbeing, never a battery for Nami |
+| Demo need                                                | Best fit                                                                                               | Example content                                                                                                                                                                                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data table rows                                          | CapyDB projects; MyRoomie listings; Epafi duplicate pairs                                              | `shop` · PG 17 · Ship · 4.2 GiB of 10 GiB · 18 of 30 connections · Ready. "Bright double room in Pangrati" · Athens · €420/month · 14 m² · verified                                                                                                       |
+| Records table with tags (replaces Northwind/Halden rows) | FundDaddy firms; Press Hub outlets                                                                     | "Halcyon Ridge Ventures · Berlin" tags Seed, SaaS · last activity 2 days ago · profile rich                                                                                                                                                               |
+| KPI stat tiles                                           | OpsisID overview; ErmisAI desk; Epafi                                                                  | Approval rate 91 %, Waiting for review 4, Median time to decision 6 min                                                                                                                                                                                   |
+| Chart series                                             | Entrolytics; FairRent; CapyDB benchmarks                                                               | Weekly visitors for capydb.dev and notdocs.dev; funnel 12,847 → 4,521 → 2,103 → 847; R² by country DE 0.978, NL 0.965, PL 0.862, GR 0.678; wake time p50 308 ms                                                                                           |
+| Notifications                                            | CapyDB; ErmisAI; OpsisID; Press Hub                                                                    | "Backup verified for notdocs · 3.1 GiB"; "Preview pr-142 expires in 18 h"; "2 conflicts flagged on Greek bond yields story"; "Session for rental_lister moved to review"; "Campaign Series A · wave 1 delivered to 786 of 812"                            |
+| Chat or agent conversation                               | Nami; Polaris; Moria Ask; CapyDB agent setup                                                           | Nami: "I keep not booking the dentist. It has been three months." / "Find the number today; that is the whole task." Polaris: "Write a LinkedIn post about our Q3 launch." with phases retrieving, thinking, composing, validating and a flag "No source" |
+| Pricing tiers                                            | CapyDB (USD); notdocs (EUR); Anasa (EUR); ErmisAI (EUR)                                                | Vibe $3.99/mo · Ship $15.99/mo · Business contact us. Free €0 · Solo €12/month · Team €39/month                                                                                                                                                           |
+| File names                                               | Moria; notdocs; Meltemi attachments                                                                    | Invoice-2026-09.pdf · 182 KB; Lease notes.md; `docs/decisions/seat-based-pricing.md`; cabin-plan.png · 92 KB                                                                                                                                              |
+| Changelog entries                                        | CapyDB; notdocs; Meltemi; Entrolytics                                                                  | "Postgres 18, first class"; "The workspace fits a phone."; "An Outbox."; "Segments count their members."                                                                                                                                                  |
+| Calendar events                                          | mpath; MyRoomie; Press Hub; FairRent                                                                   | "Launch go/no-go" Summit Circle, Thu 11:00, 5 seats; viewing "Studio in Exarchia" Thu 18:30; "Series A · wave 1" embargo 08:00 CET; model retraining 1st and 15th, 03:30                                                                                  |
+| Search results / command palette                         | Moria; notdocs                                                                                         | `invoice ext:pdf modified:<30d` → Invoice-2026-09.pdf (Name), Re: invoice #4417.emlx (Name); notdocs "Search" spec, "Roadmap" page                                                                                                                        |
+| User and team menus                                      | notdocs organizations; CapyDB organization; Polaris workspace                                          | Katerina Vlachou · Owner · Launch desk; switch to Rentals GR, Aegean evening desk; plan badge "Team"                                                                                                                                                      |
+| Onboarding checklist                                     | CapyDB; notdocs starter; MyRoomie profile                                                              | Create a project · Copy the pooled connection string · Create a preview database. notdocs: Write the first spec · Connect an agent                                                                                                                        |
+| Comments and review threads                              | ErmisAI review; Polaris approvals; notdocs comments                                                    | Myrto Lekka: "Second source contradicts the yield figure; holding for the 14:00 update." Status `changes_requested` on "Market claim draft"                                                                                                               |
+| Inbox / mail list                                        | Entropost; Meltemi                                                                                     | "Type proofs for the spring catalogue" · 09:41 · unread; "Invoice #8841 - payment due Friday (€64.00)"                                                                                                                                                    |
+| Kanban board                                             | notdocs tasks; mpath Trail Markers; Nami board                                                         | Columns todo, doing, blocked, review, done with "Add login" (p1, doing)                                                                                                                                                                                   |
+| Status badges                                            | CapyDB project state; OpsisID outcome; Epafi duplicate                                                 | Ready, Paused, Backing up; approved, review, rejected; pending, auto merged                                                                                                                                                                               |
+| Progress and usage meters                                | Anasa credits; Entrolytics allowance; CapyDB storage                                                   | 320 of 400 credits; 71 % of 25,000 pageviews; 3.1 GiB of 10 GiB                                                                                                                                                                                           |
+| Timeline / activity feed                                 | Kumbatio demand ledger; FundDaddy activity                                                             | 08:41 Reply-all thread (41) · a decision · 40 min; "Moved to Meeting"                                                                                                                                                                                     |
+| Logo marquee ("teams that ship with")                    | The products themselves                                                                                | CapyDB, notdocs, MyRoomie, ErmisAI, Anasa, Entrolytics, Polaris, OpsisID (text wordmarks, no third-party logos)                                                                                                                                           |
+| Forms                                                    | MyRoomie listing; OpsisID session; FairRent request                                                    | Rent €420/month, size 14 m², rental type private room, furnishing furnished; purpose `rental_seeker`, country GR                                                                                                                                          |
+| Image placeholders and cards                             | MyRoomie floor plan; Anasa notes                                                                       | Flat shapes suggesting a floor plan or a note page, per the card brief                                                                                                                                                                                    |
+| Testimonials                                             | Avoid                                                                                                  | No quotes attributed to real or composed customers. Use a product fact instead ("Every project gets its own database cell").                                                                                                                              |
+| Energy or capacity controls                              | Kumbatio levels (Peak · Active · Steady · Low · Rest); Anasa (Full · Balanced · Quiet · Focus · Blank) | "Steady · 50"; never a percentage for wellbeing, never a battery for Nami                                                                                                                                                                                 |
 
 ---
 

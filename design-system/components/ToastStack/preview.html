@@ -1,52 +1,155 @@
 <!-- @dsCard group="Feedback" height=320 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ToastStack — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-frame { position: relative; overflow: hidden; width: 100%; height: 272px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--hover); }
-  .ax-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useEffect = React.useEffect;
+  <head>
+    <meta charset="utf-8" />
+    <title>ToastStack — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-frame {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 272px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--hover);
+      }
+      .ax-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useEffect = React.useEffect;
 
-  // Rendered under ToastStackProvider, so useToastStack() reaches the same queue as the ToastStack below.
-  function Controls() {
-    var api = A.useToastStack();
-    useEffect(function () {
-      // Seed a resting stack that stays put in the gallery.
-      api.toast({ id: 'seed-rate', type: 'warning', title: 'Pageviews at 71%', description: '17,750 of 25,000 used this month.', duration: Infinity });
-      api.toast({ id: 'seed-model', type: 'info', title: 'Weekly report ready', description: 'capydb.dev had 18,240 visitors this week.', duration: Infinity });
-      api.toast({ id: 'seed-deploy', type: 'success', title: 'Funnel saved', description: 'Visitors to converted: 847 of 12,847.', duration: Infinity });
-    }, []);
-    return h('div', { className: 'ax-bar' },
-      h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () {
-        api.toast({ type: 'success', title: 'Board saved', description: 'Shared with 4 members of the organization.' });
-      } }, 'Save board'),
-      h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () {
-        var id = api.toast({ type: 'loading', title: 'Exporting 2,980 pageviews' });
-        setTimeout(function () { api.update(id, { type: 'success', title: 'Export ready', description: 'top-pages-2026-10.csv · 1.2 MB' }); }, 1600);
-      } }, 'Export CSV'),
-      h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () {
-        api.toast({ type: 'info', title: 'Segment deleted', action: { label: 'Undo', onClick: function (id) { api.update(id, { type: 'success', title: 'Segment restored', action: undefined }); } } });
-      } }, 'Delete segment'),
-      h(A.Button, { size: 'sm', variant: 'ghost', disabled: api.count === 0, onClick: function () { api.dismiss(); } }, 'Clear all')
-    );
-  }
+      // Rendered under ToastStackProvider, so useToastStack() reaches the same queue as the ToastStack below.
+      function Controls() {
+        var api = A.useToastStack();
+        useEffect(function () {
+          // Seed a resting stack that stays put in the gallery.
+          api.toast({
+            id: "seed-rate",
+            type: "warning",
+            title: "Pageviews at 71%",
+            description: "17,750 of 25,000 used this month.",
+            duration: Infinity,
+          });
+          api.toast({
+            id: "seed-model",
+            type: "info",
+            title: "Weekly report ready",
+            description: "capydb.dev had 18,240 visitors this week.",
+            duration: Infinity,
+          });
+          api.toast({
+            id: "seed-deploy",
+            type: "success",
+            title: "Funnel saved",
+            description: "Visitors to converted: 847 of 12,847.",
+            duration: Infinity,
+          });
+        }, []);
+        return h(
+          "div",
+          { className: "ax-bar" },
+          h(
+            A.Button,
+            {
+              size: "sm",
+              variant: "secondary",
+              onClick: function () {
+                api.toast({
+                  type: "success",
+                  title: "Board saved",
+                  description: "Shared with 4 members of the organization.",
+                });
+              },
+            },
+            "Save board",
+          ),
+          h(
+            A.Button,
+            {
+              size: "sm",
+              variant: "secondary",
+              onClick: function () {
+                var id = api.toast({ type: "loading", title: "Exporting 2,980 pageviews" });
+                setTimeout(function () {
+                  api.update(id, {
+                    type: "success",
+                    title: "Export ready",
+                    description: "top-pages-2026-10.csv · 1.2 MB",
+                  });
+                }, 1600);
+              },
+            },
+            "Export CSV",
+          ),
+          h(
+            A.Button,
+            {
+              size: "sm",
+              variant: "secondary",
+              onClick: function () {
+                api.toast({
+                  type: "info",
+                  title: "Segment deleted",
+                  action: {
+                    label: "Undo",
+                    onClick: function (id) {
+                      api.update(id, { type: "success", title: "Segment restored", action: undefined });
+                    },
+                  },
+                });
+              },
+            },
+            "Delete segment",
+          ),
+          h(
+            A.Button,
+            {
+              size: "sm",
+              variant: "ghost",
+              disabled: api.count === 0,
+              onClick: function () {
+                api.dismiss();
+              },
+            },
+            "Clear all",
+          ),
+        );
+      }
 
-  function Demo() {
-    return h(A.ToastStackProvider, null,
-      h('div', { className: 'ax-frame' },
-        h(Controls),
-        h(A.ToastStack, { contained: true, position: 'bottom-right', hotkey: false })
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          A.ToastStackProvider,
+          null,
+          h(
+            "div",
+            { className: "ax-frame" },
+            h(Controls),
+            h(A.ToastStack, { contained: true, position: "bottom-right", hotkey: false }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

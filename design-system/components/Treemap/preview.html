@@ -1,49 +1,103 @@
 <!-- @dsCard group="Charts" height=528 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Treemap — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-panel { box-sizing: border-box; flex: 1 1 100%; min-width: 0; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  // MyRoomie listings in Greece by region and area; color is the median rent in €/month.
-  var data = { id: 'gr', label: 'Greece', children: [
-    { id: 'attica', label: 'Attica', children: [
-      { id: 'kypseli', label: 'Kypseli', value: 241, color: 390 },
-      { id: 'pangrati', label: 'Pangrati', value: 212, color: 420 },
-      { id: 'koukaki', label: 'Koukaki', value: 186, color: 470 },
-      { id: 'exarchia', label: 'Exarchia', value: 168, color: 410 },
-      { id: 'kolonaki', label: 'Kolonaki', value: 94, color: 560 }
-    ] },
-    { id: 'macedonia', label: 'Central Macedonia', children: [
-      { id: 'thessaloniki', label: 'Thessaloniki centre', value: 252, color: 330 },
-      { id: 'kalamaria', label: 'Kalamaria', value: 118, color: 350 },
-      { id: 'toumba', label: 'Toumba', value: 86, color: 300 }
-    ] },
-    { id: 'crete', label: 'Crete', children: [
-      { id: 'heraklion', label: 'Heraklion', value: 164, color: 360 },
-      { id: 'chania', label: 'Chania', value: 98, color: 390 },
-      { id: 'rethymno', label: 'Rethymno', value: 52, color: 340 },
-      { id: 'agios-nikolaos', label: 'Agios Nikolaos', value: 23, color: 370 }
-    ] },
-    { id: 'west', label: 'Western Greece', children: [
-      { id: 'patras', label: 'Patras', value: 121, color: 290 },
-      { id: 'agrinio', label: 'Agrinio', value: 24, color: 230 },
-      { id: 'pyrgos', label: 'Pyrgos', value: 12, color: 220 }
-    ] }
-  ] };
-  function listings(v) { return v.toLocaleString('en-US') + ' listings'; }
-  function Demo() {
-    return h('div', { className: 'ax-panel' },
-      h(A.Treemap, { data: data, label: 'MyRoomie listings by area', formatValue: listings, colorLabel: 'Median rent', formatColor: function (v) { return '€' + Math.round(v) + '/month'; }, height: 360 }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Treemap — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        flex: 1 1 100%;
+        min-width: 0;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // MyRoomie listings in Greece by region and area; color is the median rent in €/month.
+      var data = {
+        id: "gr",
+        label: "Greece",
+        children: [
+          {
+            id: "attica",
+            label: "Attica",
+            children: [
+              { id: "kypseli", label: "Kypseli", value: 241, color: 390 },
+              { id: "pangrati", label: "Pangrati", value: 212, color: 420 },
+              { id: "koukaki", label: "Koukaki", value: 186, color: 470 },
+              { id: "exarchia", label: "Exarchia", value: 168, color: 410 },
+              { id: "kolonaki", label: "Kolonaki", value: 94, color: 560 },
+            ],
+          },
+          {
+            id: "macedonia",
+            label: "Central Macedonia",
+            children: [
+              { id: "thessaloniki", label: "Thessaloniki centre", value: 252, color: 330 },
+              { id: "kalamaria", label: "Kalamaria", value: 118, color: 350 },
+              { id: "toumba", label: "Toumba", value: 86, color: 300 },
+            ],
+          },
+          {
+            id: "crete",
+            label: "Crete",
+            children: [
+              { id: "heraklion", label: "Heraklion", value: 164, color: 360 },
+              { id: "chania", label: "Chania", value: 98, color: 390 },
+              { id: "rethymno", label: "Rethymno", value: 52, color: 340 },
+              { id: "agios-nikolaos", label: "Agios Nikolaos", value: 23, color: 370 },
+            ],
+          },
+          {
+            id: "west",
+            label: "Western Greece",
+            children: [
+              { id: "patras", label: "Patras", value: 121, color: 290 },
+              { id: "agrinio", label: "Agrinio", value: 24, color: 230 },
+              { id: "pyrgos", label: "Pyrgos", value: 12, color: 220 },
+            ],
+          },
+        ],
+      };
+      function listings(v) {
+        return v.toLocaleString("en-US") + " listings";
+      }
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-panel" },
+          h(A.Treemap, {
+            data: data,
+            label: "MyRoomie listings by area",
+            formatValue: listings,
+            colorLabel: "Median rent",
+            formatColor: function (v) {
+              return "€" + Math.round(v) + "/month";
+            },
+            height: 360,
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -25,15 +25,10 @@ const TOKENS: StreamingToken[] = [
     .split(" ")
     .map((text) => ({ text })),
   { text: "", cite: true },
-  ..."The getting-started docs follow with 2,980 visitors."
-    .split(" ")
-    .map((text) => ({ text })),
+  ..."The getting-started docs follow with 2,980 visitors.".split(" ").map((text) => ({ text })),
 ];
 
-const FOLLOW_UPS = [
-  "Which pages lead on mobile",
-  "Compare capydb.dev and notdocs.dev visitors",
-];
+const FOLLOW_UPS = ["Which pages lead on mobile", "Compare capydb.dev and notdocs.dev visitors"];
 
 /* flat, neutral report marks drawn inline, so nothing loads from the network */
 const SOURCE_IMAGES = {
@@ -69,17 +64,32 @@ function SourceChip({ source }: { source?: StreamingSource }) {
         bg-inset pr-[3px] pl-[3px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline
         transition-colors duration-150 hover:bg-hover hover:text-ink"
     >
-      <ProvidedImage src={sourceImage(source)} alt="" width={12} height={12} className={cn("size-3 rounded-[3px]", avatarRing)} />
+      <ProvidedImage
+        src={sourceImage(source)}
+        alt=""
+        width={12}
+        height={12}
+        className={cn("size-3 rounded-[3px]", avatarRing)}
+      />
       <span>{source.domain}</span>
     </a>
   );
 }
 
 const ACTION_ICONS: React.ReactNode[] = [
-  <g key="copy"><rect x="9" y="9" width="12" height="12" rx="2.5" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></g>,
+  <g key="copy">
+    <rect x="9" y="9" width="12" height="12" rx="2.5" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </g>,
   <path key="retry" d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />,
-  <path key="up" d="M7 10v12M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z" />,
-  <path key="down" d="M17 14V2M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88z" />,
+  <path
+    key="up"
+    d="M7 10v12M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"
+  />,
+  <path
+    key="down"
+    d="M17 14V2M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88z"
+  />,
 ];
 
 export type StreamingLabels = {
@@ -131,10 +141,7 @@ export default function StreamingText({
       onDone?.();
       return;
     }
-    const t = setTimeout(
-      () => setCount((c) => (c >= content.length ? 0 : c + 1)),
-      done ? HOLD_MS : WORD_MS,
-    );
+    const t = setTimeout(() => setCount((c) => (c >= content.length ? 0 : c + 1)), done ? HOLD_MS : WORD_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count, done, loop]);
@@ -152,9 +159,7 @@ export default function StreamingText({
           ),
         )}
         {!done && (
-          <span
-            className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 animate-streaming-text-caret-in rounded-full bg-ink"
-          />
+          <span className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 animate-streaming-text-caret-in rounded-full bg-ink" />
         )}
       </p>
 
@@ -171,7 +176,16 @@ export default function StreamingText({
             className="flex size-6 items-center justify-center rounded-[6px] text-ink-3
               transition-colors duration-100 hover:bg-hover-2 hover:text-ink-2"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               {icon}
             </svg>
           </button>
@@ -216,8 +230,16 @@ export default function StreamingText({
                 rel="noreferrer"
                 className="group/source flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
               >
-                <ProvidedImage src={sourceImage(source)} alt="" width={16} height={16} className={cn("size-4 rounded-[4px]", avatarRing)} />
-                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-[280ms] after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">{source.name}</span>
+                <ProvidedImage
+                  src={sourceImage(source)}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className={cn("size-4 rounded-[4px]", avatarRing)}
+                />
+                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-[280ms] after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">
+                  {source.name}
+                </span>
                 <span className="ml-auto font-mono text-[10.5px] text-ink-3">{source.domain}</span>
               </a>
             ))}
@@ -242,7 +264,17 @@ export default function StreamingText({
               )}
               style={done ? { animationDelay: `${i * 90}ms` } : undefined}
             >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--ink-3)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0"
+              >
                 <path d="M9 10l-5 5 5 5" />
                 <path d="M20 4v7a4 4 0 0 1-4 4H4" />
               </svg>

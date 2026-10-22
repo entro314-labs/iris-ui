@@ -1,37 +1,84 @@
 <!-- @dsCard group="AI interface" height=339 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ApprovalCard — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
+  <head>
+    <meta charset="utf-8" />
+    <title>ApprovalCard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        background: var(--canvas);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-hairline);
+        padding: var(--space-6);
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
 
-  var story = { q: 'Which story should I draft first?', type: 'radio', options: ['Greek bond yields', 'ECB rate signals', 'Ferry strike'] };
-  var formats = { q: 'Which formats should I compose?', type: 'check', options: ['Quick brief', 'Full story', 'Digest block'] };
-  var signoff = { q: 'Who signs off before it runs?', type: 'radio', options: ['Desk editor', 'Managing editor', 'Editor-in-chief'] };
+      var story = {
+        q: "Which story should I draft first?",
+        type: "radio",
+        options: ["Greek bond yields", "ECB rate signals", "Ferry strike"],
+      };
+      var formats = {
+        q: "Which formats should I compose?",
+        type: "check",
+        options: ["Quick brief", "Full story", "Digest block"],
+      };
+      var signoff = {
+        q: "Who signs off before it runs?",
+        type: "radio",
+        options: ["Desk editor", "Managing editor", "Editor-in-chief"],
+      };
 
-  function Cell(label, child) {
-    return h('div', { className: 'ax-cell' },
-      h('div', { className: 'ax-label' }, label),
-      h('div', { className: 'ax-frame' }, child));
-  }
+      function Cell(label, child) {
+        return h(
+          "div",
+          { className: "ax-cell" },
+          h("div", { className: "ax-label" }, label),
+          h("div", { className: "ax-frame" }, child),
+        );
+      }
 
-  function Demo() {
-    return h(React.Fragment, null,
-      Cell('Single choice — picking an answer advances', h(A.ApprovalCard, { questions: [story, formats, signoff] })),
-      Cell('Multi-select — waits for Continue', h(A.ApprovalCard, { questions: [formats, story, signoff] }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          Cell(
+            "Single choice — picking an answer advances",
+            h(A.ApprovalCard, { questions: [story, formats, signoff] }),
+          ),
+          Cell("Multi-select — waits for Continue", h(A.ApprovalCard, { questions: [formats, story, signoff] })),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

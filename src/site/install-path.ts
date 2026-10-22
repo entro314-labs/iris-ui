@@ -10,6 +10,7 @@
  */
 export function installPath(file: string): string {
   const rel = file.replace(/^src\//, "");
-  for (const prefix of ["registry/components/", "registry/", "components/"]) if (rel.startsWith(prefix)) return `iris/${rel.slice(prefix.length)}`;
+  for (const prefix of ["registry/components/", "registry/", "components/"])
+    if (rel.startsWith(prefix)) return `iris/${rel.slice(prefix.length)}`;
   return `iris/${rel}`;
 }

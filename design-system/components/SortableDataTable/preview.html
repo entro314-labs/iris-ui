@@ -1,44 +1,86 @@
 <!-- @dsCard group="Data display" height=400 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>SortableDataTable — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var rows = [
-    { id: 'shop', name: 'shop', plan: 'Ship', state: 'Ready', storage: 4.2, connections: 18, limit: 30 },
-    { id: 'api', name: 'api', plan: 'Ship', state: 'Ready', storage: 2.6, connections: 11, limit: 30 },
-    { id: 'myroomie', name: 'myroomie', plan: 'Ship', state: 'Backing up', storage: 6.8, connections: 21, limit: 30 },
-    { id: 'blog', name: 'blog', plan: 'Vibe', state: 'Paused', storage: 0.3, connections: 0, limit: 15 },
-    { id: 'notdocs', name: 'notdocs', plan: 'Ship', state: 'Ready', storage: 3.1, connections: 12, limit: 30 }
-  ];
-  var tones = { 'Ready': 'success', 'Backing up': 'info', 'Paused': 'neutral' };
-  var columns = [
-    { key: 'name', label: 'Project', sortable: true },
-    { key: 'plan', label: 'Plan', sortable: true },
-    { key: 'state', label: 'State', sortable: true, render: function (v) { return h(A.Badge, { tone: tones[v], size: 'sm' }, v); } },
-    { key: 'storage', label: 'Storage', sortable: true, numeric: true, render: function (v) { return v.toFixed(1) + ' GiB'; } },
-    { key: 'connections', label: 'Connections', sortable: true, numeric: true, render: function (v, row) { return v + ' of ' + row.limit; } }
-  ];
-  function Demo() {
-    return h(A.SortableDataTable, {
-      rows: rows,
-      columns: columns,
-      rowKey: 'id',
-      caption: 'Projects',
-      defaultSort: { key: 'storage', direction: 'desc' },
-      selectable: true,
-      defaultSelectedKeys: ['api'],
-      itemName: { one: 'project', other: 'projects' }
-    });
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>SortableDataTable — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var rows = [
+        { id: "shop", name: "shop", plan: "Ship", state: "Ready", storage: 4.2, connections: 18, limit: 30 },
+        { id: "api", name: "api", plan: "Ship", state: "Ready", storage: 2.6, connections: 11, limit: 30 },
+        {
+          id: "myroomie",
+          name: "myroomie",
+          plan: "Ship",
+          state: "Backing up",
+          storage: 6.8,
+          connections: 21,
+          limit: 30,
+        },
+        { id: "blog", name: "blog", plan: "Vibe", state: "Paused", storage: 0.3, connections: 0, limit: 15 },
+        { id: "notdocs", name: "notdocs", plan: "Ship", state: "Ready", storage: 3.1, connections: 12, limit: 30 },
+      ];
+      var tones = { Ready: "success", "Backing up": "info", Paused: "neutral" };
+      var columns = [
+        { key: "name", label: "Project", sortable: true },
+        { key: "plan", label: "Plan", sortable: true },
+        {
+          key: "state",
+          label: "State",
+          sortable: true,
+          render: function (v) {
+            return h(A.Badge, { tone: tones[v], size: "sm" }, v);
+          },
+        },
+        {
+          key: "storage",
+          label: "Storage",
+          sortable: true,
+          numeric: true,
+          render: function (v) {
+            return v.toFixed(1) + " GiB";
+          },
+        },
+        {
+          key: "connections",
+          label: "Connections",
+          sortable: true,
+          numeric: true,
+          render: function (v, row) {
+            return v + " of " + row.limit;
+          },
+        },
+      ];
+      function Demo() {
+        return h(A.SortableDataTable, {
+          rows: rows,
+          columns: columns,
+          rowKey: "id",
+          caption: "Projects",
+          defaultSort: { key: "storage", direction: "desc" },
+          selectable: true,
+          defaultSelectedKeys: ["api"],
+          itemName: { one: "project", other: "projects" },
+        });
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -26,7 +26,9 @@ const THRESHOLD = Number(process.env.THRESHOLD || 0.002);
 const WAIT = Number(process.env.WAIT || 1500);
 const CARDS = "design-system/components";
 const OUT = "dist/visual";
-const cards = args.length ? args : fs.readdirSync(CARDS).filter((d) => fs.existsSync(path.join(CARDS, d, "preview.html")));
+const cards = args.length
+  ? args
+  : fs.readdirSync(CARDS).filter((d) => fs.existsSync(path.join(CARDS, d, "preview.html")));
 for (const dir of ["baseline", "current", "diff", "locks"]) fs.mkdirSync(path.join(OUT, dir), { recursive: true });
 
 /** Takes one of two browser slots, waiting while both are busy. Slots older than 15 minutes are treated as abandoned. */
@@ -48,7 +50,10 @@ async function acquireSlot() {
 
 function size(card) {
   const marker = fs.readFileSync(path.join(CARDS, card, "preview.html"), "utf8").split("\n", 1)[0] ?? "";
-  return { width: Number(/width=(\d+)/.exec(marker)?.[1] ?? 960), height: Number(/height=(\d+)/.exec(marker)?.[1] ?? 240) };
+  return {
+    width: Number(/width=(\d+)/.exec(marker)?.[1] ?? 960),
+    height: Number(/height=(\d+)/.exec(marker)?.[1] ?? 240),
+  };
 }
 
 function compare(name) {
@@ -56,7 +61,8 @@ function compare(name) {
   if (!fs.existsSync(basePath)) return { failed: true, note: "no baseline" };
   const a = PNG.sync.read(fs.readFileSync(basePath));
   const b = PNG.sync.read(fs.readFileSync(path.join(OUT, "current", name)));
-  if (a.width !== b.width || a.height !== b.height) return { failed: true, note: `size ${a.width}x${a.height} → ${b.width}x${b.height}` };
+  if (a.width !== b.width || a.height !== b.height)
+    return { failed: true, note: `size ${a.width}x${a.height} → ${b.width}x${b.height}` };
   const diff = new PNG({ width: a.width, height: a.height });
   const pixels = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
   const ratio = pixels / (a.width * a.height);
@@ -71,21 +77,34 @@ try {
   for (const card of cards) {
     const { width, height } = size(card);
     for (const theme of THEMES) {
-      const page = await browser.newPage({ viewport: { width, height: Math.max(height, 200) }, reducedMotion: "reduce" });
+      const page = await browser.newPage({
+        viewport: { width, height: Math.max(height, 200) },
+        reducedMotion: "reduce",
+      });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
-      page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text().slice(0, 300)}`); });
-      await page.goto(`${URL_BASE}/preview/${card}?theme=${theme}`, { waitUntil: "load" }).catch((e) => errors.push(`goto: ${e.message}`));
+      page.on("console", (m) => {
+        if (m.type() === "error") errors.push(`console: ${m.text().slice(0, 300)}`);
+      });
+      await page
+        .goto(`${URL_BASE}/preview/${card}?theme=${theme}`, { waitUntil: "load" })
+        .catch((e) => errors.push(`goto: ${e.message}`));
       await page.waitForTimeout(WAIT);
       const name = `${card}-${theme}.png`;
       const elements = await page.evaluate(() => document.body.querySelectorAll("*").length).catch(() => 0);
-      await page.screenshot({ path: path.join(OUT, mode === "baseline" ? "baseline" : "current", name), fullPage: true });
+      await page.screenshot({
+        path: path.join(OUT, mode === "baseline" ? "baseline" : "current", name),
+        fullPage: true,
+      });
       await page.close();
       const result = mode === "check" ? compare(name) : { failed: false, note: "saved" };
       const blank = elements < 6;
       const failed = errors.length > 0 || blank || result.failed;
       if (failed) failures++;
-      if (failed || process.env.VERBOSE) console.log(`${failed ? "FAIL" : "ok  "} ${card} [${theme}] ${result.note}${blank ? " BLANK" : ""}${errors.length ? `\n     ${[...new Set(errors)].slice(0, 3).join("\n     ")}` : ""}`);
+      if (failed || process.env.VERBOSE)
+        console.log(
+          `${failed ? "FAIL" : "ok  "} ${card} [${theme}] ${result.note}${blank ? " BLANK" : ""}${errors.length ? `\n     ${[...new Set(errors)].slice(0, 3).join("\n     ")}` : ""}`,
+        );
     }
   }
   await browser.close();

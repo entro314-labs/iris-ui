@@ -1,41 +1,77 @@
 <!-- @dsCard group="Data display" height=670 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>CommentThread — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-col { width: 460px; max-width: 100%; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var myrto = { id: 'myrto', name: 'Myrto Lekka' };
-  var nefeli = { id: 'nefeli', name: 'Nefeli Kontou' };
-  var stelios = { id: 'stelios', name: 'Stelios Antoniou' };
-  var ioanna = { id: 'ioanna', name: 'Ioanna Sarri' };
-  var comments = [
-    { id: 'c1', author: nefeli, createdAt: '2h',
-      body: 'Draft is on the desk. Signal 74, developing, with 2 conflicts on the yield figure from the second source.',
-      replies: [
-        { id: 'c2', author: stelios, createdAt: '1h', body: 'One source says 3.1 %, the other 3.4 %. @Myrto Lekka which one do we run?' },
-        { id: 'c3', author: myrto, createdAt: '45m', edited: true, body: 'Second source contradicts the yield figure; holding for the 14:00 update.' }
-      ] },
-    { id: 'c4', author: ioanna, createdAt: '20m', body: 'Fine to approve once the figure matches the ministry release.' }
-  ];
-  function Demo() {
-    return h('div', { className: 'ax-col' },
-      h(A.CommentThread, {
-        title: 'Greek bond yields story',
-        currentUser: myrto,
-        people: [myrto, nefeli, stelios, ioanna],
-        defaultComments: comments
-      })
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>CommentThread — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        width: 460px;
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var myrto = { id: "myrto", name: "Myrto Lekka" };
+      var nefeli = { id: "nefeli", name: "Nefeli Kontou" };
+      var stelios = { id: "stelios", name: "Stelios Antoniou" };
+      var ioanna = { id: "ioanna", name: "Ioanna Sarri" };
+      var comments = [
+        {
+          id: "c1",
+          author: nefeli,
+          createdAt: "2h",
+          body: "Draft is on the desk. Signal 74, developing, with 2 conflicts on the yield figure from the second source.",
+          replies: [
+            {
+              id: "c2",
+              author: stelios,
+              createdAt: "1h",
+              body: "One source says 3.1 %, the other 3.4 %. @Myrto Lekka which one do we run?",
+            },
+            {
+              id: "c3",
+              author: myrto,
+              createdAt: "45m",
+              edited: true,
+              body: "Second source contradicts the yield figure; holding for the 14:00 update.",
+            },
+          ],
+        },
+        {
+          id: "c4",
+          author: ioanna,
+          createdAt: "20m",
+          body: "Fine to approve once the figure matches the ministry release.",
+        },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-col" },
+          h(A.CommentThread, {
+            title: "Greek bond yields story",
+            currentUser: myrto,
+            people: [myrto, nefeli, stelios, ioanna],
+            defaultComments: comments,
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

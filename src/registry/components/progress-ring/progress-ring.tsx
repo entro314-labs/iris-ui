@@ -20,19 +20,9 @@ export function ProgressRing({
     accent: "var(--accent)",
   };
   return (
-    <span
-      className="relative inline-flex items-center justify-center"
-      style={{ width: size, height: size }}
-    >
+    <span className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90 absolute inset-0">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--line)"
-          strokeWidth={stroke}
-        />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -46,9 +36,7 @@ export function ProgressRing({
           style={{ transition: "stroke-dashoffset 400ms cubic-bezier(0.23,1,0.32,1)" }}
         />
       </svg>
-      <span className="relative text-[12px] font-semibold tabular-nums">
-        {children}
-      </span>
+      <span className="relative text-[12px] font-semibold tabular-nums">{children}</span>
     </span>
   );
 }

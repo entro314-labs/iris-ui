@@ -1,39 +1,102 @@
 <!-- @dsCard group="Inputs" height=304 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>BillingToggle — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
-  .ax-group { display: flex; flex-direction: column; gap: 10px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-plan { width: 300px; display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
-  .ax-plan-name { font: 600 14px/1.3 var(--font-body); color: var(--ink); }
-  .ax-plan-sub { font: 400 12.5px/1.45 var(--font-body); color: var(--ink-3); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function group(label, kids) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kids); }
-  function Demo() {
-    var a = useState('yearly'), period = a[0], setPeriod = a[1];
-    var b = useState('monthly'), p2 = b[0], setP2 = b[1];
-    var yearly = period === 'yearly';
-    return h(React.Fragment, null,
-      group('With a price that rolls', h('div', { className: 'ax-plan' },
-        h(A.BillingToggle, { value: period, onValueChange: setPeriod, options: [
-          { value: 'monthly', label: 'Monthly' },
-          { value: 'yearly', label: 'Yearly', badge: 'Save 33%', activeBadge: 'You save €19.89' }
-        ] }),
-        h('div', null, h('div', { className: 'ax-plan-name' }, 'Anasa Cloud'), h('div', { className: 'ax-plan-sub' }, '400 AI credits a month and 5 GiB of storage for your vault.')),
-        h(A.BillingPrice, { amount: yearly ? 3.33 : 4.99, was: yearly ? 4.99 : undefined, currency: '€', decimals: 2, period: yearly ? 'per month, billed yearly' : 'per month' })
-      )),
-      group('Default options, large', h(A.BillingToggle, { size: 'lg', value: p2, onValueChange: setP2 }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>BillingToggle — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: flex-start;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-plan {
+        width: 300px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-plan-name {
+        font: 600 14px/1.3 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-plan-sub {
+        font: 400 12.5px/1.45 var(--font-body);
+        color: var(--ink-3);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function group(label, kids) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kids);
+      }
+      function Demo() {
+        var a = useState("yearly"),
+          period = a[0],
+          setPeriod = a[1];
+        var b = useState("monthly"),
+          p2 = b[0],
+          setP2 = b[1];
+        var yearly = period === "yearly";
+        return h(
+          React.Fragment,
+          null,
+          group(
+            "With a price that rolls",
+            h(
+              "div",
+              { className: "ax-plan" },
+              h(A.BillingToggle, {
+                value: period,
+                onValueChange: setPeriod,
+                options: [
+                  { value: "monthly", label: "Monthly" },
+                  { value: "yearly", label: "Yearly", badge: "Save 33%", activeBadge: "You save €19.89" },
+                ],
+              }),
+              h(
+                "div",
+                null,
+                h("div", { className: "ax-plan-name" }, "Anasa Cloud"),
+                h("div", { className: "ax-plan-sub" }, "400 AI credits a month and 5 GiB of storage for your vault."),
+              ),
+              h(A.BillingPrice, {
+                amount: yearly ? 3.33 : 4.99,
+                was: yearly ? 4.99 : undefined,
+                currency: "€",
+                decimals: 2,
+                period: yearly ? "per month, billed yearly" : "per month",
+              }),
+            ),
+          ),
+          group("Default options, large", h(A.BillingToggle, { size: "lg", value: p2, onValueChange: setP2 })),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

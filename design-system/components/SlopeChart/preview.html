@@ -1,40 +1,82 @@
 <!-- @dsCard group="Charts" height=440 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>SlopeChart — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-panel { box-sizing: border-box; width: 560px; max-width: 100%; display: grid; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-  .ax-title { font: 500 14px/1.4 var(--font-body); color: var(--ink); }
-  .ax-sub { font: 400 12.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  // Cross-validated R² of each PropertyOS country model, July vs August 2026 training runs.
-  var models = [
-    { key: 'gr', label: 'Greece', start: 0.612, end: 0.678 },
-    { key: 'pl', label: 'Poland', start: 0.871, end: 0.862 },
-    { key: 'de', label: 'Germany', start: 0.961, end: 0.978 },
-    { key: 'pt', label: 'Portugal', start: 0.702, end: 0.655 },
-    { key: 'ie', label: 'Ireland', start: 0.523, end: 0.474 },
-    { key: 'nl', label: 'Netherlands', start: 0.948, end: 0.965 }
-  ];
-  function Demo() {
-    return h('div', { className: 'ax-panel' },
-      h('div', null,
-        h('div', { className: 'ax-title' }, 'Model fit by country'),
-        h('div', { className: 'ax-sub' }, 'Greece moved from fifth to fourth after the August retraining')),
-      h(A.SlopeChart, {
-        data: models, label: 'Cross-validated R² by country model', startLabel: 'Jul 2026', endLabel: 'Aug 2026',
-        highlightKey: 'gr', formatValue: function (v) { return v.toFixed(3); },
-        formatChange: function (c) { return (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(3); }
-      }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>SlopeChart — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        width: 560px;
+        max-width: 100%;
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-title {
+        font: 500 14px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-sub {
+        font: 400 12.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // Cross-validated R² of each PropertyOS country model, July vs August 2026 training runs.
+      var models = [
+        { key: "gr", label: "Greece", start: 0.612, end: 0.678 },
+        { key: "pl", label: "Poland", start: 0.871, end: 0.862 },
+        { key: "de", label: "Germany", start: 0.961, end: 0.978 },
+        { key: "pt", label: "Portugal", start: 0.702, end: 0.655 },
+        { key: "ie", label: "Ireland", start: 0.523, end: 0.474 },
+        { key: "nl", label: "Netherlands", start: 0.948, end: 0.965 },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-panel" },
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-title" }, "Model fit by country"),
+            h("div", { className: "ax-sub" }, "Greece moved from fifth to fourth after the August retraining"),
+          ),
+          h(A.SlopeChart, {
+            data: models,
+            label: "Cross-validated R² by country model",
+            startLabel: "Jul 2026",
+            endLabel: "Aug 2026",
+            highlightKey: "gr",
+            formatValue: function (v) {
+              return v.toFixed(3);
+            },
+            formatChange: function (c) {
+              return (c > 0 ? "+" : c < 0 ? "−" : "") + Math.abs(c).toFixed(3);
+            },
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

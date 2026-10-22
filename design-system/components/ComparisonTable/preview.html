@@ -1,49 +1,124 @@
 <!-- @dsCard group="Blocks" width=1200 height=1125 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ComparisonTable — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var columns = [
-    { id: 'notdocs', name: 'notdocs', caption: '€12/month on Solo', highlight: true },
-    { id: 'wiki', name: 'Wiki app', caption: 'Pages in its database' },
-    { id: 'git', name: 'Docs folder in git', caption: 'Files only' },
-    { id: 'tracker', name: 'Task tracker', caption: 'Issues only' }
-  ];
-  var sections = [
-    { id: 'documents', title: 'Documents', rows: [
-      { id: 'files', feature: 'Markdown files in your repo', values: { notdocs: true, wiki: false, git: true, tracker: false } },
-      { id: 'editor', feature: 'Web editor', hint: 'People edit pages without a code editor', values: { notdocs: true, wiki: true, git: false, tracker: true } },
-      { id: 'views', feature: 'Board, table and calendar views', values: { notdocs: true, wiki: { value: 'partial', note: 'Tables only' }, git: false, tracker: true } }
-    ] },
-    { id: 'agents', title: 'Agents', rows: [
-      { id: 'mcp', feature: 'Agents edit over MCP and a CLI', values: { notdocs: true, wiki: false, git: 'partial', tracker: { value: 'partial', note: 'Through an API' } } },
-      { id: 'history', feature: 'One history', hint: 'Nothing syncs, so people and agents share it', values: { notdocs: true, wiki: false, git: true, tracker: false } },
-      { id: 'search', feature: 'Semantic search', values: { notdocs: true, wiki: { value: 'partial', note: 'Paid plans' }, git: false, tracker: false } }
-    ] },
-    { id: 'sharing', title: 'Sharing', rows: [
-      { id: 'comments', feature: 'Comments', values: { notdocs: true, wiki: true, git: { value: 'partial', note: 'In pull requests' }, tracker: true } },
-      { id: 'site', feature: 'Public site', values: { notdocs: true, wiki: 'partial', git: { value: 'partial', note: 'Build it yourself' }, tracker: false } }
-    ] }
-  ];
-  function Demo() {
-    return h('div', { className: 'ax-frame' }, h(A.ComparisonTable, {
-      title: 'How notdocs compares',
-      description: 'Pages, tasks and decisions are markdown files in your repo, edited in a web UI and by coding agents.',
-      columns: columns,
-      sections: sections,
-      cta: { label: 'Start for free', doneLabel: 'Workspace created' }
-    }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ComparisonTable — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var columns = [
+        { id: "notdocs", name: "notdocs", caption: "€12/month on Solo", highlight: true },
+        { id: "wiki", name: "Wiki app", caption: "Pages in its database" },
+        { id: "git", name: "Docs folder in git", caption: "Files only" },
+        { id: "tracker", name: "Task tracker", caption: "Issues only" },
+      ];
+      var sections = [
+        {
+          id: "documents",
+          title: "Documents",
+          rows: [
+            {
+              id: "files",
+              feature: "Markdown files in your repo",
+              values: { notdocs: true, wiki: false, git: true, tracker: false },
+            },
+            {
+              id: "editor",
+              feature: "Web editor",
+              hint: "People edit pages without a code editor",
+              values: { notdocs: true, wiki: true, git: false, tracker: true },
+            },
+            {
+              id: "views",
+              feature: "Board, table and calendar views",
+              values: { notdocs: true, wiki: { value: "partial", note: "Tables only" }, git: false, tracker: true },
+            },
+          ],
+        },
+        {
+          id: "agents",
+          title: "Agents",
+          rows: [
+            {
+              id: "mcp",
+              feature: "Agents edit over MCP and a CLI",
+              values: {
+                notdocs: true,
+                wiki: false,
+                git: "partial",
+                tracker: { value: "partial", note: "Through an API" },
+              },
+            },
+            {
+              id: "history",
+              feature: "One history",
+              hint: "Nothing syncs, so people and agents share it",
+              values: { notdocs: true, wiki: false, git: true, tracker: false },
+            },
+            {
+              id: "search",
+              feature: "Semantic search",
+              values: { notdocs: true, wiki: { value: "partial", note: "Paid plans" }, git: false, tracker: false },
+            },
+          ],
+        },
+        {
+          id: "sharing",
+          title: "Sharing",
+          rows: [
+            {
+              id: "comments",
+              feature: "Comments",
+              values: { notdocs: true, wiki: true, git: { value: "partial", note: "In pull requests" }, tracker: true },
+            },
+            {
+              id: "site",
+              feature: "Public site",
+              values: {
+                notdocs: true,
+                wiki: "partial",
+                git: { value: "partial", note: "Build it yourself" },
+                tracker: false,
+              },
+            },
+          ],
+        },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-frame" },
+          h(A.ComparisonTable, {
+            title: "How notdocs compares",
+            description:
+              "Pages, tasks and decisions are markdown files in your repo, edited in a web UI and by coding agents.",
+            columns: columns,
+            sections: sections,
+            cta: { label: "Start for free", doneLabel: "Workspace created" },
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

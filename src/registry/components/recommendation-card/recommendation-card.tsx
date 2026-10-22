@@ -43,9 +43,7 @@ const OPTIONS: RecommendationOption[] = [
     key: "high",
     body: (
       <>
-        Move{" "}
-        <EntityChip name="shop" />{" "}
-        to Ship with <ValuePill tone="green">7-day restore</ValuePill>
+        Move <EntityChip name="shop" /> to Ship with <ValuePill tone="green">7-day restore</ValuePill>
       </>
     ),
     short: "Move shop to Ship · 7-day restore",
@@ -118,9 +116,7 @@ export default function RecommendationCard({
   return (
     <div className="w-full max-w-95 overflow-hidden rounded-card bg-surface shadow-card">
       <div className="p-3">
-        <span className="text-[14px] font-medium text-ink">
-          {t.title}
-        </span>
+        <span className="text-[14px] font-medium text-ink">{t.title}</span>
         <p
           key={active.key}
           className="mt-1.5 min-h-12 animate-recommendation-card-body-in text-[13px] leading-relaxed text-ink-2"
@@ -140,9 +136,7 @@ export default function RecommendationCard({
       >
         <div className="overflow-hidden">
           <div className="border-t border-line bg-surface px-2 py-2">
-            <p className="px-1.5 pb-1 text-[11px] font-medium text-ink-3">
-              {t.otherOptions}
-            </p>
+            <p className="px-1.5 pb-1 text-[11px] font-medium text-ink-3">{t.otherOptions}</p>
             {others.map(({ o, i }) => (
               <button
                 key={o.key}

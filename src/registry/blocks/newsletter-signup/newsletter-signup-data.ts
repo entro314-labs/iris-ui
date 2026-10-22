@@ -26,12 +26,17 @@ export interface NewsletterPublication {
   recent: NewsletterIssue[];
 }
 
-const story = (title: string, image: PhotoId, minutes: number): NewsletterStory => ({ title, image: photo(image).src, minutes });
+const story = (title: string, image: PhotoId, minutes: number): NewsletterStory => ({
+  title,
+  image: photo(image).src,
+  minutes,
+});
 
 export const newsletterCopy = {
   inline: {
     title: "Five minutes on humane work design, every Friday",
-    description: "One short essay and three notes on software that adapts to changing capacity, from the Kumbatio team.",
+    description:
+      "One short essay and three notes on software that adapts to changing capacity, from the Kumbatio team.",
   },
   card: {
     title: "Get the next letter on Friday",

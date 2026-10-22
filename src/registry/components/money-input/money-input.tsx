@@ -1,7 +1,23 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
-import type { ClipboardEvent as ReactClipboardEvent, FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type {
+  ClipboardEvent as ReactClipboardEvent,
+  FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import type { Transition, Variants } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
@@ -52,7 +68,15 @@ export interface MoneyInputProps {
 
 type Source = "type" | "chip" | "key" | "external";
 type Part = { key: string; char: string; ghost: boolean };
-type CurrencyInfo = { code: string; symbol: string; position: "prefix" | "suffix"; digits: number; name: string; whole: Intl.NumberFormat; full: Intl.NumberFormat };
+type CurrencyInfo = {
+  code: string;
+  symbol: string;
+  position: "prefix" | "suffix";
+  digits: number;
+  name: string;
+  whole: Intl.NumberFormat;
+  full: Intl.NumberFormat;
+};
 
 type Bezier = [number, number, number, number];
 const enterEase = [...motionTokens.ease.enter] as Bezier;
@@ -62,14 +86,18 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
 };
-const GLIDE = physical(.28, 0);
+const GLIDE = physical(0.28, 0);
 /** A sideways kick when a limit refuses the change: the amount strains toward the press and springs home. */
-const KICK = physical(.42, 0);
+const KICK = physical(0.42, 0);
 const MAX_INTEGER_DIGITS = 12;
 
 const subscribe = () => () => {};
 function useReducedFlag() {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   return !!useReducedMotion() && hydrated;
 }
 
@@ -78,15 +106,36 @@ function currencyInfo(code: string, locale: string): CurrencyInfo {
   const cacheKey = `${locale}:${code}`;
   const cached = infoCache.get(cacheKey);
   if (cached) return cached;
-  const full = new Intl.NumberFormat(locale, { style: "currency", currency: code, currencyDisplay: "narrowSymbol", numberingSystem: "latn" });
+  const full = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: code,
+    currencyDisplay: "narrowSymbol",
+    numberingSystem: "latn",
+  });
   const parts = full.formatToParts(1);
-  const symbolAt = parts.findIndex(part => part.type === "currency"), numberAt = parts.findIndex(part => part.type === "integer");
+  const symbolAt = parts.findIndex((part) => part.type === "currency"),
+    numberAt = parts.findIndex((part) => part.type === "integer");
   const digits = full.resolvedOptions().maximumFractionDigits ?? 2;
   let name = code;
-  try { name = new Intl.DisplayNames([locale], { type: "currency" }).of(code) ?? code; } catch { /* older engines keep the code */ }
+  try {
+    name = new Intl.DisplayNames([locale], { type: "currency" }).of(code) ?? code;
+  } catch {
+    /* older engines keep the code */
+  }
   const info: CurrencyInfo = {
-    code, symbol: parts[symbolAt]?.value ?? code, position: symbolAt < numberAt ? "prefix" : "suffix", digits, name: name.charAt(0).toUpperCase() + name.slice(1), full,
-    whole: new Intl.NumberFormat(locale, { style: "currency", currency: code, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0, numberingSystem: "latn" }),
+    code,
+    symbol: parts[symbolAt]?.value ?? code,
+    position: symbolAt < numberAt ? "prefix" : "suffix",
+    digits,
+    name: name.charAt(0).toUpperCase() + name.slice(1),
+    full,
+    whole: new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: code,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: 0,
+      numberingSystem: "latn",
+    }),
   };
   infoCache.set(cacheKey, info);
   return info;
@@ -94,7 +143,10 @@ function currencyInfo(code: string, locale: string): CurrencyInfo {
 
 function localeSymbols(locale: string) {
   const parts = new Intl.NumberFormat(locale, { numberingSystem: "latn" }).formatToParts(12345.6);
-  return { group: parts.find(part => part.type === "group")?.value ?? ",", decimal: parts.find(part => part.type === "decimal")?.value ?? "." };
+  return {
+    group: parts.find((part) => part.type === "group")?.value ?? ",",
+    decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
+  };
 }
 
 /* A draft is the amount as typed in a canonical form: digits with an optional ".", such as "1234.5". */
@@ -110,7 +162,9 @@ function fromMinor(minor: number | null | undefined, digits: number) {
   return digits ? `${text.slice(0, text.length - digits)}.${text.slice(text.length - digits)}` : text;
 }
 /** Settles a draft the way it will be read back: fraction padded to the currency, leading zeros gone. */
-function settle(draft: string, digits: number) { return draft ? fromMinor(toMinor(draft, digits), digits) : ""; }
+function settle(draft: string, digits: number) {
+  return draft ? fromMinor(toMinor(draft, digits), digits) : "";
+}
 /** Carries an amount across currencies with different minor units, keeping the major amount. */
 function convertDraft(draft: string, digits: number) {
   if (!draft) return "";
@@ -119,7 +173,9 @@ function convertDraft(draft: string, digits: number) {
   return fraction === undefined ? whole : `${whole}.${fraction.slice(0, digits)}`;
 }
 
-function groupInteger(whole: string, group: string) { return whole.replace(/\B(?=(\d{3})+(?!\d))/g, group); }
+function groupInteger(whole: string, group: string) {
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, group);
+}
 function displayOf(draft: string, symbols: { group: string; decimal: string }) {
   if (!draft) return "";
   const [whole = "", fraction] = draft.split(".");
@@ -139,7 +195,12 @@ function partsOf(draft: string, digits: number, symbols: { group: string; decima
   });
   if (digits) {
     parts.push({ key: "d", char: symbols.decimal, ghost: fraction === undefined });
-    for (let index = 0; index < digits; index++) parts.push({ key: `f${index}`, char: fraction?.[index] ?? "0", ghost: fraction === undefined || index >= fraction.length });
+    for (let index = 0; index < digits; index++)
+      parts.push({
+        key: `f${index}`,
+        char: fraction?.[index] ?? "0",
+        ghost: fraction === undefined || index >= fraction.length,
+      });
   }
   return parts;
 }
@@ -150,26 +211,86 @@ const column: Variants = {
   center: { width: "auto", opacity: 1, transition: { width: spring.morph, opacity: { duration: duration.fast } } },
   exit: { width: 0, opacity: 0, transition: { width: spring.smooth, opacity: { duration: duration.instant } } },
 };
-const columnCut: Variants = { enter: { width: "auto", opacity: 1 }, center: { width: "auto", opacity: 1, transition: { duration: 0 } }, exit: { width: 0, opacity: 0, transition: { duration: 0 } } };
-const glyph: Variants = {
-  enter: (dir: number) => ({ y: `${dir * .55}em`, opacity: 0, filter: `blur(${blur.soft}px)` }),
-  center: { y: 0, opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: { y: spring.snappy, opacity: { duration: duration.fast, ease: enterEase }, filter: { duration: duration.exit, ease: enterEase } } },
-  exit: (dir: number) => ({ y: `${dir * -.55}em`, opacity: 0, filter: `blur(${blur.subtle}px)`, transition: { duration: duration.instant, ease: standardEase } }),
+const columnCut: Variants = {
+  enter: { width: "auto", opacity: 1 },
+  center: { width: "auto", opacity: 1, transition: { duration: 0 } },
+  exit: { width: 0, opacity: 0, transition: { duration: 0 } },
 };
-const glyphCut: Variants = { enter: { y: 0, opacity: 1, filter: "none" }, center: { y: 0, opacity: 1, filter: "none", transition: { duration: 0 } }, exit: { opacity: 0, transition: { duration: 0 } } };
-const glyphFade: Variants = { enter: { y: 0, opacity: 0, filter: "none" }, center: { y: 0, opacity: 1, filter: "none", transition: { duration: duration.instant } }, exit: { opacity: 0, transition: { duration: 0 } } };
+const glyph: Variants = {
+  enter: (dir: number) => ({ y: `${dir * 0.55}em`, opacity: 0, filter: `blur(${blur.soft}px)` }),
+  center: {
+    y: 0,
+    opacity: 1,
+    filter: "blur(0px)",
+    transitionEnd: { filter: "none" },
+    transition: {
+      y: spring.snappy,
+      opacity: { duration: duration.fast, ease: enterEase },
+      filter: { duration: duration.exit, ease: enterEase },
+    },
+  },
+  exit: (dir: number) => ({
+    y: `${dir * -0.55}em`,
+    opacity: 0,
+    filter: `blur(${blur.subtle}px)`,
+    transition: { duration: duration.instant, ease: standardEase },
+  }),
+};
+const glyphCut: Variants = {
+  enter: { y: 0, opacity: 1, filter: "none" },
+  center: { y: 0, opacity: 1, filter: "none", transition: { duration: 0 } },
+  exit: { opacity: 0, transition: { duration: 0 } },
+};
+const glyphFade: Variants = {
+  enter: { y: 0, opacity: 0, filter: "none" },
+  center: { y: 0, opacity: 1, filter: "none", transition: { duration: duration.instant } },
+  exit: { opacity: 0, transition: { duration: 0 } },
+};
 
-function Glyphs({ parts, direction, instant, reduced }: { parts: Part[]; direction: number; instant: boolean; reduced: boolean }) {
+function Glyphs({
+  parts,
+  direction,
+  instant,
+  reduced,
+}: {
+  parts: Part[];
+  direction: number;
+  instant: boolean;
+  reduced: boolean;
+}) {
   const columnVariants = instant || reduced ? columnCut : column;
   const glyphVariants = instant ? glyphCut : reduced ? glyphFade : glyph;
-  return <AnimatePresence initial={false} custom={direction}>
-    {parts.map(part => <motion.span key={part.key} className="relative inline-block overflow-x-visible overflow-y-clip [--feather:.18em] -my-(--feather) py-(--feather) [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.4),#000_calc(100%_-_var(--feather)_*_1.4),transparent)] transition-[color] duration-standard ease-standard data-ghost:text-[color-mix(in_oklab,var(--ink-3)_55%,transparent)] motion-reduce:duration-0" data-ghost={part.ghost || undefined} custom={direction} variants={columnVariants} initial="enter" animate="center" exit="exit">
-      <span className="invisible whitespace-pre">{part.char}</span>
-      <AnimatePresence initial={false} custom={direction}>
-        <motion.span key={part.char} className="absolute inset-x-0 inset-y-(--feather) text-center whitespace-pre" custom={direction} variants={glyphVariants} initial="enter" animate="center" exit="exit">{part.char}</motion.span>
-      </AnimatePresence>
-    </motion.span>)}
-  </AnimatePresence>;
+  return (
+    <AnimatePresence initial={false} custom={direction}>
+      {parts.map((part) => (
+        <motion.span
+          key={part.key}
+          className="relative inline-block overflow-x-visible overflow-y-clip [--feather:.18em] -my-(--feather) py-(--feather) [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.4),#000_calc(100%_-_var(--feather)_*_1.4),transparent)] transition-[color] duration-standard ease-standard data-ghost:text-[color-mix(in_oklab,var(--ink-3)_55%,transparent)] motion-reduce:duration-0"
+          data-ghost={part.ghost || undefined}
+          custom={direction}
+          variants={columnVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+        >
+          <span className="invisible whitespace-pre">{part.char}</span>
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.span
+              key={part.char}
+              className="absolute inset-x-0 inset-y-(--feather) text-center whitespace-pre"
+              custom={direction}
+              variants={glyphVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            >
+              {part.char}
+            </motion.span>
+          </AnimatePresence>
+        </motion.span>
+      ))}
+    </AnimatePresence>
+  );
 }
 
 /** The currency symbol swaps with a short roll while its slot springs to the new width. */
@@ -181,27 +302,48 @@ function SymbolSlot({ symbol, reduced }: { symbol: string; reduced: boolean }) {
     const node = sizerRef.current;
     if (!node || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => {
-      if (!measured.current || reduced) width.jump(node.offsetWidth); else animate(width, node.offsetWidth, spring.morph);
+      if (!measured.current || reduced) width.jump(node.offsetWidth);
+      else animate(width, node.offsetWidth, spring.morph);
       measured.current = true;
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  return <motion.span className="relative mr-[.06em] inline-block whitespace-pre text-ink-2 last:mr-0 last:ml-[.18em]" style={{ width }} aria-hidden="true">
-    <span ref={sizerRef} className="invisible absolute top-0 left-0 whitespace-pre">{symbol}</span>
-    <AnimatePresence initial={false} mode="popLayout">
-      <motion.span key={symbol} className="inline-block whitespace-pre" initial={reduced ? { opacity: 0 } : { opacity: 0, y: ".4em", filter: `blur(${blur.soft}px)` }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: reduced ? 0 : "-.3em", transition: { duration: duration.instant } }}
-        transition={reduced ? { duration: duration.instant } : { y: spring.snappy, opacity: { duration: duration.fast }, filter: { duration: duration.exit } }}>{symbol}</motion.span>
-    </AnimatePresence>
-  </motion.span>;
+  return (
+    <motion.span
+      className="relative mr-[.06em] inline-block whitespace-pre text-ink-2 last:mr-0 last:ml-[.18em]"
+      style={{ width }}
+      aria-hidden="true"
+    >
+      <span ref={sizerRef} className="invisible absolute top-0 left-0 whitespace-pre">
+        {symbol}
+      </span>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={symbol}
+          className="inline-block whitespace-pre"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: ".4em", filter: `blur(${blur.soft}px)` }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: reduced ? 0 : "-.3em", transition: { duration: duration.instant } }}
+          transition={
+            reduced
+              ? { duration: duration.instant }
+              : { y: spring.snappy, opacity: { duration: duration.fast }, filter: { duration: duration.exit } }
+          }
+        >
+          {symbol}
+        </motion.span>
+      </AnimatePresence>
+    </motion.span>
+  );
 }
 
 const isSignificant = (char: string, decimal: string) => /\d/.test(char) || char === decimal;
 function positionAfter(text: string, count: number, decimal: string) {
   if (count <= 0) return 0;
   let seen = 0;
-  for (let index = 0; index < text.length; index++) if (isSignificant(text[index]!, decimal) && ++seen === count) return index + 1;
+  for (let index = 0; index < text.length; index++)
+    if (isSignificant(text[index]!, decimal) && ++seen === count) return index + 1;
   return text.length;
 }
 
@@ -210,15 +352,38 @@ function positionAfter(text: string, count: number, decimal: string) {
  * so the amount never changes width when it settles, long amounts scale down to fit instead of scrolling, and quick add chips
  * and arrow keys roll the digits. The value comes out in minor units, so $12.50 is 1250.
  */
-export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function MoneyInput({
-  label, hideLabel = false, value, defaultValue = null, onValueChange, currency: currencyProp, defaultCurrency = "USD", onCurrencyChange,
-  currencies = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "INR"], min, max, quickAdd = [10, 50, 100], step: stepProp, locale = "en-US",
-  description, error, disabled = false, name, id, className, onBlur,
-}, forwardedRef) {
+export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function MoneyInput(
+  {
+    label,
+    hideLabel = false,
+    value,
+    defaultValue = null,
+    onValueChange,
+    currency: currencyProp,
+    defaultCurrency = "USD",
+    onCurrencyChange,
+    currencies = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "INR"],
+    min,
+    max,
+    quickAdd = [10, 50, 100],
+    step: stepProp,
+    locale = "en-US",
+    description,
+    error,
+    disabled = false,
+    name,
+    id,
+    className,
+    onBlur,
+  },
+  forwardedRef,
+) {
   const reduced = useReducedFlag();
   const uid = useId();
   const inputId = id ?? `${uid}-amount`;
-  const hintId = `${inputId}-hint`, errorId = `${inputId}-error`, rangeId = `${inputId}-range`;
+  const hintId = `${inputId}-hint`,
+    errorId = `${inputId}-error`,
+    rangeId = `${inputId}-range`;
 
   const [innerCurrency, setInnerCurrency] = useState(defaultCurrency);
   const code = currencyProp ?? innerCurrency;
@@ -251,9 +416,14 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   useImperativeHandle(forwardedRef, () => inputRef.current as HTMLInputElement);
   const pendingCaret = useRef<number | null>(null);
   const latest = useRef({ minor, draft });
-  useLayoutEffect(() => { latest.current = { minor, draft }; });
+  useLayoutEffect(() => {
+    latest.current = { minor, draft };
+  });
 
-  const money = useCallback((amount: number | null) => amount === null ? "" : info.full.format(amount / pow10(info.digits)), [info]);
+  const money = useCallback(
+    (amount: number | null) => (amount === null ? "" : info.full.format(amount / pow10(info.digits))),
+    [info],
+  );
   const display = displayOf(draft, symbols);
   const parts = useMemo(() => partsOf(draft, info.digits, symbols), [draft, info.digits, symbols]);
 
@@ -264,14 +434,18 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   useEffect(() => () => window.clearTimeout(flashTimer.current), []);
   function refuse(toward: 1 | -1, limit: number) {
     if (!reduced) animate(bumpX, 0, { ...KICK, velocity: toward * 160 });
-    setLimitFlash(count => count + 1);
+    setLimitFlash((count) => count + 1);
     window.clearTimeout(flashTimer.current);
     flashTimer.current = window.setTimeout(() => setLimitFlash(0), 1400);
     setAnnouncement(`${toward > 0 ? "Maximum" : "Minimum"} is ${money(limit)}`);
   }
 
   function emit(nextMinor: number | null, nextInfo = info) {
-    onValueChange?.(nextMinor, { currency: nextInfo.code, major: nextMinor === null ? null : nextMinor / pow10(nextInfo.digits), formatted: nextMinor === null ? "" : nextInfo.full.format(nextMinor / pow10(nextInfo.digits)) });
+    onValueChange?.(nextMinor, {
+      currency: nextInfo.code,
+      major: nextMinor === null ? null : nextMinor / pow10(nextInfo.digits),
+      formatted: nextMinor === null ? "" : nextInfo.full.format(nextMinor / pow10(nextInfo.digits)),
+    });
   }
 
   function setAmount(nextDraft: string, nextSource: Source) {
@@ -288,12 +462,17 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
 
   /** Reads what the input holds into a draft and counts the digits and decimal before the caret, so the caret can return to the same spot. */
   function sanitize(raw: string, caret: number) {
-    let out = "", before = 0, dot = false;
+    let out = "",
+      before = 0,
+      dot = false;
     for (let index = 0; index < raw.length; index++) {
       const char = raw[index]!;
       let kept = "";
       if (/\d/.test(char)) kept = char;
-      else if ((char === symbols.decimal || (char === "." && symbols.group !== ".")) && info.digits > 0 && !dot) { kept = "."; dot = true; }
+      else if ((char === symbols.decimal || (char === "." && symbols.group !== ".")) && info.digits > 0 && !dot) {
+        kept = ".";
+        dot = true;
+      }
       if (!kept) continue;
       out += kept;
       if (index < caret) before++;
@@ -301,11 +480,17 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     const pieces = out.split(".");
     let whole = pieces[0]!;
     const fraction = pieces[1];
-    const stripped = whole.length - (whole.replace(/^0+/, "").length);
+    const stripped = whole.length - whole.replace(/^0+/, "").length;
     whole = whole.replace(/^0+/, "");
     let shift = -Math.min(stripped, before);
-    if (fraction !== undefined && !whole) { whole = "0"; shift += 1; }
-    if (fraction === undefined && !whole && stripped) { whole = "0"; shift += 1; }
+    if (fraction !== undefined && !whole) {
+      whole = "0";
+      shift += 1;
+    }
+    if (fraction === undefined && !whole && stripped) {
+      whole = "0";
+      shift += 1;
+    }
     if (fraction !== undefined && fraction.length > info.digits) return null;
     if (whole.length > MAX_INTEGER_DIGITS) return null;
     return { draft: fraction !== undefined ? `${whole}.${fraction}` : whole, before: Math.max(0, before + shift) };
@@ -314,7 +499,17 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   function applyRaw(raw: string, caret: number) {
     const result = sanitize(raw, caret);
     // A refused keystroke keeps the caret where it was: one significant character before where the browser left it.
-    if (!result) { pendingCaret.current = Math.max(0, raw.slice(0, caret).split("").filter(char => isSignificant(char, symbols.decimal) || char === ".").length - 1); rerender(); return; }
+    if (!result) {
+      pendingCaret.current = Math.max(
+        0,
+        raw
+          .slice(0, caret)
+          .split("")
+          .filter((char) => isSignificant(char, symbols.decimal) || char === ".").length - 1,
+      );
+      rerender();
+      return;
+    }
     const nextMinor = toMinor(result.draft, info.digits);
     if (max !== undefined && nextMinor !== null && nextMinor > max) {
       pendingCaret.current = Math.max(0, result.before - 1);
@@ -327,7 +522,8 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   }
 
   useLayoutEffect(() => {
-    const input = inputRef.current, count = pendingCaret.current;
+    const input = inputRef.current,
+      count = pendingCaret.current;
     pendingCaret.current = null;
     if (!input || count === null || document.activeElement !== input) return;
     const position = positionAfter(input.value, count, symbols.decimal);
@@ -343,12 +539,23 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
       nudge(amount, "key");
       return;
     }
-    if (event.key === "Enter") { setDraft(settle(draft, info.digits)); pendingCaret.current = Number.MAX_SAFE_INTEGER; return; }
-    const start = input.selectionStart ?? 0, end = input.selectionEnd ?? 0;
+    if (event.key === "Enter") {
+      setDraft(settle(draft, info.digits));
+      pendingCaret.current = Number.MAX_SAFE_INTEGER;
+      return;
+    }
+    const start = input.selectionStart ?? 0,
+      end = input.selectionEnd ?? 0;
     if (start !== end || event.metaKey || event.ctrlKey || event.altKey) return;
     // Deleting a group separator deletes the digit before it instead of doing nothing.
-    if (event.key === "Backspace" && start > 1 && input.value[start - 1] === symbols.group) { event.preventDefault(); applyRaw(input.value.slice(0, start - 2) + input.value.slice(start - 1), start - 2); }
-    if (event.key === "Delete" && input.value[start] === symbols.group) { event.preventDefault(); applyRaw(input.value.slice(0, start + 1) + input.value.slice(start + 2), start); }
+    if (event.key === "Backspace" && start > 1 && input.value[start - 1] === symbols.group) {
+      event.preventDefault();
+      applyRaw(input.value.slice(0, start - 2) + input.value.slice(start - 1), start - 2);
+    }
+    if (event.key === "Delete" && input.value[start] === symbols.group) {
+      event.preventDefault();
+      applyRaw(input.value.slice(0, start + 1) + input.value.slice(start + 2), start);
+    }
   }
 
   function onPaste(event: ReactClipboardEvent<HTMLInputElement>) {
@@ -361,9 +568,10 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     const pasted = match && info.digits ? `${whole}.${match[1]}` : whole;
     if (!/\d/.test(pasted)) return;
     const input = event.currentTarget;
-    const start = input.selectionStart ?? 0, end = input.selectionEnd ?? 0;
+    const start = input.selectionStart ?? 0,
+      end = input.selectionEnd ?? 0;
     const inserted = pasted.replace(".", symbols.decimal);
-    const replaceAll = start === 0 && end === input.value.length || !input.value;
+    const replaceAll = (start === 0 && end === input.value.length) || !input.value;
     const raw = replaceAll ? inserted : input.value.slice(0, start) + inserted + input.value.slice(end);
     applyRaw(raw, replaceAll ? raw.length : start + inserted.length);
   }
@@ -372,10 +580,24 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
 
   function nudge(amount: number, nextSource: Source) {
     const from = latest.current.minor ?? 0;
-    const floor = min ?? 0, ceiling = max ?? Number.MAX_SAFE_INTEGER;
+    const floor = min ?? 0,
+      ceiling = max ?? Number.MAX_SAFE_INTEGER;
     let next = from + amount;
-    if (next > ceiling) { if (from >= ceiling) { refuse(1, ceiling); return; } next = ceiling; refuse(1, ceiling); }
-    if (next < floor) { if (from <= floor && latest.current.minor !== null) { refuse(-1, floor); return; } next = floor; }
+    if (next > ceiling) {
+      if (from >= ceiling) {
+        refuse(1, ceiling);
+        return;
+      }
+      next = ceiling;
+      refuse(1, ceiling);
+    }
+    if (next < floor) {
+      if (from <= floor && latest.current.minor !== null) {
+        refuse(-1, floor);
+        return;
+      }
+      next = floor;
+    }
     pendingCaret.current = Number.MAX_SAFE_INTEGER;
     setAmount(fromMinor(next, info.digits), nextSource);
   }
@@ -386,17 +608,21 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   const groupRef = useRef<HTMLDivElement>(null);
   const scale = useMotionValue(1);
   useLayoutEffect(() => {
-    const wrap = wrapRef.current, group = groupRef.current;
+    const wrap = wrapRef.current,
+      group = groupRef.current;
     if (!wrap || !group || typeof ResizeObserver === "undefined") return;
     let first = true;
     const fit = () => {
-      const natural = group.offsetWidth, room = wrap.clientWidth;
+      const natural = group.offsetWidth,
+        room = wrap.clientWidth;
       const next = natural > 0 && room > 0 ? Math.min(1, room / natural) : 1;
-      if (first || reduced) scale.jump(next); else animate(scale, next, spring.smooth);
+      if (first || reduced) scale.jump(next);
+      else animate(scale, next, spring.smooth);
       first = false;
     };
     const observer = new ResizeObserver(fit);
-    observer.observe(wrap); observer.observe(group);
+    observer.observe(wrap);
+    observer.observe(group);
     return () => observer.disconnect();
   }, [reduced, scale]);
 
@@ -408,24 +634,46 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   const listRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef(new Map<string, HTMLElement>());
-  const options = useMemo(() => currencies.map(entry => currencyInfo(entry, locale)), [currencies, locale]);
+  const options = useMemo(() => currencies.map((entry) => currencyInfo(entry, locale)), [currencies, locale]);
   const canSwitch = options.length > 1;
 
-  const openMenu = () => { if (disabled) return; setActiveCode(code); setMenuOpen(true); };
-  const closeMenu = useCallback((focusButton: boolean) => { setMenuOpen(false); if (focusButton) menuButtonRef.current?.focus({ preventScroll: true }); }, []);
-  useLayoutEffect(() => { if (menuOpen) listRef.current?.focus({ preventScroll: true }); }, [menuOpen]);
+  const openMenu = () => {
+    if (disabled) return;
+    setActiveCode(code);
+    setMenuOpen(true);
+  };
+  const closeMenu = useCallback((focusButton: boolean) => {
+    setMenuOpen(false);
+    if (focusButton) menuButtonRef.current?.focus({ preventScroll: true });
+  }, []);
+  useLayoutEffect(() => {
+    if (menuOpen) listRef.current?.focus({ preventScroll: true });
+  }, [menuOpen]);
   useEffect(() => {
     if (!menuOpen) return;
-    const down = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) closeMenu(false); };
+    const down = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) closeMenu(false);
+    };
     document.addEventListener("pointerdown", down);
     return () => document.removeEventListener("pointerdown", down);
   }, [closeMenu, menuOpen]);
 
-  const hy = useMotionValue(0), hh = useMotionValue(0), ho = useMotionValue(0);
+  const hy = useMotionValue(0),
+    hh = useMotionValue(0),
+    ho = useMotionValue(0);
   useLayoutEffect(() => {
     const node = menuOpen ? optionRefs.current.get(activeCode) : undefined;
-    if (!node) { ho.jump(0); return; }
-    if (ho.get() < .05 || reduced) { hy.jump(node.offsetTop); hh.jump(node.offsetHeight); } else { animate(hy, node.offsetTop, GLIDE); animate(hh, node.offsetHeight, GLIDE); }
+    if (!node) {
+      ho.jump(0);
+      return;
+    }
+    if (ho.get() < 0.05 || reduced) {
+      hy.jump(node.offsetTop);
+      hh.jump(node.offsetHeight);
+    } else {
+      animate(hy, node.offsetTop, GLIDE);
+      animate(hh, node.offsetHeight, GLIDE);
+    }
     ho.jump(1);
     node.scrollIntoView?.({ block: "nearest" });
   }, [activeCode, hh, ho, hy, menuOpen, reduced]);
@@ -433,7 +681,9 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   function chooseCurrency(next: CurrencyInfo) {
     closeMenu(true);
     if (next.code === code) return;
-    const nextDraft = focused ? convertDraft(draft, next.digits) : settle(convertDraft(draft, next.digits), next.digits);
+    const nextDraft = focused
+      ? convertDraft(draft, next.digits)
+      : settle(convertDraft(draft, next.digits), next.digits);
     const nextMinor = toMinor(nextDraft, next.digits);
     if (currencyProp === undefined) setInnerCurrency(next.code);
     onCurrencyChange?.(next.code);
@@ -446,122 +696,360 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
 
   const typeahead = useRef({ buffer: "", at: 0 });
   function onMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const at = options.findIndex(option => option.code === activeCode);
-    const go = (index: number) => { event.preventDefault(); setActiveCode(options[Math.max(0, Math.min(options.length - 1, index))]!.code); };
+    const at = options.findIndex((option) => option.code === activeCode);
+    const go = (index: number) => {
+      event.preventDefault();
+      setActiveCode(options[Math.max(0, Math.min(options.length - 1, index))]!.code);
+    };
     switch (event.key) {
-      case "ArrowDown": go(at + 1); return;
-      case "ArrowUp": go(at - 1); return;
-      case "Home": go(0); return;
-      case "End": go(options.length - 1); return;
-      case "Enter": case " ": event.preventDefault(); if (options[at]) chooseCurrency(options[at]); return;
-      case "Escape": event.preventDefault(); event.stopPropagation(); closeMenu(true); return;
-      case "Tab": closeMenu(false); return;
+      case "ArrowDown":
+        go(at + 1);
+        return;
+      case "ArrowUp":
+        go(at - 1);
+        return;
+      case "Home":
+        go(0);
+        return;
+      case "End":
+        go(options.length - 1);
+        return;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        if (options[at]) chooseCurrency(options[at]);
+        return;
+      case "Escape":
+        event.preventDefault();
+        event.stopPropagation();
+        closeMenu(true);
+        return;
+      case "Tab":
+        closeMenu(false);
+        return;
     }
     if (event.key.length === 1 && /\w/.test(event.key)) {
-      const now = performance.now(), state = typeahead.current;
+      const now = performance.now(),
+        state = typeahead.current;
       state.buffer = now - state.at > 600 ? event.key.toLowerCase() : state.buffer + event.key.toLowerCase();
       state.at = now;
-      const hit = options.find(option => option.code.toLowerCase().startsWith(state.buffer) || option.name.toLowerCase().startsWith(state.buffer));
-      if (hit) { event.preventDefault(); setActiveCode(hit.code); }
+      const hit = options.find(
+        (option) =>
+          option.code.toLowerCase().startsWith(state.buffer) || option.name.toLowerCase().startsWith(state.buffer),
+      );
+      if (hit) {
+        event.preventDefault();
+        setActiveCode(hit.code);
+      }
     }
   }
 
   /* ---------------------------------------------- Messages ---------------------------------------------- */
 
-  const range = min !== undefined && max !== undefined ? `${money(min)} to ${money(max)}` : max !== undefined ? `Up to ${money(max)}` : min !== undefined ? `At least ${money(min)}` : "";
+  const range =
+    min !== undefined && max !== undefined
+      ? `${money(min)} to ${money(max)}`
+      : max !== undefined
+        ? `Up to ${money(max)}`
+        : min !== undefined
+          ? `At least ${money(min)}`
+          : "";
   const outOfRange = minor !== null && ((min !== undefined && minor < min) || (max !== undefined && minor > max));
   const belowMin = minor !== null && min !== undefined && minor < min;
-  const builtIn = touched && !focused && outOfRange ? belowMin ? `The minimum is ${money(min ?? 0)}` : `The maximum is ${money(max ?? 0)}` : undefined;
+  const builtIn =
+    touched && !focused && outOfRange
+      ? belowMin
+        ? `The minimum is ${money(min ?? 0)}`
+        : `The maximum is ${money(max ?? 0)}`
+      : undefined;
   const message = error ?? builtIn;
   const invalid = !!message;
-  const describedBy = [range ? rangeId : null, description ? hintId : null, message ? errorId : null].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [range ? rangeId : null, description ? hintId : null, message ? errorId : null].filter(Boolean).join(" ") ||
+    undefined;
   const instant = source === "type";
-  const chips = quickAdd.filter(amount => amount > 0);
+  const chips = quickAdd.filter((amount) => amount > 0);
 
   // No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead.
-  return <div className={cn("group/field grid min-w-0 font-body tracking-body", className)} data-disabled={disabled || undefined}>
-    <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-2 justify-self-start text-sm leading-body font-medium text-ink"}>{label}</label>
+  return (
+    <div
+      className={cn("group/field grid min-w-0 font-body tracking-body", className)}
+      data-disabled={disabled || undefined}
+    >
+      <label
+        htmlFor={inputId}
+        className={hideLabel ? "sr-only" : "mb-2 justify-self-start text-sm leading-body font-medium text-ink"}
+      >
+        {label}
+      </label>
 
-    {/* One tall shell: the amount on the left, the currency on the right. Set --money-input-height to resize it. */}
-    <div className="relative box-border flex h-(--money-input-height,76px) min-w-0 items-center gap-2 rounded-panel border border-line-strong bg-surface pr-2 pl-[18px] transition-[border-color] duration-fast ease-standard hover:not-data-invalid:border-ink data-focused:not-data-invalid:border-ink data-invalid:border-red group-data-disabled/field:bg-hover group-data-disabled/field:opacity-50 motion-reduce:duration-0 [@media(max-width:420px)]:pl-3.5" data-invalid={invalid || undefined} data-focused={focused || undefined}>
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut: clicking beside the digits focuses the input, which is itself in the tab order */}
-      <div ref={wrapRef} className="relative flex h-full min-w-0 flex-1 cursor-text items-center overflow-hidden group-data-disabled/field:cursor-not-allowed" onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }}
-        onClick={event => { if (!disabled && event.target !== inputRef.current) { const input = inputRef.current; input?.focus(); input?.setSelectionRange(input.value.length, input.value.length); } }}>
-        <motion.div ref={groupRef} className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/[1.2] font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/[1.2]" style={{ scale, x: bumpX }}>
-          {info.position === "prefix" && <SymbolSlot symbol={info.symbol} reduced={reduced} />}
-          <span className="relative inline-flex">
-            <span className="inline-flex" aria-hidden="true" data-empty={!draft || undefined}><Glyphs parts={parts} direction={direction} instant={instant} reduced={reduced} /></span>
-            <input ref={inputRef} id={inputId} className="absolute top-0 left-0 z-1 m-0 h-full w-[calc(100%+.5em)] border-0 bg-transparent p-0 leading-[inherit] text-transparent caret-ink outline-none [font-kerning:none] [font-variant-numeric:inherit] selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] selection:text-transparent disabled:cursor-not-allowed" type="text" role="spinbutton" inputMode={info.digits ? "decimal" : "numeric"} autoComplete="off" spellCheck={false}
-              value={display} disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-label={hideLabel ? label : undefined}
-              aria-valuenow={minor === null ? undefined : minor / pow10(info.digits)} aria-valuetext={minor === null ? "Empty" : money(minor)}
-              aria-valuemin={min === undefined ? undefined : min / pow10(info.digits)} aria-valuemax={max === undefined ? undefined : max / pow10(info.digits)}
-              onChange={event => applyRaw(event.currentTarget.value, event.currentTarget.selectionStart ?? event.currentTarget.value.length)}
-              onKeyDown={onKeyDown} onPaste={onPaste} onFocus={() => setFocused(true)}
-              onBlur={event => { setFocused(false); setTouched(true); if (draft) setDraft(settle(draft, info.digits)); onBlur?.(event); }} />
-          </span>
-          {info.position === "suffix" && <SymbolSlot symbol={info.symbol} reduced={reduced} />}
-        </motion.div>
+      {/* One tall shell: the amount on the left, the currency on the right. Set --money-input-height to resize it. */}
+      <div
+        className="relative box-border flex h-(--money-input-height,76px) min-w-0 items-center gap-2 rounded-panel border border-line-strong bg-surface pr-2 pl-[18px] transition-[border-color] duration-fast ease-standard hover:not-data-invalid:border-ink data-focused:not-data-invalid:border-ink data-invalid:border-red group-data-disabled/field:bg-hover group-data-disabled/field:opacity-50 motion-reduce:duration-0 [@media(max-width:420px)]:pl-3.5"
+        data-invalid={invalid || undefined}
+        data-focused={focused || undefined}
+      >
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut: clicking beside the digits focuses the input, which is itself in the tab order */}
+        <div
+          ref={wrapRef}
+          className="relative flex h-full min-w-0 flex-1 cursor-text items-center overflow-hidden group-data-disabled/field:cursor-not-allowed"
+          onMouseDown={(event) => {
+            if (event.target !== inputRef.current) event.preventDefault();
+          }}
+          onClick={(event) => {
+            if (!disabled && event.target !== inputRef.current) {
+              const input = inputRef.current;
+              input?.focus();
+              input?.setSelectionRange(input.value.length, input.value.length);
+            }
+          }}
+        >
+          <motion.div
+            ref={groupRef}
+            className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/[1.2] font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/[1.2]"
+            style={{ scale, x: bumpX }}
+          >
+            {info.position === "prefix" && <SymbolSlot symbol={info.symbol} reduced={reduced} />}
+            <span className="relative inline-flex">
+              <span className="inline-flex" aria-hidden="true" data-empty={!draft || undefined}>
+                <Glyphs parts={parts} direction={direction} instant={instant} reduced={reduced} />
+              </span>
+              <input
+                ref={inputRef}
+                id={inputId}
+                className="absolute top-0 left-0 z-1 m-0 h-full w-[calc(100%+.5em)] border-0 bg-transparent p-0 leading-[inherit] text-transparent caret-ink outline-none [font-kerning:none] [font-variant-numeric:inherit] selection:bg-[color-mix(in_oklab,var(--ink)_16%,transparent)] selection:text-transparent disabled:cursor-not-allowed"
+                type="text"
+                role="spinbutton"
+                inputMode={info.digits ? "decimal" : "numeric"}
+                autoComplete="off"
+                spellCheck={false}
+                value={display}
+                disabled={disabled}
+                aria-invalid={invalid || undefined}
+                aria-describedby={describedBy}
+                aria-label={hideLabel ? label : undefined}
+                aria-valuenow={minor === null ? undefined : minor / pow10(info.digits)}
+                aria-valuetext={minor === null ? "Empty" : money(minor)}
+                aria-valuemin={min === undefined ? undefined : min / pow10(info.digits)}
+                aria-valuemax={max === undefined ? undefined : max / pow10(info.digits)}
+                onChange={(event) =>
+                  applyRaw(
+                    event.currentTarget.value,
+                    event.currentTarget.selectionStart ?? event.currentTarget.value.length,
+                  )
+                }
+                onKeyDown={onKeyDown}
+                onPaste={onPaste}
+                onFocus={() => setFocused(true)}
+                onBlur={(event) => {
+                  setFocused(false);
+                  setTouched(true);
+                  if (draft) setDraft(settle(draft, info.digits));
+                  onBlur?.(event);
+                }}
+              />
+            </span>
+            {info.position === "suffix" && <SymbolSlot symbol={info.symbol} reduced={reduced} />}
+          </motion.div>
+        </div>
+
+        {canSwitch ? (
+          <div ref={menuRef} className="relative flex-none">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent pr-2 pl-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:enabled:bg-hover active:enabled:bg-hover data-open:bg-hover disabled:cursor-not-allowed"
+              disabled={disabled}
+              aria-haspopup="listbox"
+              aria-expanded={menuOpen}
+              aria-controls={`${uid}-currencies`}
+              aria-label={`Currency, ${info.name}`}
+              data-open={menuOpen || undefined}
+              onClick={() => (menuOpen ? closeMenu(true) : openMenu())}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  openMenu();
+                }
+              }}
+            >
+              <span className="tabular-nums">{code}</span>
+              <motion.span
+                className="grid size-4 place-items-center text-ink-3"
+                aria-hidden="true"
+                initial={false}
+                animate={{ rotate: menuOpen ? 180 : 0 }}
+                transition={reduced ? { duration: 0 } : GLIDE}
+              >
+                <ChevronDown size={16} strokeWidth={1.75} />
+              </motion.span>
+            </button>
+            <AnimatePresence>
+              {/* The menu grows out of the currency button's corner and opens 8px below the shell, whatever its height. */}
+              {menuOpen && (
+                <motion.div
+                  key="menu"
+                  className="absolute top-[calc(100%_+_var(--drop))] -right-2 z-30 box-border w-[min(256px,calc(100vw_-_2rem))] origin-[calc(100%_-_44px)_calc(var(--drop)_*_-1_-_18px)] rounded-panel border border-line bg-surface p-1.5 shadow-floating [--drop:calc((var(--money-input-height,76px)_-_36px)_/_2_+_var(--space-2))]"
+                  initial={
+                    reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, filter: `blur(${blur.subtle}px)` }
+                  }
+                  animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+                  exit={
+                    reduced
+                      ? { opacity: 0, transition: { duration: duration.instant } }
+                      : {
+                          opacity: 0,
+                          scale: 0.97,
+                          y: -2,
+                          filter: `blur(${blur.subtle}px)`,
+                          transition: { duration: duration.instant, ease: standardEase },
+                        }
+                  }
+                  transition={
+                    reduced
+                      ? { duration: duration.instant }
+                      : {
+                          ...spring.snappy,
+                          opacity: { duration: duration.fast, ease: enterEase },
+                          filter: { duration: duration.fast, ease: enterEase },
+                        }
+                  }
+                >
+                  <div
+                    ref={listRef}
+                    id={`${uid}-currencies`}
+                    className="relative grid max-h-[288px] gap-0.5 overflow-y-auto overscroll-contain outline-none [scrollbar-width:thin]"
+                    role="listbox"
+                    tabIndex={-1}
+                    aria-label="Currency"
+                    aria-activedescendant={`${uid}-cur-${activeCode}`}
+                    onKeyDown={onMenuKeyDown}
+                  >
+                    <motion.span
+                      className="pointer-events-none absolute top-0 right-0 left-0 rounded-[14px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                      style={{ y: hy, height: hh, opacity: ho }}
+                      aria-hidden="true"
+                    />
+                    {options.map((option) => (
+                      // oxlint-disable-next-line jsx-a11y/interactive-supports-focus, jsx-a11y/click-events-have-key-events -- options are reached through aria-activedescendant; the listbox handles the keys, and <option> only works inside <select>
+                      <div
+                        key={option.code}
+                        id={`${uid}-cur-${option.code}`}
+                        role="option"
+                        aria-selected={option.code === code}
+                        className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[14px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
+                        data-active={option.code === activeCode || undefined}
+                        ref={(node) => {
+                          if (node) optionRefs.current.set(option.code, node);
+                          else optionRefs.current.delete(option.code);
+                        }}
+                        onPointerMove={(event) => {
+                          if (event.pointerType === "mouse" && option.code !== activeCode) setActiveCode(option.code);
+                        }}
+                        onPointerDown={(event) => event.preventDefault()}
+                        onClick={() => chooseCurrency(option)}
+                      >
+                        <span className="w-[22px] flex-none text-center text-ink-3" aria-hidden="true">
+                          {option.symbol}
+                        </span>
+                        <span className="flex-none font-medium tabular-nums">{option.code}</span>
+                        <span className="min-w-0 flex-1 truncate text-xs/[inherit] text-ink-3">{option.name}</span>
+                        <span
+                          className="grid size-4 flex-none place-items-center text-ink opacity-0 [transform:scale(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:opacity-100 data-on:[transform:none] motion-reduce:duration-0"
+                          data-on={option.code === code || undefined}
+                          aria-hidden="true"
+                        >
+                          <Check size={16} strokeWidth={1.75} />
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ) : (
+          <span className="flex-none px-2.5 text-sm/[inherit] font-medium text-ink-2">{code}</span>
+        )}
       </div>
 
-      {canSwitch ? <div ref={menuRef} className="relative flex-none">
-        <button ref={menuButtonRef} type="button" className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent pr-2 pl-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:enabled:bg-hover active:enabled:bg-hover data-open:bg-hover disabled:cursor-not-allowed" disabled={disabled} aria-haspopup="listbox" aria-expanded={menuOpen} aria-controls={`${uid}-currencies`}
-          aria-label={`Currency, ${info.name}`} data-open={menuOpen || undefined} onClick={() => (menuOpen ? closeMenu(true) : openMenu())}
-          onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); openMenu(); } }}>
-          <span className="tabular-nums">{code}</span>
-          <motion.span className="grid size-4 place-items-center text-ink-3" aria-hidden="true" initial={false} animate={{ rotate: menuOpen ? 180 : 0 }} transition={reduced ? { duration: 0 } : GLIDE}><ChevronDown size={16} strokeWidth={1.75} /></motion.span>
-        </button>
-        <AnimatePresence>
-          {/* The menu grows out of the currency button's corner and opens 8px below the shell, whatever its height. */}
-          {menuOpen && <motion.div key="menu" className="absolute top-[calc(100%_+_var(--drop))] -right-2 z-30 box-border w-[min(256px,calc(100vw_-_2rem))] origin-[calc(100%_-_44px)_calc(var(--drop)_*_-1_-_18px)] rounded-panel border border-line bg-surface p-1.5 shadow-floating [--drop:calc((var(--money-input-height,76px)_-_36px)_/_2_+_var(--space-2))]"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: -4, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-            exit={reduced ? { opacity: 0, transition: { duration: duration.instant } } : { opacity: 0, scale: .97, y: -2, filter: `blur(${blur.subtle}px)`, transition: { duration: duration.instant, ease: standardEase } }}
-            transition={reduced ? { duration: duration.instant } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enterEase }, filter: { duration: duration.fast, ease: enterEase } }}>
-            <div ref={listRef} id={`${uid}-currencies`} className="relative grid max-h-[288px] gap-0.5 overflow-y-auto overscroll-contain outline-none [scrollbar-width:thin]" role="listbox" tabIndex={-1} aria-label="Currency" aria-activedescendant={`${uid}-cur-${activeCode}`} onKeyDown={onMenuKeyDown}>
-              <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[14px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
-              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the listbox handles the keys, and <option> only works inside <select> */}
-              {options.map(option => <div key={option.code} id={`${uid}-cur-${option.code}`} role="option" aria-selected={option.code === code} className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[14px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
-                data-active={option.code === activeCode || undefined} ref={node => { if (node) optionRefs.current.set(option.code, node); else optionRefs.current.delete(option.code); }}
-                onPointerMove={event => { if (event.pointerType === "mouse" && option.code !== activeCode) setActiveCode(option.code); }}
-                onPointerDown={event => event.preventDefault()} onClick={() => chooseCurrency(option)}>
-                <span className="w-[22px] flex-none text-center text-ink-3" aria-hidden="true">{option.symbol}</span>
-                <span className="flex-none font-medium tabular-nums">{option.code}</span>
-                <span className="min-w-0 flex-1 truncate text-xs/[inherit] text-ink-3">{option.name}</span>
-                <span className="grid size-4 flex-none place-items-center text-ink opacity-0 [transform:scale(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:opacity-100 data-on:[transform:none] motion-reduce:duration-0" data-on={option.code === code || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
-              </div>)}
+      {/* Quick add chips and the allowed range share one row under the shell. */}
+      {(chips.length > 0 || range) && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
+          {chips.length > 0 && (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick add">
+              {chips.map((amount) => {
+                const add = amount * pow10(info.digits);
+                const atMax = max !== undefined && (minor ?? 0) >= max;
+                return (
+                  <button
+                    key={amount}
+                    type="button"
+                    className="h-[30px] cursor-pointer touch-manipulation rounded-full border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:[transform:scale(.96)] active:enabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:[transform:none]"
+                    disabled={disabled}
+                    aria-disabled={atMax || undefined}
+                    aria-controls={inputId}
+                    aria-label={`Add ${info.whole.format(amount)}`}
+                    onClick={() => nudge(add, "chip")}
+                  >
+                    +{info.whole.format(amount)}
+                  </button>
+                );
+              })}
             </div>
-          </motion.div>}
-        </AnimatePresence>
-      </div> : <span className="flex-none px-2.5 text-sm/[inherit] font-medium text-ink-2">{code}</span>}
+          )}
+          {range && (
+            <span
+              id={rangeId}
+              className="text-xs/[inherit] text-ink-3 tabular-nums transition-[color] duration-standard ease-standard data-flash:text-orange data-flash:duration-instant motion-reduce:duration-0"
+              data-flash={limitFlash > 0 || undefined}
+            >
+              {range}
+            </span>
+          )}
+        </div>
+      )}
+
+      <AnimatePresence initial={false}>
+        {(message || description) && (
+          <motion.span
+            key="message"
+            className="relative block overflow-hidden"
+            initial={reduced ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{
+              height: 0,
+              opacity: 0,
+              transition: reduced
+                ? { duration: 0 }
+                : { height: spring.smooth, opacity: { duration: duration.instant } },
+            }}
+            transition={reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.fast } }}
+          >
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                key={message ?? description}
+                id={message ? errorId : hintId}
+                className={cn("block pt-2 text-xs leading-body", message ? "text-red" : "text-ink-3")}
+                role={message ? "alert" : undefined}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${blur.soft}px)` }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, transition: { duration: duration.instant } }}
+                transition={{ duration: reduced ? duration.instant : duration.standard, ease: enterEase }}
+              >
+                {message ?? description}
+              </motion.span>
+            </AnimatePresence>
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      {name && <input type="hidden" name={name} value={minor ?? ""} />}
+      <output className="sr-only" aria-live="polite">
+        {announcement}
+      </output>
     </div>
-
-    {/* Quick add chips and the allowed range share one row under the shell. */}
-    {(chips.length > 0 || range) && <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
-      {chips.length > 0 && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick add">
-        {chips.map(amount => {
-          const add = amount * pow10(info.digits);
-          const atMax = max !== undefined && (minor ?? 0) >= max;
-          return <button key={amount} type="button" className="h-[30px] cursor-pointer touch-manipulation rounded-full border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:[transform:scale(.96)] active:enabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:[transform:none]" disabled={disabled} aria-disabled={atMax || undefined} aria-controls={inputId}
-            aria-label={`Add ${info.whole.format(amount)}`} onClick={() => nudge(add, "chip")}>+{info.whole.format(amount)}</button>;
-        })}
-      </div>}
-      {range && <span id={rangeId} className="text-xs/[inherit] text-ink-3 tabular-nums transition-[color] duration-standard ease-standard data-flash:text-orange data-flash:duration-instant motion-reduce:duration-0" data-flash={limitFlash > 0 || undefined}>{range}</span>}
-    </div>}
-
-    <AnimatePresence initial={false}>
-      {(message || description) && <motion.span key="message" className="relative block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-        exit={{ height: 0, opacity: 0, transition: reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.instant } } }}
-        transition={reduced ? { duration: 0 } : { height: spring.smooth, opacity: { duration: duration.fast } }}>
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span key={message ?? description} id={message ? errorId : hintId} className={cn("block pt-2 text-xs leading-body", message ? "text-red" : "text-ink-3")} role={message ? "alert" : undefined}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={{ duration: reduced ? duration.instant : duration.standard, ease: enterEase }}>{message ?? description}</motion.span>
-        </AnimatePresence>
-      </motion.span>}
-    </AnimatePresence>
-
-    {name && <input type="hidden" name={name} value={minor ?? ""} />}
-    <output className="sr-only" aria-live="polite">{announcement}</output>
-  </div>;
+  );
 });
 
 MoneyInput.displayName = "MoneyInput";

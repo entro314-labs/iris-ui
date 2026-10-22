@@ -1,40 +1,152 @@
 <!-- @dsCard group="Overlays & disclosure" height=318 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ScrollArea — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-  .ax-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-box { width: 300px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .ax-wide { width: 420px; padding: 12px 0; }
-  .ax-item { display: flex; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--line-soft); font: 400 13px/1.4 var(--font-body); color: var(--ink); }
-  .ax-item:first-child { border-top: 0; }
-  .ax-item span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .ax-chips { display: flex; gap: 8px; padding: 0 14px; width: max-content; }
-  .ax-chip { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--hover); font: 500 13px/1.4 var(--font-body); color: var(--ink-2); white-space: nowrap; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var events = ['Project created', 'Provisioning', 'Ready', 'Preview pr-142 created', 'Importing', 'Import completed', 'Backup started', 'Backup completed', 'Backup verified', 'Paused when idle', 'Resuming', 'Woke in 308 ms'];
-  var tags = ['Recent documents', 'Downloads', 'Screenshots', 'PDFs', 'Images', 'Recent code', 'Large files', 'Duplicates', 'Saved Searches', 'Locations'];
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Vertical · maxHeight 240'),
-        h('div', { className: 'ax-box' },
-          h(A.ScrollArea, { maxHeight: 240, label: 'Project log', scrollbars: 'always' },
-            events.map(function (e, i) { return h('div', { className: 'ax-item', key: e }, e, h('span', null, '14:' + String(2 + i * 3).padStart(2, '0'))); })))),
-      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Horizontal · edge fades show overflow'),
-        h('div', { className: 'ax-box ax-wide' },
-          h(A.ScrollArea, { orientation: 'horizontal', label: 'Collections' },
-            h('div', { className: 'ax-chips' }, tags.map(function (t) { return h('span', { className: 'ax-chip', key: t }, t); })))))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ScrollArea — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-box {
+        width: 300px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+      .ax-wide {
+        width: 420px;
+        padding: 12px 0;
+      }
+      .ax-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-top: 1px solid var(--line-soft);
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-item:first-child {
+        border-top: 0;
+      }
+      .ax-item span {
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+      }
+      .ax-chips {
+        display: flex;
+        gap: 8px;
+        padding: 0 14px;
+        width: max-content;
+      }
+      .ax-chip {
+        flex: none;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        background: var(--hover);
+        font: 500 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var events = [
+        "Project created",
+        "Provisioning",
+        "Ready",
+        "Preview pr-142 created",
+        "Importing",
+        "Import completed",
+        "Backup started",
+        "Backup completed",
+        "Backup verified",
+        "Paused when idle",
+        "Resuming",
+        "Woke in 308 ms",
+      ];
+      var tags = [
+        "Recent documents",
+        "Downloads",
+        "Screenshots",
+        "PDFs",
+        "Images",
+        "Recent code",
+        "Large files",
+        "Duplicates",
+        "Saved Searches",
+        "Locations",
+      ];
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Vertical · maxHeight 240"),
+            h(
+              "div",
+              { className: "ax-box" },
+              h(
+                A.ScrollArea,
+                { maxHeight: 240, label: "Project log", scrollbars: "always" },
+                events.map(function (e, i) {
+                  return h(
+                    "div",
+                    { className: "ax-item", key: e },
+                    e,
+                    h("span", null, "14:" + String(2 + i * 3).padStart(2, "0")),
+                  );
+                }),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Horizontal · edge fades show overflow"),
+            h(
+              "div",
+              { className: "ax-box ax-wide" },
+              h(
+                A.ScrollArea,
+                { orientation: "horizontal", label: "Collections" },
+                h(
+                  "div",
+                  { className: "ax-chips" },
+                  tags.map(function (t) {
+                    return h("span", { className: "ax-chip", key: t }, t);
+                  }),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

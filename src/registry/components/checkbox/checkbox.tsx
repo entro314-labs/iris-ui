@@ -25,7 +25,8 @@ const visual = cn(
 );
 
 export const Checkbox = forwardRef<ElementRef<typeof CheckboxPrimitive.Root>, CheckboxProps>(function Checkbox(
-  { label, description, id, className, checked, defaultChecked, onCheckedChange, ...props }, ref,
+  { label, description, id, className, checked, defaultChecked, onCheckedChange, ...props },
+  ref,
 ) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
@@ -33,21 +34,80 @@ export const Checkbox = forwardRef<ElementRef<typeof CheckboxPrimitive.Root>, Ch
   const [internal, setInternal] = useState<CheckboxPrimitive.CheckedState>(defaultChecked ?? false);
   const state = checked ?? internal;
   const on = state !== false;
-  const change = (next: CheckboxPrimitive.CheckedState) => { if (checked === undefined) setInternal(next); onCheckedChange?.(next); };
-  const fade: Transition = { duration: on ? motionTokens.duration.instant : motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
-  return <div className="inline-flex min-w-0 items-start gap-0">
-    <CheckboxPrimitive.Root {...props} id={controlId} ref={ref} checked={state} onCheckedChange={change} className={cn("group/checkbox relative grid size-control-md flex-none cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-control-glyph [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:opacity-50", className)} aria-describedby={description ? `${controlId}-description` : undefined} aria-label={props["aria-label"] ?? (label ? undefined : "Checkbox")}>
-      {/* The square is the only part that reacts to a press, so the hit area and label never move. */}
-      <span className={visual} aria-hidden="true">
-        <motion.span className="absolute -inset-px rounded-[inherit] bg-control-on" initial={false} animate={{ opacity: on ? 1 : 0, scale: on ? 1 : .6 }} transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity: fade }} />
-        <svg className="absolute -inset-px size-[18px] overflow-visible" viewBox="0 0 18 18" fill="none" focusable="false">
-          <motion.path initial={false} animate={{ d: state === "indeterminate" ? dashPath : checkPath, pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={reduced ? { duration: 0 } : { d: motionTokens.spring.morph, pathLength: motionTokens.spring.snappy, opacity: fade }} stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    </CheckboxPrimitive.Root>
-    {/* The label's first line centers on the square: (36px box - 19.6px line) / 2. */}
-    {label || description ? <div className="ml-px grid min-w-0 gap-0.5 pt-[calc((var(--control-height-md)_-_var(--text-sm)_*_1.4)_/_2)]">{label ? <label className="cursor-pointer text-sm leading-body font-medium text-ink" htmlFor={controlId}>{label}</label> : null}{description ? <span className="text-xs leading-body text-ink-3" id={`${controlId}-description`}>{description}</span> : null}</div> : null}
-  </div>;
+  const change = (next: CheckboxPrimitive.CheckedState) => {
+    if (checked === undefined) setInternal(next);
+    onCheckedChange?.(next);
+  };
+  const fade: Transition = {
+    duration: on ? motionTokens.duration.instant : motionTokens.duration.fast,
+    ease: [...motionTokens.ease.standard],
+  };
+  return (
+    <div className="inline-flex min-w-0 items-start gap-0">
+      <CheckboxPrimitive.Root
+        {...props}
+        id={controlId}
+        ref={ref}
+        checked={state}
+        onCheckedChange={change}
+        className={cn(
+          "group/checkbox relative grid size-control-md flex-none cursor-pointer place-items-center rounded-control border-0 bg-transparent p-0 text-control-glyph [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        )}
+        aria-describedby={description ? `${controlId}-description` : undefined}
+        aria-label={props["aria-label"] ?? (label ? undefined : "Checkbox")}
+      >
+        {/* The square is the only part that reacts to a press, so the hit area and label never move. */}
+        <span className={visual} aria-hidden="true">
+          <motion.span
+            className="absolute -inset-px rounded-[inherit] bg-control-on"
+            initial={false}
+            animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 0.6 }}
+            transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity: fade }}
+          />
+          <svg
+            className="absolute -inset-px size-[18px] overflow-visible"
+            viewBox="0 0 18 18"
+            fill="none"
+            focusable="false"
+          >
+            <motion.path
+              initial={false}
+              animate={{
+                d: state === "indeterminate" ? dashPath : checkPath,
+                pathLength: on ? 1 : 0,
+                opacity: on ? 1 : 0,
+              }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { d: motionTokens.spring.morph, pathLength: motionTokens.spring.snappy, opacity: fade }
+              }
+              stroke="currentColor"
+              strokeWidth={1.75}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </CheckboxPrimitive.Root>
+      {/* The label's first line centers on the square: (36px box - 19.6px line) / 2. */}
+      {label || description ? (
+        <div className="ml-px grid min-w-0 gap-0.5 pt-[calc((var(--control-height-md)_-_var(--text-sm)_*_1.4)_/_2)]">
+          {label ? (
+            <label className="cursor-pointer text-sm leading-body font-medium text-ink" htmlFor={controlId}>
+              {label}
+            </label>
+          ) : null}
+          {description ? (
+            <span className="text-xs leading-body text-ink-3" id={`${controlId}-description`}>
+              {description}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
 });
 
 Checkbox.displayName = "Checkbox";

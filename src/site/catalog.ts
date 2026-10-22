@@ -27,7 +27,17 @@ export interface RegistryItem {
 export const items: RegistryItem[] = registry.items;
 
 /** Group order on the components index; items without a group (foundation, variants) are listed under Foundation. */
-export const GROUPS = ["AI interface", "Actions", "Inputs", "Data display", "Charts", "Feedback", "Overlays & disclosure", "Text & motion", "Blocks"];
+export const GROUPS = [
+  "AI interface",
+  "Actions",
+  "Inputs",
+  "Data display",
+  "Charts",
+  "Feedback",
+  "Overlays & disclosure",
+  "Text & motion",
+  "Blocks",
+];
 
 const CARDS = path.join(process.cwd(), "design-system", "components");
 
@@ -38,7 +48,9 @@ export function cardNames(): string[] {
 
 /** The cards that preview an item: its own component plus any layout variants. */
 export function previewsFor(item: RegistryItem): string[] {
-  return [item.meta.export, ...(item.meta.variants ?? [])].filter((name): name is string => !!name && fs.existsSync(path.join(CARDS, name, "preview.html")));
+  return [item.meta.export, ...(item.meta.variants ?? [])].filter(
+    (name): name is string => !!name && fs.existsSync(path.join(CARDS, name, "preview.html")),
+  );
 }
 
 export function readCard(name: string, file: "preview.html" | "README.md"): string | null {

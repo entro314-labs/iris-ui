@@ -5,20 +5,39 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, typ
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 /** Shared by the arrows and the page numbers. */
-const button = "relative grid size-control-sm place-items-center rounded-control border border-transparent bg-transparent text-xs/[inherit] text-ink-2 tabular-nums cursor-pointer hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+const button =
+  "relative grid size-control-sm place-items-center rounded-control border border-transparent bg-transparent text-xs/[inherit] text-ink-2 tabular-nums cursor-pointer hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 /** Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and opacity. */
-const stepButton = cn(button, "[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]",
-  "active:not-disabled:[transform:scale(.96)] active:not-disabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] active:not-disabled:[transition-timing-function:var(--ease-standard),var(--ease-standard),var(--ease-standard),ease-out] motion-reduce:active:not-disabled:[transform:none]");
+const stepButton = cn(
+  button,
+  "[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]",
+  "active:not-disabled:[transform:scale(.96)] active:not-disabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] active:not-disabled:[transition-timing-function:var(--ease-standard),var(--ease-standard),var(--ease-standard),ease-out] motion-reduce:active:not-disabled:[transform:none]",
+);
 /** Before the shared mark has measured (server render), the current page draws its own; once it has, the mark does and the current page stays clear on hover. */
-const pageButton = cn(button, "transition-[background-color,color] duration-fast ease-standard aria-[current=page]:text-ink",
-  "[nav:not([data-mark-ready])_&]:aria-[current=page]:border-line [nav:not([data-mark-ready])_&]:aria-[current=page]:bg-surface [nav:not([data-mark-ready])_&]:aria-[current=page]:shadow-resting group-data-mark-ready/pagination:aria-[current=page]:hover:bg-transparent");
-export interface PaginationProps { page: number; pageCount: number; onPageChange: (page: number) => void; label?: string }
+const pageButton = cn(
+  button,
+  "transition-[background-color,color] duration-fast ease-standard aria-[current=page]:text-ink",
+  "[nav:not([data-mark-ready])_&]:aria-[current=page]:border-line [nav:not([data-mark-ready])_&]:aria-[current=page]:bg-surface [nav:not([data-mark-ready])_&]:aria-[current=page]:shadow-resting group-data-mark-ready/pagination:aria-[current=page]:hover:bg-transparent",
+);
+export interface PaginationProps {
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+  label?: string;
+}
 /** When the five page window shifts, numbers travel like a belt: each one moves by the same number of slots. */
 const slot = 1000 / 9; // One button plus the gap (36px + 4px), as a percentage of the button width.
 const slide: Variants = {
   enter: (shift: number) => ({ opacity: 0, x: `${slot * shift}%` }),
   center: { opacity: 1, x: "0%" },
-  exit: (shift: number) => ({ opacity: 0, x: `${-slot * shift}%`, transition: { x: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } } }),
+  exit: (shift: number) => ({
+    opacity: 0,
+    x: `${-slot * shift}%`,
+    transition: {
+      x: motionTokens.spring.smooth,
+      opacity: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+    },
+  }),
 };
 export function Pagination({ page, pageCount, onPageChange, label = "Pagination" }: PaginationProps) {
   const reduced = useReducedMotion() ?? false;
@@ -30,7 +49,10 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
   const start = safePageCount > 0 ? Math.max(1, Math.min(safePageCount - 4, currentPage - 2)) : 1;
   const [previousStart, setPreviousStart] = useState(start);
   const [shift, setShift] = useState(0);
-  if (previousStart !== start) { setShift(start - previousStart); setPreviousStart(start); }
+  if (previousStart !== start) {
+    setShift(start - previousStart);
+    setPreviousStart(start);
+  }
   const visible = Array.from({ length: Math.min(safePageCount, 5) }, (_, index) => start + index);
 
   // One mark travels to the current page's final slot. Until it has measured once (and during server render),
@@ -40,26 +62,86 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
     const current = nav?.querySelector<HTMLElement>("[aria-current='page']");
     if (!nav || !current) return;
     const place = (instant: boolean) => {
-      const x = current.offsetLeft, y = current.offsetTop;
-      if (instant || reduced) { markX.jump(x); markY.jump(y); return; }
+      const x = current.offsetLeft,
+        y = current.offsetTop;
+      if (instant || reduced) {
+        markX.jump(x);
+        markY.jump(y);
+        return;
+      }
       animate(markX, x, motionTokens.spring.morph);
       animate(markY, y, motionTokens.spring.morph);
     };
     place(!("markReady" in nav.dataset));
     nav.dataset.markReady = "";
     let size = `${nav.offsetWidth}x${nav.offsetHeight}`;
-    const observer = new ResizeObserver(() => { const next = `${nav.offsetWidth}x${nav.offsetHeight}`; if (next !== size) { size = next; place(true); } });
+    const observer = new ResizeObserver(() => {
+      const next = `${nav.offsetWidth}x${nav.offsetHeight}`;
+      if (next !== size) {
+        size = next;
+        place(true);
+      }
+    });
     observer.observe(nav);
     return () => observer.disconnect();
   }, [currentPage, start, safePageCount, reduced, markX, markY]);
 
   if (!safePageCount) return <nav className="relative flex flex-wrap items-center gap-1" aria-label={label} />;
-  return <nav ref={navRef} className="group/pagination relative flex flex-wrap items-center gap-1" aria-label={label}><button type="button" className={stepButton} onClick={() => onPageChange(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page"><NavArrowLeft width={16} height={16} aria-hidden="true" /></button>
-    <motion.span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 box-border size-control-sm rounded-control border border-line bg-surface opacity-0 shadow-resting group-data-mark-ready/pagination:opacity-100" style={{ x: markX, y: markY }} />
-    <AnimatePresence mode="popLayout" initial={false} custom={shift}>
-      {visible.map(number => <motion.button type="button" key={number} className={pageButton} onClick={() => onPageChange(number)} aria-label={`Page ${number}`} aria-current={currentPage === number ? "page" : undefined}
-        layout={reduced ? false : "position"} layoutDependency={start} custom={shift} variants={slide} initial={reduced ? false : "enter"} animate="center" exit={reduced ? undefined : "exit"}
-        transition={reduced ? { duration: 0 } : { x: motionTokens.spring.smooth, layout: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}>{number}</motion.button>)}
-    </AnimatePresence>
-    <button type="button" className={stepButton} onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= safePageCount} aria-label="Next page"><NavArrowRight width={16} height={16} aria-hidden="true" /></button></nav>;
+  return (
+    <nav ref={navRef} className="group/pagination relative flex flex-wrap items-center gap-1" aria-label={label}>
+      <button
+        type="button"
+        className={stepButton}
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage <= 1}
+        aria-label="Previous page"
+      >
+        <NavArrowLeft width={16} height={16} aria-hidden="true" />
+      </button>
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 box-border size-control-sm rounded-control border border-line bg-surface opacity-0 shadow-resting group-data-mark-ready/pagination:opacity-100"
+        style={{ x: markX, y: markY }}
+      />
+      <AnimatePresence mode="popLayout" initial={false} custom={shift}>
+        {visible.map((number) => (
+          <motion.button
+            type="button"
+            key={number}
+            className={pageButton}
+            onClick={() => onPageChange(number)}
+            aria-label={`Page ${number}`}
+            aria-current={currentPage === number ? "page" : undefined}
+            layout={reduced ? false : "position"}
+            layoutDependency={start}
+            custom={shift}
+            variants={slide}
+            initial={reduced ? false : "enter"}
+            animate="center"
+            exit={reduced ? undefined : "exit"}
+            transition={
+              reduced
+                ? { duration: 0 }
+                : {
+                    x: motionTokens.spring.smooth,
+                    layout: motionTokens.spring.smooth,
+                    opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
+                  }
+            }
+          >
+            {number}
+          </motion.button>
+        ))}
+      </AnimatePresence>
+      <button
+        type="button"
+        className={stepButton}
+        onClick={() => onPageChange(currentPage + 1)}
+        disabled={currentPage >= safePageCount}
+        aria-label="Next page"
+      >
+        <NavArrowRight width={16} height={16} aria-hidden="true" />
+      </button>
+    </nav>
+  );
 }

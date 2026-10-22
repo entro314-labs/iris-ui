@@ -21,25 +21,60 @@ export interface TimePickerProps {
 }
 
 /* The trigger anchors the menu, so press feedback stays in colour; it never scales. */
-const triggerClass = "relative flex min-h-control-md w-full items-center gap-[9px] rounded-control border border-line bg-surface px-3 text-left text-(length:--text-sm) text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] enabled:hover:border-line-strong enabled:hover:bg-hover enabled:active:border-line-strong enabled:active:bg-hover aria-expanded:border-line-strong aria-expanded:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&>svg:first-child]:flex-[0_0_auto] [&>svg:first-child]:text-ink-3 motion-reduce:transition-none";
-const menuClass = "absolute top-[calc(100%+6px)] right-0 left-0 z-80 max-h-[250px] origin-top overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-[5px] shadow-floating will-change-[transform,opacity]";
+const triggerClass =
+  "relative flex min-h-control-md w-full items-center gap-[9px] rounded-control border border-line bg-surface px-3 text-left text-(length:--text-sm) text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] enabled:hover:border-line-strong enabled:hover:bg-hover enabled:active:border-line-strong enabled:active:bg-hover aria-expanded:border-line-strong aria-expanded:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&>svg:first-child]:flex-[0_0_auto] [&>svg:first-child]:text-ink-3 motion-reduce:transition-none";
+const menuClass =
+  "absolute top-[calc(100%+6px)] right-0 left-0 z-80 max-h-[250px] origin-top overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-[5px] shadow-floating will-change-[transform,opacity]";
 /* Arrow keys move the highlight often, so it changes almost instantly. The dot marks the chosen time, so only one row is ever highlighted. */
-const optionClass = "flex min-h-9 w-full items-center justify-between rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-3 text-left text-(length:--text-sm) text-ink tabular-nums transition-[background-color] duration-[80ms] ease-standard data-active:bg-hover motion-reduce:transition-none";
+const optionClass =
+  "flex min-h-9 w-full items-center justify-between rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-3 text-left text-(length:--text-sm) text-ink tabular-nums transition-[background-color] duration-[80ms] ease-standard data-active:bg-hover motion-reduce:transition-none";
 
 const pad = (value: number) => String(value).padStart(2, "0");
-const toMinutes = (value: string) => { const [h = NaN, m = NaN] = value.split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 0; };
+const toMinutes = (value: string) => {
+  const [h = NaN, m = NaN] = value.split(":").map(Number);
+  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 0;
+};
 const enter = motionTokens.ease.enter;
 const standard = motionTokens.ease.standard;
 /** The shown time rolls like a clock face: a later time rises from below, an earlier one drops from above. */
 const valueRoll: Variants = {
-  enter: (direction: number) => ({ opacity: 0, y: `${direction * 0.35}em`, filter: `blur(${motionTokens.blur.soft}px)` }),
-  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: enter } },
-  exit: (direction: number) => ({ opacity: 0, y: `${direction * -0.3}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: standard } }),
+  enter: (direction: number) => ({
+    opacity: 0,
+    y: `${direction * 0.35}em`,
+    filter: `blur(${motionTokens.blur.soft}px)`,
+  }),
+  center: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: motionTokens.duration.standard, ease: enter },
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    y: `${direction * -0.3}em`,
+    filter: `blur(${motionTokens.blur.subtle}px)`,
+    transition: { duration: motionTokens.duration.fast, ease: standard },
+  }),
 };
 /** Reduced motion keeps a short crossfade; the resting state matches valueRoll so server and client markup agree. */
-const valueFade: Variants = { enter: { opacity: 0 }, center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } }, exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
+const valueFade: Variants = {
+  enter: { opacity: 0 },
+  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
+};
 
-export function TimePicker({ label, value, defaultValue = "09:00", onChange, description, placeholder = "Select a time", minuteStep = 15, format = "12h", disabled = false, className }: TimePickerProps) {
+export function TimePicker({
+  label,
+  value,
+  defaultValue = "09:00",
+  onChange,
+  description,
+  placeholder = "Select a time",
+  minuteStep = 15,
+  format = "12h",
+  disabled = false,
+  className,
+}: TimePickerProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
@@ -53,10 +88,31 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
   const reduce = useReducedMotion();
   const [previous, setPrevious] = useState(selected);
   const [direction, setDirection] = useState(1);
-  if (previous !== selected) { setPrevious(selected); setDirection(toMinutes(selected) >= toMinutes(previous) ? 1 : -1); }
-  const options = Array.from({ length: Math.ceil(1440 / minuteStep) }, (_, index) => { const minutes = index * minuteStep; const hour = Math.floor(minutes / 60); const minute = minutes % 60; return `${pad(hour)}:${pad(minute)}`; });
-  const display = (raw: string) => { const minutes = toMinutes(raw); const hour = Math.floor(minutes / 60); const minute = minutes % 60; return format === "24h" ? `${pad(hour)}:${pad(minute)}` : `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`; };
-  useEffect(() => { const close = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", close); return () => document.removeEventListener("pointerdown", close); }, []);
+  if (previous !== selected) {
+    setPrevious(selected);
+    setDirection(toMinutes(selected) >= toMinutes(previous) ? 1 : -1);
+  }
+  const options = Array.from({ length: Math.ceil(1440 / minuteStep) }, (_, index) => {
+    const minutes = index * minuteStep;
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    return `${pad(hour)}:${pad(minute)}`;
+  });
+  const display = (raw: string) => {
+    const minutes = toMinutes(raw);
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    return format === "24h"
+      ? `${pad(hour)}:${pad(minute)}`
+      : `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`;
+  };
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
   // Runs before paint so the menu's first frame is already centered on the selected time.
   useLayoutEffect(() => {
     if (!open || activeIndex < 0) return;
@@ -66,11 +122,17 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
     if (!option || !menu) return;
     const top = option.offsetTop;
     const bottom = top + option.offsetHeight;
-    if (centerOnOpen.current) { centerOnOpen.current = false; menu.scrollTop = top - (menu.clientHeight - option.offsetHeight) / 2; }
-    else if (top < menu.scrollTop) menu.scrollTop = top;
+    if (centerOnOpen.current) {
+      centerOnOpen.current = false;
+      menu.scrollTop = top - (menu.clientHeight - option.offsetHeight) / 2;
+    } else if (top < menu.scrollTop) menu.scrollTop = top;
     else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
   }, [activeIndex, open]);
-  const choose = (next: string) => { if (value === undefined) setInternal(next); onChange?.(next); setOpen(false); };
+  const choose = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onChange?.(next);
+    setOpen(false);
+  };
   const openMenu = () => {
     const selectedIndex = options.indexOf(selected);
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
@@ -78,7 +140,11 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
     setOpen(true);
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "Escape") { event.preventDefault(); setOpen(false); return; }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       if (open && activeIndex >= 0) choose(options[activeIndex]!);
@@ -87,27 +153,109 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (!open) { openMenu(); return; }
-      setActiveIndex(index => (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+      if (!open) {
+        openMenu();
+        return;
+      }
+      setActiveIndex((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
     }
   };
-  return <div ref={rootRef} className={cn("grid min-w-0 gap-2", className)}>
-    <span id={labelId} className="text-sm leading-body font-medium">{label}</span>
-    <div className="relative min-w-0">
-      <button type="button" className={triggerClass} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => open ? setOpen(false) : openMenu()} onKeyDown={onKeyDown}>
-        <Clock3 size={16} aria-hidden="true" />
-        <span id={valueId} className="sr-only">{selected ? display(selected) : placeholder}</span>
-        <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] *:min-w-0 *:truncate *:[grid-area:1/1]" aria-hidden="true"><AnimatePresence initial={false} custom={direction}><motion.span key={selected || "placeholder"} className={selected ? "tabular-nums" : "text-ink-3"} custom={direction} variants={reduce ? valueFade : valueRoll} initial="enter" animate="center" exit="exit">{selected ? display(selected) : placeholder}</motion.span></AnimatePresence></span>
-        <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", open && "rotate-180")} size={16} aria-hidden="true" />
-      </button>
-      <AnimatePresence initial={false}>{open && <motion.div id={`${id}-listbox`} className={menuClass} role="listbox" aria-label={`${label} options`} 
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
-        animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
-        exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
-        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button"
-          role="option" aria-selected={option === selected} data-active={activeIndex === index || undefined} className={optionClass} key={option} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => choose(option)}>{display(option)}{option === selected && <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />}</button>)}
-      </motion.div>}</AnimatePresence>
+  return (
+    <div ref={rootRef} className={cn("grid min-w-0 gap-2", className)}>
+      <span id={labelId} className="text-sm leading-body font-medium">
+        {label}
+      </span>
+      <div className="relative min-w-0">
+        <button
+          type="button"
+          className={triggerClass}
+          disabled={disabled}
+          aria-labelledby={`${labelId} ${valueId}`}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={`${id}-listbox`}
+          onClick={() => (open ? setOpen(false) : openMenu())}
+          onKeyDown={onKeyDown}
+        >
+          <Clock3 size={16} aria-hidden="true" />
+          <span id={valueId} className="sr-only">
+            {selected ? display(selected) : placeholder}
+          </span>
+          <span
+            className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] *:min-w-0 *:truncate *:[grid-area:1/1]"
+            aria-hidden="true"
+          >
+            <AnimatePresence initial={false} custom={direction}>
+              <motion.span
+                key={selected || "placeholder"}
+                className={selected ? "tabular-nums" : "text-ink-3"}
+                custom={direction}
+                variants={reduce ? valueFade : valueRoll}
+                initial="enter"
+                animate="center"
+                exit="exit"
+              >
+                {selected ? display(selected) : placeholder}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <ChevronDown
+            className={cn(
+              "flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+            size={16}
+            aria-hidden="true"
+          />
+        </button>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id={`${id}-listbox`}
+              className={menuClass}
+              role="listbox"
+              aria-label={`${label} options`}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: reduce
+                  ? { duration: motionTokens.duration.instant }
+                  : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } },
+              }}
+              exit={{
+                opacity: 0,
+                ...(reduce ? {} : { y: -4, scale: 0.98 }),
+                transition: { duration: motionTokens.duration.instant, ease: standard },
+              }}
+            >
+              {options.map((option, index) => (
+                <button
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
+                  }}
+                  id={`${id}-option-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={option === selected}
+                  data-active={activeIndex === index || undefined}
+                  className={optionClass}
+                  key={option}
+                  onPointerMove={() => {
+                    if (activeIndex !== index) setActiveIndex(index);
+                  }}
+                  onClick={() => choose(option)}
+                >
+                  {display(option)}
+                  {option === selected && <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />}
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      {description && <span className="text-(length:--text-xs) text-ink-3">{description}</span>}
     </div>
-    {description && <span className="text-(length:--text-xs) text-ink-3">{description}</span>}
-  </div>;
+  );
 }

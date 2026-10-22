@@ -1,6 +1,17 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import type { Transition, Variants } from "motion/react";
@@ -91,8 +102,8 @@ export interface CommentThreadLabels {
 
 const DEFAULT_LABELS: Required<CommentThreadLabels> = {
   thread: "Comment thread",
-  commentCount: count => `${count} ${count === 1 ? "comment" : "comments"}`,
-  peopleCount: count => `${count} ${count === 1 ? "person" : "people"}`,
+  commentCount: (count) => `${count} ${count === 1 ? "comment" : "comments"}`,
+  peopleCount: (count) => `${count} ${count === 1 ? "person" : "people"}`,
   resolve: "Resolve",
   resolved: "Resolved",
   reopen: "Reopen",
@@ -108,21 +119,23 @@ const DEFAULT_LABELS: Required<CommentThreadLabels> = {
   deleteConfirm: "Delete this comment?",
   deletedText: "This comment was deleted",
   deletedComment: "Deleted comment",
-  replyingTo: name => `Replying to ${name}`,
+  replyingTo: (name) => `Replying to ${name}`,
   cancelReply: "Cancel reply",
-  showReplies: count => `Show ${count} ${count === 1 ? "reply" : "replies"}`,
+  showReplies: (count) => `Show ${count} ${count === 1 ? "reply" : "replies"}`,
   hideReplies: "Hide replies",
   addReaction: "Add reaction",
   closeReactions: "Close reactions",
   reactions: "Reactions",
-  reactWith: emoji => `React with ${emoji}`,
+  reactWith: (emoji) => `React with ${emoji}`,
   reactionCount: (emoji, count, includesYou) => `${emoji} ${count}${includesYou ? ", including you" : ""}`,
   mentions: "People",
 };
 
 /** A key passed as undefined keeps its default too. */
-const withDefaults = <T extends object>(defaults: Required<T>, given?: T): Required<T> =>
-  ({ ...defaults, ...Object.fromEntries(Object.entries(given ?? {}).filter(([, value]) => value !== undefined)) });
+const withDefaults = <T extends object>(defaults: Required<T>, given?: T): Required<T> => ({
+  ...defaults,
+  ...Object.fromEntries(Object.entries(given ?? {}).filter(([, value]) => value !== undefined)),
+});
 
 /**
  * A threaded discussion: replies nest under their comment and collapse, reactions toggle with a count that rolls,
@@ -158,33 +171,50 @@ type Bezier = [number, number, number, number];
 const enter = [...motionTokens.ease.enter] as Bezier;
 const standard = [...motionTokens.ease.standard] as Bezier;
 const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = 2 * Math.PI / (visualDuration * 1.2);
+  const root = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
 };
-const HEIGHT = physical(.42, 0);
+const HEIGHT = physical(0.42, 0);
 /** Quiet text actions under a comment; they come forward on hover or keyboard focus. */
-const actionClass = "inline-flex h-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-2 text-(length:--text-xs) font-medium text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink motion-reduce:transition-none";
+const actionClass =
+  "inline-flex h-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-2 text-(length:--text-xs) font-medium text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink motion-reduce:transition-none";
 const iconActionClass = cn(actionClass, "w-7 p-0");
-const pillButtonClass = "inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:[transform:scale(.97)] motion-reduce:transition-none";
+const pillButtonClass =
+  "inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:[transform:scale(.97)] motion-reduce:transition-none";
 /** Overlapping avatars, each cut out of the surface by a ring. */
 const stackClass = "inline-flex flex-none pl-1 [&>*]:-ml-[5px] [&>*]:shadow-[0_0_0_2px_var(--surface)]";
 const DEFAULT_REACTIONS = ["👍", "❤️", "🎉", "👀", "🚀", "✅"];
 
 const subscribe = () => () => {};
 function useReducedFlag() {
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   return !!useReducedMotion() && hydrated;
 }
 
 /* Tree helpers. Every change returns a new tree so controlled parents can store it as is. */
-const mapTree = (list: ThreadComment[], id: string, fn: (comment: ThreadComment) => ThreadComment | null): ThreadComment[] =>
-  list.flatMap(comment => {
-    if (comment.id === id) { const next = fn(comment); return next ? [next] : []; }
+const mapTree = (
+  list: ThreadComment[],
+  id: string,
+  fn: (comment: ThreadComment) => ThreadComment | null,
+): ThreadComment[] =>
+  list.flatMap((comment) => {
+    if (comment.id === id) {
+      const next = fn(comment);
+      return next ? [next] : [];
+    }
     return comment.replies?.length ? [{ ...comment, replies: mapTree(comment.replies, id, fn) }] : [comment];
   });
-const countTree = (list: ThreadComment[]): number => list.reduce((sum, comment) => sum + (comment.deleted ? 0 : 1) + countTree(comment.replies ?? []), 0);
+const countTree = (list: ThreadComment[]): number =>
+  list.reduce((sum, comment) => sum + (comment.deleted ? 0 : 1) + countTree(comment.replies ?? []), 0);
 const authorsOf = (list: ThreadComment[], into = new Map<string, CommentAuthor>()) => {
-  list.forEach(comment => { if (!comment.deleted) into.set(comment.author.id, comment.author); authorsOf(comment.replies ?? [], into); });
+  list.forEach((comment) => {
+    if (!comment.deleted) into.set(comment.author.id, comment.author);
+    authorsOf(comment.replies ?? [], into);
+  });
   return into;
 };
 /** Path of ids from the root to `id`. */
@@ -207,28 +237,75 @@ const find = (list: ThreadComment[], id: string): ThreadComment | null => {
 /** Wraps the first `part` inside `text`, so a translated sentence keeps its highlighted name wherever the language puts it. */
 const highlight = (text: string, part: string, className?: string): ReactNode => {
   const at = part ? text.indexOf(part) : -1;
-  return at < 0 ? text : <>{text.slice(0, at)}<span className={className}>{part}</span>{text.slice(at + part.length)}</>;
+  return at < 0 ? (
+    text
+  ) : (
+    <>
+      {text.slice(0, at)}
+      <span className={className}>{part}</span>
+      {text.slice(at + part.length)}
+    </>
+  );
 };
-const initials = (name: string) => name.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 let serial = 0;
 const newId = () => `c-${Date.now().toString(36)}-${(serial++).toString(36)}`;
 
 function Avatar({ author, size = 28, className }: { author: CommentAuthor; size?: number; className?: string }) {
-  const avatarClass = cn("inline-grid flex-none place-items-center overflow-hidden rounded-full bg-hover text-(length:--text-xs) font-medium tracking-[0] text-ink-2 object-cover", className);
-  return author.avatar
+  const avatarClass = cn(
+    "inline-grid flex-none place-items-center overflow-hidden rounded-full bg-hover text-(length:--text-xs) font-medium tracking-[0] text-ink-2 object-cover",
+    className,
+  );
+  return author.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img className={avatarClass} src={author.avatar} alt="" width={size} height={size} style={{ width: size, height: size }} />
-    : <span className={avatarClass} style={{ width: size, height: size, fontSize: Math.round(size * .38) }} aria-hidden="true">{initials(author.name)}</span>;
+    <img
+      className={avatarClass}
+      src={author.avatar}
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <span
+      className={avatarClass}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
+      aria-hidden="true"
+    >
+      {initials(author.name)}
+    </span>
+  );
 }
 
 /** Highlights "@Full Name" for known people. */
 function Body({ text, people }: { text: string; people: CommentAuthor[] }) {
   const parts = useMemo(() => {
-    const names = people.map(person => person.name).sort((a, b) => b.length - a.length).map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const names = people
+      .map((person) => person.name)
+      .sort((a, b) => b.length - a.length)
+      .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     if (!names.length) return [text];
     return text.split(new RegExp(`(@(?:${names.join("|")}))`, "g"));
   }, [people, text]);
-  return <p className="m-0 text-pretty wrap-anywhere whitespace-pre-wrap text-ink-2">{parts.map((part, index) => index % 2 ? <span key={index} className="font-medium text-accent-ink">{part}</span> : part)}</p>;
+  return (
+    <p className="m-0 text-pretty wrap-anywhere whitespace-pre-wrap text-ink-2">
+      {parts.map((part, index) =>
+        index % 2 ? (
+          <span key={index} className="font-medium text-accent-ink">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
 }
 
 const roll: Variants = {
@@ -242,13 +319,27 @@ const rollReduced: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1 }, g
 function Count({ value, reduced }: { value: number; reduced: boolean }) {
   const [last, setLast] = useState(value);
   const [dir, setDir] = useState(1);
-  if (value !== last) { setDir(value > last ? 1 : -1); setLast(value); }
-  return <span className="relative inline-grid min-w-[1ch] overflow-hidden tabular-nums [&>span]:[grid-area:1/1]">
-    <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-      <motion.span key={value} custom={dir} variants={reduced ? rollReduced : roll} initial="hidden" animate="shown" exit="gone"
-        transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}>{value}</motion.span>
-    </AnimatePresence>
-  </span>;
+  if (value !== last) {
+    setDir(value > last ? 1 : -1);
+    setLast(value);
+  }
+  return (
+    <span className="relative inline-grid min-w-[1ch] overflow-hidden tabular-nums [&>span]:[grid-area:1/1]">
+      <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+        <motion.span
+          key={value}
+          custom={dir}
+          variants={reduced ? rollReduced : roll}
+          initial="hidden"
+          animate="shown"
+          exit="gone"
+          transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
 }
 
 /** Follows its content's height exactly, except when `morphKey` changes: then it springs, so the thread and the resolved chip morph into each other. */
@@ -259,7 +350,10 @@ function AutoHeight({ children, reduced, morphKey }: { children: ReactNode; redu
   const morphing = useRef(false);
   const lastKey = useRef(morphKey);
   useLayoutEffect(() => {
-    if (lastKey.current !== morphKey) { lastKey.current = morphKey; morphing.current = true; }
+    if (lastKey.current !== morphKey) {
+      lastKey.current = morphKey;
+      morphing.current = true;
+    }
   }, [morphKey]);
   useLayoutEffect(() => {
     const node = inner.current;
@@ -272,14 +366,23 @@ function AutoHeight({ children, reduced, morphKey }: { children: ReactNode; redu
         animate(height, next, HEIGHT);
         return;
       }
-      if (height.isAnimating()) { animate(height, next, HEIGHT); return; }
+      if (height.isAnimating()) {
+        animate(height, next, HEIGHT);
+        return;
+      }
       height.jump(next);
       setMeasured(true);
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, [height, reduced]);
-  return <motion.div className="overflow-hidden rounded-[inherit]" style={{ height: measured ? height : "auto" }}><div ref={inner} className="relative">{children}</div></motion.div>;
+  return (
+    <motion.div className="overflow-hidden rounded-[inherit]" style={{ height: measured ? height : "auto" }}>
+      <div ref={inner} className="relative">
+        {children}
+      </div>
+    </motion.div>
+  );
 }
 
 interface ComposerProps {
@@ -298,7 +401,20 @@ interface ComposerProps {
 }
 
 /** A growing text field with @mention suggestions. ⌘ or Ctrl + Enter sends; Escape cancels. */
-function Composer({ people, initial = "", placeholder, submitLabel, focusOnMount, focusKey, onSubmit, onCancel, leading, compact, cancelLabel, mentionsLabel }: ComposerProps) {
+function Composer({
+  people,
+  initial = "",
+  placeholder,
+  submitLabel,
+  focusOnMount,
+  focusKey,
+  onSubmit,
+  onCancel,
+  leading,
+  compact,
+  cancelLabel,
+  mentionsLabel,
+}: ComposerProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduced = useReducedFlag();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -308,10 +424,21 @@ function Composer({ people, initial = "", placeholder, submitLabel, focusOnMount
   const suggestions = useMemo(() => {
     if (!query) return [];
     const term = query.term.toLowerCase();
-    return people.filter(person => person.name.toLowerCase().split(" ").some(part => part.startsWith(term)) || person.name.toLowerCase().startsWith(term)).slice(0, 5);
+    return people
+      .filter(
+        (person) =>
+          person.name
+            .toLowerCase()
+            .split(" ")
+            .some((part) => part.startsWith(term)) || person.name.toLowerCase().startsWith(term),
+      )
+      .slice(0, 5);
   }, [people, query]);
   const open = !!query && suggestions.length > 0;
-  const composerButton = cn("h-[38px] cursor-pointer rounded-full border-0 px-3.5 font-medium [transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none", compact && "h-8 text-(length:--text-xs)");
+  const composerButton = cn(
+    "h-[38px] cursor-pointer rounded-full border-0 px-3.5 font-medium [transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none",
+    compact && "h-8 text-(length:--text-xs)",
+  );
 
   useEffect(() => {
     if (!focusOnMount && !focusKey) return;
@@ -335,7 +462,10 @@ function Composer({ people, initial = "", placeholder, submitLabel, focusOnMount
     const at = query.start + person.name.length + 2;
     setText(next);
     setQuery(null);
-    requestAnimationFrame(() => { node.focus(); node.setSelectionRange(at, at); });
+    requestAnimationFrame(() => {
+      node.focus();
+      node.setSelectionRange(at, at);
+    });
   };
 
   const send = () => {
@@ -348,46 +478,165 @@ function Composer({ people, initial = "", placeholder, submitLabel, focusOnMount
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (open) {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setActive(index => (index + (event.key === "ArrowDown" ? 1 : -1) + suggestions.length) % suggestions.length); return; }
-      if (event.key === "Enter" || event.key === "Tab") { event.preventDefault(); insert(suggestions[active]!); return; }
-      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setQuery(null); return; }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setActive((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + suggestions.length) % suggestions.length);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        insert(suggestions[active]!);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setQuery(null);
+        return;
+      }
     }
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); send(); return; }
-    if (event.key === "Escape" && onCancel) { event.preventDefault(); event.stopPropagation(); onCancel(); }
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      send();
+      return;
+    }
+    if (event.key === "Escape" && onCancel) {
+      event.preventDefault();
+      event.stopPropagation();
+      onCancel();
+    }
   };
 
-  return <div className={cn("grid items-start gap-x-2.5 gap-y-2", compact ? "mt-1 grid-cols-[minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)_auto] max-[420px]:grid-cols-[minmax(0,1fr)_auto]")} data-compact={compact || undefined}>
-    {leading}
-    <div className="grid min-w-0">
-      <textarea ref={field} className="max-h-40 min-h-[38px] w-full resize-none rounded-[14px] border border-line bg-surface px-3 py-2 text-ink [field-sizing:content] transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong" value={text} placeholder={placeholder} rows={1} aria-label={placeholder}
-        role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={`${uid}-people`} aria-activedescendant={open ? `${uid}-person-${active}` : undefined}
-        onChange={event => { setText(event.target.value); readQuery(event.target.value, event.target.selectionStart); }}
-        onSelect={event => readQuery(event.currentTarget.value, event.currentTarget.selectionStart)}
-        onBlur={() => setQuery(null)} onKeyDown={onKeyDown} />
-      <AnimatePresence>
-        {open && <motion.ul key="people" id={`${uid}-people`} role="listbox" aria-label={mentionsLabel} className="mt-1.5 grid list-none overflow-clip rounded-[14px] border border-line bg-surface p-1"
-          initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }} transition={reduced ? { duration: 0 } : { height: HEIGHT, opacity: { duration: motionTokens.duration.fast, ease: enter } }}>
-          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/click-events-have-key-events -- options of the combobox's listbox; the field keeps focus and picks them with arrow keys and Enter, the pointer with a click */}
-          {suggestions.map((person, index) => <li key={person.id} id={`${uid}-person-${index}`} role="option" aria-selected={index === active} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-[10px] px-2 aria-selected:bg-hover"
-            onPointerDown={event => event.preventDefault()} onPointerMove={() => setActive(index)} onClick={() => insert(person)}>
-            <Avatar author={person} size={20} />{person.name}
-          </li>)}
-        </motion.ul>}
-      </AnimatePresence>
+  return (
+    <div
+      className={cn(
+        "grid items-start gap-x-2.5 gap-y-2",
+        compact
+          ? "mt-1 grid-cols-[minmax(0,1fr)]"
+          : "grid-cols-[auto_minmax(0,1fr)_auto] max-[420px]:grid-cols-[minmax(0,1fr)_auto]",
+      )}
+      data-compact={compact || undefined}
+    >
+      {leading}
+      <div className="grid min-w-0">
+        <textarea
+          ref={field}
+          className="max-h-40 min-h-[38px] w-full resize-none rounded-[14px] border border-line bg-surface px-3 py-2 text-ink [field-sizing:content] transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong"
+          value={text}
+          placeholder={placeholder}
+          rows={1}
+          aria-label={placeholder}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={`${uid}-people`}
+          aria-activedescendant={open ? `${uid}-person-${active}` : undefined}
+          onChange={(event) => {
+            setText(event.target.value);
+            readQuery(event.target.value, event.target.selectionStart);
+          }}
+          onSelect={(event) => readQuery(event.currentTarget.value, event.currentTarget.selectionStart)}
+          onBlur={() => setQuery(null)}
+          onKeyDown={onKeyDown}
+        />
+        <AnimatePresence>
+          {open && (
+            <motion.ul
+              key="people"
+              id={`${uid}-people`}
+              role="listbox"
+              aria-label={mentionsLabel}
+              className="mt-1.5 grid list-none overflow-clip rounded-[14px] border border-line bg-surface p-1"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: { duration: 0 } }
+                  : { opacity: 0, height: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }
+              }
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { height: HEIGHT, opacity: { duration: motionTokens.duration.fast, ease: enter } }
+              }
+            >
+              {suggestions.map((person, index) => (
+                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- options of the combobox's listbox; the field keeps focus and picks them with arrow keys and Enter, the pointer with a click
+                <li
+                  key={person.id}
+                  id={`${uid}-person-${index}`}
+                  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- options of the combobox's listbox; the field keeps focus and picks them with arrow keys and Enter, the pointer with a click
+                  role="option"
+                  aria-selected={index === active}
+                  className="flex min-h-8 cursor-pointer items-center gap-2 rounded-[10px] px-2 aria-selected:bg-hover"
+                  onPointerDown={(event) => event.preventDefault()}
+                  onPointerMove={() => setActive(index)}
+                  onClick={() => insert(person)}
+                >
+                  <Avatar author={person} size={20} />
+                  {person.name}
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className={cn("flex items-center gap-1", compact && "justify-end")}>
+        {onCancel && (
+          <button
+            type="button"
+            className={cn(
+              composerButton,
+              "bg-transparent text-ink-2 hover:bg-hover hover:text-ink active:[transform:scale(.97)]",
+            )}
+            onClick={onCancel}
+          >
+            {cancelLabel}
+          </button>
+        )}
+        <button
+          type="button"
+          className={cn(
+            composerButton,
+            "bg-ink text-page hover:not-disabled:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))] active:not-disabled:[transform:scale(.97)] disabled:cursor-default disabled:opacity-35",
+          )}
+          disabled={!text.trim() || text.trim() === initial.trim()}
+          onClick={send}
+        >
+          {submitLabel}
+        </button>
+      </div>
     </div>
-    <div className={cn("flex items-center gap-1", compact && "justify-end")}>
-      {onCancel && <button type="button" className={cn(composerButton, "bg-transparent text-ink-2 hover:bg-hover hover:text-ink active:[transform:scale(.97)]")} onClick={onCancel}>{cancelLabel}</button>}
-      <button type="button" className={cn(composerButton, "bg-ink text-page hover:not-disabled:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))] active:not-disabled:[transform:scale(.97)] disabled:cursor-default disabled:opacity-35")} disabled={!text.trim() || text.trim() === initial.trim()} onClick={send}>{submitLabel}</button>
-    </div>
-  </div>;
+  );
 }
 
-type Ui = { editing: string | null; confirming: string | null; picker: string | null; collapsed: Record<string, boolean> };
+type Ui = {
+  editing: string | null;
+  confirming: string | null;
+  picker: string | null;
+  collapsed: Record<string, boolean>;
+};
 
-export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(function CommentThread({
-  comments, defaultComments = [], onCommentsChange, currentUser, people, resolved, defaultResolved = false, onResolvedChange,
-  title, reactions = DEFAULT_REACTIONS, placeholder = "Reply, or @mention someone", maxDepth = 2, nowLabel = "Just now", labels, className,
-}, forwardedRef) {
+export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(function CommentThread(
+  {
+    comments,
+    defaultComments = [],
+    onCommentsChange,
+    currentUser,
+    people,
+    resolved,
+    defaultResolved = false,
+    onResolvedChange,
+    title,
+    reactions = DEFAULT_REACTIONS,
+    placeholder = "Reply, or @mention someone",
+    maxDepth = 2,
+    nowLabel = "Just now",
+    labels,
+    className,
+  },
+  forwardedRef,
+) {
   const t = withDefaults(DEFAULT_LABELS, labels);
   const reduced = useReducedFlag();
   const rootRef = useRef<HTMLElement>(null);
@@ -400,21 +649,31 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [focusKey, setFocusKey] = useState(0);
 
-  const mentionable = useMemo(() => people ?? [...authorsOf(list, new Map([[currentUser.id, currentUser]])).values()], [currentUser, list, people]);
+  const mentionable = useMemo(
+    () => people ?? [...authorsOf(list, new Map([[currentUser.id, currentUser]])).values()],
+    [currentUser, list, people],
+  );
   const total = countTree(list);
   const participants = useMemo(() => [...authorsOf(list).values()], [list]);
 
-  const commit = useCallback((next: ThreadComment[], event: CommentThreadEvent) => {
-    if (comments === undefined) setInternal(next);
-    onCommentsChange?.(next, event);
-  }, [comments, onCommentsChange]);
+  const commit = useCallback(
+    (next: ThreadComment[], event: CommentThreadEvent) => {
+      if (comments === undefined) setInternal(next);
+      onCommentsChange?.(next, event);
+    },
+    [comments, onCommentsChange],
+  );
 
   const setResolved = (next: boolean) => {
     if (resolved === undefined) setInternalResolved(next);
     onResolvedChange?.(next);
-    setUi(current => ({ ...current, editing: null, confirming: null, picker: null }));
+    setUi((current) => ({ ...current, editing: null, confirming: null, picker: null }));
     setReplyTo(null);
-    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>(next ? "[data-reopen]" : "[data-resolve]")?.focus({ preventScroll: true }));
+    requestAnimationFrame(() =>
+      rootRef.current
+        ?.querySelector<HTMLElement>(next ? "[data-reopen]" : "[data-resolve]")
+        ?.focus({ preventScroll: true }),
+    );
   };
 
   const addReply = (body: string) => {
@@ -424,184 +683,520 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
       const path = pathTo(list, replyTo.id) ?? [];
       parentId = path[Math.min(path.length, maxDepth) - 1] ?? null;
     }
-    const next = parentId ? mapTree(list, parentId, parent => ({ ...parent, replies: [...(parent.replies ?? []), comment] })) : [...list, comment];
-    if (parentId) setUi(current => ({ ...current, collapsed: { ...current.collapsed, [parentId!]: false } }));
+    const next = parentId
+      ? mapTree(list, parentId, (parent) => ({ ...parent, replies: [...(parent.replies ?? []), comment] }))
+      : [...list, comment];
+    if (parentId) setUi((current) => ({ ...current, collapsed: { ...current.collapsed, [parentId!]: false } }));
     commit(next, { type: "reply", comment, parentId });
     setReplyTo(null);
   };
 
   const edit = (id: string, body: string) => {
-    commit(mapTree(list, id, comment => ({ ...comment, body, edited: true })), { type: "edit", id, body });
-    setUi(current => ({ ...current, editing: null }));
+    commit(
+      mapTree(list, id, (comment) => ({ ...comment, body, edited: true })),
+      { type: "edit", id, body },
+    );
+    setUi((current) => ({ ...current, editing: null }));
   };
 
   const remove = (id: string) => {
-    commit(mapTree(list, id, comment => comment.replies?.length ? { ...comment, deleted: true, body: "", reactions: [] } : null), { type: "delete", id });
-    setUi(current => ({ ...current, confirming: null }));
+    commit(
+      mapTree(list, id, (comment) =>
+        comment.replies?.length ? { ...comment, deleted: true, body: "", reactions: [] } : null,
+      ),
+      { type: "delete", id },
+    );
+    setUi((current) => ({ ...current, confirming: null }));
     if (replyTo?.id === id) setReplyTo(null);
   };
 
   const react = (id: string, emoji: string) => {
     const target = find(list, id);
     if (!target) return;
-    const existing = target.reactions?.find(reaction => reaction.emoji === emoji);
+    const existing = target.reactions?.find((reaction) => reaction.emoji === emoji);
     const added = !existing?.users.includes(currentUser.id);
     const nextReactions = existing
-      ? (target.reactions ?? []).map(reaction => reaction.emoji !== emoji ? reaction : { ...reaction, users: added ? [...reaction.users, currentUser.id] : reaction.users.filter(user => user !== currentUser.id) }).filter(reaction => reaction.users.length)
+      ? (target.reactions ?? [])
+          .map((reaction) =>
+            reaction.emoji !== emoji
+              ? reaction
+              : {
+                  ...reaction,
+                  users: added
+                    ? [...reaction.users, currentUser.id]
+                    : reaction.users.filter((user) => user !== currentUser.id),
+                },
+          )
+          .filter((reaction) => reaction.users.length)
       : [...(target.reactions ?? []), { emoji, users: [currentUser.id] }];
-    commit(mapTree(list, id, comment => ({ ...comment, reactions: nextReactions })), { type: "react", id, emoji, added });
-    setUi(current => ({ ...current, picker: null }));
+    commit(
+      mapTree(list, id, (comment) => ({ ...comment, reactions: nextReactions })),
+      { type: "react", id, emoji, added },
+    );
+    setUi((current) => ({ ...current, picker: null }));
   };
 
   const grow = reduced
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: motionTokens.duration.instant } }
-    : { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: { height: HEIGHT, opacity: { duration: motionTokens.duration.standard, ease: enter } } };
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: { duration: motionTokens.duration.instant },
+      }
+    : {
+        initial: { height: 0, opacity: 0 },
+        animate: { height: "auto", opacity: 1 },
+        exit: { height: 0, opacity: 0 },
+        transition: { height: HEIGHT, opacity: { duration: motionTokens.duration.standard, ease: enter } },
+      };
 
-  const swap = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard } }, transition: { duration: reduced ? 0 : motionTokens.duration.fast, ease: enter } };
+  const swap = {
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard } },
+    transition: { duration: reduced ? 0 : motionTokens.duration.fast, ease: enter },
+  };
 
   // Actions sit quietly after the reactions and come forward on hover or focus; touch screens always show them.
-  const actionsClass = "flex min-h-7 flex-wrap items-center gap-0.5 transition-opacity duration-fast ease-standard motion-reduce:transition-none";
+  const actionsClass =
+    "flex min-h-7 flex-wrap items-center gap-0.5 transition-opacity duration-fast ease-standard motion-reduce:transition-none";
   const renderComment = (comment: ThreadComment, depth: number): ReactNode => {
     const mine = comment.author.id === currentUser.id;
     const replies = comment.replies ?? [];
     const collapsed = !!ui.collapsed[comment.id];
-    const editing = ui.editing === comment.id, confirming = ui.confirming === comment.id, picking = ui.picker === comment.id;
-    return <motion.li key={comment.id} className="overflow-clip [overflow-clip-margin:4px]" {...grow}>
-      <article className="flex gap-2.5 rounded-[16px] p-2.5" data-comment="" aria-label={comment.deleted ? t.deletedComment : `${comment.author.name}, ${comment.createdAt}`}>
-        {comment.deleted ? <span className="size-7 flex-none rounded-full border border-dashed border-line-strong" aria-hidden="true" /> : <Avatar author={comment.author} />}
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          {comment.deleted
-            ? <p className="mt-1 mb-0 text-ink-3 italic">{t.deletedText}</p>
-            : <>
-              <header className="flex min-w-0 items-baseline gap-2">
-                <span className="truncate font-medium">{comment.author.name}</span>
-                <span className="flex-none text-(length:--text-xs) text-ink-3">{comment.createdAt}{comment.edited && ` · ${t.edited}`}</span>
-              </header>
-              {/* Editing swaps the body for a composer in place: the two cross-fade while the comment's height springs between them.
+    const editing = ui.editing === comment.id,
+      confirming = ui.confirming === comment.id,
+      picking = ui.picker === comment.id;
+    return (
+      <motion.li key={comment.id} className="overflow-clip [overflow-clip-margin:4px]" {...grow}>
+        <article
+          className="flex gap-2.5 rounded-[16px] p-2.5"
+          data-comment=""
+          aria-label={comment.deleted ? t.deletedComment : `${comment.author.name}, ${comment.createdAt}`}
+        >
+          {comment.deleted ? (
+            <span
+              className="size-7 flex-none rounded-full border border-dashed border-line-strong"
+              aria-hidden="true"
+            />
+          ) : (
+            <Avatar author={comment.author} />
+          )}
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            {comment.deleted ? (
+              <p className="mt-1 mb-0 text-ink-3 italic">{t.deletedText}</p>
+            ) : (
+              <>
+                <header className="flex min-w-0 items-baseline gap-2">
+                  <span className="truncate font-medium">{comment.author.name}</span>
+                  <span className="flex-none text-(length:--text-xs) text-ink-3">
+                    {comment.createdAt}
+                    {comment.edited && ` · ${t.edited}`}
+                  </span>
+                </header>
+                {/* Editing swaps the body for a composer in place: the two cross-fade while the comment's height springs between them.
                   The picker and delete prompt can wrap onto a new line on narrow screens, so they spring the height too. */}
-              <AutoHeight reduced={reduced} morphKey={editing ? "edit" : confirming ? "confirm" : picking ? "picker" : "view"}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                {editing
-                ? <motion.div key="edit" {...swap}><Composer people={mentionable} initial={comment.body} placeholder={t.editComment} submitLabel={t.save} cancelLabel={t.cancel} mentionsLabel={t.mentions} focusOnMount compact onSubmit={body => edit(comment.id, body)} onCancel={() => setUi(current => ({ ...current, editing: null }))} /></motion.div>
-                : <motion.div key="view" {...swap}>
-                <Body text={comment.body} people={mentionable} />
+                <AutoHeight
+                  reduced={reduced}
+                  morphKey={editing ? "edit" : confirming ? "confirm" : picking ? "picker" : "view"}
+                >
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {editing ? (
+                      <motion.div key="edit" {...swap}>
+                        <Composer
+                          people={mentionable}
+                          initial={comment.body}
+                          placeholder={t.editComment}
+                          submitLabel={t.save}
+                          cancelLabel={t.cancel}
+                          mentionsLabel={t.mentions}
+                          focusOnMount
+                          compact
+                          onSubmit={(body) => edit(comment.id, body)}
+                          onCancel={() => setUi((current) => ({ ...current, editing: null }))}
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div key="view" {...swap}>
+                        <Body text={comment.body} people={mentionable} />
 
-              <div className="mt-1 flex min-h-[30px] flex-wrap items-center gap-x-2 gap-y-1">
-                {(comment.reactions ?? []).length > 0 && <div className="flex flex-wrap gap-1">
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {(comment.reactions ?? []).map(reaction => {
-                      const pressed = reaction.users.includes(currentUser.id);
-                      return <motion.button key={reaction.emoji} type="button" layout={!reduced} className={cn("inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-full border pr-[9px] pl-[7px] text-(length:--text-xs) font-medium transition-[background-color,border-color,color] duration-fast ease-standard hover:border-line-strong active:[transform:scale(.94)] motion-reduce:transition-none", pressed ? "border-[color-mix(in_oklab,var(--accent)_45%,var(--line))] bg-accent-tint text-ink" : "border-line bg-surface text-ink-2")} aria-pressed={pressed}
-                        aria-label={t.reactionCount(reaction.emoji, reaction.users.length, pressed)} onClick={() => react(comment.id, reaction.emoji)}
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .7 }}
-                        transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}>
-                        <span aria-hidden="true">{reaction.emoji}</span><Count value={reaction.users.length} reduced={reduced} />
-                      </motion.button>;
-                    })}
+                        <div className="mt-1 flex min-h-[30px] flex-wrap items-center gap-x-2 gap-y-1">
+                          {(comment.reactions ?? []).length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              <AnimatePresence initial={false} mode="popLayout">
+                                {(comment.reactions ?? []).map((reaction) => {
+                                  const pressed = reaction.users.includes(currentUser.id);
+                                  return (
+                                    <motion.button
+                                      key={reaction.emoji}
+                                      type="button"
+                                      layout={!reduced}
+                                      className={cn(
+                                        "inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-full border pr-[9px] pl-[7px] text-(length:--text-xs) font-medium transition-[background-color,border-color,color] duration-fast ease-standard hover:border-line-strong active:[transform:scale(.94)] motion-reduce:transition-none",
+                                        pressed
+                                          ? "border-[color-mix(in_oklab,var(--accent)_45%,var(--line))] bg-accent-tint text-ink"
+                                          : "border-line bg-surface text-ink-2",
+                                      )}
+                                      aria-pressed={pressed}
+                                      aria-label={t.reactionCount(reaction.emoji, reaction.users.length, pressed)}
+                                      onClick={() => react(comment.id, reaction.emoji)}
+                                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                                      transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
+                                    >
+                                      <span aria-hidden="true">{reaction.emoji}</span>
+                                      <Count value={reaction.users.length} reduced={reduced} />
+                                    </motion.button>
+                                  );
+                                })}
+                              </AnimatePresence>
+                            </div>
+                          )}
+
+                          <AnimatePresence mode="wait" initial={false}>
+                            {confirming ? (
+                              <motion.div
+                                key="confirm"
+                                className={actionsClass}
+                                data-open=""
+                                initial={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{
+                                  opacity: 0,
+                                  transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard },
+                                }}
+                                transition={{ duration: reduced ? 0 : motionTokens.duration.fast, ease: enter }}
+                                onKeyDown={(event) => {
+                                  if (event.key === "Escape") {
+                                    event.stopPropagation();
+                                    setUi((current) => ({ ...current, confirming: null }));
+                                  }
+                                }}
+                              >
+                                <span className="mr-1 text-(length:--text-xs) text-ink">{t.deleteConfirm}</span>
+                                <button
+                                  type="button"
+                                  className={actionClass}
+                                  onClick={() => setUi((current) => ({ ...current, confirming: null }))}
+                                >
+                                  {t.cancel}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={cn(
+                                    actionClass,
+                                    "text-red hover:bg-[color-mix(in_oklab,var(--red)_9%,transparent)] hover:text-red",
+                                  )}
+                                  data-tone="danger"
+                                  // oxlint-disable-next-line jsx-a11y/no-autofocus -- the prompt replaces the Delete button that opened it, so focus moves to its confirm action instead of being lost
+                                  autoFocus
+                                  onClick={() => remove(comment.id)}
+                                >
+                                  {t.delete}
+                                </button>
+                              </motion.div>
+                            ) : picking ? (
+                              <motion.div
+                                key="picker"
+                                role="group"
+                                aria-label={t.reactions}
+                                className={actionsClass}
+                                data-open=""
+                                onKeyDown={(event) => {
+                                  if (event.key === "Escape") {
+                                    event.stopPropagation();
+                                    setUi((current) => ({ ...current, picker: null }));
+                                  }
+                                }}
+                                initial={reduced ? { opacity: 0 } : { opacity: 0, x: -6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{
+                                  opacity: 0,
+                                  transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard },
+                                }}
+                                transition={{ duration: reduced ? 0 : motionTokens.duration.fast, ease: enter }}
+                              >
+                                {reactions.map((emoji, index) => (
+                                  <motion.button
+                                    key={emoji}
+                                    type="button"
+                                    className={cn(
+                                      "grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-(length:--text-base) leading-none [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.88)] motion-reduce:transition-none",
+                                      !!comment.reactions
+                                        ?.find((reaction) => reaction.emoji === emoji)
+                                        ?.users.includes(currentUser.id) && "bg-accent-tint",
+                                    )}
+                                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- the picker replaces the button that opened it, so focus moves to its first emoji instead of being lost
+                                    autoFocus={index === 0}
+                                    aria-label={t.reactWith(emoji)}
+                                    aria-pressed={
+                                      !!comment.reactions
+                                        ?.find((reaction) => reaction.emoji === emoji)
+                                        ?.users.includes(currentUser.id)
+                                    }
+                                    onClick={() => react(comment.id, emoji)}
+                                    initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={
+                                      reduced
+                                        ? { duration: 0 }
+                                        : { ...motionTokens.spring.snappy, delay: index * motionTokens.stagger.item }
+                                    }
+                                  >
+                                    {emoji}
+                                  </motion.button>
+                                ))}
+                                <button
+                                  type="button"
+                                  className={iconActionClass}
+                                  aria-label={t.closeReactions}
+                                  onClick={() => setUi((current) => ({ ...current, picker: null }))}
+                                >
+                                  <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                                </button>
+                              </motion.div>
+                            ) : (
+                              <motion.div
+                                key="actions"
+                                className={cn(
+                                  actionsClass,
+                                  "[@media(hover:hover)_and_(pointer:fine)]:[[data-comment]:not(:hover,:focus-within)_&]:opacity-0",
+                                )}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: reduced ? 0 : motionTokens.duration.instant, ease: standard }}
+                              >
+                                <button
+                                  type="button"
+                                  className={iconActionClass}
+                                  aria-label={t.addReaction}
+                                  onClick={() =>
+                                    setUi((current) => ({ ...current, picker: comment.id, confirming: null }))
+                                  }
+                                >
+                                  <SmilePlus size={15} strokeWidth={1.75} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className={actionClass}
+                                  onClick={() => {
+                                    setReplyTo({ id: comment.id, name: comment.author.name });
+                                    setFocusKey((key) => key + 1);
+                                  }}
+                                >
+                                  {t.reply}
+                                </button>
+                                {mine && (
+                                  <button
+                                    type="button"
+                                    className={actionClass}
+                                    onClick={() =>
+                                      setUi((current) => ({
+                                        ...current,
+                                        editing: comment.id,
+                                        confirming: null,
+                                        picker: null,
+                                      }))
+                                    }
+                                  >
+                                    {t.edit}
+                                  </button>
+                                )}
+                                {mine && (
+                                  <button
+                                    type="button"
+                                    className={actionClass}
+                                    onClick={() =>
+                                      setUi((current) => ({
+                                        ...current,
+                                        confirming: comment.id,
+                                        editing: null,
+                                        picker: null,
+                                      }))
+                                    }
+                                  >
+                                    {t.delete}
+                                  </button>
+                                )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      </motion.div>
+                    )}
                   </AnimatePresence>
-                </div>}
+                </AutoHeight>
+              </>
+            )}
 
-                <AnimatePresence mode="wait" initial={false}>
-                  {confirming
-                    ? <motion.div key="confirm" className={actionsClass} data-open="" initial={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard } }} transition={{ duration: reduced ? 0 : motionTokens.duration.fast, ease: enter }}
-                      onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setUi(current => ({ ...current, confirming: null })); } }}>
-                      <span className="mr-1 text-(length:--text-xs) text-ink">{t.deleteConfirm}</span>
-                      <button type="button" className={actionClass} onClick={() => setUi(current => ({ ...current, confirming: null }))}>{t.cancel}</button>
-                      {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the prompt replaces the Delete button that opened it, so focus moves to its confirm action instead of being lost */}
-                      <button type="button" className={cn(actionClass, "text-red hover:bg-[color-mix(in_oklab,var(--red)_9%,transparent)] hover:text-red")} data-tone="danger" autoFocus onClick={() => remove(comment.id)}>{t.delete}</button>
-                    </motion.div>
-                    : picking
-                    ? <motion.div key="picker" role="group" aria-label={t.reactions} className={actionsClass} data-open=""
-                      onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setUi(current => ({ ...current, picker: null })); } }}
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard } }} transition={{ duration: reduced ? 0 : motionTokens.duration.fast, ease: enter }}>
-                      {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the picker replaces the button that opened it, so focus moves to its first emoji instead of being lost */}
-                      {reactions.map((emoji, index) => <motion.button key={emoji} type="button" className={cn("grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-(length:--text-base) leading-none [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.88)] motion-reduce:transition-none", !!comment.reactions?.find(reaction => reaction.emoji === emoji)?.users.includes(currentUser.id) && "bg-accent-tint")} autoFocus={index === 0} aria-label={t.reactWith(emoji)}
-                        aria-pressed={!!comment.reactions?.find(reaction => reaction.emoji === emoji)?.users.includes(currentUser.id)} onClick={() => react(comment.id, emoji)}
-                        initial={reduced ? false : { opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} transition={reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, delay: index * motionTokens.stagger.item }}>{emoji}</motion.button>)}
-                      <button type="button" className={iconActionClass} aria-label={t.closeReactions} onClick={() => setUi(current => ({ ...current, picker: null }))}><X size={14} strokeWidth={1.75} aria-hidden="true" /></button>
-                    </motion.div>
-                    : <motion.div key="actions" className={cn(actionsClass, "[@media(hover:hover)_and_(pointer:fine)]:[[data-comment]:not(:hover,:focus-within)_&]:opacity-0")} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.instant, ease: standard }}>
-                      <button type="button" className={iconActionClass} aria-label={t.addReaction} onClick={() => setUi(current => ({ ...current, picker: comment.id, confirming: null }))}>
-                        <SmilePlus size={15} strokeWidth={1.75} aria-hidden="true" />
-                      </button>
-                      <button type="button" className={actionClass} onClick={() => { setReplyTo({ id: comment.id, name: comment.author.name }); setFocusKey(key => key + 1); }}>{t.reply}</button>
-                      {mine && <button type="button" className={actionClass} onClick={() => setUi(current => ({ ...current, editing: comment.id, confirming: null, picker: null }))}>{t.edit}</button>}
-                      {mine && <button type="button" className={actionClass} onClick={() => setUi(current => ({ ...current, confirming: comment.id, editing: null, picker: null }))}>{t.delete}</button>}
-                    </motion.div>}
+            {replies.length > 0 && (
+              <button
+                type="button"
+                className="mt-0.5 -ml-1.5 inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent pr-2 pl-1.5 text-(length:--text-xs) font-medium text-ink-2 transition-[background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
+                aria-expanded={!collapsed}
+                onClick={() =>
+                  setUi((current) => ({ ...current, collapsed: { ...current.collapsed, [comment.id]: !collapsed } }))
+                }
+              >
+                <motion.span
+                  className="grid place-items-center text-ink-3"
+                  initial={false}
+                  animate={{ rotate: collapsed ? 0 : 90 }}
+                  transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
+                  aria-hidden="true"
+                >
+                  <ChevronRight size={13} strokeWidth={1.75} />
+                </motion.span>
+                {collapsed ? t.showReplies(countTree(replies)) : t.hideReplies}
+                {collapsed && (
+                  <span className={stackClass} aria-hidden="true">
+                    {[...authorsOf(replies).values()].slice(0, 3).map((author) => (
+                      <Avatar key={author.id} author={author} size={18} />
+                    ))}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
+        </article>
+
+        <AnimatePresence initial={false}>
+          {replies.length > 0 && !collapsed && (
+            <motion.div key="replies" className="overflow-clip" {...grow}>
+              {/* Replies hang from a quiet rail under their parent's avatar. */}
+              <ul
+                className="relative m-0 ml-6 grid list-none p-0 pl-3 before:absolute before:top-0.5 before:bottom-3.5 before:left-0 before:w-px before:bg-line before:content-[''] max-[420px]:ml-3"
+                data-depth={depth + 1}
+              >
+                <AnimatePresence initial={false}>
+                  {replies.map((reply) => renderComment(reply, depth + 1))}
                 </AnimatePresence>
-              </div>
-                </motion.div>}
-                </AnimatePresence>
-              </AutoHeight>
-            </>}
-
-          {replies.length > 0 && <button type="button" className="mt-0.5 -ml-1.5 inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent pr-2 pl-1.5 text-(length:--text-xs) font-medium text-ink-2 transition-[background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink" aria-expanded={!collapsed}
-            onClick={() => setUi(current => ({ ...current, collapsed: { ...current.collapsed, [comment.id]: !collapsed } }))}>
-            <motion.span className="grid place-items-center text-ink-3" initial={false} animate={{ rotate: collapsed ? 0 : 90 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy} aria-hidden="true">
-              <ChevronRight size={13} strokeWidth={1.75} />
-            </motion.span>
-            {collapsed ? t.showReplies(countTree(replies)) : t.hideReplies}
-            {collapsed && <span className={stackClass} aria-hidden="true">{[...authorsOf(replies).values()].slice(0, 3).map(author => <Avatar key={author.id} author={author} size={18} />)}</span>}
-          </button>}
-        </div>
-      </article>
-
-      <AnimatePresence initial={false}>
-        {replies.length > 0 && !collapsed && <motion.div key="replies" className="overflow-clip" {...grow}>
-          {/* Replies hang from a quiet rail under their parent's avatar. */}
-          <ul className="relative m-0 ml-6 grid list-none p-0 pl-3 before:absolute before:top-0.5 before:bottom-3.5 before:left-0 before:w-px before:bg-line before:content-[''] max-[420px]:ml-3" data-depth={depth + 1}>
-            <AnimatePresence initial={false}>{replies.map(reply => renderComment(reply, depth + 1))}</AnimatePresence>
-          </ul>
-        </motion.div>}
-      </AnimatePresence>
-    </motion.li>;
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.li>
+    );
   };
 
-  const face = { initial: reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }, animate: { opacity: 1, filter: "blur(0px)" }, exit: { opacity: 0, filter: reduced ? "blur(0px)" : `blur(${motionTokens.blur.subtle}px)` }, transition: { duration: reduced ? 0 : motionTokens.duration.standard, ease: enter } };
+  const face = {
+    initial: reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` },
+    animate: { opacity: 1, filter: "blur(0px)" },
+    exit: { opacity: 0, filter: reduced ? "blur(0px)" : `blur(${motionTokens.blur.subtle}px)` },
+    transition: { duration: reduced ? 0 : motionTokens.duration.standard, ease: enter },
+  };
 
-  return <section ref={rootRef} className={cn("w-full min-w-0 border border-line bg-surface font-body text-(length:--text-sm) leading-body tracking-body text-ink transition-[border-radius] duration-spring ease-spring motion-reduce:transition-none", isResolved ? "rounded-[22px]" : "rounded-panel", className)} data-resolved={isResolved || undefined} aria-label={t.thread}>
-    <AutoHeight reduced={reduced} morphKey={isResolved ? "resolved" : "thread"}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        {isResolved
-          ? <motion.div key="resolved" className="flex items-center gap-3 py-2.5 pr-2.5 pl-3.5" {...face}>
-            <span className="grid size-6 flex-none place-items-center rounded-full bg-[color-mix(in_oklab,var(--green)_14%,transparent)] text-green" aria-hidden="true"><Check size={14} strokeWidth={2} /></span>
-            <span className="grid min-w-0 flex-1">
-              <span className="truncate font-medium">{t.resolved}{title ? <> · <span className="font-normal text-ink-2">{title}</span></> : null}</span>
-              <span className="text-(length:--text-xs) text-ink-3 tabular-nums">{t.commentCount(total)} · {t.peopleCount(participants.length)}</span>
-            </span>
-            <span className={stackClass} aria-hidden="true">{participants.slice(0, 3).map(author => <Avatar key={author.id} author={author} size={22} />)}</span>
-            <button type="button" className={pillButtonClass} data-reopen onClick={() => setResolved(false)}><RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />{t.reopen}</button>
-          </motion.div>
-          : <motion.div key="thread" className="grid" {...face}>
-            <header className="flex items-center justify-between gap-3 pt-3 pr-3 pb-2 pl-[18px]">
-              <div className="grid min-w-0">
-                {title && <h3 className="m-0 truncate text-(length:--text-sm) font-medium">{title}</h3>}
-                <span className="text-(length:--text-xs) text-ink-3 tabular-nums">{t.commentCount(total)}</span>
+  return (
+    <section
+      ref={rootRef}
+      className={cn(
+        "w-full min-w-0 border border-line bg-surface font-body text-(length:--text-sm) leading-body tracking-body text-ink transition-[border-radius] duration-spring ease-spring motion-reduce:transition-none",
+        isResolved ? "rounded-[22px]" : "rounded-panel",
+        className,
+      )}
+      data-resolved={isResolved || undefined}
+      aria-label={t.thread}
+    >
+      <AutoHeight reduced={reduced} morphKey={isResolved ? "resolved" : "thread"}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {isResolved ? (
+            <motion.div key="resolved" className="flex items-center gap-3 py-2.5 pr-2.5 pl-3.5" {...face}>
+              <span
+                className="grid size-6 flex-none place-items-center rounded-full bg-[color-mix(in_oklab,var(--green)_14%,transparent)] text-green"
+                aria-hidden="true"
+              >
+                <Check size={14} strokeWidth={2} />
+              </span>
+              <span className="grid min-w-0 flex-1">
+                <span className="truncate font-medium">
+                  {t.resolved}
+                  {title ? (
+                    <>
+                      {" "}
+                      · <span className="font-normal text-ink-2">{title}</span>
+                    </>
+                  ) : null}
+                </span>
+                <span className="text-(length:--text-xs) text-ink-3 tabular-nums">
+                  {t.commentCount(total)} · {t.peopleCount(participants.length)}
+                </span>
+              </span>
+              <span className={stackClass} aria-hidden="true">
+                {participants.slice(0, 3).map((author) => (
+                  <Avatar key={author.id} author={author} size={22} />
+                ))}
+              </span>
+              <button type="button" className={pillButtonClass} data-reopen onClick={() => setResolved(false)}>
+                <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
+                {t.reopen}
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div key="thread" className="grid" {...face}>
+              <header className="flex items-center justify-between gap-3 pt-3 pr-3 pb-2 pl-[18px]">
+                <div className="grid min-w-0">
+                  {title && <h3 className="m-0 truncate text-(length:--text-sm) font-medium">{title}</h3>}
+                  <span className="text-(length:--text-xs) text-ink-3 tabular-nums">{t.commentCount(total)}</span>
+                </div>
+                <button
+                  type="button"
+                  className={cn(pillButtonClass, "disabled:cursor-default disabled:opacity-45 [&>svg]:text-green")}
+                  data-resolve
+                  disabled={!total}
+                  onClick={() => setResolved(true)}
+                >
+                  <Check size={15} strokeWidth={1.75} aria-hidden="true" />
+                  {t.resolve}
+                </button>
+              </header>
+
+              {list.length > 0 ? (
+                <ul className="m-0 grid list-none px-2 py-0">
+                  <AnimatePresence initial={false}>{list.map((comment) => renderComment(comment, 0))}</AnimatePresence>
+                </ul>
+              ) : (
+                <p className="m-0 px-[18px] pt-2 pb-4 text-ink-3">{t.empty}</p>
+              )}
+
+              <div className="mt-1 grid border-t border-line-soft px-3 pt-2.5 pb-3">
+                <AnimatePresence initial={false}>
+                  {replyTo && (
+                    <motion.div key="replying" className="overflow-clip" {...grow}>
+                      <span className="flex items-center gap-1.5 pt-0 pr-0.5 pb-2 pl-[38px] text-(length:--text-xs) text-ink-2 max-[420px]:pl-0.5">
+                        <CornerDownRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                        <span>{highlight(t.replyingTo(replyTo.name), replyTo.name, "font-medium text-ink")}</span>
+                        <button
+                          type="button"
+                          className={cn(iconActionClass, "ml-0.5 size-[22px]")}
+                          aria-label={t.cancelReply}
+                          onClick={() => setReplyTo(null)}
+                        >
+                          <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <Composer
+                  people={mentionable}
+                  placeholder={placeholder}
+                  submitLabel={t.send}
+                  cancelLabel={t.cancel}
+                  mentionsLabel={t.mentions}
+                  focusKey={focusKey}
+                  onSubmit={addReply}
+                  onCancel={replyTo ? () => setReplyTo(null) : undefined}
+                  leading={<Avatar author={currentUser} className="mt-[5px] max-[420px]:hidden" />}
+                />
               </div>
-              <button type="button" className={cn(pillButtonClass, "disabled:cursor-default disabled:opacity-45 [&>svg]:text-green")} data-resolve disabled={!total} onClick={() => setResolved(true)}><Check size={15} strokeWidth={1.75} aria-hidden="true" />{t.resolve}</button>
-            </header>
-
-            {list.length > 0
-              ? <ul className="m-0 grid list-none px-2 py-0"><AnimatePresence initial={false}>{list.map(comment => renderComment(comment, 0))}</AnimatePresence></ul>
-              : <p className="m-0 px-[18px] pt-2 pb-4 text-ink-3">{t.empty}</p>}
-
-            <div className="mt-1 grid border-t border-line-soft px-3 pt-2.5 pb-3">
-              <AnimatePresence initial={false}>
-                {replyTo && <motion.div key="replying" className="overflow-clip" {...grow}>
-                  <span className="flex items-center gap-1.5 pt-0 pr-0.5 pb-2 pl-[38px] text-(length:--text-xs) text-ink-2 max-[420px]:pl-0.5">
-                    <CornerDownRight size={13} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{highlight(t.replyingTo(replyTo.name), replyTo.name, "font-medium text-ink")}</span>
-                    <button type="button" className={cn(iconActionClass, "ml-0.5 size-[22px]")} aria-label={t.cancelReply} onClick={() => setReplyTo(null)}><X size={14} strokeWidth={1.75} aria-hidden="true" /></button>
-                  </span>
-                </motion.div>}
-              </AnimatePresence>
-              <Composer people={mentionable} placeholder={placeholder} submitLabel={t.send} cancelLabel={t.cancel} mentionsLabel={t.mentions} focusKey={focusKey} onSubmit={addReply}
-                onCancel={replyTo ? () => setReplyTo(null) : undefined} leading={<Avatar author={currentUser} className="mt-[5px] max-[420px]:hidden" />} />
-            </div>
-          </motion.div>}
-      </AnimatePresence>
-    </AutoHeight>
-  </section>;
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </AutoHeight>
+    </section>
+  );
 });
 
 export default CommentThread;

@@ -52,8 +52,35 @@ export interface HeroSectionProps {
  * A full screen landing page hero in three designs: a product screenshot in perspective over a drifting mesh, a live workflow
  * graph that routes sample events, and editorial type over a mesh gradient.
  */
-export function HeroSection({ variant = "centered", animateIn = true, primaryAction, secondaryAction, title, description, announcement, install, media, meta, className }: HeroSectionProps) {
-  if (title) return <HeroContent layout={variant} title={title} description={description} announcement={announcement} primaryAction={primaryAction} secondaryAction={secondaryAction} install={install} media={media} meta={meta} animateIn={animateIn} className={className} />;
+export function HeroSection({
+  variant = "centered",
+  animateIn = true,
+  primaryAction,
+  secondaryAction,
+  title,
+  description,
+  announcement,
+  install,
+  media,
+  meta,
+  className,
+}: HeroSectionProps) {
+  if (title)
+    return (
+      <HeroContent
+        layout={variant}
+        title={title}
+        description={description}
+        announcement={announcement}
+        primaryAction={primaryAction}
+        secondaryAction={secondaryAction}
+        install={install}
+        media={media}
+        meta={meta}
+        animateIn={animateIn}
+        className={className}
+      />
+    );
   const actions = { primaryAction: primaryAction ?? undefined, secondaryAction: secondaryAction ?? undefined };
   if (variant === "split") return <HeroRelay animateIn={animateIn} className={className} {...actions} />;
   if (variant === "minimal") return <HeroCadence animateIn={animateIn} className={className} {...actions} />;
@@ -72,16 +99,26 @@ const variantOptions = [
  */
 export function HeroSectionBlock({ variant: initial = "centered" }: { variant?: HeroSectionVariant }) {
   const [variant, setVariant] = useState<HeroSectionVariant>(initial);
-  return <div className="relative grid min-h-svh w-full *:first:min-h-[inherit]">
-    <HeroSection key={variant} variant={variant} />
-    <div className={cn(
-      "absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2*var(--space-4))] -translate-x-1/2 rounded-full border border-[color-mix(in_oklab,var(--ink)_10%,transparent)] bg-[color-mix(in_oklab,var(--surface)_64%,transparent)] shadow-[0_1px_1px_rgb(20_24_40/.04),0_10px_30px_-12px_rgb(20_24_40/.22)] backdrop-blur-[18px] backdrop-saturate-150",
-      "dark:border-[color-mix(in_oklab,var(--ink)_14%,transparent)] dark:bg-[color-mix(in_oklab,var(--surface)_58%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--ink)_8%,transparent),0_10px_30px_-12px_rgb(0_0_0/.6)]",
-    )}>
-      {/* The segmented control drops its own well; the glass is its surface. */}
-      <SegmentedControl label="Hero design" options={variantOptions} value={variant} onValueChange={value => setVariant(value as HeroSectionVariant)} className="rounded-full border-0 bg-transparent [&_button]:rounded-full" />
+  return (
+    <div className="relative grid min-h-svh w-full *:first:min-h-[inherit]">
+      <HeroSection key={variant} variant={variant} />
+      <div
+        className={cn(
+          "absolute top-4 left-1/2 z-20 flex max-w-[calc(100%-2*var(--space-4))] -translate-x-1/2 rounded-full border border-[color-mix(in_oklab,var(--ink)_10%,transparent)] bg-[color-mix(in_oklab,var(--surface)_64%,transparent)] shadow-[0_1px_1px_rgb(20_24_40/.04),0_10px_30px_-12px_rgb(20_24_40/.22)] backdrop-blur-[18px] backdrop-saturate-150",
+          "dark:border-[color-mix(in_oklab,var(--ink)_14%,transparent)] dark:bg-[color-mix(in_oklab,var(--surface)_58%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--ink)_8%,transparent),0_10px_30px_-12px_rgb(0_0_0/.6)]",
+        )}
+      >
+        {/* The segmented control drops its own well; the glass is its surface. */}
+        <SegmentedControl
+          label="Hero design"
+          options={variantOptions}
+          value={variant}
+          onValueChange={(value) => setVariant(value as HeroSectionVariant)}
+          className="rounded-full border-0 bg-transparent [&_button]:rounded-full"
+        />
+      </div>
     </div>
-  </div>;
+  );
 }
 
 export default HeroSectionBlock;

@@ -1,35 +1,76 @@
 <!-- @dsCard group="Overlays & disclosure" height=420 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Dialog — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-body { display: flex; flex-direction: column; gap: 16px; }
-  .ax-body p { margin: 0; font: 400 14px/1.5 var(--font-body); color: var(--ink-2); }
-  .ax-actions { display: flex; justify-content: flex-end; gap: 8px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Demo() {
-    var s = useState(''), name = s[0], setName = s[1];
-    return h(A.Dialog, { defaultOpen: true },
-      h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: 'secondary' }, 'Delete project')),
-      h(A.DialogContent, { title: 'Delete project “blog”?', description: 'Deleting removes the project and its database cell.' },
-        h('div', { className: 'ax-body' },
-          h(A.Input, { label: 'Type the project name to confirm', placeholder: 'blog', value: name, onChange: function (e) { setName(e.target.value); } }),
-          h('div', { className: 'ax-actions' },
-            h(A.DialogClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
-            h(A.Button, { variant: 'danger', disabled: name !== 'blog' }, 'Delete project')
-          )
-        )
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Dialog — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-body p {
+        margin: 0;
+        font: 400 14px/1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        var s = useState(""),
+          name = s[0],
+          setName = s[1];
+        return h(
+          A.Dialog,
+          { defaultOpen: true },
+          h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Delete project")),
+          h(
+            A.DialogContent,
+            { title: "Delete project “blog”?", description: "Deleting removes the project and its database cell." },
+            h(
+              "div",
+              { className: "ax-body" },
+              h(A.Input, {
+                label: "Type the project name to confirm",
+                placeholder: "blog",
+                value: name,
+                onChange: function (e) {
+                  setName(e.target.value);
+                },
+              }),
+              h(
+                "div",
+                { className: "ax-actions" },
+                h(A.DialogClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
+                h(A.Button, { variant: "danger", disabled: name !== "blog" }, "Delete project"),
+              ),
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

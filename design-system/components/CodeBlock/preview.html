@@ -1,65 +1,102 @@
 <!-- @dsCard group="AI interface" height=640 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>CodeBlock — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
-  .ax-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var tsx = [
-    'import { getProject } from "@/lib/capydb";',
-    '',
-    'export async function Status({ slug }: Props) {',
-    '  const project = await getProject(slug);',
-    '  return <Badge>{project.state}</Badge>;',
-    '}'
-  ].join('\n');
-  var json = [
-    '{',
-    '  "country": "DE",',
-    '  "size_m2": 60,',
-    '  "rent_eur": 1500,',
-    '  "quality": 5,',
-    '  "rental_type": "entire_property",',
-    '  "furnished": false,',
-    '  "score": 12,',
-    '  "grade": "F",',
-    '  "verdict": "Likely overpriced",',
-    '  "market_eur_m2": 14.81',
-    '}'
-  ].join('\n');
-  var diff = [
-    { old: 1, cur: 1, type: 'ctx', pieces: [{ text: 'export const db = createClient({' }] },
-    { old: 2, cur: 2, type: 'ctx', pieces: [{ text: '  project: "notdocs",' }] },
-    { old: 3, cur: null, type: 'del', pieces: [{ text: '  url: process.env.CAPYDB_' }, { text: 'DIRECT', change: 'del' }, { text: '_URL,' }] },
-    { old: null, cur: 3, type: 'add', pieces: [{ text: '  url: process.env.CAPYDB_' }, { text: 'POOLED', change: 'add' }, { text: '_URL,' }] },
-    { old: null, cur: 4, type: 'add', pieces: [{ text: '  max: 10,' }] },
-    { old: 4, cur: 5, type: 'ctx', pieces: [{ text: '});' }] }
-  ];
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' },
-        h('span', { className: 'ax-label' }, 'With filename'),
-        h(A.CodeBlock, { code: tsx, filename: 'project-state.tsx', language: 'tsx' })
-      ),
-      h('div', { className: 'ax-col' },
-        h('span', { className: 'ax-label' }, 'Collapsed to 6 lines'),
-        h(A.CodeBlock, { code: json, filename: 'fairrent-score.json', language: 'json', maxLines: 6 })
-      ),
-      h('div', { className: 'ax-col' },
-        h('span', { className: 'ax-label' }, 'Diff with word-level changes'),
-        h(A.CodeBlock, { diff: diff, filename: 'db.ts', language: 'ts' })
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>CodeBlock — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .ax-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var tsx = [
+        'import { getProject } from "@/lib/capydb";',
+        "",
+        "export async function Status({ slug }: Props) {",
+        "  const project = await getProject(slug);",
+        "  return <Badge>{project.state}</Badge>;",
+        "}",
+      ].join("\n");
+      var json = [
+        "{",
+        '  "country": "DE",',
+        '  "size_m2": 60,',
+        '  "rent_eur": 1500,',
+        '  "quality": 5,',
+        '  "rental_type": "entire_property",',
+        '  "furnished": false,',
+        '  "score": 12,',
+        '  "grade": "F",',
+        '  "verdict": "Likely overpriced",',
+        '  "market_eur_m2": 14.81',
+        "}",
+      ].join("\n");
+      var diff = [
+        { old: 1, cur: 1, type: "ctx", pieces: [{ text: "export const db = createClient({" }] },
+        { old: 2, cur: 2, type: "ctx", pieces: [{ text: '  project: "notdocs",' }] },
+        {
+          old: 3,
+          cur: null,
+          type: "del",
+          pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "DIRECT", change: "del" }, { text: "_URL," }],
+        },
+        {
+          old: null,
+          cur: 3,
+          type: "add",
+          pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "POOLED", change: "add" }, { text: "_URL," }],
+        },
+        { old: null, cur: 4, type: "add", pieces: [{ text: "  max: 10," }] },
+        { old: 4, cur: 5, type: "ctx", pieces: [{ text: "});" }] },
+      ];
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h("span", { className: "ax-label" }, "With filename"),
+            h(A.CodeBlock, { code: tsx, filename: "project-state.tsx", language: "tsx" }),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("span", { className: "ax-label" }, "Collapsed to 6 lines"),
+            h(A.CodeBlock, { code: json, filename: "fairrent-score.json", language: "json", maxLines: 6 }),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("span", { className: "ax-label" }, "Diff with word-level changes"),
+            h(A.CodeBlock, { diff: diff, filename: "db.ts", language: "ts" }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

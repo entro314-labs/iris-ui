@@ -6,7 +6,11 @@ import { installPath } from "./install-path";
 
 /** Export name → module, from the generated barrel (src/index.tsx), which lists every component's own file. */
 const barrel = new Map(
-  [...fs.readFileSync(path.join(process.cwd(), "src", "index.tsx"), "utf8").matchAll(/^export \{ ([^}]+) \} from "\.\/([^"]+)";$/gm)].flatMap(([, names, module]) =>
+  [
+    ...fs
+      .readFileSync(path.join(process.cwd(), "src", "index.tsx"), "utf8")
+      .matchAll(/^export \{ ([^}]+) \} from "\.\/([^"]+)";$/gm),
+  ].flatMap(([, names, module]) =>
     names!.split(",").map((spec) => {
       const [local, alias] = spec.trim().split(" as ");
       return [(alias ?? local)!, { file: `src/${module}`, isDefault: local === "default" }] as const;

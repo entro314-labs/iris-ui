@@ -1,31 +1,86 @@
 <!-- @dsCard group="Text & motion" height=300 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>TextReveal — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 32px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-  .ax-eyebrow { font: 500 12px/1.4 var(--font-body); color: var(--accent); letter-spacing: 0.01em; }
-  .ax-display { font: 600 40px/1.08 var(--font-display); letter-spacing: -0.035em; max-width: 18ch; }
-  .ax-lede { font: 400 15px/1.5 var(--font-body); color: var(--ink-2); max-width: 46ch; }
-  .ax-actions { margin-top: 6px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Demo() {
-    /* Changing the key replays the entrance. */
-    var s = useState(0), run = s[0], setRun = s[1];
-    return h(React.Fragment, null,
-      h('span', { className: 'ax-eyebrow' }, 'Polaris'),
-      h(A.TextReveal, { key: 'h' + run, as: 'h1', className: 'ax-display', text: 'On brand. Fact-checked.\nPublished.' }),
-      h(A.TextReveal, { key: 'p' + run, as: 'p', className: 'ax-lede', delay: 0.35, text: 'Polaris writes from what your team has approved and flags any claim your material cannot back.' }),
-      h('div', { className: 'ax-actions' }, h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setRun(run + 1); } }, 'Replay'))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>TextReveal — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .ax-eyebrow {
+        font: 500 12px/1.4 var(--font-body);
+        color: var(--accent);
+        letter-spacing: 0.01em;
+      }
+      .ax-display {
+        font: 600 40px/1.08 var(--font-display);
+        letter-spacing: -0.035em;
+        max-width: 18ch;
+      }
+      .ax-lede {
+        font: 400 15px/1.5 var(--font-body);
+        color: var(--ink-2);
+        max-width: 46ch;
+      }
+      .ax-actions {
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        /* Changing the key replays the entrance. */
+        var s = useState(0),
+          run = s[0],
+          setRun = s[1];
+        return h(
+          React.Fragment,
+          null,
+          h("span", { className: "ax-eyebrow" }, "Polaris"),
+          h(A.TextReveal, {
+            key: "h" + run,
+            as: "h1",
+            className: "ax-display",
+            text: "On brand. Fact-checked.\nPublished.",
+          }),
+          h(A.TextReveal, {
+            key: "p" + run,
+            as: "p",
+            className: "ax-lede",
+            delay: 0.35,
+            text: "Polaris writes from what your team has approved and flags any claim your material cannot back.",
+          }),
+          h(
+            "div",
+            { className: "ax-actions" },
+            h(
+              A.Button,
+              {
+                size: "sm",
+                variant: "secondary",
+                onClick: function () {
+                  setRun(run + 1);
+                },
+              },
+              "Replay",
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

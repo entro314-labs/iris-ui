@@ -1,71 +1,174 @@
 <!-- @dsCard group="Actions" height=190 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ButtonGroup — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
-  .ax-col { display: flex; flex-direction: column; gap: 20px; }
-  .ax-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function ic(ds, s) { s = s || 16; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
-  var MSG = ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'];
-  var SHARE = ['M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8', 'M16 6l-4-4-4 4', 'M12 2v13'];
-  var CHECK = ['M20 6 9 17l-5-5'];
-  var DOWNLOAD = ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3'];
-  var UNDO = ['M3 7v6h6', 'M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'];
-  var REDO = ['M21 7v6h-6', 'M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7'];
-  var PLAY = ['M6 3l14 9-14 9V3z'];
-  var ZIN = ['M5 12h14', 'M12 5v14'];
-  var ZOUT = ['M5 12h14'];
-  var FIT = ['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'];
-  function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
-  function Demo() {
-    var s = useState(false), copied = s[0], setCopied = s[1];
-    var z = useState(100), zoom = z[0], setZoom = z[1];
-    function share() { setCopied(true); setTimeout(function () { setCopied(false); }, 1600); }
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' },
-        group('Outline with menu', h(A.ButtonGroup, {
-          label: 'Document actions',
-          items: [
-            { id: 'comment', label: 'Comment', icon: ic(MSG) },
-            { id: 'share', label: copied ? 'Copied' : 'Share', reserve: ['Copied'], icon: ic(copied ? CHECK : SHARE), onSelect: share },
-            { id: 'export', label: 'Export', icon: ic(DOWNLOAD) }
-          ],
-          menu: { label: 'More actions', items: [
-            { id: 'dup', label: 'Duplicate' },
-            { id: 'move', label: 'Move to project' },
-            { id: 'del', label: 'Delete document', destructive: true }
-          ] }
-        })),
-        group('Solid, small, icon-only segments', h(A.ButtonGroup, {
-          label: 'Run controls', variant: 'solid', size: 'sm',
-          items: [
-            { id: 'undo', label: 'Undo', icon: ic(UNDO), iconOnly: true },
-            { id: 'redo', label: 'Redo', icon: ic(REDO), iconOnly: true, disabled: true },
-            { id: 'run', label: 'Run query', icon: ic(PLAY) }
-          ]
-        }))
-      ),
-      group('Vertical with live value', h(A.ButtonGroup, {
-        label: 'Zoom', orientation: 'vertical', size: 'sm',
-        items: [
-          { id: 'in', label: 'Zoom in', icon: ic(ZIN), iconOnly: true, onSelect: function () { setZoom(Math.min(200, zoom + 25)); } },
-          { id: 'level', label: 'Reset zoom', content: zoom + '%', onSelect: function () { setZoom(100); } },
-          { id: 'out', label: 'Zoom out', icon: ic(ZOUT), iconOnly: true, onSelect: function () { setZoom(Math.max(25, zoom - 25)); } },
-          { id: 'fit', label: 'Fit to screen', icon: ic(FIT), iconOnly: true }
-        ]
-      }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ButtonGroup — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 36px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function ic(ds, s) {
+        s = s || 16;
+        return h(
+          "svg",
+          {
+            width: s,
+            height: s,
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.75,
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+            "aria-hidden": "true",
+          },
+          ds.map(function (d, i) {
+            return h("path", { key: i, d: d });
+          }),
+        );
+      }
+      var MSG = ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"];
+      var SHARE = ["M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "M16 6l-4-4-4 4", "M12 2v13"];
+      var CHECK = ["M20 6 9 17l-5-5"];
+      var DOWNLOAD = ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M7 10l5 5 5-5", "M12 15V3"];
+      var UNDO = ["M3 7v6h6", "M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"];
+      var REDO = ["M21 7v6h-6", "M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"];
+      var PLAY = ["M6 3l14 9-14 9V3z"];
+      var ZIN = ["M5 12h14", "M12 5v14"];
+      var ZOUT = ["M5 12h14"];
+      var FIT = ["M15 3h6v6", "M9 21H3v-6", "M21 3l-7 7", "M3 21l7-7"];
+      function group(label, child) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+      }
+      function Demo() {
+        var s = useState(false),
+          copied = s[0],
+          setCopied = s[1];
+        var z = useState(100),
+          zoom = z[0],
+          setZoom = z[1];
+        function share() {
+          setCopied(true);
+          setTimeout(function () {
+            setCopied(false);
+          }, 1600);
+        }
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            group(
+              "Outline with menu",
+              h(A.ButtonGroup, {
+                label: "Document actions",
+                items: [
+                  { id: "comment", label: "Comment", icon: ic(MSG) },
+                  {
+                    id: "share",
+                    label: copied ? "Copied" : "Share",
+                    reserve: ["Copied"],
+                    icon: ic(copied ? CHECK : SHARE),
+                    onSelect: share,
+                  },
+                  { id: "export", label: "Export", icon: ic(DOWNLOAD) },
+                ],
+                menu: {
+                  label: "More actions",
+                  items: [
+                    { id: "dup", label: "Duplicate" },
+                    { id: "move", label: "Move to project" },
+                    { id: "del", label: "Delete document", destructive: true },
+                  ],
+                },
+              }),
+            ),
+            group(
+              "Solid, small, icon-only segments",
+              h(A.ButtonGroup, {
+                label: "Run controls",
+                variant: "solid",
+                size: "sm",
+                items: [
+                  { id: "undo", label: "Undo", icon: ic(UNDO), iconOnly: true },
+                  { id: "redo", label: "Redo", icon: ic(REDO), iconOnly: true, disabled: true },
+                  { id: "run", label: "Run query", icon: ic(PLAY) },
+                ],
+              }),
+            ),
+          ),
+          group(
+            "Vertical with live value",
+            h(A.ButtonGroup, {
+              label: "Zoom",
+              orientation: "vertical",
+              size: "sm",
+              items: [
+                {
+                  id: "in",
+                  label: "Zoom in",
+                  icon: ic(ZIN),
+                  iconOnly: true,
+                  onSelect: function () {
+                    setZoom(Math.min(200, zoom + 25));
+                  },
+                },
+                {
+                  id: "level",
+                  label: "Reset zoom",
+                  content: zoom + "%",
+                  onSelect: function () {
+                    setZoom(100);
+                  },
+                },
+                {
+                  id: "out",
+                  label: "Zoom out",
+                  icon: ic(ZOUT),
+                  iconOnly: true,
+                  onSelect: function () {
+                    setZoom(Math.max(25, zoom - 25));
+                  },
+                },
+                { id: "fit", label: "Fit to screen", icon: ic(FIT), iconOnly: true },
+              ],
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

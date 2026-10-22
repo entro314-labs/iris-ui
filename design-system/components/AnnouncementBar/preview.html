@@ -1,41 +1,113 @@
 <!-- @dsCard group="Feedback" height=310 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>AnnouncementBar — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: stretch; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: 8px; }
-  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .ax-page { padding: 14px 16px; font: 400 13px/1.4 var(--font-body); color: var(--ink-3); }
-  .ax-reset { align-self: flex-start; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Demo() {
-    var s = useState(true), open = s[0], setOpen = s[1];
-    var saleEnds = useState(function () { return Date.now() + (2 * 24 + 6) * 3600 * 1000; })[0];
-    var messages = [
-      { id: 'pg18', message: 'Postgres 18 is now first class on every plan.', action: { label: 'Read the changelog', href: '#' } },
-      { id: 'trial', message: 'Your first month on any plan is free.', action: { label: 'View plans', href: '#' }, countdown: { to: saleEnds, label: 'Ends in' } },
-      { id: 'idle', message: 'Idle projects now pause, then wake in 308 ms at the median.', action: { label: 'See the benchmarks', href: '#' } }
-    ];
-    return h(React.Fragment, null,
-      h('div', null, h('div', { className: 'ax-label' }, 'Neutral · rotating with controls'),
-        h('div', { className: 'ax-frame' },
-          h(A.AnnouncementBar, { messages: messages, controls: true, open: open, onOpenChange: setOpen }),
-          h('div', { className: 'ax-page' }, 'Page content'))),
-      h('div', null, h('div', { className: 'ax-label' }, 'Inverted · single message with countdown'),
-        h('div', { className: 'ax-frame' },
-          h(A.AnnouncementBar, { messages: [messages[1]], tone: 'inverted' }),
-          h('div', { className: 'ax-page' }, 'Page content'))),
-      !open && h(A.Button, { className: 'ax-reset', size: 'sm', variant: 'secondary', onClick: function () { setOpen(true); } }, 'Show bar again')
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>AnnouncementBar — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+      .ax-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+      .ax-page {
+        padding: 14px 16px;
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink-3);
+      }
+      .ax-reset {
+        align-self: flex-start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        var s = useState(true),
+          open = s[0],
+          setOpen = s[1];
+        var saleEnds = useState(function () {
+          return Date.now() + (2 * 24 + 6) * 3600 * 1000;
+        })[0];
+        var messages = [
+          {
+            id: "pg18",
+            message: "Postgres 18 is now first class on every plan.",
+            action: { label: "Read the changelog", href: "#" },
+          },
+          {
+            id: "trial",
+            message: "Your first month on any plan is free.",
+            action: { label: "View plans", href: "#" },
+            countdown: { to: saleEnds, label: "Ends in" },
+          },
+          {
+            id: "idle",
+            message: "Idle projects now pause, then wake in 308 ms at the median.",
+            action: { label: "See the benchmarks", href: "#" },
+          },
+        ];
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Neutral · rotating with controls"),
+            h(
+              "div",
+              { className: "ax-frame" },
+              h(A.AnnouncementBar, { messages: messages, controls: true, open: open, onOpenChange: setOpen }),
+              h("div", { className: "ax-page" }, "Page content"),
+            ),
+          ),
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Inverted · single message with countdown"),
+            h(
+              "div",
+              { className: "ax-frame" },
+              h(A.AnnouncementBar, { messages: [messages[1]], tone: "inverted" }),
+              h("div", { className: "ax-page" }, "Page content"),
+            ),
+          ),
+          !open &&
+            h(
+              A.Button,
+              {
+                className: "ax-reset",
+                size: "sm",
+                variant: "secondary",
+                onClick: function () {
+                  setOpen(true);
+                },
+              },
+              "Show bar again",
+            ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

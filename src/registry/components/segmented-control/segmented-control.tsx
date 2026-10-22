@@ -5,7 +5,11 @@ import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
 
-export interface Segment { value: string; label: string; /** Optional content after the label, such as a badge. */ accessory?: ReactNode; }
+export interface Segment {
+  value: string;
+  label: string;
+  /** Optional content after the label, such as a badge. */ accessory?: ReactNode;
+}
 export interface SegmentedControlProps {
   options: Segment[];
   value: string;
@@ -16,7 +20,14 @@ export interface SegmentedControlProps {
   className?: string;
 }
 
-export default function SegmentedControl({ options, value, onValueChange, label, onOptionIntent, className }: SegmentedControlProps) {
+export default function SegmentedControl({
+  options,
+  value,
+  onValueChange,
+  label,
+  onOptionIntent,
+  className,
+}: SegmentedControlProps) {
   const id = useId();
   const reduced = useReducedMotion();
   const track = useRef<HTMLDivElement>(null);
@@ -34,7 +45,10 @@ export default function SegmentedControl({ options, value, onValueChange, label,
     node.addEventListener("scroll", edges, { passive: true });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(edges);
     observer?.observe(node);
-    return () => { node.removeEventListener("scroll", edges); observer?.disconnect(); };
+    return () => {
+      node.removeEventListener("scroll", edges);
+      observer?.disconnect();
+    };
   }, [options.length]);
 
   // The selected option is always scrolled fully into view, with a little room so it clears the fade.
@@ -42,34 +56,93 @@ export default function SegmentedControl({ options, value, onValueChange, label,
   useEffect(() => {
     const node = track.current;
     const button = node?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!node || !button || node.scrollWidth <= node.clientWidth) { first.current = false; return; }
-    const room = 20, start = button.offsetLeft - room, end = button.offsetLeft + button.offsetWidth + room - node.clientWidth;
+    if (!node || !button || node.scrollWidth <= node.clientWidth) {
+      first.current = false;
+      return;
+    }
+    const room = 20,
+      start = button.offsetLeft - room,
+      end = button.offsetLeft + button.offsetWidth + room - node.clientWidth;
     const left = node.scrollLeft > start ? start : node.scrollLeft < end ? end : node.scrollLeft;
-    if (left !== node.scrollLeft) node.scrollTo({ left: Math.max(0, left), behavior: first.current || reduced ? "auto" : "smooth" });
+    if (left !== node.scrollLeft)
+      node.scrollTo({ left: Math.max(0, left), behavior: first.current || reduced ? "auto" : "smooth" });
     first.current = false;
   }, [value, reduced]);
 
   // Arrow keys, Home and End move the selection like a tab list; only the selected option is a tab stop.
-  const selectedIndex = Math.max(0, options.findIndex(option => option.value === value));
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const last = options.length - 1;
-    const target = event.key === "ArrowRight" || event.key === "ArrowDown" ? (selectedIndex === last ? 0 : selectedIndex + 1)
-      : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (selectedIndex === 0 ? last : selectedIndex - 1)
-        : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
+    const target =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? selectedIndex === last
+          ? 0
+          : selectedIndex + 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? selectedIndex === 0
+            ? last
+            : selectedIndex - 1
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : -1;
     if (target < 0 || !options[target]) return;
     event.preventDefault();
     onValueChange(options[target].value);
-    track.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(options[target].value)}"]`)?.focus({ preventScroll: true });
+    track.current
+      ?.querySelector<HTMLElement>(`[data-value="${CSS.escape(options[target].value)}"]`)
+      ?.focus({ preventScroll: true });
   };
 
   // The frame can shrink below its content inside flex and grid parents; the track then scrolls inside it. The track owns the
   // stacking context so the gliding highlight passes under every label, not over earlier ones.
-  return <div className={cn("inline-flex max-w-full min-w-0 shrink rounded-control border border-line bg-hover", className)} role="group" aria-label={label}>
-    <LayoutGroup id={id}><motion.div ref={track} layoutScroll className="isolate flex min-w-0 gap-0.5 overflow-x-auto overscroll-x-contain rounded-[inherit] p-[3px] [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%_-_var(--fade-end)),transparent)] [scrollbar-width:none] data-fade-end:[--fade-end:20px] data-fade-start:[--fade-start:20px] [&::-webkit-scrollbar]:hidden">
-      {options.map((option, index) => <button key={option.value} id={`${id}-${option.value}`} className="relative min-h-control-sm flex-none cursor-pointer rounded-[calc(var(--radius-control)_-_4px)] border-0 bg-transparent px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none max-[380px]:px-2.5" type="button" data-value={option.value} aria-pressed={value === option.value} tabIndex={index === selectedIndex ? 0 : -1} onClick={() => onValueChange(option.value)} onKeyDown={onKeyDown} onPointerEnter={onOptionIntent ? () => onOptionIntent(option.value) : undefined} onFocus={onOptionIntent ? () => onOptionIntent(option.value) : undefined}>
-        {value === option.value && <motion.span className="absolute inset-0 -z-1 rounded-[inherit] border border-line bg-surface shadow-resting" layoutId="selection" layoutDependency={value} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
-        <span className="relative z-1 inline-flex items-center gap-1.5">{option.label}{option.accessory}</span>
-      </button>)}
-    </motion.div></LayoutGroup>
-  </div>;
+  return (
+    <div
+      className={cn("inline-flex max-w-full min-w-0 shrink rounded-control border border-line bg-hover", className)}
+      role="group"
+      aria-label={label}
+    >
+      <LayoutGroup id={id}>
+        <motion.div
+          ref={track}
+          layoutScroll
+          className="isolate flex min-w-0 gap-0.5 overflow-x-auto overscroll-x-contain rounded-[inherit] p-[3px] [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%_-_var(--fade-end)),transparent)] [scrollbar-width:none] data-fade-end:[--fade-end:20px] data-fade-start:[--fade-start:20px] [&::-webkit-scrollbar]:hidden"
+        >
+          {options.map((option, index) => (
+            <button
+              key={option.value}
+              id={`${id}-${option.value}`}
+              className="relative min-h-control-sm flex-none cursor-pointer rounded-[calc(var(--radius-control)_-_4px)] border-0 bg-transparent px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none max-[380px]:px-2.5"
+              type="button"
+              data-value={option.value}
+              aria-pressed={value === option.value}
+              tabIndex={index === selectedIndex ? 0 : -1}
+              onClick={() => onValueChange(option.value)}
+              onKeyDown={onKeyDown}
+              onPointerEnter={onOptionIntent ? () => onOptionIntent(option.value) : undefined}
+              onFocus={onOptionIntent ? () => onOptionIntent(option.value) : undefined}
+            >
+              {value === option.value && (
+                <motion.span
+                  className="absolute inset-0 -z-1 rounded-[inherit] border border-line bg-surface shadow-resting"
+                  layoutId="selection"
+                  layoutDependency={value}
+                  transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-1 inline-flex items-center gap-1.5">
+                {option.label}
+                {option.accessory}
+              </span>
+            </button>
+          ))}
+        </motion.div>
+      </LayoutGroup>
+    </div>
+  );
 }

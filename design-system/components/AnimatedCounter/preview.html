@@ -1,35 +1,88 @@
 <!-- @dsCard group="Data display" height=160 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>AnimatedCounter — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
-  .ax-col { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Demo() {
-    var a = useState(8412), contacts = a[0], setContacts = a[1];
-    var b = useState(4.99), price = b[0], setPrice = b[1];
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' },
-        h(A.AnimatedCounter, { value: contacts, label: 'Contacts on file', animateOnView: true }),
-        h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setContacts(function (v) { return v + 137; }); } }, 'Import 137 contacts')
-      ),
-      h('div', { className: 'ax-col' },
-        h(A.AnimatedCounter, { value: price, prefix: '€', decimals: 2, label: 'Anasa Cloud, per month' }),
-        h(A.Button, { size: 'sm', variant: 'secondary', onClick: function () { setPrice(function (v) { return v > 5 ? 4.99 : 6.99; }); } }, 'Switch plan')
-      ),
-      h('div', { className: 'ax-col' },
-        h(A.AnimatedCounter, { value: 62.4, suffix: '%', decimals: 1, label: 'Enrichment credits used' })
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>AnimatedCounter — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        var a = useState(8412),
+          contacts = a[0],
+          setContacts = a[1];
+        var b = useState(4.99),
+          price = b[0],
+          setPrice = b[1];
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h(A.AnimatedCounter, { value: contacts, label: "Contacts on file", animateOnView: true }),
+            h(
+              A.Button,
+              {
+                size: "sm",
+                variant: "secondary",
+                onClick: function () {
+                  setContacts(function (v) {
+                    return v + 137;
+                  });
+                },
+              },
+              "Import 137 contacts",
+            ),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h(A.AnimatedCounter, { value: price, prefix: "€", decimals: 2, label: "Anasa Cloud, per month" }),
+            h(
+              A.Button,
+              {
+                size: "sm",
+                variant: "secondary",
+                onClick: function () {
+                  setPrice(function (v) {
+                    return v > 5 ? 4.99 : 6.99;
+                  });
+                },
+              },
+              "Switch plan",
+            ),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h(A.AnimatedCounter, { value: 62.4, suffix: "%", decimals: 1, label: "Enrichment credits used" }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

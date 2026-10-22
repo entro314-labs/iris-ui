@@ -8,9 +8,7 @@
       "type": "registry:style",
       "title": "Iris UI foundation",
       "description": "Iris UI's tokens (colour, surface, ink, line, radius, shadow, spacing, type) in light and dark, the Tailwind v4 theme that maps them to utilities, motion variables, keyboard focus rules, keyframes and the Inter, Geist and JetBrains Mono fonts. Requires Tailwind v4: import components/iris/styles/foundation.css after tailwindcss. strict.css (optional, imported before foundation.css) removes Tailwind's default palette, shadows and radii.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -47,9 +45,7 @@
       "type": "registry:lib",
       "title": "Today hook",
       "description": "The current date, stable between server and client renders.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -66,9 +62,7 @@
       "type": "registry:lib",
       "title": "Copy feedback hook",
       "description": "Copies text and reports a short-lived copied state.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -85,9 +79,7 @@
       "type": "registry:lib",
       "title": "Link and image provider",
       "description": "IrisProvider: lets an app swap the link and image elements Iris UI components render, such as next/link and next/image.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -104,9 +96,7 @@
       "type": "registry:lib",
       "title": "Demo media",
       "description": "Sample people and photos the demos use, as initials and flat placeholder shapes.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -123,9 +113,7 @@
       "type": "registry:lib",
       "title": "Motion tokens",
       "description": "The shared motion presets (durations, easings, springs, staggers) every animated Iris UI component reads.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -142,9 +130,7 @@
       "type": "registry:lib",
       "title": "Class names",
       "description": "Cn(): clsx plus tailwind-merge, taught Iris UI's theme names.",
-      "categories": [
-        "foundation"
-      ],
+      "categories": ["foundation"],
       "registryDependencies": [],
       "files": [
         {
@@ -161,20 +147,13 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "A clear, responsive action with quiet secondary states.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "Button",
-        "tags": [
-          "action",
-          "control"
-        ]
+        "tags": ["action", "control"]
       },
       "dir": "src/registry/components/button"
     },
@@ -183,20 +162,13 @@
       "type": "registry:ui",
       "title": "Action button",
       "description": "A compact button for frequent toolbar actions.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "ActionButton",
-        "tags": [
-          "action",
-          "toolbar"
-        ]
+        "tags": ["action", "toolbar"]
       },
       "dir": "src/registry/components/action-button"
     },
@@ -205,20 +177,13 @@
       "type": "registry:ui",
       "title": "Split button",
       "description": "A primary action with a menu of nearby alternatives.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "SplitButton",
-        "tags": [
-          "action",
-          "menu"
-        ]
+        "tags": ["action", "menu"]
       },
       "dir": "src/registry/components/split-button"
     },
@@ -227,22 +192,13 @@
       "type": "registry:ui",
       "title": "Button group",
       "description": "Related actions joined into one surface with hairline dividers: a hover highlight glides between segments, the pressed one answers in place, and an attached menu can close the row.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "ButtonGroup",
-        "tags": [
-          "action",
-          "group",
-          "toolbar",
-          "new"
-        ]
+        "tags": ["action", "group", "toolbar", "new"]
       },
       "dir": "src/registry/components/button-group"
     },
@@ -251,22 +207,13 @@
       "type": "registry:ui",
       "title": "Floating button group",
       "description": "Separate soft buttons in a quiet tray, with one shared highlight that morphs from button to button as you move, and a pressed state that settles in place.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "FloatingButtonGroup",
-        "tags": [
-          "action",
-          "group",
-          "toolbar",
-          "new"
-        ]
+        "tags": ["action", "group", "toolbar", "new"]
       },
       "dir": "src/registry/components/floating-button-group"
     },
@@ -275,22 +222,13 @@
       "type": "registry:ui",
       "title": "Expanding button group",
       "description": "Icon buttons in a compact group: the one you point at or focus grows to reveal its label while its neighbours slide aside, and an action confirms in place.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "ExpandingButtonGroup",
-        "tags": [
-          "action",
-          "group",
-          "toolbar",
-          "new"
-        ]
+        "tags": ["action", "group", "toolbar", "new"]
       },
       "dir": "src/registry/components/expanding-button-group"
     },
@@ -299,20 +237,13 @@
       "type": "registry:ui",
       "title": "Dropdown menu",
       "description": "A focused list of actions anchored to a trigger.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "DropdownMenu",
-        "tags": [
-          "menu",
-          "action"
-        ]
+        "tags": ["menu", "action"]
       },
       "dir": "src/registry/components/dropdown-menu"
     },
@@ -321,20 +252,13 @@
       "type": "registry:ui",
       "title": "Context menu",
       "description": "Secondary actions kept close to the selected object.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "ContextMenu",
-        "tags": [
-          "menu",
-          "action"
-        ]
+        "tags": ["menu", "action"]
       },
       "dir": "src/registry/components/context-menu"
     },
@@ -343,20 +267,13 @@
       "type": "registry:ui",
       "title": "Copy button",
       "description": "Copy a value with immediate confirmation.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "CopyButton",
-        "tags": [
-          "action",
-          "utility"
-        ]
+        "tags": ["action", "utility"]
       },
       "dir": "src/registry/components/copy-button"
     },
@@ -365,20 +282,13 @@
       "type": "registry:ui",
       "title": "Drawer",
       "description": "A temporary side surface for focused work.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Drawer",
-        "tags": [
-          "overlay",
-          "surface"
-        ]
+        "tags": ["overlay", "surface"]
       },
       "dir": "src/registry/components/drawer"
     },
@@ -387,21 +297,13 @@
       "type": "registry:ui",
       "title": "Theme switcher",
       "description": "Four smooth ways to move between light and dark appearance.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "ThemeSwitch",
-        "tags": [
-          "theme",
-          "appearance",
-          "motion"
-        ]
+        "tags": ["theme", "appearance", "motion"]
       },
       "dir": "src/registry/components/theme-switch"
     },
@@ -410,20 +312,13 @@
       "type": "registry:ui",
       "title": "Avatar",
       "description": "A compact identity marker for people and accounts.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "Avatar",
-        "tags": [
-          "identity",
-          "people"
-        ]
+        "tags": ["identity", "people"]
       },
       "dir": "src/registry/components/avatar"
     },
@@ -432,20 +327,13 @@
       "type": "registry:ui",
       "title": "Avatar group",
       "description": "Show a team or set of contributors in a small space.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "AvatarGroup",
-        "tags": [
-          "identity",
-          "people"
-        ]
+        "tags": ["identity", "people"]
       },
       "dir": "src/registry/components/avatar-group"
     },
@@ -454,20 +342,13 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "A single line field with clear labels and useful states.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Input",
-        "tags": [
-          "field",
-          "form"
-        ]
+        "tags": ["field", "form"]
       },
       "dir": "src/registry/components/input"
     },
@@ -476,20 +357,13 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "A multiline field for notes, descriptions, and longer text.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Textarea",
-        "tags": [
-          "field",
-          "form"
-        ]
+        "tags": ["field", "form"]
       },
       "dir": "src/registry/components/textarea"
     },
@@ -498,20 +372,13 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "A compact choice field with a keyboard friendly menu.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Select",
-        "tags": [
-          "field",
-          "form"
-        ]
+        "tags": ["field", "form"]
       },
       "dir": "src/registry/components/select"
     },
@@ -520,20 +387,13 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Search and select from a list without leaving the field.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Combobox",
-        "tags": [
-          "field",
-          "search"
-        ]
+        "tags": ["field", "search"]
       },
       "dir": "src/registry/components/combobox"
     },
@@ -542,20 +402,13 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A binary choice with a precise, legible state.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Checkbox",
-        "tags": [
-          "field",
-          "form"
-        ]
+        "tags": ["field", "form"]
       },
       "dir": "src/registry/components/checkbox"
     },
@@ -564,20 +417,13 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "A tactile toggle for settings that take effect immediately.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Switch",
-        "tags": [
-          "toggle",
-          "settings"
-        ]
+        "tags": ["toggle", "settings"]
       },
       "dir": "src/registry/components/switch"
     },
@@ -586,20 +432,13 @@
       "type": "registry:ui",
       "title": "Multi-select",
       "description": "Select several values while keeping the field readable.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "MultiSelect",
-        "tags": [
-          "field",
-          "choice"
-        ]
+        "tags": ["field", "choice"]
       },
       "dir": "src/registry/components/multi-select"
     },
@@ -608,20 +447,13 @@
       "type": "registry:ui",
       "title": "Number field",
       "description": "Enter a bounded number with clear increment controls.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "NumberField",
-        "tags": [
-          "field",
-          "numeric"
-        ]
+        "tags": ["field", "numeric"]
       },
       "dir": "src/registry/components/number-field"
     },
@@ -630,20 +462,13 @@
       "type": "registry:ui",
       "title": "Password field",
       "description": "Capture sensitive text with a visible reveal control.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "PasswordField",
-        "tags": [
-          "field",
-          "security"
-        ]
+        "tags": ["field", "security"]
       },
       "dir": "src/registry/components/password-field"
     },
@@ -652,20 +477,13 @@
       "type": "registry:ui",
       "title": "Search field",
       "description": "A recognizable search entry point with clear affordances.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "SearchField",
-        "tags": [
-          "field",
-          "search"
-        ]
+        "tags": ["field", "search"]
       },
       "dir": "src/registry/components/search-field"
     },
@@ -674,20 +492,13 @@
       "type": "registry:ui",
       "title": "Tag input",
       "description": "Turn short text values into removable tags.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "TagInput",
-        "tags": [
-          "field",
-          "tags"
-        ]
+        "tags": ["field", "tags"]
       },
       "dir": "src/registry/components/tag-input"
     },
@@ -696,20 +507,13 @@
       "type": "registry:ui",
       "title": "File dropzone",
       "description": "A generous target for dropping one or more files.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "FileDropzone",
-        "tags": [
-          "field",
-          "files"
-        ]
+        "tags": ["field", "files"]
       },
       "dir": "src/registry/components/file-dropzone"
     },
@@ -718,20 +522,13 @@
       "type": "registry:ui",
       "title": "Radio group",
       "description": "Choose one option from a visible set.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "RadioGroup",
-        "tags": [
-          "field",
-          "choice"
-        ]
+        "tags": ["field", "choice"]
       },
       "dir": "src/registry/components/radio-group"
     },
@@ -740,20 +537,13 @@
       "type": "registry:ui",
       "title": "Segmented control",
       "description": "Switch between a small set of related views.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "SegmentedControl",
-        "tags": [
-          "control",
-          "choice"
-        ]
+        "tags": ["control", "choice"]
       },
       "dir": "src/registry/components/segmented-control"
     },
@@ -762,20 +552,13 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "Browse dates in a clear, compact month view.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Calendar",
-        "tags": [
-          "date",
-          "field"
-        ]
+        "tags": ["date", "field"]
       },
       "dir": "src/registry/components/calendar"
     },
@@ -784,20 +567,13 @@
       "type": "registry:ui",
       "title": "Date picker",
       "description": "Choose a date without losing context.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "DatePicker",
-        "tags": [
-          "date",
-          "field"
-        ]
+        "tags": ["date", "field"]
       },
       "dir": "src/registry/components/date-picker"
     },
@@ -806,20 +582,13 @@
       "type": "registry:ui",
       "title": "Time picker",
       "description": "Choose a time with sensible keyboard behavior.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "TimePicker",
-        "tags": [
-          "time",
-          "field"
-        ]
+        "tags": ["time", "field"]
       },
       "dir": "src/registry/components/time-picker"
     },
@@ -828,20 +597,13 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "Progressively reveal supporting information in place.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Accordion",
-        "tags": [
-          "disclosure",
-          "layout"
-        ]
+        "tags": ["disclosure", "layout"]
       },
       "dir": "src/registry/components/accordion"
     },
@@ -850,20 +612,13 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A focused surface for decisions that need attention.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Dialog",
-        "tags": [
-          "modal",
-          "overlay"
-        ]
+        "tags": ["modal", "overlay"]
       },
       "dir": "src/registry/components/dialog"
     },
@@ -872,20 +627,13 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A small anchored surface for contextual information.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Popover",
-        "tags": [
-          "overlay",
-          "menu"
-        ]
+        "tags": ["overlay", "menu"]
       },
       "dir": "src/registry/components/popover"
     },
@@ -894,20 +642,13 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "Short supporting text for unfamiliar controls.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Tooltip",
-        "tags": [
-          "hint",
-          "overlay"
-        ]
+        "tags": ["hint", "overlay"]
       },
       "dir": "src/registry/components/tooltip"
     },
@@ -916,20 +657,13 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "Switch between related content in the same context.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Tabs",
-        "tags": [
-          "navigation",
-          "layout"
-        ]
+        "tags": ["navigation", "layout"]
       },
       "dir": "src/registry/components/tabs"
     },
@@ -938,20 +672,13 @@
       "type": "registry:ui",
       "title": "Expandable card",
       "description": "Give a dense card more room when requested.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "ExpandableCard",
-        "tags": [
-          "disclosure",
-          "layout"
-        ]
+        "tags": ["disclosure", "layout"]
       },
       "dir": "src/registry/components/expandable-card"
     },
@@ -960,20 +687,13 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "Show where a page sits in a hierarchy.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Breadcrumb",
-        "tags": [
-          "navigation",
-          "wayfinding"
-        ]
+        "tags": ["navigation", "wayfinding"]
       },
       "dir": "src/registry/components/breadcrumb"
     },
@@ -982,20 +702,13 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A persistent message that helps people recover or continue.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "Alert",
-        "tags": [
-          "status",
-          "message"
-        ]
+        "tags": ["status", "message"]
       },
       "dir": "src/registry/components/alert"
     },
@@ -1004,20 +717,13 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "Brief confirmation for a completed background action.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "Toast",
-        "tags": [
-          "status",
-          "message"
-        ]
+        "tags": ["status", "message"]
       },
       "dir": "src/registry/components/toast"
     },
@@ -1026,20 +732,13 @@
       "type": "registry:ui",
       "title": "Rating",
       "description": "A simple, accessible way to capture a numeric opinion.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Rating",
-        "tags": [
-          "input",
-          "feedback"
-        ]
+        "tags": ["input", "feedback"]
       },
       "dir": "src/registry/components/rating"
     },
@@ -1048,20 +747,13 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "Show how much of a known task is complete.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "Progress",
-        "tags": [
-          "status",
-          "loading"
-        ]
+        "tags": ["status", "loading"]
       },
       "dir": "src/registry/components/progress"
     },
@@ -1070,20 +762,13 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "Reserve space while content is still loading.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "Skeleton",
-        "tags": [
-          "loading",
-          "status"
-        ]
+        "tags": ["loading", "status"]
       },
       "dir": "src/registry/components/skeleton"
     },
@@ -1092,20 +777,13 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A small label for status, category, or metadata.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "Badge",
-        "tags": [
-          "label",
-          "status"
-        ]
+        "tags": ["label", "status"]
       },
       "dir": "src/registry/components/badge"
     },
@@ -1114,20 +792,13 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A contained group of related content and actions.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "Card",
-        "tags": [
-          "surface",
-          "layout"
-        ]
+        "tags": ["surface", "layout"]
       },
       "dir": "src/registry/components/card"
     },
@@ -1136,20 +807,13 @@
       "type": "registry:ui",
       "title": "Metric card",
       "description": "A compact summary for a number that needs context.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "MetricCard",
-        "tags": [
-          "data",
-          "summary"
-        ]
+        "tags": ["data", "summary"]
       },
       "dir": "src/registry/components/metric-card"
     },
@@ -1158,20 +822,13 @@
       "type": "registry:ui",
       "title": "Empty state",
       "description": "A useful next step when there is nothing to show yet.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "EmptyState",
-        "tags": [
-          "data",
-          "guidance"
-        ]
+        "tags": ["data", "guidance"]
       },
       "dir": "src/registry/components/empty-state"
     },
@@ -1180,20 +837,13 @@
       "type": "registry:ui",
       "title": "Tree view",
       "description": "Navigate nested folders and structured content.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "TreeView",
-        "tags": [
-          "data",
-          "navigation"
-        ]
+        "tags": ["data", "navigation"]
       },
       "dir": "src/registry/components/tree-view"
     },
@@ -1202,20 +852,13 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Move through a long collection with clear bounds.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "Pagination",
-        "tags": [
-          "data",
-          "navigation"
-        ]
+        "tags": ["data", "navigation"]
       },
       "dir": "src/registry/components/pagination"
     },
@@ -1224,20 +867,13 @@
       "type": "registry:ui",
       "title": "Filter toolbar",
       "description": "Keep collection filters close and easy to reset.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "FilterToolbar",
-        "tags": [
-          "data",
-          "filter"
-        ]
+        "tags": ["data", "filter"]
       },
       "dir": "src/registry/components/filter-toolbar"
     },
@@ -1246,20 +882,13 @@
       "type": "registry:ui",
       "title": "Sortable data table",
       "description": "Compare structured records with sortable columns.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "SortableDataTable",
-        "tags": [
-          "data",
-          "table"
-        ]
+        "tags": ["data", "table"]
       },
       "dir": "src/registry/components/sortable-data-table"
     },
@@ -1268,20 +897,13 @@
       "type": "registry:ui",
       "title": "Sparkline",
       "description": "Show a compact trend beside a value.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "Sparkline",
-        "tags": [
-          "data",
-          "chart"
-        ]
+        "tags": ["data", "chart"]
       },
       "dir": "src/registry/components/sparkline"
     },
@@ -1290,20 +912,13 @@
       "type": "registry:ui",
       "title": "Gauge",
       "description": "Show a value against a known range.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "Gauge",
-        "tags": [
-          "data",
-          "chart"
-        ]
+        "tags": ["data", "chart"]
       },
       "dir": "src/registry/components/gauge"
     },
@@ -1312,20 +927,13 @@
       "type": "registry:ui",
       "title": "Animated counter",
       "description": "Give changing totals a clear sense of movement.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "AnimatedCounter",
-        "tags": [
-          "data",
-          "motion"
-        ]
+        "tags": ["data", "motion"]
       },
       "dir": "src/registry/components/animated-counter"
     },
@@ -1334,20 +942,13 @@
       "type": "registry:ui",
       "title": "Reorderable list",
       "description": "Organize items with direct drag and drop.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "ReorderableList",
-        "tags": [
-          "data",
-          "interaction"
-        ]
+        "tags": ["data", "interaction"]
       },
       "dir": "src/registry/components/reorderable-list"
     },
@@ -1356,21 +957,13 @@
       "type": "registry:ui",
       "title": "Text reveal",
       "description": "Reveal a short piece of content with restrained motion.",
-      "categories": [
-        "text"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
         "export": "TextReveal",
-        "tags": [
-          "text",
-          "motion",
-          "content"
-        ]
+        "tags": ["text", "motion", "content"]
       },
       "dir": "src/registry/components/text-reveal"
     },
@@ -1379,21 +972,13 @@
       "type": "registry:ui",
       "title": "In-view title",
       "description": "Bring a section title in as it scrolls into view.",
-      "categories": [
-        "text"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
         "export": "InViewTitle",
-        "tags": [
-          "text",
-          "motion",
-          "heading"
-        ]
+        "tags": ["text", "motion", "heading"]
       },
       "dir": "src/registry/components/in-view-title"
     },
@@ -1402,21 +987,13 @@
       "type": "registry:ui",
       "title": "Text morph",
       "description": "Morph a label into its next state, letter by letter.",
-      "categories": [
-        "text"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
         "export": "TextMorph",
-        "tags": [
-          "text",
-          "motion",
-          "status"
-        ]
+        "tags": ["text", "motion", "status"]
       },
       "dir": "src/registry/components/text-morph"
     },
@@ -1425,21 +1002,13 @@
       "type": "registry:ui",
       "title": "Text shimmer",
       "description": "Show ongoing work with a calm light across the words.",
-      "categories": [
-        "text"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
         "export": "TextShimmer",
-        "tags": [
-          "text",
-          "motion",
-          "loading"
-        ]
+        "tags": ["text", "motion", "loading"]
       },
       "dir": "src/registry/components/text-shimmer"
     },
@@ -1448,21 +1017,13 @@
       "type": "registry:ui",
       "title": "Hold to confirm",
       "description": "Confirm a destructive action by holding, not tapping.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "HoldToConfirm",
-        "tags": [
-          "hold",
-          "long press",
-          "confirm"
-        ]
+        "tags": ["hold", "long press", "confirm"]
       },
       "dir": "src/registry/components/hold-to-confirm"
     },
@@ -1471,21 +1032,13 @@
       "type": "registry:ui",
       "title": "Swipe actions",
       "description": "Reveal row actions with a swipe, or from the same actions in a menu.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "SwipeActions",
-        "tags": [
-          "swipe",
-          "gesture",
-          "list"
-        ]
+        "tags": ["swipe", "gesture", "list"]
       },
       "dir": "src/registry/components/swipe-actions"
     },
@@ -1494,21 +1047,13 @@
       "type": "registry:ui",
       "title": "Reactions",
       "description": "Acknowledge a post in one tap, with counts that roll.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "Reactions",
-        "tags": [
-          "reactions",
-          "social",
-          "comments"
-        ]
+        "tags": ["reactions", "social", "comments"]
       },
       "dir": "src/registry/components/reactions"
     },
@@ -1517,21 +1062,13 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "Pick a value or a range on a track that follows your finger.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "Slider",
-        "tags": [
-          "slider",
-          "range",
-          "input"
-        ]
+        "tags": ["slider", "range", "input"]
       },
       "dir": "src/registry/components/slider"
     },
@@ -1540,20 +1077,13 @@
       "type": "registry:ui",
       "title": "Elastic slider",
       "description": "A slider that stretches like rubber past its ends, with a swaying value tag and detents the thumb clicks into.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "ElasticSlider",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/elastic-slider"
     },
@@ -1562,21 +1092,13 @@
       "type": "registry:ui",
       "title": "Inline edit",
       "description": "Rename in place: the text becomes a field without moving.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "InlineEdit",
-        "tags": [
-          "inline edit",
-          "rename",
-          "click to edit"
-        ]
+        "tags": ["inline edit", "rename", "click to edit"]
       },
       "dir": "src/registry/components/inline-edit"
     },
@@ -1585,21 +1107,13 @@
       "type": "registry:ui",
       "title": "Expanding search",
       "description": "An icon that morphs into a search field with results beneath it.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "ExpandingSearch",
-        "tags": [
-          "search",
-          "field",
-          "motion"
-        ]
+        "tags": ["search", "field", "motion"]
       },
       "dir": "src/registry/components/expanding-search"
     },
@@ -1608,21 +1122,13 @@
       "type": "registry:ui",
       "title": "Chip group",
       "description": "Filter by a few facets with chips that morph as you pick them.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "ChipGroup",
-        "tags": [
-          "chips",
-          "filter",
-          "toggle"
-        ]
+        "tags": ["chips", "filter", "toggle"]
       },
       "dir": "src/registry/components/chip-group"
     },
@@ -1631,21 +1137,13 @@
       "type": "registry:ui",
       "title": "Password strength",
       "description": "Show how strong a new password is while it is typed.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "PasswordStrength",
-        "tags": [
-          "password",
-          "strength meter",
-          "validation"
-        ]
+        "tags": ["password", "strength meter", "validation"]
       },
       "dir": "src/registry/components/password-strength"
     },
@@ -1654,21 +1152,13 @@
       "type": "registry:ui",
       "title": "Bottom sheet",
       "description": "A sheet that rests at a peek or full height and follows your finger.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "BottomSheet",
-        "tags": [
-          "overlay",
-          "gesture",
-          "motion"
-        ]
+        "tags": ["overlay", "gesture", "motion"]
       },
       "dir": "src/registry/components/bottom-sheet"
     },
@@ -1677,21 +1167,13 @@
       "type": "registry:ui",
       "title": "Hover card",
       "description": "Preview a person or link on hover or focus without leaving the page.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "HoverCard",
-        "tags": [
-          "preview",
-          "people",
-          "popover"
-        ]
+        "tags": ["preview", "people", "popover"]
       },
       "dir": "src/registry/components/hover-card"
     },
@@ -1700,21 +1182,13 @@
       "type": "registry:ui",
       "title": "Resizable panels",
       "description": "Trade space between panes by dragging the divider between them.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "ResizablePanels",
-        "tags": [
-          "split view",
-          "resizable",
-          "panes"
-        ]
+        "tags": ["split view", "resizable", "panes"]
       },
       "dir": "src/registry/components/resizable-panels"
     },
@@ -1723,21 +1197,13 @@
       "type": "registry:ui",
       "title": "Toast stack",
       "description": "Stack short results at the edge until you reach for them.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "ToastStack",
-        "tags": [
-          "toast",
-          "notification",
-          "sonner"
-        ]
+        "tags": ["toast", "notification", "sonner"]
       },
       "dir": "src/registry/components/toast-stack"
     },
@@ -1746,21 +1212,13 @@
       "type": "registry:ui",
       "title": "Usage meter",
       "description": "Show what fills an allowance and how close it is to the limit.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "UsageMeter",
-        "tags": [
-          "meter",
-          "usage",
-          "storage"
-        ]
+        "tags": ["meter", "usage", "storage"]
       },
       "dir": "src/registry/components/usage-meter"
     },
@@ -1769,21 +1227,13 @@
       "type": "registry:ui",
       "title": "Onboarding checklist",
       "description": "Guide a new workspace through setup, one step at a time.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "OnboardingChecklist",
-        "tags": [
-          "onboarding",
-          "checklist",
-          "getting started"
-        ]
+        "tags": ["onboarding", "checklist", "getting started"]
       },
       "dir": "src/registry/components/onboarding-checklist"
     },
@@ -1792,21 +1242,13 @@
       "type": "registry:ui",
       "title": "Image compare",
       "description": "Drag a divider across two images to see what changed.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "ImageCompare",
-        "tags": [
-          "before after",
-          "comparison",
-          "image"
-        ]
+        "tags": ["before after", "comparison", "image"]
       },
       "dir": "src/registry/components/image-compare"
     },
@@ -1815,21 +1257,13 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Browse a row of slides by dragging, flicking, or arrowing through them.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "Carousel",
-        "tags": [
-          "carousel",
-          "slider",
-          "gallery"
-        ]
+        "tags": ["carousel", "slider", "gallery"]
       },
       "dir": "src/registry/components/carousel"
     },
@@ -1838,21 +1272,13 @@
       "type": "registry:ui",
       "title": "Card stack",
       "description": "Review a deck one card at a time, with a throw and an undo.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "CardStack",
-        "tags": [
-          "gesture",
-          "motion",
-          "triage"
-        ]
+        "tags": ["gesture", "motion", "triage"]
       },
       "dir": "src/registry/components/card-stack"
     },
@@ -1861,21 +1287,13 @@
       "type": "registry:ui",
       "title": "Bar chart",
       "description": "Compare one measure across days and scrub any bar for its value.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "BarChart",
-        "tags": [
-          "chart",
-          "bar",
-          "data"
-        ]
+        "tags": ["chart", "bar", "data"]
       },
       "dir": "src/registry/components/bar-chart"
     },
@@ -1884,21 +1302,13 @@
       "type": "registry:ui",
       "title": "Activity heatmap",
       "description": "See a year of activity at a glance, one square per day.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "ActivityHeatmap",
-        "tags": [
-          "data",
-          "chart",
-          "calendar"
-        ]
+        "tags": ["data", "chart", "calendar"]
       },
       "dir": "src/registry/components/activity-heatmap"
     },
@@ -1907,21 +1317,13 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "Follow what happened, newest first, grouped by day.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "Timeline",
-        "tags": [
-          "data",
-          "feed",
-          "activity"
-        ]
+        "tags": ["data", "feed", "activity"]
       },
       "dir": "src/registry/components/timeline"
     },
@@ -1930,20 +1332,13 @@
       "type": "registry:ui",
       "title": "User menu",
       "description": "Your account, settings, theme, and sign out behind the avatar. Opens as a bottom sheet on phones.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "UserMenu",
-        "tags": [
-          "motion",
-          "product"
-        ]
+        "tags": ["motion", "product"]
       },
       "dir": "src/registry/components/user-menu"
     },
@@ -1952,20 +1347,13 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Show where a person is in a multi-step flow and what is done.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "Stepper",
-        "tags": [
-          "motion",
-          "product"
-        ]
+        "tags": ["motion", "product"]
       },
       "dir": "src/registry/components/stepper"
     },
@@ -1974,20 +1362,13 @@
       "type": "registry:ui",
       "title": "Signature pad",
       "description": "Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "SignaturePad",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/signature-pad"
     },
@@ -1996,20 +1377,13 @@
       "type": "registry:ui",
       "title": "Icon morph",
       "description": "Icons that morph between states: menu to close, play to pause, copy to check, and more.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "IconMorph",
-        "tags": [
-          "actions",
-          "new"
-        ]
+        "tags": ["actions", "new"]
       },
       "dir": "src/registry/components/icon-morph"
     },
@@ -2018,20 +1392,13 @@
       "type": "registry:ui",
       "title": "Date range picker",
       "description": "A range picker that grows from its trigger into two months with presets and a stretching range highlight.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "DateRangePicker",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/date-range-picker"
     },
@@ -2040,20 +1407,13 @@
       "type": "registry:ui",
       "title": "Color picker",
       "description": "A swatch that grows into a picker with format morphing, eyedropper, saved swatches, and contrast readout.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "ColorPicker",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/color-picker"
     },
@@ -2062,20 +1422,13 @@
       "type": "registry:ui",
       "title": "Morph select",
       "description": "A select whose trigger grows into the list, with a gliding highlight and type-ahead.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "MorphSelect",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/morph-select"
     },
@@ -2084,20 +1437,13 @@
       "type": "registry:ui",
       "title": "Line chart",
       "description": "A multi-series line chart with a gliding crosshair, legend toggles, and paths that morph between ranges.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "LineChart",
-        "tags": [
-          "data",
-          "new"
-        ]
+        "tags": ["data", "new"]
       },
       "dir": "src/registry/components/line-chart"
     },
@@ -2106,20 +1452,13 @@
       "type": "registry:ui",
       "title": "Donut chart",
       "description": "A donut whose arcs morph between datasets, with the active value rolling into the center.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "DonutChart",
-        "tags": [
-          "data",
-          "new"
-        ]
+        "tags": ["data", "new"]
       },
       "dir": "src/registry/components/donut-chart"
     },
@@ -2128,21 +1467,13 @@
       "type": "registry:ui",
       "title": "Streamgraph",
       "description": "Layered streams on a wiggle baseline that morph between ranges, with a layer you can isolate and read week by week.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "Streamgraph",
-        "tags": [
-          "data",
-          "chart",
-          "new"
-        ]
+        "tags": ["data", "chart", "new"]
       },
       "dir": "src/registry/components/streamgraph"
     },
@@ -2151,21 +1482,13 @@
       "type": "registry:ui",
       "title": "Brush chart",
       "description": "A dense time series with an overview strip: drag a window to zoom, resize it by its handles, and read events in place.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "BrushChart",
-        "tags": [
-          "data",
-          "chart",
-          "new"
-        ]
+        "tags": ["data", "chart", "new"]
       },
       "dir": "src/registry/components/brush-chart"
     },
@@ -2174,21 +1497,13 @@
       "type": "registry:ui",
       "title": "Ridgeline",
       "description": "Overlapping distributions, one ridge per group: hover to lift a ridge and read its quartiles, switch datasets and every curve morphs.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "Ridgeline",
-        "tags": [
-          "data",
-          "chart",
-          "new"
-        ]
+        "tags": ["data", "chart", "new"]
       },
       "dir": "src/registry/components/ridgeline"
     },
@@ -2197,21 +1512,13 @@
       "type": "registry:ui",
       "title": "Treemap",
       "description": "A squarified treemap: click to drill and the tiles grow to fill the view, with a breadcrumb back and metrics that morph every tile.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "Treemap",
-        "tags": [
-          "data",
-          "chart",
-          "new"
-        ]
+        "tags": ["data", "chart", "new"]
       },
       "dir": "src/registry/components/treemap"
     },
@@ -2220,21 +1527,13 @@
       "type": "registry:ui",
       "title": "Waffle chart",
       "description": "A ten by ten unit chart where every cell is one percent, and cells fly to their new group when the data changes.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "WaffleChart",
-        "tags": [
-          "data",
-          "chart",
-          "new"
-        ]
+        "tags": ["data", "chart", "new"]
       },
       "dir": "src/registry/components/waffle-chart"
     },
@@ -2243,21 +1542,13 @@
       "type": "registry:ui",
       "title": "Slope chart",
       "description": "Before and after on two axes: lines draw in, rank moves sit beside each value, and switching datasets slides every line to its new slope.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",
         "export": "SlopeChart",
-        "tags": [
-          "data",
-          "chart",
-          "new"
-        ]
+        "tags": ["data", "chart", "new"]
       },
       "dir": "src/registry/components/slope-chart"
     },
@@ -2266,20 +1557,13 @@
       "type": "registry:ui",
       "title": "Countdown",
       "description": "A launch countdown with rolling digits that morphs into a live state at zero.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "Countdown",
-        "tags": [
-          "feedback",
-          "new"
-        ]
+        "tags": ["feedback", "new"]
       },
       "dir": "src/registry/components/countdown"
     },
@@ -2288,20 +1572,13 @@
       "type": "registry:ui",
       "title": "Cookie consent",
       "description": "A consent bar that morphs into preferences and folds into a reopen button.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "CookieConsent",
-        "tags": [
-          "feedback",
-          "new"
-        ]
+        "tags": ["feedback", "new"]
       },
       "dir": "src/registry/components/cookie-consent"
     },
@@ -2310,20 +1587,13 @@
       "type": "registry:ui",
       "title": "Announcement bar",
       "description": "A top banner that rotates messages, counts down, and collapses smoothly when dismissed.",
-      "categories": [
-        "feedback"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
         "export": "AnnouncementBar",
-        "tags": [
-          "feedback",
-          "new"
-        ]
+        "tags": ["feedback", "new"]
       },
       "dir": "src/registry/components/announcement-bar"
     },
@@ -2332,20 +1602,13 @@
       "type": "registry:ui",
       "title": "JSON viewer",
       "description": "A collapsible JSON tree with search, paging for long arrays, and copy value or path.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "JsonViewer",
-        "tags": [
-          "data",
-          "new"
-        ]
+        "tags": ["data", "new"]
       },
       "dir": "src/registry/components/json-viewer"
     },
@@ -2354,20 +1617,13 @@
       "type": "registry:ui",
       "title": "Scrub input",
       "description": "A Figma-style number field: drag the label to scrub, or type values, units, and arithmetic.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "ScrubInput",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/scrub-input"
     },
@@ -2376,20 +1632,13 @@
       "type": "registry:ui",
       "title": "Phone input",
       "description": "A phone field with a country picker, formatting as you type, and E.164 output.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "PhoneInput",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/phone-input"
     },
@@ -2398,20 +1647,13 @@
       "type": "registry:ui",
       "title": "Money input",
       "description": "A currency field with live grouping, stable width, rolling digits, and minor-unit output.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "MoneyInput",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/money-input"
     },
@@ -2420,20 +1662,13 @@
       "type": "registry:ui",
       "title": "Shortcut recorder",
       "description": "Record key combinations into key caps, with conflict warnings, Kbd, and a searchable cheatsheet.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "ShortcutRecorder",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/shortcut-recorder"
     },
@@ -2442,20 +1677,13 @@
       "type": "registry:ui",
       "title": "Confirm morph",
       "description": "A destructive button that morphs into an inline confirmation, a spinner, and a result with undo.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
         "export": "ConfirmMorph",
-        "tags": [
-          "actions",
-          "new"
-        ]
+        "tags": ["actions", "new"]
       },
       "dir": "src/registry/components/confirm-morph"
     },
@@ -2464,20 +1692,13 @@
       "type": "registry:ui",
       "title": "Mention input",
       "description": "A textarea with @people and #channel mentions that act as single tokens, with suggestions at the caret.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "MentionInput",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/mention-input"
     },
@@ -2486,20 +1707,13 @@
       "type": "registry:ui",
       "title": "Chat thread",
       "description": "A chat thread with grouped messages, reactions, read receipts, typing, and a composer with attachments.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "ChatThread",
-        "tags": [
-          "data",
-          "new"
-        ]
+        "tags": ["data", "new"]
       },
       "dir": "src/registry/components/chat-thread"
     },
@@ -2508,20 +1722,13 @@
       "type": "registry:ui",
       "title": "Rich text editor",
       "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, and HTML and markdown output.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "RichTextEditor",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/rich-text-editor"
     },
@@ -2530,20 +1737,13 @@
       "type": "registry:ui",
       "title": "Billing toggle",
       "description": "A monthly and yearly switch with a savings badge and prices that roll to the new amount.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "BillingToggle",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/billing-toggle"
     },
@@ -2552,20 +1752,13 @@
       "type": "registry:ui",
       "title": "Scroll area",
       "description": "A native scroll container with thin overlay scrollbars and edge fades that appear only when content overflows.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "ScrollArea",
-        "tags": [
-          "disclosure",
-          "new"
-        ]
+        "tags": ["disclosure", "new"]
       },
       "dir": "src/registry/components/scroll-area"
     },
@@ -2574,20 +1767,13 @@
       "type": "registry:ui",
       "title": "Radio cards",
       "description": "Selectable option cards with a sliding selection ring, price and description slots, and radio keyboard behavior.",
-      "categories": [
-        "inputs"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Inputs",
         "export": "RadioCards",
-        "tags": [
-          "inputs",
-          "new"
-        ]
+        "tags": ["inputs", "new"]
       },
       "dir": "src/registry/components/radio-cards"
     },
@@ -2596,20 +1782,13 @@
       "type": "registry:ui",
       "title": "Comment thread",
       "description": "Threaded comments with replies, reactions, mentions, inline edit, and resolve.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
         "export": "CommentThread",
-        "tags": [
-          "data",
-          "new"
-        ]
+        "tags": ["data", "new"]
       },
       "dir": "src/registry/components/comment-thread"
     },
@@ -2618,22 +1797,13 @@
       "type": "registry:ui",
       "title": "Slot text",
       "description": "Text and numbers that spin into their new value on staggered slot machine reels.",
-      "categories": [
-        "special"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["special"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
         "export": "SlotText",
-        "tags": [
-          "special",
-          "text",
-          "numbers",
-          "new"
-        ]
+        "tags": ["special", "text", "numbers", "new"]
       },
       "dir": "src/registry/components/slot-text"
     },
@@ -2642,22 +1812,13 @@
       "type": "registry:ui",
       "title": "Expandable text",
       "description": "Long text clamped to a few lines with a soft fade that glides open with Read more and closes with Show less, shown only when the text overflows.",
-      "categories": [
-        "disclosure"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "ExpandableText",
-        "tags": [
-          "disclosure",
-          "text",
-          "motion",
-          "new"
-        ]
+        "tags": ["disclosure", "text", "motion", "new"]
       },
       "dir": "src/registry/components/expandable-text"
     },
@@ -2666,12 +1827,8 @@
       "type": "registry:block",
       "title": "Sign up form",
       "description": "An account creation flow with field validation, password strength, and a clear completion state.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2684,12 +1841,8 @@
       "type": "registry:block",
       "title": "Logo marquee",
       "description": "A quiet, continuously moving row of brand marks with a pause control.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2702,12 +1855,8 @@
       "type": "registry:block",
       "title": "Plan comparison",
       "description": "Compare meaningful differences between plans and billing periods.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2720,12 +1869,8 @@
       "type": "registry:block",
       "title": "Command palette",
       "description": "A complete keyboard driven action surface with search, grouped results, and shortcuts.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Overlays & disclosure",
@@ -2738,12 +1883,8 @@
       "type": "registry:block",
       "title": "Notification center",
       "description": "A home for updates with read state, grouped information, and animated disclosure.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Feedback",
@@ -2756,12 +1897,8 @@
       "type": "registry:block",
       "title": "File upload",
       "description": "A complete file selection flow with constraints, progress, and error feedback.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Inputs",
@@ -2774,12 +1911,8 @@
       "type": "registry:block",
       "title": "OTP input",
       "description": "A six digit verification flow with paste support and keyboard navigation.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Inputs",
@@ -2792,12 +1925,8 @@
       "type": "registry:block",
       "title": "Changelog feed",
       "description": "Release notes you can filter, open in place, and scroll through month by month.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2810,12 +1939,8 @@
       "type": "registry:block",
       "title": "Sign in",
       "description": "A sign in card that morphs from email to a six digit code to your account.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2828,12 +1953,8 @@
       "type": "registry:block",
       "title": "Page header",
       "description": "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2846,12 +1967,8 @@
       "type": "registry:block",
       "title": "Empty states",
       "description": "Four empty states in one illustration whose shapes morph between scenes as you switch tabs.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2864,12 +1981,8 @@
       "type": "registry:block",
       "title": "Centered login",
       "description": "A passkey-first login card on a quiet ring backdrop that morphs through email and code.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2882,12 +1995,8 @@
       "type": "registry:block",
       "title": "Site header",
       "description": "A sticky website header that turns solid on scroll, with a gliding active link, mega menu panels, and a mobile sheet.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2900,12 +2009,8 @@
       "type": "registry:block",
       "title": "Site footer",
       "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading brand wordmark.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2918,22 +2023,13 @@
       "type": "registry:block",
       "title": "Hero section",
       "description": "Three full screen SaaS heroes: a live dashboard rising from the bottom edge over a drifting mesh, a workflow graph that routes sample events node by node, and editorial type over a mesh gradient.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
         "export": "HeroSection",
-        "variants": [
-          "HeroCadence",
-          "HeroLumen",
-          "HeroMesh",
-          "HeroRelay"
-        ]
+        "variants": ["HeroCadence", "HeroLumen", "HeroMesh", "HeroRelay"]
       },
       "dir": "src/registry/blocks/hero-section"
     },
@@ -2942,12 +2038,8 @@
       "type": "registry:block",
       "title": "FAQ section",
       "description": "FAQs as an accordion, a topic rail, or a searchable list that highlights matches.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2960,12 +2052,8 @@
       "type": "registry:block",
       "title": "Contact section",
       "description": "A validated contact form that morphs into a confirmation, support channels, and office cards with local times.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2978,12 +2066,8 @@
       "type": "registry:block",
       "title": "Blog grid",
       "description": "A blog index with a featured post, category filter, post cards, pagination and an in-place reader.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -2996,12 +2080,8 @@
       "type": "registry:block",
       "title": "Comparison table",
       "description": "An us versus them table with a sticky header, a highlighted column, and a stacked phone view.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -3014,12 +2094,8 @@
       "type": "registry:block",
       "title": "Stats band",
       "description": "Headline numbers that count up in view, each with a tiny visual that proves it and a context line on hover, plain or in a hairline grid.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -3032,12 +2108,8 @@
       "type": "registry:block",
       "title": "CTA section",
       "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, or a dismissible banner.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -3050,12 +2122,8 @@
       "type": "registry:block",
       "title": "Newsletter signup",
       "description": "An email signup framed by a stack of past issues; subscribing drops the next issue, addressed to you, onto the front.",
-      "categories": [
-        "blocks"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
@@ -3068,12 +2136,8 @@
       "type": "registry:ui",
       "title": "Chip",
       "description": "A small monospace token for code values such as field names, IDs and flags, set inline in text.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
@@ -3086,12 +2150,8 @@
       "type": "registry:ui",
       "title": "Entity chip",
       "description": "An inline reference to a supplier, person or record: a coloured monogram disc plus the name in a soft pill.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
@@ -3104,12 +2164,8 @@
       "type": "registry:ui",
       "title": "Progress ring",
       "description": "A small circular progress ring with content in its center, used as a task badge.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
@@ -3122,12 +2178,8 @@
       "type": "registry:ui",
       "title": "Shimmer",
       "description": "A shimmering label: a soft gradient that sweeps across inline text to signal the agent is processing.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
@@ -3140,12 +2192,8 @@
       "type": "registry:ui",
       "title": "Status pill",
       "description": "A small rounded pill with an optional leading dot that labels the state of a run, deployment, or record.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
@@ -3158,12 +2206,8 @@
       "type": "registry:ui",
       "title": "Stream text",
       "description": "Streaming text: reveals characters quickly like a token stream, resolves the leading edge out of a soft blur, and keeps a caret that blinks once the text settles.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Text & motion",
@@ -3176,12 +2220,8 @@
       "type": "registry:ui",
       "title": "Text row",
       "description": "A label-left, value-right row with an optional quiet meta value, the basic building block of summary cards.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Feedback",
@@ -3194,12 +2234,8 @@
       "type": "registry:ui",
       "title": "Value pill",
       "description": "A soft inline pill that sets off a plain value (a date, amount, name or count) inside running text.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
@@ -3212,12 +2248,8 @@
       "type": "registry:component",
       "title": "Agent screen",
       "description": "Watch an agent's screen — open, teach a task, record.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3230,12 +2262,8 @@
       "type": "registry:component",
       "title": "Approval card",
       "description": "Human-in-the-loop questions the agent asks before acting.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3248,12 +2276,8 @@
       "type": "registry:component",
       "title": "Chat panel",
       "description": "Tabbed chat panel with reasoning replies and a composer.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3266,12 +2290,8 @@
       "type": "registry:component",
       "title": "Code block",
       "description": "Source code with a filename, copy and collapse, or a unified diff of changed lines.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3284,12 +2304,8 @@
       "type": "registry:component",
       "title": "Context cards",
       "description": "Retrieved knowledge chunks with their sources.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3302,12 +2318,8 @@
       "type": "registry:component",
       "title": "Diff table",
       "description": "AI-proposed edits sweeping through tabular data.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3320,12 +2332,8 @@
       "type": "registry:component",
       "title": "Filter table",
       "description": "Status chips that reorganize live data.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3338,12 +2346,8 @@
       "type": "registry:component",
       "title": "Fine-tune card",
       "description": "The agent adjusts design properties in an inspector.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3356,12 +2360,8 @@
       "type": "registry:component",
       "title": "Flowchart",
       "description": "Workflow trigger and condition steps on a dotted canvas.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3374,12 +2374,8 @@
       "type": "registry:component",
       "title": "Glide menu",
       "description": "A wrapper that draws one shared hover highlight and glides it between the interactive rows inside it.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3392,12 +2388,8 @@
       "type": "registry:component",
       "title": "Insight cards",
       "description": "Paged agent insights with scrub-ready live charts.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3410,12 +2402,8 @@
       "type": "registry:component",
       "title": "Loading state",
       "description": "Pixel-grid loader with shimmer and elapsed time.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3428,12 +2416,8 @@
       "type": "registry:component",
       "title": "Prompt bar",
       "description": "Composer with @ sources, / commands, model picker, and dictation.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3446,12 +2430,8 @@
       "type": "registry:component",
       "title": "Recommendation card",
       "description": "Agent suggestion with a confidence meter and actions.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3464,12 +2444,8 @@
       "type": "registry:component",
       "title": "Records table",
       "description": "CRM-style grid with tags, sorting, and relationship status.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3482,12 +2458,8 @@
       "type": "registry:component",
       "title": "Search",
       "description": "Command search with live filtering and an empty state.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3500,12 +2472,8 @@
       "type": "registry:component",
       "title": "Selection actions",
       "description": "Highlight a passage and hand it to the agent to rewrite.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3518,12 +2486,8 @@
       "type": "registry:component",
       "title": "Sidebar nav",
       "description": "Collapsible workspace and chat navigation with gliding hover states.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3536,12 +2500,8 @@
       "type": "registry:component",
       "title": "Streaming text",
       "description": "Streamed answer with inline sources, actions, and follow-ups.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3554,12 +2514,8 @@
       "type": "registry:component",
       "title": "Task rows",
       "description": "Live agent task status — running, failed, completed.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3572,12 +2528,8 @@
       "type": "registry:component",
       "title": "Thinking",
       "description": "Expandable traces — steps, reasoning, search, coding.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
@@ -3590,12 +2542,8 @@
       "type": "registry:component",
       "title": "Tool chips",
       "description": "Code edits and tool calls as compact chips.",
-      "categories": [
-        "ai-interface"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",

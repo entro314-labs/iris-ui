@@ -1,45 +1,126 @@
 <!-- @dsCard group="Overlays & disclosure" height=480 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Drawer — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-frame { position: relative; overflow: hidden; width: 100%; height: 432px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .ax-page { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-  .ax-page h3 { margin: 0; font: 600 15px/1.4 var(--font-body); color: var(--ink); }
-  .ax-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); font: 400 13px/1.4 var(--font-body); color: var(--ink-2); max-width: 440px; }
-  .ax-form { display: flex; flex-direction: column; gap: 14px; }
-  .ax-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Demo() {
-    var c = useState(null), container = c[0], setContainer = c[1];
-    return h('div', { className: 'ax-frame', ref: setContainer },
-      h(A.Drawer, { defaultOpen: true },
-        h('div', { className: 'ax-page' },
-          h('h3', null, 'Project tokens'),
-          h('div', { className: 'ax-row' }, 'claude-code@agent · ntd_…4f2a', h(A.DrawerTrigger, { asChild: true }, h(A.Button, { variant: 'secondary', size: 'sm' }, 'Edit token'))),
-          h('div', { className: 'ax-row' }, 'deploy-bot@agent · ntd_…91c0', h(A.Button, { variant: 'ghost', size: 'sm' }, 'Edit token'))
-        ),
-        container && h(A.DrawerContent, { container: container, title: 'Edit project token', description: 'Agents use this token to edit the project over MCP and the CLI.' },
-          h('div', { className: 'ax-form' },
-            h(A.Input, { label: 'Name', defaultValue: 'claude-code@agent' }),
-            h(A.Input, { label: 'Project', defaultValue: 'roadmap', description: 'The repository this token can edit.' }),
-            h('div', { className: 'ax-actions' },
-              h(A.DrawerClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
-              h(A.Button, { variant: 'primary' }, 'Save changes')
-            )
-          )
-        )
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Drawer — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-frame {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 432px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+      .ax-page {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .ax-page h3 {
+        margin: 0;
+        font: 600 15px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line-soft);
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+        max-width: 440px;
+      }
+      .ax-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .ax-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        var c = useState(null),
+          container = c[0],
+          setContainer = c[1];
+        return h(
+          "div",
+          { className: "ax-frame", ref: setContainer },
+          h(
+            A.Drawer,
+            { defaultOpen: true },
+            h(
+              "div",
+              { className: "ax-page" },
+              h("h3", null, "Project tokens"),
+              h(
+                "div",
+                { className: "ax-row" },
+                "claude-code@agent · ntd_…4f2a",
+                h(A.DrawerTrigger, { asChild: true }, h(A.Button, { variant: "secondary", size: "sm" }, "Edit token")),
+              ),
+              h(
+                "div",
+                { className: "ax-row" },
+                "deploy-bot@agent · ntd_…91c0",
+                h(A.Button, { variant: "ghost", size: "sm" }, "Edit token"),
+              ),
+            ),
+            container &&
+              h(
+                A.DrawerContent,
+                {
+                  container: container,
+                  title: "Edit project token",
+                  description: "Agents use this token to edit the project over MCP and the CLI.",
+                },
+                h(
+                  "div",
+                  { className: "ax-form" },
+                  h(A.Input, { label: "Name", defaultValue: "claude-code@agent" }),
+                  h(A.Input, {
+                    label: "Project",
+                    defaultValue: "roadmap",
+                    description: "The repository this token can edit.",
+                  }),
+                  h(
+                    "div",
+                    { className: "ax-actions" },
+                    h(A.DrawerClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
+                    h(A.Button, { variant: "primary" }, "Save changes"),
+                  ),
+                ),
+              ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

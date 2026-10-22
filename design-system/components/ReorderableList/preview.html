@@ -1,31 +1,56 @@
 <!-- @dsCard group="Data display" height=330 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ReorderableList — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-col { width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 10px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Demo() {
-    var s = useState([
-      { id: 'legal', title: 'Legal pages', detail: 'Reached' },
-      { id: 'beta', title: 'Beta invites', detail: 'Reached' },
-      { id: 'pricing', title: 'Pricing page', detail: 'In progress, due 4 Nov 2026' },
-      { id: 'notes', title: 'Launch notes', detail: 'Not reached' }
-    ]), items = s[0], setItems = s[1];
-    return h('div', { className: 'ax-col' },
-      h('span', { className: 'ax-label' }, 'Public launch milestones. Drag the handle or use the arrow keys'),
-      h(A.ReorderableList, { items: items, onReorder: setItems, label: 'Public launch milestones' })
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ReorderableList — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        width: 400px;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        var s = useState([
+            { id: "legal", title: "Legal pages", detail: "Reached" },
+            { id: "beta", title: "Beta invites", detail: "Reached" },
+            { id: "pricing", title: "Pricing page", detail: "In progress, due 4 Nov 2026" },
+            { id: "notes", title: "Launch notes", detail: "Not reached" },
+          ]),
+          items = s[0],
+          setItems = s[1];
+        return h(
+          "div",
+          { className: "ax-col" },
+          h("span", { className: "ax-label" }, "Public launch milestones. Drag the handle or use the arrow keys"),
+          h(A.ReorderableList, { items: items, onReorder: setItems, label: "Public launch milestones" }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

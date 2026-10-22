@@ -24,12 +24,14 @@ const C = {
   page: "bg-page",
   wrap: "mx-auto box-border max-w-[1120px] px-8 max-sm:px-4",
   sec: "pt-16 last:pb-16",
-  sechead: "mb-8 grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-end gap-8 max-[900px]:grid-cols-1 max-[900px]:gap-4 [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[36px] [&>h2]:leading-[1.1] [&>h2]:font-medium [&>h2]:tracking-[-0.03em] [&>h2]:text-balance [&>h2]:text-ink max-sm:[&>h2]:text-[28px] [&>p]:m-0 [&>p]:text-[15px] [&>p]:leading-[1.5] [&>p]:tracking-[-0.01em] [&>p]:text-ink-2",
+  sechead:
+    "mb-8 grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-end gap-8 max-[900px]:grid-cols-1 max-[900px]:gap-4 [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[36px] [&>h2]:leading-[1.1] [&>h2]:font-medium [&>h2]:tracking-[-0.03em] [&>h2]:text-balance [&>h2]:text-ink max-sm:[&>h2]:text-[28px] [&>p]:m-0 [&>p]:text-[15px] [&>p]:leading-[1.5] [&>p]:tracking-[-0.01em] [&>p]:text-ink-2",
   more: "mt-5 inline-flex items-center gap-1.5 text-[13px] leading-none font-medium text-accent-ink no-underline",
   grid: "grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-sm:grid-cols-1",
   card: "flex min-w-0 flex-col overflow-hidden rounded-window bg-surface shadow-card",
   wide: "col-span-2 max-sm:col-span-1",
-  stage: "box-border flex min-h-[168px] flex-1 items-center justify-center border-b border-line bg-canvas p-5 [&>*]:w-full",
+  stage:
+    "box-border flex min-h-[168px] flex-1 items-center justify-center border-b border-line bg-canvas p-5 [&>*]:w-full",
   cap: "px-4 pt-3.5 pb-4 [&>b]:block [&>b]:text-[13px] [&>b]:leading-[1.4] [&>b]:font-semibold [&>b]:tracking-[-0.01em] [&>b]:text-ink [&>span]:mt-0.5 [&>span]:block [&>span]:text-[12.5px] [&>span]:leading-[1.45] [&>span]:text-ink-2",
   center: "flex justify-center",
   row: "flex flex-wrap justify-center gap-2.5",
@@ -46,7 +48,8 @@ const C = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function rng(seed: number) {
   return () => {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -59,44 +62,121 @@ const chart = Array.from({ length: 30 }, (_, i) => {
   const weekend = d.getUTCDay() === 0 || d.getUTCDay() === 6;
   const v = Math.round(180 * (1 + (i / 30) * 0.4) * (weekend ? 0.64 : 1) * (0.92 + rand() * 0.16));
   const label = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
-  return { key: d.toISOString().slice(0, 10), label, axisLabel: i % 7 === 1 || i === 29 ? label : undefined, values: { signups: v, previous: Math.round(v * (0.8 + rand() * 0.1)) } };
+  return {
+    key: d.toISOString().slice(0, 10),
+    label,
+    axisLabel: i % 7 === 1 || i === 29 ? label : undefined,
+    values: { signups: v, previous: Math.round(v * (0.8 + rand() * 0.1)) },
+  };
 });
 type ChartPoint = (typeof chart)[number];
 const labels = chart.map((p) => p.label);
-const mrr = [41.2, 41.5, 41.4, 41.9, 42.3, 42.2, 42.8, 43.1, 43.0, 43.6, 43.9, 44.1, 44.0, 44.6, 45.2, 45.1, 45.5, 45.9, 46.4, 46.2, 46.7, 47.0, 47.3, 47.1, 47.6, 48.0, 48.2, 48.4, 48.7, 48.9];
-const models = [{ key: "fast", label: "Fast model", value: 18420 }, { key: "reasoning", label: "Reasoning model", value: 8150 }, { key: "embed", label: "Embeddings", value: 3610 }];
-const questions = [{ q: "Which spec should I draft first?", type: "radio" as const, options: ["Search (12 tasks)", "Seat-based pricing (4 tasks)", "Agent connections (7 tasks)"] }];
+const mrr = [
+  41.2, 41.5, 41.4, 41.9, 42.3, 42.2, 42.8, 43.1, 43.0, 43.6, 43.9, 44.1, 44.0, 44.6, 45.2, 45.1, 45.5, 45.9, 46.4,
+  46.2, 46.7, 47.0, 47.3, 47.1, 47.6, 48.0, 48.2, 48.4, 48.7, 48.9,
+];
+const models = [
+  { key: "fast", label: "Fast model", value: 18420 },
+  { key: "reasoning", label: "Reasoning model", value: 8150 },
+  { key: "embed", label: "Embeddings", value: 3610 },
+];
+const questions = [
+  {
+    q: "Which spec should I draft first?",
+    type: "radio" as const,
+    options: ["Search (12 tasks)", "Seat-based pricing (4 tasks)", "Agent connections (7 tasks)"],
+  },
+];
 const tasks = [
-  { key: "verify", label: "Verified the notdocs backup", amount: "3.1 GiB", status: "done" as const, details: [{ label: "Checksums matched", meta: "2/2" }] },
-  { key: "index", label: "Index the notdocs workspace", amount: "412 pages", status: "running" as const, step: 2, details: [{ label: "Embedding chunks", meta: "68%" }] },
-  { key: "draft", label: "Draft release notes", amount: "2 entries", status: "running" as const, step: 3, details: [{ label: "Postgres 18, first class", meta: "draft" }] },
+  {
+    key: "verify",
+    label: "Verified the notdocs backup",
+    amount: "3.1 GiB",
+    status: "done" as const,
+    details: [{ label: "Checksums matched", meta: "2/2" }],
+  },
+  {
+    key: "index",
+    label: "Index the notdocs workspace",
+    amount: "412 pages",
+    status: "running" as const,
+    step: 2,
+    details: [{ label: "Embedding chunks", meta: "68%" }],
+  },
+  {
+    key: "draft",
+    label: "Draft release notes",
+    amount: "2 entries",
+    status: "running" as const,
+    step: 3,
+    details: [{ label: "Postgres 18, first class", meta: "draft" }],
+  },
 ];
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function Arrow() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
 }
 
-function Card({ title, caption, wide, children }: { title: string; caption: string; wide?: boolean; children: React.ReactNode }) {
+function Card({
+  title,
+  caption,
+  wide,
+  children,
+}: {
+  title: string;
+  caption: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <div className={wide ? `${C.card} ${C.wide}` : C.card}>
       <div className={C.stage}>{children}</div>
-      <div className={C.cap}><b>{title}</b><span>{caption}</span></div>
+      <div className={C.cap}>
+        <b>{title}</b>
+        <span>{caption}</span>
+      </div>
     </div>
   );
 }
 
 function SecHead({ title, text }: { title: string; text: string }) {
-  return <div className={C.sechead}><h2>{title}</h2><p>{text}</p></div>;
+  return (
+    <div className={C.sechead}>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </div>
+  );
 }
 
 function Seats() {
   const [n, setN] = useState(12);
-  return <div className={C.center}><NumberField label="Seats" value={n} onValueChange={setN} min={1} max={50} suffix={(x) => (x === 1 ? " seat" : " seats")} /></div>;
+  return (
+    <div className={C.center}>
+      <NumberField
+        label="Seats"
+        value={n}
+        onValueChange={setN}
+        min={1}
+        max={50}
+        suffix={(x) => (x === 1 ? " seat" : " seats")}
+      />
+    </div>
+  );
 }
 
 function Live() {
@@ -108,25 +188,77 @@ function Live() {
         <div className={C.panel}>
           <span className={C.kicker}>{active ? active.label : "Visitors to capydb.dev, last 30 days"}</span>
           <span className={C.fig}>{(active ? active.values.signups : total).toLocaleString("en-US")}</span>
-          <LineChart label="Daily visitors to capydb.dev" data={chart} series={[{ key: "signups", label: "Visitors" }, { key: "previous", label: "Previous period", dashed: true }]} unit="visitors" height={150} legend={false} onActiveChange={(_, point) => setActive(point as ChartPoint | null)} />
+          <LineChart
+            label="Daily visitors to capydb.dev"
+            data={chart}
+            series={[
+              { key: "signups", label: "Visitors" },
+              { key: "previous", label: "Previous period", dashed: true },
+            ]}
+            unit="visitors"
+            height={150}
+            legend={false}
+            onActiveChange={(_, point) => setActive(point as ChartPoint | null)}
+          />
         </div>
       </Card>
       <Card title="Approval card" caption="The agent asks before it acts.">
-        <div className={C.center}><ApprovalCard questions={questions} /></div>
+        <div className={C.center}>
+          <ApprovalCard questions={questions} />
+        </div>
       </Card>
       <Card title="Donut chart" caption="Spend by model, small parts grouped.">
-        <div className={C.center}><DonutChart label="Spend by model" data={models} size={168} thickness={20} legend={false} defaultActiveKey="reasoning" totalLabel="Spend" formatValue={(x) => `$${x.toLocaleString("en-US")}`} /></div>
+        <div className={C.center}>
+          <DonutChart
+            label="Spend by model"
+            data={models}
+            size={168}
+            thickness={20}
+            legend={false}
+            defaultActiveKey="reasoning"
+            totalLabel="Spend"
+            formatValue={(x) => `$${x.toLocaleString("en-US")}`}
+          />
+        </div>
       </Card>
-      <Card title="Number field" caption="Bounded steppers that say so at the limit."><Seats /></Card>
+      <Card title="Number field" caption="Bounded steppers that say so at the limit.">
+        <Seats />
+      </Card>
       <Card title="Confirm morph" caption="Ask, act and undo in place.">
-        <div className={C.row}><ConfirmMorph label="Delete preview" prompt="Delete preview pr-142?" onConfirm={() => wait(1100)} onUndo={() => wait(700)} /></div>
+        <div className={C.row}>
+          <ConfirmMorph
+            label="Delete preview"
+            prompt="Delete preview pr-142?"
+            onConfirm={() => wait(1100)}
+            onUndo={() => wait(700)}
+          />
+        </div>
       </Card>
-      <Card title="Task rows" caption="Long-running work as a live checklist."><TaskRows variant="List" rows={tasks} /></Card>
+      <Card title="Task rows" caption="Long-running work as a live checklist.">
+        <TaskRows variant="List" rows={tasks} />
+      </Card>
       <Card title="Thinking" caption="Reasoning traces that stay out of the way.">
-        <div className={C.center}><ThinkingState variant="Reasoning" rows={[{ primary: "Weekly visitors for capydb.dev start on Monday, so the chart should too." }, { primary: "notdocs.dev and capydb.dev share one Entrolytics board; I will compare them side by side." }]} /></div>
+        <div className={C.center}>
+          <ThinkingState
+            variant="Reasoning"
+            rows={[
+              { primary: "Weekly visitors for capydb.dev start on Monday, so the chart should too." },
+              { primary: "notdocs.dev and capydb.dev share one Entrolytics board; I will compare them side by side." },
+            ]}
+          />
+        </div>
       </Card>
       <Card title="Sparkline" caption="A trend and its delta in one row.">
-        <div className={C.panel}><Sparkline label="Pageviews, notdocs.dev" value="48.9K" change="+18.7%" data={mrr} labels={labels} formatValue={(x) => `${x.toFixed(1)}K`} /></div>
+        <div className={C.panel}>
+          <Sparkline
+            label="Pageviews, notdocs.dev"
+            value="48.9K"
+            change="+18.7%"
+            data={mrr}
+            labels={labels}
+            formatValue={(x) => `${x.toFixed(1)}K`}
+          />
+        </div>
       </Card>
     </div>
   );
@@ -142,9 +274,16 @@ function TextDemo() {
       <div>
         <h3>Titles that arrive as you scroll</h3>
         <p>Four reveal styles, each with a reduced-motion path. Pick one per page and keep it.</p>
-        <SegmentedControl label="Reveal style" options={TITLE_VARIANTS.map((v) => ({ value: v, label: v }))} value={variant} onValueChange={(v) => setVariant(v as TitleVariant)} />
+        <SegmentedControl
+          label="Reveal style"
+          options={TITLE_VARIANTS.map((v) => ({ value: v, label: v }))}
+          value={variant}
+          onValueChange={(v) => setVariant(v as TitleVariant)}
+        />
       </div>
-      <div className={C.titlebox}><InViewTitle key={variant} className={C.title} variant={variant} text="Make every word count" /></div>
+      <div className={C.titlebox}>
+        <InViewTitle key={variant} className={C.title} variant={variant} text="Make every word count" />
+      </div>
     </div>
   );
 }
@@ -152,14 +291,42 @@ function TextDemo() {
 /** The Iris UI landing page: the design system's own blocks, wired to the component catalogue and the registry. */
 export function Landing({ count, foundationInstall }: { count: number; foundationInstall: string }) {
   const faq = [
-    { question: "How do I add a component?", answer: "Run the shadcn CLI with the component's registry URL, for example npx shadcn@latest add followed by the URL on its page. The foundation (tokens, fonts, focus rules) comes along the first time.", category: "Getting started" },
-    { question: "Do I need Tailwind?", answer: "Yes, Tailwind v4. Every component is styled with utilities from the Iris UI theme, which the foundation brings along, so your own code can use the same names: bg-surface, text-ink-2, rounded-control.", category: "Getting started" },
-    { question: "What is the difference between components and blocks?", answer: "A component does one job. A block combines several into a complete section, such as a header, a pricing table or a sign-in flow.", category: "Getting started" },
-    { question: "Does motion respect reduced-motion settings?", answer: "Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.", category: "Accessibility" },
+    {
+      question: "How do I add a component?",
+      answer:
+        "Run the shadcn CLI with the component's registry URL, for example npx shadcn@latest add followed by the URL on its page. The foundation (tokens, fonts, focus rules) comes along the first time.",
+      category: "Getting started",
+    },
+    {
+      question: "Do I need Tailwind?",
+      answer:
+        "Yes, Tailwind v4. Every component is styled with utilities from the Iris UI theme, which the foundation brings along, so your own code can use the same names: bg-surface, text-ink-2, rounded-control.",
+      category: "Getting started",
+    },
+    {
+      question: "What is the difference between components and blocks?",
+      answer:
+        "A component does one job. A block combines several into a complete section, such as a header, a pricing table or a sign-in flow.",
+      category: "Getting started",
+    },
+    {
+      question: "Does motion respect reduced-motion settings?",
+      answer:
+        "Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.",
+      category: "Accessibility",
+    },
   ];
   return (
     <div className={C.page}>
-      <AnnouncementBar messages={[{ id: "registry", message: `Iris UI: ${count} components and blocks, one token set, installable with shadcn.`, action: { label: "Browse the catalogue", href: "/components" } }]} />
+      <AnnouncementBar
+        messages={[
+          {
+            id: "registry",
+            message: `Iris UI: ${count} components and blocks, one token set, installable with shadcn.`,
+            action: { label: "Browse the catalogue", href: "/components" },
+          },
+        ]}
+      />
       <Header />
       <HeroSection
         variant="centered"
@@ -173,22 +340,52 @@ export function Landing({ count, foundationInstall }: { count: number; foundatio
       />
       <div className={C.wrap}>
         <section className={C.sec}>
-          <SecHead title="Every example is live" text="Open the menus, scrub the chart, confirm a delete. Nothing here is a recording." />
+          <SecHead
+            title="Every example is live"
+            text="Open the menus, scrub the chart, confirm a delete. Nothing here is a recording."
+          />
           <Live />
-          <Link className={C.more} href="/components">Browse all components <Arrow /></Link>
+          <Link className={C.more} href="/components">
+            Browse all components <Arrow />
+          </Link>
         </section>
         <section className={C.sec}>
-          <SecHead title="Components, then complete blocks" text="Components each do one job. Blocks put them together into sections you can ship: numbers that move, sign-in flows, pricing and FAQ." />
+          <SecHead
+            title="Components, then complete blocks"
+            text="Components each do one job. Blocks put them together into sections you can ship: numbers that move, sign-in flows, pricing and FAQ."
+          />
           <div className={C.counters}>
-            <div className={C.panel}><AnimatedCounter value={48210} label="Entrolytics events today" animateOnView /></div>
-            <div className={C.panel}><AnimatedCounter value={308} suffix=" ms" label="CapyDB wake time, p50" /></div>
-            <div className={C.panel}><AnimatedCounter value={91} suffix="%" label="OpsisID approval rate" /></div>
+            <div className={C.panel}>
+              <AnimatedCounter value={48210} label="Entrolytics events today" animateOnView />
+            </div>
+            <div className={C.panel}>
+              <AnimatedCounter value={308} suffix=" ms" label="CapyDB wake time, p50" />
+            </div>
+            <div className={C.panel}>
+              <AnimatedCounter value={91} suffix="%" label="OpsisID approval rate" />
+            </div>
           </div>
         </section>
-        <section className={C.sec}><TextDemo /></section>
+        <section className={C.sec}>
+          <TextDemo />
+        </section>
       </div>
-      <FaqSection variant="accordion" title="Good questions" description="What teams ask before they build their first screen." items={faq} contact={{ label: "Still have a question?", description: "Open an issue on the repository." }} />
-      <CtaSection variant="centered" title="Start with one component" description="Try it on its page, read its guidelines, then install it into your product." primaryAction={{ label: "Explore components", href: "/components" }} secondaryAction={null} note="Free and MIT licensed" faces={[]} />
+      <FaqSection
+        variant="accordion"
+        title="Good questions"
+        description="What teams ask before they build their first screen."
+        items={faq}
+        contact={{ label: "Still have a question?", description: "Open an issue on the repository." }}
+      />
+      <CtaSection
+        variant="centered"
+        title="Start with one component"
+        description="Try it on its page, read its guidelines, then install it into your product."
+        primaryAction={{ label: "Explore components", href: "/components" }}
+        secondaryAction={null}
+        note="Free and MIT licensed"
+        faces={[]}
+      />
       <Footer />
     </div>
   );

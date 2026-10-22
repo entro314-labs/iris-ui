@@ -3,11 +3,13 @@
 A date field whose trigger opens a Calendar popover, with a rolling formatted value and a Clear footer.
 
 ## When to use
+
 - Choosing one date inside a form: viewing dates, move-in dates, due dates.
 - When the page has no room for an always-visible calendar.
 - For an inline calendar use `Calendar`; for a start and end date use `DateRangePicker`.
 
 ## Usage
+
 ```js
 const { DatePicker } = window.Iris;
 function MoveIn() {
@@ -25,19 +27,21 @@ function MoveIn() {
 ```
 
 ## Props
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `label` | `string` | required | Visible label; also names the calendar dialog. |
-| `value` | `Date` | – | Selected date (controlled). |
-| `onChange` | `(date: Date \| undefined) => void` | – | Called on pick, and with `undefined` from Clear. |
-| `placeholder` | `string` | "Select a date" | Shown when empty. |
-| `description` | `string` | – | Helper copy under the field. |
-| `minDate / maxDate / disabledDates` | `Date / Date / (date: Date) => boolean` | – | Passed to the calendar. |
-| `locale / format` | `string / Intl.DateTimeFormatOptions` | "en-US" / { month: "short", day: "numeric", year: "numeric" } | Value formatting. |
-| `showToday` | `boolean` | – | Adds a Today button to the calendar header. |
-| `...props` | `ButtonHTMLAttributes<HTMLButtonElement>` | – | Forwarded to the trigger (id, disabled, className goes on the root). |
+
+| Prop                                | Type                                      | Default                                                       | Description                                                          |
+| ----------------------------------- | ----------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `label`                             | `string`                                  | required                                                      | Visible label; also names the calendar dialog.                       |
+| `value`                             | `Date`                                    | –                                                             | Selected date (controlled).                                          |
+| `onChange`                          | `(date: Date \| undefined) => void`       | –                                                             | Called on pick, and with `undefined` from Clear.                     |
+| `placeholder`                       | `string`                                  | "Select a date"                                               | Shown when empty.                                                    |
+| `description`                       | `string`                                  | –                                                             | Helper copy under the field.                                         |
+| `minDate / maxDate / disabledDates` | `Date / Date / (date: Date) => boolean`   | –                                                             | Passed to the calendar.                                              |
+| `locale / format`                   | `string / Intl.DateTimeFormatOptions`     | "en-US" / { month: "short", day: "numeric", year: "numeric" } | Value formatting.                                                    |
+| `showToday`                         | `boolean`                                 | –                                                             | Adds a Today button to the calendar header.                          |
+| `...props`                          | `ButtonHTMLAttributes<HTMLButtonElement>` | –                                                             | Forwarded to the trigger (id, disabled, className goes on the root). |
 
 ## Notes
+
 - The trigger has `aria-haspopup="dialog"`; ArrowDown, Enter or Space open it and focus moves to the selected or current day. Escape closes and returns focus to the trigger; tabbing out or a pointer down outside also closes it.
 - After a pick the popover waits about 300ms so the disc can land, then closes (instantly with reduced motion).
 - The popover is absolutely positioned (not portalled), 320px wide; leave room below the field.

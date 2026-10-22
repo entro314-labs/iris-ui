@@ -1,38 +1,125 @@
 <!-- @dsCard group="Inputs" height=210 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>NumberField — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-row { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
-  .ax-md { width: 196px; } .ax-lg { width: 228px; } .ax-sm { width: 164px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>NumberField — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px 40px;
+        align-items: flex-start;
+      }
+      .ax-md {
+        width: 196px;
+      }
+      .ax-lg {
+        width: 228px;
+      }
+      .ax-sm {
+        width: 164px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  function Demo() {
-    var s = useState(3), seats = s[0], setSeats = s[1];
-    var b = useState(420), rent = b[0], setRent = b[1];
-    var t = useState(13.9), price = t[0], setPrice = t[1];
-    return h('div', { className: 'ax-row' },
-      h('div', { className: 'ax-cell ax-md' }, h('span', { className: 'ax-label' }, 'Suffix, scrub the label'),
-        h(A.NumberField, { label: 'Seats', value: seats, onValueChange: setSeats, min: 1, max: 10, scrub: true, suffix: function (n) { return n === 1 ? ' seat' : ' seats'; }, description: 'notdocs Team includes 10 seats.' })),
-      h('div', { className: 'ax-cell ax-lg' }, h('span', { className: 'ax-label' }, 'Prefix, large'),
-        h(A.NumberField, { label: 'Monthly rent', size: 'lg', value: rent, onValueChange: setRent, min: 200, max: 2000, step: 10, prefix: '€' })),
-      h('div', { className: 'ax-cell ax-sm' }, h('span', { className: 'ax-label' }, 'Decimal step, small'),
-        h(A.NumberField, { label: 'Price per m²', size: 'sm', value: price, onValueChange: setPrice, min: 0, max: 50, step: 0.1, prefix: '€' })),
-      h('div', { className: 'ax-cell ax-sm' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.NumberField, { label: 'Publish attempts', size: 'sm', defaultValue: 3, max: 3, disabled: true }))
-    );
-  }
+      function Demo() {
+        var s = useState(3),
+          seats = s[0],
+          setSeats = s[1];
+        var b = useState(420),
+          rent = b[0],
+          setRent = b[1];
+        var t = useState(13.9),
+          price = t[0],
+          setPrice = t[1];
+        return h(
+          "div",
+          { className: "ax-row" },
+          h(
+            "div",
+            { className: "ax-cell ax-md" },
+            h("span", { className: "ax-label" }, "Suffix, scrub the label"),
+            h(A.NumberField, {
+              label: "Seats",
+              value: seats,
+              onValueChange: setSeats,
+              min: 1,
+              max: 10,
+              scrub: true,
+              suffix: function (n) {
+                return n === 1 ? " seat" : " seats";
+              },
+              description: "notdocs Team includes 10 seats.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell ax-lg" },
+            h("span", { className: "ax-label" }, "Prefix, large"),
+            h(A.NumberField, {
+              label: "Monthly rent",
+              size: "lg",
+              value: rent,
+              onValueChange: setRent,
+              min: 200,
+              max: 2000,
+              step: 10,
+              prefix: "€",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell ax-sm" },
+            h("span", { className: "ax-label" }, "Decimal step, small"),
+            h(A.NumberField, {
+              label: "Price per m²",
+              size: "sm",
+              value: price,
+              onValueChange: setPrice,
+              min: 0,
+              max: 50,
+              step: 0.1,
+              prefix: "€",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell ax-sm" },
+            h("span", { className: "ax-label" }, "Disabled"),
+            h(A.NumberField, { label: "Publish attempts", size: "sm", defaultValue: 3, max: 3, disabled: true }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

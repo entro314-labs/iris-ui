@@ -1,70 +1,118 @@
 <!-- @dsCard group="Blocks" width=1200 height=540 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>SiteHeader — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: -8px; }
-  .ax-frame { position: relative; border: 1px solid var(--line); border-radius: var(--radius-window); background: var(--page); container-type: inline-size; }
-  .ax-frame.ax-tall { height: 250px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
-  // No mark is passed, so the brand renders as a plain-type wordmark.
-  var brand = { name: 'Iris UI' };
-  var items = [
-    { value: 'library', label: 'Library',
-      links: [
-        { label: 'Components', description: 'Inputs, overlays, charts and data display' },
-        { label: 'Blocks', description: 'Headers, heroes, pricing and footers' },
-        { label: 'AI interface', description: 'Composers, sources and agent runs' },
-        { label: 'Tokens', description: 'Colour, radius, type and motion' }
-      ],
-      feature: { title: 'Brand book', description: 'Principles, writing rules, colour and motion.' } },
-    { value: 'guides', label: 'Guides',
-      links: [
-        { label: 'Install', description: 'Add any item with the shadcn CLI' },
-        { label: 'Writing rules', description: 'Sentence case, short and literal' },
-        { label: 'Card guidelines', description: 'When to use each piece, with its props' }
-      ] },
-    { value: 'registry', label: 'Registry' },
-    { value: 'changelog', label: 'Changelog' },
-    { value: 'brand', label: 'Brand book' }
-  ];
-  function Header(props) {
-    var s = useState('library'), current = s[0], setCurrent = s[1];
-    return h(A.SiteHeader, Object.assign({
-      brand: brand, items: items, current: current, onCurrentChange: setCurrent, sticky: false,
-      secondaryAction: { label: 'Install' }, primaryAction: { label: 'Browse components' }
-    }, props));
-  }
-  function MegaOpen() {
-    var ref = useRef(null);
-    // Open the Library panel once so the mega menu is visible in the preview.
-    useEffect(function () {
-      var t = setTimeout(function () {
-        var trigger = ref.current && ref.current.querySelector('button[aria-expanded]');
-        if (trigger) trigger.click();
-      }, 400);
-      return function () { clearTimeout(t); };
-    }, []);
-    return h('div', { className: 'ax-frame ax-tall', ref: ref }, h(Header, { variant: 'mega' }));
-  }
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-label' }, 'variant="mega" · Library panel open'),
-      h(MegaOpen),
-      h('div', { className: 'ax-label' }, 'variant="simple"'),
-      h('div', { className: 'ax-frame' }, h(Header, { variant: 'simple' })),
-      h('div', { className: 'ax-label' }, 'variant="centered"'),
-      h('div', { className: 'ax-frame' }, h(Header, { variant: 'centered' }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>SiteHeader — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: -8px;
+      }
+      .ax-frame {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+        background: var(--page);
+        container-type: inline-size;
+      }
+      .ax-frame.ax-tall {
+        height: 250px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
+      // No mark is passed, so the brand renders as a plain-type wordmark.
+      var brand = { name: "Iris UI" };
+      var items = [
+        {
+          value: "library",
+          label: "Library",
+          links: [
+            { label: "Components", description: "Inputs, overlays, charts and data display" },
+            { label: "Blocks", description: "Headers, heroes, pricing and footers" },
+            { label: "AI interface", description: "Composers, sources and agent runs" },
+            { label: "Tokens", description: "Colour, radius, type and motion" },
+          ],
+          feature: { title: "Brand book", description: "Principles, writing rules, colour and motion." },
+        },
+        {
+          value: "guides",
+          label: "Guides",
+          links: [
+            { label: "Install", description: "Add any item with the shadcn CLI" },
+            { label: "Writing rules", description: "Sentence case, short and literal" },
+            { label: "Card guidelines", description: "When to use each piece, with its props" },
+          ],
+        },
+        { value: "registry", label: "Registry" },
+        { value: "changelog", label: "Changelog" },
+        { value: "brand", label: "Brand book" },
+      ];
+      function Header(props) {
+        var s = useState("library"),
+          current = s[0],
+          setCurrent = s[1];
+        return h(
+          A.SiteHeader,
+          Object.assign(
+            {
+              brand: brand,
+              items: items,
+              current: current,
+              onCurrentChange: setCurrent,
+              sticky: false,
+              secondaryAction: { label: "Install" },
+              primaryAction: { label: "Browse components" },
+            },
+            props,
+          ),
+        );
+      }
+      function MegaOpen() {
+        var ref = useRef(null);
+        // Open the Library panel once so the mega menu is visible in the preview.
+        useEffect(function () {
+          var t = setTimeout(function () {
+            var trigger = ref.current && ref.current.querySelector("button[aria-expanded]");
+            if (trigger) trigger.click();
+          }, 400);
+          return function () {
+            clearTimeout(t);
+          };
+        }, []);
+        return h("div", { className: "ax-frame ax-tall", ref: ref }, h(Header, { variant: "mega" }));
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h("div", { className: "ax-label" }, 'variant="mega" · Library panel open'),
+          h(MegaOpen),
+          h("div", { className: "ax-label" }, 'variant="simple"'),
+          h("div", { className: "ax-frame" }, h(Header, { variant: "simple" })),
+          h("div", { className: "ax-label" }, 'variant="centered"'),
+          h("div", { className: "ax-frame" }, h(Header, { variant: "centered" })),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

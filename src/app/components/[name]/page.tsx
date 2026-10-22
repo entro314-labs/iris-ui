@@ -33,17 +33,35 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
     <>
       <Header current={item.meta.kind === "block" ? "blocks" : "components"} />
       <main className={ui.main}>
-        <p className={ui.eyebrow}><Link href="/components">Components</Link>{item.meta.group ? ` / ${item.meta.group}` : ""}</p>
+        <p className={ui.eyebrow}>
+          <Link href="/components">Components</Link>
+          {item.meta.group ? ` / ${item.meta.group}` : ""}
+        </p>
         <h1 className={ui.title}>{item.meta.export ?? item.title}</h1>
         <p className={ui.lede}>{item.description}</p>
 
         <section className={ui.section}>
           <h2>Install</h2>
-          <div className={ui.command}><code>{command}</code><CopyButton value={command} iconOnly label="Copy command" /></div>
+          <div className={ui.command}>
+            <code>{command}</code>
+            <CopyButton value={command} iconOnly label="Copy command" />
+          </div>
           {imp && <pre className={`${ui.code} mt-2`}>{imp}</pre>}
           <div className={ui.meta}>
-            <span>Registry item <code>{item.name}</code></span>
-            {item.registryDependencies.length > 0 && <span>Brings in {item.registryDependencies.map((dep, i) => <span key={dep}>{i ? ", " : ""}<Link href={`/components/${dep}`}>{dep}</Link></span>)}</span>}
+            <span>
+              Registry item <code>{item.name}</code>
+            </span>
+            {item.registryDependencies.length > 0 && (
+              <span>
+                Brings in{" "}
+                {item.registryDependencies.map((dep, i) => (
+                  <span key={dep}>
+                    {i ? ", " : ""}
+                    <Link href={`/components/${dep}`}>{dep}</Link>
+                  </span>
+                ))}
+              </span>
+            )}
             <a href={`/r/${item.name}.json`}>Registry JSON</a>
           </div>
         </section>
@@ -52,7 +70,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
           <section className={ui.section}>
             <h2>Preview</h2>
             <div className={ui.frames}>
-              {previews.map((p) => <PreviewFrame key={p.card} card={p.card} height={p.height} width={p.width} />)}
+              {previews.map((p) => (
+                <PreviewFrame key={p.card} card={p.card} height={p.height} width={p.width} />
+              ))}
             </div>
           </section>
         )}

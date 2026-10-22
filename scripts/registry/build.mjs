@@ -14,21 +14,42 @@ import path from "node:path";
 import * as esbuild from "esbuild";
 import { installPath } from "../../src/site/install-path.ts";
 
-const BASE = (process.env.REGISTRY_URL
-  || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
-  || "http://localhost:3000").replace(/\/$/, "");
+const BASE = (
+  process.env.REGISTRY_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
 const OUT = "public/r";
 const PEERS = new Set(["react", "react-dom", "next"]);
 const reg = JSON.parse(fs.readFileSync("registry.json", "utf8"));
 // Components and blocks name a folder (`dir`) and ship every file in it; foundation and lib items list their files.
-for (const item of reg.items) item.files ??= fs.readdirSync(item.dir).filter((f) => !f.startsWith(".")).sort().map((f) => ({ path: `${item.dir}/${f}`, type: "registry:component" }));
+for (const item of reg.items)
+  item.files ??= fs
+    .readdirSync(item.dir)
+    .filter((f) => !f.startsWith("."))
+    .sort()
+    .map((f) => ({ path: `${item.dir}/${f}`, type: "registry:component" }));
 const byName = new Map(reg.items.map((item) => [item.name, item]));
 
 /** The module specifiers a script really imports (esbuild parses it, so code samples inside strings never count). */
 async function importsOf(file) {
   const result = await esbuild.build({
-    entryPoints: [file], bundle: true, write: false, metafile: true, logLevel: "silent", outdir: "dist/registry-scan",
-    plugins: [{ name: "external", setup(b) { b.onResolve({ filter: /.*/ }, (a) => (a.kind === "entry-point" ? undefined : { path: a.path, external: true })); } }],
+    entryPoints: [file],
+    bundle: true,
+    write: false,
+    metafile: true,
+    logLevel: "silent",
+    outdir: "dist/registry-scan",
+    plugins: [
+      {
+        name: "external",
+        setup(b) {
+          b.onResolve({ filter: /.*/ }, (a) =>
+            a.kind === "entry-point" ? undefined : { path: a.path, external: true },
+          );
+        },
+      },
+    ],
   });
   return Object.values(result.metafile.inputs).flatMap((input) => input.imports.map((i) => i.original ?? i.path));
 }
@@ -45,7 +66,11 @@ function resolveLocal(from, specifier) {
   throw new Error(`${from}: cannot resolve ${specifier}`);
 }
 
-const packageName = (specifier) => specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/");
+const packageName = (specifier) =>
+  specifier
+    .split("/")
+    .slice(0, specifier.startsWith("@") ? 2 : 1)
+    .join("/");
 
 function relativeImport(from, target, specifier) {
   let relative = path.posix.relative(path.posix.dirname(installPath(from)), installPath(target));
@@ -61,7 +86,8 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 for (const item of reg.items) {
-  for (const dep of item.registryDependencies) if (!byName.has(dep)) problems.push(`${item.name}: unknown registry dependency ${dep}`);
+  for (const dep of item.registryDependencies)
+    if (!byName.has(dep)) problems.push(`${item.name}: unknown registry dependency ${dep}`);
   const registryDependencies = new Set(item.registryDependencies);
   const dependencies = new Set();
   const use = (from, target) => {
@@ -81,7 +107,8 @@ for (const item of reg.items) {
         }
         use(file.path, target);
         const relative = relativeImport(file.path, target, specifier);
-        for (const quote of ["\"", "'"]) content = content.replaceAll(`${quote}${specifier}${quote}`, `${quote}${relative}${quote}`);
+        for (const quote of ['"', "'"])
+          content = content.replaceAll(`${quote}${specifier}${quote}`, `${quote}${relative}${quote}`);
       }
     } else if (file.path.endsWith(".css")) {
       for (const [, specifier] of content.matchAll(/@import\s+["']([^"']+)["']/g)) {
@@ -114,10 +141,23 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-fs.writeFileSync(path.join(OUT, "registry.json"), JSON.stringify({
-  $schema: "https://ui.shadcn.com/schema/registry.json",
-  name: reg.name,
-  homepage: BASE,
-  items: reg.items.map(({ name, type, title, description, categories }) => ({ name, type, title, description, ...(categories?.length ? { categories } : {}) })),
-}, null, 2) + "\n");
+fs.writeFileSync(
+  path.join(OUT, "registry.json"),
+  JSON.stringify(
+    {
+      $schema: "https://ui.shadcn.com/schema/registry.json",
+      name: reg.name,
+      homepage: BASE,
+      items: reg.items.map(({ name, type, title, description, categories }) => ({
+        name,
+        type,
+        title,
+        description,
+        ...(categories?.length ? { categories } : {}),
+      })),
+    },
+    null,
+    2,
+  ) + "\n",
+);
 console.log(`registry: ${reg.items.length} items → ${OUT}/ (${BASE})`);

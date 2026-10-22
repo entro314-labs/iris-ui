@@ -1,38 +1,110 @@
 <!-- @dsCard group="Overlays & disclosure" height=220 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Breadcrumb — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: 8px; }
-  .ax-folders { display: flex; gap: 6px; margin-top: 10px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  var tree = { 'My Vault': ['Daily', 'Projects'], Daily: ['2026', 'Templates'], Projects: ['Reading list', 'Zettelkasten'], '2026': [], Templates: [], 'Reading list': [], Zettelkasten: [] };
-  function Drill() {
-    var s = useState(['My Vault', 'Daily']), path = s[0], setPath = s[1];
-    var items = path.map(function (label, i) { return { label: label, onClick: function () { setPath(path.slice(0, i + 1)); } }; });
-    var children = tree[path[path.length - 1]] || [];
-    return h('div', null,
-      h(A.Breadcrumb, { items: items, ariaLabel: 'Folder path' }),
-      h('div', { className: 'ax-folders' }, children.map(function (c) {
-        return h(A.Button, { key: c, size: 'sm', variant: 'secondary', onClick: function () { setPath(path.concat(c)); } }, 'Open ' + c);
-      }))
-    );
-  }
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', null, h('div', { className: 'ax-label' }, 'Links'),
-        h(A.Breadcrumb, { items: [{ label: 'Projects', href: '#' }, { label: 'notdocs', href: '#' }, { label: 'Decisions', href: '#' }, { label: 'Seat-based pricing' }] })),
-      h('div', null, h('div', { className: 'ax-label' }, 'Local state · crumbs slide in as you drill down'), h(Drill))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Breadcrumb — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+      .ax-folders {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      var tree = {
+        "My Vault": ["Daily", "Projects"],
+        Daily: ["2026", "Templates"],
+        Projects: ["Reading list", "Zettelkasten"],
+        2026: [],
+        Templates: [],
+        "Reading list": [],
+        Zettelkasten: [],
+      };
+      function Drill() {
+        var s = useState(["My Vault", "Daily"]),
+          path = s[0],
+          setPath = s[1];
+        var items = path.map(function (label, i) {
+          return {
+            label: label,
+            onClick: function () {
+              setPath(path.slice(0, i + 1));
+            },
+          };
+        });
+        var children = tree[path[path.length - 1]] || [];
+        return h(
+          "div",
+          null,
+          h(A.Breadcrumb, { items: items, ariaLabel: "Folder path" }),
+          h(
+            "div",
+            { className: "ax-folders" },
+            children.map(function (c) {
+              return h(
+                A.Button,
+                {
+                  key: c,
+                  size: "sm",
+                  variant: "secondary",
+                  onClick: function () {
+                    setPath(path.concat(c));
+                  },
+                },
+                "Open " + c,
+              );
+            }),
+          ),
+        );
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Links"),
+            h(A.Breadcrumb, {
+              items: [
+                { label: "Projects", href: "#" },
+                { label: "notdocs", href: "#" },
+                { label: "Decisions", href: "#" },
+                { label: "Seat-based pricing" },
+              ],
+            }),
+          ),
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Local state · crumbs slide in as you drill down"),
+            h(Drill),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

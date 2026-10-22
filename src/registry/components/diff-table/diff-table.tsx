@@ -51,13 +51,26 @@ function IncludedMark({ included, tone }: { included: boolean; tone: "red" | "gr
       aria-hidden
       className={`flex size-4.5 shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-150 ${
         included
-          ? tone === "red" ? "bg-red text-white" : "bg-green text-white"
+          ? tone === "red"
+            ? "bg-red text-white"
+            : "bg-green text-white"
           : "bg-inset text-ink-3 shadow-hairline"
       }`}
       style={{ transform: included ? "scale(1)" : "scale(0.92)" }}
     >
       {included ? (
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+        <svg
+          width="11"
+          height="11"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
       ) : null}
     </span>
   );
@@ -119,12 +132,16 @@ export default function DiffTable({
                   tabIndex={interactive ? 0 : undefined}
                   aria-selected={row.removed ? edits[row.key] : undefined}
                   onClick={interactive ? () => toggleEdit(row.key) : undefined}
-                  onKeyDown={interactive ? (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleEdit(row.key);
-                    }
-                  } : undefined}
+                  onKeyDown={
+                    interactive
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            toggleEdit(row.key);
+                          }
+                        }
+                      : undefined
+                  }
                   className={`border-b border-line transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent ${
                     interactive ? "cursor-pointer hover:brightness-[0.985]" : ""
                   }`}
@@ -181,18 +198,25 @@ export default function DiffTable({
                       aria-checked={edits[ADDED.key]}
                       aria-label={`Include adding ${ADDED.id}`}
                       onClick={accepted ? undefined : () => toggleEdit(ADDED.key)}
-                      onKeyDown={accepted ? undefined : (event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          toggleEdit(ADDED.key);
-                        }
-                      }}
+                      onKeyDown={
+                        accepted
+                          ? undefined
+                          : (event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                toggleEdit(ADDED.key);
+                              }
+                            }
+                      }
                       className={`grid grid-cols-[34%_30%_36%] items-center border-t border-line transition-[background-color,filter,opacity] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent ${
                         accepted ? "" : "cursor-pointer hover:brightness-[0.985]"
                       }`}
                       style={{ background: edits[ADDED.key] ? "var(--green-tint)" : undefined }}
                     >
-                      <span className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200" style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}>
+                      <span
+                        className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
+                        style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}
+                      >
                         {ADDED.id}
                       </span>
                       <span className="px-3 py-2.5">
@@ -201,7 +225,10 @@ export default function DiffTable({
                           <span className="text-ink-2">{ADDED.dept}</span>
                         </span>
                       </span>
-                      <span className="px-3 py-2.5 text-[13px] transition-colors duration-200" style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}>
+                      <span
+                        className="px-3 py-2.5 text-[13px] transition-colors duration-200"
+                        style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}
+                      >
                         <span className="flex items-center justify-between gap-2">
                           <span className="min-w-0 truncate">{ADDED.email}</span>
                           <IncludedMark included={edits[ADDED.key]} tone="green" />
@@ -227,14 +254,26 @@ export default function DiffTable({
                 style={{ animation: "pop-in 180ms cubic-bezier(0.23,1,0.32,1) both" }}
               >
                 <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-white">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
                 </span>
                 {removals + additions} {removals + additions === 1 ? "edit" : "edits"} applied
               </span>
             ) : (
               <>
                 <span className="text-[11.5px] tabular-nums text-ink-3">
-                  {removals} {removals === 1 ? "removal" : "removals"} · {additions} {additions === 1 ? "addition" : "additions"}
+                  {removals} {removals === 1 ? "removal" : "removals"} · {additions}{" "}
+                  {additions === 1 ? "addition" : "additions"}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Button

@@ -1,39 +1,103 @@
 <!-- @dsCard group="Overlays & disclosure" height=316 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>ExpandableCard — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-  .ax-col { flex: 1 1 380px; display: flex; flex-direction: column; gap: 8px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-details { display: flex; flex-direction: column; gap: 10px; }
-  .ax-details p { margin: 0; font: 400 13.5px/1.55 var(--font-body); color: var(--ink-2); }
-  .ax-kv { display: flex; justify-content: space-between; font: 400 13px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-kv b { font-weight: 500; color: var(--ink); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  function Details() {
-    return h('div', { className: 'ax-details' },
-      h('p', null, 'Decisions go back to MyRoomie by signed webhook, with an Opsisid-Signature header on every delivery.'),
-      h('div', { className: 'ax-kv' }, 'Last delivery', h('b', null, 'Today, 09:41')),
-      h('div', { className: 'ax-kv' }, 'Sessions this month', h('b', null, '1,284')),
-      h('div', { className: 'ax-kv' }, 'Median time to decision', h('b', null, '6 min'))
-    );
-  }
-  function Demo() {
-    return h(React.Fragment, null,
-      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Collapsed'),
-        h(A.ExpandableCard, { title: 'Webhook deliveries', description: 'Healthy · last delivery 3 min ago', width: 400 }, h(Details))),
-      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'defaultExpanded'),
-        h(A.ExpandableCard, { title: 'Webhook deliveries', description: 'Healthy · last delivery 3 min ago', width: 400, defaultExpanded: true }, h(Details)))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>ExpandableCard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        flex: 1 1 380px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-details {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ax-details p {
+        margin: 0;
+        font: 400 13.5px/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-kv {
+        display: flex;
+        justify-content: space-between;
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-kv b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function Details() {
+        return h(
+          "div",
+          { className: "ax-details" },
+          h(
+            "p",
+            null,
+            "Decisions go back to MyRoomie by signed webhook, with an Opsisid-Signature header on every delivery.",
+          ),
+          h("div", { className: "ax-kv" }, "Last delivery", h("b", null, "Today, 09:41")),
+          h("div", { className: "ax-kv" }, "Sessions this month", h("b", null, "1,284")),
+          h("div", { className: "ax-kv" }, "Median time to decision", h("b", null, "6 min")),
+        );
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Collapsed"),
+            h(
+              A.ExpandableCard,
+              { title: "Webhook deliveries", description: "Healthy · last delivery 3 min ago", width: 400 },
+              h(Details),
+            ),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "defaultExpanded"),
+            h(
+              A.ExpandableCard,
+              {
+                title: "Webhook deliveries",
+                description: "Healthy · last delivery 3 min ago",
+                width: 400,
+                defaultExpanded: true,
+              },
+              h(Details),
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -3,10 +3,12 @@
 A product marketing home page assembled from Iris UI blocks and live components: announcement bar, header, centered hero, a grid of live examples, counters, an animated-title feature, FAQ, closing CTA and footer.
 
 ## When to use
+
 - The home page of a product or library built on Iris UI.
 - Not for a component catalogue — use `LandingGallery`.
 
 ## Section order
+
 1. `AnnouncementBar` — one message, one action.
 2. `SiteHeader` (`variant: "simple"`, `brand: { name }`) — 4–6 nav items, `Sign in` + one primary action.
 3. `HeroSection` (`variant: "centered"`, your `title`) — headline in `display-1`/`display-hero`, one-sentence description, primary + secondary action, up to three `meta` facts.
@@ -18,6 +20,7 @@ A product marketing home page assembled from Iris UI blocks and live components:
 9. `SiteFooter` (`variant: "columns"`) — pass `socials`, `status` and `newsletter` explicitly (they have demo defaults).
 
 ## Composition rules
+
 - Content column max 1120px with 32px gutters; sections 64px apart.
 - Display headings in Geist (`display-*` styles), everything else Inter.
 - Live demos only — no screenshots, no third-party logos; brand in plain type until you have a mark.

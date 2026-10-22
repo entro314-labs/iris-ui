@@ -41,11 +41,7 @@ function smooth(values: number[], perSegment = 9): number[] {
       const t2 = t * t;
       const t3 = t2 * t;
       out.push(
-        0.5 *
-          (2 * p1 +
-            (-p0 + p2) * t +
-            (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
-            (-p0 + 3 * p1 - 3 * p2 + p3) * t3),
+        0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3),
       );
     }
   }
@@ -79,18 +75,13 @@ function useDarkMode() {
 function Entity({ name, tone }: { name: string; tone: string }) {
   return (
     <span className="inline-flex items-center gap-1 align-baseline font-medium text-ink">
-      <span className={`inline-block size-2.5 rounded-full ${tone}`} />
-      @{name}
+      <span className={`inline-block size-2.5 rounded-full ${tone}`} />@{name}
     </span>
   );
 }
 
 function Mono({ children, tone }: { children: React.ReactNode; tone: "red" | "green" }) {
-  return (
-    <code className={`font-mono text-[11.5px] ${tone === "red" ? "text-red" : "text-green"}`}>
-      {children}
-    </code>
-  );
+  return <code className={`font-mono text-[11.5px] ${tone === "red" ? "text-red" : "text-green"}`}>{children}</code>;
 }
 
 function chartIndexFromPointer(event: React.PointerEvent<HTMLDivElement>, pointCount: number) {
@@ -148,10 +139,7 @@ const COMPARE_SERIES: CompareSeries[] = [
 function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) {
   const dark = useDarkMode();
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const points = useMemo(
-    () => series.map((s) => smoothPoints(s.values, 42)),
-    [series],
-  );
+  const points = useMemo(() => series.map((s) => smoothPoints(s.values, 42)), [series]);
   const pointCount = points[0]?.length ?? 0;
 
   const chartSeries: LivelineSeries[] = useMemo(
@@ -160,7 +148,7 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
         id: s.name,
         label: "",
         data: points[i],
-        value: points[i].at(-1)?.value ?? (s.values.at(-1) ?? 0),
+        value: points[i].at(-1)?.value ?? s.values.at(-1) ?? 0,
         color: s.color,
       })),
     [series, points],
@@ -175,8 +163,10 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
               <span className={`size-2 rounded-full ${s.dot}`} />
               {s.name}
             </span>
-            <span className={`block text-[17px] font-semibold tracking-[-0.01em] tabular-nums ${s.tone === "red" ? "text-red" : "text-green"}`}>
-              {formatPercent(points[i].at(-1)?.value ?? (s.values.at(-1) ?? 0))}
+            <span
+              className={`block text-[17px] font-semibold tracking-[-0.01em] tabular-nums ${s.tone === "red" ? "text-red" : "text-green"}`}
+            >
+              {formatPercent(points[i].at(-1)?.value ?? s.values.at(-1) ?? 0)}
             </span>
             <Mono tone={s.tone}>{s.sub}</Mono>
           </div>
@@ -184,12 +174,8 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
       </div>
       <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
         <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
-          <span className="text-[11px] text-ink-3 tabular-nums">
-            Trend snapshot
-          </span>
-          <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">
-            Snapshot
-          </span>
+          <span className="text-[11px] text-ink-3 tabular-nums">Trend snapshot</span>
+          <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">Snapshot</span>
         </div>
         <div
           className="relative h-[166px] overflow-hidden [@media(hover:none)_and_(pointer:coarse)]:touch-pan-y"
@@ -214,12 +200,26 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
             padding={{ top: 40, right: 0, bottom: 22, left: 0 }}
             formatValue={formatPercent}
           />
-          {hoverIndex !== null && <>
-            <span className="pointer-events-none absolute inset-y-0 z-4 w-px bg-ink opacity-26" style={{ left: `${(hoverIndex / (pointCount - 1)) * 100}%` }} />
-            <span className="pointer-events-none absolute top-2 z-5 -translate-x-1/2" style={{ left: `${Math.min(Math.max((hoverIndex / (pointCount - 1)) * 100, 28), 72)}%` }}>
-              <ChartTooltip rows={series.map((s, i) => ({ label: s.name, value: formatPercent(points[i][hoverIndex].value), color: s.tooltipColor }))} />
-            </span>
-          </>}
+          {hoverIndex !== null && (
+            <>
+              <span
+                className="pointer-events-none absolute inset-y-0 z-4 w-px bg-ink opacity-26"
+                style={{ left: `${(hoverIndex / (pointCount - 1)) * 100}%` }}
+              />
+              <span
+                className="pointer-events-none absolute top-2 z-5 -translate-x-1/2"
+                style={{ left: `${Math.min(Math.max((hoverIndex / (pointCount - 1)) * 100, 28), 72)}%` }}
+              >
+                <ChartTooltip
+                  rows={series.map((s, i) => ({
+                    label: s.name,
+                    value: formatPercent(points[i][hoverIndex].value),
+                    color: s.tooltipColor,
+                  }))}
+                />
+              </span>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -243,14 +243,8 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
   const dark = useDarkMode();
   const [metric, setMetric] = useState<"spend" | "usage">("spend");
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const spend = useMemo(
-    () => makePoints(anomaly.spend, 7),
-    [anomaly],
-  );
-  const usage = useMemo(
-    () => makePoints(anomaly.usage, 7),
-    [anomaly],
-  );
+  const spend = useMemo(() => makePoints(anomaly.spend, 7), [anomaly]);
+  const usage = useMemo(() => makePoints(anomaly.usage, 7), [anomaly]);
 
   const data = metric === "spend" ? spend : usage;
   const value = data.at(-1)?.value ?? (metric === "spend" ? 2112 : 96);
@@ -262,12 +256,21 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
     <div className="min-h-[278px] rounded-card bg-surface p-3 shadow-hairline">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--red)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
           Pageview spike
         </span>
-        <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">
-          Snapshot
-        </span>
+        <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">Snapshot</span>
       </div>
       <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
         <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
@@ -315,12 +318,28 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
             padding={{ top: 34, right: 0, bottom: 22, left: 0 }}
             formatValue={format}
           />
-          {hoverIndex !== null && <>
-            <span className="pointer-events-none absolute inset-y-0 z-4 w-px bg-ink opacity-26" style={{ left: `${(hoverIndex / (data.length - 1)) * 100}%` }} />
-            <span className="pointer-events-none absolute top-2 z-5 -translate-x-1/2" style={{ left: `${Math.min(Math.max((hoverIndex / (data.length - 1)) * 100, 28), 72)}%` }}>
-              <ChartTooltip rows={[{ label: metric === "spend" ? "Pageviews" : "Events", value: format(data[hoverIndex].value), color: "var(--red)" }]} />
-            </span>
-          </>}
+          {hoverIndex !== null && (
+            <>
+              <span
+                className="pointer-events-none absolute inset-y-0 z-4 w-px bg-ink opacity-26"
+                style={{ left: `${(hoverIndex / (data.length - 1)) * 100}%` }}
+              />
+              <span
+                className="pointer-events-none absolute top-2 z-5 -translate-x-1/2"
+                style={{ left: `${Math.min(Math.max((hoverIndex / (data.length - 1)) * 100, 28), 72)}%` }}
+              >
+                <ChartTooltip
+                  rows={[
+                    {
+                      label: metric === "spend" ? "Pageviews" : "Events",
+                      value: format(data[hoverIndex].value),
+                      color: "var(--red)",
+                    },
+                  ]}
+                />
+              </span>
+            </>
+          )}
         </div>
       </div>
       <div className="mt-1.5 flex items-baseline gap-2">
@@ -447,8 +466,8 @@ const PAGES: InsightPage[] = [
     key: "anomaly",
     prose: (
       <>
-        Unusually high traffic on <span className="font-medium text-ink">13 Oct</span> —{" "}
-        <Mono tone="red">+1,835</Mono> pageviews above your average.
+        Unusually high traffic on <span className="font-medium text-ink">13 Oct</span> — <Mono tone="red">+1,835</Mono>{" "}
+        pageviews above your average.
       </>
     ),
     Card: AnomalyCard,
@@ -511,7 +530,16 @@ export default function InsightCards({
                 transition-[background-color,color,transform] duration-100 hover:bg-hover
                 hover:text-ink active:scale-[0.96]"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d={d} />
               </svg>
             </button>
@@ -520,10 +548,7 @@ export default function InsightCards({
       </div>
 
       {/* page content — blurred crossfade */}
-      <div
-        className="transition-[opacity,filter] duration-250"
-        style={{ opacity: 1, filter: "blur(0)" }}
-      >
+      <div className="transition-[opacity,filter] duration-250" style={{ opacity: 1, filter: "blur(0)" }}>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">{prose}</p>
         <div className="mt-2">
           <Card />

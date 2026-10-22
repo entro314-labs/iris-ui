@@ -1,44 +1,102 @@
 <!-- @dsCard group="AI interface" height=314 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>TaskRows — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-5); display: flex; justify-content: center; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
+  <head>
+    <meta charset="utf-8" />
+    <title>TaskRows — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        background: var(--canvas);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-hairline);
+        padding: var(--space-5);
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
 
-  // Row keys matter: "index" is the row the timeline auto-expands.
-  // docs-bot@agent working through a notdocs project.
-  var rows = [
-    { key: 'verify', label: 'Checked open tasks', amount: '38 tasks', status: 'done',
-      details: [{ label: 'Matched owners', meta: '38/38' }, { label: 'Flagged blocked tasks', meta: '3' }] },
-    { key: 'index', label: 'Index the project', amount: '214 documents', status: 'running', step: 2,
-      details: [{ label: 'Reading markdown files', meta: '3 folders' }, { label: 'Building semantic search', meta: '68%' }] },
-    { key: 'draft', label: 'Draft meeting notes', amount: '2 documents', status: 'sequence', step: 3,
-      details: [{ label: 'Weekly sync, 16 Sep', meta: 'draft' }, { label: 'Changelog launch brief', meta: 'draft' }] }
-  ];
+      // Row keys matter: "index" is the row the timeline auto-expands.
+      // docs-bot@agent working through a notdocs project.
+      var rows = [
+        {
+          key: "verify",
+          label: "Checked open tasks",
+          amount: "38 tasks",
+          status: "done",
+          details: [
+            { label: "Matched owners", meta: "38/38" },
+            { label: "Flagged blocked tasks", meta: "3" },
+          ],
+        },
+        {
+          key: "index",
+          label: "Index the project",
+          amount: "214 documents",
+          status: "running",
+          step: 2,
+          details: [
+            { label: "Reading markdown files", meta: "3 folders" },
+            { label: "Building semantic search", meta: "68%" },
+          ],
+        },
+        {
+          key: "draft",
+          label: "Draft meeting notes",
+          amount: "2 documents",
+          status: "sequence",
+          step: 3,
+          details: [
+            { label: "Weekly sync, 16 Sep", meta: "draft" },
+            { label: "Changelog launch brief", meta: "draft" },
+          ],
+        },
+      ];
 
-  function Cell(label, child) {
-    return h('div', { className: 'ax-cell' },
-      h('div', { className: 'ax-label' }, label),
-      h('div', { className: 'ax-frame' }, child));
-  }
+      function Cell(label, child) {
+        return h(
+          "div",
+          { className: "ax-cell" },
+          h("div", { className: "ax-label" }, label),
+          h("div", { className: "ax-frame" }, child),
+        );
+      }
 
-  function Demo() {
-    return h(React.Fragment, null,
-      Cell('Capsules', h(A.TaskRows, { variant: 'Capsules', rows: rows })),
-      Cell('List', h(A.TaskRows, { variant: 'List', rows: rows }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          Cell("Capsules", h(A.TaskRows, { variant: "Capsules", rows: rows })),
+          Cell("List", h(A.TaskRows, { variant: "List", rows: rows })),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

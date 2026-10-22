@@ -1,9 +1,26 @@
 {
   "compilerOptions": {
-    "target": "ES2023", "lib": ["ES2023", "DOM", "DOM.Iterable"], "jsx": "react-jsx", "module": "ESNext", "moduleResolution": "Bundler",
-    "strict": false, "skipLibCheck": true, "esModuleInterop": true, "resolveJsonModule": true, "isolatedModules": true, "types": [],
-    "declaration": true, "emitDeclarationOnly": true, "noEmitOnError": false, "outDir": "../../dist/bundle/dts", "rootDir": "../..",
-    "paths": { "@/*": ["../../src/*"], "next/image": ["./shims/next-image.tsx"], "next/link": ["./shims/next-link.tsx"] }
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": [],
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmitOnError": false,
+    "outDir": "../../dist/bundle/dts",
+    "rootDir": "../..",
+    "paths": {
+      "@/*": ["../../src/*"],
+      "next/image": ["./shims/next-image.tsx"],
+      "next/link": ["./shims/next-link.tsx"]
+    }
   },
   "include": ["../../src/index.tsx", "../../src/css.d.ts", "./shims/*.tsx"]
 }

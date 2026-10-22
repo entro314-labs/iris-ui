@@ -8,9 +8,17 @@ const args = process.argv.slice(2);
 const themes = (process.env.THEMES || "light,dark").split(",");
 const shots = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
-const tokensCss = fs.readFileSync(path.join(DIST, "tokens.local.css"), "utf8").replaceAll('url("fonts/', `url("file://${OUT}/fonts/`);
-const head = () => `<style>${tokensCss}</style><link rel="stylesheet" href="file://${path.join(DIST, "bundle.full.css")}"><script src="file://${path.join(DIST, "lib/react.production.min.js")}"></script><script src="file://${path.join(DIST, "lib/react-dom.production.min.js")}"></script><script src="file://${path.join(DIST, "bundle.js")}"></script>`;
-const files = args.length ? args : fs.readdirSync(path.join(OUT, "components")).filter((d) => fs.existsSync(path.join(OUT, "components", d, "preview.html"))).map((d) => d);
+const tokensCss = fs
+  .readFileSync(path.join(DIST, "tokens.local.css"), "utf8")
+  .replaceAll('url("fonts/', `url("file://${OUT}/fonts/`);
+const head = () =>
+  `<style>${tokensCss}</style><link rel="stylesheet" href="file://${path.join(DIST, "bundle.full.css")}"><script src="file://${path.join(DIST, "lib/react.production.min.js")}"></script><script src="file://${path.join(DIST, "lib/react-dom.production.min.js")}"></script><script src="file://${path.join(DIST, "bundle.js")}"></script>`;
+const files = args.length
+  ? args
+  : fs
+      .readdirSync(path.join(OUT, "components"))
+      .filter((d) => fs.existsSync(path.join(OUT, "components", d, "preview.html")))
+      .map((d) => d);
 const browser = await chromium.launch();
 const results = [];
 for (const name of files) {
@@ -23,7 +31,9 @@ for (const name of files) {
     const page = await browser.newPage({ viewport: { width: w, height: Math.max(h, 200) } });
     const errs = [];
     page.on("pageerror", (e) => errs.push(String(e.message).slice(0, 300)));
-    page.on("console", (m) => { if (m.type() === "error") errs.push("console: " + m.text().slice(0, 300)); });
+    page.on("console", (m) => {
+      if (m.type() === "error") errs.push("console: " + m.text().slice(0, 300));
+    });
     let doc = raw.replace(/^<!--[^\n]*-->\n/, "");
     doc = doc.replace(/<html([^>]*)>/i, `<html$1 data-theme="${theme}">`);
     if (!/data-theme=/.test(doc)) doc = `<html data-theme="${theme}">` + doc;
@@ -33,7 +43,12 @@ for (const name of files) {
     fs.writeFileSync(tmp, doc);
     await page.goto("file://" + tmp, { waitUntil: "load" }).catch((e) => errs.push("goto " + e.message));
     await page.waitForTimeout(Number(process.env.WAIT || 1500));
-    const info = await page.evaluate(() => { const r = document.body; const txt = r.innerText.trim().length; const els = r.querySelectorAll("*").length; return { h: Math.round(document.documentElement.scrollHeight), txt, els }; });
+    const info = await page.evaluate(() => {
+      const r = document.body;
+      const txt = r.innerText.trim().length;
+      const els = r.querySelectorAll("*").length;
+      return { h: Math.round(document.documentElement.scrollHeight), txt, els };
+    });
     if (shots) await page.screenshot({ path: path.join(shots, `${name}-${theme}.png`), fullPage: true });
     fs.unlinkSync(tmp);
     const blank = info.els < 4;
@@ -46,6 +61,9 @@ let bad = 0;
 for (const r of results) {
   const flag = r.errs.length || r.blank || r.height > r.marker + 40;
   if (r.errs.length || r.blank) bad++;
-  if (flag || process.env.VERBOSE) console.log(`${r.errs.length || r.blank ? "FAIL" : "warn"} ${r.name} [${r.theme}] marker=${r.marker} content=${r.height}${r.blank ? " BLANK" : ""}${r.errs.length ? "\n   " + [...new Set(r.errs)].slice(0, 3).join("\n   ") : ""}`);
+  if (flag || process.env.VERBOSE)
+    console.log(
+      `${r.errs.length || r.blank ? "FAIL" : "warn"} ${r.name} [${r.theme}] marker=${r.marker} content=${r.height}${r.blank ? " BLANK" : ""}${r.errs.length ? "\n   " + [...new Set(r.errs)].slice(0, 3).join("\n   ") : ""}`,
+    );
 }
 console.log(`${results.length} renders, ${bad} failing`);

@@ -1,53 +1,188 @@
 <!-- @dsCard group="Data display" height=360 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Carousel — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
-  .ax-slide { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-  .ax-art { display: block; width: 100%; height: 150px; object-fit: cover; }
-  .ax-copy { padding: 14px 16px 16px; }
-  .ax-kicker { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-title { margin: 4px 0 4px; font: 600 15px/1.35 var(--font-body); color: var(--ink); }
-  .ax-text { margin: 0; font: 400 13px/1.45 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  // Flat floor plans as inline SVG images: walls, rooms, the listed room tinted blue and a bed in it.
-  function plan(rooms, pick, bed) {
-    var body = rooms.map(function (r, i) {
-      return "<rect x='" + r[0] + "' y='" + r[1] + "' width='" + r[2] + "' height='" + r[3] + "' fill='" + (i === pick ? "#d5e0f0" : "#f3f5f8") + "' stroke='#8592a6' stroke-width='3'/>";
-    }).join("");
-    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 150'><rect width='340' height='150' fill='#e4e8ee'/>" + body +
-      "<rect x='" + bed[0] + "' y='" + bed[1] + "' width='34' height='46' rx='3' fill='#b7c3d6'/><rect x='" + (bed[0] + 4) + "' y='" + (bed[1] + 4) + "' width='26' height='10' rx='2' fill='#eef2f7'/></svg>";
-    return "data:image/svg+xml," + encodeURIComponent(svg);
-  }
-  var slides = [
-    { kicker: 'Athens · 14 m²', title: 'Bright double room in Pangrati', text: '€420/month · Verified listing', art: plan([[40, 20, 120, 110], [160, 20, 140, 60], [160, 80, 80, 50], [240, 80, 60, 50]], 0, [60, 40]), alt: 'Floor plan with the room on the left' },
-    { kicker: 'Athens · 28 m²', title: 'Studio in Exarchia', text: '€560/month · FairRent B+', art: plan([[60, 20, 220, 110], [220, 20, 60, 50]], 0, [90, 60]), alt: 'Floor plan of an open studio' },
-    { kicker: 'Athens · 13 m²', title: 'Room with balcony in Kypseli', text: '€390/month · Verification pending', art: plan([[30, 30, 100, 90], [130, 30, 110, 90], [240, 30, 70, 50], [240, 80, 70, 40]], 1, [180, 50]), alt: 'Floor plan with the room in the middle' },
-    { kicker: 'Athens · 15 m²', title: 'Furnished room near Koukaki metro', text: '€470/month · Available now', art: plan([[50, 20, 110, 55], [50, 75, 110, 55], [160, 20, 130, 110]], 2, [230, 60]), alt: 'Floor plan with the room on the right' },
-    { kicker: 'Berlin · 14 m²', title: 'Bright room', text: '€380/month · Available now', art: plan([[40, 25, 90, 100], [130, 25, 90, 100], [220, 25, 80, 100]], 1, [158, 55]), alt: 'Floor plan of three rooms in a row' }
-  ];
-  function Demo() {
-    return h(A.Carousel, { label: 'Rooms in Athens and Berlin', defaultIndex: 1, slideSize: 'min(80cqw, 320px)' },
-      slides.map(function (s, i) {
-        return h('article', { key: i, className: 'ax-slide' },
-          h('img', { className: 'ax-art', src: s.art, alt: s.alt }),
-          h('div', { className: 'ax-copy' },
-            h('div', { className: 'ax-kicker' }, s.kicker),
-            h('h3', { className: 'ax-title' }, s.title),
-            h('p', { className: 'ax-text' }, s.text)
-          )
+  <head>
+    <meta charset="utf-8" />
+    <title>Carousel — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .ax-slide {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+      .ax-art {
+        display: block;
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+      }
+      .ax-copy {
+        padding: 14px 16px 16px;
+      }
+      .ax-kicker {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-title {
+        margin: 4px 0 4px;
+        font: 600 15px/1.35 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-text {
+        margin: 0;
+        font: 400 13px/1.45 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // Flat floor plans as inline SVG images: walls, rooms, the listed room tinted blue and a bed in it.
+      function plan(rooms, pick, bed) {
+        var body = rooms
+          .map(function (r, i) {
+            return (
+              "<rect x='" +
+              r[0] +
+              "' y='" +
+              r[1] +
+              "' width='" +
+              r[2] +
+              "' height='" +
+              r[3] +
+              "' fill='" +
+              (i === pick ? "#d5e0f0" : "#f3f5f8") +
+              "' stroke='#8592a6' stroke-width='3'/>"
+            );
+          })
+          .join("");
+        var svg =
+          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 150'><rect width='340' height='150' fill='#e4e8ee'/>" +
+          body +
+          "<rect x='" +
+          bed[0] +
+          "' y='" +
+          bed[1] +
+          "' width='34' height='46' rx='3' fill='#b7c3d6'/><rect x='" +
+          (bed[0] + 4) +
+          "' y='" +
+          (bed[1] + 4) +
+          "' width='26' height='10' rx='2' fill='#eef2f7'/></svg>";
+        return "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+      var slides = [
+        {
+          kicker: "Athens · 14 m²",
+          title: "Bright double room in Pangrati",
+          text: "€420/month · Verified listing",
+          art: plan(
+            [
+              [40, 20, 120, 110],
+              [160, 20, 140, 60],
+              [160, 80, 80, 50],
+              [240, 80, 60, 50],
+            ],
+            0,
+            [60, 40],
+          ),
+          alt: "Floor plan with the room on the left",
+        },
+        {
+          kicker: "Athens · 28 m²",
+          title: "Studio in Exarchia",
+          text: "€560/month · FairRent B+",
+          art: plan(
+            [
+              [60, 20, 220, 110],
+              [220, 20, 60, 50],
+            ],
+            0,
+            [90, 60],
+          ),
+          alt: "Floor plan of an open studio",
+        },
+        {
+          kicker: "Athens · 13 m²",
+          title: "Room with balcony in Kypseli",
+          text: "€390/month · Verification pending",
+          art: plan(
+            [
+              [30, 30, 100, 90],
+              [130, 30, 110, 90],
+              [240, 30, 70, 50],
+              [240, 80, 70, 40],
+            ],
+            1,
+            [180, 50],
+          ),
+          alt: "Floor plan with the room in the middle",
+        },
+        {
+          kicker: "Athens · 15 m²",
+          title: "Furnished room near Koukaki metro",
+          text: "€470/month · Available now",
+          art: plan(
+            [
+              [50, 20, 110, 55],
+              [50, 75, 110, 55],
+              [160, 20, 130, 110],
+            ],
+            2,
+            [230, 60],
+          ),
+          alt: "Floor plan with the room on the right",
+        },
+        {
+          kicker: "Berlin · 14 m²",
+          title: "Bright room",
+          text: "€380/month · Available now",
+          art: plan(
+            [
+              [40, 25, 90, 100],
+              [130, 25, 90, 100],
+              [220, 25, 80, 100],
+            ],
+            1,
+            [158, 55],
+          ),
+          alt: "Floor plan of three rooms in a row",
+        },
+      ];
+      function Demo() {
+        return h(
+          A.Carousel,
+          { label: "Rooms in Athens and Berlin", defaultIndex: 1, slideSize: "min(80cqw, 320px)" },
+          slides.map(function (s, i) {
+            return h(
+              "article",
+              { key: i, className: "ax-slide" },
+              h("img", { className: "ax-art", src: s.art, alt: s.alt }),
+              h(
+                "div",
+                { className: "ax-copy" },
+                h("div", { className: "ax-kicker" }, s.kicker),
+                h("h3", { className: "ax-title" }, s.title),
+                h("p", { className: "ax-text" }, s.text),
+              ),
+            );
+          }),
         );
-      })
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

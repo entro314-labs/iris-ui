@@ -1,41 +1,97 @@
 <!-- @dsCard group="Overlays & disclosure" height=200 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Tabs — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-wrap { width: 100%; max-width: 560px; }
-  .ax-panel { padding: 16px 2px 0; display: flex; flex-direction: column; gap: 10px; }
-  .ax-panel h4 { margin: 0; font: 600 14px/1.4 var(--font-body); color: var(--ink); }
-  .ax-panel p { margin: 0; font: 400 14px/1.55 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function Panel(props) {
-    return h(A.TabsContent, { value: props.value }, h('div', { className: 'ax-panel' }, h('h4', null, props.title), h('p', null, props.children)));
-  }
-  function Demo() {
-    var s = useState('overview'), tab = s[0], setTab = s[1];
-    return h('div', { className: 'ax-wrap' },
-      h(A.Tabs, { value: tab, onValueChange: setTab },
-        h(A.TabsList, { 'aria-label': 'Website settings' },
-          h(A.TabsTrigger, { value: 'overview' }, 'Overview'),
-          h(A.TabsTrigger, { value: 'usage' }, 'Funnels'),
-          h(A.TabsTrigger, { value: 'limits' }, 'Plan'),
-          h(A.TabsTrigger, { value: 'logs' }, 'Webhooks')
-        ),
-        h(Panel, { value: 'overview', title: 'capydb.dev' }, '18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.'),
-        h(Panel, { value: 'usage', title: 'Signup funnel' }, 'Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.'),
-        h(Panel, { value: 'limits', title: 'Pro plan' }, '250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.'),
-        h(Panel, { value: 'logs', title: 'Signing secrets' }, 'Webhook signing secrets are shown once and can be rotated.')
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tabs — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-wrap {
+        width: 100%;
+        max-width: 560px;
+      }
+      .ax-panel {
+        padding: 16px 2px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ax-panel h4 {
+        margin: 0;
+        font: 600 14px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-panel p {
+        margin: 0;
+        font: 400 14px/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Panel(props) {
+        return h(
+          A.TabsContent,
+          { value: props.value },
+          h("div", { className: "ax-panel" }, h("h4", null, props.title), h("p", null, props.children)),
+        );
+      }
+      function Demo() {
+        var s = useState("overview"),
+          tab = s[0],
+          setTab = s[1];
+        return h(
+          "div",
+          { className: "ax-wrap" },
+          h(
+            A.Tabs,
+            { value: tab, onValueChange: setTab },
+            h(
+              A.TabsList,
+              { "aria-label": "Website settings" },
+              h(A.TabsTrigger, { value: "overview" }, "Overview"),
+              h(A.TabsTrigger, { value: "usage" }, "Funnels"),
+              h(A.TabsTrigger, { value: "limits" }, "Plan"),
+              h(A.TabsTrigger, { value: "logs" }, "Webhooks"),
+            ),
+            h(
+              Panel,
+              { value: "overview", title: "capydb.dev" },
+              "18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.",
+            ),
+            h(
+              Panel,
+              { value: "usage", title: "Signup funnel" },
+              "Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.",
+            ),
+            h(
+              Panel,
+              { value: "limits", title: "Pro plan" },
+              "250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.",
+            ),
+            h(
+              Panel,
+              { value: "logs", title: "Signing secrets" },
+              "Webhook signing secrets are shown once and can be rotated.",
+            ),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

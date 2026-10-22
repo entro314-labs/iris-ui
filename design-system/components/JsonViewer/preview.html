@@ -1,41 +1,63 @@
 <!-- @dsCard group="Data display" height=444 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>JsonViewer — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-col { width: 620px; max-width: 100%; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var data = {
-    id: 'ses_8f2c41',
-    purpose: 'rental_lister',
-    policy: '2026-10-14.1',
-    level: 1,
-    hosted: true,
-    decided_at: null,
-    retention: { session_days: 1095, file_days: 30, link_hours: 24 },
-    checks: [
-      { type: 'email', attempts: 1, passed: true },
-      { type: 'name_match', attempts: 1, passed: true }
-    ],
-    events: [
-      { at: '09:41', note: 'Name matched through eID' },
-      { at: '09:47', note: 'Property link sent to review with a utility bill' }
-    ],
-    tags: ['GR', 'eid', 'review']
-  };
-  function Demo() {
-    return h('div', { className: 'ax-col' },
-      h(A.JsonViewer, { data: data, rootName: 'session', label: 'OpsisID session payload', defaultExpanded: ['session', 'session.retention', 'session.checks'], maxHeight: 300 })
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>JsonViewer — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        width: 620px;
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var data = {
+        id: "ses_8f2c41",
+        purpose: "rental_lister",
+        policy: "2026-10-14.1",
+        level: 1,
+        hosted: true,
+        decided_at: null,
+        retention: { session_days: 1095, file_days: 30, link_hours: 24 },
+        checks: [
+          { type: "email", attempts: 1, passed: true },
+          { type: "name_match", attempts: 1, passed: true },
+        ],
+        events: [
+          { at: "09:41", note: "Name matched through eID" },
+          { at: "09:47", note: "Property link sent to review with a utility bill" },
+        ],
+        tags: ["GR", "eid", "review"],
+      };
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-col" },
+          h(A.JsonViewer, {
+            data: data,
+            rootName: "session",
+            label: "OpsisID session payload",
+            defaultExpanded: ["session", "session.retention", "session.checks"],
+            maxHeight: 300,
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -1,37 +1,103 @@
 <!-- @dsCard group="Inputs" height=300 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Input — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(2, 300px); gap: 28px 40px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>Input — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 300px);
+        gap: 28px 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  function Demo() {
-    var n = useState('Bright double room in Pangrati'), name = n[0], setName = n[1];
-    var e = useState('thanos@kypseli'), email = e[0], setEmail = e[1];
-    var emailError = email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Enter a full address, like name@example.com' : undefined;
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'With description'),
-        h(A.Input, { label: 'Listing title', value: name, maxLength: 60, onChange: function (ev) { setName(ev.target.value); }, description: name.length + ' of 60 characters' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Error'),
-        h(A.Input, { label: 'Contact email', type: 'email', value: email, onChange: function (ev) { setEmail(ev.target.value); }, error: emailError })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder'),
-        h(A.Input, { label: 'Monthly rent', placeholder: 'e.g. €420' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.Input, { label: 'Listing ID', defaultValue: 'lst_7Hq2kV9x', disabled: true }))
-    );
-  }
+      function Demo() {
+        var n = useState("Bright double room in Pangrati"),
+          name = n[0],
+          setName = n[1];
+        var e = useState("thanos@kypseli"),
+          email = e[0],
+          setEmail = e[1];
+        var emailError =
+          email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+            ? "Enter a full address, like name@example.com"
+            : undefined;
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "With description"),
+            h(A.Input, {
+              label: "Listing title",
+              value: name,
+              maxLength: 60,
+              onChange: function (ev) {
+                setName(ev.target.value);
+              },
+              description: name.length + " of 60 characters",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Error"),
+            h(A.Input, {
+              label: "Contact email",
+              type: "email",
+              value: email,
+              onChange: function (ev) {
+                setEmail(ev.target.value);
+              },
+              error: emailError,
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Placeholder"),
+            h(A.Input, { label: "Monthly rent", placeholder: "e.g. €420" }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Disabled"),
+            h(A.Input, { label: "Listing ID", defaultValue: "lst_7Hq2kV9x", disabled: true }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

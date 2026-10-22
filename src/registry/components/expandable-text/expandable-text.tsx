@@ -34,16 +34,32 @@ const ease = [0.32, 0.5, 0.2, 1] as const;
 const openDuration = (distance: number) => 0.5 + Math.min(distance / 1600, 0.1);
 const closeDuration = (distance: number) => 0.4 + Math.min(distance / 2000, 0.05);
 /** The labels crossfade with a short vertical drift and a brief blur, timed to the opening. The incoming label rises from below, the outgoing one lifts away. */
-const label = "pointer-events-none [grid-area:1/1] [filter:blur(2px)] opacity-0 [transform:translateY(-4px)] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-considered)_var(--ease-standard),filter_var(--duration-standard)_var(--ease-standard)] data-active:[filter:blur(0)] data-active:opacity-100 data-active:[transform:none] motion-reduce:transition-none";
+const label =
+  "pointer-events-none [grid-area:1/1] [filter:blur(2px)] opacity-0 [transform:translateY(-4px)] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-considered)_var(--ease-standard),filter_var(--duration-standard)_var(--ease-standard)] data-active:[filter:blur(0)] data-active:opacity-100 data-active:[transform:none] motion-reduce:transition-none";
 
 /** Reduced motion only counts after hydration, so the server and the first client render agree. */
 function useReduced() {
-  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const reduced = useReducedMotion() ?? false;
   return hydrated && reduced;
 }
 
-export function ExpandableText({ children, lines = 3, expanded: expandedProp, defaultExpanded = false, onExpandedChange, moreLabel = "Read more", lessLabel = "Show less", className, style, ...props }: ExpandableTextProps) {
+export function ExpandableText({
+  children,
+  lines = 3,
+  expanded: expandedProp,
+  defaultExpanded = false,
+  onExpandedChange,
+  moreLabel = "Read more",
+  lessLabel = "Show less",
+  className,
+  style,
+  ...props
+}: ExpandableTextProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultExpanded);
   const expanded = expandedProp ?? uncontrolled;
   // Long text is the common case, so the server renders the toggle and the first measurement removes it when the text fits.
@@ -67,20 +83,27 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
   const rotate = useTransform(progress, [0, 1], [0, 180]);
   // The fade eases away as the text opens and only returns as it nears the clamp again. While the height moves, newly revealed lines
   // rise through the soft edge instead of being uncovered by a hard line.
-  const maskImage = useTransform(progress, value => {
+  const maskImage = useTransform(progress, (value) => {
     const fade = Math.pow(1 - Math.min(Math.max(value, 0), 1), 1.35);
-    return fade <= 0.002 ? "none" : `linear-gradient(to bottom, #000 calc(100% - 1.6lh), rgb(0 0 0 / ${(1 - fade * 0.96).toFixed(3)}) 100%)`;
+    return fade <= 0.002
+      ? "none"
+      : `linear-gradient(to bottom, #000 calc(100% - 1.6lh), rgb(0 0 0 / ${(1 - fade * 0.96).toFixed(3)}) 100%)`;
   });
 
-  useEffect(() => progress.on("change", value => {
-    if (!running.current) return;
-    const { from, to } = range.current;
-    height.set(from + (to - from) * value);
-  }), [progress, height]);
+  useEffect(
+    () =>
+      progress.on("change", (value) => {
+        if (!running.current) return;
+        const { from, to } = range.current;
+        height.set(from + (to - from) * value);
+      }),
+    [progress, height],
+  );
 
   // The probe is exactly `lines` lines tall in the text's own line height, so fonts, sizes, and wrapping never need to be computed by hand.
   useLayoutEffect(() => {
-    const probeNode = probe.current, innerNode = inner.current;
+    const probeNode = probe.current,
+      innerNode = inner.current;
     if (!probeNode || !innerNode) return;
     const measure = () => {
       clampHeight.current = probeNode.getBoundingClientRect().height;
@@ -98,10 +121,17 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
   useLayoutEffect(() => {
     if (lastExpanded.current === expanded) return;
     lastExpanded.current = expanded;
-    const node = content.current, innerNode = inner.current;
+    const node = content.current,
+      innerNode = inner.current;
     running.current?.stop();
     running.current = null;
-    if (!node || !innerNode || reduced) { progress.set(expanded ? 1 : 0); height.set("auto"); setAnimating(false); setSettled(expanded); return; }
+    if (!node || !innerNode || reduced) {
+      progress.set(expanded ? 1 : 0);
+      height.set("auto");
+      setAnimating(false);
+      setSettled(expanded);
+      return;
+    }
     const full = innerNode.getBoundingClientRect().height;
     const clamp = Math.min(clampHeight.current, full);
     const current = node.getBoundingClientRect().height;
@@ -118,7 +148,12 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
     running.current = animate(progress, target, {
       duration: expanded ? openDuration(distance) : closeDuration(distance),
       ease: [...ease],
-      onComplete: () => { running.current = null; height.set("auto"); setAnimating(false); setSettled(expanded); },
+      onComplete: () => {
+        running.current = null;
+        height.set("auto");
+        setAnimating(false);
+        setSettled(expanded);
+      },
     });
   }, [expanded, reduced, progress, height]);
 
@@ -128,7 +163,8 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
     if (next === expanded) return;
     // Closing from far down the page would leave the reader below the text; bring its start back into view as it closes.
     const node = root.current;
-    if (!next && node && node.getBoundingClientRect().top < 0) node.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    if (!next && node && node.getBoundingClientRect().top < 0)
+      node.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
     if (expandedProp === undefined) setUncontrolled(next);
     onExpandedChange?.(next);
   };
@@ -136,36 +172,68 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
   // A link or button hidden below the clamp opens the text when it receives keyboard focus.
   const onFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
     props.onFocusCapture?.(event);
-    if (expanded || !overflowing || event.target === content.current || !content.current?.contains(event.target)) return;
-    const box = content.current?.getBoundingClientRect(), target = event.target.getBoundingClientRect();
+    if (expanded || !overflowing || event.target === content.current || !content.current?.contains(event.target))
+      return;
+    const box = content.current?.getBoundingClientRect(),
+      target = event.target.getBoundingClientRect();
     if (box && target.bottom > box.bottom + 1) setExpanded(true);
   };
 
   const clamped = !settled && !animating && overflowing;
   const masked = overflowing && (!settled || animating);
-  return <div {...props} ref={root} onFocusCapture={onFocusCapture} className={cn("grid min-w-0 justify-items-start gap-2 text-sm leading-body tracking-body text-ink-2", className)} style={{ ...style, "--expandable-text-lines": lines } as CSSProperties}>
-    <motion.div
-      ref={content}
-      id={contentId}
-      className="relative w-full min-w-0 overflow-hidden wrap-anywhere data-clamped:max-h-[calc(var(--expandable-text-lines)_*_1lh)]"
-      data-clamped={clamped ? "" : undefined}
-      style={{ height, WebkitMaskImage: masked ? maskImage : "none", maskImage: masked ? maskImage : "none" }}
+  return (
+    <div
+      {...props}
+      ref={root}
+      onFocusCapture={onFocusCapture}
+      className={cn("grid min-w-0 justify-items-start gap-2 text-sm leading-body tracking-body text-ink-2", className)}
+      style={{ ...style, "--expandable-text-lines": lines } as CSSProperties}
     >
-      {/* Exactly `lines` lines tall in the text's own line height; measured to decide whether the toggle is needed. */}
-      <span ref={probe} className="pointer-events-none invisible absolute top-0 left-0 h-[calc(var(--expandable-text-lines)_*_1lh)] w-0" aria-hidden="true" />
-      <div ref={inner} className="[&_p]:m-0 [&_p]:mb-[.75em] [&>:first-child]:mt-0 [&>:last-child]:mb-0">{children}</div>
-    </motion.div>
-    {overflowing && <button type="button" className="-ml-0.5 inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-control border-0 bg-transparent px-0.5 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink-2 active:text-ink-3 motion-reduce:transition-none" aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(!expanded)}>
-      {/* Both labels share one grid cell, so the button keeps the wider width and the chevron never jumps as they crossfade. */}
-      <span className="inline-grid justify-items-start">
-        <span className={label} data-active={!expanded || undefined} aria-hidden={expanded || undefined}>{moreLabel}</span>
-        <span className={cn(label, "not-data-active:[transform:translateY(4px)]")} data-active={expanded || undefined} aria-hidden={!expanded || undefined}>{lessLabel}</span>
-      </span>
-      <motion.span className="inline-flex text-ink-3" aria-hidden="true" style={{ rotate }}>
-        <ChevronDown width={16} height={16} strokeWidth={1.75} />
-      </motion.span>
-    </button>}
-  </div>;
+      <motion.div
+        ref={content}
+        id={contentId}
+        className="relative w-full min-w-0 overflow-hidden wrap-anywhere data-clamped:max-h-[calc(var(--expandable-text-lines)_*_1lh)]"
+        data-clamped={clamped ? "" : undefined}
+        style={{ height, WebkitMaskImage: masked ? maskImage : "none", maskImage: masked ? maskImage : "none" }}
+      >
+        {/* Exactly `lines` lines tall in the text's own line height; measured to decide whether the toggle is needed. */}
+        <span
+          ref={probe}
+          className="pointer-events-none invisible absolute top-0 left-0 h-[calc(var(--expandable-text-lines)_*_1lh)] w-0"
+          aria-hidden="true"
+        />
+        <div ref={inner} className="[&_p]:m-0 [&_p]:mb-[.75em] [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+          {children}
+        </div>
+      </motion.div>
+      {overflowing && (
+        <button
+          type="button"
+          className="-ml-0.5 inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-control border-0 bg-transparent px-0.5 font-medium text-ink [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink-2 active:text-ink-3 motion-reduce:transition-none"
+          aria-expanded={expanded}
+          aria-controls={contentId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {/* Both labels share one grid cell, so the button keeps the wider width and the chevron never jumps as they crossfade. */}
+          <span className="inline-grid justify-items-start">
+            <span className={label} data-active={!expanded || undefined} aria-hidden={expanded || undefined}>
+              {moreLabel}
+            </span>
+            <span
+              className={cn(label, "not-data-active:[transform:translateY(4px)]")}
+              data-active={expanded || undefined}
+              aria-hidden={!expanded || undefined}
+            >
+              {lessLabel}
+            </span>
+          </span>
+          <motion.span className="inline-flex text-ink-3" aria-hidden="true" style={{ rotate }}>
+            <ChevronDown width={16} height={16} strokeWidth={1.75} />
+          </motion.span>
+        </button>
+      )}
+    </div>
+  );
 }
 
 export default ExpandableText;

@@ -4,15 +4,18 @@ export const ui = {
   eyebrow: "mb-2 text-[12px] leading-[1.4] font-medium text-ink-2",
   title: "text-[28px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-ink",
   lede: "mt-3 max-w-[640px] text-[15px] leading-[1.55] text-pretty text-ink-2",
-  section: "mt-12 scroll-mt-20 [&>h2]:mb-4 [&>h2]:text-[17px] [&>h2]:leading-[1.4] [&>h2]:font-semibold [&>h2]:tracking-[-0.01em] [&>h2]:text-ink",
+  section:
+    "mt-12 scroll-mt-20 [&>h2]:mb-4 [&>h2]:text-[17px] [&>h2]:leading-[1.4] [&>h2]:font-semibold [&>h2]:tracking-[-0.01em] [&>h2]:text-ink",
   grid: "grid grid-cols-3 gap-3 max-[900px]:grid-cols-2 max-sm:grid-cols-1",
   item: "block rounded-card bg-surface px-4 py-3.5 text-inherit no-underline shadow-card transition-shadow duration-fast ease-standard hover:shadow-raised [&>b]:block [&>b]:text-[13px] [&>b]:leading-[1.4] [&>b]:font-semibold [&>b]:text-ink [&>span]:mt-1 [&>span]:line-clamp-2 [&>span]:text-[12.5px] [&>span]:leading-[1.45] [&>span]:text-ink-2",
   steps: "m-0 grid list-decimal gap-4 pl-5 text-[14px] leading-[1.55] text-ink [&>li]:min-w-0 [&_p]:mb-2",
-  command: "flex items-center gap-3 rounded-control bg-inset py-2 pr-2 pl-3.5 shadow-hairline [&>code]:min-w-0 [&>code]:flex-1 [&>code]:overflow-x-auto [&>code]:font-code [&>code]:text-[12.5px] [&>code]:leading-5 [&>code]:whitespace-nowrap [&>code]:text-ink",
+  command:
+    "flex items-center gap-3 rounded-control bg-inset py-2 pr-2 pl-3.5 shadow-hairline [&>code]:min-w-0 [&>code]:flex-1 [&>code]:overflow-x-auto [&>code]:font-code [&>code]:text-[12.5px] [&>code]:leading-5 [&>code]:whitespace-nowrap [&>code]:text-ink",
   code: "m-0 overflow-x-auto rounded-control bg-inset px-3.5 py-3 font-code text-[12.5px] leading-5 text-ink shadow-hairline",
   meta: "mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] leading-[1.45] text-ink-2 [&_a]:text-accent-ink",
   frames: "grid gap-4",
-  frame: "relative overflow-hidden rounded-window bg-page shadow-card [&_iframe]:block [&_iframe]:border-0 [&_iframe]:bg-transparent",
+  frame:
+    "relative overflow-hidden rounded-window bg-page shadow-card [&_iframe]:block [&_iframe]:border-0 [&_iframe]:bg-transparent",
   /** Rendered markdown (card READMEs, the brand book). */
   prose: [
     "text-[14px] leading-[1.6] text-ink",

@@ -1,42 +1,86 @@
 <!-- @dsCard group="Charts" height=330 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Gauge — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-col { display: grid; gap: 8px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-panel { box-sizing: border-box; width: 208px; padding: 20px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var health = [
-    { from: 0, tone: 'success', label: 'Healthy' },
-    { from: 70, tone: 'warning', label: 'Filling up' },
-    { from: 90, tone: 'danger', label: 'Critical' }
-  ];
-  var cards = [
-    ['Default · accent', { label: 'Connections', value: 18, max: 30, detail: '18 of 30 connections' }],
-    ['Thresholds · healthy', { label: 'Storage', value: 26, detail: '2.6 of 10 GiB', thresholds: health }],
-    ['Thresholds · warning', { label: 'Monthly pageviews', value: 71, detail: '17,750 of 25,000', thresholds: health }],
-    ['Thresholds · critical', { label: 'AI credits', value: 376, max: 400, detail: '376 of 400 credits', thresholds: [
-      { from: 0, tone: 'success', label: 'On track' },
-      { from: 300, tone: 'warning', label: 'Nearing limit' },
-      { from: 360, tone: 'danger', label: 'Almost out' }
-    ] }]
-  ];
-  function Demo() {
-    return h(React.Fragment, null, cards.map(function (c) {
-      return h('div', { key: c[0], className: 'ax-col' },
-        h('span', { className: 'ax-label' }, c[0]),
-        h('div', { className: 'ax-panel' }, h(A.Gauge, c[1])));
-    }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Gauge — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        width: 208px;
+        padding: 20px 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var health = [
+        { from: 0, tone: "success", label: "Healthy" },
+        { from: 70, tone: "warning", label: "Filling up" },
+        { from: 90, tone: "danger", label: "Critical" },
+      ];
+      var cards = [
+        ["Default · accent", { label: "Connections", value: 18, max: 30, detail: "18 of 30 connections" }],
+        ["Thresholds · healthy", { label: "Storage", value: 26, detail: "2.6 of 10 GiB", thresholds: health }],
+        [
+          "Thresholds · warning",
+          { label: "Monthly pageviews", value: 71, detail: "17,750 of 25,000", thresholds: health },
+        ],
+        [
+          "Thresholds · critical",
+          {
+            label: "AI credits",
+            value: 376,
+            max: 400,
+            detail: "376 of 400 credits",
+            thresholds: [
+              { from: 0, tone: "success", label: "On track" },
+              { from: 300, tone: "warning", label: "Nearing limit" },
+              { from: 360, tone: "danger", label: "Almost out" },
+            ],
+          },
+        ],
+      ];
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          cards.map(function (c) {
+            return h(
+              "div",
+              { key: c[0], className: "ax-col" },
+              h("span", { className: "ax-label" }, c[0]),
+              h("div", { className: "ax-panel" }, h(A.Gauge, c[1])),
+            );
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

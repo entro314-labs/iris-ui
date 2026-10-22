@@ -27,7 +27,11 @@ const darkNudge: Record<ThemeSwitchVariant, string> = {
 };
 
 /** Rotation and scale ride the spring; opacity and blur tween so the blur never overshoots below zero. */
-const iconSpring = { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } as const;
+const iconSpring = {
+  ...motionTokens.spring.snappy,
+  opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+  filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+} as const;
 const iconExit = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } as const;
 const blur = `blur(${motionTokens.blur.subtle}px)`;
 
@@ -37,8 +41,13 @@ function useSettled() {
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     let second = 0;
-    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => setSettled(true)); });
-    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
   }, []);
   return settled;
 }
@@ -52,9 +61,15 @@ function ThemeIcon({ theme, reduced, settled }: { theme: Theme; reduced: boolean
       <motion.span
         key={theme}
         className="absolute grid size-[18px] place-items-center"
-        initial={!settled ? false : reduced ? { opacity: 0 } : { opacity: 0, scale: .7, rotate: angle, filter: blur }}
+        initial={!settled ? false : reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7, rotate: angle, filter: blur }}
         animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
-        exit={!settled ? { opacity: 0, transition: { duration: 0 } } : reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, scale: .7, rotate: angle, filter: blur, transition: iconExit }}
+        exit={
+          !settled
+            ? { opacity: 0, transition: { duration: 0 } }
+            : reduced
+              ? { opacity: 0, transition: { duration: motionTokens.duration.instant } }
+              : { opacity: 0, scale: 0.7, rotate: angle, filter: blur, transition: iconExit }
+        }
         transition={reduced ? { duration: motionTokens.duration.instant } : iconSpring}
         aria-hidden="true"
       >
@@ -69,7 +84,11 @@ export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, i
   const settled = useSettled();
   const next = theme === "light" ? "dark" : "light";
   // The library Button owns the press scale; these classes only reshape it and add the hover edge.
-  const classes = cn("relative w-auto px-3 enabled:hover:border-line-strong", iconOnly && "size-[38px] min-h-[38px] min-w-[38px] rounded-[12px] p-0 enabled:hover:bg-hover enabled:hover:shadow-none");
+  const classes = cn(
+    "relative w-auto px-3 enabled:hover:border-line-strong",
+    iconOnly &&
+      "size-[38px] min-h-[38px] min-w-[38px] rounded-[12px] p-0 enabled:hover:bg-hover enabled:hover:shadow-none",
+  );
 
   return (
     <Button
@@ -80,10 +99,18 @@ export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, i
       data-theme={theme}
       aria-label={label ?? `Switch to ${next} mode`}
       aria-pressed={theme === "dark"}
-      onClick={event => onThemeChange(next, variant, event.currentTarget)}
+      onClick={(event) => onThemeChange(next, variant, event.currentTarget)}
     >
       {/* The nudge only eases once the switch has settled, so a theme that arrives during hydration lands without motion. */}
-      <span className={cn("relative inline-grid size-5 flex-[0_0_20px] place-items-center", settled && "[transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none", theme === "dark" && darkNudge[variant])}><ThemeIcon theme={theme} reduced={reduced} settled={settled} /></span>
+      <span
+        className={cn(
+          "relative inline-grid size-5 flex-[0_0_20px] place-items-center",
+          settled && "[transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none",
+          theme === "dark" && darkNudge[variant],
+        )}
+      >
+        <ThemeIcon theme={theme} reduced={reduced} settled={settled} />
+      </span>
       {!iconOnly && <span className="whitespace-nowrap">Switch theme</span>}
     </Button>
   );

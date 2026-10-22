@@ -21,11 +21,29 @@ let openCount = 0;
 let coolTimer = 0;
 const listeners = new Set<() => void>();
 const warmth = {
-  subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  subscribe: (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
   get: () => warm,
-  set: (next: boolean) => { if (warm === next) return; warm = next; listeners.forEach(listener => listener()); },
-  opened: () => { openCount += 1; window.clearTimeout(coolTimer); warmth.set(true); },
-  closed: () => { openCount = Math.max(0, openCount - 1); if (openCount) return; window.clearTimeout(coolTimer); coolTimer = window.setTimeout(() => warmth.set(false), SKIP_WINDOW); },
+  set: (next: boolean) => {
+    if (warm === next) return;
+    warm = next;
+    listeners.forEach((listener) => listener());
+  },
+  opened: () => {
+    openCount += 1;
+    window.clearTimeout(coolTimer);
+    warmth.set(true);
+  },
+  closed: () => {
+    openCount = Math.max(0, openCount - 1);
+    if (openCount) return;
+    window.clearTimeout(coolTimer);
+    coolTimer = window.setTimeout(() => warmth.set(false), SKIP_WINDOW);
+  },
 };
 
 /** String content crossfades when it changes while open, and the bubble springs to the new text size. */
@@ -43,17 +61,52 @@ function TooltipText({ text }: { text: string }) {
       const current = node.textContent;
       const animate = measured.current !== null && measured.current !== current;
       measured.current = current;
-      setSize({ width: Math.ceil(box?.inlineSize ?? node.offsetWidth), height: Math.ceil(box?.blockSize ?? node.offsetHeight), animate });
+      setSize({
+        width: Math.ceil(box?.inlineSize ?? node.offsetWidth),
+        height: Math.ceil(box?.blockSize ?? node.offsetHeight),
+        animate,
+      });
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return <motion.span className="relative block overflow-clip [overflow-clip-margin:var(--space-2)]" initial={false} animate={size ? { width: size.width, height: size.height } : undefined} transition={size?.animate && !reduced ? motionTokens.spring.morph : { duration: 0 }}>
-    <span ref={measure} className="pointer-events-none invisible absolute top-0 left-0 w-max max-w-[calc(15rem_-_2_*_var(--space-4)_-_2px)]" aria-hidden="true">{text}</span>
-    <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span key={text} className="block w-max max-w-[calc(15rem_-_2_*_var(--space-4)_-_2px)]" initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{text}</motion.span>
-    </AnimatePresence>
-  </motion.span>;
+  return (
+    <motion.span
+      className="relative block overflow-clip [overflow-clip-margin:var(--space-2)]"
+      initial={false}
+      animate={size ? { width: size.width, height: size.height } : undefined}
+      transition={size?.animate && !reduced ? motionTokens.spring.morph : { duration: 0 }}
+    >
+      <span
+        ref={measure}
+        className="pointer-events-none invisible absolute top-0 left-0 w-max max-w-[calc(15rem_-_2_*_var(--space-4)_-_2px)]"
+        aria-hidden="true"
+      >
+        {text}
+      </span>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={text}
+          className="block w-max max-w-[calc(15rem_-_2_*_var(--space-4)_-_2px)]"
+          initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={
+            reduced
+              ? { opacity: 0, transition: { duration: 0 } }
+              : {
+                  opacity: 0,
+                  y: "-0.3em",
+                  filter: `blur(${motionTokens.blur.subtle}px)`,
+                  transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                }
+          }
+          transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
+        >
+          {text}
+        </motion.span>
+      </AnimatePresence>
+    </motion.span>
+  );
 }
 
 /* The first tooltip waits, then rises a few pixels from its trigger. Within the skip window the next one only fades. Transitions instead of
@@ -77,16 +130,35 @@ export function Tooltip({ content, children, side = "top" }: TooltipProps) {
     warmth.opened();
     return warmth.closed;
   }, [open]);
-  return <TooltipPrimitive.Provider delayDuration={DELAY} skipDelayDuration={0}>
-    <TooltipPrimitive.Root open={open} delayDuration={isWarm ? 0 : DELAY} onOpenChange={next => { if (next) setInstant(warmth.get()); setOpen(next); }}>
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content className={bubble} data-instant={instant || undefined} side={side} sideOffset={8} collisionPadding={12}>
-          {typeof content === "string" || typeof content === "number" ? <TooltipText text={String(content)}/> : content}
-        </TooltipPrimitive.Content>
-      </TooltipPrimitive.Portal>
-    </TooltipPrimitive.Root>
-  </TooltipPrimitive.Provider>;
+  return (
+    <TooltipPrimitive.Provider delayDuration={DELAY} skipDelayDuration={0}>
+      <TooltipPrimitive.Root
+        open={open}
+        delayDuration={isWarm ? 0 : DELAY}
+        onOpenChange={(next) => {
+          if (next) setInstant(warmth.get());
+          setOpen(next);
+        }}
+      >
+        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal>
+          <TooltipPrimitive.Content
+            className={bubble}
+            data-instant={instant || undefined}
+            side={side}
+            sideOffset={8}
+            collisionPadding={12}
+          >
+            {typeof content === "string" || typeof content === "number" ? (
+              <TooltipText text={String(content)} />
+            ) : (
+              content
+            )}
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
+      </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
+  );
 }
 
 export default Tooltip;

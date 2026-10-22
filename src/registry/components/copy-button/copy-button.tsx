@@ -21,18 +21,43 @@ export interface CopyButtonProps {
 /** Copy feedback is quick and quiet: the old icon and word fade out fast while the new ones fade in, with no blur and no
  *  per-letter motion. The label cell reserves its widest state, so the button never changes width. */
 const ease = [...motionTokens.ease.standard] as [number, number, number, number];
-const show = { duration: .16, ease } as const;
-const hide = { duration: .1, ease } as const;
+const show = { duration: 0.16, ease } as const;
+const hide = { duration: 0.1, ease } as const;
 const instant = { duration: 0 } as const;
 
 /** The success tick draws itself in one short stroke. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {
-  return <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .22, ease, delay: .04 }} />
-  </svg>;
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <motion.path
+        d="M4 12l5 5L20 6"
+        initial={reduced ? false : { pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.22, ease, delay: 0.04 }}
+      />
+    </svg>
+  );
 }
 
-export function CopyButton({ value, label = "Copy", copiedLabel = "Copied", className, iconOnly = false, variant = "outline", disabled, onCopied }: CopyButtonProps) {
+export function CopyButton({
+  value,
+  label = "Copy",
+  copiedLabel = "Copied",
+  className,
+  iconOnly = false,
+  variant = "outline",
+  disabled,
+  onCopied,
+}: CopyButtonProps) {
   const { state, copy } = useCopyFeedback();
   const reduced = useReducedMotion() ?? false;
   const text = state === "copied" ? copiedLabel : state === "error" ? "Failed" : label;
@@ -42,36 +67,71 @@ export function CopyButton({ value, label = "Copy", copiedLabel = "Copied", clas
   }
 
   // Width never changes: the label cell reserves its widest state while icon and letters crossfade inside it. Press releases on the spring curve.
-  return <><button
-    type="button"
-    className={cn(
-      "inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50",
-      "enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:[transition-timing-function:var(--ease-standard)] motion-reduce:transition-none motion-reduce:enabled:active:transform-none",
-      iconOnly ? "w-control-sm px-0 enabled:active:[transform:scale(.96)]" : "enabled:active:[transform:scale(.97)]",
-      variant === "plain" ? "border-transparent bg-transparent text-ink-2 enabled:hover:border-transparent enabled:hover:bg-hover enabled:hover:text-ink" : "enabled:hover:border-line-strong enabled:hover:bg-hover",
-      className,
-    )}
-    onClick={() => void handleCopy()}
-    aria-label={label}
-    data-copy-state={state}
-    disabled={disabled}
-  >
-    <span className="relative grid size-4 flex-none" aria-hidden="true">
-      <AnimatePresence initial={false}>
-        {/* Each icon carries its own color, so the outgoing glyph never tints on its way out. */}
-        <motion.span key={state} className="absolute inset-0 grid place-items-center data-[state=copied]:text-green data-[state=error]:text-red" data-state={state}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, transition: reduced ? instant : hide }} transition={reduced ? instant : show}>
-          {state === "copied" ? <DrawnCheck reduced={reduced} /> : state === "error" ? <CircleAlert size={16} strokeWidth={1.75} /> : <Copy size={16} strokeWidth={1.75} />}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-    {!iconOnly && <span className="grid min-w-0 text-left whitespace-nowrap" aria-hidden="true">
-      <span className="invisible col-start-1 row-start-1">{label}</span><span className="invisible col-start-1 row-start-1">{copiedLabel}</span><span className="invisible col-start-1 row-start-1">Failed</span>
-      <AnimatePresence initial={false}>
-        <motion.span key={text} className="col-start-1 row-start-1 justify-self-start" initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, transition: reduced ? instant : hide }} transition={reduced ? instant : show}>{text}</motion.span>
-      </AnimatePresence>
-    </span>}
-  </button><output className="sr-only" aria-live="polite">{state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: ${copiedLabel}`}</output></>;
+  return (
+    <>
+      <button
+        type="button"
+        className={cn(
+          "inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50",
+          "enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:[transition-timing-function:var(--ease-standard)] motion-reduce:transition-none motion-reduce:enabled:active:transform-none",
+          iconOnly
+            ? "w-control-sm px-0 enabled:active:[transform:scale(.96)]"
+            : "enabled:active:[transform:scale(.97)]",
+          variant === "plain"
+            ? "border-transparent bg-transparent text-ink-2 enabled:hover:border-transparent enabled:hover:bg-hover enabled:hover:text-ink"
+            : "enabled:hover:border-line-strong enabled:hover:bg-hover",
+          className,
+        )}
+        onClick={() => void handleCopy()}
+        aria-label={label}
+        data-copy-state={state}
+        disabled={disabled}
+      >
+        <span className="relative grid size-4 flex-none" aria-hidden="true">
+          <AnimatePresence initial={false}>
+            {/* Each icon carries its own color, so the outgoing glyph never tints on its way out. */}
+            <motion.span
+              key={state}
+              className="absolute inset-0 grid place-items-center data-[state=copied]:text-green data-[state=error]:text-red"
+              data-state={state}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, transition: reduced ? instant : hide }}
+              transition={reduced ? instant : show}
+            >
+              {state === "copied" ? (
+                <DrawnCheck reduced={reduced} />
+              ) : state === "error" ? (
+                <CircleAlert size={16} strokeWidth={1.75} />
+              ) : (
+                <Copy size={16} strokeWidth={1.75} />
+              )}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        {!iconOnly && (
+          <span className="grid min-w-0 text-left whitespace-nowrap" aria-hidden="true">
+            <span className="invisible col-start-1 row-start-1">{label}</span>
+            <span className="invisible col-start-1 row-start-1">{copiedLabel}</span>
+            <span className="invisible col-start-1 row-start-1">Failed</span>
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={text}
+                className="col-start-1 row-start-1 justify-self-start"
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: reduced ? instant : hide }}
+                transition={reduced ? instant : show}
+              >
+                {text}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        )}
+      </button>
+      <output className="sr-only" aria-live="polite">
+        {state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: ${copiedLabel}`}
+      </output>
+    </>
+  );
 }

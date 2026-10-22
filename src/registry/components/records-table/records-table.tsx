@@ -80,30 +80,194 @@ export type RecordRow = {
 
 /* a FundDaddy register: fictional investor firms with their stage and focus */
 const INITIAL_ROWS: RecordRow[] = [
-  { id: "halcyon-ridge", name: "Halcyon Ridge Ventures — Berlin", tags: ["Seed", "SaaS", "B2B"], last: "2 days ago", strength: "strong", website: "halcyonridge.example" },
-  { id: "aegean-seed", name: "Aegean Seed Partners — Athens", tags: ["Seed", "B2B", "Deep tech"], last: "9 days ago", strength: "strong", website: "aegeanseed.example" },
-  { id: "northlight", name: "Northlight Angels — Copenhagen", tags: ["Pre-seed", "Climate", "Energy"], last: "3 weeks ago", strength: "weak", website: "northlight.example" },
-  { id: "ferrovia", name: "Ferrovia Growth — Milan", tags: ["Growth", "Fintech"], last: "2 months ago", strength: "veryweak", website: "ferrovia.example" },
-  { id: "kiln-street", name: "Kiln Street Labs — Amsterdam", tags: ["Pre-seed", "Generalist"], last: "15 days ago", strength: "weak", website: "kilnstreet.example" },
-  { id: "morrow", name: "Morrow Corporate Ventures — Paris", tags: ["Series A", "Mobility"], last: "No contact", strength: "none" },
-  { id: "quayside", name: "Quayside Fund — Dublin", tags: ["Series A", "AI/ML", "DevTools"], last: "4 days ago", strength: "strong", website: "quayside.example" },
-  { id: "tidewater-row", name: "Tidewater Row Capital — Rotterdam", tags: ["Seed", "Marketplaces"], last: "5 months ago", strength: "veryweak", website: "tidewaterrow.example" },
-  { id: "saltmarsh", name: "Saltmarsh Seed — Lisbon", tags: ["Pre-seed", "Marketplaces"], last: "about 1 month ago", strength: "weak", website: "saltmarsh.example" },
-  { id: "orchard-lane", name: "Orchard Lane Ventures — Vienna", tags: ["Seed", "Fintech", "B2B"], last: "6 days ago", strength: "strong", website: "orchardlane.example" },
-  { id: "juniper-quay", name: "Juniper Quay Partners — Oslo", tags: ["Series A", "Climate"], last: "8 months ago", strength: "veryweak" },
-  { id: "granite-hollow", name: "Granite Hollow Fund — Zürich", tags: ["Series B+", "Deep tech"], last: "over 1 year ago", strength: "veryweak", website: "granitehollow.example" },
-  { id: "lanternfield", name: "Lanternfield Angels — Kraków", tags: ["Pre-seed", "DevTools"], last: "18 days ago", strength: "weak", website: "lanternfield.example" },
-  { id: "olive-terrace", name: "Olive Terrace Seed — Thessaloniki", tags: ["Seed", "B2B", "SaaS"], last: "3 days ago", strength: "strong", website: "oliveterrace.example" },
-  { id: "harbourline", name: "Harbourline Capital — Gothenburg", tags: ["Growth", "Energy"], last: "No contact", strength: "none", website: "harbourline.example" },
-  { id: "cobalt-meadow", name: "Cobalt Meadow Ventures — Madrid", tags: ["Seed", "SaaS"], last: "2 months ago", strength: "weak", website: "cobaltmeadow.example" },
-  { id: "ashgrove", name: "Ashgrove Labs — Brussels", tags: ["Pre-seed", "Generalist"], last: "almost 2 years ago", strength: "none" },
-  { id: "northpine", name: "Northpine Seed — Helsinki", tags: ["Seed", "AI/ML"], last: "11 days ago", strength: "strong", website: "northpine.example" },
-  { id: "sundial", name: "Sundial Ventures — Barcelona", tags: ["Series A", "Marketplaces", "Fintech"], last: "5 weeks ago", strength: "weak", website: "sundial.example" },
-  { id: "pebble-coast", name: "Pebble Coast Capital — Porto", tags: ["Seed", "Fintech"], last: "10 months ago", strength: "veryweak", website: "pebblecoast.example" },
-  { id: "ironleaf", name: "Ironleaf Partners — Munich", tags: ["Series A", "Mobility", "B2B"], last: "7 days ago", strength: "strong", website: "ironleaf.example" },
-  { id: "tallow-street", name: "Tallow Street Angels — Warsaw", tags: ["Pre-seed", "B2B"], last: "about 1 month ago", strength: "weak" },
-  { id: "kastro", name: "Kastro Seed — Heraklion", tags: ["Pre-seed", "Deep tech"], last: "5 days ago", strength: "strong", website: "kastroseed.example" },
-  { id: "brickfield", name: "Brickfield Growth — Prague", tags: ["Growth", "SaaS", "B2B"], last: "over 1 year ago", strength: "veryweak", website: "brickfield.example" },
+  {
+    id: "halcyon-ridge",
+    name: "Halcyon Ridge Ventures — Berlin",
+    tags: ["Seed", "SaaS", "B2B"],
+    last: "2 days ago",
+    strength: "strong",
+    website: "halcyonridge.example",
+  },
+  {
+    id: "aegean-seed",
+    name: "Aegean Seed Partners — Athens",
+    tags: ["Seed", "B2B", "Deep tech"],
+    last: "9 days ago",
+    strength: "strong",
+    website: "aegeanseed.example",
+  },
+  {
+    id: "northlight",
+    name: "Northlight Angels — Copenhagen",
+    tags: ["Pre-seed", "Climate", "Energy"],
+    last: "3 weeks ago",
+    strength: "weak",
+    website: "northlight.example",
+  },
+  {
+    id: "ferrovia",
+    name: "Ferrovia Growth — Milan",
+    tags: ["Growth", "Fintech"],
+    last: "2 months ago",
+    strength: "veryweak",
+    website: "ferrovia.example",
+  },
+  {
+    id: "kiln-street",
+    name: "Kiln Street Labs — Amsterdam",
+    tags: ["Pre-seed", "Generalist"],
+    last: "15 days ago",
+    strength: "weak",
+    website: "kilnstreet.example",
+  },
+  {
+    id: "morrow",
+    name: "Morrow Corporate Ventures — Paris",
+    tags: ["Series A", "Mobility"],
+    last: "No contact",
+    strength: "none",
+  },
+  {
+    id: "quayside",
+    name: "Quayside Fund — Dublin",
+    tags: ["Series A", "AI/ML", "DevTools"],
+    last: "4 days ago",
+    strength: "strong",
+    website: "quayside.example",
+  },
+  {
+    id: "tidewater-row",
+    name: "Tidewater Row Capital — Rotterdam",
+    tags: ["Seed", "Marketplaces"],
+    last: "5 months ago",
+    strength: "veryweak",
+    website: "tidewaterrow.example",
+  },
+  {
+    id: "saltmarsh",
+    name: "Saltmarsh Seed — Lisbon",
+    tags: ["Pre-seed", "Marketplaces"],
+    last: "about 1 month ago",
+    strength: "weak",
+    website: "saltmarsh.example",
+  },
+  {
+    id: "orchard-lane",
+    name: "Orchard Lane Ventures — Vienna",
+    tags: ["Seed", "Fintech", "B2B"],
+    last: "6 days ago",
+    strength: "strong",
+    website: "orchardlane.example",
+  },
+  {
+    id: "juniper-quay",
+    name: "Juniper Quay Partners — Oslo",
+    tags: ["Series A", "Climate"],
+    last: "8 months ago",
+    strength: "veryweak",
+  },
+  {
+    id: "granite-hollow",
+    name: "Granite Hollow Fund — Zürich",
+    tags: ["Series B+", "Deep tech"],
+    last: "over 1 year ago",
+    strength: "veryweak",
+    website: "granitehollow.example",
+  },
+  {
+    id: "lanternfield",
+    name: "Lanternfield Angels — Kraków",
+    tags: ["Pre-seed", "DevTools"],
+    last: "18 days ago",
+    strength: "weak",
+    website: "lanternfield.example",
+  },
+  {
+    id: "olive-terrace",
+    name: "Olive Terrace Seed — Thessaloniki",
+    tags: ["Seed", "B2B", "SaaS"],
+    last: "3 days ago",
+    strength: "strong",
+    website: "oliveterrace.example",
+  },
+  {
+    id: "harbourline",
+    name: "Harbourline Capital — Gothenburg",
+    tags: ["Growth", "Energy"],
+    last: "No contact",
+    strength: "none",
+    website: "harbourline.example",
+  },
+  {
+    id: "cobalt-meadow",
+    name: "Cobalt Meadow Ventures — Madrid",
+    tags: ["Seed", "SaaS"],
+    last: "2 months ago",
+    strength: "weak",
+    website: "cobaltmeadow.example",
+  },
+  {
+    id: "ashgrove",
+    name: "Ashgrove Labs — Brussels",
+    tags: ["Pre-seed", "Generalist"],
+    last: "almost 2 years ago",
+    strength: "none",
+  },
+  {
+    id: "northpine",
+    name: "Northpine Seed — Helsinki",
+    tags: ["Seed", "AI/ML"],
+    last: "11 days ago",
+    strength: "strong",
+    website: "northpine.example",
+  },
+  {
+    id: "sundial",
+    name: "Sundial Ventures — Barcelona",
+    tags: ["Series A", "Marketplaces", "Fintech"],
+    last: "5 weeks ago",
+    strength: "weak",
+    website: "sundial.example",
+  },
+  {
+    id: "pebble-coast",
+    name: "Pebble Coast Capital — Porto",
+    tags: ["Seed", "Fintech"],
+    last: "10 months ago",
+    strength: "veryweak",
+    website: "pebblecoast.example",
+  },
+  {
+    id: "ironleaf",
+    name: "Ironleaf Partners — Munich",
+    tags: ["Series A", "Mobility", "B2B"],
+    last: "7 days ago",
+    strength: "strong",
+    website: "ironleaf.example",
+  },
+  {
+    id: "tallow-street",
+    name: "Tallow Street Angels — Warsaw",
+    tags: ["Pre-seed", "B2B"],
+    last: "about 1 month ago",
+    strength: "weak",
+  },
+  {
+    id: "kastro",
+    name: "Kastro Seed — Heraklion",
+    tags: ["Pre-seed", "Deep tech"],
+    last: "5 days ago",
+    strength: "strong",
+    website: "kastroseed.example",
+  },
+  {
+    id: "brickfield",
+    name: "Brickfield Growth — Prague",
+    tags: ["Growth", "SaaS", "B2B"],
+    last: "over 1 year ago",
+    strength: "veryweak",
+    website: "brickfield.example",
+  },
 ];
 
 /* the AI column resolves to similar firms from the same register */
@@ -152,9 +316,27 @@ function rowCellClass(selectedRow: boolean, colsel: boolean, extra?: string) {
   );
 }
 
-function Icon({ children, size = 14, strokeWidth = 1.8 }: { children: React.ReactNode; size?: number; strokeWidth?: number }) {
+function Icon({
+  children,
+  size = 14,
+  strokeWidth = 1.8,
+}: {
+  children: React.ReactNode;
+  size?: number;
+  strokeWidth?: number;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {children}
     </svg>
   );
@@ -163,21 +345,73 @@ function Icon({ children, size = 14, strokeWidth = 1.8 }: { children: React.Reac
 /* glyph library for property types & tools */
 const TYPE_GLYPHS: Record<string, React.ReactNode> = {
   Text: <path d="M4 6h16M4 12h10M4 18h7" />,
-  File: <g><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></g>,
-  Collection: <g><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" /></g>,
-  "Single select": <g><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.4 2.4 4.6-4.9" /></g>,
-  "Multi select": <g><path d="M11 6h9M11 12h9M11 18h9" /><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" /></g>,
-  URL: <g><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1" /><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" /></g>,
+  File: (
+    <g>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+    </g>
+  ),
+  Collection: (
+    <g>
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
+    </g>
+  ),
+  "Single select": (
+    <g>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8.5 12 2.4 2.4 4.6-4.9" />
+    </g>
+  ),
+  "Multi select": (
+    <g>
+      <path d="M11 6h9M11 12h9M11 18h9" />
+      <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />
+    </g>
+  ),
+  URL: (
+    <g>
+      <path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1" />
+      <path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" />
+    </g>
+  ),
   Reference: <path d="M7 17 17 7M9 7h8v8" />,
-  JSON: <g><path d="M8 4c-2 0-2 2-2 3s.5 3-2 3c2.5 0 2 2 2 3s0 3 2 3" /><path d="M16 4c2 0 2 2 2 3s-.5 3 2 3c-2.5 0-2 2-2 3s0 3-2 3" /></g>,
-  "File splitter": <g><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></g>,
-  Date: <g><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M8 3v4M16 3v4M3 10h18" /></g>,
+  JSON: (
+    <g>
+      <path d="M8 4c-2 0-2 2-2 3s.5 3-2 3c2.5 0 2 2 2 3s0 3 2 3" />
+      <path d="M16 4c2 0 2 2 2 3s-.5 3 2 3c-2.5 0-2 2-2 3s0 3-2 3" />
+    </g>
+  ),
+  "File splitter": (
+    <g>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </g>
+  ),
+  Date: (
+    <g>
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M8 3v4M16 3v4M3 10h18" />
+    </g>
+  ),
 };
 
 const TOOL_GLYPHS: Record<string, React.ReactNode> = {
-  model: <path d="M12 3l1.7 5.1a2 2 0 0 0 1.2 1.2L20 11l-5.1 1.7a2 2 0 0 0-1.2 1.2L12 19l-1.7-5.1a2 2 0 0 0-1.2-1.2L4 11l5.1-1.7a2 2 0 0 0 1.2-1.2z" />,
-  web: <g><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a13.5 13.5 0 0 1 3.5 9 13.5 13.5 0 0 1-3.5 9 13.5 13.5 0 0 1-3.5-9A13.5 13.5 0 0 1 12 3z" /></g>,
-  user: <g><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></g>,
+  model: (
+    <path d="M12 3l1.7 5.1a2 2 0 0 0 1.2 1.2L20 11l-5.1 1.7a2 2 0 0 0-1.2 1.2L12 19l-1.7-5.1a2 2 0 0 0-1.2-1.2L4 11l5.1-1.7a2 2 0 0 0 1.2-1.2z" />
+  ),
+  web: (
+    <g>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a13.5 13.5 0 0 1 3.5 9 13.5 13.5 0 0 1-3.5 9 13.5 13.5 0 0 1-3.5-9A13.5 13.5 0 0 1 12 3z" />
+    </g>
+  ),
+  user: (
+    <g>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+    </g>
+  ),
 };
 
 /* per-property configuration shown in the popover */
@@ -187,22 +421,80 @@ type ColumnMeta = { type: string; tool: string; toolKind: ToolKind; inputs?: str
 
 const COLUMN_META: Record<string, ColumnMeta> = {
   Firm: { type: "Text", tool: "User input", toolKind: "user" },
-  Focus: { type: "Multi select", tool: "Large", toolKind: "model", inputs: "Firm", prompt: { before: "Tag each ", chip: "Firm", after: " with its stages and focus." } },
+  Focus: {
+    type: "Multi select",
+    tool: "Large",
+    toolKind: "model",
+    inputs: "Firm",
+    prompt: { before: "Tag each ", chip: "Firm", after: " with its stages and focus." },
+  },
   "Last interaction": { type: "Date", tool: "User input", toolKind: "user" },
-  "Connection strength": { type: "Single select", tool: "Large", toolKind: "model", inputs: "Last interaction", prompt: { before: "Score the relationship from ", chip: "Last interaction", after: "." } },
-  Links: { type: "URL", tool: "Web search", toolKind: "web", inputs: "Firm", prompt: { before: "Find the website for ", chip: "Firm", after: "." } },
-  [AI_LABEL]: { type: "Text", tool: "Web search", toolKind: "web", inputs: "Firm", prompt: { before: "Find firms similar to ", chip: "Firm" } },
+  "Connection strength": {
+    type: "Single select",
+    tool: "Large",
+    toolKind: "model",
+    inputs: "Last interaction",
+    prompt: { before: "Score the relationship from ", chip: "Last interaction", after: "." },
+  },
+  Links: {
+    type: "URL",
+    tool: "Web search",
+    toolKind: "web",
+    inputs: "Firm",
+    prompt: { before: "Find the website for ", chip: "Firm", after: "." },
+  },
+  [AI_LABEL]: {
+    type: "Text",
+    tool: "Web search",
+    toolKind: "web",
+    inputs: "Firm",
+    prompt: { before: "Find firms similar to ", chip: "Firm" },
+  },
 };
 
-const NEW_PROPERTY_TYPES = ["Text", "File", "Collection", "Single select", "Multi select", "URL", "Reference", "JSON", "File splitter"];
+const NEW_PROPERTY_TYPES = [
+  "Text",
+  "File",
+  "Collection",
+  "Single select",
+  "Multi select",
+  "URL",
+  "Reference",
+  "JSON",
+  "File splitter",
+];
 const MODEL_OPTIONS = ["Large", "Standard", "Small"];
 const INPUT_OPTIONS = ["Firm", "Focus", "Last interaction", "Connection strength", "Links"];
 
-function Checkbox({ checked, mixed = false, onChange, label, className }: { checked: boolean; mixed?: boolean; onChange: () => void; label: string; className?: string }) {
+function Checkbox({
+  checked,
+  mixed = false,
+  onChange,
+  label,
+  className,
+}: {
+  checked: boolean;
+  mixed?: boolean;
+  onChange: () => void;
+  label: string;
+  className?: string;
+}) {
   const active = checked || mixed;
   return (
-    <label className={cn("group/check relative inline-flex size-6 flex-[0_0_24px] items-center justify-center rounded-chip", className)} title={label}>
-      <input type="checkbox" checked={checked} onChange={onChange} aria-label={label} className="peer absolute size-px opacity-0" />
+    <label
+      className={cn(
+        "group/check relative inline-flex size-6 flex-[0_0_24px] items-center justify-center rounded-chip",
+        className,
+      )}
+      title={label}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        aria-label={label}
+        className="peer absolute size-px opacity-0"
+      />
       <span
         className={cn(
           "inline-flex size-[18px] items-center justify-center rounded-[6px] border [transition:border-color_140ms_ease-out,background-color_140ms_ease-out,box-shadow_140ms_ease-out,scale_140ms_var(--ease-out-strong)] group-active/check:scale-[0.96] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
@@ -211,7 +503,13 @@ function Checkbox({ checked, mixed = false, onChange, label, className }: { chec
             : "border-[oklch(0.845_0.011_247.953)] bg-[oklch(1_0_0)] text-[oklch(0.446_0.018_251.343)] group-hover/check:border-[oklch(0.773_0.016_251.194)] group-hover/check:bg-[oklch(0.966_0.003_228.784)] dark:border-[oklch(0.45_0.017_254.711)] dark:bg-[oklch(0.346_0.015_252.294)] dark:text-[oklch(0.917_0.007_247.901)] dark:group-hover/check:border-[oklch(0.521_0.019_254)] dark:group-hover/check:bg-[oklch(0.391_0.016_251.761)]",
         )}
       >
-        {mixed ? <span className="h-[1.5px] w-2 rounded-full bg-white" /> : checked ? <Icon size={12}><path d="m5 12 4 4L19 6" /></Icon> : null}
+        {mixed ? (
+          <span className="h-[1.5px] w-2 rounded-full bg-white" />
+        ) : checked ? (
+          <Icon size={12}>
+            <path d="m5 12 4 4L19 6" />
+          </Icon>
+        ) : null}
       </span>
     </label>
   );
@@ -229,7 +527,8 @@ function Tag({ name }: { name: string }) {
   );
 }
 
-const MORE_TAG = "inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-[11px] font-medium text-ink-3";
+const MORE_TAG =
+  "inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-[11px] font-medium text-ink-3";
 
 function TagList({ tags }: { tags: string[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -243,7 +542,10 @@ function TagList({ tags }: { tags: string[] }) {
 
     const update = () => {
       const available = container.clientWidth;
-      const tagWidths = Array.from(measure.querySelectorAll<HTMLElement>("[data-tag-measure]"), (tag) => tag.offsetWidth);
+      const tagWidths = Array.from(
+        measure.querySelectorAll<HTMLElement>("[data-tag-measure]"),
+        (tag) => tag.offsetWidth,
+      );
       const moreWidth = measure.querySelector<HTMLElement>("[data-more-measure]")?.offsetWidth ?? 0;
       let used = 0;
       let count = 0;
@@ -269,12 +571,29 @@ function TagList({ tags }: { tags: string[] }) {
   const hiddenCount = tags.length - visibleCount;
 
   return (
-    <div ref={containerRef} className="relative flex w-full min-w-0 items-center gap-1 overflow-hidden" title={tags.join(", ")} aria-label={`Focus: ${tags.join(", ")}`}>
-      <div ref={measureRef} className="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-1 [&>span]:inline-flex" aria-hidden>
-        {tags.map((tag) => <span key={tag} data-tag-measure><Tag name={tag} /></span>)}
-        <span data-more-measure className={MORE_TAG}>+{tags.length}</span>
+    <div
+      ref={containerRef}
+      className="relative flex w-full min-w-0 items-center gap-1 overflow-hidden"
+      title={tags.join(", ")}
+      aria-label={`Focus: ${tags.join(", ")}`}
+    >
+      <div
+        ref={measureRef}
+        className="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-1 [&>span]:inline-flex"
+        aria-hidden
+      >
+        {tags.map((tag) => (
+          <span key={tag} data-tag-measure>
+            <Tag name={tag} />
+          </span>
+        ))}
+        <span data-more-measure className={MORE_TAG}>
+          +{tags.length}
+        </span>
       </div>
-      {tags.slice(0, visibleCount).map((tag) => <Tag key={tag} name={tag} />)}
+      {tags.slice(0, visibleCount).map((tag) => (
+        <Tag key={tag} name={tag} />
+      ))}
       {hiddenCount > 0 && <span className={MORE_TAG}>+{hiddenCount}</span>}
     </div>
   );
@@ -302,7 +621,10 @@ function MiniSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => void
     >
       <span
         className="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-white shadow-btn transition-transform duration-150"
-        style={{ transform: on ? "translateX(12px)" : "translateX(0)", transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)" }}
+        style={{
+          transform: on ? "translateX(12px)" : "translateX(0)",
+          transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+        }}
       />
     </button>
   );
@@ -317,7 +639,15 @@ function headerButtonClass(selected: boolean) {
 }
 
 /** The drag handle on a header's right edge; its accent bar shows on hover and while dragging. */
-function ResizeHandle({ label, resizing, onPointerDown }: { label: string; resizing: boolean; onPointerDown: (event: React.PointerEvent<HTMLElement>) => void }) {
+function ResizeHandle({
+  label,
+  resizing,
+  onPointerDown,
+}: {
+  label: string;
+  resizing: boolean;
+  onPointerDown: (event: React.PointerEvent<HTMLElement>) => void;
+}) {
   return (
     <hr
       aria-orientation="vertical"
@@ -328,12 +658,38 @@ function ResizeHandle({ label, resizing, onPointerDown }: { label: string; resiz
   );
 }
 
-function HeaderCell({ label, icon, sortKey, sort, onSort, onResizeStart, resizing = false, className = "", selected = false, onPick }: { label: string; icon: React.ReactNode; sortKey?: SortKey; sort: { key: SortKey; dir: 1 | -1 }; onSort: (key: SortKey) => void; onResizeStart: (event: React.PointerEvent<HTMLElement>) => void; resizing?: boolean; className?: string; selected?: boolean; onPick?: (event: React.MouseEvent) => void }) {
+function HeaderCell({
+  label,
+  icon,
+  sortKey,
+  sort,
+  onSort,
+  onResizeStart,
+  resizing = false,
+  className = "",
+  selected = false,
+  onPick,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  sortKey?: SortKey;
+  sort: { key: SortKey; dir: 1 | -1 };
+  onSort: (key: SortKey) => void;
+  onResizeStart: (event: React.PointerEvent<HTMLElement>) => void;
+  resizing?: boolean;
+  className?: string;
+  selected?: boolean;
+  onPick?: (event: React.MouseEvent) => void;
+}) {
   return (
     <th className={cn(HEADER_CELL, selected && HEADER_COLSEL, className)}>
       {/* the label opens the property config; the arrow beside it sorts */}
       <div className={headerButtonClass(selected)}>
-        <button type="button" className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left" onClick={onPick}>
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left"
+          onClick={onPick}
+        >
           <span className={cn("inline-flex shrink-0", selected ? "text-accent-ink" : "text-ink-3")}>{icon}</span>
           <span className="truncate">{label}</span>
         </button>
@@ -348,7 +704,9 @@ function HeaderCell({ label, icon, sortKey, sort, onSort, onResizeStart, resizin
             )}
             style={{ transform: sort.key === sortKey && sort.dir === -1 ? "rotate(180deg)" : undefined }}
           >
-            <Icon size={12}><path d="M12 5v14M5 12l7 7 7-7" /></Icon>
+            <Icon size={12}>
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </Icon>
           </button>
         )}
       </div>
@@ -399,7 +757,9 @@ function ConfigPicker({
             <span className="flex size-4 shrink-0 items-center justify-center text-ink-2">{option.icon}</span>
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
             <span className={selected === option.label ? "text-ink" : "invisible"}>
-              <Icon size={14} strokeWidth={2.2}><path d="m5 12 4 4L19 6" /></Icon>
+              <Icon size={14} strokeWidth={2.2}>
+                <path d="m5 12 4 4L19 6" />
+              </Icon>
             </span>
           </button>
         ))}
@@ -437,8 +797,12 @@ function InputPicker({
               onClick={() => onToggle(option)}
               className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-[8px] px-1.5 text-left text-[13px] font-medium text-ink"
             >
-              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-white" : "border-line-strong text-transparent"}`}>
-                <Icon size={11} strokeWidth={2.4}><path d="m5 12 4 4L19 6" /></Icon>
+              <span
+                className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-white" : "border-line-strong text-transparent"}`}
+              >
+                <Icon size={11} strokeWidth={2.4}>
+                  <path d="m5 12 4 4L19 6" />
+                </Icon>
               </span>
               <span className="min-w-0 flex-1 truncate">{option}</span>
             </button>
@@ -449,7 +813,14 @@ function InputPicker({
   );
 }
 
-export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { rows?: RecordRow[]; fill?: boolean; variant?: string }) {
+export default function RecordsTable({
+  rows = INITIAL_ROWS,
+  fill = false,
+}: {
+  rows?: RecordRow[];
+  fill?: boolean;
+  variant?: string;
+}) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "name", dir: 1 });
   const [columnWidths, setColumnWidths] = useState(DEFAULT_COLUMN_WIDTHS);
@@ -506,11 +877,12 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
 
   const visibleRows = useMemo(() => {
     return rows.toSorted((a, b) => {
-      const value = sort.key === "name"
-        ? a.name.localeCompare(b.name)
-        : sort.key === "last"
-          ? a.last.localeCompare(b.last)
-          : STRENGTH[a.strength].rank - STRENGTH[b.strength].rank;
+      const value =
+        sort.key === "name"
+          ? a.name.localeCompare(b.name)
+          : sort.key === "last"
+            ? a.last.localeCompare(b.last)
+            : STRENGTH[a.strength].rank - STRENGTH[b.strength].rank;
       return value * sort.dir;
     });
   }, [rows, sort]);
@@ -580,60 +952,70 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   const allSelected = visibleRows.length > 0 && visibleRows.every((row) => selected.has(row.id));
   const partiallySelected = !allSelected && visibleRows.some((row) => selected.has(row.id));
 
-  const toggleSort = (key: SortKey) => setSort((current) => current.key === key ? { key, dir: (current.dir * -1) as 1 | -1 } : { key, dir: 1 });
-  const startColumnResize = (key: ColumnKey, minWidth = 120) => (event: React.PointerEvent<HTMLElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setProp(null);
-    setConfigMenu(null);
-    setGroundingHelpOpen(false);
-    setMoreSettingsOpen(false);
-    setAddOpen(null);
-    setTableMenuOpen(null);
+  const toggleSort = (key: SortKey) =>
+    setSort((current) => (current.key === key ? { key, dir: (current.dir * -1) as 1 | -1 } : { key, dir: 1 }));
+  const startColumnResize =
+    (key: ColumnKey, minWidth = 120) =>
+    (event: React.PointerEvent<HTMLElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setProp(null);
+      setConfigMenu(null);
+      setGroundingHelpOpen(false);
+      setMoreSettingsOpen(false);
+      setAddOpen(null);
+      setTableMenuOpen(null);
 
-    const startX = event.clientX;
-    const startWidth = columnWidths[key];
-    const previousCursor = document.body.style.cursor;
-    const previousSelection = document.body.style.userSelect;
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-    setResizingColumn(key);
+      const startX = event.clientX;
+      const startWidth = columnWidths[key];
+      const previousCursor = document.body.style.cursor;
+      const previousSelection = document.body.style.userSelect;
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+      setResizingColumn(key);
 
-    const move = (moveEvent: PointerEvent) => {
-      const width = Math.max(minWidth, startWidth + moveEvent.clientX - startX);
-      setColumnWidths((current) => ({ ...current, [key]: width }));
+      const move = (moveEvent: PointerEvent) => {
+        const width = Math.max(minWidth, startWidth + moveEvent.clientX - startX);
+        setColumnWidths((current) => ({ ...current, [key]: width }));
+      };
+      const finish = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", finish);
+        window.removeEventListener("pointercancel", finish);
+        document.body.style.cursor = previousCursor;
+        document.body.style.userSelect = previousSelection;
+        setResizingColumn(null);
+      };
+
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", finish);
+      window.addEventListener("pointercancel", finish);
     };
-    const finish = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
-      document.body.style.cursor = previousCursor;
-      document.body.style.userSelect = previousSelection;
-      setResizingColumn(null);
-    };
-
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
-  };
-  const toggleRow = (id: string) => setSelected((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
-  });
-  const toggleAll = () => setSelected((current) => {
-    const next = new Set(current);
-    if (allSelected) visibleRows.forEach((row) => next.delete(row.id));
-    else visibleRows.forEach((row) => next.add(row.id));
-    return next;
-  });
+  const toggleRow = (id: string) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = () =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (allSelected) visibleRows.forEach((row) => next.delete(row.id));
+      else visibleRows.forEach((row) => next.add(row.id));
+      return next;
+    });
 
   const meta = prop ? { ...COLUMN_META[prop.col], ...columnOverrides[prop.col] } : null;
-  const selectedInputs = prop && meta
-    ? inputSelections[prop.col] ?? (meta.inputs ? [meta.inputs] : [])
-    : [];
-  const tableWidth = columnWidths.company + columnWidths.categories + columnWidths.last + columnWidths.strength + columnWidths.links + (aiAdded ? columnWidths.ai : 0) + actionColumnWidth;
+  const selectedInputs = prop && meta ? (inputSelections[prop.col] ?? (meta.inputs ? [meta.inputs] : [])) : [];
+  const tableWidth =
+    columnWidths.company +
+    columnWidths.categories +
+    columnWidths.last +
+    columnWidths.strength +
+    columnWidths.links +
+    (aiAdded ? columnWidths.ai : 0) +
+    actionColumnWidth;
 
   return (
     <div
@@ -667,7 +1049,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
         <table
           ref={tableRef}
           className="w-full min-w-[990px] table-fixed border-separate border-spacing-0 text-[13px] font-medium text-ink [&_:is(th,td)]:border-r [&_:is(th,td)]:border-b [&_:is(th,td)]:border-[color-mix(in_srgb,var(--line)_78%,transparent)] [&_:is(th,td)]:text-left [&_:is(th,td)]:align-middle [&_tr>:last-child]:border-r-0"
-          style={{ width: columnWidthsLocked ? tableWidth : "100%", minWidth: tableWidth }}>
+          style={{ width: columnWidthsLocked ? tableWidth : "100%", minWidth: tableWidth }}
+        >
           <colgroup>
             <col style={{ width: columnWidths.company }} />
             <col style={{ width: columnWidths.categories }} />
@@ -680,23 +1063,93 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
           <thead>
             <tr>
               <th className={cn(HEADER_CELL, STICKY_CELL, "z-7", prop?.col === "Firm" && HEADER_COLSEL)}>
-                <div className={cn("flex h-[35px] w-full items-center gap-2 pr-3 pl-1.5", prop?.col === "Firm" && "text-accent-ink")}>
-                  <Checkbox checked={allSelected} mixed={partiallySelected} onChange={toggleAll} label="Select all firms" />
-                  <button type="button" className="flex-1 self-stretch text-left whitespace-nowrap" onClick={openProp("Firm")}>Firm</button>
+                <div
+                  className={cn(
+                    "flex h-[35px] w-full items-center gap-2 pr-3 pl-1.5",
+                    prop?.col === "Firm" && "text-accent-ink",
+                  )}
+                >
+                  <Checkbox
+                    checked={allSelected}
+                    mixed={partiallySelected}
+                    onChange={toggleAll}
+                    label="Select all firms"
+                  />
+                  <button
+                    type="button"
+                    className="flex-1 self-stretch text-left whitespace-nowrap"
+                    onClick={openProp("Firm")}
+                  >
+                    Firm
+                  </button>
                 </div>
-                <ResizeHandle label="Firm" resizing={resizingColumn === "company"} onPointerDown={startColumnResize("company", 180)} />
+                <ResizeHandle
+                  label="Firm"
+                  resizing={resizingColumn === "company"}
+                  onPointerDown={startColumnResize("company", 180)}
+                />
               </th>
-              <HeaderCell label="Focus" selected={prop?.col === "Focus"} onPick={openProp("Focus")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("categories")} resizing={resizingColumn === "categories"} icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>} />
-              <HeaderCell label="Last interaction" selected={prop?.col === "Last interaction"} onPick={openProp("Last interaction")} sortKey="last" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("last")} resizing={resizingColumn === "last"} icon={<Icon size={15}>{TYPE_GLYPHS.Date}</Icon>} />
-              <HeaderCell label="Connection strength" selected={prop?.col === "Connection strength"} onPick={openProp("Connection strength")} sortKey="strength" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("strength")} resizing={resizingColumn === "strength"} icon={<Icon size={15}>{TYPE_GLYPHS["Single select"]}</Icon>} />
-              <HeaderCell label="Links" selected={prop?.col === "Links"} onPick={openProp("Links")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("links")} resizing={resizingColumn === "links"} icon={<Icon size={15}>{TYPE_GLYPHS.URL}</Icon>} />
+              <HeaderCell
+                label="Focus"
+                selected={prop?.col === "Focus"}
+                onPick={openProp("Focus")}
+                sort={sort}
+                onSort={toggleSort}
+                onResizeStart={startColumnResize("categories")}
+                resizing={resizingColumn === "categories"}
+                icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>}
+              />
+              <HeaderCell
+                label="Last interaction"
+                selected={prop?.col === "Last interaction"}
+                onPick={openProp("Last interaction")}
+                sortKey="last"
+                sort={sort}
+                onSort={toggleSort}
+                onResizeStart={startColumnResize("last")}
+                resizing={resizingColumn === "last"}
+                icon={<Icon size={15}>{TYPE_GLYPHS.Date}</Icon>}
+              />
+              <HeaderCell
+                label="Connection strength"
+                selected={prop?.col === "Connection strength"}
+                onPick={openProp("Connection strength")}
+                sortKey="strength"
+                sort={sort}
+                onSort={toggleSort}
+                onResizeStart={startColumnResize("strength")}
+                resizing={resizingColumn === "strength"}
+                icon={<Icon size={15}>{TYPE_GLYPHS["Single select"]}</Icon>}
+              />
+              <HeaderCell
+                label="Links"
+                selected={prop?.col === "Links"}
+                onPick={openProp("Links")}
+                sort={sort}
+                onSort={toggleSort}
+                onResizeStart={startColumnResize("links")}
+                resizing={resizingColumn === "links"}
+                icon={<Icon size={15}>{TYPE_GLYPHS.URL}</Icon>}
+              />
               {aiAdded && (
                 <th ref={aiThRef} className={cn(HEADER_CELL, prop?.col === AI_LABEL && HEADER_COLSEL)}>
-                  <button type="button" className={headerButtonClass(prop?.col === AI_LABEL)} onClick={openProp(AI_LABEL)}>
-                    <span className={cn("inline-flex shrink-0", prop?.col === AI_LABEL ? "text-accent-ink" : "text-ink-3")}><Icon size={15}>{TYPE_GLYPHS.Text}</Icon></span>
+                  <button
+                    type="button"
+                    className={headerButtonClass(prop?.col === AI_LABEL)}
+                    onClick={openProp(AI_LABEL)}
+                  >
+                    <span
+                      className={cn("inline-flex shrink-0", prop?.col === AI_LABEL ? "text-accent-ink" : "text-ink-3")}
+                    >
+                      <Icon size={15}>{TYPE_GLYPHS.Text}</Icon>
+                    </span>
                     <span className="truncate">{AI_LABEL}</span>
                   </button>
-                  <ResizeHandle label={AI_LABEL} resizing={resizingColumn === "ai"} onPointerDown={startColumnResize("ai")} />
+                  <ResizeHandle
+                    label={AI_LABEL}
+                    resizing={resizingColumn === "ai"}
+                    onPointerDown={startColumnResize("ai")}
+                  />
                 </th>
               )}
               <th className={HEADER_CELL}>
@@ -709,11 +1162,15 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                       setProp(null);
                       setTableMenuOpen(null);
                       const rect = (event.currentTarget as Element).getBoundingClientRect();
-                      setAddOpen((current) => (current ? null : { x: Math.min(rect.left, window.innerWidth - 276), y: rect.bottom + 6 }));
+                      setAddOpen((current) =>
+                        current ? null : { x: Math.min(rect.left, window.innerWidth - 276), y: rect.bottom + 6 },
+                      );
                     }}
                     className="flex size-7 items-center justify-center rounded-[7px] text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
                   >
-                    <Icon size={15} strokeWidth={2}><path d="M12 5v14M5 12h14" /></Icon>
+                    <Icon size={15} strokeWidth={2}>
+                      <path d="M12 5v14M5 12h14" />
+                    </Icon>
                   </button>
                   <button
                     type="button"
@@ -724,14 +1181,22 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                       setProp(null);
                       setAddOpen(null);
                       const rect = event.currentTarget.getBoundingClientRect();
-                      setTableMenuOpen((current) => current ? null : {
-                        x: Math.max(8, Math.min(rect.right - 220, window.innerWidth - 228)),
-                        y: rect.bottom + 6,
-                      });
+                      setTableMenuOpen((current) =>
+                        current
+                          ? null
+                          : {
+                              x: Math.max(8, Math.min(rect.right - 220, window.innerWidth - 228)),
+                              y: rect.bottom + 6,
+                            },
+                      );
                     }}
                     className="flex size-7 items-center justify-center rounded-[7px] text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
                   >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <circle cx="5" cy="12" r="1.6" />
+                      <circle cx="12" cy="12" r="1.6" />
+                      <circle cx="19" cy="12" r="1.6" />
+                    </svg>
                   </button>
                 </div>
               </th>
@@ -743,40 +1208,145 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               const selectedRow = selected.has(row.id);
               const strength = STRENGTH[row.strength];
               const colsel = (col: string) => prop?.col === col;
-              return <tr key={row.id} className="group/row">
-                <td className={rowCellClass(selectedRow, colsel("Firm"), cn(STICKY_CELL, "flex items-center gap-1 overflow-visible pl-1.5"))}>
-                  <span className={cn("inline-flex size-6 flex-[0_0_24px] items-center justify-center text-[11.5px] text-ink-3 tabular-nums group-hover/row:hidden", selectedRow && "hidden")}>{index + 1}</span>
-                  <Checkbox checked={selectedRow} onChange={() => toggleRow(row.id)} label={`Select ${row.name}`} className={selectedRow ? "inline-flex" : "hidden group-hover/row:inline-flex"} />
-                  <span className="inline-flex size-5 flex-[0_0_20px] items-center justify-center rounded-[6px] border-0 bg-field text-[10px] font-medium text-ink-2">{row.name.slice(0, 1).toUpperCase()}</span>
-                  <a href={row.website ? `https://${row.website}` : "#"} onClick={(event) => !row.website && event.preventDefault()} title={row.name} className={cn("min-w-0 truncate text-[13px] font-medium text-ink", row.website && "hover:text-accent-ink hover:underline hover:underline-offset-[3px] focus-visible:text-accent-ink focus-visible:underline focus-visible:underline-offset-[3px]")}>{row.name}</a>
-                </td>
-                <td className={rowCellClass(selectedRow, colsel("Focus"))}>{isCalc("Focus", index) ? <CalcCell /> : <TagList tags={row.tags} />}</td>
-                <td className={rowCellClass(selectedRow, colsel("Last interaction"), row.last === "No contact" ? "text-ink-3" : undefined)}>{isCalc("Last interaction", index) ? <CalcCell /> : row.last}</td>
-                <td className={rowCellClass(selectedRow, colsel("Connection strength"))}>{isCalc("Connection strength", index) ? <CalcCell /> : <span className="inline-flex items-center gap-2 text-ink-2"><span className={STRENGTH_DOT} style={{ background: strength.color }} />{strength.label}</span>}</td>
-                <td className={rowCellClass(selectedRow, colsel("Links"))}>{isCalc("Links", index) ? <CalcCell /> : row.website ? <a className="inline-flex max-w-full items-center gap-[5px] overflow-hidden text-ellipsis text-accent-ink underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] [transition:color_120ms_ease-out,text-decoration-color_120ms_ease-out] hover:text-ink hover:decoration-current focus-visible:text-ink focus-visible:decoration-current [&_svg]:shrink-0" href={`https://${row.website}`} title={row.website} target="_blank" rel="noreferrer"><span className="min-w-0 truncate">{row.website}</span><Icon size={12}><path d="M14 5h5v5M19 5l-8 8" /></Icon></a> : <span className="text-ink-3">—</span>}</td>
-                {aiAdded && (
-                  <td className={rowCellClass(selectedRow, colsel(AI_LABEL))}>
-                    {calc?.col === AI_LABEL ? (index < calc.resolved ? similarFirmsFor(index) : <CalcCell />) : aiDone ? similarFirmsFor(index) : <span className="text-ink-3">—</span>}
+              return (
+                <tr key={row.id} className="group/row">
+                  <td
+                    className={rowCellClass(
+                      selectedRow,
+                      colsel("Firm"),
+                      cn(STICKY_CELL, "flex items-center gap-1 overflow-visible pl-1.5"),
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex size-6 flex-[0_0_24px] items-center justify-center text-[11.5px] text-ink-3 tabular-nums group-hover/row:hidden",
+                        selectedRow && "hidden",
+                      )}
+                    >
+                      {index + 1}
+                    </span>
+                    <Checkbox
+                      checked={selectedRow}
+                      onChange={() => toggleRow(row.id)}
+                      label={`Select ${row.name}`}
+                      className={selectedRow ? "inline-flex" : "hidden group-hover/row:inline-flex"}
+                    />
+                    <span className="inline-flex size-5 flex-[0_0_20px] items-center justify-center rounded-[6px] border-0 bg-field text-[10px] font-medium text-ink-2">
+                      {row.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <a
+                      href={row.website ? `https://${row.website}` : "#"}
+                      onClick={(event) => !row.website && event.preventDefault()}
+                      title={row.name}
+                      className={cn(
+                        "min-w-0 truncate text-[13px] font-medium text-ink",
+                        row.website &&
+                          "hover:text-accent-ink hover:underline hover:underline-offset-[3px] focus-visible:text-accent-ink focus-visible:underline focus-visible:underline-offset-[3px]",
+                      )}
+                    >
+                      {row.name}
+                    </a>
                   </td>
-                )}
-                <td aria-hidden="true" className={rowCellClass(selectedRow, false)} />
-              </tr>;
+                  <td className={rowCellClass(selectedRow, colsel("Focus"))}>
+                    {isCalc("Focus", index) ? <CalcCell /> : <TagList tags={row.tags} />}
+                  </td>
+                  <td
+                    className={rowCellClass(
+                      selectedRow,
+                      colsel("Last interaction"),
+                      row.last === "No contact" ? "text-ink-3" : undefined,
+                    )}
+                  >
+                    {isCalc("Last interaction", index) ? <CalcCell /> : row.last}
+                  </td>
+                  <td className={rowCellClass(selectedRow, colsel("Connection strength"))}>
+                    {isCalc("Connection strength", index) ? (
+                      <CalcCell />
+                    ) : (
+                      <span className="inline-flex items-center gap-2 text-ink-2">
+                        <span className={STRENGTH_DOT} style={{ background: strength.color }} />
+                        {strength.label}
+                      </span>
+                    )}
+                  </td>
+                  <td className={rowCellClass(selectedRow, colsel("Links"))}>
+                    {isCalc("Links", index) ? (
+                      <CalcCell />
+                    ) : row.website ? (
+                      <a
+                        className="inline-flex max-w-full items-center gap-[5px] overflow-hidden text-ellipsis text-accent-ink underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] [transition:color_120ms_ease-out,text-decoration-color_120ms_ease-out] hover:text-ink hover:decoration-current focus-visible:text-ink focus-visible:decoration-current [&_svg]:shrink-0"
+                        href={`https://${row.website}`}
+                        title={row.website}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span className="min-w-0 truncate">{row.website}</span>
+                        <Icon size={12}>
+                          <path d="M14 5h5v5M19 5l-8 8" />
+                        </Icon>
+                      </a>
+                    ) : (
+                      <span className="text-ink-3">—</span>
+                    )}
+                  </td>
+                  {aiAdded && (
+                    <td className={rowCellClass(selectedRow, colsel(AI_LABEL))}>
+                      {calc?.col === AI_LABEL ? (
+                        index < calc.resolved ? (
+                          similarFirmsFor(index)
+                        ) : (
+                          <CalcCell />
+                        )
+                      ) : aiDone ? (
+                        similarFirmsFor(index)
+                      ) : (
+                        <span className="text-ink-3">—</span>
+                      )}
+                    </td>
+                  )}
+                  <td aria-hidden="true" className={rowCellClass(selectedRow, false)} />
+                </tr>
+              );
             })}
           </tbody>
           <tfoot>
             <tr>
               <td className={cn(CELL, FOOTER_CELL, STICKY_CELL, "z-6 bg-inset")}>
-                <span className={cn(FOOTER_VALUE, "font-medium text-ink-2")}><span className="mr-[3px] text-ink tabular-nums">{rows.length}</span> count</span>
+                <span className={cn(FOOTER_VALUE, "font-medium text-ink-2")}>
+                  <span className="mr-[3px] text-ink tabular-nums">{rows.length}</span> count
+                </span>
               </td>
               <td className={cn(CELL, FOOTER_CELL)}>
-                <button type="button" className="inline-flex h-[35px] items-center gap-1.5 text-[14px] leading-none font-medium text-ink-3 [transition:color_120ms_ease-out,scale_140ms_var(--ease-out-strong)] hover:text-ink active:scale-[0.96]"><Icon size={15}><path d="M12 5v14M5 12h14" /></Icon>Add calculation</button>
+                <button
+                  type="button"
+                  className="inline-flex h-[35px] items-center gap-1.5 text-[14px] leading-none font-medium text-ink-3 [transition:color_120ms_ease-out,scale_140ms_var(--ease-out-strong)] hover:text-ink active:scale-[0.96]"
+                >
+                  <Icon size={15}>
+                    <path d="M12 5v14M5 12h14" />
+                  </Icon>
+                  Add calculation
+                </button>
               </td>
-              <td className={cn(CELL, FOOTER_CELL)}><span className={FOOTER_VALUE}>—</span></td>
               <td className={cn(CELL, FOOTER_CELL)}>
-                <span className={cn(FOOTER_VALUE, "gap-[7px] text-ink-2")}><span className={STRENGTH_DOT} style={{ background: "var(--orange)" }} />{Math.round(rows.reduce((sum, row) => sum + STRENGTH[row.strength].rank, 0) / rows.length / 3 * 100)}% average</span>
+                <span className={FOOTER_VALUE}>—</span>
               </td>
-              <td className={cn(CELL, FOOTER_CELL)}><span className={cn(FOOTER_VALUE, "text-ink-3")}>{rows.filter((row) => row.website).length} links</span></td>
-              {aiAdded && <td className={cn(CELL, FOOTER_CELL)}><span className={FOOTER_VALUE}>{aiDone ? `${rows.length} filled` : "—"}</span></td>}
+              <td className={cn(CELL, FOOTER_CELL)}>
+                <span className={cn(FOOTER_VALUE, "gap-[7px] text-ink-2")}>
+                  <span className={STRENGTH_DOT} style={{ background: "var(--orange)" }} />
+                  {Math.round(
+                    (rows.reduce((sum, row) => sum + STRENGTH[row.strength].rank, 0) / rows.length / 3) * 100,
+                  )}
+                  % average
+                </span>
+              </td>
+              <td className={cn(CELL, FOOTER_CELL)}>
+                <span className={cn(FOOTER_VALUE, "text-ink-3")}>{rows.filter((row) => row.website).length} links</span>
+              </td>
+              {aiAdded && (
+                <td className={cn(CELL, FOOTER_CELL)}>
+                  <span className={FOOTER_VALUE}>{aiDone ? `${rows.length} filled` : "—"}</span>
+                </td>
+              )}
               <td aria-hidden="true" className={cn(CELL, FOOTER_CELL)} />
             </tr>
           </tfoot>
@@ -797,18 +1367,27 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               type="button"
               aria-haspopup="menu"
               aria-expanded={configMenu === "type"}
-              onClick={() => setConfigMenu((current) => current === "type" ? null : "type")}
+              onClick={() => setConfigMenu((current) => (current === "type" ? null : "type"))}
               className="flex items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
-              <span className="text-ink-2"><Icon size={14}>{TYPE_GLYPHS[meta.type] ?? TYPE_GLYPHS.Text}</Icon></span>
+              <span className="text-ink-2">
+                <Icon size={14}>{TYPE_GLYPHS[meta.type] ?? TYPE_GLYPHS.Text}</Icon>
+              </span>
               {meta.type}
-              <span className="text-ink-3"><Icon size={12} strokeWidth={2.2}><path d="M9 6l6 6-6 6" /></Icon></span>
+              <span className="text-ink-3">
+                <Icon size={12} strokeWidth={2.2}>
+                  <path d="M9 6l6 6-6 6" />
+                </Icon>
+              </span>
             </button>
             {configMenu === "type" && (
               <ConfigPicker
                 label="Property type"
                 selected={meta.type}
-                options={NEW_PROPERTY_TYPES.map((type) => ({ label: type, icon: <Icon size={15}>{TYPE_GLYPHS[type]}</Icon> }))}
+                options={NEW_PROPERTY_TYPES.map((type) => ({
+                  label: type,
+                  icon: <Icon size={15}>{TYPE_GLYPHS[type]}</Icon>,
+                }))}
                 onSelect={(type) => {
                   setColumnOverrides((current) => ({ ...current, [prop.col]: { ...current[prop.col], type } }));
                   setConfigMenu(null);
@@ -821,16 +1400,24 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               type="button"
               aria-haspopup="menu"
               aria-expanded={configMenu === "tool"}
-              onClick={() => setConfigMenu((current) => current === "tool" ? null : "tool")}
+              onClick={() => setConfigMenu((current) => (current === "tool" ? null : "tool"))}
               className="flex items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
               <span className={meta.toolKind === "model" ? "text-accent" : "text-ink-2"}>
-                {meta.toolKind === "model"
-                  ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>{TOOL_GLYPHS.model}</svg>
-                  : <Icon size={14}>{TOOL_GLYPHS[meta.toolKind]}</Icon>}
+                {meta.toolKind === "model" ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                    {TOOL_GLYPHS.model}
+                  </svg>
+                ) : (
+                  <Icon size={14}>{TOOL_GLYPHS[meta.toolKind]}</Icon>
+                )}
               </span>
               {meta.tool}
-              <span className="text-ink-3"><Icon size={12} strokeWidth={2.2}><path d="M9 6l6 6-6 6" /></Icon></span>
+              <span className="text-ink-3">
+                <Icon size={12} strokeWidth={2.2}>
+                  <path d="M9 6l6 6-6 6" />
+                </Icon>
+              </span>
             </button>
             {configMenu === "tool" && (
               <ConfigPicker
@@ -838,10 +1425,17 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                 selected={meta.tool}
                 options={MODEL_OPTIONS.map((model) => ({
                   label: model,
-                  icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>{TOOL_GLYPHS.model}</svg>,
+                  icon: (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      {TOOL_GLYPHS.model}
+                    </svg>
+                  ),
                 }))}
                 onSelect={(tool) => {
-                  setColumnOverrides((current) => ({ ...current, [prop.col]: { ...current[prop.col], tool, toolKind: "model" } }));
+                  setColumnOverrides((current) => ({
+                    ...current,
+                    [prop.col]: { ...current[prop.col], tool, toolKind: "model" },
+                  }));
                   setConfigMenu(null);
                 }}
               />
@@ -857,7 +1451,12 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                 onClick={() => setGroundingHelpOpen((open) => !open)}
                 className="flex size-6 items-center justify-center rounded-[6px] text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
               >
-                <Icon size={13}><g><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></g></Icon>
+                <Icon size={13}>
+                  <g>
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8h.01M11 12h1v4h1" />
+                  </g>
+                </Icon>
               </button>
             </span>
             {groundingHelpOpen && (
@@ -871,20 +1470,31 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               type="button"
               aria-haspopup="menu"
               aria-expanded={configMenu === "inputs"}
-              onClick={() => setConfigMenu((current) => current === "inputs" ? null : "inputs")}
+              onClick={() => setConfigMenu((current) => (current === "inputs" ? null : "inputs"))}
               className="flex max-w-[220px] items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-[13px] text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
             >
               {selectedInputs.length ? (
                 <span className="flex min-w-0 items-center gap-1">
                   {selectedInputs.slice(0, 2).map((input) => (
-                    <span key={input} className="max-w-[92px] truncate rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-[12px] font-medium text-accent-ink">{input}</span>
+                    <span
+                      key={input}
+                      className="max-w-[92px] truncate rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-[12px] font-medium text-accent-ink"
+                    >
+                      {input}
+                    </span>
                   ))}
-                  {selectedInputs.length > 2 && <span className="text-[11px] font-medium text-ink-3">+{selectedInputs.length - 2}</span>}
+                  {selectedInputs.length > 2 && (
+                    <span className="text-[11px] font-medium text-ink-3">+{selectedInputs.length - 2}</span>
+                  )}
                 </span>
               ) : (
                 <span>Select inputs</span>
               )}
-              <span className="shrink-0 text-ink-3"><Icon size={12} strokeWidth={2.2}><path d="M9 6l6 6-6 6" /></Icon></span>
+              <span className="shrink-0 text-ink-3">
+                <Icon size={12} strokeWidth={2.2}>
+                  <path d="M9 6l6 6-6 6" />
+                </Icon>
+              </span>
             </button>
             {configMenu === "inputs" && (
               <InputPicker
@@ -893,7 +1503,9 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                 onToggle={(input) => {
                   setInputSelections((current) => {
                     const existing = current[prop.col] ?? (meta.inputs ? [meta.inputs] : []);
-                    const next = existing.includes(input) ? existing.filter((item) => item !== input) : [...existing, input];
+                    const next = existing.includes(input)
+                      ? existing.filter((item) => item !== input)
+                      : [...existing, input];
                     return { ...current, [prop.col]: next };
                   });
                 }}
@@ -914,7 +1526,14 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
             {meta.prompt ? (
               <span className="text-ink">
                 {meta.prompt.before}
-                {meta.prompt.chip && <span contentEditable={false} className="rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-[12px] font-medium text-accent-ink">{meta.prompt.chip}</span>}
+                {meta.prompt.chip && (
+                  <span
+                    contentEditable={false}
+                    className="rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-[12px] font-medium text-accent-ink"
+                  >
+                    {meta.prompt.chip}
+                  </span>
+                )}
                 {meta.prompt.after}
               </span>
             ) : (
@@ -931,24 +1550,35 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
             }}
             className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-[9px] text-[12.5px] font-medium text-ink shadow-btn transition-[background-color,transform] duration-150 hover:bg-hover active:scale-[0.98] disabled:opacity-60"
           >
-            <Icon size={14} strokeWidth={1.9}><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></Icon>
+            <Icon size={14} strokeWidth={1.9}>
+              <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+            </Icon>
             Go calculate
           </button>
 
-          <GlideMenu className="mt-3 flex flex-col gap-0.5 border-t border-line pt-2" highlightClassName="-inset-x-1.5 rounded-[8px] bg-hover">
+          <GlideMenu
+            className="mt-3 flex flex-col gap-0.5 border-t border-line pt-2"
+            highlightClassName="-inset-x-1.5 rounded-[8px] bg-hover"
+          >
             <button
               data-menu-row
               type="button"
               aria-pressed={pinnedColumns.has(prop.col)}
-              onClick={() => setPinnedColumns((current) => {
-                const next = new Set(current);
-                if (next.has(prop.col)) next.delete(prop.col);
-                else next.add(prop.col);
-                return next;
-              })}
+              onClick={() =>
+                setPinnedColumns((current) => {
+                  const next = new Set(current);
+                  if (next.has(prop.col)) next.delete(prop.col);
+                  else next.add(prop.col);
+                  return next;
+                })
+              }
               className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
             >
-              <span className={pinnedColumns.has(prop.col) ? "text-accent" : "text-ink-2"}><Icon size={15}><path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3-1-7z" /></Icon></span>
+              <span className={pinnedColumns.has(prop.col) ? "text-accent" : "text-ink-2"}>
+                <Icon size={15}>
+                  <path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3-1-7z" />
+                </Icon>
+              </span>
               {pinnedColumns.has(prop.col) ? "Unpin" : "Pin"}
             </button>
             <button
@@ -958,9 +1588,20 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               onClick={() => setMoreSettingsOpen((open) => !open)}
               className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
             >
-              <span className={moreSettingsOpen ? "text-ink" : "text-ink-2"}><Icon size={15}><g><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></g></Icon></span>
+              <span className={moreSettingsOpen ? "text-ink" : "text-ink-2"}>
+                <Icon size={15}>
+                  <g>
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
+                  </g>
+                </Icon>
+              </span>
               <span className="flex-1">More settings</span>
-              <span className={`text-ink-3 transition-transform duration-150 ${moreSettingsOpen ? "rotate-90" : ""}`}><Icon size={12} strokeWidth={2.2}><path d="M9 6l6 6-6 6" /></Icon></span>
+              <span className={`text-ink-3 transition-transform duration-150 ${moreSettingsOpen ? "rotate-90" : ""}`}>
+                <Icon size={12} strokeWidth={2.2}>
+                  <path d="M9 6l6 6-6 6" />
+                </Icon>
+              </span>
             </button>
             {prop.col === AI_LABEL && (
               <button
@@ -973,7 +1614,14 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                 }}
                 className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
               >
-                <span className="text-ink-2"><Icon size={15}><g><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a16.3 16.3 0 0 1-2.1 3M6.6 6.6A16 16 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6M3 3l18 18" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></g></Icon></span>
+                <span className="text-ink-2">
+                  <Icon size={15}>
+                    <g>
+                      <path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a16.3 16.3 0 0 1-2.1 3M6.6 6.6A16 16 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6M3 3l18 18" />
+                      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    </g>
+                  </Icon>
+                </span>
                 Hide from view
               </button>
             )}
@@ -983,13 +1631,25 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
             <div className="mt-2 animate-records-table-settings-in border-t border-line pt-2">
               <div className="pb-1 text-[11.5px] font-medium text-ink-3">Behavior</div>
               <ConfigRow label="Required value">
-                <MiniSwitch label="Required value" on={advancedSettings.required} onToggle={() => setAdvancedSettings((current) => ({ ...current, required: !current.required }))} />
+                <MiniSwitch
+                  label="Required value"
+                  on={advancedSettings.required}
+                  onToggle={() => setAdvancedSettings((current) => ({ ...current, required: !current.required }))}
+                />
               </ConfigRow>
               <ConfigRow label="Allow empty results">
-                <MiniSwitch label="Allow empty results" on={advancedSettings.allowEmpty} onToggle={() => setAdvancedSettings((current) => ({ ...current, allowEmpty: !current.allowEmpty }))} />
+                <MiniSwitch
+                  label="Allow empty results"
+                  on={advancedSettings.allowEmpty}
+                  onToggle={() => setAdvancedSettings((current) => ({ ...current, allowEmpty: !current.allowEmpty }))}
+                />
               </ConfigRow>
               <ConfigRow label="Show confidence">
-                <MiniSwitch label="Show confidence" on={advancedSettings.confidence} onToggle={() => setAdvancedSettings((current) => ({ ...current, confidence: !current.confidence }))} />
+                <MiniSwitch
+                  label="Show confidence"
+                  on={advancedSettings.confidence}
+                  onToggle={() => setAdvancedSettings((current) => ({ ...current, confidence: !current.confidence }))}
+                />
               </ConfigRow>
             </div>
           )}
@@ -1018,7 +1678,9 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                 }}
                 className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
               >
-                <span className="text-ink-2"><Icon size={15}>{TYPE_GLYPHS[type]}</Icon></span>
+                <span className="text-ink-2">
+                  <Icon size={15}>{TYPE_GLYPHS[type]}</Icon>
+                </span>
                 {type}
               </button>
             ))}
@@ -1035,56 +1697,72 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
         >
           <div className="px-2 pb-1 pt-1 text-[12px] font-medium text-ink-3">Table options</div>
           <GlideMenu className="flex flex-col gap-px">
-          <button
-            data-menu-row
-            type="button"
-            onClick={() => {
-              const position = tableMenuOpen;
-              setTableMenuOpen(null);
-              setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y });
-            }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
-          >
-            <span className="text-ink-2"><Icon size={15} strokeWidth={2}><path d="M12 5v14M5 12h14" /></Icon></span>
-            Add property
-          </button>
-          <button
-            data-menu-row
-            type="button"
-            onClick={() => {
-              setColumnWidths({ company: 220, categories: 220, last: 155, strength: 180, links: 160, ai: 200 });
-              setTableMenuOpen(null);
-            }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
-          >
-            <span className="text-ink-2"><Icon size={15}><path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16" /></Icon></span>
-            Compact columns
-          </button>
-          <button
-            data-menu-row
-            type="button"
-            onClick={() => {
-              setColumnWidths({ ...(initialColumnWidthsRef.current ?? DEFAULT_COLUMN_WIDTHS) });
-              setTableMenuOpen(null);
-            }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
-          >
-            <span className="text-ink-2"><Icon size={15}><path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" /></Icon></span>
-            Reset column widths
-          </button>
-          <div className="my-1 h-px bg-line" />
-          <button
-            data-menu-row
-            type="button"
-            onClick={() => {
-              setSelected(new Set());
-              setTableMenuOpen(null);
-            }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
-          >
-            <span className="text-ink-2"><Icon size={15}><path d="M5 5l14 14M19 5 5 19" /></Icon></span>
-            Clear selection
-          </button>
+            <button
+              data-menu-row
+              type="button"
+              onClick={() => {
+                const position = tableMenuOpen;
+                setTableMenuOpen(null);
+                setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y });
+              }}
+              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
+            >
+              <span className="text-ink-2">
+                <Icon size={15} strokeWidth={2}>
+                  <path d="M12 5v14M5 12h14" />
+                </Icon>
+              </span>
+              Add property
+            </button>
+            <button
+              data-menu-row
+              type="button"
+              onClick={() => {
+                setColumnWidths({ company: 220, categories: 220, last: 155, strength: 180, links: 160, ai: 200 });
+                setTableMenuOpen(null);
+              }}
+              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
+            >
+              <span className="text-ink-2">
+                <Icon size={15}>
+                  <path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16" />
+                </Icon>
+              </span>
+              Compact columns
+            </button>
+            <button
+              data-menu-row
+              type="button"
+              onClick={() => {
+                setColumnWidths({ ...(initialColumnWidthsRef.current ?? DEFAULT_COLUMN_WIDTHS) });
+                setTableMenuOpen(null);
+              }}
+              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
+            >
+              <span className="text-ink-2">
+                <Icon size={15}>
+                  <path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" />
+                </Icon>
+              </span>
+              Reset column widths
+            </button>
+            <div className="my-1 h-px bg-line" />
+            <button
+              data-menu-row
+              type="button"
+              onClick={() => {
+                setSelected(new Set());
+                setTableMenuOpen(null);
+              }}
+              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
+            >
+              <span className="text-ink-2">
+                <Icon size={15}>
+                  <path d="M5 5l14 14M19 5 5 19" />
+                </Icon>
+              </span>
+              Clear selection
+            </button>
           </GlideMenu>
         </div>
       )}

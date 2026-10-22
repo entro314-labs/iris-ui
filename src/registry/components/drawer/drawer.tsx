@@ -13,16 +13,20 @@ type Side = "left" | "right" | "top" | "bottom";
 
 /* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is.
    Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
-const overlayClass = "fixed inset-0 z-50 bg-[oklch(10%_0_0/.38)] backdrop-blur-[4px] data-[state=closed]:pointer-events-none!";
+const overlayClass =
+  "fixed inset-0 z-50 bg-[oklch(10%_0_0/.38)] backdrop-blur-[4px] data-[state=closed]:pointer-events-none!";
 /* Inside a container the layers anchor to that element instead of the viewport. */
 const overlayContained = "absolute z-1 bg-[oklch(10%_0_0/.16)] backdrop-blur-none";
-const panelClass = "fixed z-51 flex max-h-dvh w-(--drawer-size) max-w-screen flex-col overflow-hidden border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!";
+const panelClass =
+  "fixed z-51 flex max-h-dvh w-(--drawer-size) max-w-screen flex-col overflow-hidden border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!";
 /* Each edge anchors the panel, rounds its free corners and names the off-screen start (--drawer-from) for the keyframes. */
 const panelSides: Record<Side, string> = {
-  right: "inset-[0_0_0_auto] rounded-[22px_0_0_22px] [--drawer-from:translateX(100%)] max-[40rem]:rounded-[18px_0_0_18px]",
+  right:
+    "inset-[0_0_0_auto] rounded-[22px_0_0_22px] [--drawer-from:translateX(100%)] max-[40rem]:rounded-[18px_0_0_18px]",
   left: "inset-[0_auto_0_0] rounded-[0_22px_22px_0] [--drawer-from:translateX(-100%)] max-[40rem]:rounded-[0_18px_18px_0]",
   top: "inset-[0_0_auto] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[0_0_22px_22px] [--drawer-from:translateY(-100%)] max-[40rem]:rounded-[0_0_18px_18px]",
-  bottom: "inset-[auto_0_0] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[22px_22px_0_0] [--drawer-from:translateY(100%)] max-[40rem]:rounded-[18px_18px_0_0] before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-full before:bg-line-strong before:opacity-75 before:content-['']",
+  bottom:
+    "inset-[auto_0_0] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[22px_22px_0_0] [--drawer-from:translateY(100%)] max-[40rem]:rounded-[18px_18px_0_0] before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-full before:bg-line-strong before:opacity-75 before:content-['']",
 };
 /* On the page the panel draws every edge but the one it is anchored to; in a container the container draws the outer edges, so only the inner edge keeps a border. */
 const panelBorders: Record<Side, [string, string]> = {
@@ -32,10 +36,13 @@ const panelBorders: Record<Side, [string, string]> = {
   bottom: ["[border-width:1px_0_0]", "[border-width:1px_0_0]"],
 };
 /* Motion springs the panel from its edge. These keyframes only run when DrawerContent sits under a bare Radix root. */
-const overlayKeyframes = "data-[state=closed]:animate-drawer-overlay-out data-[state=open]:animate-drawer-overlay-in motion-reduce:data-[state=closed]:animate-drawer-overlay-fade-out motion-reduce:data-[state=open]:animate-drawer-overlay-fade-in";
-const panelKeyframes = "data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:data-[state=closed]:animate-drawer-fade-out motion-reduce:data-[state=open]:animate-drawer-fade-in";
+const overlayKeyframes =
+  "data-[state=closed]:animate-drawer-overlay-out data-[state=open]:animate-drawer-overlay-in motion-reduce:data-[state=closed]:animate-drawer-overlay-fade-out motion-reduce:data-[state=open]:animate-drawer-overlay-fade-in";
+const panelKeyframes =
+  "data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:data-[state=closed]:animate-drawer-fade-out motion-reduce:data-[state=open]:animate-drawer-fade-in";
 /* A compact icon button centred on the first line of the title rather than its top edge: quick press, spring release. */
-const closeClass = "mt-[calc((var(--text-lg)_*_var(--leading-body)_-_var(--space-8))_/_2)] grid size-8 flex-none cursor-pointer place-items-center rounded-control border border-line bg-[color-mix(in_oklab,var(--hover)_65%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none";
+const closeClass =
+  "mt-[calc((var(--text-lg)_*_var(--leading-body)_-_var(--space-8))_/_2)] grid size-8 flex-none cursor-pointer place-items-center rounded-control border border-line bg-[color-mix(in_oklab,var(--hover)_65%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none";
 
 /**
  * The last item a drawer showed. Pass the selected item (or null when nothing is open) and render the drawer's content
@@ -48,31 +55,51 @@ export function useDrawerItem<T>(item: T | null | undefined): T | null | undefin
 }
 
 /** Mirrors the open state so the panel can stay mounted while it slides out, retarget mid-flight, and close itself after a drag. */
-const DrawerContext = createContext<{ open: boolean; flung: boolean; setOpen: (open: boolean) => void; fling: () => void; openedAt: RefObject<number> } | null>(null);
+const DrawerContext = createContext<{
+  open: boolean;
+  flung: boolean;
+  setOpen: (open: boolean) => void;
+  fling: () => void;
+  openedAt: RefObject<number>;
+} | null>(null);
 
-export function Drawer({ open: openProp, defaultOpen = false, onOpenChange, ...props }: ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) {
+export function Drawer({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   // A drag that dismisses the panel hands its velocity to the exit spring; every other close uses the shorter tween.
   const [flung, setFlung] = useState(false);
   // When the drawer last opened, so a click that reopens it mid-close is not also read as a click outside the leaving panel.
   const openedAt = useRef(0);
   const open = openProp ?? uncontrolled;
-  const setOpen = useCallback((next: boolean) => {
-    setFlung(false);
-    if (next) openedAt.current = performance.now();
-    if (openProp === undefined) setUncontrolled(next);
-    onOpenChange?.(next);
-  }, [openProp, onOpenChange]);
-  const fling = useCallback(() => { setOpen(false); setFlung(true); }, [setOpen]);
+  const setOpen = useCallback(
+    (next: boolean) => {
+      setFlung(false);
+      if (next) openedAt.current = performance.now();
+      if (openProp === undefined) setUncontrolled(next);
+      onOpenChange?.(next);
+    },
+    [openProp, onOpenChange],
+  );
+  const fling = useCallback(() => {
+    setOpen(false);
+    setFlung(true);
+  }, [setOpen]);
   const value = useMemo(() => ({ open, flung, setOpen, fling, openedAt }), [open, flung, setOpen, fling]);
-  return <DrawerContext.Provider value={value}><DialogPrimitive.Root {...props} open={open} onOpenChange={setOpen} /></DrawerContext.Provider>;
+  return (
+    <DrawerContext.Provider value={value}>
+      <DialogPrimitive.Root {...props} open={open} onOpenChange={setOpen} />
+    </DrawerContext.Provider>
+  );
 }
 
 export const DrawerTrigger = DialogPrimitive.Trigger;
 export const DrawerClose = DialogPrimitive.Close;
 
-export interface DrawerContentProps
-  extends ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+export interface DrawerContentProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   title: string;
   description?: string;
   children: ReactNode;
@@ -83,9 +110,15 @@ export interface DrawerContentProps
 
 const fade: Transition = { duration: motionTokens.duration.instant };
 /* A click or Escape returns the panel quickly; a flick keeps its velocity in a spring of the same length. The shadow fades over the last stretch so it leaves with the panel instead of popping away at unmount. */
-const shadowOut: Transition = { duration: motionTokens.duration.standard, times: [0, .65, 1], ease: "linear" };
-const leave: Transition = { default: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }, opacity: shadowOut };
-const flingOut: Transition = { default: { ...motionTokens.spring.smooth, visualDuration: motionTokens.duration.standard }, opacity: shadowOut };
+const shadowOut: Transition = { duration: motionTokens.duration.standard, times: [0, 0.65, 1], ease: "linear" };
+const leave: Transition = {
+  default: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] },
+  opacity: shadowOut,
+};
+const flingOut: Transition = {
+  default: { ...motionTokens.spring.smooth, visualDuration: motionTokens.duration.standard },
+  opacity: shadowOut,
+};
 
 /** When the title or description changes while open, the new copy rises in and the old copy leaves upward. */
 function SwapText({ text }: { text: string }) {
@@ -97,7 +130,16 @@ function SwapText({ text }: { text: string }) {
         className="block leading-body"
         initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}
+        exit={
+          reduced
+            ? { opacity: 0, transition: { duration: 0 } }
+            : {
+                opacity: 0,
+                y: "-0.3em",
+                filter: `blur(${motionTokens.blur.subtle}px)`,
+                transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
+              }
+        }
         transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
       >
         {text}
@@ -126,9 +168,14 @@ export function DrawerContent({
   const offscreen = { [axis]: `${sign * 100}%` };
   const contained = !!container;
   const classes = cn(
-    panelClass, panelSides[side], panelBorders[side][contained ? 1 : 0],
+    panelClass,
+    panelSides[side],
+    panelBorders[side][contained ? 1 : 0],
     contained
-      ? cn("absolute z-2 max-h-full shadow-none [--drawer-size:min(22rem,calc(100%_-_var(--space-8)))]", (side === "top" || side === "bottom") && "max-h-[min(32rem,calc(100%_-_var(--space-8)))]")
+      ? cn(
+          "absolute z-2 max-h-full shadow-none [--drawer-size:min(22rem,calc(100%_-_var(--space-8)))]",
+          (side === "top" || side === "bottom") && "max-h-[min(32rem,calc(100%_-_var(--space-8)))]",
+        )
       : "[--drawer-size:min(30rem,calc(100vw_-_var(--space-4)))] max-[40rem]:[--drawer-size:calc(100vw_-_var(--space-3))]",
     className,
   );
@@ -142,7 +189,7 @@ export function DrawerContent({
     if (!draggable || target?.closest("button, a, input, select, textarea, [role='button']")) return;
     // The entrance animates in percent of the panel, so a grab mid-flight converts it to pixels.
     const value = offset.get();
-    pan.current = typeof value === "number" ? value : parseFloat(value) / 100 * panelSize();
+    pan.current = typeof value === "number" ? value : (parseFloat(value) / 100) * panelSize();
     offset.stop();
   }
   function panMove(_: PointerEvent, info: PanInfo) {
@@ -159,30 +206,56 @@ export function DrawerContent({
     else animate(offset, 0, motionTokens.spring.snappy);
   }
 
-  const inner = <>
-    {/* The header doubles as the drag handle, so touch drags move the panel instead of the page. */}
-    <motion.div className={cn("flex flex-none items-start justify-between gap-5 border-b border-line p-6 max-[40rem]:p-5", draggable && "touch-none select-none", draggable && (side === "top" || side === "bottom") && "cursor-grab")} onPanStart={panStart} onPan={panMove} onPanEnd={panEnd}>
-      <div>
-        <DialogPrimitive.Title className="relative m-0 font-body text-lg leading-body font-medium tracking-body"><SwapText text={title} /></DialogPrimitive.Title>
-        {description ? (
-          <DialogPrimitive.Description className="relative mt-2 mb-0 max-w-lg text-sm leading-body text-ink-2">
-            <SwapText text={description} />
-          </DialogPrimitive.Description>
-        ) : null}
+  const inner = (
+    <>
+      {/* The header doubles as the drag handle, so touch drags move the panel instead of the page. */}
+      <motion.div
+        className={cn(
+          "flex flex-none items-start justify-between gap-5 border-b border-line p-6 max-[40rem]:p-5",
+          draggable && "touch-none select-none",
+          draggable && (side === "top" || side === "bottom") && "cursor-grab",
+        )}
+        onPanStart={panStart}
+        onPan={panMove}
+        onPanEnd={panEnd}
+      >
+        <div>
+          <DialogPrimitive.Title className="relative m-0 font-body text-lg leading-body font-medium tracking-body">
+            <SwapText text={title} />
+          </DialogPrimitive.Title>
+          {description ? (
+            <DialogPrimitive.Description className="relative mt-2 mb-0 max-w-lg text-sm leading-body text-ink-2">
+              <SwapText text={description} />
+            </DialogPrimitive.Description>
+          ) : null}
+        </div>
+        <DialogPrimitive.Close className={closeClass} aria-label="Close drawer">
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        </DialogPrimitive.Close>
+      </motion.div>
+      <div className="min-h-0 overflow-auto overscroll-contain p-6 text-sm leading-body [scrollbar-width:thin] max-[40rem]:p-5">
+        {children}
       </div>
-      <DialogPrimitive.Close className={closeClass} aria-label="Close drawer">
-        <X size={16} strokeWidth={1.75} aria-hidden="true" />
-      </DialogPrimitive.Close>
-    </motion.div>
-    <div className="min-h-0 overflow-auto overscroll-contain p-6 text-sm leading-body [scrollbar-width:thin] max-[40rem]:p-5">{children}</div>
-  </>;
+    </>
+  );
 
   // Under a bare Radix root the open state is unknown here, so CSS keyframes keyed off data-state animate the layers instead.
   if (drawer === null) {
     return (
       <DialogPrimitive.Portal container={container}>
-        <DialogPrimitive.Overlay className={cn(overlayClass, contained && overlayContained, overlayKeyframes)} data-contained={container ? "" : undefined} />
-        <DialogPrimitive.Content {...props} onInteractOutside={onInteractOutside} data-side={side} data-contained={container ? "" : undefined} className={cn(classes, panelKeyframes)}>{inner}</DialogPrimitive.Content>
+        <DialogPrimitive.Overlay
+          className={cn(overlayClass, contained && overlayContained, overlayKeyframes)}
+          data-contained={container ? "" : undefined}
+        />
+        <DialogPrimitive.Content
+          {...props}
+          onInteractOutside={onInteractOutside}
+          data-side={side}
+          data-contained={container ? "" : undefined}
+          className={cn(classes, panelKeyframes)}
+        >
+          {inner}
+        </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     );
   }
@@ -198,8 +271,15 @@ export function DrawerContent({
               data-contained={container ? "" : undefined}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: reduced ? fade : { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}
-              transition={reduced ? fade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
+              exit={{
+                opacity: 0,
+                transition: reduced
+                  ? fade
+                  : { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
+              }}
+              transition={
+                reduced ? fade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
+              }
             />
           </DialogPrimitive.Overlay>
           <DialogPrimitive.Content
@@ -207,7 +287,7 @@ export function DrawerContent({
             asChild
             forceMount
             // Radix reads a click outside on click, so the press that reopens a closing drawer would dismiss it again.
-            onInteractOutside={event => {
+            onInteractOutside={(event) => {
               onInteractOutside?.(event);
               if (event.detail.originalEvent.timeStamp < drawer.openedAt.current) event.preventDefault();
             }}
@@ -218,7 +298,12 @@ export function DrawerContent({
               data-side={side}
               data-contained={container ? "" : undefined}
               style={{ [axis]: offset }}
-              variants={{ exit: (flung: boolean) => reduced ? { opacity: 0, transition: fade } : { ...offscreen, opacity: [1, 1, 0], transition: flung ? flingOut : leave } }}
+              variants={{
+                exit: (flung: boolean) =>
+                  reduced
+                    ? { opacity: 0, transition: fade }
+                    : { ...offscreen, opacity: [1, 1, 0], transition: flung ? flingOut : leave },
+              }}
               initial={reduced ? { opacity: 0 } : { ...offscreen, opacity: 1 }}
               animate={reduced ? { opacity: 1 } : { [axis]: 0, opacity: 1 }}
               exit="exit"

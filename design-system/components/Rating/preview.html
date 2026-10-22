@@ -1,35 +1,89 @@
 <!-- @dsCard group="Inputs" height=300 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Rating — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(2, 320px); gap: 28px 40px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>Rating — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 320px);
+        gap: 28px 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  function Demo() {
-    var a = useState(4);
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Interactive, with words'),
-        h(A.Rating, { label: 'How was the viewing', value: a[0], onChange: a[1], description: 'Choose the same star again to clear it.' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Read-only average, small'),
-        h(A.Rating, { label: 'Average across 6 viewings', readOnly: true, allowHalf: true, defaultValue: 4.5, size: 'sm' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Half stars, large'),
-        h(A.Rating, { label: 'Draft quality', allowHalf: true, defaultValue: 3.5, size: 'lg' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.Rating, { label: 'Building upkeep', defaultValue: 2, size: 'sm', disabled: true }))
-    );
-  }
+      function Demo() {
+        var a = useState(4);
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Interactive, with words"),
+            h(A.Rating, {
+              label: "How was the viewing",
+              value: a[0],
+              onChange: a[1],
+              description: "Choose the same star again to clear it.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Read-only average, small"),
+            h(A.Rating, {
+              label: "Average across 6 viewings",
+              readOnly: true,
+              allowHalf: true,
+              defaultValue: 4.5,
+              size: "sm",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Half stars, large"),
+            h(A.Rating, { label: "Draft quality", allowHalf: true, defaultValue: 3.5, size: "lg" }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Disabled"),
+            h(A.Rating, { label: "Building upkeep", defaultValue: 2, size: "sm", disabled: true }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

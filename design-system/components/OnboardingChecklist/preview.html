@@ -1,30 +1,80 @@
 <!-- @dsCard group="Feedback" height=464 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>OnboardingChecklist — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-wrap { width: 100%; max-width: 440px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
-  var steps = [
-    { id: 'project', title: 'Create a project', description: 'Name it and pick Postgres 16, 17 or 18.' },
-    { id: 'connection', title: 'Copy the pooled connection string', description: 'Paste it into your app or your coding agent.', actionLabel: 'Copy string', onAction: function () { return wait(900); } },
-    { id: 'preview', title: 'Create a preview database', description: 'A clone of 256 MB is ready in about 10 s.', actionLabel: 'Create preview', onAction: function () { return wait(1200); } },
-    { id: 'backup', title: 'Check your first backup', description: 'Nightly backups run at 02:00 and are verified.', actionLabel: 'View backups', onAction: function () { return wait(700); } },
-    { id: 'invite', title: 'Invite your team', description: 'Teammates share the organization and its billing.' }
-  ];
-  function Demo() {
-    return h('div', { className: 'ax-wrap' },
-      h(A.OnboardingChecklist, { title: 'Get started with CapyDB', doneTitle: 'Your project is ready', steps: steps, defaultCompleted: ['project'] }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>OnboardingChecklist — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-wrap {
+        width: 100%;
+        max-width: 440px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function wait(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+      var steps = [
+        { id: "project", title: "Create a project", description: "Name it and pick Postgres 16, 17 or 18." },
+        {
+          id: "connection",
+          title: "Copy the pooled connection string",
+          description: "Paste it into your app or your coding agent.",
+          actionLabel: "Copy string",
+          onAction: function () {
+            return wait(900);
+          },
+        },
+        {
+          id: "preview",
+          title: "Create a preview database",
+          description: "A clone of 256 MB is ready in about 10 s.",
+          actionLabel: "Create preview",
+          onAction: function () {
+            return wait(1200);
+          },
+        },
+        {
+          id: "backup",
+          title: "Check your first backup",
+          description: "Nightly backups run at 02:00 and are verified.",
+          actionLabel: "View backups",
+          onAction: function () {
+            return wait(700);
+          },
+        },
+        { id: "invite", title: "Invite your team", description: "Teammates share the organization and its billing." },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-wrap" },
+          h(A.OnboardingChecklist, {
+            title: "Get started with CapyDB",
+            doneTitle: "Your project is ready",
+            steps: steps,
+            defaultCompleted: ["project"],
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

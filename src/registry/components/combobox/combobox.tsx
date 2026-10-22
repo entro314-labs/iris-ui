@@ -2,15 +2,7 @@
 
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import {
-  forwardRef,
-  useEffect,
-  useId,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { InputHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
@@ -22,8 +14,10 @@ export interface ComboboxOption {
   keywords?: string[];
 }
 
-export interface ComboboxProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange" | "placeholder"> {
+export interface ComboboxProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "value" | "defaultValue" | "onChange" | "placeholder"
+> {
   label: string;
   options: ComboboxOption[];
   value?: string;
@@ -36,7 +30,8 @@ export interface ComboboxProps
 }
 
 /* Arrow keys move the highlight often, so it changes almost instantly. */
-const optionClass = "flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
+const optionClass =
+  "flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
 
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */
 function AutoHeight({ children, reduceMotion }: { children: ReactNode; reduceMotion: boolean | null }) {
@@ -49,7 +44,16 @@ function AutoHeight({ children, reduceMotion }: { children: ReactNode; reduceMot
     observer.observe(inner);
     return () => observer.disconnect();
   }, []);
-  return <motion.div className="overflow-hidden" initial={false} animate={{ height }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}><div ref={innerRef}>{children}</div></motion.div>;
+  return (
+    <motion.div
+      className="overflow-hidden"
+      initial={false}
+      animate={{ height }}
+      transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}
+    >
+      <div ref={innerRef}>{children}</div>
+    </motion.div>
+  );
 }
 
 export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
@@ -96,8 +100,16 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     const input = inputRef.current;
     if (!input || reduceMotion || (selectedValue && open)) return;
     const controls = selectedValue
-      ? animate(input, { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] }, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] })
-      : animate(input, { opacity: [0, 1] }, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] });
+      ? animate(
+          input,
+          { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] },
+          { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
+        )
+      : animate(
+          input,
+          { opacity: [0, 1] },
+          { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+        );
     return () => controls.complete();
   }, [selectedValue, reduceMotion, open]);
 
@@ -173,9 +185,10 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       }
       if (!enabledIndices.length) return;
       const currentPosition = enabledIndices.indexOf(activeIndex);
-      const nextPosition = event.key === "ArrowDown"
-        ? (currentPosition + 1) % enabledIndices.length
-        : (currentPosition - 1 + enabledIndices.length) % enabledIndices.length;
+      const nextPosition =
+        event.key === "ArrowDown"
+          ? (currentPosition + 1) % enabledIndices.length
+          : (currentPosition - 1 + enabledIndices.length) % enabledIndices.length;
       setActiveIndex(enabledIndices[nextPosition]!);
       return;
     }
@@ -193,14 +206,24 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
   };
 
-  const inputValue = open ? query : selectedOption?.label ?? "";
+  const inputValue = open ? query : (selectedOption?.label ?? "");
   const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
 
   return (
     <div ref={rootRef} className="relative grid min-w-0 gap-2">
-      <label htmlFor={controlId} className="text-(length:--text-sm) font-medium">{label}</label>
+      <label htmlFor={controlId} className="text-(length:--text-sm) font-medium">
+        {label}
+      </label>
       {/* Open keeps the strong border and fill over the focus border, as long as the menu shows. */}
-      <div className={cn("relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)] motion-reduce:transition-none", open ? "border-line-strong bg-hover" : "focus-within:border-accent", !disabled && "hover:border-line-strong hover:bg-hover", disabled && "cursor-not-allowed opacity-50", className)}>
+      <div
+        className={cn(
+          "relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)] motion-reduce:transition-none",
+          open ? "border-line-strong bg-hover" : "focus-within:border-accent",
+          !disabled && "hover:border-line-strong hover:bg-hover",
+          disabled && "cursor-not-allowed opacity-50",
+          className,
+        )}
+      >
         <Search className="flex-[0_0_auto] text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
         <input
           {...inputProps}
@@ -236,53 +259,117 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
               type="button"
               className="grid size-[22px] flex-[0_0_auto] place-items-center rounded-control border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:[--focus-outline-offset:1px] motion-reduce:transition-none"
               aria-label="Clear selection"
-              onMouseDown={event => event.preventDefault()}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={clear}
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: reduceMotion ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } } }}
-              exit={{ opacity: 0, ...(reduceMotion ? {} : { scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }), transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
-              whileTap={{ scale: reduceMotion ? 1 : 0.96, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
+              initial={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }
+              }
+              animate={{
+                opacity: 1,
+                scale: 1,
+                filter: "blur(0px)",
+                transition: reduceMotion
+                  ? { duration: motionTokens.duration.instant }
+                  : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } },
+              }}
+              exit={{
+                opacity: 0,
+                ...(reduceMotion ? {} : { scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }),
+                transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+              }}
+              whileTap={{
+                scale: reduceMotion ? 1 : 0.96,
+                transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+              }}
             >
               <X size={16} strokeWidth={1.75} aria-hidden="true" />
             </motion.button>
           )}
         </AnimatePresence>
-        <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", open && "rotate-180")} size={16} strokeWidth={1.75} aria-hidden="true" />
+        <ChevronDown
+          className={cn(
+            "flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+          size={16}
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
       </div>
-      {description && <span id={hintId} className="text-(length:--text-xs) text-ink-3">{description}</span>}
+      {description && (
+        <span id={hintId} className="text-(length:--text-xs) text-ink-3">
+          {description}
+        </span>
+      )}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
             className="absolute top-[calc(100%+8px)] right-0 left-0 z-80 origin-top overflow-hidden rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating will-change-[transform,opacity]"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1, transition: reduceMotion ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } }}
-            exit={{ opacity: 0, ...(reduceMotion ? {} : { y: -4, scale: 0.98 }), transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: reduceMotion
+                ? { duration: motionTokens.duration.instant }
+                : {
+                    ...motionTokens.spring.snappy,
+                    opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+                  },
+            }}
+            exit={{
+              opacity: 0,
+              ...(reduceMotion ? {} : { y: -4, scale: 0.98 }),
+              transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+            }}
             role="presentation"
           >
             <AutoHeight reduceMotion={reduceMotion}>
-            <div id={listboxId} className="max-h-[min(300px,40vh)] overflow-y-auto overscroll-contain" role="listbox" aria-label={`${label} options`}>
-              {filteredOptions.length ? filteredOptions.map((option, index) => (
-                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the input handles the keys
-                <div
-                  key={option.value}
-                  ref={(element) => { optionRefs.current[option.value] = element; }}
-                  id={`${controlId}-option-${option.value}`}
-                  className={optionClass}
-                  data-active={index === activeIndex ? "true" : undefined}
-                  data-disabled={option.disabled ? "true" : undefined}
-                  role="option"
-                  aria-selected={option.value === selectedValue}
-                  aria-disabled={option.disabled || undefined}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseEnter={() => !option.disabled && setActiveIndex(index)}
-                  onClick={() => choose(option)}
-                >
-                  <span>{option.label}</span>
-                  {option.value === selectedValue && <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />}
-                </div>
-              ))
-                : <motion.div className="p-3 text-(length:--text-sm) text-ink-3" role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
-            </div>
+              <div
+                id={listboxId}
+                className="max-h-[min(300px,40vh)] overflow-y-auto overscroll-contain"
+                role="listbox"
+                aria-label={`${label} options`}
+              >
+                {filteredOptions.length ? (
+                  filteredOptions.map((option, index) => (
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the input handles the keys
+                    <div
+                      key={option.value}
+                      ref={(element) => {
+                        optionRefs.current[option.value] = element;
+                      }}
+                      id={`${controlId}-option-${option.value}`}
+                      className={optionClass}
+                      data-active={index === activeIndex ? "true" : undefined}
+                      data-disabled={option.disabled ? "true" : undefined}
+                      role="option"
+                      aria-selected={option.value === selectedValue}
+                      aria-disabled={option.disabled || undefined}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+                      onClick={() => choose(option)}
+                    >
+                      <span>{option.label}</span>
+                      {option.value === selectedValue && (
+                        <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <motion.div
+                    className="p-3 text-(length:--text-sm) text-ink-3"
+                    role="status"
+                    initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
+                  >
+                    {emptyMessage}
+                  </motion.div>
+                )}
+              </div>
             </AutoHeight>
           </motion.div>
         )}

@@ -1,37 +1,95 @@
 <!-- @dsCard group="Blocks" width=1200 height=700 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>StatsBand — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement;
-  var days = []; for (var d = 0; d < 90; d++) days.push(d === 51 ? 96 : d === 23 ? 98 : 100);
-  var stats = [
-    { value: 1284, label: 'Sessions this month', detail: 'Rentals GR workspace', context: 'Up from 1,090 in September',
-      visual: { kind: 'trend', values: [612, 655, 701, 690, 764, 820, 871, 905, 958, 1012, 1090, 1284] } },
-    { value: 99.9, decimals: 1, suffix: '%', label: 'Webhook deliveries on the first try', detail: 'Signed, over 90 days', context: 'Two days with a failed first attempt',
-      visual: { kind: 'uptime', days: days } },
-    { value: 6, suffix: 'min', label: 'Median time to decision', detail: 'From hosted flow to decision', context: '4 cases waiting for review',
-      visual: { kind: 'distribution', bins: [4, 12, 19, 16, 11, 8, 6, 4, 3, 2, 1.5, 1, .7, .5, .3], max: 30, marker: 6 } },
-    { value: 7, label: 'Countries verified', detail: 'By eID or ID document and selfie', context: 'Greece and Poland lead this month',
-      visual: { kind: 'map', points: [[23.7, 38], [21, 52.2], [12.5, 41.9], [13.4, 52.5], [4.9, 52.4], [-9.1, 38.7], [33.4, 35.2]] } }
-  ];
-  function Demo() {
-    return h('div', { className: 'ax-frame' }, h(A.StatsBand, {
-      layout: 'divided',
-      stats: stats,
-      title: 'Verification at a glance',
-      description: 'Rentals GR workspace, sessions from 1 to 22 Oct 2026.'
-    }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>StatsBand — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var days = [];
+      for (var d = 0; d < 90; d++) days.push(d === 51 ? 96 : d === 23 ? 98 : 100);
+      var stats = [
+        {
+          value: 1284,
+          label: "Sessions this month",
+          detail: "Rentals GR workspace",
+          context: "Up from 1,090 in September",
+          visual: { kind: "trend", values: [612, 655, 701, 690, 764, 820, 871, 905, 958, 1012, 1090, 1284] },
+        },
+        {
+          value: 99.9,
+          decimals: 1,
+          suffix: "%",
+          label: "Webhook deliveries on the first try",
+          detail: "Signed, over 90 days",
+          context: "Two days with a failed first attempt",
+          visual: { kind: "uptime", days: days },
+        },
+        {
+          value: 6,
+          suffix: "min",
+          label: "Median time to decision",
+          detail: "From hosted flow to decision",
+          context: "4 cases waiting for review",
+          visual: {
+            kind: "distribution",
+            bins: [4, 12, 19, 16, 11, 8, 6, 4, 3, 2, 1.5, 1, 0.7, 0.5, 0.3],
+            max: 30,
+            marker: 6,
+          },
+        },
+        {
+          value: 7,
+          label: "Countries verified",
+          detail: "By eID or ID document and selfie",
+          context: "Greece and Poland lead this month",
+          visual: {
+            kind: "map",
+            points: [
+              [23.7, 38],
+              [21, 52.2],
+              [12.5, 41.9],
+              [13.4, 52.5],
+              [4.9, 52.4],
+              [-9.1, 38.7],
+              [33.4, 35.2],
+            ],
+          },
+        },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-frame" },
+          h(A.StatsBand, {
+            layout: "divided",
+            stats: stats,
+            title: "Verification at a glance",
+            description: "Rentals GR workspace, sessions from 1 to 22 Oct 2026.",
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

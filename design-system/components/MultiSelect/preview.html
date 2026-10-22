@@ -1,46 +1,97 @@
 <!-- @dsCard group="Inputs" height=380 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>MultiSelect — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-cell { display: grid; gap: 10px; align-content: start; }
-  .ax-grid { display: grid; grid-template-columns: repeat(3, 260px); gap: 28px 32px; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>MultiSelect — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 260px);
+        gap: 28px 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  var checks = [
-    { value: 'email', label: 'Email' },
-    { value: 'phone', label: 'Phone' },
-    { value: 'identity', label: 'Identity' },
-    { value: 'face', label: 'Face match' },
-    { value: 'sanctions', label: 'Sanctions and PEP' },
-    { value: 'property', label: 'Property link (rentals only)', disabled: true }
-  ];
-  function Demo() {
-    var wrap = useRef(null);
-    var s = useState(['email', 'phone', 'identity']), value = s[0], setValue = s[1];
-    useEffect(function () {
-      var t = setTimeout(function () { var b = wrap.current && wrap.current.querySelector('[aria-haspopup="listbox"]'); if (b) b.click(); }, 60);
-      return function () { clearTimeout(t); };
-    }, []);
-    return h('div', { className: 'ax-grid' },
-      h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open, with overflow count'),
-        h(A.MultiSelect, { label: 'Session checks', options: checks, value: value, onValueChange: setValue })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder, with description'),
-        h(A.MultiSelect, { label: 'Checks to repeat', options: checks, placeholder: 'Select checks', description: 'Email and phone checks stay valid for 1 year.' })),
-      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
-        h(A.MultiSelect, { label: 'Policy checks', options: checks, defaultValue: ['sanctions'], disabled: true }))
-    );
-  }
+      var checks = [
+        { value: "email", label: "Email" },
+        { value: "phone", label: "Phone" },
+        { value: "identity", label: "Identity" },
+        { value: "face", label: "Face match" },
+        { value: "sanctions", label: "Sanctions and PEP" },
+        { value: "property", label: "Property link (rentals only)", disabled: true },
+      ];
+      function Demo() {
+        var wrap = useRef(null);
+        var s = useState(["email", "phone", "identity"]),
+          value = s[0],
+          setValue = s[1];
+        useEffect(function () {
+          var t = setTimeout(function () {
+            var b = wrap.current && wrap.current.querySelector('[aria-haspopup="listbox"]');
+            if (b) b.click();
+          }, 60);
+          return function () {
+            clearTimeout(t);
+          };
+        }, []);
+        return h(
+          "div",
+          { className: "ax-grid" },
+          h(
+            "div",
+            { className: "ax-cell", ref: wrap },
+            h("span", { className: "ax-label" }, "Open, with overflow count"),
+            h(A.MultiSelect, { label: "Session checks", options: checks, value: value, onValueChange: setValue }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Placeholder, with description"),
+            h(A.MultiSelect, {
+              label: "Checks to repeat",
+              options: checks,
+              placeholder: "Select checks",
+              description: "Email and phone checks stay valid for 1 year.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Disabled"),
+            h(A.MultiSelect, { label: "Policy checks", options: checks, defaultValue: ["sanctions"], disabled: true }),
+          ),
+        );
+      }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -1,126 +1,605 @@
 <!-- @dsCard group="Landing pages" height=4040 width=1280 page=true subtitle="Product landing page — built from Iris UI blocks" -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>LandingProduct — preview</title>
-<style>
-  body { margin: 0; background: var(--page); }
-  .ax-wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
-  .ax-sec { padding: 64px 0 0; }
-  .ax-sechead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 32px; align-items: end; margin-bottom: 32px; }
-  .ax-sechead h2 { margin: 0; font: 500 36px/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
-  .ax-sechead p { margin: 0; font: 400 15px/1.5 var(--font-body); color: var(--ink-2); letter-spacing: -0.01em; }
-  .ax-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font: 500 13px/1 var(--font-body); color: var(--accent-ink); text-decoration: none; }
-  .ax-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .ax-card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-window); background: var(--surface); box-shadow: var(--shadow-card); overflow: hidden; }
-  .ax-card.is-2 { grid-column: span 2; }
-  .ax-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; min-height: 168px; background: var(--canvas); border-bottom: 1px solid var(--line); box-sizing: border-box; }
-  .ax-stage > * { width: 100%; }
-  .ax-cap { padding: 14px 16px 16px; }
-  .ax-cap b { display: block; font: 600 13px/1.4 var(--font-body); color: var(--ink); letter-spacing: -0.01em; }
-  .ax-cap span { display: block; margin-top: 2px; font: 400 12.5px/1.45 var(--font-body); color: var(--ink-2); }
-  .ax-center { display: flex; justify-content: center; }
-  .ax-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .ax-panel { background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 16px; box-sizing: border-box; }
-  .ax-kicker { font: 500 12px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-fig { display: block; margin: 2px 0 8px; font: 500 26px/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .ax-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .ax-text { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; align-items: center; padding: 28px; border-radius: var(--radius-window); background: var(--surface); box-shadow: var(--shadow-card); }
-  .ax-text h3 { margin: 0 0 8px; font: 600 17px/1.4 var(--font-body); letter-spacing: -0.01em; color: var(--ink); }
-  .ax-text p { margin: 0 0 20px; font: 400 14px/1.5 var(--font-body); color: var(--ink-2); }
-  .ax-titlebox { min-height: 150px; display: flex; align-items: center; padding: 24px 32px; border-radius: var(--radius-card); background: var(--canvas); }
-  .ax-title { margin: 0; font: 500 56px/1.05 var(--font-display); letter-spacing: -0.035em; color: var(--ink); }
-  .ax-gap { height: 0; }
-</style>
-</head>
-<body>
-<div id="root"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
+  <head>
+    <meta charset="utf-8" />
+    <title>LandingProduct — preview</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--page);
+      }
+      .ax-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 32px;
+        box-sizing: border-box;
+      }
+      .ax-sec {
+        padding: 64px 0 0;
+      }
+      .ax-sechead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        gap: 32px;
+        align-items: end;
+        margin-bottom: 32px;
+      }
+      .ax-sechead h2 {
+        margin: 0;
+        font: 500 36px/1.1 var(--font-display);
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+      .ax-sechead p {
+        margin: 0;
+        font: 400 15px/1.5 var(--font-body);
+        color: var(--ink-2);
+        letter-spacing: -0.01em;
+      }
+      .ax-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 20px;
+        font: 500 13px/1 var(--font-body);
+        color: var(--accent-ink);
+        text-decoration: none;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .ax-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-radius: var(--radius-window);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .ax-card.is-2 {
+        grid-column: span 2;
+      }
+      .ax-stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        min-height: 168px;
+        background: var(--canvas);
+        border-bottom: 1px solid var(--line);
+        box-sizing: border-box;
+      }
+      .ax-stage > * {
+        width: 100%;
+      }
+      .ax-cap {
+        padding: 14px 16px 16px;
+      }
+      .ax-cap b {
+        display: block;
+        font: 600 13px/1.4 var(--font-body);
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+      .ax-cap span {
+        display: block;
+        margin-top: 2px;
+        font: 400 12.5px/1.45 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-center {
+        display: flex;
+        justify-content: center;
+      }
+      .ax-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+      .ax-panel {
+        background: var(--surface);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      .ax-kicker {
+        font: 500 12px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-fig {
+        display: block;
+        margin: 2px 0 8px;
+        font: 500 26px/1.1 var(--font-display);
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .ax-counters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .ax-text {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 40px;
+        align-items: center;
+        padding: 28px;
+        border-radius: var(--radius-window);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-text h3 {
+        margin: 0 0 8px;
+        font: 600 17px/1.4 var(--font-body);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .ax-text p {
+        margin: 0 0 20px;
+        font: 400 14px/1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-titlebox {
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        padding: 24px 32px;
+        border-radius: var(--radius-card);
+        background: var(--canvas);
+      }
+      .ax-title {
+        margin: 0;
+        font: 500 56px/1.05 var(--font-display);
+        letter-spacing: -0.035em;
+        color: var(--ink);
+      }
+      .ax-gap {
+        height: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
 
-  /* ── shared data ── */
-  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  var rand = rng(5), chart = [], end = Date.UTC(2026, 9, 21);
-  for (var i = 0; i < 30; i++) {
-    var d = new Date(end - (29 - i) * 864e5), wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
-    var v = Math.round(180 * (1 + i / 30 * 0.4) * (wk ? 0.64 : 1) * (0.92 + rand() * 0.16));
-    chart.push({ key: d.toISOString().slice(0, 10), label: MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate(), axisLabel: i % 7 === 1 || i === 29 ? MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() : undefined, values: { signups: v, previous: Math.round(v * (0.8 + rand() * 0.1)) } });
-  }
-  var labels = chart.map(function (p) { return p.label; });
-  var mrr = [41.2,41.5,41.4,41.9,42.3,42.2,42.8,43.1,43.0,43.6,43.9,44.1,44.0,44.6,45.2,45.1,45.5,45.9,46.4,46.2,46.7,47.0,47.3,47.1,47.6,48.0,48.2,48.4,48.7,48.9];
-  var models = [{ key: 'fast', label: 'Fast model', value: 18420 }, { key: 'reasoning', label: 'Reasoning model', value: 8150 }, { key: 'embed', label: 'Embeddings', value: 3610 }];
-  var questions = [{ q: 'Which spec should I draft first?', type: 'radio', options: ['Search (12 tasks)', 'Seat-based pricing (4 tasks)', 'Agent connections (7 tasks)'] }];
-  var tasks = [
-    { key: 'verify', label: 'Verified the notdocs backup', amount: '3.1 GiB', status: 'done', details: [{ label: 'Checksums matched', meta: '2/2' }] },
-    { key: 'index', label: 'Index the notdocs workspace', amount: '412 pages', status: 'running', step: 2, details: [{ label: 'Embedding chunks', meta: '68%' }] },
-    { key: 'draft', label: 'Draft release notes', amount: '2 entries', status: 'running', step: 3, details: [{ label: 'Postgres 18, first class', meta: 'draft' }] }
-  ];
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  var arrow = h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, h('path', { d: 'M5 12h14M13 6l6 6-6 6' }));
+      /* ── shared data ── */
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      function rng(seed) {
+        return function () {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      var rand = rng(5),
+        chart = [],
+        end = Date.UTC(2026, 9, 21);
+      for (var i = 0; i < 30; i++) {
+        var d = new Date(end - (29 - i) * 864e5),
+          wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+        var v = Math.round(180 * (1 + (i / 30) * 0.4) * (wk ? 0.64 : 1) * (0.92 + rand() * 0.16));
+        chart.push({
+          key: d.toISOString().slice(0, 10),
+          label: MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(),
+          axisLabel: i % 7 === 1 || i === 29 ? MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() : undefined,
+          values: { signups: v, previous: Math.round(v * (0.8 + rand() * 0.1)) },
+        });
+      }
+      var labels = chart.map(function (p) {
+        return p.label;
+      });
+      var mrr = [
+        41.2, 41.5, 41.4, 41.9, 42.3, 42.2, 42.8, 43.1, 43.0, 43.6, 43.9, 44.1, 44.0, 44.6, 45.2, 45.1, 45.5, 45.9,
+        46.4, 46.2, 46.7, 47.0, 47.3, 47.1, 47.6, 48.0, 48.2, 48.4, 48.7, 48.9,
+      ];
+      var models = [
+        { key: "fast", label: "Fast model", value: 18420 },
+        { key: "reasoning", label: "Reasoning model", value: 8150 },
+        { key: "embed", label: "Embeddings", value: 3610 },
+      ];
+      var questions = [
+        {
+          q: "Which spec should I draft first?",
+          type: "radio",
+          options: ["Search (12 tasks)", "Seat-based pricing (4 tasks)", "Agent connections (7 tasks)"],
+        },
+      ];
+      var tasks = [
+        {
+          key: "verify",
+          label: "Verified the notdocs backup",
+          amount: "3.1 GiB",
+          status: "done",
+          details: [{ label: "Checksums matched", meta: "2/2" }],
+        },
+        {
+          key: "index",
+          label: "Index the notdocs workspace",
+          amount: "412 pages",
+          status: "running",
+          step: 2,
+          details: [{ label: "Embedding chunks", meta: "68%" }],
+        },
+        {
+          key: "draft",
+          label: "Draft release notes",
+          amount: "2 entries",
+          status: "running",
+          step: 3,
+          details: [{ label: "Postgres 18, first class", meta: "draft" }],
+        },
+      ];
+      function wait(ms) {
+        return new Promise(function (r) {
+          setTimeout(r, ms);
+        });
+      }
+      var arrow = h(
+        "svg",
+        {
+          width: 13,
+          height: 13,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          strokeWidth: 2.2,
+          strokeLinecap: "round",
+          strokeLinejoin: "round",
+          "aria-hidden": "true",
+        },
+        h("path", { d: "M5 12h14M13 6l6 6-6 6" }),
+      );
 
-  function Card(title, caption, body, wide) {
-    return h('div', { className: 'ax-card' + (wide ? ' is-2' : '') }, h('div', { className: 'ax-stage' }, body), h('div', { className: 'ax-cap' }, h('b', null, title), h('span', null, caption)));
-  }
-  function SecHead(title, text) { return h('div', { className: 'ax-sechead' }, h('h2', null, title), h('p', null, text)); }
+      function Card(title, caption, body, wide) {
+        return h(
+          "div",
+          { className: "ax-card" + (wide ? " is-2" : "") },
+          h("div", { className: "ax-stage" }, body),
+          h("div", { className: "ax-cap" }, h("b", null, title), h("span", null, caption)),
+        );
+      }
+      function SecHead(title, text) {
+        return h("div", { className: "ax-sechead" }, h("h2", null, title), h("p", null, text));
+      }
 
-  function Seats() {
-    var s = useState(12), n = s[0], set = s[1];
-    return h('div', { className: 'ax-center' }, h(A.NumberField, { label: 'Seats', value: n, onValueChange: set, min: 1, max: 50, suffix: function (x) { return x === 1 ? ' seat' : ' seats'; } }));
-  }
-  function Live() {
-    var a = useState(null), active = a[0], setActive = a[1];
-    var total = chart.reduce(function (s, p) { return s + p.values.signups; }, 0);
-    return h('div', { className: 'ax-grid' },
-      Card('Line chart', 'Hover to scrub; the headline follows the crosshair.', h('div', { className: 'ax-panel' },
-        h('span', { className: 'ax-kicker' }, active ? active.label : 'Visitors to capydb.dev, last 30 days'),
-        h('span', { className: 'ax-fig' }, (active ? active.values.signups : total).toLocaleString('en-US')),
-        h(A.LineChart, { label: 'Daily visitors to capydb.dev', data: chart, series: [{ key: 'signups', label: 'Visitors' }, { key: 'previous', label: 'Previous period', dashed: true }], unit: 'visitors', height: 150, legend: false, onActiveChange: function (_, dt) { setActive(dt); } })), true),
-      Card('Approval card', 'The agent asks before it acts.', h('div', { className: 'ax-center' }, h(A.ApprovalCard, { questions: questions }))),
-      Card('Donut chart', 'Spend by model, small parts grouped.', h('div', { className: 'ax-center' }, h(A.DonutChart, { label: 'Spend by model', data: models, size: 168, thickness: 20, legend: false, defaultActiveKey: 'reasoning', totalLabel: 'Spend', formatValue: function (x) { return '$' + x.toLocaleString('en-US'); } }))),
-      Card('Number field', 'Bounded steppers that say so at the limit.', h(Seats)),
-      Card('Confirm morph', 'Ask, act and undo in place.', h('div', { className: 'ax-row' }, h(A.ConfirmMorph, { label: 'Delete preview', prompt: 'Delete preview pr-142?', onConfirm: function () { return wait(1100); }, onUndo: function () { return wait(700); } }))),
-      Card('Task rows', 'Long-running work as a live checklist.', h(A.TaskRows, { variant: 'List', rows: tasks }), false),
-      Card('Thinking', 'Reasoning traces that stay out of the way.', h('div', { className: 'ax-center' }, h(A.ThinkingState, { variant: 'Reasoning', rows: [{ primary: 'Weekly visitors for capydb.dev start on Monday, so the chart should too.' }, { primary: 'notdocs.dev and capydb.dev share one Entrolytics board; I will compare them side by side.' }] }))),
-      Card('Sparkline', 'A trend and its delta in one row.', h('div', { className: 'ax-panel' }, h(A.Sparkline, { label: 'Pageviews, notdocs.dev', value: '48.9K', change: '+18.7%', data: mrr, labels: labels, formatValue: function (x) { return x.toFixed(1) + 'K'; } }))));
-  }
+      function Seats() {
+        var s = useState(12),
+          n = s[0],
+          set = s[1];
+        return h(
+          "div",
+          { className: "ax-center" },
+          h(A.NumberField, {
+            label: "Seats",
+            value: n,
+            onValueChange: set,
+            min: 1,
+            max: 50,
+            suffix: function (x) {
+              return x === 1 ? " seat" : " seats";
+            },
+          }),
+        );
+      }
+      function Live() {
+        var a = useState(null),
+          active = a[0],
+          setActive = a[1];
+        var total = chart.reduce(function (s, p) {
+          return s + p.values.signups;
+        }, 0);
+        return h(
+          "div",
+          { className: "ax-grid" },
+          Card(
+            "Line chart",
+            "Hover to scrub; the headline follows the crosshair.",
+            h(
+              "div",
+              { className: "ax-panel" },
+              h("span", { className: "ax-kicker" }, active ? active.label : "Visitors to capydb.dev, last 30 days"),
+              h("span", { className: "ax-fig" }, (active ? active.values.signups : total).toLocaleString("en-US")),
+              h(A.LineChart, {
+                label: "Daily visitors to capydb.dev",
+                data: chart,
+                series: [
+                  { key: "signups", label: "Visitors" },
+                  { key: "previous", label: "Previous period", dashed: true },
+                ],
+                unit: "visitors",
+                height: 150,
+                legend: false,
+                onActiveChange: function (_, dt) {
+                  setActive(dt);
+                },
+              }),
+            ),
+            true,
+          ),
+          Card(
+            "Approval card",
+            "The agent asks before it acts.",
+            h("div", { className: "ax-center" }, h(A.ApprovalCard, { questions: questions })),
+          ),
+          Card(
+            "Donut chart",
+            "Spend by model, small parts grouped.",
+            h(
+              "div",
+              { className: "ax-center" },
+              h(A.DonutChart, {
+                label: "Spend by model",
+                data: models,
+                size: 168,
+                thickness: 20,
+                legend: false,
+                defaultActiveKey: "reasoning",
+                totalLabel: "Spend",
+                formatValue: function (x) {
+                  return "$" + x.toLocaleString("en-US");
+                },
+              }),
+            ),
+          ),
+          Card("Number field", "Bounded steppers that say so at the limit.", h(Seats)),
+          Card(
+            "Confirm morph",
+            "Ask, act and undo in place.",
+            h(
+              "div",
+              { className: "ax-row" },
+              h(A.ConfirmMorph, {
+                label: "Delete preview",
+                prompt: "Delete preview pr-142?",
+                onConfirm: function () {
+                  return wait(1100);
+                },
+                onUndo: function () {
+                  return wait(700);
+                },
+              }),
+            ),
+          ),
+          Card(
+            "Task rows",
+            "Long-running work as a live checklist.",
+            h(A.TaskRows, { variant: "List", rows: tasks }),
+            false,
+          ),
+          Card(
+            "Thinking",
+            "Reasoning traces that stay out of the way.",
+            h(
+              "div",
+              { className: "ax-center" },
+              h(A.ThinkingState, {
+                variant: "Reasoning",
+                rows: [
+                  { primary: "Weekly visitors for capydb.dev start on Monday, so the chart should too." },
+                  {
+                    primary:
+                      "notdocs.dev and capydb.dev share one Entrolytics board; I will compare them side by side.",
+                  },
+                ],
+              }),
+            ),
+          ),
+          Card(
+            "Sparkline",
+            "A trend and its delta in one row.",
+            h(
+              "div",
+              { className: "ax-panel" },
+              h(A.Sparkline, {
+                label: "Pageviews, notdocs.dev",
+                value: "48.9K",
+                change: "+18.7%",
+                data: mrr,
+                labels: labels,
+                formatValue: function (x) {
+                  return x.toFixed(1) + "K";
+                },
+              }),
+            ),
+          ),
+        );
+      }
 
-  var TITLE_VARIANTS = ['blur', 'word', 'line', 'wipe'];
-  function TextDemo() {
-    var s = useState('blur'), v = s[0], set = s[1];
-    return h('div', { className: 'ax-text' },
-      h('div', null, h('h3', null, 'Titles that arrive as you scroll'), h('p', null, 'Four reveal styles, each with a reduced-motion path. Pick one per page and keep it.'),
-        h(A.SegmentedControl, { label: 'Reveal style', options: TITLE_VARIANTS.map(function (t) { return { value: t, label: t }; }), value: v, onValueChange: set })),
-      h('div', { className: 'ax-titlebox' }, h(A.InViewTitle, { key: v, className: 'ax-title', variant: v, text: 'Make every word count' })));
-  }
+      var TITLE_VARIANTS = ["blur", "word", "line", "wipe"];
+      function TextDemo() {
+        var s = useState("blur"),
+          v = s[0],
+          set = s[1];
+        return h(
+          "div",
+          { className: "ax-text" },
+          h(
+            "div",
+            null,
+            h("h3", null, "Titles that arrive as you scroll"),
+            h("p", null, "Four reveal styles, each with a reduced-motion path. Pick one per page and keep it."),
+            h(A.SegmentedControl, {
+              label: "Reveal style",
+              options: TITLE_VARIANTS.map(function (t) {
+                return { value: t, label: t };
+              }),
+              value: v,
+              onValueChange: set,
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-titlebox" },
+            h(A.InViewTitle, { key: v, className: "ax-title", variant: v, text: "Make every word count" }),
+          ),
+        );
+      }
 
-  var faq = [
-    { question: 'How do I add a component?', answer: 'Run the shadcn CLI with the component\'s registry URL. The foundation (tokens, fonts, focus rules) comes along the first time.', category: 'Getting started' },
-    { question: 'Can AI tools build with Iris UI?', answer: 'Yes. The brand book, tokens and per-component guidelines are written for agents to read before they build.', category: 'AI' },
-    { question: 'What is the difference between components and blocks?', answer: 'A component does one job. A block combines several into a complete section, such as a header, a pricing table or a sign-in flow.', category: 'Getting started' },
-    { question: 'Does motion respect reduced-motion settings?', answer: 'Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.', category: 'Accessibility' }
-  ];
+      var faq = [
+        {
+          question: "How do I add a component?",
+          answer:
+            "Run the shadcn CLI with the component's registry URL. The foundation (tokens, fonts, focus rules) comes along the first time.",
+          category: "Getting started",
+        },
+        {
+          question: "Can AI tools build with Iris UI?",
+          answer:
+            "Yes. The brand book, tokens and per-component guidelines are written for agents to read before they build.",
+          category: "AI",
+        },
+        {
+          question: "What is the difference between components and blocks?",
+          answer:
+            "A component does one job. A block combines several into a complete section, such as a header, a pricing table or a sign-in flow.",
+          category: "Getting started",
+        },
+        {
+          question: "Does motion respect reduced-motion settings?",
+          answer:
+            "Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.",
+          category: "Accessibility",
+        },
+      ];
 
-  function Page() {
-    return h('div', null,
-      h(A.AnnouncementBar, { messages: [{ id: 'blocks', message: 'Iris UI: 164 components and blocks, one token set, installable with shadcn.', action: { label: 'Read the release notes', href: '#' } }] }),
-      h(A.SiteHeader, { variant: 'simple', sticky: false, brand: { name: 'Iris UI' }, items: [{ value: 'components', label: 'Components' }, { value: 'blocks', label: 'Blocks' }, { value: 'tokens', label: 'Tokens' }, { value: 'brand', label: 'Brand book' }, { value: 'changelog', label: 'Changelog' }], current: 'components', secondaryAction: { label: 'Sign in' }, primaryAction: { label: 'Explore components' } }),
-      h(A.HeroSection, { variant: 'centered', title: 'The interface kit your AI product can grow into', description: 'Agent states, data and forms, overlays and full page blocks: 164 pieces on one calm token set, in light and dark.', announcement: { label: 'New: landing page blocks' }, primaryAction: { label: 'Explore components', doneLabel: 'Opening' }, secondaryAction: { label: 'Read the brand book', doneLabel: 'Opening' }, meta: ['React 19', 'Light and dark', 'Reduced motion'] }),
-      h('div', { className: 'ax-wrap' },
-        h('section', { className: 'ax-sec' }, SecHead('Every example is live', 'Open the menus, scrub the chart, confirm a delete. Nothing here is a recording.'), h(Live), h('a', { className: 'ax-more', href: '#' }, 'Browse all components', arrow)),
-        h('section', { className: 'ax-sec' }, SecHead('Components, then complete blocks', 'Components each do one job. Blocks put them together into sections you can ship: numbers that move, sign-in flows, pricing and FAQ.'),
-          h('div', { className: 'ax-counters' },
-            h('div', { className: 'ax-panel' }, h(A.AnimatedCounter, { value: 48210, label: 'Entrolytics events today', animateOnView: true })),
-            h('div', { className: 'ax-panel' }, h(A.AnimatedCounter, { value: 308, suffix: ' ms', label: 'CapyDB wake time, p50' })),
-            h('div', { className: 'ax-panel' }, h(A.AnimatedCounter, { value: 91, suffix: '%', label: 'OpsisID approval rate' })))),
-        h('section', { className: 'ax-sec' }, h(TextDemo))),
-      h('div', { className: 'ax-gap' }),
-      h(A.FaqSection, { variant: 'accordion', title: 'Good questions', description: 'What teams ask before they build their first screen.', items: faq, contact: { label: 'Still have a question?', description: 'Open an issue or write to the team.' } }),
-      h(A.CtaSection, { variant: 'centered', title: 'Start with one component', description: 'Try it in its card, read its guidelines, then drop it into your product.', primaryAction: { label: 'Explore components', confirmedLabel: 'Opening' }, secondaryAction: null, note: 'Free and MIT licensed', faces: [] }),
-      h(A.SiteFooter, { variant: 'columns', brand: { name: 'Iris UI' }, tagline: 'Interface pieces for products that think out loud.', year: 2026,
-        columns: [{ title: 'Library', links: [{ label: 'Components' }, { label: 'Blocks' }, { label: 'Tokens' }, { label: 'Changelog' }] }, { title: 'Guides', links: [{ label: 'Brand book' }, { label: 'Theming' }, { label: 'Motion' }] }, { title: 'Community', links: [{ label: 'Discussions', external: true }, { label: 'Issues', external: true }] }],
-        legal: [{ label: 'License' }, { label: 'Privacy' }], socials: [], status: null, newsletter: null }));
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Page));
-</script>
-</body>
+      function Page() {
+        return h(
+          "div",
+          null,
+          h(A.AnnouncementBar, {
+            messages: [
+              {
+                id: "blocks",
+                message: "Iris UI: 164 components and blocks, one token set, installable with shadcn.",
+                action: { label: "Read the release notes", href: "#" },
+              },
+            ],
+          }),
+          h(A.SiteHeader, {
+            variant: "simple",
+            sticky: false,
+            brand: { name: "Iris UI" },
+            items: [
+              { value: "components", label: "Components" },
+              { value: "blocks", label: "Blocks" },
+              { value: "tokens", label: "Tokens" },
+              { value: "brand", label: "Brand book" },
+              { value: "changelog", label: "Changelog" },
+            ],
+            current: "components",
+            secondaryAction: { label: "Sign in" },
+            primaryAction: { label: "Explore components" },
+          }),
+          h(A.HeroSection, {
+            variant: "centered",
+            title: "The interface kit your AI product can grow into",
+            description:
+              "Agent states, data and forms, overlays and full page blocks: 164 pieces on one calm token set, in light and dark.",
+            announcement: { label: "New: landing page blocks" },
+            primaryAction: { label: "Explore components", doneLabel: "Opening" },
+            secondaryAction: { label: "Read the brand book", doneLabel: "Opening" },
+            meta: ["React 19", "Light and dark", "Reduced motion"],
+          }),
+          h(
+            "div",
+            { className: "ax-wrap" },
+            h(
+              "section",
+              { className: "ax-sec" },
+              SecHead(
+                "Every example is live",
+                "Open the menus, scrub the chart, confirm a delete. Nothing here is a recording.",
+              ),
+              h(Live),
+              h("a", { className: "ax-more", href: "#" }, "Browse all components", arrow),
+            ),
+            h(
+              "section",
+              { className: "ax-sec" },
+              SecHead(
+                "Components, then complete blocks",
+                "Components each do one job. Blocks put them together into sections you can ship: numbers that move, sign-in flows, pricing and FAQ.",
+              ),
+              h(
+                "div",
+                { className: "ax-counters" },
+                h(
+                  "div",
+                  { className: "ax-panel" },
+                  h(A.AnimatedCounter, { value: 48210, label: "Entrolytics events today", animateOnView: true }),
+                ),
+                h(
+                  "div",
+                  { className: "ax-panel" },
+                  h(A.AnimatedCounter, { value: 308, suffix: " ms", label: "CapyDB wake time, p50" }),
+                ),
+                h(
+                  "div",
+                  { className: "ax-panel" },
+                  h(A.AnimatedCounter, { value: 91, suffix: "%", label: "OpsisID approval rate" }),
+                ),
+              ),
+            ),
+            h("section", { className: "ax-sec" }, h(TextDemo)),
+          ),
+          h("div", { className: "ax-gap" }),
+          h(A.FaqSection, {
+            variant: "accordion",
+            title: "Good questions",
+            description: "What teams ask before they build their first screen.",
+            items: faq,
+            contact: { label: "Still have a question?", description: "Open an issue or write to the team." },
+          }),
+          h(A.CtaSection, {
+            variant: "centered",
+            title: "Start with one component",
+            description: "Try it in its card, read its guidelines, then drop it into your product.",
+            primaryAction: { label: "Explore components", confirmedLabel: "Opening" },
+            secondaryAction: null,
+            note: "Free and MIT licensed",
+            faces: [],
+          }),
+          h(A.SiteFooter, {
+            variant: "columns",
+            brand: { name: "Iris UI" },
+            tagline: "Interface pieces for products that think out loud.",
+            year: 2026,
+            columns: [
+              {
+                title: "Library",
+                links: [{ label: "Components" }, { label: "Blocks" }, { label: "Tokens" }, { label: "Changelog" }],
+              },
+              { title: "Guides", links: [{ label: "Brand book" }, { label: "Theming" }, { label: "Motion" }] },
+              {
+                title: "Community",
+                links: [
+                  { label: "Discussions", external: true },
+                  { label: "Issues", external: true },
+                ],
+              },
+            ],
+            legal: [{ label: "License" }, { label: "Privacy" }],
+            socials: [],
+            status: null,
+            newsletter: null,
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Page));
+    </script>
+  </body>
 </html>

@@ -1,66 +1,135 @@
 <!-- @dsCard group="AI interface" height=370 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>RecommendationCard — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  <head>
+    <meta charset="utf-8" />
+    <title>RecommendationCard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        background: var(--canvas);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-hairline);
+        padding: var(--space-6);
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useEffect = React.useEffect,
+        useRef = React.useRef;
 
-  // A notdocs organization that needs a fourth seat.
-  var options = [
-    {
-      key: 'team',
-      body: h(React.Fragment, null, 'Add ', h(A.EntityChip, { name: 'Nefeli Kontou', color: 'var(--accent)', monogram: 'NK' }), ' as a fourth seat on Team for ', h(A.ValuePill, { tone: 'green' }, '€39/month')),
-      short: 'Team plan · €39/month',
-      signal: 3, tone: 'var(--green)', label: 'High confidence', cta: 'Accept', ctaVariant: 'accent'
-    },
-    {
-      key: 'solo',
-      body: h(React.Fragment, null, 'Stay on ', h(A.ValuePill, null, 'Solo'), ' and free a seat before inviting anyone.'),
-      short: 'Stay on Solo, free a seat',
-      signal: 2, tone: 'var(--orange)', label: 'Needs review', cta: 'Configure', ctaVariant: 'primary'
-    },
-    {
-      key: 'later',
-      body: h(React.Fragment, null, 'Keep ', h('span', { style: { fontWeight: 500, color: 'var(--ink)' } }, 'three seats'), ' and revisit next month.'),
-      short: 'Revisit next month',
-      signal: 0, tone: 'var(--ink-3)', label: 'No signal', cta: 'Keep Solo', ctaVariant: 'primary'
-    }
-  ];
-  var labels = { title: 'Want me to move this organization to Team?' };
+      // A notdocs organization that needs a fourth seat.
+      var options = [
+        {
+          key: "team",
+          body: h(
+            React.Fragment,
+            null,
+            "Add ",
+            h(A.EntityChip, { name: "Nefeli Kontou", color: "var(--accent)", monogram: "NK" }),
+            " as a fourth seat on Team for ",
+            h(A.ValuePill, { tone: "green" }, "€39/month"),
+          ),
+          short: "Team plan · €39/month",
+          signal: 3,
+          tone: "var(--green)",
+          label: "High confidence",
+          cta: "Accept",
+          ctaVariant: "accent",
+        },
+        {
+          key: "solo",
+          body: h(
+            React.Fragment,
+            null,
+            "Stay on ",
+            h(A.ValuePill, null, "Solo"),
+            " and free a seat before inviting anyone.",
+          ),
+          short: "Stay on Solo, free a seat",
+          signal: 2,
+          tone: "var(--orange)",
+          label: "Needs review",
+          cta: "Configure",
+          ctaVariant: "primary",
+        },
+        {
+          key: "later",
+          body: h(
+            React.Fragment,
+            null,
+            "Keep ",
+            h("span", { style: { fontWeight: 500, color: "var(--ink)" } }, "three seats"),
+            " and revisit next month.",
+          ),
+          short: "Revisit next month",
+          signal: 0,
+          tone: "var(--ink-3)",
+          label: "No signal",
+          cta: "Keep Solo",
+          ctaVariant: "primary",
+        },
+      ];
+      var labels = { title: "Want me to move this organization to Team?" };
 
-  // Second instance: press Alternatives once mounted to open the drawer.
-  function Open() {
-    var ref = useRef(null);
-    useEffect(function () {
-      var btn = ref.current ? ref.current.querySelector('button[aria-expanded]') : null;
-      if (btn) btn.click();
-    }, []);
-    return h('div', { ref: ref, style: { width: '100%', display: 'flex', justifyContent: 'center' } }, h(A.RecommendationCard, { options: options, labels: labels }));
-  }
+      // Second instance: press Alternatives once mounted to open the drawer.
+      function Open() {
+        var ref = useRef(null);
+        useEffect(function () {
+          var btn = ref.current ? ref.current.querySelector("button[aria-expanded]") : null;
+          if (btn) btn.click();
+        }, []);
+        return h(
+          "div",
+          { ref: ref, style: { width: "100%", display: "flex", justifyContent: "center" } },
+          h(A.RecommendationCard, { options: options, labels: labels }),
+        );
+      }
 
-  function Cell(label, child) {
-    return h('div', { className: 'ax-cell' },
-      h('div', { className: 'ax-label' }, label),
-      h('div', { className: 'ax-frame' }, child));
-  }
+      function Cell(label, child) {
+        return h(
+          "div",
+          { className: "ax-cell" },
+          h("div", { className: "ax-label" }, label),
+          h("div", { className: "ax-frame" }, child),
+        );
+      }
 
-  function Demo() {
-    return h(React.Fragment, null,
-      Cell('Recommendation with confidence meter', h(A.RecommendationCard, { options: options, labels: labels })),
-      Cell('Alternatives drawer open', h(Open))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          Cell("Recommendation with confidence meter", h(A.RecommendationCard, { options: options, labels: labels })),
+          Cell("Alternatives drawer open", h(Open)),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

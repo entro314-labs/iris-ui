@@ -1,6 +1,16 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion } from "motion/react";
 import type { Transition, Variants } from "motion/react";
@@ -87,14 +97,20 @@ export interface CookieConsentProps {
 }
 
 export const defaultCookieCategories: CookieCategory[] = [
-  { id: "necessary", label: "Strictly necessary", description: "Sign-in, security, and your cart. The site can't work without these.", required: true },
+  {
+    id: "necessary",
+    label: "Strictly necessary",
+    description: "Sign-in, security, and your cart. The site can't work without these.",
+    required: true,
+  },
   { id: "preferences", label: "Preferences", description: "Remember your language, region, and display settings." },
   { id: "analytics", label: "Analytics", description: "Count visits and see which pages help, only in aggregate." },
   { id: "marketing", label: "Marketing", description: "Measure campaigns and show relevant ads on other sites." },
 ];
 
 const defaultLabels: CookieConsentLabels = {
-  message: "We use essential cookies to run this site. With your OK, we'd also use optional ones to remember settings and learn what helps.",
+  message:
+    "We use essential cookies to run this site. With your OK, we'd also use optional ones to remember settings and learn what helps.",
   customize: "Customize",
   acceptAll: "Accept all",
   rejectAll: "Reject all",
@@ -124,7 +140,9 @@ function writeCookieConsent(storageKey: string, stored: StoredCookieConsent | nu
   try {
     if (stored) window.localStorage.setItem(storageKey, JSON.stringify(stored));
     else window.localStorage.removeItem(storageKey);
-  } catch { /* Storage can be blocked; the callback still reports the choice. */ }
+  } catch {
+    /* Storage can be blocked; the callback still reports the choice. */
+  }
 }
 
 type Mode = "bar" | "panel" | "chip";
@@ -133,25 +151,78 @@ const enter = [...motionTokens.ease.enter] as Bezier;
 const standard = [...motionTokens.ease.standard] as Bezier;
 /** Duration springs restated as stiffness and damping, so a retarget mid-flight keeps its velocity. */
 const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = 2 * Math.PI / (visualDuration * 1.2);
+  const root = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
 };
-const GROW = physical(.46, 0), SHRINK = physical(.38, 0);
-const BAR_MAX = 660, PANEL_MAX = 420, CHIP = 44, STACK_BELOW = 560;
+const GROW = physical(0.46, 0),
+  SHRINK = physical(0.38, 0);
+const BAR_MAX = 660,
+  PANEL_MAX = 420,
+  CHIP = 44,
+  STACK_BELOW = 560;
 
 const subscribe = () => () => {};
-function useHydrated() { return useSyncExternalStore(subscribe, () => true, () => false); }
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
 
 const faceVariants: Variants = {
   hidden: { opacity: 0, y: 10, filter: `blur(${motionTokens.blur.soft}px)` },
-  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { y: physical(.42, 0), opacity: { duration: .22, ease: enter, delay: .04 }, filter: { duration: .26, ease: enter, delay: .04 } } },
-  gone: { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: .12, ease: standard } },
+  shown: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: {
+      y: physical(0.42, 0),
+      opacity: { duration: 0.22, ease: enter, delay: 0.04 },
+      filter: { duration: 0.26, ease: enter, delay: 0.04 },
+    },
+  },
+  gone: {
+    opacity: 0,
+    y: 4,
+    filter: `blur(${motionTokens.blur.soft}px)`,
+    transition: { duration: 0.12, ease: standard },
+  },
 };
-const fadeVariants: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: .16 } }, gone: { opacity: 0, transition: { duration: .1 } } };
+const fadeVariants: Variants = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: 0.16 } },
+  gone: { opacity: 0, transition: { duration: 0.1 } },
+};
 
 /** A face reports its natural height while it is current, then goes inert as it leaves. It is pinned to the side the surface is placed on, so a
  *  centered bar and panel cross-fade in place instead of the incoming face sliding in from the surface's left edge. */
-function Face({ id, width, side, reduced, focusOnMount, onSize, className, children, ...rest }: { id: Mode; width: number; side: "left" | "right" | "center"; reduced: boolean; focusOnMount: boolean; onSize: (id: Mode, height: number) => void; className?: string; children: ReactNode; role?: string; "aria-modal"?: boolean; "aria-labelledby"?: string; "aria-describedby"?: string; "aria-label"?: string; onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void }) {
+function Face({
+  id,
+  width,
+  side,
+  reduced,
+  focusOnMount,
+  onSize,
+  className,
+  children,
+  ...rest
+}: {
+  id: Mode;
+  width: number;
+  side: "left" | "right" | "center";
+  reduced: boolean;
+  focusOnMount: boolean;
+  onSize: (id: Mode, height: number) => void;
+  className?: string;
+  children: ReactNode;
+  role?: string;
+  "aria-modal"?: boolean;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-label"?: string;
+  onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const present = useIsPresent();
   useLayoutEffect(() => {
@@ -168,20 +239,56 @@ function Face({ id, width, side, reduced, focusOnMount, onSize, className, child
     if (!focusOnMount) return;
     ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true });
   }, [focusOnMount]);
-  return <motion.div {...rest} ref={ref} className={cn("absolute bottom-0 left-0 box-border data-[side=center]:left-1/2 data-[side=center]:-translate-x-1/2 data-[side=right]:right-0 data-[side=right]:left-auto inert:pointer-events-none", className)} style={{ width }} data-face={id} data-side={side}
-    variants={reduced ? fadeVariants : faceVariants} initial="hidden" animate="shown" exit="gone" inert={!present || undefined}>{children}</motion.div>;
+  return (
+    <motion.div
+      {...rest}
+      ref={ref}
+      className={cn(
+        "absolute bottom-0 left-0 box-border data-[side=center]:left-1/2 data-[side=center]:-translate-x-1/2 data-[side=right]:right-0 data-[side=right]:left-auto inert:pointer-events-none",
+        className,
+      )}
+      style={{ width }}
+      data-face={id}
+      data-side={side}
+      variants={reduced ? fadeVariants : faceVariants}
+      initial="hidden"
+      animate="shown"
+      exit="gone"
+      inert={!present || undefined}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
-export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>(function CookieConsent({
-  categories = defaultCookieCategories, value, defaultValue = null, onChange, storageKey, version = "1",
-  preferencesOpen, defaultPreferencesOpen = false, onPreferencesOpenChange, policy, position = "bottom", strategy = "fixed",
-  showReopenButton = true, reopenSide, labels: labelOverrides, className,
-}, ref) {
+export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>(function CookieConsent(
+  {
+    categories = defaultCookieCategories,
+    value,
+    defaultValue = null,
+    onChange,
+    storageKey,
+    version = "1",
+    preferencesOpen,
+    defaultPreferencesOpen = false,
+    onPreferencesOpenChange,
+    policy,
+    position = "bottom",
+    strategy = "fixed",
+    showReopenButton = true,
+    reopenSide,
+    labels: labelOverrides,
+    className,
+  },
+  ref,
+) {
   const labels = { ...defaultLabels, ...labelOverrides };
   const reduced = !!useReducedMotion();
   const hydrated = useHydrated();
   const uid = useId();
-  const titleId = `${uid}-title`, descriptionId = `${uid}-description`, messageId = `${uid}-message`;
+  const titleId = `${uid}-title`,
+    descriptionId = `${uid}-description`,
+    messageId = `${uid}-message`;
 
   /* The saved choice: controlled, or internal and seeded from storage once on the client. */
   const [internal, setInternal] = useState<CookieConsentValue | null>(defaultValue);
@@ -198,48 +305,84 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
 
   const [panelInternal, setPanelInternal] = useState(defaultPreferencesOpen);
   const panelOpen = preferencesOpen ?? panelInternal;
-  const setPanel = useCallback((next: boolean) => {
-    if (preferencesOpen === undefined) setPanelInternal(next);
-    onPreferencesOpenChange?.(next);
-  }, [onPreferencesOpenChange, preferencesOpen]);
+  const setPanel = useCallback(
+    (next: boolean) => {
+      if (preferencesOpen === undefined) setPanelInternal(next);
+      onPreferencesOpenChange?.(next);
+    },
+    [onPreferencesOpenChange, preferencesOpen],
+  );
 
-  const baseline = useCallback((from: CookieConsentValue | null) => Object.fromEntries(categories.map(category => [category.id, category.required ? true : from?.[category.id] ?? category.defaultEnabled ?? false])), [categories]);
+  const baseline = useCallback(
+    (from: CookieConsentValue | null) =>
+      Object.fromEntries(
+        categories.map((category) => [
+          category.id,
+          category.required ? true : (from?.[category.id] ?? category.defaultEnabled ?? false),
+        ]),
+      ),
+    [categories],
+  );
   const [draft, setDraft] = useState<CookieConsentValue>(() => baseline(consent));
   const [focusTarget, setFocusTarget] = useState<Mode | null>(null);
 
-  const mode: Mode | null = !hydrated || !loaded ? null : panelOpen ? "panel" : !decided ? "bar" : showReopenButton ? "chip" : null;
+  const mode: Mode | null =
+    !hydrated || !loaded ? null : panelOpen ? "panel" : !decided ? "bar" : showReopenButton ? "chip" : null;
 
-  const openPanel = useCallback((focus = true) => {
-    setDraft(baseline(consent));
-    setFocusTarget(focus ? "panel" : null);
-    setPanel(true);
-  }, [baseline, consent, setPanel]);
+  const openPanel = useCallback(
+    (focus = true) => {
+      setDraft(baseline(consent));
+      setFocusTarget(focus ? "panel" : null);
+      setPanel(true);
+    },
+    [baseline, consent, setPanel],
+  );
 
-  const closePanel = useCallback((focus = true) => {
-    setFocusTarget(focus ? (decided ? "chip" : "bar") : null);
-    setPanel(false);
-  }, [decided, setPanel]);
+  const closePanel = useCallback(
+    (focus = true) => {
+      setFocusTarget(focus ? (decided ? "chip" : "bar") : null);
+      setPanel(false);
+    },
+    [decided, setPanel],
+  );
 
-  const commit = useCallback((next: CookieConsentValue | null, action: CookieConsentAction) => {
-    const updatedAt = new Date();
-    if (value === undefined) setInternal(next);
-    if (storageKey) writeCookieConsent(storageKey, next ? { value: next, version, updatedAt: updatedAt.toISOString() } : null);
-    onChange?.(next, { action, updatedAt });
-  }, [onChange, storageKey, value, version]);
+  const commit = useCallback(
+    (next: CookieConsentValue | null, action: CookieConsentAction) => {
+      const updatedAt = new Date();
+      if (value === undefined) setInternal(next);
+      if (storageKey)
+        writeCookieConsent(storageKey, next ? { value: next, version, updatedAt: updatedAt.toISOString() } : null);
+      onChange?.(next, { action, updatedAt });
+    },
+    [onChange, storageKey, value, version],
+  );
 
   const choose = (action: "accept-all" | "reject-all" | "save") => {
-    const next = action === "save" ? { ...draft } : Object.fromEntries(categories.map(category => [category.id, category.required ? true : action === "accept-all"]));
+    const next =
+      action === "save"
+        ? { ...draft }
+        : Object.fromEntries(
+            categories.map((category) => [category.id, category.required ? true : action === "accept-all"]),
+          );
     // Keep focus on the page: the choice folds the surface into its reopen button, which takes focus when it exists.
     setFocusTarget(showReopenButton ? "chip" : null);
     commit(next, action);
     if (panelOpen) setPanel(false);
   };
 
-  useImperativeHandle(ref, () => ({
-    openPreferences: () => openPanel(true),
-    closePreferences: () => closePanel(false),
-    reset: () => { setPanel(false); setFocusTarget(null); commit(null, "reset"); },
-  }), [closePanel, commit, openPanel, setPanel]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      openPreferences: () => openPanel(true),
+      closePreferences: () => closePanel(false),
+      reset: () => {
+        setPanel(false);
+        setFocusTarget(null);
+        commit(null, "reset");
+      },
+    }),
+    [closePanel, commit, openPanel, setPanel],
+  );
 
   /* Geometry. The layer is measured; each face gets an explicit width, reports its height, and the surface springs to it. */
   const layerRef = useRef<HTMLDivElement>(null);
@@ -258,34 +401,53 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
   const align = position === "bottom-left" ? "left" : position === "bottom-right" ? "right" : "center";
   const chipSide = reopenSide ?? (align === "right" ? "right" : "left");
   const widths = { bar: Math.min(layerWidth, BAR_MAX), panel: Math.min(layerWidth, PANEL_MAX), chip: CHIP };
-  const place = (width: number, side: "left" | "right" | "center") => side === "left" ? 0 : side === "right" ? layerWidth - width : (layerWidth - width) / 2;
+  const place = (width: number, side: "left" | "right" | "center") =>
+    side === "left" ? 0 : side === "right" ? layerWidth - width : (layerWidth - width) / 2;
   // Reopened preferences grow out of the corner button, so the panel opens on its side once a choice exists.
   const panelSide = decided && showReopenButton ? chipSide : align;
 
-  const x = useMotionValue(0), width = useMotionValue(0), height = useMotionValue(0), radius = useMotionValue(22);
+  const x = useMotionValue(0),
+    width = useMotionValue(0),
+    height = useMotionValue(0),
+    radius = useMotionValue(22);
   const heights = useRef<Record<Mode, number>>({ bar: 0, panel: 0, chip: CHIP });
   const shape = useRef({ w: 0, h: 0, ready: false });
   const [tick, setTick] = useState(0);
   const onSize = useCallback((id: Mode, h: number) => {
     if (heights.current[id] === h) return;
     heights.current[id] = h;
-    setTick(count => count + 1);
+    setTick((count) => count + 1);
   }, []);
 
   useLayoutEffect(() => {
-    if (!mode || !layerWidth) { shape.current.ready = false; return; }
-    const w = widths[mode], h = mode === "chip" ? CHIP : heights.current[mode];
+    if (!mode || !layerWidth) {
+      shape.current.ready = false;
+      return;
+    }
+    const w = widths[mode],
+      h = mode === "chip" ? CHIP : heights.current[mode];
     if (!h) return;
-    const next = { x: place(w, mode === "chip" ? chipSide : mode === "panel" ? panelSide : align), w, h, r: mode === "chip" ? CHIP / 2 : mode === "panel" ? 26 : 22 };
+    const next = {
+      x: place(w, mode === "chip" ? chipSide : mode === "panel" ? panelSide : align),
+      w,
+      h,
+      r: mode === "chip" ? CHIP / 2 : mode === "panel" ? 26 : 22,
+    };
     if (!shape.current.ready || reduced) {
-      x.jump(next.x); width.jump(next.w); height.jump(next.h); radius.jump(next.r);
+      x.jump(next.x);
+      width.jump(next.w);
+      height.jump(next.h);
+      radius.jump(next.r);
       shape.current = { w: next.w, h: next.h, ready: true };
       return;
     }
     const transition = next.w * next.h >= shape.current.w * shape.current.h ? GROW : SHRINK;
     shape.current = { w: next.w, h: next.h, ready: true };
-    animate(x, next.x, transition); animate(width, next.w, transition); animate(height, next.h, transition); animate(radius, next.r, transition);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    animate(x, next.x, transition);
+    animate(width, next.w, transition);
+    animate(height, next.h, transition);
+    animate(radius, next.r, transition);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, layerWidth, tick, reduced, align, chipSide, panelSide]);
 
   const onPanelKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -294,70 +456,232 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
     closePanel(true);
   };
 
-  const policyLink = policy ? policy.href
-    ? <a className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none" href={policy.href} onClick={policy.onClick}>{policy.label}</a>
-    : <button type="button" className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none" onClick={policy.onClick}>{policy.label}</button> : null;
-  const optional = categories.filter(category => !category.required);
-  const allowedCount = optional.filter(category => draft[category.id]).length;
+  const policyLink = policy ? (
+    policy.href ? (
+      <a
+        className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
+        href={policy.href}
+        onClick={policy.onClick}
+      >
+        {policy.label}
+      </a>
+    ) : (
+      <button
+        type="button"
+        className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
+        onClick={policy.onClick}
+      >
+        {policy.label}
+      </button>
+    )
+  ) : null;
+  const optional = categories.filter((category) => !category.required);
+  const allowedCount = optional.filter((category) => draft[category.id]).length;
 
-  return <div ref={layerRef} className={cn("pointer-events-none fixed right-4 bottom-4 left-4 z-60 h-0 font-body tracking-body", strategy === "absolute" && "absolute z-5", className)} data-position={position}>
-    <AnimatePresence>
-      {mode ? <motion.div key="surface" className="pointer-events-auto absolute bottom-0 left-0 origin-bottom overflow-hidden bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-floating)] will-change-[transform,width,height]" style={{ x, width, height, borderRadius: radius }}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: .98 }}
-        animate={{ opacity: 1, y: 0, scale: 1, transition: reduced ? { duration: .16 } : { y: physical(.5, 0), scale: physical(.5, 0), opacity: { duration: .24, ease: enter } } }}
-        exit={reduced ? { opacity: 0, transition: { duration: .12 } } : { opacity: 0, y: 12, scale: .96, transition: { duration: .18, ease: standard } }}>
-        <AnimatePresence initial={false}>
-          {mode === "bar" ? <Face key="bar" id="bar" width={widths.bar} side={align} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "bar"}
-            className="@container py-2.5 pr-2.5 pl-[18px]" role="dialog" aria-modal={false} aria-label={labels.preferencesTitle} aria-describedby={messageId}>
-            <div className="group/inner flex items-center gap-4 data-stack:flex-col data-stack:items-stretch data-stack:gap-3 data-stack:pt-1.5 data-stack:pr-2" data-stack={widths.bar < STACK_BELOW || undefined}>
-              <p id={messageId} className="m-0 min-w-0 flex-[1_1_auto] text-(length:--text-sm) leading-body text-pretty text-ink-2">{labels.message}{policyLink ? <> {policyLink}</> : null}</p>
-              <div className="flex flex-none items-center gap-1.5 group-data-stack/inner:grid group-data-stack/inner:grid-cols-[auto_1fr_1fr] group-data-stack/inner:@max-[300px]:grid-cols-2 group-data-stack/inner:@max-[300px]:[&>:first-child]:order-1 group-data-stack/inner:@max-[300px]:[&>:first-child]:col-span-full">
-                <Button size="sm" variant="ghost" data-autofocus onClick={() => openPanel(true)}>{labels.customize}</Button>
-                <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>{labels.rejectAll}</Button>
-                <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>{labels.acceptAll}</Button>
-              </div>
-            </div>
-          </Face> : null}
-
-          {mode === "panel" ? <Face key="panel" id="panel" width={widths.panel} side={panelSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "panel"}
-            className="@container grid gap-3 p-[18px]" role="dialog" aria-modal={false} aria-labelledby={titleId} aria-describedby={descriptionId} onKeyDown={onPanelKeyDown}>
-            <div className="-mt-1 -mb-1.5 flex items-center justify-between gap-3">
-              <h2 id={titleId} className="m-0 text-(length:--text-base) leading-body font-medium" tabIndex={-1} data-autofocus>{labels.preferencesTitle}</h2>
-              <button type="button" className="-mr-2 inline-grid size-8 flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none" aria-label={labels.close} onClick={() => closePanel(true)}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-            </div>
-            <p id={descriptionId} className="m-0 text-(length:--text-sm) leading-body text-pretty text-ink-2">{labels.preferencesDescription}{policyLink ? <> {policyLink}</> : null}</p>
-            <ul className="-mx-1.5 my-0 grid max-h-[var(--cookie-consent-list-max,min(46vh,300px))] list-none overflow-y-auto overscroll-contain p-0 [scrollbar-width:thin]">
-              {categories.map(category => {
-                const switchId = `${uid}-${category.id}`, hintId = `${switchId}-hint`;
-                return <li key={category.id} className="flex items-center justify-between gap-4 border-t border-line-soft px-1.5 py-2.5 first:border-t-0">
-                  <div className="grid min-w-0 gap-0.5">
-                    <label htmlFor={category.required ? undefined : switchId} className="text-(length:--text-sm) leading-body font-medium text-ink [&[for]]:cursor-pointer">{category.label}</label>
-                    {category.description ? <p id={hintId} className="m-0 text-(length:--text-xs) leading-body text-ink-3">{category.description}</p> : null}
+  return (
+    <div
+      ref={layerRef}
+      className={cn(
+        "pointer-events-none fixed right-4 bottom-4 left-4 z-60 h-0 font-body tracking-body",
+        strategy === "absolute" && "absolute z-5",
+        className,
+      )}
+      data-position={position}
+    >
+      <AnimatePresence>
+        {mode ? (
+          <motion.div
+            key="surface"
+            className="pointer-events-auto absolute bottom-0 left-0 origin-bottom overflow-hidden bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-floating)] will-change-[transform,width,height]"
+            style={{ x, width, height, borderRadius: radius }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: reduced
+                ? { duration: 0.16 }
+                : { y: physical(0.5, 0), scale: physical(0.5, 0), opacity: { duration: 0.24, ease: enter } },
+            }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: { duration: 0.12 } }
+                : { opacity: 0, y: 12, scale: 0.96, transition: { duration: 0.18, ease: standard } }
+            }
+          >
+            <AnimatePresence initial={false}>
+              {mode === "bar" ? (
+                <Face
+                  key="bar"
+                  id="bar"
+                  width={widths.bar}
+                  side={align}
+                  reduced={reduced}
+                  onSize={onSize}
+                  focusOnMount={focusTarget === "bar"}
+                  className="@container py-2.5 pr-2.5 pl-[18px]"
+                  role="dialog"
+                  aria-modal={false}
+                  aria-label={labels.preferencesTitle}
+                  aria-describedby={messageId}
+                >
+                  <div
+                    className="group/inner flex items-center gap-4 data-stack:flex-col data-stack:items-stretch data-stack:gap-3 data-stack:pt-1.5 data-stack:pr-2"
+                    data-stack={widths.bar < STACK_BELOW || undefined}
+                  >
+                    <p
+                      id={messageId}
+                      className="m-0 min-w-0 flex-[1_1_auto] text-(length:--text-sm) leading-body text-pretty text-ink-2"
+                    >
+                      {labels.message}
+                      {policyLink ? <> {policyLink}</> : null}
+                    </p>
+                    <div className="flex flex-none items-center gap-1.5 group-data-stack/inner:grid group-data-stack/inner:grid-cols-[auto_1fr_1fr] group-data-stack/inner:@max-[300px]:grid-cols-2 group-data-stack/inner:@max-[300px]:[&>:first-child]:order-1 group-data-stack/inner:@max-[300px]:[&>:first-child]:col-span-full">
+                      <Button size="sm" variant="ghost" data-autofocus onClick={() => openPanel(true)}>
+                        {labels.customize}
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>
+                        {labels.rejectAll}
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>
+                        {labels.acceptAll}
+                      </Button>
+                    </div>
                   </div>
-                  {category.required
-                    ? <span className="flex-none text-(length:--text-xs) whitespace-nowrap text-ink-3">{labels.alwaysOn}</span>
-                    : <Switch id={switchId} aria-describedby={category.description ? hintId : undefined} checked={!!draft[category.id]}
-                      onCheckedChange={checked => setDraft(current => ({ ...current, [category.id]: checked }))} />}
-                </li>;
-              })}
-            </ul>
-            <div className="grid grid-cols-[1fr_1fr] gap-1.5 border-t border-line-soft pt-2 @min-[340px]:grid-cols-[auto_auto_1fr]">
-              <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>{labels.rejectAll}</Button>
-              <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>{labels.acceptAll}</Button>
-              <Button size="sm" variant="primary" className="col-span-full @min-[340px]:col-auto" onClick={() => choose("save")} aria-describedby={`${uid}-count`}>{labels.save}</Button>
-              <span id={`${uid}-count`} className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">{`${allowedCount} of ${optional.length} optional categories allowed`}</span>
-            </div>
-          </Face> : null}
+                </Face>
+              ) : null}
 
-          {mode === "chip" ? <Face key="chip" id="chip" width={CHIP} side={chipSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "chip"} className="h-11">
-            <button type="button" className="grid size-11 cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none" aria-label={labels.reopen} aria-haspopup="dialog" data-autofocus onClick={() => openPanel(true)}>
-              <Cookie size={20} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          </Face> : null}
-        </AnimatePresence>
-      </motion.div> : null}
-    </AnimatePresence>
-  </div>;
+              {mode === "panel" ? (
+                <Face
+                  key="panel"
+                  id="panel"
+                  width={widths.panel}
+                  side={panelSide}
+                  reduced={reduced}
+                  onSize={onSize}
+                  focusOnMount={focusTarget === "panel"}
+                  className="@container grid gap-3 p-[18px]"
+                  role="dialog"
+                  aria-modal={false}
+                  aria-labelledby={titleId}
+                  aria-describedby={descriptionId}
+                  onKeyDown={onPanelKeyDown}
+                >
+                  <div className="-mt-1 -mb-1.5 flex items-center justify-between gap-3">
+                    <h2
+                      id={titleId}
+                      className="m-0 text-(length:--text-base) leading-body font-medium"
+                      tabIndex={-1}
+                      data-autofocus
+                    >
+                      {labels.preferencesTitle}
+                    </h2>
+                    <button
+                      type="button"
+                      className="-mr-2 inline-grid size-8 flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
+                      aria-label={labels.close}
+                      onClick={() => closePanel(true)}
+                    >
+                      <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p id={descriptionId} className="m-0 text-(length:--text-sm) leading-body text-pretty text-ink-2">
+                    {labels.preferencesDescription}
+                    {policyLink ? <> {policyLink}</> : null}
+                  </p>
+                  <ul className="-mx-1.5 my-0 grid max-h-[var(--cookie-consent-list-max,min(46vh,300px))] list-none overflow-y-auto overscroll-contain p-0 [scrollbar-width:thin]">
+                    {categories.map((category) => {
+                      const switchId = `${uid}-${category.id}`,
+                        hintId = `${switchId}-hint`;
+                      return (
+                        <li
+                          key={category.id}
+                          className="flex items-center justify-between gap-4 border-t border-line-soft px-1.5 py-2.5 first:border-t-0"
+                        >
+                          <div className="grid min-w-0 gap-0.5">
+                            <label
+                              htmlFor={category.required ? undefined : switchId}
+                              className="text-(length:--text-sm) leading-body font-medium text-ink [&[for]]:cursor-pointer"
+                            >
+                              {category.label}
+                            </label>
+                            {category.description ? (
+                              <p id={hintId} className="m-0 text-(length:--text-xs) leading-body text-ink-3">
+                                {category.description}
+                              </p>
+                            ) : null}
+                          </div>
+                          {category.required ? (
+                            <span className="flex-none text-(length:--text-xs) whitespace-nowrap text-ink-3">
+                              {labels.alwaysOn}
+                            </span>
+                          ) : (
+                            <Switch
+                              id={switchId}
+                              aria-describedby={category.description ? hintId : undefined}
+                              checked={!!draft[category.id]}
+                              onCheckedChange={(checked) =>
+                                setDraft((current) => ({ ...current, [category.id]: checked }))
+                              }
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="grid grid-cols-[1fr_1fr] gap-1.5 border-t border-line-soft pt-2 @min-[340px]:grid-cols-[auto_auto_1fr]">
+                    <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>
+                      {labels.rejectAll}
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>
+                      {labels.acceptAll}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      className="col-span-full @min-[340px]:col-auto"
+                      onClick={() => choose("save")}
+                      aria-describedby={`${uid}-count`}
+                    >
+                      {labels.save}
+                    </Button>
+                    <span
+                      id={`${uid}-count`}
+                      className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+                    >{`${allowedCount} of ${optional.length} optional categories allowed`}</span>
+                  </div>
+                </Face>
+              ) : null}
+
+              {mode === "chip" ? (
+                <Face
+                  key="chip"
+                  id="chip"
+                  width={CHIP}
+                  side={chipSide}
+                  reduced={reduced}
+                  onSize={onSize}
+                  focusOnMount={focusTarget === "chip"}
+                  className="h-11"
+                >
+                  <button
+                    type="button"
+                    className="grid size-11 cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none"
+                    aria-label={labels.reopen}
+                    aria-haspopup="dialog"
+                    data-autofocus
+                    onClick={() => openPanel(true)}
+                  >
+                    <Cookie size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </Face>
+              ) : null}
+            </AnimatePresence>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
 });
 
 export default CookieConsent;

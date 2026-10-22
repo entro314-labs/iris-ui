@@ -1,6 +1,18 @@
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type PointerEvent,
+  type Ref,
+} from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
@@ -51,16 +63,33 @@ export interface BrushChartProps {
 }
 
 type Point = { t: number; value: number };
-type Drag = { mode: "start" | "end" | "pan" | "new"; pointerX: number; from: [number, number]; anchor: number; moved: boolean };
+type Drag = {
+  mode: "start" | "end" | "pan" | "new";
+  pointerX: number;
+  from: [number, number];
+  anchor: number;
+  moved: boolean;
+};
 
 const DAY = 86_400_000;
 const { spring } = motionTokens;
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .001) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = 0.001) => {
+  const root = (2 * Math.PI) / (visualDuration * 1.2);
+  return {
+    type: "spring" as const,
+    stiffness: root * root,
+    damping: 2 * (1 - bounce) * root,
+    restDelta,
+    restSpeed: restDelta * 2,
+  };
+};
 const settle = physical(spring.smooth);
-const glide = physical(spring.snappy, .01);
-const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
-const draw = physical({ visualDuration: .9, bounce: 0 });
-const TOP = 28, GAP = 14, GRIP = 14;
+const glide = physical(spring.snappy, 0.01);
+const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: 0.01 };
+const draw = physical({ visualDuration: 0.9, bounce: 0 });
+const TOP = 28,
+  GAP = 14,
+  GRIP = 14;
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const utc = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
@@ -70,19 +99,25 @@ const monthTick = utc({ month: "short" });
 const yearTick = utc({ year: "numeric" });
 const shortDate = utc({ month: "short", day: "numeric", year: "numeric" });
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-const time = (date: Date | number) => typeof date === "number" ? date : date.getTime();
+const time = (date: Date | number) => (typeof date === "number" ? date : date.getTime());
 const clean = (value: number) => Number(value.toPrecision(12));
 
 /** Clean gridlines from zero: the smallest step of 1, 2, 2.5, or 5 that covers the data in four rows or fewer. */
 function niceTop(high: number) {
-  const hi = Math.max(high, 1), magnitude = 10 ** Math.floor(Math.log10(hi / 4));
-  for (const factor of [1, 2, 2.5, 5, 10]) { const step = factor * magnitude, top = Math.ceil(hi / step) * step; if (top / step <= 4 + 1e-9) return { top: clean(top), step: clean(step) }; }
+  const hi = Math.max(high, 1),
+    magnitude = 10 ** Math.floor(Math.log10(hi / 4));
+  for (const factor of [1, 2, 2.5, 5, 10]) {
+    const step = factor * magnitude,
+      top = Math.ceil(hi / step) * step;
+    if (top / step <= 4 + 1e-9) return { top: clean(top), step: clean(step) };
+  }
   return { top: hi, step: hi / 4 };
 }
 
 /** Calendar ticks that fit the width: days, weeks, then months, quarters, and years, each landing on a real boundary. */
 function timeTicks(start: number, end: number, width: number) {
-  const room = Math.max(2, Math.floor(width / 76)), span = end - start;
+  const room = Math.max(2, Math.floor(width / 76)),
+    span = end - start;
   for (const days of [1, 2, 7, 14]) {
     if (span / (days * DAY) > room) continue;
     const ticks: { t: number; label: string }[] = [];
@@ -95,9 +130,11 @@ function timeTicks(start: number, end: number, width: number) {
     if (span / (months * 30.44 * DAY) > room) continue;
     const ticks: { t: number; label: string }[] = [];
     const first = new Date(start);
-    let y = first.getUTCFullYear(), m = first.getUTCMonth() + (first.getUTCDate() > 1 || first.getUTCHours() > 0 ? 1 : 0);
+    let y = first.getUTCFullYear(),
+      m = first.getUTCMonth() + (first.getUTCDate() > 1 || first.getUTCHours() > 0 ? 1 : 0);
     for (;;) {
-      y += Math.floor(m / 12); m %= 12;
+      y += Math.floor(m / 12);
+      m %= 12;
       const t = Date.UTC(y, m, 1);
       if (t > end) break;
       if (m % months === 0) ticks.push({ t, label: m === 0 ? yearTick.format(t) : monthTick.format(t) });
@@ -106,29 +143,54 @@ function timeTicks(start: number, end: number, width: number) {
     return ticks;
   }
   const ticks: { t: number; label: string }[] = [];
-  for (let y = new Date(start).getUTCFullYear() + 1; Date.UTC(y, 0, 1) <= end; y++) ticks.push({ t: Date.UTC(y, 0, 1), label: String(y) });
+  for (let y = new Date(start).getUTCFullYear() + 1; Date.UTC(y, 0, 1) <= end; y++)
+    ticks.push({ t: Date.UTC(y, 0, 1), label: String(y) });
   return ticks;
 }
 
 /** First index at or after t. */
 function lowerBound(points: Point[], t: number) {
-  let low = 0, high = points.length;
-  while (low < high) { const middle = (low + high) >> 1; if (points[middle]!.t < t) low = middle + 1; else high = middle; }
+  let low = 0,
+    high = points.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (points[middle]!.t < t) low = middle + 1;
+    else high = middle;
+  }
   return low;
 }
 
 /** A line through the points in view. Past two points per pixel, each pixel column keeps only its low and high so spikes survive. */
-function linePath(points: Point[], from: number, to: number, x: (t: number) => number, y: (value: number) => number, width: number) {
+function linePath(
+  points: Point[],
+  from: number,
+  to: number,
+  x: (t: number) => number,
+  y: (value: number) => number,
+  width: number,
+) {
   const slice = points.slice(Math.max(0, from), Math.min(points.length, to));
   if (!slice.length) return "";
   const parts: string[] = [];
-  if (slice.length <= width * 2) { for (const point of slice) parts.push(`${x(point.t).toFixed(1)},${y(point.value).toFixed(1)}`); }
-  else {
-    let column = -1, low: Point | null = null, high: Point | null = null;
-    const flush = () => { if (!low || !high) return; const pair = low.t < high.t ? [low, high] : [high, low]; for (const point of pair) parts.push(`${x(point.t).toFixed(1)},${y(point.value).toFixed(1)}`); };
+  if (slice.length <= width * 2) {
+    for (const point of slice) parts.push(`${x(point.t).toFixed(1)},${y(point.value).toFixed(1)}`);
+  } else {
+    let column = -1,
+      low: Point | null = null,
+      high: Point | null = null;
+    const flush = () => {
+      if (!low || !high) return;
+      const pair = low.t < high.t ? [low, high] : [high, low];
+      for (const point of pair) parts.push(`${x(point.t).toFixed(1)},${y(point.value).toFixed(1)}`);
+    };
     for (const point of slice) {
       const at = Math.floor(x(point.t));
-      if (at !== column) { flush(); column = at; low = high = point; continue; }
+      if (at !== column) {
+        flush();
+        column = at;
+        low = high = point;
+        continue;
+      }
       if (point.value < low!.value) low = point;
       if (point.value > high!.value) high = point;
     }
@@ -139,7 +201,11 @@ function linePath(points: Point[], from: number, to: number, x: (t: number) => n
 
 const subscribeNothing = () => () => {};
 function useReducedMotionSafe() {
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
   return !!useReducedMotion() && hydrated;
 }
 
@@ -158,27 +224,67 @@ function useWidth<T extends HTMLElement>() {
   return [node, width] as const;
 }
 
-export function BrushChart({ data, label, unit = "", formatValue = value => grouped.format(value), formatTick = value => compact.format(value), formatDate = date => fullDate.format(date), annotations = [], range, defaultRange, onRangeChange, minSpan = 7 * DAY, height = 240, overviewHeight = 52, emptyLabel = "No data yet", ref, className }: BrushChartProps) {
+export function BrushChart({
+  data,
+  label,
+  unit = "",
+  formatValue = (value) => grouped.format(value),
+  formatTick = (value) => compact.format(value),
+  formatDate = (date) => fullDate.format(date),
+  annotations = [],
+  range,
+  defaultRange,
+  onRangeChange,
+  minSpan = 7 * DAY,
+  height = 240,
+  overviewHeight = 52,
+  emptyLabel = "No data yet",
+  ref,
+  className,
+}: BrushChartProps) {
   const reduced = useReducedMotionSafe();
   const uid = `brush${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figure = useRef<HTMLElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => figure.current as HTMLElement);
-  const inView = useInView(figure, { once: true, amount: .3 });
+  const inView = useInView(figure, { once: true, amount: 0.3 });
   const [plot, width] = useWidth<HTMLDivElement>();
   const [strip, stripWidth] = useWidth<HTMLDivElement>();
 
-  const points = useMemo(() => data.map(item => ({ t: time(item.date), value: item.value })), [data]);
+  const points = useMemo(() => data.map((item) => ({ t: time(item.date), value: item.value })), [data]);
   // Zoomed out, a centred seven point average and its low to high band replace the raw line, so weekly noise reads as texture instead of a solid block.
   const smooth = useMemo(() => {
-    const around = <T,>(index: number, read: (at: number) => T) => { const out: T[] = []; for (let at = Math.max(0, index - 3); at <= Math.min(points.length - 1, index + 3); at++) out.push(read(at)); return out; };
-    const raw = points.map((_, index) => { const values = around(index, (at): [number] => [points[at]!.value]).map(([value]) => value); return { value: values.reduce((sum, value) => sum + value, 0) / values.length, low: Math.min(...values), high: Math.max(...values) }; });
+    const around = <T,>(index: number, read: (at: number) => T) => {
+      const out: T[] = [];
+      for (let at = Math.max(0, index - 3); at <= Math.min(points.length - 1, index + 3); at++) out.push(read(at));
+      return out;
+    };
+    const raw = points.map((_, index) => {
+      const values = around(index, (at): [number] => [points[at]!.value]).map(([value]) => value);
+      return {
+        value: values.reduce((sum, value) => sum + value, 0) / values.length,
+        low: Math.min(...values),
+        high: Math.max(...values),
+      };
+    });
     // The band is averaged once more so its edges ease instead of stepping.
-    return points.map((point, index) => { const near = around(index, (at): [number, number] => [raw[at]!.low, raw[at]!.high]); return { t: point.t, value: raw[index]!.value, low: near.reduce((sum, [low]) => sum + low, 0) / near.length, high: near.reduce((sum, [, high]) => sum + high, 0) / near.length }; });
+    return points.map((point, index) => {
+      const near = around(index, (at): [number, number] => [raw[at]!.low, raw[at]!.high]);
+      return {
+        t: point.t,
+        value: raw[index]!.value,
+        low: near.reduce((sum, [low]) => sum + low, 0) / near.length,
+        high: near.reduce((sum, [, high]) => sum + high, 0) / near.length,
+      };
+    });
   }, [points]);
-  const events = useMemo(() => annotations.map(item => ({ ...item, t: time(item.date) })).sort((a, b) => a.t - b.t), [annotations]);
+  const events = useMemo(
+    () => annotations.map((item) => ({ ...item, t: time(item.date) })).sort((a, b) => a.t - b.t),
+    [annotations],
+  );
   const empty = points.length < 2;
-  const first = points[0]?.t ?? 0, lastT = points[points.length - 1]?.t ?? 1;
+  const first = points[0]?.t ?? 0,
+    lastT = points[points.length - 1]?.t ?? 1;
   const whole: [number, number] = [first, lastT];
   const fit = ([start, end]: [number, number]): [number, number] => {
     const span = clamp(end - start, Math.min(minSpan, lastT - first), lastT - first);
@@ -190,30 +296,50 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const [view, setView] = useState<[number, number]>(() => range ?? defaultRange ?? whole);
   const viewRef = useRef(view);
   const flight = useRef<{ stop: () => void } | null>(null);
-  const place = (next: [number, number]) => { viewRef.current = next; setView(next); };
+  const place = (next: [number, number]) => {
+    viewRef.current = next;
+    setView(next);
+  };
   const glideTo = (next: [number, number]) => {
     flight.current?.stop();
     const from = viewRef.current;
-    if (reduced) { place(next); return; }
-    flight.current = animate(0, 1, { ...settle, onUpdate: t => place([from[0] + (next[0] - from[0]) * t, from[1] + (next[1] - from[1]) * t]) });
+    if (reduced) {
+      place(next);
+      return;
+    }
+    flight.current = animate(0, 1, {
+      ...settle,
+      onUpdate: (t) => place([from[0] + (next[0] - from[0]) * t, from[1] + (next[1] - from[1]) * t]),
+    });
   };
   const commit = (next: [number, number], smooth: boolean) => {
     const target = fit(next);
-    if (smooth) glideTo(target); else { flight.current?.stop(); place(target); }
+    if (smooth) glideTo(target);
+    else {
+      flight.current?.stop();
+      place(target);
+    }
     onRangeChange?.(target);
   };
   const rangeKey = range ? `${range[0]}:${range[1]}` : "";
   useEffect(() => {
     if (!range || empty) return;
-    const target = fit(range), now = viewRef.current;
+    const target = fit(range),
+      now = viewRef.current;
     if (Math.abs(target[0] - now[0]) + Math.abs(target[1] - now[1]) > 1000) glideTo(target);
   }, [rangeKey, empty]); // eslint-disable-line react-hooks/exhaustive-deps
   // Data that no longer covers the window pulls it back inside.
-  useEffect(() => { if (!empty) { const target = fit(viewRef.current); if (target[0] !== viewRef.current[0] || target[1] !== viewRef.current[1]) place(target); } }, [first, lastT]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!empty) {
+      const target = fit(viewRef.current);
+      if (target[0] !== viewRef.current[0] || target[1] !== viewRef.current[1]) place(target);
+    }
+  }, [first, lastT]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [start, end] = view;
   const span = Math.max(1, end - start);
-  const from = Math.max(0, lowerBound(points, start) - 1), to = Math.min(points.length, lowerBound(points, end) + 1);
+  const from = Math.max(0, lowerBound(points, start) - 1),
+    to = Math.min(points.length, lowerBound(points, end) + 1);
   let peak = 0;
   for (let index = from; index < to; index++) peak = Math.max(peak, points[index]!.value);
   const scale = niceTop(peak * 1.04);
@@ -229,20 +355,51 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     if (reduced) return;
     topFlight.current = animate(top, scale.top, { ...settle, onUpdate: setTop });
   }, [reduced, scale.top]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { flight.current?.stop(); topFlight.current?.stop(); }, []);
+  useEffect(
+    () => () => {
+      flight.current?.stop();
+      topFlight.current?.stop();
+    },
+    [],
+  );
 
   const plotH = height;
   const x = (t: number) => ((t - start) / span) * width;
   const topNow = reduced ? scale.top : top;
   const y = (value: number) => TOP + (1 - value / (topNow || 1)) * (plotH - TOP);
   const line = width && !empty ? linePath(points, from, to, x, y, width) : "";
-  const area = line ? `${line}L${x(points[to - 1]!.t).toFixed(1)},${plotH}L${x(points[from]!.t).toFixed(1)},${plotH}Z` : "";
+  const area = line
+    ? `${line}L${x(points[to - 1]!.t).toFixed(1)},${plotH}L${x(points[from]!.t).toFixed(1)},${plotH}Z`
+    : "";
   const trend = width && !empty ? linePath(smooth, from, to, x, y, width * 4) : "";
-  const band = trend ? `${linePath(smooth.map(point => ({ t: point.t, value: point.high })), from, to, x, y, width * 4)}L${linePath(smooth.map(point => ({ t: point.t, value: point.low })), from, to, x, y, width * 4).slice(1).split("L").reverse().join("L")}Z` : "";
+  const band = trend
+    ? `${linePath(
+        smooth.map((point) => ({ t: point.t, value: point.high })),
+        from,
+        to,
+        x,
+        y,
+        width * 4,
+      )}L${linePath(
+        smooth.map((point) => ({ t: point.t, value: point.low })),
+        from,
+        to,
+        x,
+        y,
+        width * 4,
+      )
+        .slice(1)
+        .split("L")
+        .reverse()
+        .join("L")}Z`
+    : "";
   // How much of the raw line shows: all of it past about four pixels a point, none below about three.
   const pxPerPoint = empty ? width : (width * (lastT - first)) / (points.length - 1) / span;
   const detail = clamp((pxPerPoint - 2.75) / 1.5, 0, 1);
-  const ticks = scale.top > 0 ? Array.from({ length: Math.round(scale.top / scale.step) + 1 }, (_, index) => clean(index * scale.step)) : [];
+  const ticks =
+    scale.top > 0
+      ? Array.from({ length: Math.round(scale.top / scale.step) + 1 }, (_, index) => clean(index * scale.step))
+      : [];
   const xTicks = width && !empty ? timeTicks(start, end, width) : [];
 
   // Overview: the whole series, drawn once per width.
@@ -252,17 +409,24 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     const max = niceTop(smooth.reduce((m, point) => Math.max(m, point.value), 0)).top || 1;
     const oy = (value: number) => 4 + (1 - value / max) * (overviewHeight - 4);
     const path = linePath(smooth, 0, smooth.length, ox, oy, stripWidth * 4);
-    const marks = events.map(event => { const at = clamp(lowerBound(smooth, event.t), 0, smooth.length - 1); return { t: event.t, x: ox(event.t), y: oy(smooth[at]!.value) }; });
+    const marks = events.map((event) => {
+      const at = clamp(lowerBound(smooth, event.t), 0, smooth.length - 1);
+      return { t: event.t, x: ox(event.t), y: oy(smooth[at]!.value) };
+    });
     return { line: path, area: `${path}L${stripWidth},${overviewHeight}L0,${overviewHeight}Z`, marks };
   }, [smooth, events, stripWidth, overviewHeight, empty]); // eslint-disable-line react-hooks/exhaustive-deps
-  const wx0 = ox(start), wx1 = ox(end);
+  const wx0 = ox(start),
+    wx1 = ox(end);
 
   // The line draws in from the left once, the first time it is seen.
   const drawn = useMotionValue(0);
   const [reveal, setReveal] = useState(0);
   useEffect(() => {
     if (empty) return;
-    if (reduced) { drawn.jump(1); return; }
+    if (reduced) {
+      drawn.jump(1);
+      return;
+    }
     if (!inView || drawn.get() >= 1) return;
     const controls = animate(drawn, 1, { ...draw, onUpdate: setReveal });
     return () => controls.stop();
@@ -279,33 +443,62 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     const at = clamp(lowerBound(points, t), 1, points.length - 1);
     return clamp(t - points[at - 1]!.t < points[at]!.t - t ? at - 1 : at, Math.max(0, from), to - 1);
   };
-  const cx = index === null ? 0 : x(points[index]!.t), cy = index === null ? 0 : y(smooth[index]!.value + (points[index]!.value - smooth[index]!.value) * detail);
-  const eventAt = index === null ? null : events.find(event => Math.abs(event.t - points[index]!.t) < DAY / 2) ?? null;
+  const cx = index === null ? 0 : x(points[index]!.t),
+    cy = index === null ? 0 : y(smooth[index]!.value + (points[index]!.value - smooth[index]!.value) * detail);
+  const eventAt =
+    index === null ? null : (events.find((event) => Math.abs(event.t - points[index]!.t) < DAY / 2) ?? null);
   const shownEvent = hoverEvent !== null ? events[hoverEvent] : null;
-  const tipX = useMotionValue(0), tipY = useMotionValue(0);
-  const tipSpringX = useSpring(tipX, follow), tipSpringY = useSpring(tipY, follow);
+  const tipX = useMotionValue(0),
+    tipY = useMotionValue(0);
+  const tipSpringX = useSpring(tipX, follow),
+    tipSpringY = useSpring(tipY, follow);
   const tipOn = index !== null || shownEvent !== null;
   const wasOn = useRef(false);
   useLayoutEffect(() => {
     const bubble = tip.current;
-    if (!tipOn || !bubble || !width) { wasOn.current = false; return; }
-    const ax = shownEvent ? x(shownEvent.t) : cx, ay = shownEvent ? TOP : cy;
-    const tw = bubble.offsetWidth, th = bubble.offsetHeight;
+    if (!tipOn || !bubble || !width) {
+      wasOn.current = false;
+      return;
+    }
+    const ax = shownEvent ? x(shownEvent.t) : cx,
+      ay = shownEvent ? TOP : cy;
+    const tw = bubble.offsetWidth,
+      th = bubble.offsetHeight;
     let left = ax + GAP;
     if (left + tw > width) left = ax - GAP - tw;
     let topY = ay - th - GAP;
     if (topY < 0) topY = ay + GAP;
-    tipX.set(clamp(left, 0, Math.max(0, width - tw))); tipY.set(clamp(topY, 0, Math.max(0, plotH - th)));
-    if (!wasOn.current || reduced) { tipSpringX.jump(tipX.get()); tipSpringY.jump(tipY.get()); }
+    tipX.set(clamp(left, 0, Math.max(0, width - tw)));
+    tipY.set(clamp(topY, 0, Math.max(0, plotH - th)));
+    if (!wasOn.current || reduced) {
+      tipSpringX.jump(tipX.get());
+      tipSpringY.jump(tipY.get());
+    }
     wasOn.current = true;
   });
 
-  const onPlotMove = (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType === "mouse" || event.buttons) setActive(nearest(event.clientX)); };
+  const onPlotMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" || event.buttons) setActive(nearest(event.clientX));
+  };
   const onPlotKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (empty) return;
-    if (event.key === "Escape" && index !== null) { event.preventDefault(); setActive(null); return; }
-    const current = index ?? to - 1, page = Math.max(1, Math.round((to - from) / 8));
-    const next = ({ ArrowLeft: current - 1, ArrowRight: index === null ? to - 1 : current + 1, PageDown: current - page, PageUp: current + page, Home: from, End: to - 1 } as Record<string, number>)[event.key];
+    if (event.key === "Escape" && index !== null) {
+      event.preventDefault();
+      setActive(null);
+      return;
+    }
+    const current = index ?? to - 1,
+      page = Math.max(1, Math.round((to - from) / 8));
+    const next = (
+      {
+        ArrowLeft: current - 1,
+        ArrowRight: index === null ? to - 1 : current + 1,
+        PageDown: current - page,
+        PageUp: current + page,
+        Home: from,
+        End: to - 1,
+      } as Record<string, number>
+    )[event.key];
     if (next === undefined) return;
     event.preventDefault();
     setActive(clamp(next, Math.max(0, from), to - 1));
@@ -313,12 +506,29 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
 
   // Overview gestures: grab an edge to resize, the window to pan, or empty track to draw a new window. A tap recentres; a double tap resets.
   const drag = useRef<Drag | null>(null);
-  const toTime = (clientX: number) => { const rect = strip.current?.getBoundingClientRect(); return rect?.width ? first + clamp((clientX - rect.left) / rect.width, 0, 1) * (lastT - first) : first; };
+  const toTime = (clientX: number) => {
+    const rect = strip.current?.getBoundingClientRect();
+    return rect?.width ? first + clamp((clientX - rect.left) / rect.width, 0, 1) * (lastT - first) : first;
+  };
   const onStripDown = (event: PointerEvent<HTMLDivElement>) => {
     if (empty || event.button > 0) return;
-    const rect = strip.current!.getBoundingClientRect(), px = event.clientX - rect.left;
-    const mode: Drag["mode"] = Math.abs(px - wx0) <= GRIP && px <= (wx0 + wx1) / 2 ? "start" : Math.abs(px - wx1) <= GRIP ? "end" : px > wx0 && px < wx1 ? "pan" : "new";
-    drag.current = { mode, pointerX: event.clientX, from: viewRef.current, anchor: toTime(event.clientX), moved: false };
+    const rect = strip.current!.getBoundingClientRect(),
+      px = event.clientX - rect.left;
+    const mode: Drag["mode"] =
+      Math.abs(px - wx0) <= GRIP && px <= (wx0 + wx1) / 2
+        ? "start"
+        : Math.abs(px - wx1) <= GRIP
+          ? "end"
+          : px > wx0 && px < wx1
+            ? "pan"
+            : "new";
+    drag.current = {
+      mode,
+      pointerX: event.clientX,
+      from: viewRef.current,
+      anchor: toTime(event.clientX),
+      moved: false,
+    };
     event.currentTarget.setPointerCapture?.(event.pointerId);
     flight.current?.stop();
   };
@@ -327,13 +537,22 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     if (!current) return;
     if (!current.moved && Math.abs(event.clientX - current.pointerX) < 3) return;
     current.moved = true;
-    const t = toTime(event.clientX), shift = t - current.anchor;
-    const [s, e] = current.from, least = Math.min(minSpan, lastT - first);
-    const next: [number, number] = current.mode === "pan" ? [s + shift, e + shift]
-      : current.mode === "start" ? [clamp(t, first, e - least), e]
-      : current.mode === "end" ? [s, clamp(t, s + least, lastT)]
-      : [Math.min(current.anchor, t), Math.max(current.anchor, t)];
-    if (current.mode === "new" && next[1] - next[0] < least) { if (t >= current.anchor) next[1] = next[0] + least; else next[0] = next[1] - least; }
+    const t = toTime(event.clientX),
+      shift = t - current.anchor;
+    const [s, e] = current.from,
+      least = Math.min(minSpan, lastT - first);
+    const next: [number, number] =
+      current.mode === "pan"
+        ? [s + shift, e + shift]
+        : current.mode === "start"
+          ? [clamp(t, first, e - least), e]
+          : current.mode === "end"
+            ? [s, clamp(t, s + least, lastT)]
+            : [Math.min(current.anchor, t), Math.max(current.anchor, t)];
+    if (current.mode === "new" && next[1] - next[0] < least) {
+      if (t >= current.anchor) next[1] = next[0] + least;
+      else next[0] = next[1] - least;
+    }
     commit(next, false);
   };
   const onStripUp = () => {
@@ -347,18 +566,29 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
 
   const stepSize = Math.max(DAY, (lastT - first) / Math.max(1, points.length - 1));
   const onHandleKey = (event: KeyboardEvent<HTMLDivElement>, edge: "start" | "end" | "window") => {
-    const [s, e] = viewRef.current, win = e - s;
+    const [s, e] = viewRef.current,
+      win = e - s;
     const big = event.shiftKey || event.key.startsWith("Page");
-    const delta = ({ ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1 } as Record<string, number>)[event.key];
+    const delta = (
+      { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1 } as Record<string, number>
+    )[event.key];
     let next: [number, number] | null = null;
     if (event.key === "Escape" || event.key === "0") next = whole;
     else if (edge === "window" && (event.key === "+" || event.key === "=")) next = [s + win / 4, e - win / 4];
     else if (edge === "window" && (event.key === "-" || event.key === "_")) next = [s - win / 2, e + win / 2];
-    else if (event.key === "Home") next = edge === "end" ? [s, s + Math.min(minSpan, lastT - first)] : [first, edge === "window" ? first + win : e];
-    else if (event.key === "End") next = edge === "start" ? [e - Math.min(minSpan, lastT - first), e] : [edge === "window" ? lastT - win : s, lastT];
+    else if (event.key === "Home")
+      next = edge === "end" ? [s, s + Math.min(minSpan, lastT - first)] : [first, edge === "window" ? first + win : e];
+    else if (event.key === "End")
+      next =
+        edge === "start" ? [e - Math.min(minSpan, lastT - first), e] : [edge === "window" ? lastT - win : s, lastT];
     else if (delta) {
-      const move = delta * (edge === "window" ? win * (big ? .5 : .1) : stepSize * (big ? 10 : 1));
-      next = edge === "window" ? [s + move, e + move] : edge === "start" ? [Math.min(s + move, e - minSpan), e] : [s, Math.max(e + move, s + minSpan)];
+      const move = delta * (edge === "window" ? win * (big ? 0.5 : 0.1) : stepSize * (big ? 10 : 1));
+      next =
+        edge === "window"
+          ? [s + move, e + move]
+          : edge === "start"
+            ? [Math.min(s + move, e - minSpan), e]
+            : [s, Math.max(e + move, s + minSpan)];
     }
     if (!next) return;
     event.preventDefault();
@@ -370,95 +600,403 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const previous = index !== null && index >= 7 ? points[index - 7] : null;
   const change = reading && previous && previous.value ? (reading.value - previous.value) / previous.value : null;
   const windowText = `${shortDate.format(start)} to ${shortDate.format(end)}`;
-  const inWindow = events.filter(event => event.t >= start && event.t <= end);
+  const inWindow = events.filter((event) => event.t >= start && event.t <= end);
   // Event labels are placed left to right and skipped when they would collide with the one before.
   const labelled = new Map<number, boolean>();
   let edge = -Infinity;
   inWindow.forEach((event, at) => {
-    const px = x(event.t), w = event.label.length * 6.2 + 4, next = at + 1 < inWindow.length ? x(inWindow[at + 1]!.t) - 10 : width;
-    if (px + 14 >= edge && px + 14 + w <= next) { labelled.set(event.t, false); edge = px + 14 + w + 8; return; }
-    if (px - 14 - w >= Math.max(0, edge) && (at === 0 || px - 14 - w >= x(inWindow[at - 1]!.t) + 12)) { labelled.set(event.t, true); edge = px + 12; return; }
+    const px = x(event.t),
+      w = event.label.length * 6.2 + 4,
+      next = at + 1 < inWindow.length ? x(inWindow[at + 1]!.t) - 10 : width;
+    if (px + 14 >= edge && px + 14 + w <= next) {
+      labelled.set(event.t, false);
+      edge = px + 14 + w + 8;
+      return;
+    }
+    if (px - 14 - w >= Math.max(0, edge) && (at === 0 || px - 14 - w >= x(inWindow[at - 1]!.t) + 12)) {
+      labelled.set(event.t, true);
+      edge = px + 12;
+      return;
+    }
     edge = Math.max(edge, px + 12);
   });
-  const announce = reading ? `${formatDate(new Date(reading.t))}, ${format(reading.value)}${eventAt ? `. ${eventAt.label}` : ""}` : "";
-  const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
+  const announce = reading
+    ? `${formatDate(new Date(reading.t))}, ${format(reading.value)}${eventAt ? `. ${eventAt.label}` : ""}`
+    : "";
+  const summary = empty
+    ? `${label}. ${emptyLabel}.`
+    : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
 
-  return <figure ref={figure} className={cn("m-0 grid min-w-0 font-body tracking-body text-ink", className)} aria-label={label}>
-    {/* Plot with a right-hand value axis, the date axis beneath, and the overview strip under both. Series colors come from the series tokens. */}
-    <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_28px_auto] gap-y-0" data-active={tipOn || undefined}>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
-      <div ref={plot} className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [grid-area:1/1] [-webkit-tap-highlight-color:transparent]" style={{ height: plotH }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="chart" aria-label={`${label}, ${windowText}. Use left and right arrows to read values.`}
-        onPointerMove={onPlotMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX)); } }}
-        onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }}
-        onKeyDown={onPlotKey} onBlur={() => setActive(null)} onDoubleClick={reset} onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setActive(current => current ?? to - 1); }}>
-        <svg className="block overflow-visible" width="100%" height={plotH} aria-hidden="true" focusable="false">
-          <defs><clipPath id={`${uid}-plot`}><rect x={0} y={-8} width={Math.max(0, width * (reduced ? 1 : reveal))} height={plotH + 16} /></clipPath></defs>
-          {ticks.slice(1).map(value => <line key={value} className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]" x1={0} x2="100%" y1={Math.round(y(value)) + .5} y2={Math.round(y(value)) + .5} />)}
-          <line className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]" x1={0} x2="100%" y1={plotH - .5} y2={plotH - .5} />
-          {/* Events: a hairline through the plot, a dot in the second chart series on top, and a label when there is room for it. */}
-          {inWindow.map(event => { const lit = shownEvent?.t === event.t || eventAt?.t === event.t; return <line key={event.t} className={cn("[stroke-width:1] [shape-rendering:crispEdges] transition-[stroke] duration-fast ease-standard motion-reduce:transition-none", lit ? "stroke-series-2" : "stroke-line-strong")} x1={Math.round(x(event.t)) + .5} x2={Math.round(x(event.t)) + .5} y1={TOP - 10} y2={plotH} data-active={lit || undefined} />; })}
-          <g clipPath={`url(#${uid}-plot)`}>
-            <path className="fill-[color-mix(in_oklab,var(--series-1)_14%,transparent)] stroke-none" d={band} style={{ opacity: 1 - detail }} />
-            <path className="fill-[color-mix(in_oklab,var(--series-1)_10%,transparent)] stroke-none" d={area} style={{ opacity: detail }} />
-            <path className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]" d={trend} style={{ opacity: 1 - detail }} />
-            <path className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]" d={line} style={{ opacity: detail }} />
-          </g>
-          <line className={cn("pointer-events-none stroke-ink [stroke-opacity:.45] [stroke-width:1] [shape-rendering:crispEdges] transition-opacity duration-instant ease-standard motion-reduce:transition-none", tipOn ? "opacity-100" : "opacity-0")} x1={Math.round(cx) + .5} x2={Math.round(cx) + .5} y1={TOP - 10} y2={plotH} />
-          <circle className={cn("pointer-events-none fill-series-1 stroke-surface [stroke-width:2] transition-opacity duration-instant ease-standard motion-reduce:transition-none", tipOn ? "opacity-100" : "opacity-0")} cx={cx} cy={cy} r={4} />
-        </svg>
-        {inWindow.map(event => { const px = x(event.t), i = events.indexOf(event), flip = labelled.get(event.t), lit = shownEvent?.t === event.t || eventAt?.t === event.t; return <span key={event.t} className={cn("absolute top-[6px] box-border flex min-h-6 cursor-default items-center gap-[6px] border-0 bg-transparent text-(length:--text-xs) leading-none whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent]", flip ? "ml-0 translate-x-[calc(-100%+12px)] flex-row-reverse py-0 pr-0 pl-[6px]" : "-ml-3 py-0 pr-[6px] pl-0")} style={{ left: px }} data-labelled={labelled.has(event.t) || undefined} data-flip={flip || undefined} data-active={lit || undefined} aria-hidden="true"
-          onPointerEnter={() => setHoverEvent(i)} onPointerLeave={() => setHoverEvent(null)} onPointerDown={event => event.stopPropagation()}>
-          <span className={cn("grid size-6 flex-none place-items-center before:size-[7px] before:rounded-full before:bg-series-2 before:shadow-[0_0_0_2px_var(--surface)] before:content-[''] before:transition-transform before:duration-fast before:ease-standard motion-reduce:before:transition-none", lit && "before:[transform:scale(1.3)]")} />
-          <span className={cn("[transition:opacity_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", labelled.has(event.t) ? "opacity-100" : "opacity-0", lit && "text-ink")}>{event.label}</span>
-        </span>; })}
-        <motion.div ref={tip} className={cn("pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(220px,100%)] min-w-[132px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none", tipOn ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]")} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
-          {shownEvent ? <>
-            <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">{formatDate(new Date(shownEvent.t))}</p>
-            <p className="m-0 text-base leading-body font-medium text-ink tabular-nums">{shownEvent.label}</p>
-            {shownEvent.description && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{shownEvent.description}</p>}
-          </> : reading ? <>
-            <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">{formatDate(new Date(reading.t))}</p>
-            <p className="m-0 text-base leading-body font-medium text-ink tabular-nums">{format(reading.value)}</p>
-            {detail < 1 && index !== null && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{`${formatValue(Math.round(smooth[index]!.value))} seven day average`}</p>}
-            {change !== null && <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{`${change >= 0 ? "+" : "\u2212"}${Math.abs(change * 100).toFixed(1)}% vs a week earlier`}</p>}
-            {eventAt && <p className="mx-0 mt-1 mb-0 flex items-center gap-[6px] text-xs leading-body text-ink"><span className="size-[7px] flex-none rounded-full bg-series-2" />{eventAt.label}</p>}
-          </> : null}
-        </motion.div>
-        {empty && <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3">{emptyLabel}</p>}
+  return (
+    <figure
+      ref={figure}
+      className={cn("m-0 grid min-w-0 font-body tracking-body text-ink", className)}
+      aria-label={label}
+    >
+      {/* Plot with a right-hand value axis, the date axis beneath, and the overview strip under both. Series colors come from the series tokens. */}
+      <div
+        className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_28px_auto] gap-y-0"
+        data-active={tipOn || undefined}
+      >
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
+        <div
+          ref={plot}
+          className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [grid-area:1/1] [-webkit-tap-highlight-color:transparent]"
+          style={{ height: plotH }}
+          role="group"
+          tabIndex={empty ? -1 : 0}
+          aria-roledescription="chart"
+          aria-label={`${label}, ${windowText}. Use left and right arrows to read values.`}
+          onPointerMove={onPlotMove}
+          onPointerDown={(event) => {
+            if (event.pointerType !== "mouse") {
+              event.currentTarget.setPointerCapture?.(event.pointerId);
+              setActive(nearest(event.clientX));
+            }
+          }}
+          onPointerUp={(event) => {
+            if (event.pointerType !== "mouse") setActive(null);
+          }}
+          onPointerCancel={() => setActive(null)}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") setActive(null);
+          }}
+          onKeyDown={onPlotKey}
+          onBlur={() => setActive(null)}
+          onDoubleClick={reset}
+          onFocus={(event) => {
+            if (event.currentTarget.matches(":focus-visible") && !empty) setActive((current) => current ?? to - 1);
+          }}
+        >
+          <svg className="block overflow-visible" width="100%" height={plotH} aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id={`${uid}-plot`}>
+                <rect x={0} y={-8} width={Math.max(0, width * (reduced ? 1 : reveal))} height={plotH + 16} />
+              </clipPath>
+            </defs>
+            {ticks.slice(1).map((value) => (
+              <line
+                key={value}
+                className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]"
+                x1={0}
+                x2="100%"
+                y1={Math.round(y(value)) + 0.5}
+                y2={Math.round(y(value)) + 0.5}
+              />
+            ))}
+            <line
+              className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]"
+              x1={0}
+              x2="100%"
+              y1={plotH - 0.5}
+              y2={plotH - 0.5}
+            />
+            {/* Events: a hairline through the plot, a dot in the second chart series on top, and a label when there is room for it. */}
+            {inWindow.map((event) => {
+              const lit = shownEvent?.t === event.t || eventAt?.t === event.t;
+              return (
+                <line
+                  key={event.t}
+                  className={cn(
+                    "[stroke-width:1] [shape-rendering:crispEdges] transition-[stroke] duration-fast ease-standard motion-reduce:transition-none",
+                    lit ? "stroke-series-2" : "stroke-line-strong",
+                  )}
+                  x1={Math.round(x(event.t)) + 0.5}
+                  x2={Math.round(x(event.t)) + 0.5}
+                  y1={TOP - 10}
+                  y2={plotH}
+                  data-active={lit || undefined}
+                />
+              );
+            })}
+            <g clipPath={`url(#${uid}-plot)`}>
+              <path
+                className="fill-[color-mix(in_oklab,var(--series-1)_14%,transparent)] stroke-none"
+                d={band}
+                style={{ opacity: 1 - detail }}
+              />
+              <path
+                className="fill-[color-mix(in_oklab,var(--series-1)_10%,transparent)] stroke-none"
+                d={area}
+                style={{ opacity: detail }}
+              />
+              <path
+                className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]"
+                d={trend}
+                style={{ opacity: 1 - detail }}
+              />
+              <path
+                className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]"
+                d={line}
+                style={{ opacity: detail }}
+              />
+            </g>
+            <line
+              className={cn(
+                "pointer-events-none stroke-ink [stroke-opacity:.45] [stroke-width:1] [shape-rendering:crispEdges] transition-opacity duration-instant ease-standard motion-reduce:transition-none",
+                tipOn ? "opacity-100" : "opacity-0",
+              )}
+              x1={Math.round(cx) + 0.5}
+              x2={Math.round(cx) + 0.5}
+              y1={TOP - 10}
+              y2={plotH}
+            />
+            <circle
+              className={cn(
+                "pointer-events-none fill-series-1 stroke-surface [stroke-width:2] transition-opacity duration-instant ease-standard motion-reduce:transition-none",
+                tipOn ? "opacity-100" : "opacity-0",
+              )}
+              cx={cx}
+              cy={cy}
+              r={4}
+            />
+          </svg>
+          {inWindow.map((event) => {
+            const px = x(event.t),
+              i = events.indexOf(event),
+              flip = labelled.get(event.t),
+              lit = shownEvent?.t === event.t || eventAt?.t === event.t;
+            return (
+              <span
+                key={event.t}
+                className={cn(
+                  "absolute top-[6px] box-border flex min-h-6 cursor-default items-center gap-[6px] border-0 bg-transparent text-(length:--text-xs) leading-none whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent]",
+                  flip
+                    ? "ml-0 translate-x-[calc(-100%+12px)] flex-row-reverse py-0 pr-0 pl-[6px]"
+                    : "-ml-3 py-0 pr-[6px] pl-0",
+                )}
+                style={{ left: px }}
+                data-labelled={labelled.has(event.t) || undefined}
+                data-flip={flip || undefined}
+                data-active={lit || undefined}
+                aria-hidden="true"
+                onPointerEnter={() => setHoverEvent(i)}
+                onPointerLeave={() => setHoverEvent(null)}
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <span
+                  className={cn(
+                    "grid size-6 flex-none place-items-center before:size-[7px] before:rounded-full before:bg-series-2 before:shadow-[0_0_0_2px_var(--surface)] before:content-[''] before:transition-transform before:duration-fast before:ease-standard motion-reduce:before:transition-none",
+                    lit && "before:[transform:scale(1.3)]",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "[transition:opacity_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none",
+                    labelled.has(event.t) ? "opacity-100" : "opacity-0",
+                    lit && "text-ink",
+                  )}
+                >
+                  {event.label}
+                </span>
+              </span>
+            );
+          })}
+          <motion.div
+            ref={tip}
+            className={cn(
+              "pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(220px,100%)] min-w-[132px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none",
+              tipOn ? "opacity-100 [scale:1]" : "opacity-0 [scale:.96]",
+            )}
+            style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
+            aria-hidden="true"
+          >
+            {shownEvent ? (
+              <>
+                <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">
+                  {formatDate(new Date(shownEvent.t))}
+                </p>
+                <p className="m-0 text-base leading-body font-medium text-ink tabular-nums">{shownEvent.label}</p>
+                {shownEvent.description && (
+                  <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{shownEvent.description}</p>
+                )}
+              </>
+            ) : reading ? (
+              <>
+                <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">
+                  {formatDate(new Date(reading.t))}
+                </p>
+                <p className="m-0 text-base leading-body font-medium text-ink tabular-nums">{format(reading.value)}</p>
+                {detail < 1 && index !== null && (
+                  <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{`${formatValue(Math.round(smooth[index]!.value))} seven day average`}</p>
+                )}
+                {change !== null && (
+                  <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">{`${change >= 0 ? "+" : "\u2212"}${Math.abs(change * 100).toFixed(1)}% vs a week earlier`}</p>
+                )}
+                {eventAt && (
+                  <p className="mx-0 mt-1 mb-0 flex items-center gap-[6px] text-xs leading-body text-ink">
+                    <span className="size-[7px] flex-none rounded-full bg-series-2" />
+                    {eventAt.label}
+                  </p>
+                )}
+              </>
+            ) : null}
+          </motion.div>
+          {empty && (
+            <p className="pointer-events-none absolute inset-0 m-0 grid place-items-center text-(length:--text-sm) text-ink-3">
+              {emptyLabel}
+            </p>
+          )}
+        </div>
+        <div className="relative min-w-0 [grid-area:1/2]" aria-hidden="true">
+          {ticks.map((value) => (
+            <span
+              key={value}
+              className="pointer-events-none absolute left-[10px] -translate-y-1/2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums"
+              style={{ top: y(value) }}
+            >
+              {formatTick(value)}
+            </span>
+          ))}
+        </div>
+        <div className="relative min-w-0 [grid-area:2/1]" aria-hidden="true">
+          {xTicks.map((tick) => {
+            const px = x(tick.t);
+            return (
+              <span
+                key={tick.t}
+                className="absolute top-[9px] text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums"
+                style={{ left: px, translate: `${px < 24 ? 0 : px > width - 24 ? -100 : -50}% 0` }}
+              >
+                {tick.label}
+              </span>
+            );
+          })}
+        </div>
+        {/* Overview: the whole history, with everything outside the window stepped back. */}
+        <div
+          ref={strip}
+          className="relative mt-2 min-w-0 cursor-crosshair touch-pan-y rounded-(--strip-radius) bg-[color-mix(in_oklab,var(--ink)_2.5%,transparent)] select-none [--strip-radius:10px] [grid-area:3/1] [-webkit-tap-highlight-color:transparent]"
+          style={{ height: overviewHeight }}
+          onPointerDown={onStripDown}
+          onPointerMove={onStripMove}
+          onPointerUp={onStripUp}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+          onDoubleClick={reset}
+        >
+          {/* The overview drawing is clipped to the strip's corners; the handles stay outside the clip so they can overhang the ends. */}
+          <svg
+            className="block overflow-visible [clip-path:inset(0_round_var(--strip-radius))]"
+            width="100%"
+            height={overviewHeight}
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <clipPath id={`${uid}-window`}>
+                <rect x={wx0} y={-2} width={Math.max(0, wx1 - wx0)} height={overviewHeight + 4} />
+              </clipPath>
+            </defs>
+            <path className="fill-[color-mix(in_oklab,var(--ink)_4%,transparent)]" d={overview.area} />
+            <path
+              className="fill-none stroke-[color-mix(in_oklab,var(--ink)_28%,var(--surface))] [stroke-width:1] [stroke-linejoin:round]"
+              d={overview.line}
+            />
+            <g clipPath={`url(#${uid}-window)`}>
+              <path className="fill-[color-mix(in_oklab,var(--series-1)_12%,transparent)]" d={overview.area} />
+              <path className="fill-none stroke-series-1 [stroke-width:1] [stroke-linejoin:round]" d={overview.line} />
+            </g>
+            {overview.marks.map((mark) => (
+              <circle
+                key={mark.t}
+                className="fill-series-2 stroke-surface [stroke-width:1.5]"
+                cx={mark.x}
+                cy={mark.y}
+                r={2.5}
+              />
+            ))}
+          </svg>
+          {!empty && (
+            <>
+              <div
+                className="pointer-events-none absolute top-0 bottom-0 rounded-l-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]"
+                data-edge="start"
+                style={{ left: 0, width: Math.max(0, wx0) }}
+              />
+              <div
+                className="pointer-events-none absolute top-0 bottom-0 rounded-r-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]"
+                data-edge="end"
+                style={{ left: wx1, right: 0 }}
+              />
+              <div
+                className="absolute top-0 bottom-0 cursor-grab rounded-(--strip-radius) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--series-1)_45%,transparent)] outline-none transition-shadow duration-fast ease-standard active:cursor-grabbing motion-reduce:transition-none"
+                style={{ left: wx0, width: Math.max(0, wx1 - wx0) }}
+                role="slider"
+                tabIndex={0}
+                aria-label={`${label} window`}
+                aria-roledescription="range window"
+                aria-valuemin={first}
+                aria-valuemax={lastT}
+                aria-valuenow={Math.round(start)}
+                aria-valuetext={windowText}
+                onKeyDown={(event) => onHandleKey(event, "window")}
+              />
+              <div
+                className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
+                style={{ left: wx0 }}
+                role="slider"
+                tabIndex={0}
+                aria-label="Window start"
+                aria-valuemin={first}
+                aria-valuemax={Math.round(end)}
+                aria-valuenow={Math.round(start)}
+                aria-valuetext={shortDate.format(start)}
+                onKeyDown={(event) => onHandleKey(event, "start")}
+              >
+                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" />
+              </div>
+              <div
+                className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
+                style={{ left: wx1 }}
+                role="slider"
+                tabIndex={0}
+                aria-label="Window end"
+                aria-valuemin={Math.round(start)}
+                aria-valuemax={lastT}
+                aria-valuenow={Math.round(end)}
+                aria-valuetext={shortDate.format(end)}
+                onKeyDown={(event) => onHandleKey(event, "end")}
+              >
+                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" />
+              </div>
+            </>
+          )}
+        </div>
       </div>
-      <div className="relative min-w-0 [grid-area:1/2]" aria-hidden="true">
-        {ticks.map(value => <span key={value} className="pointer-events-none absolute left-[10px] -translate-y-1/2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums" style={{ top: y(value) }}>{formatTick(value)}</span>)}
-      </div>
-      <div className="relative min-w-0 [grid-area:2/1]" aria-hidden="true">
-        {xTicks.map(tick => { const px = x(tick.t); return <span key={tick.t} className="absolute top-[9px] text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums" style={{ left: px, translate: `${px < 24 ? 0 : px > width - 24 ? -100 : -50}% 0` }}>{tick.label}</span>; })}
-      </div>
-      {/* Overview: the whole history, with everything outside the window stepped back. */}
-      <div ref={strip} className="relative mt-2 min-w-0 cursor-crosshair touch-pan-y rounded-(--strip-radius) bg-[color-mix(in_oklab,var(--ink)_2.5%,transparent)] select-none [--strip-radius:10px] [grid-area:3/1] [-webkit-tap-highlight-color:transparent]" style={{ height: overviewHeight }} onPointerDown={onStripDown} onPointerMove={onStripMove} onPointerUp={onStripUp} onPointerCancel={() => { drag.current = null; }} onDoubleClick={reset}>
-        {/* The overview drawing is clipped to the strip's corners; the handles stay outside the clip so they can overhang the ends. */}
-        <svg className="block overflow-visible [clip-path:inset(0_round_var(--strip-radius))]" width="100%" height={overviewHeight} aria-hidden="true" focusable="false">
-          <defs><clipPath id={`${uid}-window`}><rect x={wx0} y={-2} width={Math.max(0, wx1 - wx0)} height={overviewHeight + 4} /></clipPath></defs>
-          <path className="fill-[color-mix(in_oklab,var(--ink)_4%,transparent)]" d={overview.area} />
-          <path className="fill-none stroke-[color-mix(in_oklab,var(--ink)_28%,var(--surface))] [stroke-width:1] [stroke-linejoin:round]" d={overview.line} />
-          <g clipPath={`url(#${uid}-window)`}><path className="fill-[color-mix(in_oklab,var(--series-1)_12%,transparent)]" d={overview.area} /><path className="fill-none stroke-series-1 [stroke-width:1] [stroke-linejoin:round]" d={overview.line} /></g>
-          {overview.marks.map(mark => <circle key={mark.t} className="fill-series-2 stroke-surface [stroke-width:1.5]" cx={mark.x} cy={mark.y} r={2.5} />)}
-        </svg>
-        {!empty && <>
-          <div className="pointer-events-none absolute top-0 bottom-0 rounded-l-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]" data-edge="start" style={{ left: 0, width: Math.max(0, wx0) }} />
-          <div className="pointer-events-none absolute top-0 bottom-0 rounded-r-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]" data-edge="end" style={{ left: wx1, right: 0 }} />
-          <div className="absolute top-0 bottom-0 cursor-grab rounded-(--strip-radius) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--series-1)_45%,transparent)] outline-none transition-shadow duration-fast ease-standard active:cursor-grabbing motion-reduce:transition-none" style={{ left: wx0, width: Math.max(0, wx1 - wx0) }} role="slider" tabIndex={0} aria-label={`${label} window`} aria-roledescription="range window" aria-valuemin={first} aria-valuemax={lastT} aria-valuenow={Math.round(start)} aria-valuetext={windowText} onKeyDown={event => onHandleKey(event, "window")} />
-          <div className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none" style={{ left: wx0 }} role="slider" tabIndex={0} aria-label="Window start" aria-valuemin={first} aria-valuemax={Math.round(end)} aria-valuenow={Math.round(start)} aria-valuetext={shortDate.format(start)} onKeyDown={event => onHandleKey(event, "start")}><span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" /></div>
-          <div className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none" style={{ left: wx1 }} role="slider" tabIndex={0} aria-label="Window end" aria-valuemin={Math.round(start)} aria-valuemax={lastT} aria-valuenow={Math.round(end)} aria-valuetext={shortDate.format(end)} onKeyDown={event => onHandleKey(event, "end")}><span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" /></div>
-        </>}
-      </div>
-    </div>
-    <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
-    <p className="sr-only">{summary}</p>
-    {!empty && <div className="sr-only"><table>
-      <caption>{`${label}, ${windowText}`}</caption>
-      <thead><tr><th scope="col">Date</th><th scope="col">{label}</th><th scope="col">Event</th></tr></thead>
-      <tbody>{points.slice(lowerBound(points, start), lowerBound(points, end + 1)).map(point => { const event = events.find(item => Math.abs(item.t - point.t) < DAY / 2); return <tr key={point.t}><th scope="row">{shortDate.format(point.t)}</th><td>{format(point.value)}</td><td>{event ? `${event.label}${event.description ? `. ${event.description}` : ""}` : ""}</td></tr>; })}</tbody>
-    </table></div>}
-  </figure>;
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announce}
+      </p>
+      <p className="sr-only">{summary}</p>
+      {!empty && (
+        <div className="sr-only">
+          <table>
+            <caption>{`${label}, ${windowText}`}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">{label}</th>
+                <th scope="col">Event</th>
+              </tr>
+            </thead>
+            <tbody>
+              {points.slice(lowerBound(points, start), lowerBound(points, end + 1)).map((point) => {
+                const event = events.find((item) => Math.abs(item.t - point.t) < DAY / 2);
+                return (
+                  <tr key={point.t}>
+                    <th scope="row">{shortDate.format(point.t)}</th>
+                    <td>{format(point.value)}</td>
+                    <td>{event ? `${event.label}${event.description ? `. ${event.description}` : ""}` : ""}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </figure>
+  );
 }
 
 export default BrushChart;

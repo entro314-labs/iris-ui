@@ -1,29 +1,82 @@
 <!-- @dsCard group="Inputs" height=160 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>PhoneInput — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; align-items: start; }
-  .ax-group { display: flex; flex-direction: column; gap: 8px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
-  function Demo() {
-    var a = useState('+302100000000'), phone = a[0], setPhone = a[1];
-    var b = useState('+3021055'), part = b[0], setPart = b[1];
-    return h(React.Fragment, null,
-      group('Valid number', h(A.PhoneInput, { label: 'Phone number', name: 'phone', value: phone, onValueChange: function (v) { setPhone(v); }, description: 'We send a one-time code for the phone check.' })),
-      group('Incomplete', h(A.PhoneInput, { label: 'Viewing contact', value: part, onValueChange: function (v) { setPart(v); }, defaultCountry: 'GR', preferredCountries: ['GR', 'PL', 'DE'], error: 'Enter the full number, including the area code.' })),
-      group('Disabled', h(A.PhoneInput, { label: 'Billing contact', defaultValue: '+493000000000', disabled: true }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>PhoneInput — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function group(label, kid) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+      }
+      function Demo() {
+        var a = useState("+302100000000"),
+          phone = a[0],
+          setPhone = a[1];
+        var b = useState("+3021055"),
+          part = b[0],
+          setPart = b[1];
+        return h(
+          React.Fragment,
+          null,
+          group(
+            "Valid number",
+            h(A.PhoneInput, {
+              label: "Phone number",
+              name: "phone",
+              value: phone,
+              onValueChange: function (v) {
+                setPhone(v);
+              },
+              description: "We send a one-time code for the phone check.",
+            }),
+          ),
+          group(
+            "Incomplete",
+            h(A.PhoneInput, {
+              label: "Viewing contact",
+              value: part,
+              onValueChange: function (v) {
+                setPart(v);
+              },
+              defaultCountry: "GR",
+              preferredCountries: ["GR", "PL", "DE"],
+              error: "Enter the full number, including the area code.",
+            }),
+          ),
+          group(
+            "Disabled",
+            h(A.PhoneInput, { label: "Billing contact", defaultValue: "+493000000000", disabled: true }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>

@@ -1,30 +1,85 @@
 <!-- @dsCard group="Inputs" height=180 -->
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>OtpInput — preview</title>
-<style>
-  body { margin: 0; }
-  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
-  .ax-group { display: flex; flex-direction: column; gap: 8px; }
-  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div id="root" class="ax-stage"></div>
-<script>
-  var A = window.Iris, h = React.createElement, useState = React.useState;
-  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
-  function Demo() {
-    var a = useState('4821'), code = a[0], setCode = a[1];
-    var b = useState('903117'), bad = b[0], setBad = b[1];
-    var c = useState('A7K'), text = c[0], setText = c[1];
-    return h(React.Fragment, null,
-      group('Partly filled', h(A.OtpInput, { label: 'Verification code', description: 'Code sent to your phone, valid for 10 min.', value: code, onChange: setCode })),
-      group('Error', h(A.OtpInput, { label: 'Verification code', value: bad, onChange: setBad, error: 'That code has expired. Request a new one.' })),
-      group('Text, 4 slots, disabled', h(A.OtpInput, { label: 'Workspace code', length: 4, inputMode: 'text', value: text, onChange: setText, disabled: true }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>OtpInput — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        align-items: flex-start;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function group(label, kid) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+      }
+      function Demo() {
+        var a = useState("4821"),
+          code = a[0],
+          setCode = a[1];
+        var b = useState("903117"),
+          bad = b[0],
+          setBad = b[1];
+        var c = useState("A7K"),
+          text = c[0],
+          setText = c[1];
+        return h(
+          React.Fragment,
+          null,
+          group(
+            "Partly filled",
+            h(A.OtpInput, {
+              label: "Verification code",
+              description: "Code sent to your phone, valid for 10 min.",
+              value: code,
+              onChange: setCode,
+            }),
+          ),
+          group(
+            "Error",
+            h(A.OtpInput, {
+              label: "Verification code",
+              value: bad,
+              onChange: setBad,
+              error: "That code has expired. Request a new one.",
+            }),
+          ),
+          group(
+            "Text, 4 slots, disabled",
+            h(A.OtpInput, {
+              label: "Workspace code",
+              length: 4,
+              inputMode: "text",
+              value: text,
+              onChange: setText,
+              disabled: true,
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
 </html>
