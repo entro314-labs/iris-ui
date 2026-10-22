@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, type ButtonVariant } from "@/components/atoms/Button";
-import { EntityChip } from "@/components/atoms/EntityChip";
-import { ValuePill } from "@/components/atoms/ValuePill";
+import { Button, type ButtonVariant } from "@/registry/components/button/button";
+import { EntityChip } from "@/registry/components/entity-chip/entity-chip";
+import { ValuePill } from "@/registry/components/value-pill/value-pill";
 
 /* ─────────────────────────────────────────────────────────
  * RECOMMENDATION CARD

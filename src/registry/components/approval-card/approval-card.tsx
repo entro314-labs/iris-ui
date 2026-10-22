@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { Button } from "@/components/atoms/Button";
-import GlideMenu from "@/components/primitives/GlideMenu";
+import { Button } from "@/registry/components/button/button";
+import GlideMenu from "@/registry/components/glide-menu/glide-menu";
 
 /* ─────────────────────────────────────────────────────────
  * APPROVAL CARD (human-in-the-loop)

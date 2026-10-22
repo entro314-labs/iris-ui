@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import GlideMenu from "@/components/primitives/GlideMenu";
+import GlideMenu from "@/registry/components/glide-menu/glide-menu";
 
 /* ─────────────────────────────────────────────────────────
  * SEARCH — command search with live filtering.

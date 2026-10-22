@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import ApprovalCard from "@/components/primitives/ApprovalCard";
-import TaskRows from "@/components/primitives/TaskRows";
-import ThinkingState from "@/components/primitives/ThinkingState";
-import { SegmentedControl } from "@/components/atoms/SegmentedControl";
+import ApprovalCard from "@/registry/components/approval-card/approval-card";
+import TaskRows from "@/registry/components/task-rows/task-rows";
+import ThinkingState from "@/registry/components/thinking-state/thinking-state";
 import { CtaSection } from "@/registry/blocks/cta-section/cta-section";
 import { FaqSection } from "@/registry/blocks/faq-section/faq-section";
 import { HeroSection } from "@/registry/blocks/hero-section/hero-section";
@@ -16,6 +15,7 @@ import { DonutChart } from "@/registry/components/donut-chart/donut-chart";
 import { InViewTitle } from "@/registry/components/in-view-title/in-view-title";
 import { LineChart } from "@/registry/components/line-chart/line-chart";
 import { NumberField } from "@/registry/components/number-field/number-field";
+import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { Sparkline } from "@/registry/components/sparkline/sparkline";
 import { Footer, Header } from "./chrome";
 import styles from "./landing.module.css";
@@ -120,7 +120,7 @@ function TextDemo() {
       <div>
         <h3>Titles that arrive as you scroll</h3>
         <p>Four reveal styles, each with a reduced-motion path. Pick one per page and keep it.</p>
-        <SegmentedControl options={[...TITLE_VARIANTS]} value={variant} onChange={(v) => setVariant(v as TitleVariant)} />
+        <SegmentedControl label="Reveal style" options={TITLE_VARIANTS.map((v) => ({ value: v, label: v }))} value={variant} onValueChange={(v) => setVariant(v as TitleVariant)} />
       </div>
       <div className={styles.titlebox}><InViewTitle key={variant} className={styles.title} variant={variant} text="Make every word count" /></div>
     </div>

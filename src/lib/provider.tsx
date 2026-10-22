@@ -1,0 +1,94 @@
+"use client";
+
+/**
+ * Lets an app swap the link and image elements Arcade components render.
+ *
+ * Without a provider, Arcade renders a plain `<a>` and `<img>`, so components work in any React app (Vite, Remix, Astro,
+ * plain React). Wrap the app once to use your framework's or your own components instead:
+ *
+ *   import Link from "next/link";
+ *   import Image from "next/image";
+ *   import { ArcadeProvider } from "@/components/arcade/lib/provider";
+ *
+ *   <ArcadeProvider link={Link} image={Image}>{children}</ArcadeProvider>
+ *
+ * Any component that accepts these props works, such as a locale-aware Link from next-intl or a React Router Link
+ * wrapped to map `href` to `to`.
+ */
+import { createContext, createElement, useContext, useMemo, type AnchorHTMLAttributes, type ComponentType, type ImgHTMLAttributes, type ReactNode, type Ref } from "react";
+
+/** The props Arcade passes to a link: an href plus ordinary anchor attributes. */
+export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
+  ref?: Ref<HTMLAnchorElement>;
+}
+
+/**
+ * The props Arcade passes to an image. A subset of next/image's props, so next/image can be passed as is: either `fill`
+ * (cover the positioned parent) or `width` and `height`, plus `sizes` and `priority` as hints.
+ */
+export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height" | "loading" | "srcSet"> {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  /** Fills the nearest positioned parent, like next/image's `fill`. */
+  fill?: boolean;
+  /** Loads the image eagerly with high priority, like next/image's `priority`. */
+  priority?: boolean;
+  loading?: "eager" | "lazy";
+  ref?: Ref<HTMLImageElement>;
+}
+
+export type LinkComponent = ComponentType<LinkProps>;
+export type ImageComponent = ComponentType<ImageProps>;
+
+/** The default link: a plain anchor. */
+export function DefaultLink(props: LinkProps) {
+  return <a {...props} />;
+}
+
+const fillStyle = { position: "absolute", inset: 0, width: "100%", height: "100%" } as const;
+
+/** The default image: a plain, lazily decoded `<img>` that understands `fill` and `priority`. */
+export function DefaultImage({ alt, fill, priority, loading, style, ...props }: ImageProps) {
+  // eslint-disable-next-line @next/next/no-img-element -- the framework-free default; pass next/image through ArcadeProvider instead.
+  return <img alt={alt} decoding="async" {...props} loading={loading ?? (priority ? "eager" : "lazy")} fetchPriority={priority ? "high" : props.fetchPriority} style={fill ? { ...fillStyle, ...style } : style} />;
+}
+
+interface ProviderComponents {
+  link: LinkComponent;
+  image: ImageComponent;
+}
+
+const ProviderContext = createContext<ProviderComponents>({ link: DefaultLink, image: DefaultImage });
+
+export interface ArcadeProviderProps {
+  /** The link component Arcade renders for navigation, such as next/link or your own wrapped Link. Defaults to `<a>`. */
+  link?: LinkComponent;
+  /** The image component Arcade renders for photos, such as next/image. Defaults to `<img>`. */
+  image?: ImageComponent;
+  children: ReactNode;
+}
+
+/** Sets the link and image components for every Arcade component inside it. Nested providers inherit what they do not set. */
+export function ArcadeProvider({ link, image, children }: ArcadeProviderProps) {
+  const parent = useContext(ProviderContext);
+  const value = useMemo(() => ({ link: link ?? parent.link, image: image ?? parent.image }), [link, image, parent]);
+  return <ProviderContext.Provider value={value}>{children}</ProviderContext.Provider>;
+}
+
+/** The link component from the nearest ArcadeProvider, or a plain anchor. */
+export const useLinkComponent = () => useContext(ProviderContext).link;
+/** The image component from the nearest ArcadeProvider, or a plain img. */
+export const useImageComponent = () => useContext(ProviderContext).image;
+
+/** What Arcade components render for a link: the provider's link component, or a plain anchor. */
+export function ProvidedLink(props: LinkProps) {
+  return createElement(useLinkComponent(), props);
+}
+
+/** What Arcade components render for an image: the provider's image component, or a plain img. */
+export function ProvidedImage(props: ImageProps) {
+  return createElement(useImageComponent(), props);
+}

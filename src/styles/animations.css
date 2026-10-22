@@ -1,0 +1,3 @@
+/* Component keyframes. Each component that needs CSS keyframes owns one section, named after its registry item, holding
+ * its @keyframes and the matching --animate-* entries (used as animate-<name>). Prefer motion/react for anything
+ * driven by state; keep CSS keyframes for loops and pure decoration. Every animation needs a reduced-motion path. */

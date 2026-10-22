@@ -10,14 +10,14 @@ import { useEffect, useRef, useState } from "react";
 type Phase = "idle" | "sent" | "reply1" | "reply2" | "done";
 
 /* one scripted agent reply in the thread */
-export type ChatMessage = {
+export type ChatPanelMessage = {
   label: string;
   sub: string;
   time: string;
   body: string;
 };
 
-const MESSAGES: ChatMessage[] = [
+const MESSAGES: ChatPanelMessage[] = [
   {
     label: "Sales History",
     sub: "Flavor Data",
@@ -34,14 +34,14 @@ const MESSAGES: ChatMessage[] = [
 
 const SUGGESTIONS = ["Flavors", "Suppliers"];
 
-export type ChatComposerLabels = {
+export type ChatPanelLabels = {
   /** the pre-filled prompt shown in the first user bubble */
   initialPrompt: string;
   /** composer input placeholder */
   placeholder: string;
 };
 
-const DEFAULT_LABELS: ChatComposerLabels = {
+const DEFAULT_LABELS: ChatPanelLabels = {
   initialPrompt: "Compare mint chip to last summer",
   placeholder: "Prompt or tag a flavor with @",
 };
@@ -81,7 +81,7 @@ function Section({
   );
 }
 
-export default function ChatComposer({
+export default function ChatPanel({
   messages = MESSAGES,
   suggestions = SUGGESTIONS,
   labels,
@@ -89,11 +89,11 @@ export default function ChatComposer({
 }: {
   variant?: string;
   /** scripted agent replies revealed in sequence after the user sends */
-  messages?: ChatMessage[];
+  messages?: ChatPanelMessage[];
   /** header chips (tabs) for switching context */
   suggestions?: string[];
   /** prominent copy strings */
-  labels?: Partial<ChatComposerLabels>;
+  labels?: Partial<ChatPanelLabels>;
   /** fired with the trimmed prompt text when the user sends */
   onSend?: (text: string) => void;
 } = {}) {

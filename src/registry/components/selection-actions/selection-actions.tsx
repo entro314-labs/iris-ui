@@ -20,9 +20,9 @@ import {
   TextBox,
   Xmark,
 } from "iconoir-react";
-import { Button } from "@/components/atoms/Button";
-import { Shimmer } from "@/components/atoms/Shimmer";
-import { StreamText } from "@/components/atoms/StreamText";
+import { Button } from "@/registry/components/button/button";
+import { Shimmer } from "@/registry/components/shimmer/shimmer";
+import { StreamText } from "@/registry/components/stream-text/stream-text";
 
 /* ─────────────────────────────────────────────────────────
  * SELECTION ACTIONS

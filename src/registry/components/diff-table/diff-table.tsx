@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/atoms/Button";
+import { Button } from "@/registry/components/button/button";
 
 /* ─────────────────────────────────────────────────────────
  * DIFF TABLE

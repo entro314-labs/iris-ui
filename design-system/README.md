@@ -54,7 +54,7 @@ arc-library's semantic names are aliases onto the same values, so arc components
 ## Backgrounds
 
 - App and landing pages sit on `page`. The signature gallery background is `.arcade-stripes`: a 1px diagonal `stripe` every 8px over `stripe-bg`, fixed to the viewport — use it only around a framed content sheet, never behind text.
-- No gradients in product UI. The soft lavender-to-peach wash (`arc-gradient-from` → `arc-gradient-to`) is reserved for the SiteHeader/SiteFooter blocks.
+- No gradients in product UI. The soft lavender-to-peach wash (`gradient-from` → `gradient-to`) is reserved for the SiteHeader/SiteFooter blocks.
 - Imagery: real product screens or flat, neutral shapes in `canvas`/`line-strong` tones. No stock photos of people, no 3D blobs.
 
 ## Motion and states

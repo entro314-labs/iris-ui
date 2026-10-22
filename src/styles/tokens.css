@@ -55,8 +55,8 @@
   --series-2: #7128a5;
   --series-3: #e58f00;
   --series-4: #009e84;
-  --arc-gradient-from: oklch(90% .045 300);
-  --arc-gradient-to: oklch(92% .045 65);
+  --gradient-from: oklch(90% .045 300);
+  --gradient-to: oklch(92% .045 65);
   --shadow-xs: 0 0 4px 0 rgba(0, 0, 0, 0.04);
   --shadow-sm: 0 18px 47px 0 rgba(0, 0, 0, 0.03), 0 7.5px 19px 0 rgba(0, 0, 0, 0.02), 0 4px 10.5px 0 rgba(0, 0, 0, 0.02), 0 2.3px 5.8px 0 rgba(0, 0, 0, 0.01), 0 1.2px 3.1px 0 rgba(0, 0, 0, 0.01), 0 0.5px 1.3px 0 rgba(0, 0, 0, 0.01);
   --shadow-md: 0 17.54px 23.39px 0 rgba(0, 0, 0, 0.04), 0 9.4px 12.5px 0 rgba(0, 0, 0, 0.03), 0 5.25px 7px 0 rgba(0, 0, 0, 0.02), 0 2.79px 3.72px -2px rgba(0, 0, 0, 0.01), 0 1.16px 1.5px 0 rgba(0, 0, 0, 0.01);
@@ -127,8 +127,8 @@
   --series-2: #9c37be;
   --series-3: #e66e00;
   --series-4: #00a861;
-  --arc-gradient-from: oklch(38% .05 300);
-  --arc-gradient-to: oklch(40% .045 60);
+  --gradient-from: oklch(38% .05 300);
+  --gradient-to: oklch(40% .045 60);
   --shadow-hairline: 0 0 0 1px oklch(0.308 0.006 258.354);
   --shadow-btn: 0 0 0 1px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.3);
   --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.11), 0 1px 2px oklch(0 0 0 / 0.2), 0 2px 6px oklch(0 0 0 / 0.2);

@@ -1,5 +1,23 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** tailwind-merge taught Arcade's theme names (src/styles/theme.css), so `cn("rounded-control", "rounded-full")` keeps the
+ *  last radius and `cn("text-sm", "text-ink")` keeps both. */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      radius: ["chip", "control", "card", "panel", "window", "surface"],
+      shadow: ["hairline", "btn", "inset-field", "card", "raised", "overlay", "resting", "floating", "thumb"],
+      leading: ["body", "display"],
+      tracking: ["body", "display"],
+      ease: ["enter", "standard", "exit", "spring", "out-strong", "in-out-strong", "link"],
+      spacing: ["control-sm", "control-md", "control-lg"],
+    },
+    classGroups: {
+      duration: [{ duration: ["instant", "fast", "standard", "considered", "spring"] }],
+    },
+  },
+});
 
 /** Merge class names, letting later Tailwind classes win over conflicting earlier ones. */
 export function cn(...inputs: ClassValue[]) {

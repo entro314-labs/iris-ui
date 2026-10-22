@@ -36,7 +36,6 @@ export function Footer() {
       columns={[
         { title: "Library", links: [{ label: "Components", href: "/components" }, { label: "Blocks", href: "/components#blocks" }, { label: "Registry", href: "/r/registry.json" }] },
         { title: "Guides", links: [{ label: "Brand book", href: "/brand" }, { label: "Install", href: "/components#install" }] },
-        { title: "Upstream", links: [{ label: "beautiful-ui", href: "https://github.com/slev12397/beautiful-ui", external: true }, { label: "arc-library", href: "https://github.com/kuratlielia/arc-library", external: true }] },
       ]}
       legal={[{ label: "MIT license", href: "https://opensource.org/license/mit" }]}
       socials={[]}

@@ -17,7 +17,7 @@ import {
   PanelLeft as IconSidebarLeftArrow,
   UserPlus as IconUserAdd,
 } from "lucide-react";
-import GlideMenu from "@/components/primitives/GlideMenu";
+import GlideMenu from "@/registry/components/glide-menu/glide-menu";
 
 /* ─────────────────────────────────────────────────────────
  * SIDEBAR NAV

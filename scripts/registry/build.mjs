@@ -2,11 +2,11 @@
 //
 // Every file installs under one `arcade/` folder in the consumer's `components` alias (see src/site/install-path.ts).
 // Imports between Arcade files are rewritten to relative paths between those locations, so installed code never depends
-// on how the consumer maps `@/*` (the approach and the `@components/` target placeholder come from arc-library's
-// scripts/registry-install.mjs, MIT, Elia Kuratli).
+// on how the consumer maps `@/*`; `@components/` in a target resolves through the consumer's components.json.
 //
-// npm dependencies are derived from the imports. Every Arcade file a file imports must belong to the same item or to an
-// item in its registryDependencies; anything else fails the build.
+// Dependencies are derived from the imports: npm packages become `dependencies`, and every item owning an Arcade file
+// that a file imports is added to `registryDependencies` (next to the ones registry.json lists, such as foundation). An
+// import of an Arcade file that no item owns fails the build.
 //
 // The public URL comes from REGISTRY_URL, else Vercel's production URL, else http://localhost:3000.
 import fs from "node:fs";
@@ -20,6 +20,8 @@ const BASE = (process.env.REGISTRY_URL
 const OUT = "public/r";
 const PEERS = new Set(["react", "react-dom", "next"]);
 const reg = JSON.parse(fs.readFileSync("registry.json", "utf8"));
+// Components and blocks name a folder (`dir`) and ship every file in it; foundation and lib items list their files.
+for (const item of reg.items) item.files ??= fs.readdirSync(item.dir).filter((f) => !f.startsWith(".")).sort().map((f) => ({ path: `${item.dir}/${f}`, type: "registry:component" }));
 const byName = new Map(reg.items.map((item) => [item.name, item]));
 
 /** The module specifiers a script really imports (esbuild parses it, so code samples inside strings never count). */
@@ -53,16 +55,20 @@ function relativeImport(from, target, specifier) {
   return relative;
 }
 
-const filesOf = (name) => new Set(byName.get(name).files.map((f) => f.path));
+const owner = new Map(reg.items.flatMap((item) => item.files.map((f) => [f.path, item.name])));
 const problems = [];
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 for (const item of reg.items) {
-  const own = filesOf(item.name);
   for (const dep of item.registryDependencies) if (!byName.has(dep)) problems.push(`${item.name}: unknown registry dependency ${dep}`);
-  const reachable = new Set([...own, ...item.registryDependencies.filter((d) => byName.has(d)).flatMap((d) => [...filesOf(d)])]);
+  const registryDependencies = new Set(item.registryDependencies);
   const dependencies = new Set();
+  const use = (from, target) => {
+    const name = owner.get(target);
+    if (!name) problems.push(`${item.name}: ${from} imports ${target}, which no registry item owns`);
+    else if (name !== item.name) registryDependencies.add(name);
+  };
   const files = [];
   for (const file of item.files) {
     let content = fs.readFileSync(file.path, "utf8");
@@ -73,15 +79,14 @@ for (const item of reg.items) {
           if (!PEERS.has(packageName(specifier))) dependencies.add(packageName(specifier));
           continue;
         }
-        if (!reachable.has(target)) problems.push(`${item.name}: ${file.path} imports ${target}, which is neither in the item nor in its registryDependencies`);
+        use(file.path, target);
         const relative = relativeImport(file.path, target, specifier);
         for (const quote of ["\"", "'"]) content = content.replaceAll(`${quote}${specifier}${quote}`, `${quote}${relative}${quote}`);
       }
     } else if (file.path.endsWith(".css")) {
       for (const [, specifier] of content.matchAll(/@import\s+["']([^"']+)["']/g)) {
         if (specifier.startsWith(".")) {
-          const target = path.posix.join(path.posix.dirname(file.path), specifier);
-          if (!reachable.has(target)) problems.push(`${item.name}: ${file.path} imports ${target}, which is neither in the item nor in its registryDependencies`);
+          use(file.path, path.posix.join(path.posix.dirname(file.path), specifier));
         } else dependencies.add(packageName(specifier));
       }
     }
@@ -96,7 +101,7 @@ for (const item of reg.items) {
     description: item.description,
     ...(item.categories?.length ? { categories: item.categories } : {}),
     ...(dependencies.size ? { dependencies: [...dependencies].sort() } : {}),
-    registryDependencies: item.registryDependencies.map((d) => `${BASE}/r/${d}.json`),
+    registryDependencies: [...registryDependencies].map((d) => `${BASE}/r/${d}.json`),
     files,
     docs: `Docs and live preview: ${docs}`,
     meta: { ...item.meta, docs },

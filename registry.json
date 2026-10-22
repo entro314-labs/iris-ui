@@ -7,7 +7,7 @@
       "name": "foundation",
       "type": "registry:style",
       "title": "Arcade foundation",
-      "description": "Arcade design tokens (colour, surface, ink, line, radius, shadow, spacing, type) for light and dark, motion variables, keyboard focus rules and the Inter, Geist and JetBrains Mono fonts. Install once, then import components/arcade/styles/foundation.css from your global stylesheet.",
+      "description": "Arcade's tokens (colour, surface, ink, line, radius, shadow, spacing, type) in light and dark, the Tailwind v4 theme that maps them to utilities, motion variables, keyboard focus rules, keyframes and the Inter, Geist and JetBrains Mono fonts. Requires Tailwind v4: import components/arcade/styles/foundation.css after tailwindcss.",
       "categories": [
         "foundation"
       ],
@@ -24,63 +24,136 @@
         {
           "path": "src/styles/extras.css",
           "type": "registry:file"
-        }
-      ],
-      "meta": {
-        "kind": "foundation",
-        "origin": "arcade"
-      }
-    },
-    {
-      "name": "tailwind-theme",
-      "type": "registry:style",
-      "title": "Arcade Tailwind theme",
-      "description": "The Tailwind v4 theme the beautiful-ui components are styled with: token utilities (bg-surface, text-ink-2, shadow-card…), the dark variant on data-theme, base rules and shared keyframes. Requires Tailwind v4; import components/arcade/styles/theme.css after tailwindcss.",
-      "categories": [
-        "foundation"
-      ],
-      "registryDependencies": [
-        "foundation"
-      ],
-      "files": [
+        },
         {
           "path": "src/styles/theme.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/animations.css",
           "type": "registry:file"
         }
       ],
       "meta": {
-        "kind": "foundation",
-        "origin": "arcade"
+        "kind": "foundation"
+      }
+    },
+    {
+      "name": "use-today",
+      "type": "registry:lib",
+      "title": "Today hook",
+      "description": "The current date, stable between server and client renders.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/use-today.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib"
+      }
+    },
+    {
+      "name": "use-copy-feedback",
+      "type": "registry:lib",
+      "title": "Copy feedback hook",
+      "description": "Copies text and reports a short-lived copied state.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/use-copy-feedback.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib"
+      }
+    },
+    {
+      "name": "provider",
+      "type": "registry:lib",
+      "title": "Link and image provider",
+      "description": "ArcadeProvider: lets an app swap the link and image elements Arcade components render, such as next/link and next/image.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/provider.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib"
+      }
+    },
+    {
+      "name": "media",
+      "type": "registry:lib",
+      "title": "Demo media",
+      "description": "Sample people and photos the demos use, as initials and flat placeholder shapes.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/media.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib"
       }
     },
     {
       "name": "motion-tokens",
-      "type": "registry:item",
+      "type": "registry:lib",
       "title": "Motion tokens",
-      "description": "The shared motion presets (durations, easings, springs, staggers) Arcade components import. Installed automatically with any item that uses them.",
+      "description": "The shared motion presets (durations, easings, springs, staggers) every animated Arcade component reads.",
       "categories": [
         "foundation"
       ],
-      "registryDependencies": [
-        "foundation"
-      ],
+      "registryDependencies": [],
       "files": [
-        {
-          "path": "src/registry/motion-tokens.ts",
-          "type": "registry:component"
-        },
         {
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib"
         }
       ],
       "meta": {
-        "kind": "foundation",
-        "origin": "arc-library"
+        "kind": "lib"
       }
     },
     {
-      "name": "arc-button",
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "Class names",
+      "description": "cn(): clsx plus tailwind-merge, taught Arcade's theme names.",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib"
+      }
+    },
+    {
+      "name": "button",
       "type": "registry:ui",
       "title": "Button",
       "description": "A clear, responsive action with quiet secondary states.",
@@ -88,29 +161,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
-        "export": "ArcButton",
+        "export": "Button",
         "tags": [
           "action",
           "control"
         ]
-      }
+      },
+      "dir": "src/registry/components/button"
     },
     {
       "name": "action-button",
@@ -121,29 +183,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/action-button/action-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/action-button/action-button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "ActionButton",
         "tags": [
           "action",
           "toolbar"
         ]
-      }
+      },
+      "dir": "src/registry/components/action-button"
     },
     {
       "name": "split-button",
@@ -154,29 +205,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/split-button/split-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/split-button/split-button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "SplitButton",
         "tags": [
           "action",
           "menu"
         ]
-      }
+      },
+      "dir": "src/registry/components/split-button"
     },
     {
       "name": "button-group",
@@ -187,22 +227,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/button-group/button-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button-group/button-group.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "ButtonGroup",
         "tags": [
@@ -211,7 +239,8 @@
           "toolbar",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/button-group"
     },
     {
       "name": "floating-button-group",
@@ -222,31 +251,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "tooltip"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/floating-button-group/floating-button-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/floating-button-group/floating-button-group.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/tooltip/tooltip.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/tooltip/tooltip.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "FloatingButtonGroup",
         "tags": [
@@ -255,7 +263,8 @@
           "toolbar",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/floating-button-group"
     },
     {
       "name": "expanding-button-group",
@@ -266,22 +275,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/expanding-button-group/expanding-button-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/expanding-button-group/expanding-button-group.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "ExpandingButtonGroup",
         "tags": [
@@ -290,7 +287,8 @@
           "toolbar",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/expanding-button-group"
     },
     {
       "name": "dropdown-menu",
@@ -301,29 +299,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/dropdown-menu/dropdown-menu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/dropdown-menu/dropdown-menu.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "DropdownMenu",
         "tags": [
           "menu",
           "action"
         ]
-      }
+      },
+      "dir": "src/registry/components/dropdown-menu"
     },
     {
       "name": "context-menu",
@@ -334,29 +321,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/context-menu/context-menu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/context-menu/context-menu.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "ContextMenu",
         "tags": [
           "menu",
           "action"
         ]
-      }
+      },
+      "dir": "src/registry/components/context-menu"
     },
     {
       "name": "copy-button",
@@ -367,33 +343,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/copy-button/copy-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-copy-feedback.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "CopyButton",
         "tags": [
           "action",
           "utility"
         ]
-      }
+      },
+      "dir": "src/registry/components/copy-button"
     },
     {
       "name": "drawer",
@@ -404,29 +365,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/drawer/drawer.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/drawer/drawer.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Drawer",
         "tags": [
           "overlay",
           "surface"
         ]
-      }
+      },
+      "dir": "src/registry/components/drawer"
     },
     {
       "name": "theme-switch",
@@ -437,31 +387,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "ThemeSwitch",
         "tags": [
@@ -469,130 +398,8 @@
           "appearance",
           "motion"
         ]
-      }
-    },
-    {
-      "name": "theme-switch-eclipse",
-      "type": "registry:ui",
-      "title": "Eclipse",
-      "description": "The next appearance crosses the page like an eclipse.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "arc-library",
-        "tags": [
-          "theme",
-          "appearance",
-          "motion"
-        ]
-      }
-    },
-    {
-      "name": "theme-switch-split",
-      "type": "registry:ui",
-      "title": "Split",
-      "description": "The next appearance opens from a slim center seam.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "arc-library",
-        "tags": [
-          "theme",
-          "appearance",
-          "motion"
-        ]
-      }
-    },
-    {
-      "name": "theme-switch-rise",
-      "type": "registry:ui",
-      "title": "Rise",
-      "description": "The next appearance rises into place.",
-      "categories": [
-        "actions"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/theme-switch/theme-switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "arc-library",
-        "tags": [
-          "theme",
-          "appearance",
-          "motion"
-        ]
-      }
+      },
+      "dir": "src/registry/components/theme-switch"
     },
     {
       "name": "avatar",
@@ -603,33 +410,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "Avatar",
         "tags": [
           "identity",
           "people"
         ]
-      }
+      },
+      "dir": "src/registry/components/avatar"
     },
     {
       "name": "avatar-group",
@@ -640,42 +432,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "avatar"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/avatar-group/avatar-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar-group/avatar-group.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "AvatarGroup",
         "tags": [
           "identity",
           "people"
         ]
-      }
+      },
+      "dir": "src/registry/components/avatar-group"
     },
     {
       "name": "input",
@@ -686,29 +454,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/input/input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Input",
         "tags": [
           "field",
           "form"
         ]
-      }
+      },
+      "dir": "src/registry/components/input"
     },
     {
       "name": "textarea",
@@ -719,29 +476,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/textarea/textarea.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/textarea/textarea.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Textarea",
         "tags": [
           "field",
           "form"
         ]
-      }
+      },
+      "dir": "src/registry/components/textarea"
     },
     {
       "name": "select",
@@ -752,29 +498,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/select/select.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/select/select.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Select",
         "tags": [
           "field",
           "form"
         ]
-      }
+      },
+      "dir": "src/registry/components/select"
     },
     {
       "name": "combobox",
@@ -785,29 +520,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/combobox/combobox.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/combobox/combobox.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Combobox",
         "tags": [
           "field",
           "search"
         ]
-      }
+      },
+      "dir": "src/registry/components/combobox"
     },
     {
       "name": "checkbox",
@@ -818,32 +542,21 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/checkbox/checkbox.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/checkbox/checkbox.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Checkbox",
         "tags": [
           "field",
           "form"
         ]
-      }
+      },
+      "dir": "src/registry/components/checkbox"
     },
     {
-      "name": "arc-switch",
+      "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
       "description": "A tactile toggle for settings that take effect immediately.",
@@ -851,29 +564,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/switch/switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
-        "export": "ArcSwitch",
+        "export": "Switch",
         "tags": [
           "toggle",
           "settings"
         ]
-      }
+      },
+      "dir": "src/registry/components/switch"
     },
     {
       "name": "multi-select",
@@ -884,29 +586,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/multi-select/multi-select.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/multi-select/multi-select.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "MultiSelect",
         "tags": [
           "field",
           "choice"
         ]
-      }
+      },
+      "dir": "src/registry/components/multi-select"
     },
     {
       "name": "number-field",
@@ -917,29 +608,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/number-field/number-field.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/number-field/number-field.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "NumberField",
         "tags": [
           "field",
           "numeric"
         ]
-      }
+      },
+      "dir": "src/registry/components/number-field"
     },
     {
       "name": "password-field",
@@ -950,29 +630,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/password-field/password-field.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/password-field/password-field.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "PasswordField",
         "tags": [
           "field",
           "security"
         ]
-      }
+      },
+      "dir": "src/registry/components/password-field"
     },
     {
       "name": "search-field",
@@ -983,29 +652,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/search-field/search-field.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/search-field/search-field.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "SearchField",
         "tags": [
           "field",
           "search"
         ]
-      }
+      },
+      "dir": "src/registry/components/search-field"
     },
     {
       "name": "tag-input",
@@ -1016,29 +674,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/tag-input/tag-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/tag-input/tag-input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "TagInput",
         "tags": [
           "field",
           "tags"
         ]
-      }
+      },
+      "dir": "src/registry/components/tag-input"
     },
     {
       "name": "file-dropzone",
@@ -1049,29 +696,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/file-dropzone/file-dropzone.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/file-dropzone/file-dropzone.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "FileDropzone",
         "tags": [
           "field",
           "files"
         ]
-      }
+      },
+      "dir": "src/registry/components/file-dropzone"
     },
     {
       "name": "radio-group",
@@ -1082,32 +718,21 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/radio-group/radio-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/radio-group/radio-group.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "RadioGroup",
         "tags": [
           "field",
           "choice"
         ]
-      }
+      },
+      "dir": "src/registry/components/radio-group"
     },
     {
-      "name": "arc-segmented-control",
+      "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented control",
       "description": "Switch between a small set of related views.",
@@ -1115,29 +740,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
-        "export": "ArcSegmentedControl",
+        "export": "SegmentedControl",
         "tags": [
           "control",
           "choice"
         ]
-      }
+      },
+      "dir": "src/registry/components/segmented-control"
     },
     {
       "name": "calendar",
@@ -1148,33 +762,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/calendar/calendar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-today.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/calendar/calendar.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Calendar",
         "tags": [
           "date",
           "field"
         ]
-      }
+      },
+      "dir": "src/registry/components/calendar"
     },
     {
       "name": "date-picker",
@@ -1185,42 +784,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "calendar"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/date-picker/date-picker.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/date-picker/date-picker.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/calendar/calendar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-today.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/calendar/calendar.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "DatePicker",
         "tags": [
           "date",
           "field"
         ]
-      }
+      },
+      "dir": "src/registry/components/date-picker"
     },
     {
       "name": "time-picker",
@@ -1231,29 +806,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/time-picker/time-picker.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/time-picker/time-picker.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "TimePicker",
         "tags": [
           "time",
           "field"
         ]
-      }
+      },
+      "dir": "src/registry/components/time-picker"
     },
     {
       "name": "accordion",
@@ -1264,29 +828,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/accordion/accordion.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/accordion/accordion.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Accordion",
         "tags": [
           "disclosure",
           "layout"
         ]
-      }
+      },
+      "dir": "src/registry/components/accordion"
     },
     {
       "name": "dialog",
@@ -1297,29 +850,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/dialog/dialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/dialog/dialog.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Dialog",
         "tags": [
           "modal",
           "overlay"
         ]
-      }
+      },
+      "dir": "src/registry/components/dialog"
     },
     {
       "name": "popover",
@@ -1332,26 +874,16 @@
       "registryDependencies": [
         "foundation"
       ],
-      "files": [
-        {
-          "path": "src/registry/components/popover/popover.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/popover/popover.module.css",
-          "type": "registry:component"
-        }
-      ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Popover",
         "tags": [
           "overlay",
           "menu"
         ]
-      }
+      },
+      "dir": "src/registry/components/popover"
     },
     {
       "name": "tooltip",
@@ -1362,29 +894,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/tooltip/tooltip.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/tooltip/tooltip.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Tooltip",
         "tags": [
           "hint",
           "overlay"
         ]
-      }
+      },
+      "dir": "src/registry/components/tooltip"
     },
     {
       "name": "tabs",
@@ -1395,29 +916,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/tabs/tabs.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/tabs/tabs.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Tabs",
         "tags": [
           "navigation",
           "layout"
         ]
-      }
+      },
+      "dir": "src/registry/components/tabs"
     },
     {
       "name": "expandable-card",
@@ -1428,29 +938,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/expandable-card/expandable-card.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/expandable-card/expandable-card.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "ExpandableCard",
         "tags": [
           "disclosure",
           "layout"
         ]
-      }
+      },
+      "dir": "src/registry/components/expandable-card"
     },
     {
       "name": "breadcrumb",
@@ -1461,33 +960,18 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/breadcrumb/breadcrumb.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/breadcrumb/breadcrumb.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "Breadcrumb",
         "tags": [
           "navigation",
           "wayfinding"
         ]
-      }
+      },
+      "dir": "src/registry/components/breadcrumb"
     },
     {
       "name": "alert",
@@ -1498,29 +982,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/alert/alert.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/alert/alert.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "Alert",
         "tags": [
           "status",
           "message"
         ]
-      }
+      },
+      "dir": "src/registry/components/alert"
     },
     {
       "name": "toast",
@@ -1531,29 +1004,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/toast/toast.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/toast/toast.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "Toast",
         "tags": [
           "status",
           "message"
         ]
-      }
+      },
+      "dir": "src/registry/components/toast"
     },
     {
       "name": "rating",
@@ -1564,29 +1026,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/rating/rating.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/rating/rating.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Rating",
         "tags": [
           "input",
           "feedback"
         ]
-      }
+      },
+      "dir": "src/registry/components/rating"
     },
     {
       "name": "progress",
@@ -1597,29 +1048,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/progress/progress.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/progress/progress.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "Progress",
         "tags": [
           "status",
           "loading"
         ]
-      }
+      },
+      "dir": "src/registry/components/progress"
     },
     {
       "name": "skeleton",
@@ -1630,29 +1070,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/skeleton/skeleton.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/skeleton/skeleton.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "Skeleton",
         "tags": [
           "loading",
           "status"
         ]
-      }
+      },
+      "dir": "src/registry/components/skeleton"
     },
     {
       "name": "badge",
@@ -1663,29 +1092,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/badge/badge.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/badge/badge.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "Badge",
         "tags": [
           "label",
           "status"
         ]
-      }
+      },
+      "dir": "src/registry/components/badge"
     },
     {
       "name": "card",
@@ -1696,29 +1114,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/card/card.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/card/card.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "Card",
         "tags": [
           "surface",
           "layout"
         ]
-      }
+      },
+      "dir": "src/registry/components/card"
     },
     {
       "name": "metric-card",
@@ -1729,38 +1136,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "animated-counter"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/metric-card/metric-card.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/metric-card/metric-card.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "MetricCard",
         "tags": [
           "data",
           "summary"
         ]
-      }
+      },
+      "dir": "src/registry/components/metric-card"
     },
     {
       "name": "empty-state",
@@ -1771,29 +1158,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/empty-state/empty-state.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/empty-state/empty-state.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "EmptyState",
         "tags": [
           "data",
           "guidance"
         ]
-      }
+      },
+      "dir": "src/registry/components/empty-state"
     },
     {
       "name": "tree-view",
@@ -1804,29 +1180,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/tree-view/tree-view.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/tree-view/tree-view.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "TreeView",
         "tags": [
           "data",
           "navigation"
         ]
-      }
+      },
+      "dir": "src/registry/components/tree-view"
     },
     {
       "name": "pagination",
@@ -1837,29 +1202,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/pagination/pagination.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/pagination/pagination.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "Pagination",
         "tags": [
           "data",
           "navigation"
         ]
-      }
+      },
+      "dir": "src/registry/components/pagination"
     },
     {
       "name": "filter-toolbar",
@@ -1870,29 +1224,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/filter-toolbar/filter-toolbar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/filter-toolbar/filter-toolbar.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "FilterToolbar",
         "tags": [
           "data",
           "filter"
         ]
-      }
+      },
+      "dir": "src/registry/components/filter-toolbar"
     },
     {
       "name": "sortable-data-table",
@@ -1903,29 +1246,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/sortable-data-table/sortable-data-table.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/sortable-data-table/sortable-data-table.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "SortableDataTable",
         "tags": [
           "data",
           "table"
         ]
-      }
+      },
+      "dir": "src/registry/components/sortable-data-table"
     },
     {
       "name": "sparkline",
@@ -1936,29 +1268,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/sparkline/sparkline.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/sparkline/sparkline.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "Sparkline",
         "tags": [
           "data",
           "chart"
         ]
-      }
+      },
+      "dir": "src/registry/components/sparkline"
     },
     {
       "name": "gauge",
@@ -1969,29 +1290,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/gauge/gauge.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/gauge/gauge.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "Gauge",
         "tags": [
           "data",
           "chart"
         ]
-      }
+      },
+      "dir": "src/registry/components/gauge"
     },
     {
       "name": "animated-counter",
@@ -2002,75 +1312,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "AnimatedCounter",
         "tags": [
           "data",
           "motion"
         ]
-      }
-    },
-    {
-      "name": "arc-code-block",
-      "type": "registry:ui",
-      "title": "Code block",
-      "description": "Present code with legible hierarchy and copy access.",
-      "categories": [
-        "data"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "copy-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/code-block/code-block.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/code-block/code-block.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-copy-feedback.ts",
-          "type": "registry:lib"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "arc-library",
-        "group": "Data display",
-        "export": "ArcCodeBlock",
-        "tags": [
-          "content",
-          "developer"
-        ]
-      }
+      },
+      "dir": "src/registry/components/animated-counter"
     },
     {
       "name": "reorderable-list",
@@ -2081,29 +1334,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/reorderable-list/reorderable-list.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/reorderable-list/reorderable-list.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "ReorderableList",
         "tags": [
           "data",
           "interaction"
         ]
-      }
+      },
+      "dir": "src/registry/components/reorderable-list"
     },
     {
       "name": "text-reveal",
@@ -2114,22 +1356,10 @@
         "text"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/text-reveal/text-reveal.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/text-reveal/text-reveal.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Text & motion",
         "export": "TextReveal",
         "tags": [
@@ -2137,7 +1367,8 @@
           "motion",
           "content"
         ]
-      }
+      },
+      "dir": "src/registry/components/text-reveal"
     },
     {
       "name": "in-view-title",
@@ -2148,22 +1379,10 @@
         "text"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/in-view-title/in-view-title.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/in-view-title/in-view-title.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Text & motion",
         "export": "InViewTitle",
         "tags": [
@@ -2171,7 +1390,8 @@
           "motion",
           "heading"
         ]
-      }
+      },
+      "dir": "src/registry/components/in-view-title"
     },
     {
       "name": "text-morph",
@@ -2182,22 +1402,10 @@
         "text"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/text-morph/text-morph.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/text-morph/text-morph.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Text & motion",
         "export": "TextMorph",
         "tags": [
@@ -2205,7 +1413,8 @@
           "motion",
           "status"
         ]
-      }
+      },
+      "dir": "src/registry/components/text-morph"
     },
     {
       "name": "text-shimmer",
@@ -2216,22 +1425,10 @@
         "text"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/text-shimmer/text-shimmer.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/text-shimmer/text-shimmer.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Text & motion",
         "export": "TextShimmer",
         "tags": [
@@ -2239,7 +1436,8 @@
           "motion",
           "loading"
         ]
-      }
+      },
+      "dir": "src/registry/components/text-shimmer"
     },
     {
       "name": "hold-to-confirm",
@@ -2250,22 +1448,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/hold-to-confirm/hold-to-confirm.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/hold-to-confirm/hold-to-confirm.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "HoldToConfirm",
         "tags": [
@@ -2273,7 +1459,8 @@
           "long press",
           "confirm"
         ]
-      }
+      },
+      "dir": "src/registry/components/hold-to-confirm"
     },
     {
       "name": "swipe-actions",
@@ -2284,22 +1471,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/swipe-actions/swipe-actions.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/swipe-actions/swipe-actions.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "SwipeActions",
         "tags": [
@@ -2307,7 +1482,8 @@
           "gesture",
           "list"
         ]
-      }
+      },
+      "dir": "src/registry/components/swipe-actions"
     },
     {
       "name": "reactions",
@@ -2318,22 +1494,10 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/reactions/reactions.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/reactions/reactions.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "Reactions",
         "tags": [
@@ -2341,7 +1505,8 @@
           "social",
           "comments"
         ]
-      }
+      },
+      "dir": "src/registry/components/reactions"
     },
     {
       "name": "slider",
@@ -2352,22 +1517,10 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/slider/slider.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/slider/slider.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "Slider",
         "tags": [
@@ -2375,7 +1528,8 @@
           "range",
           "input"
         ]
-      }
+      },
+      "dir": "src/registry/components/slider"
     },
     {
       "name": "elastic-slider",
@@ -2386,29 +1540,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/elastic-slider/elastic-slider.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/elastic-slider/elastic-slider.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "ElasticSlider",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/elastic-slider"
     },
     {
       "name": "inline-edit",
@@ -2419,22 +1562,10 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/inline-edit/inline-edit.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/inline-edit/inline-edit.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "InlineEdit",
         "tags": [
@@ -2442,7 +1573,8 @@
           "rename",
           "click to edit"
         ]
-      }
+      },
+      "dir": "src/registry/components/inline-edit"
     },
     {
       "name": "expanding-search",
@@ -2453,22 +1585,10 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/expanding-search/expanding-search.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/expanding-search/expanding-search.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "ExpandingSearch",
         "tags": [
@@ -2476,7 +1596,8 @@
           "field",
           "motion"
         ]
-      }
+      },
+      "dir": "src/registry/components/expanding-search"
     },
     {
       "name": "chip-group",
@@ -2487,22 +1608,10 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/chip-group/chip-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/chip-group/chip-group.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "ChipGroup",
         "tags": [
@@ -2510,7 +1619,8 @@
           "filter",
           "toggle"
         ]
-      }
+      },
+      "dir": "src/registry/components/chip-group"
     },
     {
       "name": "password-strength",
@@ -2521,22 +1631,10 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/password-strength/password-strength.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/password-strength/password-strength.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "PasswordStrength",
         "tags": [
@@ -2544,7 +1642,8 @@
           "strength meter",
           "validation"
         ]
-      }
+      },
+      "dir": "src/registry/components/password-strength"
     },
     {
       "name": "bottom-sheet",
@@ -2555,22 +1654,10 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/bottom-sheet/bottom-sheet.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/bottom-sheet/bottom-sheet.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "BottomSheet",
         "tags": [
@@ -2578,7 +1665,8 @@
           "gesture",
           "motion"
         ]
-      }
+      },
+      "dir": "src/registry/components/bottom-sheet"
     },
     {
       "name": "hover-card",
@@ -2589,22 +1677,10 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/hover-card/hover-card.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/hover-card/hover-card.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "HoverCard",
         "tags": [
@@ -2612,7 +1688,8 @@
           "people",
           "popover"
         ]
-      }
+      },
+      "dir": "src/registry/components/hover-card"
     },
     {
       "name": "resizable-panels",
@@ -2623,22 +1700,10 @@
         "disclosure"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/resizable-panels/resizable-panels.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/resizable-panels/resizable-panels.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "ResizablePanels",
         "tags": [
@@ -2646,7 +1711,8 @@
           "resizable",
           "panes"
         ]
-      }
+      },
+      "dir": "src/registry/components/resizable-panels"
     },
     {
       "name": "toast-stack",
@@ -2657,22 +1723,10 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/toast-stack/toast-stack.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/toast-stack/toast-stack.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "ToastStack",
         "tags": [
@@ -2680,7 +1734,8 @@
           "notification",
           "sonner"
         ]
-      }
+      },
+      "dir": "src/registry/components/toast-stack"
     },
     {
       "name": "usage-meter",
@@ -2691,22 +1746,10 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/usage-meter/usage-meter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/usage-meter/usage-meter.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "UsageMeter",
         "tags": [
@@ -2714,7 +1757,8 @@
           "usage",
           "storage"
         ]
-      }
+      },
+      "dir": "src/registry/components/usage-meter"
     },
     {
       "name": "onboarding-checklist",
@@ -2725,22 +1769,10 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/onboarding-checklist/onboarding-checklist.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/onboarding-checklist/onboarding-checklist.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "OnboardingChecklist",
         "tags": [
@@ -2748,7 +1780,8 @@
           "checklist",
           "getting started"
         ]
-      }
+      },
+      "dir": "src/registry/components/onboarding-checklist"
     },
     {
       "name": "image-compare",
@@ -2759,22 +1792,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/image-compare/image-compare.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/image-compare/image-compare.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "ImageCompare",
         "tags": [
@@ -2782,7 +1803,8 @@
           "comparison",
           "image"
         ]
-      }
+      },
+      "dir": "src/registry/components/image-compare"
     },
     {
       "name": "carousel",
@@ -2793,22 +1815,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/carousel/carousel.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/carousel/carousel.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "Carousel",
         "tags": [
@@ -2816,7 +1826,8 @@
           "slider",
           "gallery"
         ]
-      }
+      },
+      "dir": "src/registry/components/carousel"
     },
     {
       "name": "card-stack",
@@ -2827,22 +1838,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/card-stack/card-stack.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/card-stack/card-stack.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "CardStack",
         "tags": [
@@ -2850,7 +1849,8 @@
           "motion",
           "triage"
         ]
-      }
+      },
+      "dir": "src/registry/components/card-stack"
     },
     {
       "name": "bar-chart",
@@ -2861,22 +1861,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/bar-chart/bar-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/bar-chart/bar-chart.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "BarChart",
         "tags": [
@@ -2884,7 +1872,8 @@
           "bar",
           "data"
         ]
-      }
+      },
+      "dir": "src/registry/components/bar-chart"
     },
     {
       "name": "activity-heatmap",
@@ -2895,22 +1884,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/activity-heatmap/activity-heatmap.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/activity-heatmap/activity-heatmap.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "ActivityHeatmap",
         "tags": [
@@ -2918,7 +1895,8 @@
           "chart",
           "calendar"
         ]
-      }
+      },
+      "dir": "src/registry/components/activity-heatmap"
     },
     {
       "name": "timeline",
@@ -2929,22 +1907,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/timeline/timeline.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/timeline/timeline.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "Timeline",
         "tags": [
@@ -2952,7 +1918,8 @@
           "feed",
           "activity"
         ]
-      }
+      },
+      "dir": "src/registry/components/timeline"
     },
     {
       "name": "user-menu",
@@ -2963,29 +1930,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/user-menu/user-menu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/user-menu/user-menu.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "UserMenu",
         "tags": [
           "motion",
           "product"
         ]
-      }
+      },
+      "dir": "src/registry/components/user-menu"
     },
     {
       "name": "stepper",
@@ -2996,29 +1952,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/stepper/stepper.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/stepper/stepper.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "Stepper",
         "tags": [
           "motion",
           "product"
         ]
-      }
+      },
+      "dir": "src/registry/components/stepper"
     },
     {
       "name": "signature-pad",
@@ -3029,29 +1974,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/signature-pad/signature-pad.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/signature-pad/signature-pad.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "SignaturePad",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/signature-pad"
     },
     {
       "name": "icon-morph",
@@ -3062,29 +1996,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/icon-morph/icon-morph.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/icon-morph/icon-morph.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "IconMorph",
         "tags": [
           "actions",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/icon-morph"
     },
     {
       "name": "date-range-picker",
@@ -3095,33 +2018,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/date-range-picker/date-range-picker.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-today.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/date-range-picker/date-range-picker.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "DateRangePicker",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/date-range-picker"
     },
     {
       "name": "color-picker",
@@ -3132,38 +2040,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "text-morph"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/color-picker/color-picker.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/color-picker/color-picker.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/text-morph/text-morph.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/text-morph/text-morph.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "ColorPicker",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/color-picker"
     },
     {
       "name": "morph-select",
@@ -3174,29 +2062,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/morph-select/morph-select.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/morph-select/morph-select.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "MorphSelect",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/morph-select"
     },
     {
       "name": "line-chart",
@@ -3207,29 +2084,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/line-chart/line-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/line-chart/line-chart.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "LineChart",
         "tags": [
           "data",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/line-chart"
     },
     {
       "name": "donut-chart",
@@ -3240,29 +2106,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/donut-chart/donut-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/donut-chart/donut-chart.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "DonutChart",
         "tags": [
           "data",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/donut-chart"
     },
     {
       "name": "streamgraph",
@@ -3273,22 +2128,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/streamgraph/streamgraph.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/streamgraph/streamgraph.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "Streamgraph",
         "tags": [
@@ -3296,7 +2139,8 @@
           "chart",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/streamgraph"
     },
     {
       "name": "brush-chart",
@@ -3307,22 +2151,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/brush-chart/brush-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/brush-chart/brush-chart.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "BrushChart",
         "tags": [
@@ -3330,7 +2162,8 @@
           "chart",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/brush-chart"
     },
     {
       "name": "ridgeline",
@@ -3341,22 +2174,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/ridgeline/ridgeline.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/ridgeline/ridgeline.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "Ridgeline",
         "tags": [
@@ -3364,7 +2185,8 @@
           "chart",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/ridgeline"
     },
     {
       "name": "treemap",
@@ -3375,22 +2197,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/treemap/treemap.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/treemap/treemap.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "Treemap",
         "tags": [
@@ -3398,7 +2208,8 @@
           "chart",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/treemap"
     },
     {
       "name": "waffle-chart",
@@ -3409,22 +2220,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/waffle-chart/waffle-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/waffle-chart/waffle-chart.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "WaffleChart",
         "tags": [
@@ -3432,7 +2231,8 @@
           "chart",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/waffle-chart"
     },
     {
       "name": "slope-chart",
@@ -3443,22 +2243,10 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/slope-chart/slope-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/slope-chart/slope-chart.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Charts",
         "export": "SlopeChart",
         "tags": [
@@ -3466,7 +2254,8 @@
           "chart",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/slope-chart"
     },
     {
       "name": "countdown",
@@ -3477,29 +2266,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/countdown/countdown.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/countdown/countdown.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "Countdown",
         "tags": [
           "feedback",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/countdown"
     },
     {
       "name": "cookie-consent",
@@ -3510,47 +2288,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button",
-        "arc-switch"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/cookie-consent/cookie-consent.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/cookie-consent/cookie-consent.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "CookieConsent",
         "tags": [
           "feedback",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/cookie-consent"
     },
     {
       "name": "announcement-bar",
@@ -3561,29 +2310,18 @@
         "feedback"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/announcement-bar/announcement-bar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/announcement-bar/announcement-bar.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "AnnouncementBar",
         "tags": [
           "feedback",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/announcement-bar"
     },
     {
       "name": "json-viewer",
@@ -3594,29 +2332,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/json-viewer/json-viewer.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/json-viewer/json-viewer.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "JsonViewer",
         "tags": [
           "data",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/json-viewer"
     },
     {
       "name": "scrub-input",
@@ -3627,29 +2354,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/scrub-input/scrub-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/scrub-input/scrub-input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "ScrubInput",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/scrub-input"
     },
     {
       "name": "phone-input",
@@ -3660,29 +2376,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/phone-input/phone-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/phone-input/phone-input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "PhoneInput",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/phone-input"
     },
     {
       "name": "money-input",
@@ -3693,29 +2398,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/money-input/money-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/money-input/money-input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "MoneyInput",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/money-input"
     },
     {
       "name": "shortcut-recorder",
@@ -3726,29 +2420,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/shortcut-recorder/shortcut-recorder.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/shortcut-recorder/shortcut-recorder.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "ShortcutRecorder",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/shortcut-recorder"
     },
     {
       "name": "confirm-morph",
@@ -3759,29 +2442,18 @@
         "actions"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/confirm-morph/confirm-morph.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/confirm-morph/confirm-morph.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Actions",
         "export": "ConfirmMorph",
         "tags": [
           "actions",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/confirm-morph"
     },
     {
       "name": "mention-input",
@@ -3792,29 +2464,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/mention-input/mention-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/mention-input/mention-input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "MentionInput",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/mention-input"
     },
     {
       "name": "chat-thread",
@@ -3825,29 +2486,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/chat-thread/chat-thread.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/chat-thread/chat-thread.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "ChatThread",
         "tags": [
           "data",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/chat-thread"
     },
     {
       "name": "rich-text-editor",
@@ -3858,29 +2508,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/rich-text-editor/rich-text-editor.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/rich-text-editor/rich-text-editor.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "RichTextEditor",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/rich-text-editor"
     },
     {
       "name": "billing-toggle",
@@ -3891,38 +2530,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "animated-counter"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/billing-toggle/billing-toggle.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/billing-toggle/billing-toggle.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "BillingToggle",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/billing-toggle"
     },
     {
       "name": "scroll-area",
@@ -3935,26 +2554,16 @@
       "registryDependencies": [
         "foundation"
       ],
-      "files": [
-        {
-          "path": "src/registry/components/scroll-area/scroll-area.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/scroll-area/scroll-area.module.css",
-          "type": "registry:component"
-        }
-      ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "ScrollArea",
         "tags": [
           "disclosure",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/scroll-area"
     },
     {
       "name": "radio-cards",
@@ -3965,29 +2574,18 @@
         "inputs"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/radio-cards/radio-cards.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/radio-cards/radio-cards.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "RadioCards",
         "tags": [
           "inputs",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/radio-cards"
     },
     {
       "name": "comment-thread",
@@ -3998,29 +2596,18 @@
         "data"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/comment-thread/comment-thread.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/comment-thread/comment-thread.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Data display",
         "export": "CommentThread",
         "tags": [
           "data",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/comment-thread"
     },
     {
       "name": "slot-text",
@@ -4033,19 +2620,8 @@
       "registryDependencies": [
         "foundation"
       ],
-      "files": [
-        {
-          "path": "src/registry/components/slot-text/slot-text.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/slot-text/slot-text.module.css",
-          "type": "registry:component"
-        }
-      ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Text & motion",
         "export": "SlotText",
         "tags": [
@@ -4054,7 +2630,8 @@
           "numbers",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/slot-text"
     },
     {
       "name": "expandable-text",
@@ -4067,19 +2644,8 @@
       "registryDependencies": [
         "foundation"
       ],
-      "files": [
-        {
-          "path": "src/registry/components/expandable-text/expandable-text.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/expandable-text/expandable-text.module.css",
-          "type": "registry:component"
-        }
-      ],
       "meta": {
         "kind": "component",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "ExpandableText",
         "tags": [
@@ -4088,7 +2654,8 @@
           "motion",
           "new"
         ]
-      }
+      },
+      "dir": "src/registry/components/expandable-text"
     },
     {
       "name": "signup-form",
@@ -4099,61 +2666,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button",
-        "checkbox",
-        "input",
-        "password-field"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/signup-form/signup-form.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/signup-form/signup-form.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/password-field/password-field.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/password-field/password-field.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/checkbox/checkbox.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/checkbox/checkbox.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "SignupForm"
-      }
+      },
+      "dir": "src/registry/blocks/signup-form"
     },
     {
       "name": "logo-marquee",
@@ -4164,34 +2684,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/logo-marquee/logo-marquee.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/logo-marquee/logo-marquee.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "LogoMarquee"
-      }
+      },
+      "dir": "src/registry/blocks/logo-marquee"
     },
     {
       "name": "plan-comparison",
@@ -4202,52 +2702,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button",
-        "arc-segmented-control",
-        "arc-switch"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/plan-comparison/plan-comparison.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/plan-comparison/plan-comparison.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "PlanComparison"
-      }
+      },
+      "dir": "src/registry/blocks/plan-comparison"
     },
     {
       "name": "command-palette",
@@ -4258,25 +2720,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/command-palette/command-palette.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/command-palette/command-palette.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Overlays & disclosure",
         "export": "CommandPalette"
-      }
+      },
+      "dir": "src/registry/components/command-palette"
     },
     {
       "name": "notification-center",
@@ -4287,38 +2738,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "avatar"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/notification-center/notification-center.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/notification-center/notification-center.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Feedback",
         "export": "NotificationCenter"
-      }
+      },
+      "dir": "src/registry/components/notification-center"
     },
     {
       "name": "file-upload",
@@ -4329,25 +2756,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/file-upload/file-upload.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/file-upload/file-upload.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "FileUpload"
-      }
+      },
+      "dir": "src/registry/components/file-upload"
     },
     {
       "name": "otp-input",
@@ -4358,25 +2774,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/components/otp-input/otp-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/otp-input/otp-input.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Inputs",
         "export": "OtpInput"
-      }
+      },
+      "dir": "src/registry/components/otp-input"
     },
     {
       "name": "changelog-feed",
@@ -4387,42 +2792,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "copy-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/changelog-feed/changelog-feed.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/changelog-feed/changelog-feed.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-copy-feedback.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "ChangelogFeed"
-      }
+      },
+      "dir": "src/registry/blocks/changelog-feed"
     },
     {
       "name": "sign-in",
@@ -4433,69 +2810,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "avatar",
-        "arc-button",
-        "input",
-        "otp-input"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/sign-in/sign-in.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/sign-in/sign-in.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/otp-input/otp-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/otp-input/otp-input.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "SignIn"
-      }
+      },
+      "dir": "src/registry/blocks/sign-in"
     },
     {
       "name": "page-header",
@@ -4506,83 +2828,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "animated-counter",
-        "avatar",
-        "avatar-group",
-        "badge",
-        "arc-button",
-        "progress"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/page-header/page-header.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/page-header/page-header.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/progress/progress.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/progress/progress.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/badge/badge.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/badge/badge.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar-group/avatar-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar-group/avatar-group.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "PageHeader"
-      }
+      },
+      "dir": "src/registry/blocks/page-header"
     },
     {
       "name": "empty-states",
@@ -4593,38 +2846,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/empty-states/empty-states.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/empty-states/empty-states.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/empty-states/empty-states-art.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "EmptyStates"
-      }
+      },
+      "dir": "src/registry/blocks/empty-states"
     },
     {
       "name": "login-centered",
@@ -4635,52 +2864,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button",
-        "input",
-        "otp-input"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/login-centered/login-centered.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/login-centered/login-centered.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/otp-input/otp-input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/otp-input/otp-input.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "LoginCentered"
-      }
+      },
+      "dir": "src/registry/blocks/login-centered"
     },
     {
       "name": "site-header",
@@ -4691,38 +2882,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-segmented-control"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/site-header/site-header.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/site-header/site-header.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "SiteHeader"
-      }
+      },
+      "dir": "src/registry/blocks/site-header"
     },
     {
       "name": "site-footer",
@@ -4733,43 +2900,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button",
-        "arc-segmented-control"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/site-footer/site-footer.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/site-footer/site-footer.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "SiteFooter"
-      }
+      },
+      "dir": "src/registry/blocks/site-footer"
     },
     {
       "name": "hero-section",
@@ -4780,136 +2918,10 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "avatar",
-        "arc-button",
-        "copy-button",
-        "line-chart",
-        "arc-segmented-control",
-        "sparkline"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/hero-section/hero-section.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-section.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-content.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-content.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-motion.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-copy-feedback.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-mesh.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-mesh.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-cadence.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-cadence.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-relay.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-relay.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-lumen.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-lumen.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/hero-section/hero-lumen-data.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/line-chart/line-chart.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/line-chart/line-chart.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/sparkline/sparkline.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/sparkline/sparkline.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "HeroSection",
         "variants": [
@@ -4918,7 +2930,8 @@
           "HeroMesh",
           "HeroRelay"
         ]
-      }
+      },
+      "dir": "src/registry/blocks/hero-section"
     },
     {
       "name": "faq-section",
@@ -4929,43 +2942,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "search-field",
-        "arc-segmented-control"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/faq-section/faq-section.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/faq-section/faq-section.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/search-field/search-field.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/search-field/search-field.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "FaqSection"
-      }
+      },
+      "dir": "src/registry/blocks/faq-section"
     },
     {
       "name": "contact-section",
@@ -4976,91 +2960,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "avatar",
-        "arc-button",
-        "copy-button",
-        "input",
-        "arc-segmented-control",
-        "textarea"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/contact-section/contact-section.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/contact-section/contact-section.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/textarea/textarea.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/textarea/textarea.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/input/input.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/copy-button/copy-button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/use-copy-feedback.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/avatar/avatar.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/arc-provider.tsx",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "ContactSection"
-      }
+      },
+      "dir": "src/registry/blocks/contact-section"
     },
     {
       "name": "blog-grid",
@@ -5071,29 +2978,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/blog-grid/blog-grid.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/blog-grid/blog-grid-data.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/blog-grid/blog-grid.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "BlogGrid"
-      }
+      },
+      "dir": "src/registry/blocks/blog-grid"
     },
     {
       "name": "comparison-table",
@@ -5104,29 +2996,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/comparison-table/comparison-table.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/comparison-table/comparison-table-data.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/comparison-table/comparison-table.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "ComparisonTable"
-      }
+      },
+      "dir": "src/registry/blocks/comparison-table"
     },
     {
       "name": "stats-band",
@@ -5137,42 +3014,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-segmented-control"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/stats-band/stats-band.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/stats-band/stats-band-data.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/stats-band/stats-band.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/stats-band/stats-band-world.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "StatsBand"
-      }
+      },
+      "dir": "src/registry/blocks/stats-band"
     },
     {
       "name": "cta-section",
@@ -5183,51 +3032,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "arc-button",
-        "arc-segmented-control"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/cta-section/cta-section.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/cta-section/cta-section-data.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/blocks/cta-section/cta-section.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/button/button.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "CtaSection"
-      }
+      },
+      "dir": "src/registry/blocks/cta-section"
     },
     {
       "name": "newsletter-signup",
@@ -5238,89 +3050,14 @@
         "blocks"
       ],
       "registryDependencies": [
-        "foundation",
-        "motion-tokens",
-        "animated-counter",
-        "arc-segmented-control",
-        "arc-switch"
-      ],
-      "files": [
-        {
-          "path": "src/registry/blocks/newsletter-signup/newsletter-signup.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/blocks/newsletter-signup/newsletter-signup-data.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/media.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "src/registry/blocks/newsletter-signup/newsletter-signup.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/switch/switch.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/segmented-control/segmented-control.module.css",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/registry/components/animated-counter/animated-counter.module.css",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "block",
-        "origin": "arc-library",
         "group": "Blocks",
         "export": "NewsletterSignup"
-      }
-    },
-    {
-      "name": "button",
-      "type": "registry:ui",
-      "title": "Button",
-      "description": "beautiful-ui's pill button — the core action style of Arcade's AI-interface surfaces, with six variants and three compact sizes.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/Button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "beautiful-ui",
-        "group": "Actions",
-        "export": "Button"
-      }
+      },
+      "dir": "src/registry/blocks/newsletter-signup"
     },
     {
       "name": "chip",
@@ -5331,21 +3068,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/Chip.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Data display",
         "export": "Chip"
-      }
+      },
+      "dir": "src/registry/components/chip"
     },
     {
       "name": "entity-chip",
@@ -5356,21 +3086,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/EntityChip.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Data display",
         "export": "EntityChip"
-      }
+      },
+      "dir": "src/registry/components/entity-chip"
     },
     {
       "name": "progress-ring",
@@ -5381,46 +3104,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/ProgressRing.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Feedback",
         "export": "ProgressRing"
-      }
-    },
-    {
-      "name": "segmented-control",
-      "type": "registry:ui",
-      "title": "Segmented control",
-      "description": "A compact pill of equal-width segments with a sliding thumb, for switching between a few views or ranges.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/SegmentedControl.tsx",
-          "type": "registry:component"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "beautiful-ui",
-        "group": "Inputs",
-        "export": "SegmentedControl"
-      }
+      },
+      "dir": "src/registry/components/progress-ring"
     },
     {
       "name": "shimmer",
@@ -5431,21 +3122,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/Shimmer.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Text & motion",
         "export": "Shimmer"
-      }
+      },
+      "dir": "src/registry/components/shimmer"
     },
     {
       "name": "status-pill",
@@ -5456,25 +3140,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/StatusPill.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Feedback",
         "export": "StatusPill"
-      }
+      },
+      "dir": "src/registry/components/status-pill"
     },
     {
       "name": "stream-text",
@@ -5485,46 +3158,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/StreamText.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Text & motion",
         "export": "StreamText"
-      }
-    },
-    {
-      "name": "switch",
-      "type": "registry:ui",
-      "title": "Switch",
-      "description": "A small on/off toggle with an ink track and a sliding white thumb, for settings that apply immediately.",
-      "categories": [
-        "atoms"
-      ],
-      "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/Switch.tsx",
-          "type": "registry:component"
-        }
-      ],
-      "meta": {
-        "kind": "component",
-        "origin": "beautiful-ui",
-        "group": "Inputs",
-        "export": "Switch"
-      }
+      },
+      "dir": "src/registry/components/stream-text"
     },
     {
       "name": "text-row",
@@ -5535,21 +3176,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/TextRow.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Feedback",
         "export": "TextRow"
-      }
+      },
+      "dir": "src/registry/components/text-row"
     },
     {
       "name": "value-pill",
@@ -5560,21 +3194,14 @@
         "atoms"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/atoms/ValuePill.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "Data display",
         "export": "ValuePill"
-      }
+      },
+      "dir": "src/registry/components/value-pill"
     },
     {
       "name": "agent-screen",
@@ -5585,29 +3212,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/AgentScreen.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/Button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "AgentScreen"
-      }
+      },
+      "dir": "src/registry/components/agent-screen"
     },
     {
       "name": "approval-card",
@@ -5618,58 +3230,32 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/ApprovalCard.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/Button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/primitives/GlideMenu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "ApprovalCard"
-      }
+      },
+      "dir": "src/registry/components/approval-card"
     },
     {
-      "name": "chat-composer",
+      "name": "chat-panel",
       "type": "registry:component",
-      "title": "Chat",
+      "title": "Chat panel",
       "description": "Tabbed chat panel with reasoning replies and a composer.",
       "categories": [
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/ChatComposer.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
-        "export": "ChatComposer"
-      }
+        "export": "ChatPanel"
+      },
+      "dir": "src/registry/components/chat-panel"
     },
     {
       "name": "code-block",
@@ -5680,21 +3266,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/CodeBlock.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "CodeBlock"
-      }
+      },
+      "dir": "src/registry/components/code-block"
     },
     {
       "name": "context-cards",
@@ -5705,21 +3284,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/ContextCards.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "ContextCards"
-      }
+      },
+      "dir": "src/registry/components/context-cards"
     },
     {
       "name": "diff-table",
@@ -5730,29 +3302,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/DiffTable.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/Button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "DiffTable"
-      }
+      },
+      "dir": "src/registry/components/diff-table"
     },
     {
       "name": "filter-table",
@@ -5763,21 +3320,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/FilterTable.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "FilterTable"
-      }
+      },
+      "dir": "src/registry/components/filter-table"
     },
     {
       "name": "fine-tune-card",
@@ -5788,25 +3338,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/FineTuneCard.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/primitives/GlideMenu.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "FineTuneCard"
-      }
+      },
+      "dir": "src/registry/components/fine-tune-card"
     },
     {
       "name": "flowchart",
@@ -5817,21 +3356,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/Flowchart.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "Flowchart"
-      }
+      },
+      "dir": "src/registry/components/flowchart"
     },
     {
       "name": "glide-menu",
@@ -5842,21 +3374,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/GlideMenu.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "GlideMenu"
-      }
+      },
+      "dir": "src/registry/components/glide-menu"
     },
     {
       "name": "insight-cards",
@@ -5867,21 +3392,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/InsightCards.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "InsightCards"
-      }
+      },
+      "dir": "src/registry/components/insight-cards"
     },
     {
       "name": "loading-state",
@@ -5892,21 +3410,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/LoadingState.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "LoadingState"
-      }
+      },
+      "dir": "src/registry/components/loading-state"
     },
     {
       "name": "prompt-bar",
@@ -5917,21 +3428,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/PromptBar.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "PromptBar"
-      }
+      },
+      "dir": "src/registry/components/prompt-bar"
     },
     {
       "name": "recommendation-card",
@@ -5942,37 +3446,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/RecommendationCard.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/Button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/EntityChip.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/ValuePill.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "RecommendationCard"
-      }
+      },
+      "dir": "src/registry/components/recommendation-card"
     },
     {
       "name": "records-table",
@@ -5983,25 +3464,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/RecordsTable.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/primitives/GlideMenu.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "RecordsTable"
-      }
+      },
+      "dir": "src/registry/components/records-table"
     },
     {
       "name": "search-list",
@@ -6012,25 +3482,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/SearchList.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/primitives/GlideMenu.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "SearchList"
-      }
+      },
+      "dir": "src/registry/components/search-list"
     },
     {
       "name": "selection-actions",
@@ -6041,37 +3500,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/SelectionActions.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/Button.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/Shimmer.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atoms/StreamText.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:lib"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "SelectionActions"
-      }
+      },
+      "dir": "src/registry/components/selection-actions"
     },
     {
       "name": "sidebar-nav",
@@ -6082,25 +3518,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/SidebarNav.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/primitives/GlideMenu.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "SidebarNav"
-      }
+      },
+      "dir": "src/registry/components/sidebar-nav"
     },
     {
       "name": "streaming-text",
@@ -6111,21 +3536,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/StreamingText.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "StreamingText"
-      }
+      },
+      "dir": "src/registry/components/streaming-text"
     },
     {
       "name": "task-rows",
@@ -6136,21 +3554,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/TaskRows.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "TaskRows"
-      }
+      },
+      "dir": "src/registry/components/task-rows"
     },
     {
       "name": "thinking-state",
@@ -6161,21 +3572,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/ThinkingState.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "ThinkingState"
-      }
+      },
+      "dir": "src/registry/components/thinking-state"
     },
     {
       "name": "tool-chips",
@@ -6186,21 +3590,14 @@
         "ai-interface"
       ],
       "registryDependencies": [
-        "foundation",
-        "tailwind-theme"
-      ],
-      "files": [
-        {
-          "path": "src/components/primitives/ToolChips.tsx",
-          "type": "registry:component"
-        }
+        "foundation"
       ],
       "meta": {
         "kind": "component",
-        "origin": "beautiful-ui",
         "group": "AI interface",
         "export": "ToolChips"
-      }
+      },
+      "dir": "src/registry/components/tool-chips"
     }
   ]
 }

@@ -4,11 +4,30 @@ import { forwardRef, isValidElement, useCallback, useEffect, useLayoutEffect, us
 import type { ButtonHTMLAttributes, ReactNode, Ref, RefObject } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion } from "motion/react";
 import type { TargetAndTransition, Variants } from "motion/react";
+import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import styles from "./button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "success" | "danger";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
+
+/* Hover answers only where it means something (`enabled:`); a disabled outlined button keeps its shape and fades its
+   label, so it still reads as a button that is off. Press feedback is colour as well as scale, so menu triggers (which
+   never scale) still answer the finger. */
+const variants: Record<ButtonVariant, string> = {
+  primary: "border-ink bg-ink text-page enabled:hover:opacity-91 enabled:hover:shadow-resting enabled:active:opacity-84",
+  secondary: "border-line bg-surface text-ink enabled:hover:bg-hover enabled:hover:shadow-resting enabled:active:bg-hover disabled:bg-hover disabled:text-ink-3 disabled:opacity-100",
+  ghost: "bg-transparent text-ink-2 enabled:hover:bg-hover enabled:hover:text-ink enabled:active:bg-hover enabled:active:text-ink disabled:text-ink-3 disabled:opacity-100",
+  quiet: "bg-transparent text-ink enabled:hover:bg-hover enabled:active:bg-hover-2 disabled:text-ink-3 disabled:opacity-100",
+  accent: "border-accent bg-accent text-on-accent enabled:hover:border-accent-ink enabled:hover:bg-accent-ink enabled:active:opacity-90",
+  success: "border-green bg-green text-white enabled:hover:brightness-95 enabled:active:brightness-90",
+  danger: "border-line bg-surface text-red enabled:hover:border-red enabled:hover:bg-hover enabled:active:border-red enabled:active:bg-hover disabled:bg-hover disabled:text-[color-mix(in_oklab,var(--red)_55%,var(--hover))] disabled:opacity-100",
+};
+const sizes: Record<ButtonSize, string> = {
+  xs: "min-h-7 gap-1 px-2.5 text-xs",
+  sm: "min-h-control-sm px-3",
+  md: "min-h-control-md",
+  lg: "min-h-control-lg px-5",
+};
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onDrag" | "onDragEnd" | "onDragStart" | "onAnimationStart"> {
   variant?: ButtonVariant;
@@ -74,7 +93,7 @@ function useMorphWidth(content: RefObject<HTMLElement | null>, key: string, redu
 
 function LabelPhase({ children, icon, reduced, ref }: { children: ReactNode; icon: boolean; reduced: boolean; ref?: Ref<HTMLSpanElement> }) {
   const present = useIsPresent();
-  return <motion.span ref={ref} className={styles.labelPhase} aria-hidden={present ? undefined : true} initial={reduced ? fadeIn : icon ? iconIn : textIn} animate={rest} exit={reduced ? fadeOut : icon ? iconOut : textOut} transition={reduced ? { duration: motionTokens.duration.instant } : icon ? iconEnter : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>;
+  return <motion.span ref={ref} className="inline-flex items-center justify-center gap-2 whitespace-nowrap [&_svg]:flex-none" aria-hidden={present ? undefined : true} initial={reduced ? fadeIn : icon ? iconIn : textIn} animate={rest} exit={reduced ? fadeOut : icon ? iconOut : textOut} transition={reduced ? { duration: motionTokens.duration.instant } : icon ? iconEnter : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -95,7 +114,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const popup = props["aria-haspopup"];
   const anchorsLayer = (popup !== undefined && popup !== false && popup !== "false") || props.role === "combobox" || (props as Record<string, unknown>)["data-state"] !== undefined;
   const inert = disabled || loading || props["aria-disabled"] === true || props["aria-disabled"] === "true";
-  const classes = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(" ");
+  // Press scale is driven by Motion (whileTap) alone, so transform never gets a CSS transition. Anchors of floating layers
+  // never scale: Radix opens on pointerdown and would measure a shrunken trigger.
+  const classes = cn(
+    "relative inline-flex items-center justify-center gap-2 rounded-control border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
+    "transition-[color,background-color,border-color,opacity,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
+    "disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [&:is([aria-haspopup]:not([aria-haspopup=false]),[data-state],[role=combobox])]:transform-none!",
+    variants[variant], sizes[size], className,
+  );
 
   return (
     <motion.button
@@ -114,10 +140,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={loading ? event => event.preventDefault() : onClick}
     >
       <AnimatePresence initial={false}>
-        {loading ? <motion.span key="loader" className={styles.loader} aria-hidden="true" initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? fadeOut : { ...iconOut, scale: .8 }} transition={reduceMotion ? { duration: motionTokens.duration.instant } : iconEnter}><span className={styles.spinner} /></motion.span> : null}
+        {loading ? <motion.span key="loader" className="absolute top-1/2 left-1/2 -m-2 grid size-4" aria-hidden="true" initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? fadeOut : { ...iconOut, scale: .8 }} transition={reduceMotion ? { duration: motionTokens.duration.instant } : iconEnter}><span className="rounded-full border-[1.5px] border-current border-r-transparent animate-[spin_.7s_linear_infinite] motion-reduce:animate-none" /></motion.span> : null}
       </AnimatePresence>
-      <motion.span className={[styles.labelSlot, loading ? styles.loadingLabel : ""].filter(Boolean).join(" ")} style={{ width }}>
-        <span ref={contentRef} className={styles.labelContent}>
+      {/* The slot's width follows the incoming label on a spring; while it morphs, the outgoing label pops out of flow and the slot clips it. */}
+      <motion.span className={cn("relative inline-flex min-w-0 items-center justify-center transition-opacity duration-fast ease-standard motion-reduce:duration-instant motion-reduce:ease-linear data-morphing:[clip-path:inset(-50%_calc(var(--space-3)*-1))]", loading && "opacity-0")} style={{ width }}>
+        <span ref={contentRef} className="inline-flex flex-none items-center">
           <AnimatePresence mode="popLayout" initial={false}>
             <LabelPhase key={key} icon={!/\S/.test(key.replace(/<[^>]*>/g, ""))} reduced={reduceMotion}>{children}</LabelPhase>
           </AnimatePresence>

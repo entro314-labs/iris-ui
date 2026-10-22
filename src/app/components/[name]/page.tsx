@@ -22,11 +22,6 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
   return item ? { title: item.meta.export ?? item.title, description: item.description } : {};
 }
 
-const ORIGIN: Record<string, { label: string; repo: string }> = {
-  "arc-library": { label: "arc-library", repo: "https://github.com/kuratlielia/arc-library" },
-  "beautiful-ui": { label: "beautiful-ui", repo: "https://github.com/slev12397/beautiful-ui" },
-};
-
 export default async function ComponentPage({ params }: { params: Promise<{ name: string }> }) {
   const item = find((await params).name);
   if (!item) notFound();
@@ -34,7 +29,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
   const imp = importLine(item);
   const readme = item.meta.export ? readCard(item.meta.export, "README.md") : null;
   const previews = previewsFor(item).map((card) => ({ card, ...cardSize(readCard(card, "preview.html") ?? "") }));
-  const origin = ORIGIN[item.meta.origin];
   return (
     <>
       <Header current={item.meta.kind === "block" ? "blocks" : "components"} />
@@ -50,7 +44,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
           <div className={styles.meta}>
             <span>Registry item <code>{item.name}</code></span>
             {item.registryDependencies.length > 0 && <span>Brings in {item.registryDependencies.map((dep, i) => <span key={dep}>{i ? ", " : ""}<Link href={`/components/${dep}`}>{dep}</Link></span>)}</span>}
-            {origin && <span>From <a href={origin.repo}>{origin.label}</a></span>}
             <a href={`/r/${item.name}.json`}>Registry JSON</a>
           </div>
         </section>

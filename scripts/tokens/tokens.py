@@ -73,8 +73,8 @@ colors = [
  C("series-3", "#e58f00", "#e66e00", "Chart series 3."),
  C("series-4", "#009e84", "#00a861", "Chart series 4."),
  # arc brand gradient stops (used by site header/footer blocks)
- C("arc-gradient-from", "oklch(90% .045 300)", "oklch(38% .05 300)", "Lavender stop of the soft gradient wash used by the SiteHeader/SiteFooter blocks; text on it `ink`."),
- C("arc-gradient-to", "oklch(92% .045 65)", "oklch(40% .045 60)", "Peach stop of the same wash."),
+ C("gradient-from", "oklch(90% .045 300)", "oklch(38% .05 300)", "Lavender stop of the soft gradient wash used by the SiteHeader/SiteFooter blocks; text on it `ink`."),
+ C("gradient-to", "oklch(92% .045 65)", "oklch(40% .045 60)", "Peach stop of the same wash."),
 ]
 shadows = [
  C("shadow-xs", SX, None, "Smoothest single-layer lift (shadow-plugin xs). Resting buttons."),

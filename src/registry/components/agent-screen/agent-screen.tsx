@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@/components/atoms/Button";
+import { Button } from "@/registry/components/button/button";
 
 /* ─────────────────────────────────────────────────────────
  * AGENT SCREEN (live viewer)
