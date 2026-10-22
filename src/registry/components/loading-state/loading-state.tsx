@@ -106,7 +106,6 @@ export default function LoadingState({
 
   if (surfer) {
     return (
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- holds block content (the video card), which <output> does not allow
       <div role="status" className="flex w-fit flex-col items-start">
         <div className="flex items-center gap-2.5">
           <LoaderGrid {...PATTERNS.Drive} />

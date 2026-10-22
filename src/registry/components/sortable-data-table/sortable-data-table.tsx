@@ -297,7 +297,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     <div className="relative overflow-x-auto overscroll-x-contain max-[620px]:overflow-visible">
       {band ? <span className="pointer-events-none absolute inset-y-0 bg-(--column-tint) max-[620px]:hidden" style={{ left: band.left, width: band.width }} aria-hidden="true" /> : null}
       {/* The explicit table roles are deliberate: below 620px the table, rows and cells are laid out as blocks and flex rows, which strips their implicit roles. */}
-      {/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role, jsx-a11y/prefer-tag-over-role */}
+      {/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */}
       <table ref={tableRef} role="table" className={cn("relative z-1 w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm leading-body tracking-body", widths && "table-fixed", "max-[620px]:block max-[620px]:min-w-0 max-[620px]:max-w-full")} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined}>
         <caption className="sr-only">{caption}</caption>
         <colgroup>
@@ -333,7 +333,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
           </motion.tr>;
         }) : <tr role="row" className={cn("group/row", rowFold, "max-[620px]:hover:[--row-fill:color-mix(in_oklab,var(--ink)_3%,var(--surface))]")}><td role="cell" className={cn(cell, "h-[120px] border-b border-line-soft px-4 text-center align-middle text-ink-3 group-last/row:border-b-0", "max-[620px]:h-auto max-[620px]:flex-[1_0_100%] max-[620px]:px-0 max-[620px]:py-6")} colSpan={columns.length + (selectable ? 1 : 0)}>{emptyMessage}</td></tr>}</tbody>
       </table>
-      {/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role, jsx-a11y/prefer-tag-over-role */}
+      {/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */}
     </div>
     {selectable ? <div className="flex h-11 items-center justify-between gap-3 border-t border-line pr-2 pl-4 text-sm leading-body tracking-body text-ink-3">
       <span className="sr-only">{shownCount} {noun}</span>
@@ -343,7 +343,6 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
       </span>
       <AnimatePresence initial={false}>{selectedCount ? <motion.button key="clear" type="button" className="h-[30px] flex-none cursor-pointer rounded-control border-0 bg-transparent px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover motion-reduce:transition-none!" data-clear="" onClick={clearSelection} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, filter: blur(motionTokens.blur.soft) }} animate={{ opacity: 1, scale: 1, filter: blur(0) }} exit={reduced ? { opacity: 0, transition: instant } : { opacity: 0, scale: .98, filter: blur(motionTokens.blur.subtle), transition: leave }} transition={reduced ? instant : enter} whileTap={reduced ? undefined : { scale: .97, transition: { duration: motionTokens.duration.instant } }}>Clear selection</motion.button> : null}</AnimatePresence>
     </div> : null}
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
     <p className="sr-only" role="status">{announcement}</p>
   </div>;
 }

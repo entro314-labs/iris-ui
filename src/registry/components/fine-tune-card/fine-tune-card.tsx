@@ -42,7 +42,6 @@ function ScrubField({
     >
       {/* scrub handle */}
       <span
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the field label is the handle: dragging it scrubs the number in the input beside it, which a range input cannot do
         role="slider"
         aria-label={label}
         aria-valuenow={value}

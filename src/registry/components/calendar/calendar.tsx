@@ -272,7 +272,6 @@ export function Calendar({
   const renderMonth = (paneMonth: Date, present: boolean) => <>
     <SelectionDisc cell={cellOf(paneMonth)} reduced={reducedMotion} />
     <div className="grid gap-y-1" role="grid" aria-label={formatter.format(paneMonth)}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- weeks are CSS grid rows that the selected disc is positioned against; table layout would break that */}
     {makeWeeks(paneMonth).map((week) => <div key={dateKey(week[0]!)} className={weekGrid} role="row">
       {week.map((date) => {
         const key = dateKey(date);
@@ -283,7 +282,6 @@ export function Calendar({
         return <button
           key={key}
           type="button"
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the day is the focusable grid cell of the ARIA date grid pattern
           role="gridcell"
           data-date={key}
           aria-label={date.toLocaleDateString(locale, { dateStyle: "full" })}

@@ -35,11 +35,9 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
   const transition = reduceMotion ? { duration: 0 } : motionTokens.spring.morph;
   const [count, setCount] = useState({ overflow, direction: 1 });
   if (count.overflow !== overflow) setCount({ overflow, direction: overflow < count.overflow ? -1 : 1 });
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a set of people, not form fields, so a fieldset would mislabel it
   return <div className={cn("group/stack inline-flex h-(--avatar-size) items-center pl-1.5", stackSizes[size])} role="group" aria-label={label} style={{ "--count": visible.length + (overflow > 0 ? 1 : 0) } as CSSProperties}>
     <AnimatePresence initial={false}>
       {visible.map((member, index) => <motion.span key={member.name} data-slot="" className={slotClass} style={{ "--index": index } as CSSProperties} {...slot} transition={transition}><span className={cn(lift, "[transition:transform_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)]")}><Avatar className={ring} name={member.name} src={member.src} status={member.status} size={size} /><span className={tip} aria-hidden="true">{member.name}</span></span></motion.span>)}
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the "+N" chip is text drawn as one image of a count; an <img> cannot hold text */}
       {overflow > 0 ? <motion.span key="overflow" data-slot="" className={slotClass} style={{ "--index": visible.length } as CSSProperties} {...slot} transition={transition}><span className={cn(lift, ring, "relative inline-grid place-items-center overflow-hidden bg-hover text-xs/[inherit] font-medium text-ink-2 tabular-nums", chipSizes[size])} role="img" aria-label={`${overflow} more ${label.toLowerCase()}`}><AnimatePresence mode="popLayout" initial={false} custom={count.direction}><motion.span key={overflow} className="inline-block" custom={count.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone" aria-hidden="true">+{overflow}</motion.span></AnimatePresence></span></motion.span> : null}
     </AnimatePresence>
   </div>;

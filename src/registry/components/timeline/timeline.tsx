@@ -283,7 +283,6 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
           </DaySection>)}
         </AnimatePresence></div>
       </div>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
       <span className="sr-only" role="status">{known.announcement}</span>
     </section>
   </RevealClock.Provider>;

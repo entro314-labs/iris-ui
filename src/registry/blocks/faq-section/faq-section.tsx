@@ -222,7 +222,6 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
       <div className="sticky top-6 grid gap-6 @max-[760px]/faq:static">
         {heading}
         <LayoutGroup id={`${id}-rail`}>
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of toggle buttons that scrolls sideways when narrow; a fieldset would add form semantics and min-content sizing */}
           <div className="grid gap-0.5 @max-[760px]/faq:flex @max-[760px]/faq:overflow-x-auto @max-[760px]/faq:[scrollbar-width:none] @max-[760px]/faq:[&::-webkit-scrollbar]:hidden" role="group" aria-label="Question topics">
             {categories.map(entry => {
               const count = items.filter(item => (item.category ?? "General") === entry).length;

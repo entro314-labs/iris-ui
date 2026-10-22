@@ -462,7 +462,6 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         disabled={disabled}
         rows={minRows}
         spellCheck
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the combobox role tells assistive tech this field drives the suggestions listbox
         role="combobox"
         aria-label={ariaLabel}
         aria-describedby={describedBy}
@@ -492,14 +491,14 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         onMouseDown={event => event.preventDefault()}
       >
         <div ref={bodyRef} className="p-1.5">
-          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the textarea owns focus and points into this listbox */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the ARIA combobox pattern: the textarea owns focus and points into this listbox */}
           {suggestions.length ? <ul ref={listRef} id={listId} role="listbox" aria-label={trigger?.kind === "person" ? "People" : "Channels"} className="relative m-0 grid list-none p-0">
             <motion.li aria-hidden="true" className="pointer-events-none absolute top-0 right-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh }} />
             {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- options are reached through aria-activedescendant; the textarea handles the keys */}
             {suggestions.map((suggestion, index) => <li
               key={`${suggestion.kind}-${suggestion.item.id}`}
               id={optionId(index)}
-              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- <option> only works inside <select>
               role="option"
               aria-selected={index === activeIndex}
               data-index={index}

@@ -368,7 +368,6 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
       </span>
       <div
         className="mt-3 flex h-9 gap-0.5 overflow-hidden rounded-full bg-field p-0.5"
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- one flex track of toggle buttons; a fieldset would add form semantics and min-content sizing
         role="group"
         aria-label="Allocation segments"
       >

@@ -139,7 +139,6 @@ function Thumb({ quiet, index, shown, value, text, low, high, ariaLabel, labelle
   const reduced = useReducedMotion();
   const x = useTransform(shown, current => `${current - 100}%`);
   return <motion.div className="absolute inset-0" style={{ x, zIndex: active ? 2 : 1 }}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled thumb with springs and a bubble; a native range input cannot draw it, and the ARIA slider pattern (keys, valuenow, valuetext) is implemented here */}
     <motion.div role="slider" data-thumb="" data-index={index} data-active={lifted || undefined} data-quiet={quiet || undefined} className="absolute top-1/2 right-0 box-border size-(--slider-thumb) cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard [translate:50%_-50%] pointer-events-auto group-data-dragging/slider:cursor-grabbing group-data-disabled/slider:cursor-not-allowed motion-reduce:transition-none after:absolute after:-inset-[11px] after:rounded-[inherit] after:content-['']" tabIndex={disabled ? -1 : 0}
       aria-label={ariaLabel} aria-labelledby={ariaLabel ? undefined : labelledBy} aria-valuemin={low} aria-valuemax={high} aria-valuenow={value} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
       initial={false} animate={{ scale: lifted ? 1.16 : 1 }} transition={reduced ? { duration: 0 } : spring.snappy} onKeyDown={onKeyDown} onFocus={onFocus} onBlur={onBlur} />

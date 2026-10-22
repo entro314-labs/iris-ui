@@ -194,7 +194,6 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
   return <figure ref={figure} className={cn("relative m-0 grid min-w-0 font-body tracking-body text-ink", className)} aria-label={label}>
     {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys */}
     <div ref={stage} className="relative min-w-0 touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]" data-narrow={narrow || undefined} data-active={active ? true : undefined}
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a focusable chart widget; <fieldset> would add form semantics
       role="group" tabIndex={empty ? -1 : 0} aria-roledescription="slope chart" aria-label={`${label}. Use up and down arrows to move between items in ${endLabel} order.`}
       onPointerMove={onPointerMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX, event.clientY)); } }}
       onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }}

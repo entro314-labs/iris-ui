@@ -905,7 +905,6 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
           <div
             contentEditable
             suppressContentEditableWarning
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the prompt holds inline, non-editable mention chips, which a textarea cannot render
             role="textbox"
             aria-label={`${prop.col} calculation prompt`}
             aria-multiline="true"

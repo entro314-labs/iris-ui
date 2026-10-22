@@ -1489,7 +1489,6 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       style={cssVars}
       contentEditable={!readOnly}
       suppressContentEditableWarning
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a rich text surface; a textarea holds only plain text
       role="textbox"
       aria-multiline="true"
       aria-label={ariaLabel}
@@ -1575,10 +1574,10 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         onMouseDown={event => event.preventDefault()}
       >
         <div ref={panelBody} className="p-1.5">
-          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the editor owns focus and points into this listbox */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the ARIA combobox pattern: the editor owns focus and points into this listbox */}
           <ul ref={listRef} id={`${uid}-slash`} role="listbox" aria-label="Blocks" className="relative m-0 grid list-none p-0">
             <motion.li aria-hidden="true" className="pointer-events-none absolute top-0 right-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh }} />
-            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant and the editor handles the keys; <option> only works inside <select> */}
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-to-interactive-role -- options are reached through aria-activedescendant and the editor handles the keys; <option> only works inside <select> */}
             {slashResults.map((item, index) => <li key={item.type} id={optionId(index)} role="option" aria-selected={index === slashIndex} data-index={index} className="relative flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[12px] px-2.5 text-sm/[inherit] text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard aria-selected:text-ink"
               onPointerMove={() => { if (index !== slashIndex) setSlashActive(index); }} onClick={() => chooseSlash(item)}>
               <span className="grid w-5 flex-none place-items-center">{item.icon}</span>

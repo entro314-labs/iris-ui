@@ -397,7 +397,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
       <motion.div className={shapeClass} style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
         {/* The lid is the trigger row. It stays at the top of the surface in both states and sits above the list, so a lifted label passes over it. */}
         <div className="absolute top-0 right-0 left-0 z-1 h-(--ms-h)">
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a select-only combobox: the button opens the listbox and keeps the active option */}
           <button ref={triggerRef} type="button" className={cn(triggerBase, "absolute inset-0 m-0 w-full border-0 bg-transparent text-left text-inherit [-webkit-tap-highlight-color:transparent] touch-manipulation disabled:cursor-not-allowed")} role="combobox" aria-labelledby={labelId} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
             aria-activedescendant={open && !canSearch && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
             disabled={disabled} inert={showSearch || undefined} tabIndex={showSearch ? -1 : 0}
@@ -443,14 +442,13 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
           animate={open ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: reduced ? 0 : -6, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
           transition={open ? { y: GROW, opacity: { duration: .2, ease: enter, delay: reduced ? 0 : .04 }, filter: { duration: .22, ease: enter, delay: .04 } } : { duration: .1, ease: standard }}>
           <div ref={scrollRef} className="max-h-(--ms-list-max) overflow-y-auto overscroll-contain pt-1.5 [scrollbar-width:thin]">
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom listbox: <select> cannot morph into the trigger or lift the chosen label */}
             <div id={listId} className="relative grid gap-0.5" role="listbox" aria-labelledby={labelId}>
               <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[16px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
               {visibleSections.map((section, sectionIndex) => {
                 const rows = section.options.map(option => {
                   const index = indexOf.get(option.value) ?? 0;
                   const isSelected = option.value === selected, isActive = option.value === current;
-                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant; the trigger or search field handles the keys
+                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the trigger or search field handles the keys
                   return <div key={option.value} id={optionId(index)} role="option" aria-selected={isSelected} aria-disabled={option.disabled || undefined}
                     className={cn("relative box-border flex min-h-9 cursor-pointer items-center gap-2 rounded-[16px] py-0 pr-2.5 pl-2 text-ink-2 transition-[color] duration-fast ease-standard select-none", option.disabled ? "cursor-not-allowed text-ink-3 opacity-60" : (isActive || isSelected) && "text-ink")} data-active={isActive || undefined}
                     ref={node => { if (node) optionRefs.current.set(option.value, node); else optionRefs.current.delete(option.value); }}
@@ -463,7 +461,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
                   </div>;
                 });
                 return section.label
-                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an ARIA option group inside the listbox; <optgroup> only works inside <select>
                   ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={cn("grid gap-0.5", sectionIndex > 0 && "mt-1")}>
                     <div id={`${uid}-${section.key}`} className="px-2.5 pt-2 pb-1 text-(length:--text-xs) font-normal text-ink-3" role="presentation">{section.label}</div>
                     {rows}
@@ -478,7 +475,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
     </motion.div>
 
     {name && <input type="hidden" name={name} value={selected ?? ""} />}
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
     <span className={srOnly} role="status" aria-live="polite">{announcement}</span>
   </div>;
 }

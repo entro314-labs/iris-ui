@@ -156,12 +156,10 @@ function Listbox({ id, label, groups, query, activeIndex, optionId, reduced, key
   }, [activeId, layoutKey, reduced, travel, fade, keyboard]);
 
   /* A flex gap, not margins: a group popping out while it leaves never lets the next one's margin collapse through the list. */
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the field owns focus and points into this listbox
   return <div ref={listRef} id={id} role="listbox" aria-label={label} className="relative isolate flex flex-col gap-1">
     <AnimatePresence mode="popLayout" initial={false}>
       {groups.map(group => {
         const headingId = `${id}-${group.name || "results"}`.replace(/\s+/g, "-");
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an ARIA option group inside the listbox; <optgroup> only works inside <select>
         return <motion.div key={group.name} role="group" aria-labelledby={group.name ? headingId : undefined} className="relative"
           layout={reduced ? false : "position"} layoutDependency={layoutKey}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .08 } }}
@@ -171,7 +169,6 @@ function Listbox({ id, label, groups, query, activeIndex, optionId, reduced, key
             {group.items.map(item => {
               const position = flat.indexOf(item);
               const active = position === activeIndex;
-              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
               return <motion.div key={item.id} id={optionId(item)} role="option" aria-selected={active} data-active={active || undefined} className={optionClass}
                 layout={reduced ? false : "position"} layoutDependency={layoutKey}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .08 } }}
@@ -300,7 +297,6 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
       {/* The glass sits at the leading edge, so it is centred in the circle and rides that edge to its place in the open field. */}
       <Search className="pointer-events-none absolute top-[calc(50%-9px)] left-[calc(var(--control-height-md)/2-10px)]" width={18} height={18} strokeWidth={1.75} aria-hidden="true" />
       {/* The placeholder waits for the shape to start moving, then fades in; on close it leaves first. */}
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the combobox role tells assistive tech this input drives the results listbox */}
       <motion.input ref={inputRef} className="absolute inset-0 m-0 size-full border-0 bg-transparent py-0 pr-10 pl-[38px] text-(length:--text-sm) tracking-body text-ellipsis text-ink outline-none placeholder:text-ink-3 placeholder:opacity-100 inert:pointer-events-none" type="text" role="combobox" inert={!expanded} value={query} placeholder={placeholder ?? label}
         aria-label={label} aria-expanded={panelOpen} aria-controls={panelOpen && mode !== "empty" ? listboxId : undefined} aria-autocomplete="list"
         aria-activedescendant={panelOpen && activeItem ? optionId(activeItem) : undefined}
@@ -342,7 +338,6 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
         </AnimatePresence>
       </Panel>}
     </AnimatePresence>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
     <span className="absolute size-px overflow-hidden whitespace-nowrap [clip:rect(0_0_0_0)]" role="status" aria-live="polite">{announcement}</span>
   </div>;
 }

@@ -348,7 +348,6 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
 
   const maxDiagonal = Math.max(1, model.weeks - 1 + 6);
   const step = Math.min(12, WAVE / maxDiagonal);
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- rows of the ARIA grid pattern laid out as flex rows; a table would break the square grid
   const cells = useMemo(() => Array.from({ length: 7 }, (_, row) => <div key={row} role="row" className="flex gap-(--gap)">
     {Array.from({ length: model.weeks }, (_, col) => {
       const index = col * 7 + row - model.lead;
@@ -357,7 +356,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
       if (!inRange) return <span key={col} className={emptyCell} data-empty="" style={wave} aria-hidden="true" />;
       const count = model.counts[index]!;
       const date = new Date(model.start + index * DAY);
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events -- the day is the focusable gridcell of the ARIA grid pattern; the grid handles its keys
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the day is the focusable gridcell of the ARIA grid pattern; the grid handles its keys
       return <span key={col} role="gridcell" className={dayCell[model.levels[index]!]} style={wave} data-index={index} data-level={model.levels[index]} tabIndex={index === tabIndexDay ? 0 : -1}
         aria-selected={onSelectDate ? index === selectedIndex : undefined} aria-label={`${count ? formats.number.format(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
         onClick={() => onSelectDate?.(toIso(date.getTime()))} />;
@@ -379,7 +378,6 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
       <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-[.3em] text-sm leading-body text-ink-2 tabular-nums">
         <span className="font-medium whitespace-nowrap text-ink"><RollingNumber value={model.total} locale={locale} reduced={reduced} /> {noun(model.total, unit)}</span>{" "}
         <span className="whitespace-nowrap">in <RiseText text={period} reduced={reduced} /></span>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live summary inside the paragraph; <output> is a form element */}
         <span className="sr-only" role="status">{summary}</span>
       </p>
       {actions && <div className="flex flex-none items-center">{actions}</div>}
@@ -415,7 +413,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
       </span>
       <span className="flex flex-none items-center gap-2">
       <span className="leading-none" aria-hidden="true">Less</span>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- a group of swatch buttons with delegated arrow-key navigation, not a form */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a group of swatch buttons with delegated arrow-key navigation, not a form */}
       <div className="flex" role="group" aria-label="Highlight days by level" onKeyDown={onLegendKeyDown}>
         {LEVELS.map(level => <button key={level} type="button" className={cn(swatchBase, swatchLevel[level])} data-level-key={level} data-level={level} tabIndex={level === legendFocus ? 0 : -1}
           aria-pressed={pinned === level} aria-label={`Highlight days with ${ranges[level]}`}

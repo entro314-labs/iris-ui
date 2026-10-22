@@ -297,7 +297,6 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
   const [announced, setAnnounced] = useState({ notice, message: "" });
   if (announced.notice !== notice) setAnnounced({ notice, message: status === "over" ? `Over the plan limit by ${format(over)}.` : status === "near" ? `Almost full. ${format(free)} free.` : `Under the limit. ${format(free)} free.` });
 
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- groups the meter for its label, not a form; <fieldset> brings its own sizing
   return <div ref={root} className="grid min-w-0 gap-4 text-ink [--segment-0:var(--accent)] [--segment-1:color-mix(in_oklab,var(--accent)_62%,var(--surface))] [--segment-2:color-mix(in_oklab,var(--accent)_36%,var(--surface))] [--segment-3:color-mix(in_oklab,var(--accent)_22%,var(--surface))]" role="group" aria-labelledby={titleId} data-status={status}>
     <div className="flex min-h-7 min-w-0 items-center justify-between gap-3">
       <span id={titleId} className="min-w-0 text-(length:--text-base) leading-body font-medium tracking-body text-balance text-ink">{label}</span>
@@ -309,7 +308,6 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
       <span className="min-w-0 flex-1 text-(length:--text-sm) text-ink-2" aria-hidden="true"><Swap text={caption} reduced={reduced} /></span>
     </p>
     <div className="relative py-[5px]">
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the bar is drawn from spans and an SVG hatch; an <img> cannot hold them */}
       <div ref={trackRef} className={cn("relative isolate h-3.5 overflow-hidden rounded-full [-webkit-tap-highlight-color:transparent]", trackFill)} role="img" aria-label={summary} data-active={active ?? undefined} onPointerMove={onTrackMove} onPointerLeave={() => setHovered(null)} onPointerUp={onTrackTap}>
         {segments.map((segment, index) => <Segment key={segment.id} index={index} amounts={amounts} span={span} width={width} highlight={active ? active === segment.id ? "on" : "off" : undefined} />)}
         {/* Past the limit the bar is struck through: the overflow keeps its colours, hatched so it reads as over without colour. */}
@@ -321,7 +319,7 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
       </div>
       <motion.span className="pointer-events-none absolute top-0 bottom-0 -left-px w-0.5 rounded-[1px] bg-ink" style={{ x: limitX, opacity: markerOpacity }} aria-hidden="true" />
     </div>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- a group of legend buttons with delegated arrow-key navigation, not a form */}
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a group of legend buttons with delegated arrow-key navigation, not a form */}
     <div ref={legend} className="-mx-2 my-0 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5" role="group" aria-label={`${label} by category`} onKeyDown={onLegendKey}>
       {items.map((item, index) => {
         const warning = item.id === "free" && status === "over";

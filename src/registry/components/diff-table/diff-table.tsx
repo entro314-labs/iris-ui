@@ -176,7 +176,6 @@ export default function DiffTable({
                 >
                   <div className="overflow-hidden">
                     <div
-                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the whole added row is the toggle, laid out as a grid of cells, which a native checkbox cannot be
                       role="checkbox"
                       tabIndex={accepted ? -1 : 0}
                       aria-checked={edits[ADDED.key]}

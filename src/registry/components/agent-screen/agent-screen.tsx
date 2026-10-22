@@ -290,7 +290,6 @@ export default function AgentScreen({
         createPortal(
           <div
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a portaled overlay with its own backdrop, Esc handling and scroll lock; <dialog> brings its own top layer and focus behaviour
             role="dialog"
             aria-modal="true"
             aria-label={`${agentName}'s screen`}

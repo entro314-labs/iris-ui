@@ -190,7 +190,6 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
     if (loaded || !storageKey) return;
     const stored = readCookieConsent(storageKey, version);
     // Storage is only readable after hydration; this runs once to seed the saved choice.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setInternal(stored.value);
     setLoaded(true);
   }, [loaded, storageKey, version]);
@@ -309,7 +308,6 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
         exit={reduced ? { opacity: 0, transition: { duration: .12 } } : { opacity: 0, y: 12, scale: .96, transition: { duration: .18, ease: standard } }}>
         <AnimatePresence initial={false}>
           {mode === "bar" ? <Face key="bar" id="bar" width={widths.bar} side={align} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "bar"}
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal surface that morphs between bar, panel and button; <dialog> would bring its own top layer and focus handling
             className="@container py-2.5 pr-2.5 pl-[18px]" role="dialog" aria-modal={false} aria-label={labels.preferencesTitle} aria-describedby={messageId}>
             <div className="group/inner flex items-center gap-4 data-stack:flex-col data-stack:items-stretch data-stack:gap-3 data-stack:pt-1.5 data-stack:pr-2" data-stack={widths.bar < STACK_BELOW || undefined}>
               <p id={messageId} className="m-0 min-w-0 flex-[1_1_auto] text-(length:--text-sm) leading-body text-pretty text-ink-2">{labels.message}{policyLink ? <> {policyLink}</> : null}</p>
@@ -322,7 +320,6 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
           </Face> : null}
 
           {mode === "panel" ? <Face key="panel" id="panel" width={widths.panel} side={panelSide} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "panel"}
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal surface that morphs between bar, panel and button; <dialog> would bring its own top layer and focus handling
             className="@container grid gap-3 p-[18px]" role="dialog" aria-modal={false} aria-labelledby={titleId} aria-describedby={descriptionId} onKeyDown={onPanelKeyDown}>
             <div className="-mt-1 -mb-1.5 flex items-center justify-between gap-3">
               <h2 id={titleId} className="m-0 text-(length:--text-base) leading-body font-medium" tabIndex={-1} data-autofocus>{labels.preferencesTitle}</h2>

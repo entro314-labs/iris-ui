@@ -360,16 +360,14 @@ function Composer({ people, initial = "", placeholder, submitLabel, focusOnMount
     {leading}
     <div className="grid min-w-0">
       <textarea ref={field} className="max-h-40 min-h-[38px] w-full resize-none rounded-[14px] border border-line bg-surface px-3 py-2 text-ink [field-sizing:content] transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong" value={text} placeholder={placeholder} rows={1} aria-label={placeholder}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern on a multi-line field; <input> and <select> cannot hold a comment
         role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={`${uid}-people`} aria-activedescendant={open ? `${uid}-person-${active}` : undefined}
         onChange={event => { setText(event.target.value); readQuery(event.target.value, event.target.selectionStart); }}
         onSelect={event => readQuery(event.currentTarget.value, event.currentTarget.selectionStart)}
         onBlur={() => setQuery(null)} onKeyDown={onKeyDown} />
       <AnimatePresence>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the field owns focus and points into this listbox */}
         {open && <motion.ul key="people" id={`${uid}-people`} role="listbox" aria-label={mentionsLabel} className="mt-1.5 grid list-none overflow-clip rounded-[14px] border border-line bg-surface p-1"
           initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }} transition={reduced ? { duration: 0 } : { height: HEIGHT, opacity: { duration: motionTokens.duration.fast, ease: enter } }}>
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/click-events-have-key-events -- options of the combobox's listbox; the field keeps focus and picks them with arrow keys and Enter, the pointer with a click */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/click-events-have-key-events -- options of the combobox's listbox; the field keeps focus and picks them with arrow keys and Enter, the pointer with a click */}
           {suggestions.map((person, index) => <li key={person.id} id={`${uid}-person-${index}`} role="option" aria-selected={index === active} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-[10px] px-2 aria-selected:bg-hover"
             onPointerDown={event => event.preventDefault()} onPointerMove={() => setActive(index)} onClick={() => insert(person)}>
             <Avatar author={person} size={20} />{person.name}
@@ -513,7 +511,6 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                       <button type="button" className={cn(actionClass, "text-red hover:bg-[color-mix(in_oklab,var(--red)_9%,transparent)] hover:text-red")} data-tone="danger" autoFocus onClick={() => remove(comment.id)}>{t.delete}</button>
                     </motion.div>
                     : picking
-                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of emoji buttons, not form fields; a fieldset would add form semantics
                     ? <motion.div key="picker" role="group" aria-label={t.reactions} className={actionsClass} data-open=""
                       onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setUi(current => ({ ...current, picker: null })); } }}
                       initial={reduced ? { opacity: 0 } : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard } }} transition={{ duration: reduced ? 0 : motionTokens.duration.fast, ease: enter }}>

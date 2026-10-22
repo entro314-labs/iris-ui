@@ -43,7 +43,6 @@ export function Progress({ value = 0, max = 100, label, showValue = false, class
     return () => controls.stop();
   }, [percentage, progress, reduce]);
   const enter: Transition = reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the progressbar holds its label row and the drawn track; <progress> cannot contain content
   return <div {...props} className={cn("w-full text-(length:--text-sm) text-ink-2", className)} data-complete={complete ? "" : undefined} role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue} aria-valuetext={`${percentage}%`}>
     {(label || showValue) ? <div className="mb-2 flex justify-between gap-3 leading-body">
       {label ? <span className="relative min-w-0"><AnimatePresence mode="popLayout" initial={false}><Swap key={label} className="block" initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</Swap></AnimatePresence></span> : <span />}

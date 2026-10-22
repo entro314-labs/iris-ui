@@ -134,7 +134,6 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
       const labelId = `${uid}-${index}-label`, descriptionId = `${uid}-${index}-description`;
       const description = off && option.disabledReason ? option.disabledReason : option.description;
       // A card holds a label, description, price and icon, which a native radio input cannot contain; the role and keys follow the radio pattern.
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- rich option card, see above
       return <div key={option.value} role="radio" data-card={index} className={cn(
           "relative grid min-w-0 cursor-pointer items-start gap-x-3 gap-y-1 rounded-[20px] border border-line bg-surface px-4 py-[14px] select-none [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color] duration-fast ease-standard motion-reduce:transition-none",
           // The body row takes any spare height, so prices sit on one baseline across a row even when a description wraps.

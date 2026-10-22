@@ -362,7 +362,6 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
     </div>
     <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_52px] grid-rows-[auto_26px]" data-scrubbing={scrubbing || undefined}>
       <div ref={plot} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the drawn chart is inline SVG, which an <img> cannot hold */}
         <svg className="block overflow-hidden" width="100%" height={height} role="img" aria-label={summary}>
           <AnimatePresence initial={false}>{ticks.map(value => <Gridline key={value} value={value} scale={scale} height={height} />)}</AnimatePresence>
           <motion.line className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]" x1={cursorX} x2={cursorX} y1={TOP} y2={height} initial={false} animate={{ opacity: scrubbing ? 1 : 0 }} transition={reduced ? { duration: 0 } : fadeFast} />
@@ -384,7 +383,6 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
         <span ref={measure} className="pointer-events-none invisible absolute top-0 left-0 flex">{labelTexts.split("\n").filter(Boolean).map(text => <span key={text} className="flex-none text-(length:--text-xs) leading-none whitespace-nowrap tabular-nums" data-text={text}>{text}</span>)}</span>
       </div>
       {/* The scrubber lies over the plot: hover or drag across it, or focus it and use the arrow keys. Vertical swipes still scroll the page. */}
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom scrubber laid over the drawn chart; <input type=range> cannot draw it */}
       <div className="absolute inset-0 touch-pan-y rounded-[calc(var(--radius-control)/2)] outline-none select-none [-webkit-tap-highlight-color:transparent]" role="slider" tabIndex={0} aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }} onKeyDown={onKeyDown} onBlur={() => setActive(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible") && last >= 0) setActive(current => current ?? last); }} />

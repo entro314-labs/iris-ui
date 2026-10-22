@@ -142,7 +142,6 @@ function Segmented<T extends string>({ label, icon, value, options, onChange, va
   return <motion.div className="relative flex h-9 items-center gap-2.5 pr-1 pl-2 group-aria-[modal=true]/panel:h-13" data-stop="group" data-label={label} variants={variants}>
     <span className={cn(iconClass, "[--dot-size:10px]")} aria-hidden="true">{icon}</span>
     <span className="flex-1 text-[13px] text-ink group-aria-[modal=true]/panel:text-base group-aria-[modal=true]/panel:leading-[inherit]" aria-hidden="true">{label}</span>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- grouped menuitemradio options inside a menu; a fieldset is not allowed there */}
     <div className="relative isolate inline-grid h-[26px] flex-none auto-cols-(--segment) grid-flow-col rounded-[7px] bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] p-0.5 [--segment:28px] group-aria-[modal=true]/panel:h-[34px] group-aria-[modal=true]/panel:[--segment:40px]" role="group" aria-label={label} style={{ "--index": index, "--count": options.length } as CSSProperties}>
       {/* The thumb slides under the icons; the group owns the stacking context. */}
       <span className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) rounded-[5px] bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transform:translateX(calc(var(--index)*100%))] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none" aria-hidden="true" />

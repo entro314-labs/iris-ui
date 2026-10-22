@@ -193,7 +193,6 @@ export interface ShortcutKeysProps {
 export function ShortcutKeys({ shortcut, platform: platformProp, pressed, size = "md", className }: ShortcutKeysProps) {
   const platform = usePlatform(platformProp);
   const tokens = shortcutTokens(shortcut, platform);
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of key caps announced as one spoken label; an <img> cannot hold the caps
   return <span className={cn("inline-flex flex-none items-center gap-1", className)} role="img" aria-label={tokens.map(token => token.spoken).join(" ")}>
     {tokens.map((token, index) => <ShortcutKbd key={`${index}-${token.id}`} size={size} pressed={pressed?.has(token.id)} aria-hidden="true">{token.label}</ShortcutKbd>)}
   </span>;

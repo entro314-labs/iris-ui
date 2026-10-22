@@ -63,7 +63,6 @@ const wordMotion: Variants = {
 };
 
 function Status({ text, reduced }: { text: string; reduced: boolean }) {
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a polite status line inside the byline; <output> implies a form result
   return <span className="relative overflow-x-clip overflow-y-visible whitespace-nowrap text-ink-3 tabular-nums" role="status">
     <span className="sr-only">{text}</span>
     <span className="relative block" aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}>

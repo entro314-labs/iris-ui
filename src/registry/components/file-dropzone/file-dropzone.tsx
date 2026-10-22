@@ -185,7 +185,6 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
           exit={reduce ? { opacity: 0, transition: fade } : { height: 0, opacity: 0, transition: { height: { ...collapse, delay: .22 }, opacity: { ...exitFast, delay: .16 } } }}
           transition={reduce ? fade : { height: motionTokens.spring.smooth, opacity: enter }}>
           {/* The fill slides in from the left instead of scaling, so its rounded end keeps its shape at every value. */}
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the fill rides the same spring as the counted percentage, which a native progress element cannot follow */}
           <span className="mt-[7px] mb-0.5 block h-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`Uploading ${item.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(target))}><motion.span className="block size-full rounded-[inherit] bg-accent" style={{ x }} /></span>
         </motion.span>}</AnimatePresence>
       </span>

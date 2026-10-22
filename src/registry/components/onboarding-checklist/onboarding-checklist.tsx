@@ -148,7 +148,6 @@ function RollingNumber({ value, reduced }: { value: number; reduced: boolean }) 
 function ProgressRing({ done, total, reduced }: { done: number; total: number; reduced: boolean }) {
   const ratio = total ? done / total : 0;
   const complete = total > 0 && done === total;
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the ring is drawn in SVG with a tick inside; <progress> cannot hold that drawing
   return <span className="relative grid size-10 text-accent" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total} steps done`}>
     <svg className="size-10 [grid-area:1/1]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
       <circle className="stroke-line" cx="20" cy="20" r="17" strokeWidth={3} />
@@ -165,7 +164,6 @@ function ProgressRing({ done, total, reduced }: { done: number; total: number; r
 /** The fill grows from the center while the tick draws from its short stroke; unchecking retracts both quickly. */
 function CheckButton({ checked, labelledBy, onToggle, reduced }: { checked: boolean; labelledBy: string; onToggle: () => void; reduced: boolean }) {
   const quick: Transition = { duration: motionTokens.duration.fast, ease: standard };
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the circle, fill and tick are drawn and animated inside the control; <input type="checkbox"> cannot hold children
   return <button type="button" role="checkbox" aria-checked={checked} aria-labelledby={labelledBy} className="group/check grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-on-accent [-webkit-tap-highlight-color:transparent]" data-check="" onClick={onToggle}>
     <span className={cn("relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),110ms] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100", checked ? "border-accent" : "border-line-strong group-hover/check:border-ink-3")} aria-hidden="true">
       <motion.span className="absolute -inset-[1.5px] rounded-[inherit] bg-accent" initial={false} animate={{ scale: checked ? 1 : .6, opacity: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity: { duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast } }} />

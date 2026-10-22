@@ -232,7 +232,6 @@ function Slider({ label, value, valueText, max, unit, onChange, style, reduced, 
   const left = useTransform(x, v => `${v * 100}%`);
   const pad = usePad(fx => onChange(fx * max), onActive);
   return <div className={cn("relative mx-[11px] h-[14px] cursor-pointer touch-none rounded-full before:absolute before:-inset-x-[11px] before:inset-y-0 before:rounded-[inherit] before:[background:var(--track)] before:shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)] before:content-['']")} style={style} {...pad}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a spring-driven thumb over a painted gradient track; a range input cannot draw this track */}
     <motion.div className={cn(THUMB, "top-1/2 cursor-grab [background:var(--checker)] after:absolute after:inset-0 after:rounded-[inherit] after:[background:var(--thumb-fill)] after:content-['']", active && "scale-[1.2] cursor-grabbing")} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-valuetext={valueText}
       style={{ left, "--thumb-fill": fill } as unknown as CSSProperties} data-active={active || undefined}
       onKeyDown={event => {
@@ -463,7 +462,6 @@ export function ColorPicker({
       "absolute top-[-1px] left-[-1px] z-20 [filter:drop-shadow(0_18px_36px_oklch(0%_0_0/.12))_drop-shadow(0_2px_6px_oklch(0%_0_0/.06))] dark:[filter:drop-shadow(0_20px_44px_oklch(0%_0_0/.5))]",
       open ? "pointer-events-auto" : "pointer-events-none",
     )} data-open={open || undefined}>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal panel grown out of the trigger with clip-path; a <dialog> element would take it out of this layout */}
       <motion.div ref={panelRef} id={`${uid}-panel`} role="dialog" aria-label={`${label} color`} className="w-(--picker-width) rounded-panel border border-line bg-(--picker-fill) pb-[14px] will-change-[clip-path] contrast-more:border-line-strong" inert={!open} style={{ clipPath, opacity: fade }}>
         <div className={cn(ROW, "pr-1.5")}>
           <Chip color={css} />
@@ -478,7 +476,6 @@ export function ColorPicker({
         <motion.div className="grid grid-cols-[minmax(0,1fr)] gap-[14px] px-[14px] pt-2" style={{ opacity: contentOpacity, y: contentY }}>
           {/* Saturation runs left to right, brightness bottom to top, over the pure hue. */}
           <div className="relative h-[164px] cursor-crosshair touch-none rounded-[16px] [background:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent),var(--picker-hue)] shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)]" data-active={active === "area" || undefined} {...areaPad}>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a 2D slider (saturation and brightness); no native input covers two axes */}
             <motion.div ref={areaThumb} className={cn(THUMB, "cursor-grab bg-(--picker-opaque)", active === "area" && "scale-[1.2] cursor-grabbing")} role="slider" tabIndex={0} aria-roledescription="2D slider"
               aria-label="Saturation and brightness" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hsva.s * 100)}
               aria-valuetext={`Saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
@@ -529,7 +526,6 @@ export function ColorPicker({
 
           <div className="flex min-h-8 items-center gap-1.5">
             <button type="button" className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-full border border-dashed border-line-strong bg-transparent p-0 text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:border-ink hover:text-ink active:[transform:scale(.92)] motion-reduce:[transition:none]" onClick={saveSwatch} aria-label={`Save ${hex}`}><Plus size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- draggable, reorderable swatches; a native select cannot hold them */}
             <Reorder.Group as="div" axis="x" values={swatches} onReorder={setSwatches} className="flex min-w-0 flex-1 gap-1.5" role="listbox" aria-label="Saved colors" aria-orientation="horizontal">
               <AnimatePresence initial={false}>
                 {swatches.map((entry, index) => <Reorder.Item key={entry.id} value={entry} as="div" className="relative flex-none touch-pan-y" dragElastic={.12}
@@ -538,7 +534,6 @@ export function ColorPicker({
                   transition={reduced ? instant : { ...spring.snappy, layout: spring.smooth }} whileDrag={reduced ? undefined : { scale: 1.15, zIndex: 2 }}
                   onDragStart={() => { dragged.current = true; }} onDragEnd={() => requestAnimationFrame(() => { dragged.current = false; })}>
                   <button ref={node => { if (node) swatchRefs.current.set(entry.id, node); else swatchRefs.current.delete(entry.id); }}
-                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- each swatch is a draggable button inside the listbox above
                     type="button" role="option" aria-selected={entry.color.toUpperCase() === hex} className={cn("grid size-[30px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0", entry.color.toUpperCase() === hex && "shadow-[inset_0_0_0_2px_var(--ink)]")} data-current={entry.color.toUpperCase() === hex || undefined}
                     aria-label={`${entry.color}. Alt and arrow keys to move, Delete to remove`} tabIndex={entry.id === swatchTab ? 0 : -1}
                     onFocus={() => setFocusSwatch(entry.id)} onKeyDown={event => onSwatchKey(event, index)}

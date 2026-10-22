@@ -252,7 +252,7 @@ export function ChipGroup({ options, value, onValueChange, label, multiple = tru
 
   return <LayoutGroup id={id}>
     <HeightFrame morphKey={`${expanded}|${value.join(",")}`} reduce={reduce}>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role -- the labelled group owns roving arrow-key focus between its chip buttons; a fieldset would change the flex layout */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the labelled group owns roving arrow-key focus between its chip buttons; a fieldset would change the flex layout */}
       <div className={cn("relative isolate flex flex-wrap gap-2", className)} role="group" aria-label={label} onKeyDown={onKeyDown}>
         <AnimatePresence mode="popLayout" initial={false}>
           {/* Chips revealed by the overflow grow in one after another, in reading order. */}

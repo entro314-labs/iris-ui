@@ -144,7 +144,6 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     </div>
     {/* The frame animates to the list height; the list keeps its own scroll. */}
     <motion.div className="overflow-hidden" initial={false} animate={{ height: listHeight }} transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a combobox listbox of rich rows with a gliding highlight; <select>/<datalist> cannot render or animate them */}
       <motion.div ref={listRef} layoutScroll id={`${inputId}-results`} className="relative max-h-[342px] overflow-auto px-2 py-1.5 max-[480px]:p-1.5" role="listbox" aria-label="Command results">
         <motion.span className="pointer-events-none absolute top-0 right-2 left-2 rounded-control bg-hover opacity-0 max-[480px]:right-1.5 max-[480px]:left-1.5" style={{ y: highlightY, height: highlightHeight, opacity: highlightOpacity }} aria-hidden="true"/>
         {/* Results leave before the empty state arrives, so the frame makes one height change instead of two. */}
@@ -152,10 +151,10 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
           {filtered.length ? <motion.div key="results" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }} transition={enter}>
             {/* Filtered-out rows pop out of the flow as they fade, so the rest glide up and the frame starts closing on the same keystroke. */}
             <AnimatePresence mode="popLayout" initial={false} custom={glide}>
-              {groupedItems.map(([group, entries]) => /* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an option group inside the custom listbox; <optgroup> only works inside <select> */
+              {groupedItems.map(([group, entries]) =>
                 <motion.div layout={glide ? "position" : false} className="relative [&+&]:mt-1.5" role="group" aria-label={group} key={group} variants={rowExit} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit="exit" transition={reduced ? { duration: 0 } : { default: enter, layout: motionTokens.spring.smooth }}>
                 <span className="block px-2 pt-1.5 pb-[3px] text-xs leading-body font-medium text-ink-3" aria-hidden="true">{group}</span>
-                <AnimatePresence mode="popLayout" initial={false} custom={glide}>{entries.map(({ item, index }) => /* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select> */
+                <AnimatePresence mode="popLayout" initial={false} custom={glide}>{entries.map(({ item, index }) =>
                   <motion.button layout={glide ? "position" : false} key={item.id} id={`${inputId}-${item.id}`} className="relative flex min-h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-2 text-left text-ink max-[480px]:gap-2 max-[340px]:px-1.5" type="button" role="option" aria-selected={index === safeActiveIndex} onClick={() => choose(item)} onPointerMove={event => {
                   // Ignore the synthetic moves browsers send while the list scrolls under a still pointer.
                   if (event.clientX === lastPointer.current.x && event.clientY === lastPointer.current.y) return;

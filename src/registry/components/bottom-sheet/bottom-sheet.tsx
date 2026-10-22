@@ -381,7 +381,6 @@ function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, on
         </div>
         {/* The content scrolls only at the tallest detent; below it, a drag or scroll opens the sheet first. */}
         <div ref={bodyRef} className={cn("min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 pt-1 pb-6 text-sm leading-body [scrollbar-width:thin] touch-pan-y max-sm:px-4", !expanded && "touch-none overflow-hidden")} onWheel={bodyWheel} onFocus={bodyFocus}>{children}</div>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region for detent changes; <output> implies a form result */}
         <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
       </motion.div>
     </DialogPrimitive.Content>

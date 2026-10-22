@@ -117,7 +117,6 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         key="toast"
         ref={surface}
         className="flex w-[min(100%,26rem)] min-w-0 items-start gap-3 rounded-panel border border-line bg-[color-mix(in_oklab,var(--surface)_94%,var(--page))] py-3.5 pr-3.5 pl-4 tracking-body text-ink shadow-floating"
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the status holds block content (icon, copy column, close button), which <output> does not allow
         role="status"
         aria-live="polite"
         aria-atomic="true"

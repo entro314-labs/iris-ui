@@ -260,7 +260,6 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             role="presentation"
           >
             <AutoHeight reduceMotion={reduceMotion}>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the ARIA combobox pattern: the input owns focus and points into this listbox */}
             <div id={listboxId} className="max-h-[min(300px,40vh)] overflow-y-auto overscroll-contain" role="listbox" aria-label={`${label} options`}>
               {filteredOptions.length ? filteredOptions.map((option, index) => (
                 // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the input handles the keys
@@ -271,7 +270,6 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   className={optionClass}
                   data-active={index === activeIndex ? "true" : undefined}
                   data-disabled={option.disabled ? "true" : undefined}
-                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
                   role="option"
                   aria-selected={option.value === selectedValue}
                   aria-disabled={option.disabled || undefined}
@@ -283,7 +281,6 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   {option.value === selectedValue && <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />}
                 </div>
               ))
-                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a live region inside the listbox popover
                 : <motion.div className="p-3 text-(length:--text-sm) text-ink-3" role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
             </div>
             </AutoHeight>

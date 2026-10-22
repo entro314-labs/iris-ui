@@ -281,7 +281,6 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
           </motion.div>
           <motion.div className="absolute inset-0" style={{ x: thumbX }}>
             <motion.div className="absolute inset-0" style={{ x: over }}>
-              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled thumb with springs and a bubble; a native range input cannot draw it, and the ARIA slider pattern (keys, valuenow, valuetext) is implemented here */}
               <motion.div ref={thumbRef} role="slider" data-thumb="" className="pointer-events-auto absolute top-1/2 right-0 box-border size-(--elastic-thumb) cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb outline-none transition-shadow duration-fast ease-standard [translate:50%_-50%] group-data-dragging/elastic:cursor-grabbing group-data-disabled/elastic:cursor-not-allowed motion-reduce:transition-none after:absolute after:-inset-3 after:rounded-[inherit] after:content-['']" tabIndex={disabled ? -1 : 0} aria-labelledby={labelId} aria-valuemin={min} aria-valuemax={max} aria-valuenow={current} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
                 initial={false} animate={{ scale: dragging ? 1.28 : 1 }} transition={reduced ? { duration: 0 } : spring.snappy} onKeyDown={onKeyDown} onBlur={() => setKeyed(false)} />
             </motion.div>

@@ -124,11 +124,9 @@ export function ComparisonTable({
   const gridStyle = { "--columns": visible.length, "--sticky-top": `${stickyTop}px` } as CSSProperties;
   let rowIndex = 0;
 
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout
   const header = <div role="row" className={cn(gridRow, "border-b border-line")}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
     <div role="columnheader" className="min-h-[84px] @max-[640px]/compare:min-h-[72px]"><span className={srOnly}>Feature</span></div>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/control-has-associated-label -- header text is rendered inside AnimatePresence below; ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
+    {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- header text is rendered inside AnimatePresence below; ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
     {visible.map(column => <div key={column === own ? "own" : narrow ? "other" : column.id} role="columnheader" className={cn("relative grid min-h-[84px] items-end justify-items-center overflow-hidden px-2 py-4 text-center @max-[640px]/compare:min-h-[72px]", column === own && "rounded-t-[20px] bg-(--band)")} data-own={column === own || undefined}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={column.id} className="grid gap-0.5" initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }} transition={smooth}>
@@ -153,7 +151,6 @@ export function ComparisonTable({
         </label>
       </header>
 
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- one scrolling row of toggle buttons; a fieldset would add form semantics */}
       {narrow && others.length > 1 && <div className="-mx-4 flex gap-0.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={`Compare ${own.name} with`}>
         <LayoutGroup id={`${uid}-picker`}>
           {others.map(column => <button key={column.id} type="button" className="relative isolate h-9 flex-none cursor-pointer rounded-full border-0 bg-transparent px-4 text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-pressed:text-ink" aria-pressed={column.id === compareWith} onClick={() => setCompareWith(column.id)}>
@@ -164,32 +161,23 @@ export function ComparisonTable({
       </div>}
 
       <div className="relative overscroll-contain [scrollbar-width:thin]" style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? title : undefined} role={maxHeight !== undefined ? "region" : undefined}>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
         <div role="table" aria-labelledby={`${uid}-title`} className="grid [--band:color-mix(in_oklab,var(--accent)_6%,var(--surface))] [--grid:minmax(0,1.7fr)_repeat(var(--columns),minmax(0,1fr))] @max-[820px]/compare:[--grid:minmax(0,1.4fr)_repeat(var(--columns),minmax(0,1fr))] @max-[640px]/compare:[--grid:minmax(0,1.3fr)_repeat(var(--columns),minmax(0,.9fr))]" style={gridStyle}>
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
           <div role="rowgroup" className="sticky top-[var(--sticky-top,0)] z-3 bg-[color-mix(in_oklab,var(--page)_94%,transparent)] [backdrop-filter:blur(14px)_saturate(1.4)]">{header}</div>
           {sections.map(section => {
             const rows = differencesOnly ? section.rows.filter(row => differs(row.values)) : section.rows;
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout
             return <div role="rowgroup" key={section.id} className="contents">
               <AnimatePresence initial={false}>
-                {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
                 {rows.length > 0 && <motion.div key="title" role="row" className={cn(gridRow, "overflow-hidden")} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : smooth}>
-                  {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
                   <div role="rowheader" className="pt-8 pr-2 pb-2 pl-0 text-xs/[inherit] font-medium text-ink-3">{section.title}</div>
-                  {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
                   {visible.map(column => <div key={column.id} role="cell" className={cn(column === own && "bg-(--band)")} data-own={column === own || undefined} />)}
                 </motion.div>}
                 {rows.map(row => {
                   const index = rowIndex++;
-                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout
                   return <motion.div key={row.id} role="row" className={cn(gridRow, "group/row overflow-hidden")} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : smooth}>
-                    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
                     <div role="rowheader" className={cn(rowCell, "grid min-h-14 content-center gap-0.5 py-3 pr-4 pl-0 text-sm leading-body font-medium @max-[640px]/compare:pr-3")}>
                       <span>{row.feature}</span>
                       {row.hint && <span className="text-xs/[inherit] font-normal text-ink-3">{row.hint}</span>}
                     </div>
-                    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
                     {visible.map(column => <div key={column === own ? "own" : narrow ? "other" : column.id} role="cell" className={cn(rowCell, "relative grid place-items-center p-2 text-center", column === own && "bg-(--band) group-hover/row:bg-[color-mix(in_oklab,var(--accent)_9%,var(--surface))]")} data-own={column === own || undefined}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span key={`${column.id}`} className="grid place-items-center" initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .8 }} transition={snappy}>
@@ -202,17 +190,13 @@ export function ComparisonTable({
               </AnimatePresence>
             </div>;
           })}
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
           <div role="rowgroup">
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
             <div role="row" className={gridRow}>
-              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
               <div role="cell" className="flex flex-wrap content-start gap-x-4 gap-y-2 pt-5 pr-4 text-xs/[inherit] text-ink-3 @max-[640px]/compare:flex-col [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5">
                 <span><svg className={cn(checkMark(), "[&_path]:[stroke-width:2.2]")} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" /><path d="M6.6 11.3l3 3 5.9-6.4" /></svg>Included</span>
                 <span><svg className={partialMark} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>Partial</span>
                 <span><Minus className={crossMark} size={14} strokeWidth={1.75} aria-hidden="true" />Not included</span>
               </div>
-              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA table built from CSS grid rows that animate their height; table elements cannot take this layout */}
               {visible.map(column => <div key={column.id} role="cell" className={cn("grid place-items-center pt-5 pb-5", column === own && "rounded-b-[20px] bg-(--band)")} data-own={column === own || undefined}>
                 {column === own && cta && (cta.href && !cta.onClick
                   ? <a className={cn(ctaClass, "[transition:transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]")} href={cta.href}>{cta.label}</a>

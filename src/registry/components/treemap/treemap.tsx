@@ -299,7 +299,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
       </AnimatePresence></p>
     </div>
     {/* Tiles are absolutely placed and sized each frame, so text never scales while a tile grows or shrinks. */}
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
     <div ref={stage} className="relative min-w-0 overflow-hidden rounded-[12px] outline-none select-none [-webkit-tap-highlight-color:transparent]" style={{ height }} data-active={activeNode ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="treemap"
       aria-label={`${label}, ${center.label}. Arrow keys move between tiles, Enter zooms in, Escape zooms out.`}
       onKeyDown={onKeyDown} onBlur={() => setActive(null)} onPointerLeave={() => { setActive(null); setPointer(null); }}>

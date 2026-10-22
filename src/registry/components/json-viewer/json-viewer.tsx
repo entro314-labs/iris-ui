@@ -538,7 +538,6 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
       <span className="flex-none text-(length:--text-xs) text-ink-3 max-[420px]:hidden">{activeRow.kind === "node" ? isBranch(activeRow.type) ? `${activeRow.type}, ${countLabel(activeRow)}` : activeRow.type : "page"}</span>
       {copyable && activeRow.kind === "node" ? <CopyButton key={activeRow.id} focusable className="size-[30px] rounded-[10px]" label="Copy path" icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(activeRow, "path")} /> : null}
     </div> : null}
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
     <span className="sr-only" role="status">{announcement}</span>
   </div>;
 });

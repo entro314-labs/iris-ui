@@ -236,9 +236,7 @@ function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, 
   return <div className="w-[calc(var(--cell)*7)]">
     <p id={titleId} className="m-0 h-8 text-center leading-8 font-medium whitespace-nowrap text-ink">{formatters.title.format(month)}</p>
     <div role="grid" aria-labelledby={titleId} className="grid">
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- weeks are CSS grid rows sized by --cell; the range bars are positioned against them */}
       <div role="row" className={cn(weekGrid, "h-7 items-center text-center text-(length:--text-xs) text-ink-3")}>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- column headers of the ARIA date grid */}
         {rows[0]!.map(date => <span key={date.getDay()} role="columnheader" aria-label={formatters.weekdayLong.format(date)}>{formatters.weekday.format(date).slice(0, 2)}</span>)}
       </div>
       <div className="relative">
@@ -248,17 +246,15 @@ function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, 
           <Thumb cell={startCell} reduced={reduced} />
           <Thumb cell={endCell} reduced={reduced} />
         </span>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- weeks are CSS grid rows sized by --cell; the range bars are positioned against them */}
         {rows.map((row, index) => <div key={index} role="row" className={cn(weekGrid, "h-(--cell)")}>
           {row.map(date => {
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/control-has-associated-label -- an empty cell that keeps the grid's columns; it holds no day to name
+            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- an empty cell that keeps the grid's columns; it holds no day to name
             if (!inMonth(date)) return <span key={keyOf(date)} role="gridcell" className="relative block" />;
             const key = keyOf(date);
             const disabled = Boolean((minDate && dayDiff(date, minDate) < 0) || (maxDate && dayDiff(date, maxDate) > 0));
             const inRange = Boolean(lo && hi && dayDiff(date, lo) >= 0 && dayDiff(date, hi) <= 0);
             const edge = sameDay(date, lo) || sameDay(date, hi);
             const isToday = sameDay(date, today);
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a cell of the ARIA date grid; table layout cannot carry the range bars
             return <span key={key} role="gridcell" aria-selected={inRange} className="relative block">
               <button type="button" className={dayClass} data-date={key} data-edge={edge || undefined} data-range={inRange || undefined} data-today={isToday || undefined}
                 tabIndex={key === tabbable ? 0 : -1} disabled={disabled} aria-current={isToday ? "date" : undefined}
@@ -607,11 +603,10 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
 
     <motion.div className={cn(surfaceClass, open ? "z-2 shadow-floating" : cn("z-0", surfaceHover))} style={{ width, height, borderRadius: radius, x }}>
       <AnimatePresence>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal panel grown from the trigger; <dialog> would move it to the top layer and out of the morphing surface */}
         {open && today && <motion.div key="panel" ref={panelRef} id={`${uid}-panel`} className="group/panel absolute top-0 left-0 w-max p-2.5 [--cell:36px] data-compact:p-2" role="dialog" aria-label={label} data-compact={compact || undefined}
           style={{ "--cell": `${cellSize}px`, width: compact && panelWidth ? panelWidth : undefined } as CSSProperties} exit={{ opacity: 1, transition: { duration: .14 } }}>
           <motion.div className="flex gap-2.5 group-data-compact/panel:flex-col group-data-compact/panel:gap-2" variants={reduced ? faceFade : faceIn} initial="hidden" animate="shown" exit="gone">
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role -- the labelled preset group owns roving arrow-key focus between its buttons; a fieldset would change the flex layout */}
+            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the labelled preset group owns roving arrow-key focus between its buttons; a fieldset would change the flex layout */}
             <div ref={railRef} className="relative flex w-37 flex-none flex-col gap-0.5 border-r border-line-soft pr-2.5 group-data-compact/panel:-mx-2 group-data-compact/panel:w-auto group-data-compact/panel:flex-row group-data-compact/panel:overflow-x-auto group-data-compact/panel:overscroll-x-contain group-data-compact/panel:border-r-0 group-data-compact/panel:border-b group-data-compact/panel:px-2 group-data-compact/panel:pt-0 group-data-compact/panel:pb-2 group-data-compact/panel:[scrollbar-width:none] group-data-compact/panel:[&::-webkit-scrollbar]:hidden" role="group" aria-label="Presets" onKeyDown={onRailKey}>
               <motion.span className="pointer-events-none absolute top-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ x: gx, y: gy, width: gw, height: gh, opacity: go }} aria-hidden="true" />
               {presets.map((preset, index) => <button key={preset.label} type="button" className={presetClass} data-preset={index} aria-pressed={index === activePreset}

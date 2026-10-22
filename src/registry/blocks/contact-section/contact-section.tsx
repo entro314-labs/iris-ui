@@ -134,7 +134,6 @@ function TopicPicker({ topics, value, onChange, reduced }: { topics: string[]; v
     <LayoutGroup id={id}>
       {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- roving tabindex: the checked radio takes focus, and arrow keys bubble up to this group */}
       <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`${id}-label`} onKeyDown={onKeyDown}>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- chips with a highlight that glides between them; native radios cannot carry it, and the radio keys are implemented on the group */}
         {topics.map((topic, index) => <button key={topic} ref={node => { refs.current[index] = node; }} type="button" role="radio" aria-checked={topic === value} tabIndex={topic === value ? 0 : -1} className="relative isolate h-control-sm cursor-pointer rounded-full border border-line bg-transparent px-4 text-sm/[inherit] font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,border-color] duration-fast ease-standard not-aria-checked:hover:border-line-strong not-aria-checked:hover:text-ink aria-checked:border-transparent aria-checked:text-control-glyph motion-reduce:transition-none" onClick={() => onChange(topic)}>
           {topic === value && <motion.span layoutId="topic" className="absolute -inset-px -z-1 rounded-[inherit] bg-control-on" transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
           <span>{topic}</span>

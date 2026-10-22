@@ -301,7 +301,7 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
     onFocus={event => setFocusPaused(event.target !== playRef.current && event.target.matches(":focus-visible"))}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false); }}>
     {/* Only the horizontal axis clips, so focus rings inside the active slide are never cut off at the top or bottom. */}
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the slide viewport is a focusable drag surface moved with the arrow keys; <fieldset> would add form semantics */}
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the slide viewport is a focusable drag surface moved with the arrow keys; <fieldset> would add form semantics */}
     <div ref={viewportRef} className="relative min-w-0 cursor-grab touch-pan-y overflow-x-clip overflow-y-visible rounded-panel [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:4px] data-dragging:cursor-grabbing" role="group" aria-label="Slides" tabIndex={0} data-dragging={dragging || undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => finish(event, false)} onPointerCancel={event => finish(event, true)}
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}

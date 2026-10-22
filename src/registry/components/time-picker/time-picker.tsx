@@ -100,13 +100,11 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
         <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] *:min-w-0 *:truncate *:[grid-area:1/1]" aria-hidden="true"><AnimatePresence initial={false} custom={direction}><motion.span key={selected || "placeholder"} className={selected ? "tabular-nums" : "text-ink-3"} custom={direction} variants={reduce ? valueFade : valueRoll} initial="enter" animate="center" exit="exit">{selected ? display(selected) : placeholder}</motion.span></AnimatePresence></span>
         <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", open && "rotate-180")} size={16} aria-hidden="true" />
       </button>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a custom listbox: <select> cannot show the selected dot or animate open */}
       <AnimatePresence initial={false}>{open && <motion.div id={`${id}-listbox`} className={menuClass} role="listbox" aria-label={`${label} options`} 
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
         exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
         {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button"
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <option> only works inside <select>
           role="option" aria-selected={option === selected} data-active={activeIndex === index || undefined} className={optionClass} key={option} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => choose(option)}>{display(option)}{option === selected && <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />}</button>)}
       </motion.div>}</AnimatePresence>
     </div>

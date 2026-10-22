@@ -653,13 +653,12 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             animate={open ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: reduced ? 0 : -6, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
             transition={open ? { y: GROW, opacity: { duration: .2, ease: enterEase, delay: reduced ? 0 : .04 }, filter: { duration: .22, ease: enterEase, delay: .04 } } : { duration: .1, ease: standardEase }}>
             <div ref={scrollRef} className="max-h-[280px] overflow-y-auto overscroll-contain pt-1.5 [scrollbar-width:thin]">
-              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled, grouped listbox with a sliding highlight; <select> and <datalist> cannot render it */}
               <div id={listId} className="relative grid gap-0.5" role="listbox" aria-label="Countries">
                 <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[16px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
                 {sections.map(section => {
                   const body = section.rows.map(row => {
                     const selected = row.entry.iso === current.iso;
-                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant; the search field handles the keys, and <option> only works inside <select>
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the search field handles the keys, and <option> only works inside <select>
                     return <div key={row.key} id={optionId(row.key)} role="option" aria-selected={selected} className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[16px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink" data-active={row.key === activeKey || undefined}
                       ref={node => { if (node) rowRefs.current.set(row.key, node); else rowRefs.current.delete(row.key); }}
                       onPointerMove={event => { if (event.pointerType === "mouse" && row.key !== activeKey) setActive(row.key); }}
@@ -671,7 +670,6 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                     </div>;
                   });
                   return section.label
-                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a labelled group of options inside an ARIA listbox; <optgroup> only works inside <select>
                     ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={groupClass}>
                       <div id={`${uid}-${section.key}`} className="px-2.5 pt-2 pb-1 text-xs/[inherit] text-ink-3" role="presentation">{section.label}</div>{body}
                     </div>

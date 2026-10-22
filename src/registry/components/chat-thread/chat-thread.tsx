@@ -651,7 +651,6 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
           </motion.div>
         </div>
       </div>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
       <span className="sr-only" role="status">{typingLabel}</span>
       <AnimatePresence>
         {pill && <motion.button key="pill" type="button" className="absolute bottom-3 left-1/2 z-6 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface pr-3.5 pl-[11px] text-(length:--text-xs) font-medium whitespace-nowrap text-ink shadow-floating [-webkit-tap-highlight-color:transparent] active:scale-97" onClick={() => scrollToBottom()} layout={!reduced} style={{ borderRadius: 16 }}
@@ -711,7 +710,6 @@ function ReactionPicker({ open, mine, reactions, reduced, labels, id, onToggle, 
       <SmilePlus size={16} strokeWidth={1.75} />
     </button>
     <AnimatePresence>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of emoji buttons, not form fields; a fieldset would add form semantics */}
       {open && <motion.div id={id} role="group" aria-label={labels.reactions} className={cn("absolute z-5 flex gap-0.5 rounded-full border border-line bg-surface p-1 shadow-floating",
           below ? "top-[calc(100%_+_6px)]" : "bottom-[calc(100%_+_6px)]", mine ? "-left-1" : "-right-1",
           below ? (mine ? "origin-[18px_0]" : "origin-[calc(100%_-_18px)_0]") : (mine ? "origin-[18px_100%]" : "origin-[calc(100%_-_18px)_100%]"))} data-mine={mine || undefined} onKeyDown={onKeyDown}

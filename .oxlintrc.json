@@ -1,13 +1,35 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "nextjs", "import"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "jsx-a11y",
+    "nextjs",
+    "import"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
   },
-  "env": { "browser": true, "node": true, "es2024": true },
-  "rules": {
-    "react/react-in-jsx-scope": "off"
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
   },
-  "ignorePatterns": [".next/**", ".nope/**", "dist/**", "public/r/**", "design-system/**", "scripts/bundle/libsrc/**", "scripts/bundle/shims/**", "next-env.d.ts"]
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "ignorePatterns": [
+    ".next/**",
+    ".nope/**",
+    "dist/**",
+    "public/r/**",
+    "design-system/**",
+    "scripts/bundle/libsrc/**",
+    "scripts/bundle/shims/**",
+    "next-env.d.ts"
+  ]
 }

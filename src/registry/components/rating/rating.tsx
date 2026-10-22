@@ -240,7 +240,6 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
     key={next}
     ref={node => { radios.current[Math.round(next / step) - 1] = node; }}
     type="button"
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- star cells stack a half-star and a whole-star hit area over one glyph; native radios cannot be laid out that way, and the radiogroup keys are implemented here
     role="radio"
     className={half ? `${hit} z-1 end-1/2 rounded-e-none` : hit}
     aria-checked={currentValue === next}

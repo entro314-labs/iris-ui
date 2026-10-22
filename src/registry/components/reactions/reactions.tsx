@@ -244,7 +244,6 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
   }
 
   return <motion.div className={cn("relative min-w-0", className)} style={{ height }}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of reaction toggles is not a form fieldset; the group only names them */}
     <div ref={bar} className="relative flex flex-wrap items-center gap-x-1.5 gap-y-2" role="group" aria-label={label}>
       <LayoutGroup id={groupId}>
         <AnimatePresence mode="popLayout" initial={false}>

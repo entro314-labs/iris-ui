@@ -297,7 +297,6 @@ export function EmptyStates() {
 
         <div className="flex w-full max-w-[480px] flex-col items-center gap-5" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${view.scene}`}>
           <div className="aspect-[320/216] w-[min(100%,360px)]" onPointerMove={onPointerMove} onPointerLeave={() => engine.current?.pointer(0, 0)}>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an inline SVG whose paths are animated from script; an <img> could not be driven */}
             <svg className="block size-full overflow-visible" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={frame.label}>
               <g ref={ghostLayer} opacity={0} aria-hidden="true">
                 {KINDS.map((kind, i) => <path key={i} ref={node => { ghosts.current[i] = node; }} className={shapeClass(kind)} data-kind={kind} d="" />)}

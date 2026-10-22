@@ -188,7 +188,6 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
         </div>
 
         <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line-soft pt-0 pr-[17px] pb-[13px] pl-5 max-[380px]:items-start max-[380px]:px-3 max-[380px]:pb-3">
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a pair of view toggles, not a form; <fieldset> brings its own sizing */}
           <div className="inline-flex items-center gap-[3px]" role="group" aria-label="Show notifications">
             {(["all", "unread"] as const).map((next) => <button key={next} ref={next === "unread" ? unreadTabRef : allTabRef} type="button" className={cn("relative isolate h-[31px] min-w-[61px] cursor-pointer rounded-[9px] border-0 bg-transparent px-2.5 py-0 text-(length:--text-xs) transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none [&>span:last-child]:relative [&>span:last-child]:z-1", view === next ? "text-ink" : "text-ink-2")} aria-pressed={view === next} onClick={() => { setBulk(false); setView(next); setExpandedId(null); }}>{view === next && <motion.span className="absolute inset-0 -z-1 rounded-[9px] bg-hover" layoutId={`${layoutId}-view`} transition={reduce ? instant : motionTokens.spring.morph} />}<span>{next === "all" ? "All" : "Unread"}</span></button>)}
           </div>
@@ -196,10 +195,8 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
         </div>
 
         {/* Rows collapse their own height on the way out, so the list and the panel close the gap together. */}
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the list also hosts the animated empty state, which is not an item; a <ul> could not hold it */}
         <div className="min-h-0 overflow-y-auto overscroll-contain px-[11px] pt-[9px] pb-2.5 [scrollbar-width:none] max-[380px]:px-[5px] max-[380px]:py-2 [&::-webkit-scrollbar]:hidden" role="list" aria-label={view === "all" ? "All notifications" : "Unread notifications"}>
           <AnimatePresence initial={false} custom={bulk}>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- items of the role="list" above, which cannot be a <ul> */}
             {visible.map((item, index) => <motion.div key={item.id} role="listitem" className="overflow-hidden" custom={bulk}
               variants={{ exit: (isBulk: boolean) => reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: { ...motionTokens.spring.smooth, delay: isBulk ? cascade(index) : 0 }, opacity: { ...exitFast, delay: isBulk ? cascade(index) : 0 } } } }}
               initial={reduce ? { opacity: 0 } : { height: 0 }} animate={{ height: "auto", opacity: 1 }} exit="exit" transition={height}>

@@ -347,7 +347,7 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
   });
 
   const classes = cn(groupBase, groupSizes[size], groupVariants[variant], vertical && "flex-col overflow-visible [--bg-divider-inset:10px]", className);
-  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role -- a group of action buttons is not a form fieldset; the handlers drive the shared highlight and arrow-key movement between the buttons inside
+  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a group of action buttons is not a form fieldset; the handlers drive the shared highlight and arrow-key movement between the buttons inside
   const group = <div ref={root} className={classes} style={style} role="group" aria-label={label} aria-disabled={disabled || undefined} data-orientation={orientation} data-compact={compact ? "" : undefined} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onFocus={onFocus} onBlur={onBlur} onKeyDown={onKeyDown}>
     <motion.span className={highlightClass} style={{ x, y, width, height, opacity }} data-pressed={pressed && pressed === active ? "" : undefined} aria-hidden="true" />
     {segments}

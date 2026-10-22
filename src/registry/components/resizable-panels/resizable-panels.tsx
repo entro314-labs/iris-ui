@@ -329,7 +329,6 @@ export function ResizablePanels({ label, children, onLayoutChange, className }: 
 
   // Panes share the width through flex-grow factors, so the layout is right on the server and stays proportional as the group resizes.
   // A size container, so each pane's floor can scale with the group when it is too narrow for every minimum (see --panel-min).
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a flex row of panes and dividers; a fieldset would add form semantics and min-content sizing
   return <div ref={groupRef} className={cn("group/panels @container flex size-full min-h-0 min-w-0 overflow-hidden data-resizing:cursor-col-resize data-resizing:select-none", className)} role="group" aria-label={label} data-resizing={resizing !== null || undefined}>
     {configs.map((config, index) => <Fragment key={config.id}>
       {index > 0 && <Handle before={configs[index - 1]!} after={config} share={shares[index - 1]!} available={available} limits={available ? limits(index - 1, shares[index - 1]! / 100 * available, shares[index]! / 100 * available) : null}
@@ -374,7 +373,6 @@ function Handle({ before, after, share, available, limits, mode, active, reduced
   const max = limits && available ? Math.round(limits.hi / available * 100) : 100;
   const hidden = mode === "before" ? before.label : mode === "after" ? after.label : null;
   const open = mode === "open";
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a focusable, draggable splitter (ARIA window splitter pattern); <hr> cannot be focused or hold the grip
   return <div role="separator" tabIndex={0} aria-orientation="vertical" aria-controls={before.id} aria-label={before.label} aria-valuenow={now} aria-valuemin={Math.min(min, now)} aria-valuemax={Math.max(max, now)}
     aria-valuetext={hidden ? `${hidden} hidden, press Enter to show` : `${now}%`} className={cn(handle, active ? "bg-line-strong" : open ? "bg-line hover:bg-line-strong" : "bg-transparent", open ? "cursor-col-resize" : "cursor-pointer before:-inset-x-[30px]", mode === "before" && "before:left-0", mode === "after" && "before:right-0")} data-collapsed={mode === "open" ? undefined : mode} data-active={active || undefined}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onKeyDown={onKeyDown} onDoubleClick={onDoubleClick}>

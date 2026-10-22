@@ -340,7 +340,7 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
   const empty = position >= items.length && flying.length === 0;
 
   return <div className={cn("grid w-full justify-items-center gap-5 font-body tracking-body [--card-height:19rem] [--stack-peek:24px] max-[26rem]:gap-4 max-[26rem]:[--card-height:17.5rem]", className)}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the stack is one focusable widget decided with the arrow keys; <fieldset> would add form semantics */}
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the stack is one focusable widget decided with the arrow keys; <fieldset> would add form semantics */}
     <div className="group/stage relative isolate h-[calc(var(--card-height)_+_var(--stack-peek))] w-[min(100%,20rem)] outline-none focus-visible:[--focus-outline-width:0px]" role="group" aria-roledescription="card stack" aria-label={label} aria-describedby={hintId} tabIndex={0} onKeyDown={key}>
       {rendered.map(item => {
         const id = getKey(item), index = items.indexOf(item), decision = decided.get(id) ?? null;
@@ -378,7 +378,6 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
       <Control onClick={() => decide("right")} disabled={!top} reduced={reduced} tone="primary"><Check size={16} strokeWidth={1.75} aria-hidden="true" />{labels.right}</Control>
     </div>
     <p id={hintId} className="sr-only">Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes the last decision.</p>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
     <p className="sr-only" role="status" aria-live="polite">{message}</p>
   </div>;
 }

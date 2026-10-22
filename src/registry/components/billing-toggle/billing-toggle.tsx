@@ -123,7 +123,6 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
             key={option.value}
             ref={node => { refs.current[index] = node; }}
             type="button"
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- option with a badge, see above
             role="radio"
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}

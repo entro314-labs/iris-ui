@@ -512,7 +512,6 @@ export function PageHeader() {
             </motion.div>}
           </AnimatePresence>
         </div>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
         <p className={srOnly} role="status" aria-live="polite">{notice?.text}</p>
       </section>
     </TabsPrimitive.Root>

@@ -451,7 +451,7 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
 
   return <div className={cn("grid w-full min-w-0 gap-2.5 font-body tracking-body [--ink-black:var(--ink)] [--ink-blue:oklch(46%_.17_262)] [--ink-violet:oklch(49%_.2_292)] dark:[--ink-blue:oklch(76%_.12_258)] dark:[--ink-violet:oklch(77%_.13_295)]", className)} data-ink={color}>
     {/* The pad keeps the 600 by 260 ratio of its coordinate space, so strokes scale with it at every width. */}
-    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role -- a drawing surface: it takes pointer and keyboard input and is announced as one graphic, the signature */}
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- a drawing surface: it takes pointer and keyboard input and is announced as one graphic, the signature */}
     <div ref={padRef} className={cn("relative isolate aspect-[600/260] cursor-crosshair touch-none overflow-hidden rounded-panel border border-line bg-surface transition-[border-color] duration-fast ease-standard select-none", drawing && "border-line-strong")} tabIndex={0} role="img" aria-roledescription="signature pad"
       aria-label={`${label}. ${empty ? "Empty." : `${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}.`} Draw with a pointer, pen, or finger.`}
       aria-describedby={`${uid}-keys`} data-drawing={drawing ? "" : undefined}
@@ -542,7 +542,6 @@ function Choice<T extends string>({ label, options, value, onChange, render, nam
   }
   // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- a roving radio group: focus lands on the chosen option, never on the group
   return <div className="flex items-center gap-0.5" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- each option holds a swatch or a nib preview and the gliding highlight, which a native radio cannot */}
     {options.map((option, index) => <button key={option} ref={node => { refs.current[index] = node; }} type="button" role="radio" aria-checked={option === value}
       aria-label={name(option)} title={name(option)} tabIndex={option === value ? 0 : -1} className="relative grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink" onClick={() => onChange(option)}>
       {option === value && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-[inherit] bg-hover shadow-[inset_0_0_0_1px_var(--line)]" transition={reduced ? { duration: 0 } : spring.morph} />}

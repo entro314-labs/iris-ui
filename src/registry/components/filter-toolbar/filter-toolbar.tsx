@@ -381,7 +381,6 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
       open ? "rounded-panel bg-surface shadow-floating" : "rounded-control bg-surface",
       closed && "peer-hover:bg-hover peer-hover:shadow-resting peer-active:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)]",
     )} style={{ left, width, height }}>
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal panel that grows out of its trigger; <dialog> would bring its own top layer and focus handling */}
       <motion.div ref={panel} id={panelId} className={cn("absolute top-0 left-0 w-[min(var(--filter-menu-width,16rem),calc(100vw_-_var(--space-8)))] p-1.5 outline-none", up && "top-auto bottom-0", closed && "invisible")} role="dialog" aria-labelledby={titleId} tabIndex={-1} inert={!open} style={{ x: panelX }} onKeyDown={onPanelKeyDown}>
         <motion.div style={contentStyle}>
           <div className={cn("flex h-8 items-center pr-2 pl-2.5", up && "mt-1")}>
@@ -453,7 +452,6 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
   // The note waits for the leaving chips to fade before it rises in.
   const emptyText = reduced ? text : { ...text, transition: { ...enter, delay: motionTokens.duration.instant * .75 } };
   // In a column the frame must size from its height, not a zero flex basis, or its spring is ignored and a new line of chips snaps.
-  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of chips and actions, not form fields; a fieldset would add form semantics and min-content sizing
   return <div ref={root} className="relative flex min-h-control-lg items-start justify-between gap-4 rounded-panel border border-line bg-surface px-4 py-3 max-[520px]:flex-col max-[520px]:items-stretch" role="group" aria-label={label}>
     {/* The frame springs to the chip list height, so a new line of chips opens the toolbar instead of snapping it. */}
     <motion.div className="min-w-0 flex-1 max-[520px]:flex-none" style={{ height: frameHeight }}>
@@ -474,7 +472,6 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
         {filters.length > 0 ? <motion.span key="clear" className={slotClass} {...slot(12)}><button className={cn("min-h-control-sm cursor-pointer rounded-control border-0 bg-transparent px-3 text-(length:--text-sm) leading-body tracking-body whitespace-nowrap text-ink-3 hover:bg-hover hover:text-ink motion-safe:active:[transform:scale(.97)]", pressTransition)} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className="block" {...text}>Clear all</motion.span></button></motion.span> : null}
       </AnimatePresence>
     </div>
-    {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a visually hidden live region; <output> implies a form result */}
     <span className="sr-only" role="status">{message}</span>
   </div>;
 }

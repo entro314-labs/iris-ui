@@ -516,10 +516,9 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: -4, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
             exit={reduced ? { opacity: 0, transition: { duration: duration.instant } } : { opacity: 0, scale: .97, y: -2, filter: `blur(${blur.subtle}px)`, transition: { duration: duration.instant, ease: standardEase } }}
             transition={reduced ? { duration: duration.instant } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enterEase }, filter: { duration: duration.fast, ease: enterEase } }}>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a styled listbox with a sliding highlight; <select> and <datalist> cannot render it */}
             <div ref={listRef} id={`${uid}-currencies`} className="relative grid max-h-[288px] gap-0.5 overflow-y-auto overscroll-contain outline-none [scrollbar-width:thin]" role="listbox" tabIndex={-1} aria-label="Currency" aria-activedescendant={`${uid}-cur-${activeCode}`} onKeyDown={onMenuKeyDown}>
               <motion.span className="pointer-events-none absolute top-0 right-0 left-0 rounded-[14px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]" style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
-              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- options are reached through aria-activedescendant; the listbox handles the keys, and <option> only works inside <select> */}
+              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the listbox handles the keys, and <option> only works inside <select> */}
               {options.map(option => <div key={option.code} id={`${uid}-cur-${option.code}`} role="option" aria-selected={option.code === code} className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[14px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
                 data-active={option.code === activeCode || undefined} ref={node => { if (node) optionRefs.current.set(option.code, node); else optionRefs.current.delete(option.code); }}
                 onPointerMove={event => { if (event.pointerType === "mouse" && option.code !== activeCode) setActiveCode(option.code); }}
@@ -537,7 +536,6 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
 
     {/* Quick add chips and the allowed range share one row under the shell. */}
     {(chips.length > 0 || range) && <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a wrapping row of buttons, not form fields; a fieldset would need a legend */}
       {chips.length > 0 && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick add">
         {chips.map(amount => {
           const add = amount * pow10(info.digits);

@@ -291,7 +291,6 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
     </motion.div>
     <AnimatePresence initial={false}>{error ? <ErrorRow key="error" id={errorId} text={error} reduced={reduced} /> : null}</AnimatePresence>
     <div className="mt-3 flex items-center gap-3">
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- four drawn segments with sliding fills; a native <meter> renders its own bar and ignores children */}
       <div className="grid min-w-0 flex-auto grid-cols-4 gap-[5px]" role="meter" aria-label={messages.meterLabel} aria-valuemin={0} aria-valuemax={4} aria-valuenow={strength.level} aria-valuetext={strength.level ? strength.label : messages.noPassword}>
         {[0, 1, 2, 3].map(index => {
           const on = index < strength.level;

@@ -124,7 +124,6 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
         <ChevronDown className={cn("flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none", open && "rotate-180")} size={16} strokeWidth={1.75} aria-hidden="true" />
       </button>
       <AnimatePresence>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a non-modal popover; <dialog> would bring its own top-layer and focus handling, which the field already manages */}
         {open && <motion.div ref={popoverRef} className={popoverClass} role="dialog" aria-label={`${label} calendar`} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: .95 }}
           animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? instant : { ...spring.snappy, opacity: { duration: duration.fast, ease: ease.enter } } }}
