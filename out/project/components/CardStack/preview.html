@@ -1,0 +1,53 @@
+<!-- @dsCard group="Data display" height=440 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CardStack — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .ax-face { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 20px; gap: 12px; }
+  .ax-top { display: flex; align-items: center; gap: 12px; }
+  .ax-name { font: 600 16px/1.3 var(--font-body); color: var(--ink); }
+  .ax-role { font: 400 13px/1.3 var(--font-body); color: var(--ink-2); }
+  .ax-note { margin: 0; font: 400 13.5px/1.5 var(--font-body); color: var(--ink-2); }
+  .ax-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .ax-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 14px/1.4 var(--font-body); color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var people = [
+    { id: 'c1', name: 'Ellen Park', role: 'Senior product designer', note: 'Led the design system at a payments startup; strong on data-dense interfaces and accessibility reviews.', tags: ['8 yrs', 'Remote', 'Systems'] },
+    { id: 'c2', name: 'Sami Haddad', role: 'Frontend engineer', note: 'Built a real-time collaboration layer for a docs product. Comfortable owning motion and performance.', tags: ['5 yrs', 'Berlin', 'React'] },
+    { id: 'c3', name: 'Wren Calloway', role: 'Research lead', note: 'Runs mixed-methods studies; previously set up a research repository used by four product teams.', tags: ['10 yrs', 'Hybrid', 'Research'] },
+    { id: 'c4', name: 'Tomás Okafor', role: 'ML engineer', note: 'Ships evaluation pipelines for retrieval systems and writes clear incident reviews.', tags: ['6 yrs', 'Lisbon', 'Evals'] }
+  ];
+  function Demo() {
+    return h(A.CardStack, {
+      items: people,
+      label: 'Candidates to review',
+      getKey: function (p) { return p.id; },
+      getLabel: function (p) { return p.name; },
+      labels: { left: 'Pass', right: 'Shortlist' },
+      outcomes: { left: 'passed', right: 'shortlisted' },
+      renderCard: function (p) {
+        return h('div', { className: 'ax-face' },
+          h('div', { className: 'ax-top' },
+            h(A.Avatar, { name: p.name, size: 'lg' }),
+            h('div', null, h('div', { className: 'ax-name' }, p.name), h('div', { className: 'ax-role' }, p.role))
+          ),
+          h('p', { className: 'ax-note' }, p.note),
+          h('div', { className: 'ax-tags' }, p.tags.map(function (t) { return h(A.Badge, { key: t, size: 'sm' }, t); }))
+        );
+      },
+      renderEmpty: function (reset) {
+        return h('div', { className: 'ax-empty' }, 'All candidates reviewed', h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: reset }, 'Start over'));
+      }
+    });
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

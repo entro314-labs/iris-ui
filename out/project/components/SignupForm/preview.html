@@ -1,0 +1,29 @@
+<!-- @dsCard group="Blocks" height=820 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SignupForm — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; justify-content: center; }
+  .ax-col { flex: 0 1 432px; display: flex; flex-direction: column; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('div', { className: 'ax-label' }, 'Default · empty form'),
+        h(A.SignupForm, { onSubmit: function () { return new Promise(function (r) { setTimeout(r, 400); }); } })),
+      h('div', { className: 'ax-col' },
+        h('div', { className: 'ax-label' }, 'serverError from your API'),
+        h(A.SignupForm, { serverError: 'An account with this email already exists. Sign in instead.' }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

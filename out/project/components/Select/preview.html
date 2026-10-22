@@ -1,0 +1,44 @@
+<!-- @dsCard group="Inputs" height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Select — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(3, 260px); gap: 28px 32px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  var models = [
+    { value: 'fast', label: 'Fast' },
+    { value: 'balanced', label: 'Balanced' },
+    { value: 'capable', label: 'Most capable' },
+    { value: 'legacy', label: 'Legacy (retired)', disabled: true }
+  ];
+  var regions = [
+    { value: 'us-east', label: 'US East' },
+    { value: 'eu-west', label: 'EU West' },
+    { value: 'ap-south', label: 'Asia Pacific' }
+  ];
+  function Demo() {
+    var m = useState('balanced'), model = m[0], setModel = m[1];
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Open'),
+        h(A.Select, { label: 'Default model', options: models, value: model, onValueChange: setModel, defaultOpen: true })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'With description'),
+        h(A.Select, { label: 'Data region', options: regions, defaultValue: 'eu-west', description: 'Data stays in the region you choose.' })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder, disabled'),
+        h(A.Select, { label: 'Fallback model', options: models, placeholder: 'No fallback', disabled: true }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

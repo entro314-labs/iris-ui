@@ -1,0 +1,39 @@
+<!-- @dsCard group="Blocks" width=1200 height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>LogoMarquee — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  // Fictional brands with simple geometric marks, drawn as masks in the text colour (tone="mono").
+  function mark(shape) {
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>" + shape + "</svg>";
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  var brands = [
+    { name: 'Northwind', icon: mark("<path d='M3 20 12 4l9 16z'/>") },
+    { name: 'Halden', icon: mark("<rect x='3' y='3' width='8' height='18' rx='2'/><rect x='13' y='3' width='8' height='18' rx='2'/>") },
+    { name: 'Quill', icon: mark("<circle cx='12' cy='12' r='9'/>") },
+    { name: 'Brightline', icon: mark("<rect x='2' y='9' width='20' height='6' rx='3'/>") },
+    { name: 'Fernway', icon: mark("<path d='M12 2a10 10 0 1 0 0 20V2z'/>") },
+    { name: 'Ostra', icon: mark("<path d='M12 2 22 12 12 22 2 12z'/>") },
+    { name: 'Lumen Labs', icon: mark("<circle cx='7' cy='12' r='5'/><circle cx='17' cy='12' r='5'/>") }
+  ];
+  function Demo() {
+    return h(A.LogoMarquee, {
+      title: 'Teams that ship with Arcade',
+      description: 'Product, design and support teams use Arcade to plan, draft and review their work in one place.',
+      brands: brands,
+      tone: 'mono'
+    });
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

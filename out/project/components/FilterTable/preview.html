@@ -1,0 +1,53 @@
+<!-- @dsCard group="AI interface" height=372 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FilterTable — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-3); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+
+  // Keep 2 / 2 / 1 rows per status: the chip counts are fixed in the component.
+  var rows = [
+    { task: 'Migrate webhooks', date: 'Dec 03', status: 'todo', owner: 'Priya Nair' },
+    { task: 'Retrain classifier', date: 'Sep 22', status: 'progress', owner: 'Marcus Lee' },
+    { task: 'Draft pricing page', date: 'Jan 02', status: 'todo', owner: 'Elena Ortiz' },
+    { task: 'Audit SSO sessions', date: 'Nov 08', status: 'progress', owner: 'Sam Okafor' },
+    { task: 'Ship usage alerts', date: 'Apr 14', status: 'done', owner: 'Lina Park' }
+  ];
+  var labels = { columns: { task: 'Task name', date: 'Date', status: 'Status', owner: 'Owner' } };
+
+  // Second instance: press the "In Progress" chip once mounted to show the filter collapsing rows.
+  function Filtered() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var chips = ref.current ? ref.current.querySelectorAll('button[aria-pressed]') : [];
+      if (chips[2]) chips[2].click();
+    }, []);
+    return h('div', { ref: ref, style: { width: '100%' } }, h(A.FilterTable, { rows: rows, labels: labels }));
+  }
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('All tasks', h(A.FilterTable, { rows: rows, labels: labels })),
+      Cell('Filtered to In Progress', h(Filtered))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!-- @dsCard group="Charts" height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Gauge — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-col { display: grid; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-panel { box-sizing: border-box; width: 208px; padding: 20px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var health = [
+    { from: 0, tone: 'success', label: 'Healthy' },
+    { from: 70, tone: 'warning', label: 'Filling up' },
+    { from: 90, tone: 'danger', label: 'Critical' }
+  ];
+  var cards = [
+    ['Default · accent', { label: 'Seats in use', value: 46, max: 60, detail: '46 of 60 seats' }],
+    ['Thresholds · healthy', { label: 'Vector storage', value: 38, detail: '19 of 50 GB', thresholds: health }],
+    ['Thresholds · warning', { label: 'Disk usage', value: 72, detail: '360 of 500 GB', thresholds: health }],
+    ['Thresholds · critical', { label: 'Monthly token quota', value: 9.4, max: 10, detail: '9.4M of 10M tokens', thresholds: [
+      { from: 0, tone: 'success', label: 'On track' },
+      { from: 7.5, tone: 'warning', label: 'Nearing limit' },
+      { from: 9, tone: 'danger', label: 'Almost out' }
+    ] }]
+  ];
+  function Demo() {
+    return h(React.Fragment, null, cards.map(function (c) {
+      return h('div', { key: c[0], className: 'ax-col' },
+        h('span', { className: 'ax-label' }, c[0]),
+        h('div', { className: 'ax-panel' }, h(A.Gauge, c[1])));
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

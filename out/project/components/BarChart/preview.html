@@ -1,0 +1,51 @@
+<!-- @dsCard group="Charts" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>BarChart — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-col { display: grid; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-panel { box-sizing: border-box; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .ax-wide { width: 520px; }
+  .ax-narrow { width: 352px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  // Days ending Wed, Oct 21, 2026.
+  function days(values, axis) {
+    var end = Date.UTC(2026, 9, 21), n = values.length;
+    return values.map(function (v, i) {
+      var d = new Date(end - (n - 1 - i) * 864e5);
+      return {
+        key: d.toISOString().slice(0, 10),
+        label: DAYS[d.getUTCDay()] + ', ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate(),
+        axisLabel: axis(d, i, n),
+        value: v
+      };
+    });
+  }
+  var signups = days([246, 229, 141, 118, 224, 251, 238, 263, 244, 152, 131, 258, 271, 266], function (d, i) { return i % 2 === 0 || i === 13 ? MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() : undefined; });
+  var minutes = days([58, 47, 12, 9, 64, 51, 42], function (d) { return DAYS[d.getUTCDay()].charAt(0); });
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Two weeks · average line'),
+        h('div', { className: 'ax-panel ax-wide' },
+          h(A.BarChart, { data: signups, label: 'New workspaces', period: 'Oct 8–21, 2026', unit: 'signups', categoryLabel: 'Day' }))),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'One week · no average, shorter plot'),
+        h('div', { className: 'ax-panel ax-narrow' },
+          h(A.BarChart, { data: minutes, label: 'Focus time', period: 'Oct 15–21, 2026', unit: 'min', averageLabel: 'Daily focus time', valueLabel: 'Focus time', showAverage: false, height: 140 })))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

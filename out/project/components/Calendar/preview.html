@@ -1,0 +1,33 @@
+<!-- @dsCard group="Inputs" height=450 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Calendar — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-row { display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: flex-start; }
+  .ax-cal { width: 328px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function isWeekend(d) { var x = d.getDay(); return x === 0 || x === 6; }
+  function Demo() {
+    var a = useState(new Date(2026, 9, 14)), b = useState(new Date(2026, 10, 12));
+    return h('div', { className: 'ax-row' },
+      h('div', { className: 'ax-cell ax-cal' }, h('span', { className: 'ax-label' }, 'Selected date, Today button'),
+        h(A.Calendar, { value: a[0], onChange: a[1], showToday: true })),
+      h('div', { className: 'ax-cell ax-cal' }, h('span', { className: 'ax-label' }, 'Weekdays only, from Nov 3'),
+        h(A.Calendar, { value: b[0], onChange: b[1], minDate: new Date(2026, 10, 3), disabledDates: isWeekend }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

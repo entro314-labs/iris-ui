@@ -1,0 +1,43 @@
+<!-- @dsCard group="Data display" height=190 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ValuePill — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .ax-col { display: flex; flex-direction: column; gap: 10px; }
+  .ax-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-prose { max-width: 600px; margin: 0; font: 400 14px/1.7 var(--font-body); color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Tones — neutral, green, orange, red, accent'),
+        h('div', { className: 'ax-row' },
+          h(A.ValuePill, null, 'Oct 24'),
+          h(A.ValuePill, { tone: 'green' }, '+12.4%'),
+          h(A.ValuePill, { tone: 'orange' }, '3 days late'),
+          h(A.ValuePill, { tone: 'red' }, '$1,240 overdue'),
+          h(A.ValuePill, { tone: 'accent' }, 'Pro plan')
+        )
+      ),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Inline in running text'),
+        h('p', { className: 'ax-prose' },
+          'Renewal is due on ', h(A.ValuePill, null, 'Nov 3'),
+          ' for the ', h(A.ValuePill, { tone: 'accent' }, 'Pro plan'),
+          '. Usage is up ', h(A.ValuePill, { tone: 'green' }, '+12.4%'),
+          ' this month, with ', h(A.ValuePill, { tone: 'red' }, '$1,240'), ' still unpaid.')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

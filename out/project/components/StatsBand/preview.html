@@ -1,0 +1,37 @@
+<!-- @dsCard group="Blocks" width=1200 height=700 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StatsBand — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var days = []; for (var d = 0; d < 90; d++) days.push(d === 51 ? 99.2 : d === 23 ? 99.9 : 100);
+  var stats = [
+    { value: 1840000, notation: 'compact', decimals: 1, label: 'Questions answered last month', detail: 'Across 3,200 workspaces', context: 'Up from 1.1M in June',
+      visual: { kind: 'trend', values: [62, 70, 68, 81, 88, 97, 104, 118, 126, 139, 151, 168] } },
+    { value: 99.98, decimals: 2, suffix: '%', label: 'API uptime over 90 days', detail: 'Measured every 30 seconds', context: '17 minutes down, 12 of them on August 21',
+      visual: { kind: 'uptime', days: days } },
+    { value: 650, suffix: 'ms', label: 'Median time to first token', detail: 'Streaming, all regions', context: 'p95 is 1.4 s, down from 2.1 s',
+      visual: { kind: 'distribution', bins: [1, 4, 10, 18, 22, 16, 11, 7, 5, 3, 2, 1.4, 1, .6], max: 2800, marker: 650 } },
+    { value: 14, label: 'Data regions', detail: 'Your data stays where you choose', context: 'Two new regions open in December',
+      visual: { kind: 'map', points: [[-122.4, 37.8], [-77.5, 39], [-79.4, 43.7], [-46.6, -23.5], [-0.1, 51.5], [8.7, 50.1], [2.35, 48.9], [18, 59.3], [55.3, 25.3], [72.9, 19.1], [103.8, 1.35], [139.7, 35.7], [127, 37.6], [151.2, -33.9]] } }
+  ];
+  function Demo() {
+    return h('div', { className: 'ax-frame' }, h(A.StatsBand, {
+      layout: 'divided',
+      stats: stats,
+      title: 'Fast, steady and close to your data',
+      description: 'Measured across every Arcade region from July to September 2026.'
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!-- @dsCard group="AI interface" height=514 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SidebarNav — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; }
+  .ax-grow { flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-shell { display: flex; height: 440px; background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); overflow: hidden; }
+  .ax-side { padding: 8px 0 12px; }
+  .ax-main { flex: 1; margin: 8px 8px 8px 0; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-6); display: flex; flex-direction: column; gap: 10px; }
+  .ax-main h2 { margin: 0; font: 600 15px/1.4 var(--font-body); color: var(--ink); }
+  .ax-main p { margin: 0; font: 400 13px/1.55 var(--font-body); color: var(--ink-2); max-width: 46ch; }
+  .ax-line { height: 8px; border-radius: var(--radius-pill); background: var(--line); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+
+  var recents = [
+    { id: 'records', label: 'Supplier records' },
+    { id: 'todos', label: 'Urgent to-dos this morning' },
+    { id: 'ticket', label: 'Pricing page ticket' },
+    { id: 'workload', label: 'Workload summary' },
+    { id: 'offboard', label: 'Off-board a vendor' },
+    { id: 'restock', label: 'Batch reorder function' },
+    { id: 'edits', label: 'Propose catalog edits' }
+  ];
+
+  // Second instance: press the collapse control once mounted to show the icon rail.
+  function Collapsed() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var btn = ref.current ? ref.current.querySelector('button[aria-label="Collapse sidebar"]') : null;
+      if (btn) btn.click();
+    }, []);
+    return h('div', { ref: ref, className: 'ax-side' }, h(A.SidebarNav, { fill: true, recents: recents }));
+  }
+
+  function Main() {
+    return h('div', { className: 'ax-main' },
+      h('h2', null, 'Workload summary'),
+      h('p', null, 'Open tickets are down 9% this week. Two vendors are waiting on a reply from operations.'),
+      h('div', { className: 'ax-line', style: { width: '80%' } }),
+      h('div', { className: 'ax-line', style: { width: '64%' } }),
+      h('div', { className: 'ax-line', style: { width: '72%' } }));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-cell ax-grow' },
+        h('div', { className: 'ax-label' }, 'Expanded — hover rows to see the gliding highlight'),
+        h('div', { className: 'ax-shell' },
+          h('div', { className: 'ax-side' }, h(A.SidebarNav, { fill: true, recents: recents, activeTitle: 'Workload summary' })),
+          h(Main))),
+      h('div', { className: 'ax-cell' },
+        h('div', { className: 'ax-label' }, 'Collapsed rail'),
+        h('div', { className: 'ax-shell' }, h(Collapsed)))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

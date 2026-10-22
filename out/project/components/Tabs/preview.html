@@ -1,0 +1,41 @@
+<!-- @dsCard group="Overlays & disclosure" height=200 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Tabs — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-wrap { width: 100%; max-width: 560px; }
+  .ax-panel { padding: 16px 2px 0; display: flex; flex-direction: column; gap: 10px; }
+  .ax-panel h4 { margin: 0; font: 600 14px/1.4 var(--font-body); color: var(--ink); }
+  .ax-panel p { margin: 0; font: 400 14px/1.55 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function Panel(props) {
+    return h(A.TabsContent, { value: props.value }, h('div', { className: 'ax-panel' }, h('h4', null, props.title), h('p', null, props.children)));
+  }
+  function Demo() {
+    var s = useState('overview'), tab = s[0], setTab = s[1];
+    return h('div', { className: 'ax-wrap' },
+      h(A.Tabs, { value: tab, onValueChange: setTab },
+        h(A.TabsList, { 'aria-label': 'Model settings' },
+          h(A.TabsTrigger, { value: 'overview' }, 'Overview'),
+          h(A.TabsTrigger, { value: 'usage' }, 'Usage'),
+          h(A.TabsTrigger, { value: 'limits' }, 'Rate limits'),
+          h(A.TabsTrigger, { value: 'logs' }, 'Logs')
+        ),
+        h(Panel, { value: 'overview', title: 'arcade-large' }, 'Best for long documents and multi-step reasoning. 200k context window, tool use, and structured output.'),
+        h(Panel, { value: 'usage', title: 'This month' }, '1.2M input tokens and 310k output tokens across 4 projects. Usage resets on the first.'),
+        h(Panel, { value: 'limits', title: 'Team plan' }, '4,000 requests per minute and 400k tokens per minute. Contact sales for higher limits.'),
+        h(Panel, { value: 'logs', title: 'Retention' }, 'Request logs are kept for 30 days and can be exported as JSON.')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

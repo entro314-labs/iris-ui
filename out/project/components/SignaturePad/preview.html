@@ -1,0 +1,57 @@
+<!-- @dsCard group="Inputs" height=385 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SignaturePad — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 560px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  /* A flowing signature in pad units (600 x 260), drawn once with synthetic pointer events so the card shows real ink. */
+  function signatureStrokes() {
+    var a = [], b = [], i, t;
+    for (i = 0; i <= 90; i++) {
+      t = i / 90;
+      a.push([120 + t * 330 + Math.sin(t * Math.PI * 9) * 16, 150 - Math.sin(t * Math.PI * 9 + 0.6) * 30 * (1 - t * 0.4) - t * 18]);
+    }
+    for (i = 0; i <= 30; i++) { t = i / 30; b.push([150 + t * 300, 196 - Math.sin(t * Math.PI) * 10 - t * 6]); }
+    return [a, b];
+  }
+  function draw(pad) {
+    var box = pad.getBoundingClientRect(), strokes = signatureStrokes(), s = 0, p = 0;
+    function ev(type, pt) {
+      var x = box.left + pt[0] / 600 * box.width, y = box.top + pt[1] / 260 * box.height;
+      pad.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y }));
+    }
+    function step() {
+      var pts = strokes[s];
+      if (!pts) { pad.blur(); return; }
+      if (p === 0) ev('pointerdown', pts[0]);
+      for (var k = 0; k < 3 && p < pts.length; k++, p++) ev('pointermove', pts[p]);
+      if (p >= pts.length) { ev('pointerup', pts[pts.length - 1]); s++; p = 0; }
+      setTimeout(step, 12);
+    }
+    step();
+  }
+  function Demo() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var id = setTimeout(function () {
+        var pad = ref.current && ref.current.querySelector('[aria-roledescription="signature pad"]');
+        if (pad) { try { draw(pad); } catch (e) { /* the pad stays empty with its hint */ } }
+      }, 150);
+      return function () { clearTimeout(id); };
+    }, []);
+    return h('div', { ref: ref },
+      h(A.SignaturePad, { signer: 'Maya Chen, Head of Operations', fileName: 'maya-chen-signature', label: 'Signature for the Northwind order form', defaultColor: 'blue' })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('span', { className: 'ax-label' }, 'Signed, blue ink'), h(Demo)));
+</script>
+</body>
+</html>

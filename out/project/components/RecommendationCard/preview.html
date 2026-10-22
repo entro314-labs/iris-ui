@@ -1,0 +1,65 @@
+<!-- @dsCard group="AI interface" height=366 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>RecommendationCard — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+
+  var options = [
+    {
+      key: 'annual',
+      body: h(React.Fragment, null, 'Move ', h(A.EntityChip, { name: 'Northwind', color: 'var(--accent)' }), ' to annual billing with a ', h(A.ValuePill, { tone: 'green' }, '16% discount')),
+      short: 'Annual billing · 16% discount',
+      signal: 3, tone: 'var(--green)', label: 'High confidence', cta: 'Accept', ctaVariant: 'accent'
+    },
+    {
+      key: 'pilot',
+      body: h(React.Fragment, null, 'Offer a ', h(A.ValuePill, null, '3-month pilot'), ' on the Team plan before committing.'),
+      short: 'Three-month Team pilot',
+      signal: 2, tone: 'var(--orange)', label: 'Needs review', cta: 'Configure', ctaVariant: 'primary'
+    },
+    {
+      key: 'monthly',
+      body: h(React.Fragment, null, 'Keep ', h('span', { style: { fontWeight: 500, color: 'var(--ink)' } }, 'monthly billing'), ' and revisit at renewal.'),
+      short: 'Keep monthly billing',
+      signal: 0, tone: 'var(--ink-3)', label: 'No signal', cta: 'Keep monthly', ctaVariant: 'primary'
+    }
+  ];
+  var labels = { title: 'Want me to switch this account to annual?' };
+
+  // Second instance: press Alternatives once mounted to open the drawer.
+  function Open() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var btn = ref.current ? ref.current.querySelector('button[aria-expanded]') : null;
+      if (btn) btn.click();
+    }, []);
+    return h('div', { ref: ref, style: { width: '100%', display: 'flex', justifyContent: 'center' } }, h(A.RecommendationCard, { options: options, labels: labels }));
+  }
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Recommendation with confidence meter', h(A.RecommendationCard, { options: options, labels: labels })),
+      Cell('Alternatives drawer open', h(Open))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

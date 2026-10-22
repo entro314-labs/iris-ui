@@ -1,0 +1,45 @@
+<!-- @dsCard group="Overlays & disclosure" height=520 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>BottomSheet — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-list { display: flex; flex-direction: column; }
+  .ax-item { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-soft); font: 400 14px/1.4 var(--font-body); color: var(--ink); }
+  .ax-item:first-child { border-top: 0; padding-top: 0; }
+  .ax-item span { color: var(--ink-3); font-size: 13px; }
+  .ax-actions { display: flex; gap: 8px; padding-top: 12px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var runs = [
+    ['Summarize support tickets', 'Completed · 2 min'],
+    ['Classify feedback by theme', 'Completed · 5 min'],
+    ['Draft weekly changelog', 'Running'],
+    ['Translate help center', 'Queued'],
+    ['Audit API key usage', 'Queued'],
+    ['Refresh embeddings', 'Queued']
+  ];
+  function Demo() {
+    return h(A.BottomSheet, {
+      defaultOpen: true,
+      detents: [0.6, 0.92],
+      title: 'Scheduled runs',
+      description: '6 runs today. Drag up to see all of them.',
+      trigger: h(A.ArcButton, { variant: 'secondary' }, 'View runs')
+    },
+      h('div', { className: 'ax-list' }, runs.map(function (r) { return h('div', { className: 'ax-item', key: r[0] }, r[0], h('span', null, r[1])); })),
+      h('div', { className: 'ax-actions' },
+        h(A.BottomSheetClose, { asChild: true }, h(A.ArcButton, { variant: 'secondary' }, 'Done')),
+        h(A.ArcButton, { variant: 'primary' }, 'New run')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

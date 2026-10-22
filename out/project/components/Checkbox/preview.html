@@ -1,0 +1,31 @@
+<!-- @dsCard group="Inputs" height=260 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Checkbox — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-list { display: grid; gap: 6px; width: 420px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Demo() {
+    var a = useState(true), b = useState(false), c = useState('indeterminate');
+    return h('div', { className: 'ax-list' },
+      h(A.Checkbox, { label: 'Email me when a run finishes', description: 'Sent to the address on your profile.', checked: a[0], onCheckedChange: a[1] }),
+      h(A.Checkbox, { label: 'Share anonymous usage data', checked: b[0], onCheckedChange: b[1] }),
+      h(A.Checkbox, { label: 'Select all projects', description: '3 of 7 selected', checked: c[0], onCheckedChange: c[1] }),
+      h(A.Checkbox, { label: 'Require SSO for every member', description: 'Available on the Enterprise plan.', disabled: true })
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

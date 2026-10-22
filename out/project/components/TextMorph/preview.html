@@ -1,0 +1,40 @@
+<!-- @dsCard group="Text & motion" height=190 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TextMorph — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .ax-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-big { font: 600 34px/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
+  .ax-row { display: flex; align-items: center; gap: 12px; font: 400 14px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-pill { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 13px/1 var(--font-body); cursor: pointer; box-shadow: var(--shadow-xs); }
+  .ax-pill[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
+  var STEPS = ['Publish', 'Publishing', 'Published'];
+  function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
+  function Demo() {
+    var s = useState(0), step = s[0], setStep = s[1];
+    var f = useState(false), following = f[0], setFollowing = f[1];
+    useEffect(function () {
+      var id = setInterval(function () { setStep(function (i) { return (i + 1) % STEPS.length; }); }, 1800);
+      return function () { clearInterval(id); };
+    }, []);
+    return h(React.Fragment, null,
+      group('Status word, cycling', h(A.TextMorph, { as: 'div', className: 'ax-big' }, STEPS[step])),
+      group('Inside a toggle — click it', h('div', { className: 'ax-row' },
+        h('button', { type: 'button', className: 'ax-pill', 'aria-pressed': following, onClick: function () { setFollowing(!following); } }, h(A.TextMorph, null, following ? 'Following' : 'Follow')),
+        h('span', null, 'Brightline design updates')
+      ))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!-- @dsCard group="Overlays & disclosure" height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>HoverCard — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-comment { max-width: 760px; font: 400 14px/1.6 var(--font-body); color: var(--ink-2); }
+  .ax-mention { display: inline; padding: 1px 4px; margin: 0 -1px; border: 0; border-radius: var(--radius-chip); background: var(--accent-tint); color: var(--accent-ink); font: 500 14px/1.4 var(--font-body); cursor: pointer; }
+  .ax-mention:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  function Mention(props) {
+    return h(A.HoverCard, { content: props.card },
+      h('button', { type: 'button', className: 'ax-mention', ref: props.innerRef }, props.children));
+  }
+  function Demo() {
+    var first = useRef(null);
+    useEffect(function () {
+      // Preview only: open the first card at rest (a click opens it without the hover wait).
+      var t = setTimeout(function () { if (first.current) first.current.click(); }, 50);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h('p', { className: 'ax-comment' },
+      'Looping in ',
+      h(Mention, { innerRef: first, card: h(A.HoverCardProfile, {
+        name: 'Maya Lindqvist', role: 'Product designer, Payments',
+        bio: 'Owns checkout and billing flows. Ask her about the new invoice editor.',
+        stats: [{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }],
+        meta: 'Stockholm · 4:12 PM local time'
+      }) }, '@Maya Lindqvist'),
+      ' and ',
+      h(Mention, { card: h(A.HoverCardProfile, {
+        name: 'Theo Ramirez', role: 'Staff engineer, Platform',
+        bio: 'Runs the inference gateway and rate limiting.',
+        stats: [{ label: 'Projects', value: 7 }, { label: 'Reviews', value: 131 }],
+        meta: 'Austin · 9:12 AM local time'
+      }) }, '@Theo Ramirez'),
+      ' for the invoice redesign review on Thursday.'
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!-- @dsCard group="Feedback" height=396 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Alert — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: stretch; max-width: 600px; }
+  .ax-reset { align-self: flex-start; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function Demo() {
+    var s = useState(true), open = s[0], setOpen = s[1];
+    return h(React.Fragment, null,
+      h(A.Alert, { tone: 'info', title: 'Scheduled maintenance on Sunday' }, 'The API will be read-only from 02:00 to 02:30 UTC.'),
+      h(A.Alert, { tone: 'success', title: 'Domain verified' }, 'Members with an @northwind.io address can now join without an invite.'),
+      h(A.Alert, { tone: 'warning', title: 'You have used 92% of your monthly tokens', open: open, onDismiss: function () { setOpen(false); } }, 'Requests slow down at the limit. Upgrade or raise the cap in Billing.'),
+      h(A.Alert, { tone: 'danger', title: 'Webhook delivery failing' }, 'The last 14 events returned 500. Check the endpoint at hooks.northwind.io.'),
+      !open && h(A.ArcButton, { className: 'ax-reset', size: 'sm', variant: 'secondary', onClick: function () { setOpen(true); } }, 'Show dismissed alert')
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

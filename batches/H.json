@@ -1,0 +1,286 @@
+[
+ {
+  "name": "AgentScreen",
+  "slug": "AgentScreen",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "AgentScreen.tsx",
+  "title": "Agent Screen",
+  "description": "Watch an agent's screen \u2014 open, teach a task, record.",
+  "exports": [
+   "AgentScreen"
+  ]
+ },
+ {
+  "name": "ApprovalCard",
+  "slug": "ApprovalCard",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "ApprovalCard.tsx",
+  "title": "Approval Card",
+  "description": "Human-in-the-loop questions the agent asks before acting.",
+  "exports": [
+   "ApprovalCard"
+  ]
+ },
+ {
+  "name": "ChatComposer",
+  "slug": "ChatComposer",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "ChatComposer.tsx",
+  "title": "Chat",
+  "description": "Tabbed chat panel with reasoning replies and a composer.",
+  "exports": [
+   "ChatComposer"
+  ]
+ },
+ {
+  "name": "CodeBlock",
+  "slug": "CodeBlock",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "CodeBlock.tsx",
+  "title": "Code Block",
+  "description": "A line-numbered listing and a unified diff.",
+  "exports": [
+   "CodeBlock"
+  ]
+ },
+ {
+  "name": "ContextCards",
+  "slug": "ContextCards",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "ContextCards.tsx",
+  "title": "Context Cards",
+  "description": "Retrieved knowledge chunks with their sources.",
+  "exports": [
+   "ContextCards"
+  ]
+ },
+ {
+  "name": "DiffTable",
+  "slug": "DiffTable",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "DiffTable.tsx",
+  "title": "Diff Table",
+  "description": "AI-proposed edits sweeping through tabular data.",
+  "exports": [
+   "DiffTable"
+  ]
+ },
+ {
+  "name": "FilterTable",
+  "slug": "FilterTable",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "FilterTable.tsx",
+  "title": "Filter Table",
+  "description": "Status chips that reorganize live data.",
+  "exports": [
+   "FilterTable"
+  ]
+ },
+ {
+  "name": "FineTuneCard",
+  "slug": "FineTuneCard",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "FineTuneCard.tsx",
+  "title": "Fine-tune Card",
+  "description": "The agent adjusts design properties in an inspector.",
+  "exports": [
+   "FineTuneCard"
+  ]
+ },
+ {
+  "name": "Flowchart",
+  "slug": "Flowchart",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "Flowchart.tsx",
+  "title": "Flowchart",
+  "description": "Workflow trigger and condition steps on a dotted canvas.",
+  "exports": [
+   "Flowchart"
+  ]
+ },
+ {
+  "name": "GlideMenu",
+  "slug": "GlideMenu",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "GlideMenu.tsx",
+  "exports": [
+   "GlideMenu"
+  ]
+ },
+ {
+  "name": "InsightCards",
+  "slug": "InsightCards",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "InsightCards.tsx",
+  "title": "Insight Cards",
+  "description": "Paged agent insights with scrub-ready live charts.",
+  "exports": [
+   "InsightCards"
+  ]
+ },
+ {
+  "name": "LoadingState",
+  "slug": "LoadingState",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "LoadingState.tsx",
+  "title": "Loading State",
+  "description": "Pixel-grid loader with shimmer and elapsed time.",
+  "exports": [
+   "LoadingState"
+  ]
+ },
+ {
+  "name": "PromptBar",
+  "slug": "PromptBar",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "PromptBar.tsx",
+  "title": "Prompt Bar",
+  "description": "Composer with @ sources, / commands, model picker, and dictation.",
+  "exports": [
+   "PromptBar"
+  ]
+ },
+ {
+  "name": "RecommendationCard",
+  "slug": "RecommendationCard",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "RecommendationCard.tsx",
+  "title": "Recommendation Card",
+  "description": "Agent suggestion with a confidence meter and actions.",
+  "exports": [
+   "RecommendationCard"
+  ]
+ },
+ {
+  "name": "RecordsTable",
+  "slug": "RecordsTable",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "RecordsTable.tsx",
+  "title": "Records Table",
+  "description": "CRM-style grid with tags, sorting, and relationship status.",
+  "exports": [
+   "RecordsTable"
+  ]
+ },
+ {
+  "name": "SearchList",
+  "slug": "SearchList",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "SearchList.tsx",
+  "title": "Search",
+  "description": "Command search with live filtering and an empty state.",
+  "exports": [
+   "SearchList"
+  ]
+ },
+ {
+  "name": "SelectionActions",
+  "slug": "SelectionActions",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "SelectionActions.tsx",
+  "title": "Selection Actions",
+  "description": "Highlight a passage and hand it to the agent to rewrite.",
+  "exports": [
+   "SelectionActions"
+  ]
+ },
+ {
+  "name": "SidebarNav",
+  "slug": "SidebarNav",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "SidebarNav.tsx",
+  "title": "Sidebar Nav",
+  "description": "Collapsible workspace and chat navigation with gliding hover states.",
+  "exports": [
+   "SidebarNav"
+  ]
+ },
+ {
+  "name": "StreamingText",
+  "slug": "StreamingText",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "StreamingText.tsx",
+  "title": "Streaming Text",
+  "description": "Streamed answer with inline sources, actions, and follow-ups.",
+  "exports": [
+   "StreamingText"
+  ]
+ },
+ {
+  "name": "TaskRows",
+  "slug": "TaskRows",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "TaskRows.tsx",
+  "title": "Task Rows",
+  "description": "Live agent task status \u2014 running, failed, completed.",
+  "exports": [
+   "TaskRows"
+  ]
+ },
+ {
+  "name": "ThinkingState",
+  "slug": "ThinkingState",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "ThinkingState.tsx",
+  "title": "Thinking",
+  "description": "Expandable traces \u2014 steps, reasoning, search, coding.",
+  "exports": [
+   "ThinkingState"
+  ]
+ },
+ {
+  "name": "ToolChips",
+  "slug": "ToolChips",
+  "origin": "beautiful-ui",
+  "group": "AI interface",
+  "dir": "components/primitives",
+  "file": "ToolChips.tsx",
+  "title": "Tool Chips",
+  "description": "Code edits and tool calls as compact chips.",
+  "exports": [
+   "ToolChips"
+  ]
+ }
+]

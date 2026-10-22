@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+import fs from "node:fs"; import path from "node:path";
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+const p = await b.newPage();
+const errs = []; p.on("pageerror", e => errs.push(e.message));
+fs.writeFileSync("tmp-keys.html", `<script src="file://${path.resolve("dist/lib/react.production.min.js")}"></script><script src="file://${path.resolve("dist/lib/react-dom.production.min.js")}"></script><script src="file://${path.resolve("dist/bundle.js")}"></script>`);
+await p.goto("file://" + path.resolve("tmp-keys.html"));
+const keys = await p.evaluate(() => Object.keys(window.Arcade || {}));
+const cards = JSON.parse(fs.readFileSync("cards.json"));
+console.log("keys", keys.length, "errors", errs);
+console.log("missing card names:", cards.filter(c => !keys.includes(c.name)).map(c => c.name));
+fs.writeFileSync("keys.json", JSON.stringify(keys));
+await b.close(); fs.unlinkSync("tmp-keys.html");

@@ -1,0 +1,36 @@
+<!-- @dsCard group="Inputs" height=490 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ColorPicker — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
+  .ax-group { display: flex; flex-direction: column; gap: 10px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
+  /* The contrast readout compares against the real card surface, read from the theme tokens. */
+  function surface() { var v = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); return v || 'rgb(255, 255, 255)'; }
+  function Demo() {
+    var ref = useRef(null);
+    var a = useState('#2F6BFF'), accent = a[0], setAccent = a[1];
+    var b = useState([{ id: 'ink', color: '#17171A' }, { id: 'sky', color: '#3A8DFF' }, { id: 'mint', color: '#2FA86B' }, { id: 'amber', color: '#E59A1A' }]), sw = b[0], setSw = b[1];
+    useEffect(function () {
+      var id = setTimeout(function () { var t = ref.current && ref.current.querySelector('button[aria-haspopup="dialog"]'); if (t) t.click(); }, 150);
+      return function () { clearTimeout(id); };
+    }, []);
+    var bg = surface();
+    return h(React.Fragment, null,
+      group('Closed, translucent, OKLCH', h(A.ColorPicker, { label: 'Highlight', defaultValue: '#E59A1A80', defaultFormat: 'oklch', background: bg })),
+      group('Open, with saved swatches', h('div', { ref: ref }, h(A.ColorPicker, { label: 'Accent', value: accent, onValueChange: setAccent, background: bg, swatches: sw, onSwatchesChange: setSw })))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

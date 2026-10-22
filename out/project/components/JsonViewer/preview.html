@@ -1,0 +1,41 @@
+<!-- @dsCard group="Data display" height=430 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>JsonViewer — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-col { width: 620px; max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var data = {
+    id: 'run_8f2c41',
+    status: 'completed',
+    model: 'arcade-large',
+    latency_ms: 1840,
+    cached: false,
+    error: null,
+    usage: { input_tokens: 1204, output_tokens: 386, cost_usd: 0.0142 },
+    tools: [
+      { name: 'search_docs', calls: 2, ok: true },
+      { name: 'create_ticket', calls: 1, ok: true }
+    ],
+    messages: [
+      { role: 'user', content: 'Why was invoice 2291 charged twice?' },
+      { role: 'assistant', content: 'The retry after a gateway timeout created a second charge.' }
+    ],
+    tags: ['billing', 'support', 'priority-high']
+  };
+  function Demo() {
+    return h('div', { className: 'ax-col' },
+      h(A.JsonViewer, { data: data, rootName: 'run', label: 'Run payload', defaultExpanded: ['run', 'run.usage', 'run.tools'], maxHeight: 300 })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

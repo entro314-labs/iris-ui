@@ -1,0 +1,39 @@
+<!-- @dsCard group="Overlays & disclosure" height=316 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ExpandableCard — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .ax-col { flex: 1 1 380px; display: flex; flex-direction: column; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-details { display: flex; flex-direction: column; gap: 10px; }
+  .ax-details p { margin: 0; font: 400 13.5px/1.55 var(--font-body); color: var(--ink-2); }
+  .ax-kv { display: flex; justify-content: space-between; font: 400 13px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-kv b { font-weight: 500; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Details() {
+    return h('div', { className: 'ax-details' },
+      h('p', null, 'Embeds every file in the shared drive so agents can cite sources. Runs nightly and on upload.'),
+      h('div', { className: 'ax-kv' }, 'Last run', h('b', null, 'Today, 03:12')),
+      h('div', { className: 'ax-kv' }, 'Documents', h('b', null, '12,480')),
+      h('div', { className: 'ax-kv' }, 'Average latency', h('b', null, '1.8 s'))
+    );
+  }
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Collapsed'),
+        h(A.ExpandableCard, { title: 'Knowledge sync', description: 'Healthy · last run 3 hours ago', width: 400 }, h(Details))),
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'defaultExpanded'),
+        h(A.ExpandableCard, { title: 'Knowledge sync', description: 'Healthy · last run 3 hours ago', width: 400, defaultExpanded: true }, h(Details)))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

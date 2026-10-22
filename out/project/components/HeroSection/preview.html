@@ -1,0 +1,48 @@
+<!-- @dsCard group="Blocks" width=1200 height=1340 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>HeroSection — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: -8px; }
+  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
+  .ax-media { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-window); background: var(--surface); box-shadow: var(--shadow-card); font: 400 13px/1.45 var(--font-body); color: var(--ink); }
+  .ax-media-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-2); font-size: 12px; }
+  .ax-msg { padding: 10px 12px; border-radius: var(--radius-card); background: var(--surface-muted); }
+  .ax-msg.ax-me { justify-self: end; max-width: 80%; background: var(--accent-subtle); }
+  .ax-src { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ax-chip { padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius-chip); color: var(--ink-2); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  // Passing `title` renders your own copy (HeroContent) instead of the designed Lumen / Relay / Cadence samples.
+  var copy = {
+    title: 'Answers your team can trust',
+    description: 'Arcade reads your docs, tickets and code, then answers with sources. Every reply links to the passage it came from.',
+    announcement: { label: 'New: shared prompt libraries' },
+    primaryAction: { label: 'Start free trial', doneLabel: 'Trial started' },
+    secondaryAction: { label: 'Book a demo', doneLabel: 'Demo requested' }
+  };
+  var media = h('div', { className: 'ax-media', 'aria-label': 'Sample conversation' },
+    h('div', { className: 'ax-media-head' }, h('span', null, 'Support workspace'), h('span', null, '2 sources')),
+    h('div', { className: 'ax-msg ax-me' }, 'How do refunds work for annual plans?'),
+    h('div', { className: 'ax-msg' }, 'Annual plans are refundable within 30 days. After that, unused months are credited to the next invoice.'),
+    h('div', { className: 'ax-src' }, h('span', { className: 'ax-chip' }, 'Billing policy, section 4'), h('span', { className: 'ax-chip' }, 'Ticket 18204'))
+  );
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-label' }, 'variant="centered" · your own content with an install line'),
+      h('div', { className: 'ax-frame' }, h(A.HeroSection, Object.assign({ variant: 'centered',
+        install: [{ label: 'npm', command: 'npm install @arcade/sdk' }], meta: ['v3.8', 'SOC 2 Type II', 'MIT SDK'] }, copy))),
+      h('div', { className: 'ax-label' }, 'variant="split" · with a media slot'),
+      h('div', { className: 'ax-frame' }, h(A.HeroSection, Object.assign({ variant: 'split', media: media }, copy)))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

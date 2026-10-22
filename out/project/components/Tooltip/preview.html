@@ -1,0 +1,56 @@
+<!-- @dsCard group="Overlays & disclosure" height=150 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Tooltip — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 64px 24px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-bar { display: inline-flex; gap: 2px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-control); box-shadow: var(--shadow-xs); }
+  .ax-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-chip); background: transparent; color: var(--ink-2); cursor: pointer; }
+  .ax-icon:hover { background: var(--hover); color: var(--ink); }
+  .ax-note { font: 400 13px/1.5 var(--font-body); color: var(--ink-3); align-self: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  var paths = {
+    bold: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z',
+    link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
+    code: 'M9 8l-4 4 4 4M15 8l4 4-4 4',
+    sparkle: 'M12 4l1.8 4.6L18.5 10l-4.7 1.6L12 16l-1.8-4.4L5.5 10l4.7-1.4z'
+  };
+  function Icon(props) {
+    return h('svg', { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: paths[props.name] }));
+  }
+  function Tool(props) {
+    return h(A.Tooltip, { content: props.tip, side: props.side },
+      h('button', { type: 'button', className: 'ax-icon', 'aria-label': props.tip, 'data-ax-open': props.open ? '' : undefined }, h(Icon, { name: props.icon })));
+  }
+  function Demo() {
+    var ref = useRef(null);
+    useEffect(function () {
+      // Preview only: simulate a mouse resting on one trigger so a tooltip is visible at rest.
+      var t = setTimeout(function () {
+        var el = ref.current && ref.current.querySelector('[data-ax-open]');
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+      }, 50);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-bar', ref: ref },
+        h(Tool, { icon: 'bold', tip: 'Bold' }),
+        h(Tool, { icon: 'link', tip: 'Insert link' }),
+        h(Tool, { icon: 'code', tip: 'Format as code' }),
+        h(Tool, { icon: 'sparkle', tip: 'Rewrite with AI', open: true })
+      ),
+      h('span', { className: 'ax-note' }, 'Hover or focus any control. After the first, neighbours open without delay.')
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

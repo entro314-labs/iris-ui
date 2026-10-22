@@ -1,0 +1,36 @@
+<!-- @dsCard group="Inputs" height=280 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Slider — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(2, 360px); gap: 32px 48px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Demo() {
+    var t = useState(0.7), p = useState([20, 80]), c = useState(64);
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Single value'),
+        h(A.Slider, { label: 'Temperature', min: 0, max: 2, step: 0.1, value: t[0], onValueChange: t[1], format: function (v) { return v.toFixed(1); } })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Range'),
+        h(A.Slider, { label: 'Price', step: 5, value: p[0], onValueChange: p[1], format: function (v) { return '$' + v; }, thumbLabels: ['Minimum price', 'Maximum price'] })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Labelled marks'),
+        h(A.Slider, { label: 'Context budget', min: 8, max: 128, step: 8, value: c[0], onValueChange: c[1], format: function (v) { return v + 'k tokens'; },
+          marks: [{ value: 8, label: '8k' }, { value: 32, label: '32k' }, { value: 64, label: '64k' }, { value: 128, label: '128k' }] })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
+        h(A.Slider, { label: 'Retention', defaultValue: 30, max: 90, disabled: true, format: function (v) { return v + ' days'; } }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

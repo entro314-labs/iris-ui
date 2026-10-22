@@ -1,0 +1,59 @@
+<!-- @dsCard group="Data display" height=260 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FilterToolbar — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: stretch; }
+  .ax-col { display: flex; flex-direction: column; gap: 10px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var fields = [
+    { id: 'status', label: 'Status', options: [
+      { value: 'Open', hint: 42 }, { value: 'In progress', hint: 18 }, { value: 'Resolved', hint: 311 }, { value: 'Closed', hint: 96 }
+    ] },
+    { id: 'priority', label: 'Priority', options: ['Urgent', 'High', 'Normal', 'Low'] },
+    { id: 'assignee', label: 'Assignee', options: ['Maya Lindqvist', 'Jonah Reyes', 'Priya Natarajan', 'Unassigned'] },
+    { id: 'channel', label: 'Channel', options: ['Email', 'Chat', 'API'] }
+  ];
+  function Demo() {
+    var s = useState([
+      { id: 'status', label: 'Status', value: 'Open' },
+      { id: 'priority', label: 'Priority', value: 'High' },
+      { id: 'channel', label: 'Channel', value: 'Chat' }
+    ]), filters = s[0], setFilters = s[1];
+    var ref = React.useRef(null);
+    React.useEffect(function () {
+      var t = setTimeout(function () {
+        var trigger = ref.current && ref.current.querySelector('[data-filter-trigger]');
+        if (trigger) trigger.click();
+      }, 250);
+      return function () { clearTimeout(t); };
+    }, []);
+    function add(chip) {
+      setFilters(function (cur) {
+        var i = cur.findIndex(function (f) { return f.id === chip.id; });
+        if (i === -1) return cur.concat([chip]);
+        var next = cur.slice(); next[i] = chip; return next;
+      });
+    }
+    return h('div', { className: 'ax-col', ref: ref },
+      h('span', { className: 'ax-label' }, 'Support inbox — Add filter opens a field, then value, menu'),
+      h(A.FilterToolbar, {
+        label: 'Ticket filters',
+        filters: filters,
+        onRemove: function (id) { setFilters(function (cur) { return cur.filter(function (f) { return f.id !== id; }); }); },
+        onClearAll: function () { setFilters([]); },
+        addFilter: { fields: fields, onAdd: add, align: 'start' }
+      })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

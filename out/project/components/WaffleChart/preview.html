@@ -1,0 +1,53 @@
+<!-- @dsCard group="Charts" height=380 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>WaffleChart — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-panel { box-sizing: border-box; width: 600px; max-width: 100%; display: grid; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .ax-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .ax-title { font: 500 14px/1.4 var(--font-body); color: var(--ink); }
+  .ax-sub { font: 400 12.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-switch { display: flex; gap: 2px; padding: 2px; background: var(--surface-muted); border-radius: var(--radius-control); }
+  .ax-opt { border: 0; background: transparent; color: var(--ink-2); font: 500 12px/1 var(--font-body); padding: 7px 10px; border-radius: calc(var(--radius-control) - 2px); cursor: pointer; }
+  .ax-opt[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  // How support tickets were resolved. Same keys in both months, so cells fly to their new group on switch.
+  var months = {
+    sep: { label: 'September 2026', data: [
+      { key: 'assistant', label: 'Resolved by assistant', value: 1236 },
+      { key: 'agent', label: 'Handed to an agent', value: 804 },
+      { key: 'docs', label: 'Self-serve docs', value: 423 },
+      { key: 'eng', label: 'Escalated to engineering', value: 162 },
+      { key: 'open', label: 'Still open', value: 75 }
+    ] },
+    aug: { label: 'August 2026', data: [
+      { key: 'assistant', label: 'Resolved by assistant', value: 842 },
+      { key: 'agent', label: 'Handed to an agent', value: 1104 },
+      { key: 'docs', label: 'Self-serve docs', value: 398 },
+      { key: 'eng', label: 'Escalated to engineering', value: 201 },
+      { key: 'open', label: 'Still open', value: 96 }
+    ] }
+  };
+  function Demo() {
+    var m = useState('sep'), month = m[0], setMonth = m[1];
+    return h('div', { className: 'ax-panel' },
+      h('div', { className: 'ax-head' },
+        h('div', null,
+          h('div', { className: 'ax-title' }, 'How tickets were resolved'),
+          h('div', { className: 'ax-sub' }, months[month].label + ' · one square is 1%')),
+        h('div', { className: 'ax-switch', role: 'group', 'aria-label': 'Month' }, [['aug', 'Aug'], ['sep', 'Sep']].map(function (o) {
+          return h('button', { key: o[0], type: 'button', className: 'ax-opt', 'aria-pressed': month === o[0], onClick: function () { setMonth(o[0]); } }, o[1]);
+        }))),
+      h(A.WaffleChart, { data: months[month].data, label: 'Ticket resolution, ' + months[month].label, unit: 'tickets' }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

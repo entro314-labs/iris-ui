@@ -1,0 +1,37 @@
+<!-- @dsCard group="Feedback" height=170 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StatusPill — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: 8px; }
+  .ax-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Group(props) {
+    return h('div', null, h('div', { className: 'ax-label' }, props.label), h('div', { className: 'ax-row' }, props.children));
+  }
+  function Demo() {
+    return h(React.Fragment, null,
+      h(Group, { label: 'Tones' },
+        h(A.StatusPill, { tone: 'green' }, 'Deployed'),
+        h(A.StatusPill, { tone: 'accent' }, 'Running'),
+        h(A.StatusPill, { tone: 'orange' }, 'Needs review'),
+        h(A.StatusPill, { tone: 'red' }, 'Failed'),
+        h(A.StatusPill, { tone: 'neutral' }, 'Draft')
+      ),
+      h(Group, { label: 'Without dot' },
+        h(A.StatusPill, { tone: 'green', dot: false }, '99.98% uptime'),
+        h(A.StatusPill, { tone: 'neutral', dot: false }, '3 of 8 complete')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

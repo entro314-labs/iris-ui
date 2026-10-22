@@ -1,0 +1,26 @@
+<!-- @dsCard group="AI interface" height=370 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ToolChips — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; width: 440px; max-width: 100%; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+
+  function Demo() {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, 'Rows expand to show what each tool did; hover a file chip for its diff'),
+      h('div', { className: 'ax-frame' }, h(A.ToolChips)));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

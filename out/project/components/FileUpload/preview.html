@@ -1,0 +1,48 @@
+<!-- @dsCard group="Inputs" height=432 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FileUpload — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 520px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  function sized(name, type, bytes) { return new File([new Uint8Array(bytes)], name, { type: type }); }
+  /* Simulated uploads: the brief finishes, the spreadsheet holds mid-way so the progress bar stays visible. */
+  function fakeUpload(file, o) {
+    return new Promise(function (resolve) {
+      var stop = file.name.indexOf('.csv') > -1 ? 64 : 100, pct = 0;
+      var id = setInterval(function () {
+        pct = Math.min(stop, pct + 16);
+        o.onProgress(pct);
+        if (pct >= 100) { clearInterval(id); resolve(); }
+      }, 120);
+      o.signal.addEventListener('abort', function () { clearInterval(id); });
+    });
+  }
+  function Demo() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var input = ref.current && ref.current.querySelector('input[type="file"]');
+      if (!input || typeof DataTransfer === 'undefined') return;
+      var dt = new DataTransfer();
+      dt.items.add(sized('Launch brief.pdf', 'application/pdf', 1258291));
+      dt.items.add(sized('Usage by team.csv', 'text/csv', 348160));
+      dt.items.add(sized('Screen recording.mov', 'video/quicktime', 26214400));
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, []);
+    return h('div', { ref: ref }, h(A.FileUpload, {
+      label: 'Attach files', description: 'PDF, CSV or images, up to 10 MB each.',
+      accept: '.pdf,.csv,image/*', maxSize: 10 * 1024 * 1024, onUpload: fakeUpload
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('span', { className: 'ax-label' }, 'Uploaded, uploading and rejected files'), h(Demo)));
+</script>
+</body>
+</html>

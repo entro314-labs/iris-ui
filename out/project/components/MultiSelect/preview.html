@@ -1,0 +1,46 @@
+<!-- @dsCard group="Inputs" height=380 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MultiSelect — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(3, 260px); gap: 28px 32px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  var teams = [
+    { value: 'design', label: 'Design' },
+    { value: 'engineering', label: 'Engineering' },
+    { value: 'research', label: 'Research' },
+    { value: 'support', label: 'Support' },
+    { value: 'sales', label: 'Sales' },
+    { value: 'legal', label: 'Legal (no seats left)', disabled: true }
+  ];
+  function Demo() {
+    var wrap = useRef(null);
+    var s = useState(['design', 'engineering', 'research']), value = s[0], setValue = s[1];
+    useEffect(function () {
+      var t = setTimeout(function () { var b = wrap.current && wrap.current.querySelector('[aria-haspopup="listbox"]'); if (b) b.click(); }, 60);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open, with overflow count'),
+        h(A.MultiSelect, { label: 'Share with teams', options: teams, value: value, onValueChange: setValue })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Placeholder, with description'),
+        h(A.MultiSelect, { label: 'Reviewers', options: teams, placeholder: 'Select teams', description: 'Each team gets one approval request.' })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
+        h(A.MultiSelect, { label: 'Locked teams', options: teams, defaultValue: ['support'], disabled: true }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

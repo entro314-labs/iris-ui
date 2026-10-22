@@ -1,0 +1,27 @@
+<!-- @dsCard group="Feedback" height=550 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>NotificationCenter — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; justify-content: center; align-items: flex-start; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var items = [
+    { id: 'n1', title: 'Evaluation finished', description: 'Support triage v4 scored 94% on 120 checks, up 3 points.', time: '2m', tone: 'success' },
+    { id: 'n2', title: 'Rate limit at 80%', description: 'The Atlas project used 80% of its hourly token budget.', time: '18m', tone: 'warning' },
+    { id: 'n3', title: 'New comment on Onboarding prompt', description: 'Maya: Can we shorten the greeting for mobile?', time: '1h', tone: 'info' },
+    { id: 'n4', title: 'Knowledge sync complete', description: '1,204 files indexed from the Northwind drive.', time: 'Yesterday', tone: 'success', read: true }
+  ];
+  function Demo() {
+    var s = useState(true), open = s[0], setOpen = s[1];
+    return h(A.NotificationCenter, { notifications: items, open: open, onOpenChange: setOpen });
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

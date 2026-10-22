@@ -1,0 +1,294 @@
+[
+ {
+  "name": "SignupForm",
+  "slug": "signup-form",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/signup-form",
+  "title": "Sign up form",
+  "description": "An account creation flow with field validation, password strength, and a clear completion state.",
+  "exports": [
+   "SignupForm"
+  ],
+  "demo": null
+ },
+ {
+  "name": "LogoMarquee",
+  "slug": "logo-marquee",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/logo-marquee",
+  "title": "Logo marquee",
+  "description": "A quiet, continuously moving row of brand marks with a pause control.",
+  "exports": [
+   "LogoMarquee"
+  ],
+  "demo": null
+ },
+ {
+  "name": "PlanComparison",
+  "slug": "plan-comparison",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/plan-comparison",
+  "title": "Plan comparison",
+  "description": "Compare meaningful differences between plans and billing periods.",
+  "exports": [
+   "PlanComparison"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ChangelogFeed",
+  "slug": "changelog-feed",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/changelog-feed",
+  "title": "Changelog feed",
+  "description": "Release notes you can filter, open in place, and scroll through month by month.",
+  "exports": [
+   "ChangelogFeed"
+  ],
+  "demo": null
+ },
+ {
+  "name": "SignIn",
+  "slug": "sign-in",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/sign-in",
+  "title": "Sign in",
+  "description": "A sign in card that morphs from email to a six digit code to your account.",
+  "exports": [
+   "SignIn"
+  ],
+  "demo": null
+ },
+ {
+  "name": "PageHeader",
+  "slug": "page-header",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/page-header",
+  "title": "Page header",
+  "description": "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
+  "exports": [
+   "PageHeader"
+  ],
+  "demo": null
+ },
+ {
+  "name": "EmptyStates",
+  "slug": "empty-states",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/empty-states",
+  "title": "Empty states",
+  "description": "Four empty states in one illustration whose shapes morph between scenes as you switch tabs.",
+  "exports": [
+   "EmptyStates"
+  ],
+  "demo": null
+ },
+ {
+  "name": "LoginCentered",
+  "slug": "login-centered",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/login-centered",
+  "title": "Centered login",
+  "description": "A passkey-first login card on a quiet ring backdrop that morphs through email and code.",
+  "exports": [
+   "LoginCentered"
+  ],
+  "demo": null
+ },
+ {
+  "name": "SiteHeader",
+  "slug": "site-header",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/site-header",
+  "title": "Site header",
+  "description": "A sticky website header that turns solid on scroll, with a gliding active link, mega menu panels, and a mobile sheet.",
+  "exports": [
+   "SiteHeader",
+   "SiteHeaderBlock"
+  ],
+  "demo": "SiteHeaderBlock"
+ },
+ {
+  "name": "SiteFooter",
+  "slug": "site-footer",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/site-footer",
+  "title": "Site footer",
+  "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading Arc mark.",
+  "exports": [
+   "SiteFooter",
+   "SiteFooterBlock"
+  ],
+  "demo": "SiteFooterBlock"
+ },
+ {
+  "name": "HeroSection",
+  "slug": "hero-section",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/hero-section",
+  "title": "Hero section",
+  "description": "Three full screen SaaS heroes: a live dashboard rising from the bottom edge over a drifting mesh, a workflow graph that routes sample events node by node, and editorial type over a mesh gradient.",
+  "exports": [
+   "HeroSection",
+   "HeroSectionBlock"
+  ],
+  "demo": "HeroSectionBlock"
+ },
+ {
+  "name": "FaqSection",
+  "slug": "faq-section",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/faq-section",
+  "title": "FAQ section",
+  "description": "FAQs as an accordion, a topic rail, or a searchable list that highlights matches.",
+  "exports": [
+   "FaqSection",
+   "FaqSectionBlock"
+  ],
+  "demo": "FaqSectionBlock"
+ },
+ {
+  "name": "ContactSection",
+  "slug": "contact-section",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/contact-section",
+  "title": "Contact section",
+  "description": "A validated contact form that morphs into a confirmation, support channels, and office cards with local times.",
+  "exports": [
+   "ContactSection",
+   "ContactSectionBlock"
+  ],
+  "demo": "ContactSectionBlock"
+ },
+ {
+  "name": "BlogGrid",
+  "slug": "blog-grid",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/blog-grid",
+  "title": "Blog grid",
+  "description": "A blog index with a featured post, category filter, post cards, pagination and an in-place reader.",
+  "exports": [
+   "BlogGrid",
+   "BlogGridBlock"
+  ],
+  "demo": "BlogGridBlock"
+ },
+ {
+  "name": "ComparisonTable",
+  "slug": "comparison-table",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/comparison-table",
+  "title": "Comparison table",
+  "description": "An us versus them table with a sticky header, a highlighted column, and a stacked phone view.",
+  "exports": [
+   "ComparisonTable",
+   "ComparisonTableBlock"
+  ],
+  "demo": "ComparisonTableBlock"
+ },
+ {
+  "name": "StatsBand",
+  "slug": "stats-band",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/stats-band",
+  "title": "Stats band",
+  "description": "Headline numbers that count up in view, each with a tiny visual that proves it and a context line on hover, plain or in a hairline grid.",
+  "exports": [
+   "StatsBand",
+   "StatsBandBlock"
+  ],
+  "demo": "StatsBandBlock"
+ },
+ {
+  "name": "CtaSection",
+  "slug": "cta-section",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/cta-section",
+  "title": "CTA section",
+  "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, or a dismissible banner.",
+  "exports": [
+   "CtaSection",
+   "CtaSectionBlock"
+  ],
+  "demo": "CtaSectionBlock"
+ },
+ {
+  "name": "NewsletterSignup",
+  "slug": "newsletter-signup",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/newsletter-signup",
+  "title": "Newsletter signup",
+  "description": "An email signup framed by a stack of past issues; subscribing drops the next issue, addressed to you, onto the front.",
+  "exports": [
+   "NewsletterSignup",
+   "NewsletterSignupBlock"
+  ],
+  "demo": "NewsletterSignupBlock"
+ },
+ {
+  "name": "HeroCadence",
+  "slug": "hero-cadence",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/hero-section",
+  "title": "Hero \u00b7 Cadence",
+  "description": "Hero section variant.",
+  "exports": [
+   "HeroCadence"
+  ]
+ },
+ {
+  "name": "HeroLumen",
+  "slug": "hero-lumen",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/hero-section",
+  "title": "Hero \u00b7 Lumen",
+  "description": "Hero section variant.",
+  "exports": [
+   "HeroLumen"
+  ]
+ },
+ {
+  "name": "HeroMesh",
+  "slug": "hero-mesh",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/hero-section",
+  "title": "Hero \u00b7 Mesh",
+  "description": "Hero section variant.",
+  "exports": [
+   "HeroMesh"
+  ]
+ },
+ {
+  "name": "HeroRelay",
+  "slug": "hero-relay",
+  "origin": "arc-library",
+  "group": "Blocks",
+  "dir": "registry/blocks/hero-section",
+  "title": "Hero \u00b7 Relay",
+  "description": "Hero section variant.",
+  "exports": [
+   "HeroRelay"
+  ]
+ }
+]

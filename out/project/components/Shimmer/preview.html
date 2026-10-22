@@ -1,0 +1,33 @@
+<!-- @dsCard group="Text & motion" height=190 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Shimmer — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .ax-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-msg { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-xs); font: 400 13.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .ax-lg { font: 600 22px/1.2 var(--font-display); letter-spacing: -0.02em; }
+  .ax-sm { font: 500 12.5px/1.4 var(--font-body); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function group(label, child) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), child); }
+  function Demo() {
+    return h(React.Fragment, null,
+      group('In an agent status row', h('div', { className: 'ax-msg' }, h('span', { className: 'ax-dot' }), h(A.Shimmer, null, 'Searching the Northwind knowledge base'))),
+      group('Sizes inherit from the surrounding text', h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '20px' } },
+        h(A.Shimmer, { className: 'ax-lg' }, 'Thinking'),
+        h(A.Shimmer, { className: 'ax-sm' }, 'Drafting reply')
+      ))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

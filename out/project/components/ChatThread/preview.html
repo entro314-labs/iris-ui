@@ -1,0 +1,47 @@
+<!-- @dsCard group="Data display" height=560 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChatThread — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-frame { width: 520px; max-width: 100%; height: 500px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+  /* Incoming bubbles use --surface-muted, which sits very close to --surface in dark mode; seat the thread on the page colour there. */
+  :root[data-theme="dark"] .ax-frame { background: var(--background); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var NOW = Date.now();
+  var min = 60 * 1000;
+  var participants = [
+    { id: 'me', name: 'Ellen Park' },
+    { id: 'maya', name: 'Maya Lindqvist' },
+    { id: 'jonah', name: 'Jonah Reyes' }
+  ];
+  var messages = [
+    { id: 'm1', authorId: 'maya', text: 'The usage-based pricing page is ready for a look.', createdAt: NOW - 42 * min },
+    { id: 'm2', authorId: 'maya', text: 'I kept the soft cap copy short. Alerts fire at 80% of the plan limit.', createdAt: NOW - 41 * min },
+    { id: 'm3', authorId: 'me', text: 'Reading it now. Does the estimate update when the seat count changes?', createdAt: NOW - 30 * min, status: 'read' },
+    { id: 'm4', authorId: 'jonah', text: 'It does, but only after the field blurs. I can make it live.', createdAt: NOW - 12 * min },
+    { id: 'm5', authorId: 'me', text: 'Live would be better. Ship it behind the pricing flag.', createdAt: NOW - 3 * min, status: 'delivered' }
+  ];
+  function Demo() {
+    return h('div', { className: 'ax-frame' },
+      h(A.ChatThread, {
+        participants: participants,
+        currentUserId: 'me',
+        defaultMessages: messages,
+        readBy: { maya: 'm3', jonah: 'm5' },
+        typing: ['maya'],
+        placeholder: 'Message #pricing',
+        label: 'Pricing launch thread'
+      })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!-- @dsCard group="Blocks" width=1200 height=520 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>HeroMesh — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .ax-hero { position: relative; isolation: isolate; height: 472px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window);
+    /* Mesh colours are read from these custom properties; tokens keep them in step with the theme. */
+    --mesh-base: var(--background);
+    --mesh-1: color-mix(in oklab, var(--accent) 34%, var(--background));
+    --mesh-2: color-mix(in oklab, var(--accent-tint) 70%, var(--background));
+    --mesh-3: color-mix(in oklab, var(--series-2) 30%, var(--background));
+    --mesh-4: color-mix(in oklab, var(--accent) 18%, var(--surface));
+    --mesh-5: color-mix(in oklab, var(--series-3) 26%, var(--background)); }
+  .ax-copy { position: relative; display: grid; gap: 16px; align-content: center; justify-items: start; height: 100%; padding: 0 64px; box-sizing: border-box; color: var(--ink); }
+  .ax-copy h1 { margin: 0; max-width: 14ch; font: 500 64px/1.02 var(--font-display); letter-spacing: -0.03em; }
+  .ax-copy p { margin: 0; max-width: 46ch; font: 400 18px/1.5 var(--font-body); color: var(--ink-2); }
+  .ax-mark { font: 600 15px var(--font-display); letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var points = [
+    { x: .1, y: .9, spread: .7 },
+    { x: .9, y: .12, spread: .66 },
+    { x: .18, y: .12, spread: .52 },
+    { x: .66, y: .66, spread: .5 },
+    { x: .46, y: .3, spread: .34 }
+  ];
+  function Demo() {
+    return h('section', { className: 'ax-hero' },
+      h(A.HeroMesh, { points: points, grain: .45, speed: .5 }),
+      h('div', { className: 'ax-copy' },
+        h('span', { className: 'ax-mark' }, 'Arcade'),
+        h('h1', null, 'Answers your team can trust'),
+        h('p', null, 'Arcade reads your docs, tickets and code, then answers with sources you can open.'),
+        h(A.ArcButton, { size: 'lg' }, 'Start free trial')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

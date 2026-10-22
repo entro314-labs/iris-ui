@@ -1,0 +1,38 @@
+<!-- @dsCard group="Inputs" height=210 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>NumberField — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-row { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+  .ax-md { width: 196px; } .ax-lg { width: 228px; } .ax-sm { width: 164px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Demo() {
+    var s = useState(5), seats = s[0], setSeats = s[1];
+    var b = useState(1200), budget = b[0], setBudget = b[1];
+    var t = useState(0.7), temp = t[0], setTemp = t[1];
+    return h('div', { className: 'ax-row' },
+      h('div', { className: 'ax-cell ax-md' }, h('span', { className: 'ax-label' }, 'Suffix, scrub the label'),
+        h(A.NumberField, { label: 'Seats', value: seats, onValueChange: setSeats, min: 1, max: 500, scrub: true, suffix: function (n) { return n === 1 ? ' seat' : ' seats'; }, description: 'Billed monthly per seat.' })),
+      h('div', { className: 'ax-cell ax-lg' }, h('span', { className: 'ax-label' }, 'Prefix, large'),
+        h(A.NumberField, { label: 'Monthly budget', size: 'lg', value: budget, onValueChange: setBudget, min: 0, max: 10000, step: 50, prefix: '$' })),
+      h('div', { className: 'ax-cell ax-sm' }, h('span', { className: 'ax-label' }, 'Decimal step, small'),
+        h(A.NumberField, { label: 'Temperature', size: 'sm', value: temp, onValueChange: setTemp, min: 0, max: 2, step: 0.1 })),
+      h('div', { className: 'ax-cell ax-sm' }, h('span', { className: 'ax-label' }, 'Disabled'),
+        h(A.NumberField, { label: 'Retries', size: 'sm', defaultValue: 3, max: 10, disabled: true }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!-- @dsCard group="Data display" height=160 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>AvatarGroup — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .ax-col { display: flex; flex-direction: column; gap: 10px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var team = [
+    { name: 'Maya Lindqvist', status: 'online' },
+    { name: 'Jonah Reyes' },
+    { name: 'Priya Natarajan', status: 'online' },
+    { name: 'Tomás Okafor' },
+    { name: 'Ellen Park' },
+    { name: 'Sami Haddad' },
+    { name: 'Wren Calloway' }
+  ];
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Default — 4 visible, rest folded'),
+        h(A.AvatarGroup, { members: team, label: 'Design reviewers' })
+      ),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Small, max 3'),
+        h(A.AvatarGroup, { members: team, max: 3, size: 'sm', label: 'Watchers' })
+      ),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Large, all shown'),
+        h(A.AvatarGroup, { members: team.slice(0, 3), size: 'lg', label: 'Owners' })
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

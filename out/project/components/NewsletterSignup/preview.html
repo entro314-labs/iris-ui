@@ -1,0 +1,49 @@
+<!-- @dsCard group="Blocks" width=1200 height=670 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>NewsletterSignup — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  // Flat square thumbnails: one simple shape each, in muted blue-grey.
+  function thumb(i) {
+    var shapes = ["<circle cx='44' cy='44' r='22' fill='#b3bfd0'/>", "<rect x='20' y='20' width='48' height='48' rx='8' fill='#bcc7d6'/>", "<path d='M14 70 44 18 74 70z' fill='#a9b6c9'/>", "<rect x='14' y='38' width='60' height='12' rx='6' fill='#b3bfd0'/>"];
+    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'><rect width='88' height='88' fill='#dfe5ee'/>" + shapes[i % 4] + "</svg>");
+  }
+  function issue(n, date, subject, titles) {
+    return { number: n, date: date, subject: subject, stories: titles.map(function (t, i) { return { title: t[0], minutes: t[1], image: thumb(n + i) }; }) };
+  }
+  var publication = {
+    name: 'Arcade Notes',
+    upcoming: issue(42, 'Friday, October 23', 'Prompts that hold up after the demo', [['Writing prompts your teammates can reuse', 5], ['When an answer should say it does not know', 4], ['A checklist for connecting a new source', 6]]),
+    recent: [
+      issue(41, 'Friday, October 16', 'Citations people actually click', [['Showing the passage, not just the link', 4], ['Ranking sources by trust', 5], ['What we cut from the answer card', 3]]),
+      issue(40, 'Friday, October 9', 'Agents that ask before they act', [['Confirm steps without slowing people down', 5], ['Undo for actions in other apps', 4], ['Logs that read like a diary', 3]]),
+      issue(39, 'Friday, October 2', 'Measuring answer quality', [['Building an eval set from real tickets', 6], ['Grading with rubrics, not vibes', 4], ['Catching regressions before release', 5]])
+    ]
+  };
+  function Demo() {
+    return h('div', { className: 'ax-frame' }, h(A.NewsletterSignup, {
+      variant: 'inline',
+      title: 'Five minutes on building with AI, every Friday',
+      description: 'Three links worth your time and one short essay on making AI features people trust.',
+      placeholder: 'you@company.com',
+      buttonLabel: 'Subscribe',
+      privacyNote: 'No tracking pixels. Unsubscribe with one click.',
+      privacyLink: { label: 'Privacy policy', href: '#privacy' },
+      readers: { count: 8420, faces: [] },
+      publication: publication,
+      onSubscribe: function () { return new Promise(function (r) { setTimeout(r, 700); }); }
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

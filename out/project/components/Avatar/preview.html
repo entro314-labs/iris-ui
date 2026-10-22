@@ -1,0 +1,49 @@
+<!-- @dsCard group="Data display" height=250 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Avatar — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .ax-col { display: flex; flex-direction: column; gap: 10px; }
+  .ax-row { display: flex; align-items: center; gap: 16px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-person { display: flex; align-items: center; gap: 10px; }
+  .ax-name { font: 500 13px/1.3 var(--font-body); color: var(--ink); }
+  .ax-sub { font: 400 12px/1.3 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Sizes — sm, md, lg, xl'),
+        h('div', { className: 'ax-row' },
+          h(A.Avatar, { name: 'Maya Lindqvist', size: 'sm' }),
+          h(A.Avatar, { name: 'Maya Lindqvist', size: 'md' }),
+          h(A.Avatar, { name: 'Maya Lindqvist', size: 'lg' }),
+          h(A.Avatar, { name: 'Maya Lindqvist', size: 'xl' })
+        )
+      ),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Presence'),
+        h('div', { className: 'ax-row' },
+          h('div', { className: 'ax-person' },
+            h(A.Avatar, { name: 'Jonah Reyes', status: 'online' }),
+            h('div', null, h('div', { className: 'ax-name' }, 'Jonah Reyes'), h('div', { className: 'ax-sub' }, 'Online'))
+          ),
+          h('div', { className: 'ax-person' },
+            h(A.Avatar, { name: 'Priya Natarajan', status: 'offline' }),
+            h('div', null, h('div', { className: 'ax-name' }, 'Priya Natarajan'), h('div', { className: 'ax-sub' }, 'Away since 4:10 PM'))
+          )
+        )
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

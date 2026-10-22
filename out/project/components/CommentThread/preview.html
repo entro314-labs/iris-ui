@@ -1,0 +1,41 @@
+<!-- @dsCard group="Data display" height=670 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CommentThread — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-col { width: 460px; max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var ellen = { id: 'ellen', name: 'Ellen Park' };
+  var maya = { id: 'maya', name: 'Maya Lindqvist' };
+  var jonah = { id: 'jonah', name: 'Jonah Reyes' };
+  var priya = { id: 'priya', name: 'Priya Natarajan' };
+  var comments = [
+    { id: 'c1', author: maya, createdAt: '2h',
+      body: 'Can we lead with the outcome instead of the feature? Something like "Close the month in two days".',
+      replies: [
+        { id: 'c2', author: jonah, createdAt: '1h', body: 'Agree. @Ellen Park does that still fit on one line at tablet width?' },
+        { id: 'c3', author: ellen, createdAt: '45m', edited: true, body: 'It wraps to two lines at 768px. Trimming to "Close the month faster" keeps it on one.' }
+      ] },
+    { id: 'c4', author: priya, createdAt: '20m', body: 'Legal is fine with either version as long as we drop "guaranteed".' }
+  ];
+  function Demo() {
+    return h('div', { className: 'ax-col' },
+      h(A.CommentThread, {
+        title: 'Hero headline',
+        currentUser: ellen,
+        people: [ellen, maya, jonah, priya],
+        defaultComments: comments
+      })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

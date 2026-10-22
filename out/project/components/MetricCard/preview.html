@@ -1,0 +1,24 @@
+<!-- @dsCard group="Data display" height=240 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MetricCard — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h(React.Fragment, null,
+      h(A.MetricCard, { label: 'Active workspaces', value: 12480, context: 'Across all paid plans', change: '+8.2%' }),
+      h(A.MetricCard, { label: 'Median response', value: 340, suffix: 'ms', context: 'Last 7 days, p50', change: '-42ms' }),
+      h(A.MetricCard, { label: 'Churned accounts', value: 37, context: 'This billing cycle' })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

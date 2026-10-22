@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+.nope/
+.next/
+out/project/components/bundle.*
+out/project/components/index.d.ts
+out/project/components/lib/
+arcade/dist/
+arcade/tokens.local.css

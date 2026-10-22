@@ -1,0 +1,36 @@
+<!-- @dsCard group="Text & motion" height=215 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StreamText — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .ax-bubble { max-width: 540px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-xs); font: 400 14px/1.55 var(--font-body); color: var(--ink); min-height: 88px; box-sizing: border-box; }
+  .ax-who { font: 600 12.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: 4px; }
+  .ax-row { display: flex; align-items: center; gap: 10px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  var REPLY = 'I checked the last three sprints. Velocity held steady at about 31 points, but review time doubled after the auth migration. I would move two reviewers onto the payments queue and revisit on Friday.';
+  function Demo() {
+    var s = useState(0), run = s[0], setRun = s[1];
+    var d = useState(false), done = d[0], setDone = d[1];
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-bubble' },
+        h('div', { className: 'ax-who' }, 'Arcade'),
+        h(A.StreamText, { key: run, text: REPLY, charsPerTick: 2, tickMs: 14, onDone: function () { setDone(true); } })
+      ),
+      h('div', { className: 'ax-row' },
+        h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () { setDone(false); setRun(run + 1); } }, 'Stream again'),
+        h('span', { className: 'ax-label' }, done ? 'Settled — the caret now blinks' : 'Streaming — the caret stays solid')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

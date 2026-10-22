@@ -1,0 +1,29 @@
+<!-- @dsCard group="Feedback" height=276 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TextRow — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-card { width: 380px; padding: 4px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .ax-card > * + * { border-top: 1px solid var(--line-soft); }
+  .ax-head { font: 600 13px/1.4 var(--font-body); color: var(--ink); padding: 12px 0 8px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h('div', { className: 'ax-card' },
+      h('div', { className: 'ax-head' }, 'Run summary'),
+      h(A.TextRow, { label: 'Model', value: 'arcade-large' }),
+      h(A.TextRow, { label: 'Duration', value: '42.8 s', meta: '+6%' }),
+      h(A.TextRow, { label: 'Tokens used', value: '18,240', meta: 'of 32k' }),
+      h(A.TextRow, { label: 'Status', value: h(A.StatusPill, { tone: 'green' }, 'Completed') })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

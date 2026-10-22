@@ -1,0 +1,31 @@
+<!-- @dsCard group="Inputs" height=220 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ArcSwitch — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-list { display: grid; gap: 4px; justify-items: start; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Demo() {
+    var a = useState(true), b = useState(false);
+    return h('div', { className: 'ax-list' },
+      h(A.ArcSwitch, { label: 'Auto-save drafts', checked: a[0], onCheckedChange: a[1] }),
+      h(A.ArcSwitch, { label: 'Stream responses as they generate', checked: b[0], onCheckedChange: b[1] }),
+      h(A.ArcSwitch, { label: 'Usage alerts (managed by your admin)', defaultChecked: true, disabled: true }),
+      h(A.ArcSwitch, { label: 'Beta features', disabled: true })
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!-- @dsCard group="Charts" height=332 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DonutChart — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-col { display: grid; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-panel { box-sizing: border-box; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .ax-wide { width: 600px; container-type: inline-size; }
+  .ax-small { width: 280px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var sources = [
+    { key: 'search', label: 'Search', value: 42180 },
+    { key: 'direct', label: 'Direct', value: 23840 },
+    { key: 'referral', label: 'Referral', value: 11920 },
+    { key: 'email', label: 'Email', value: 6410 },
+    { key: 'social', label: 'Social', value: 3260 },
+    { key: 'ads', label: 'Paid ads', value: 1190 },
+    { key: 'partners', label: 'Partners', value: 870 }
+  ];
+  var models = [
+    { key: 'fast', label: 'Fast model', value: 18420 },
+    { key: 'reasoning', label: 'Reasoning model', value: 8150 },
+    { key: 'embed', label: 'Embeddings', value: 3610 }
+  ];
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Legend beside the ring · small parts grouped into Other'),
+        h('div', { className: 'ax-panel ax-wide' },
+          h(A.DonutChart, { label: 'Visits by source, September', data: sources, unit: 'visits', totalLabel: 'Visits' }))),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Compact · selected segment, no legend'),
+        h('div', { className: 'ax-panel ax-small' },
+          h(A.DonutChart, { label: 'Spend by model', data: models, size: 176, thickness: 20, legend: false, defaultActiveKey: 'reasoning', formatValue: function (v) { return '$' + v.toLocaleString('en-US'); }, totalLabel: 'Spend' })))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!-- @dsCard group="AI interface" height=248 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SelectionActions — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
+  .ax-doc { width: 100%; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-4) var(--space-4) 0; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+
+  var text = {
+    lead: 'Usage-based billing goes live on March 3. ',
+    original: 'Customers who are currently on one of the legacy plans will keep paying their current price up until their next renewal date.',
+    rewrite: 'Legacy-plan customers keep today’s price until their next renewal.'
+  };
+
+  // Second instance: runs "Improve" once the bar appears, so the frame shows the rewrite flow.
+  function Improved() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var t = setTimeout(function () {
+        var btns = ref.current ? ref.current.querySelectorAll('button') : [];
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].textContent.trim() === 'Improve') { btns[i].click(); break; }
+        }
+      }, 350);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h('div', { ref: ref, className: 'ax-doc' }, h(A.SelectionActions, { text: text }));
+  }
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Selected passage with the action bar', h('div', { className: 'ax-doc' }, h(A.SelectionActions, { text: text }))),
+      Cell('After Improve — keep or discard the rewrite', h(Improved))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

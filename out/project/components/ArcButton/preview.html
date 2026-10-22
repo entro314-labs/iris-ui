@@ -1,0 +1,48 @@
+<!-- @dsCard group="Actions" height=280 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ArcButton — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .ax-group { display: flex; flex-direction: column; gap: 8px; }
+  .ax-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function ic(ds, s) { s = s || 16; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
+  var PLUS = ['M5 12h14', 'M12 5v14'];
+  var SEND = ['M22 2 11 13', 'M22 2 15 22 11 13 2 9 22 2'];
+  function group(label, kids) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), h('div', { className: 'ax-row' }, kids)); }
+  function Demo() {
+    var s = useState(false), saving = s[0], setSaving = s[1];
+    function save() { setSaving(true); setTimeout(function () { setSaving(false); }, 1600); }
+    return h(React.Fragment, null,
+      group('Variants', [
+        h(A.ArcButton, { key: 'p' }, 'Publish changes'),
+        h(A.ArcButton, { key: 's', variant: 'secondary' }, 'Preview'),
+        h(A.ArcButton, { key: 'g', variant: 'ghost' }, 'Cancel'),
+        h(A.ArcButton, { key: 'd', variant: 'danger' }, 'Delete workspace')
+      ]),
+      group('Sizes and icons', [
+        h(A.ArcButton, { key: 'sm', size: 'sm', variant: 'secondary' }, ic(PLUS), 'New project'),
+        h(A.ArcButton, { key: 'md', size: 'md' }, 'Send invite', ic(SEND)),
+        h(A.ArcButton, { key: 'lg', size: 'lg' }, 'Start free trial'),
+        h(A.ArcButton, { key: 'ic', variant: 'secondary', 'aria-label': 'Add item' }, ic(PLUS))
+      ]),
+      group('States', [
+        h(A.ArcButton, { key: 'l', loading: true }, 'Saving'),
+        h(A.ArcButton, { key: 'c', variant: 'secondary', loading: saving, onClick: save }, saving ? 'Saving' : 'Save draft'),
+        h(A.ArcButton, { key: 'x', disabled: true }, 'Publish changes'),
+        h(A.ArcButton, { key: 'y', variant: 'secondary', disabled: true }, 'Preview')
+      ])
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

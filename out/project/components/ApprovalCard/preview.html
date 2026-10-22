@@ -1,0 +1,37 @@
+<!-- @dsCard group="AI interface" height=336 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ApprovalCard — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+
+  var workspace = { q: 'Which workspace should I sync first?', type: 'radio', options: ['Product (412 docs)', 'Support (1,280 docs)', 'Sales (96 docs)'] };
+  var sources = { q: 'Which sources can I read?', type: 'check', options: ['Help center', 'Shared drives', 'Ticket history'] };
+  var notify = { q: 'How should I tell the team?', type: 'radio', options: ['Post in the launch channel', 'Email the owners', 'Don’t notify anyone'] };
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Single choice — picking an answer advances', h(A.ApprovalCard, { questions: [workspace, sources, notify] })),
+      Cell('Multi-select — waits for Continue', h(A.ApprovalCard, { questions: [sources, workspace, notify] }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

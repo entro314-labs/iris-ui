@@ -1,0 +1,46 @@
+<!-- @dsCard group="Data display" height=220 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>EntityChip — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .ax-col { display: flex; flex-direction: column; gap: 10px; }
+  .ax-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-prose { max-width: 600px; margin: 0; font: 400 14px/1.7 var(--font-body); color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Default monogram, custom colour, custom glyph'),
+        h('div', { className: 'ax-row' },
+          h(A.EntityChip, { name: 'Northwind Supply' }),
+          h(A.EntityChip, { name: 'Halden Logistics', color: 'var(--accent)' }),
+          h(A.EntityChip, { name: 'Maya Lindqvist', color: 'var(--green)', monogram: 'ML' }),
+          h(A.EntityChip, { name: 'Invoice 2291', color: 'var(--ink-3)', monogram: '#' })
+        )
+      ),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'Inline in an agent summary'),
+        h('p', { className: 'ax-prose' },
+          'Three suppliers missed the delivery window this week. ',
+          h(A.EntityChip, { name: 'Northwind Supply' }), ' and ',
+          h(A.EntityChip, { name: 'Halden Logistics', color: 'var(--accent)' }),
+          ' were late by under a day; ',
+          h(A.EntityChip, { name: 'Brightline Freight', color: 'var(--red)' }),
+          ' is now four days behind and owner ',
+          h(A.EntityChip, { name: 'Maya Lindqvist', color: 'var(--green)', monogram: 'ML' }),
+          ' has been notified.')
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

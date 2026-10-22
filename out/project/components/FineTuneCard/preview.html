@@ -1,0 +1,55 @@
+<!-- @dsCard group="AI interface" height=356 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FineTuneCard — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+
+  var props = {
+    labels: { title: 'Upgrade banner', placeholder: 'Select type' },
+    options: ['Banner', 'Card', 'Inline']
+  };
+
+  // Second instance: switch the layout segment (marks the card Edited) and open the Type menu.
+  function Edited() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var root = ref.current;
+      if (!root) return;
+      var col = root.querySelector('button[aria-label="col layout"]');
+      if (col) col.click();
+      var t = setTimeout(function () {
+        var trigger = root.querySelector('button[aria-expanded]');
+        if (trigger) trigger.click();
+      }, 50);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h('div', { ref: ref, style: { width: '100%', display: 'flex', justifyContent: 'center' } }, h(A.FineTuneCard, props));
+  }
+
+  function Cell(label, child, extra) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' + (extra ? ' ' + extra : '') }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Waiting for the agent to adjust', h(A.FineTuneCard, props)),
+      Cell('Edited — layout changed, Type menu open', h(Edited))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

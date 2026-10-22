@@ -1,0 +1,61 @@
+<!-- @dsCard group="Actions" height=310 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ContextMenu — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-file { display: flex; flex-direction: column; gap: 10px; width: 220px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-xs); cursor: context-menu; }
+  .ax-thumb { height: 96px; border-radius: var(--radius-control); background: var(--inset); border: 1px solid var(--line-soft); }
+  .ax-name { font: 500 13px/1.4 var(--font-body); color: var(--ink); }
+  .ax-meta { font: 400 12px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-hint { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function ic(ds, s) { s = s || 15; return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, ds.map(function (d, i) { return h('path', { key: i, d: d }); })); }
+  var OPEN = ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'];
+  var EDIT = ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'];
+  var COPY = ['M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z', 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'];
+  var LINK = ['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'];
+  var TRASH = ['M3 6h18', 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6', 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'];
+  function Demo() {
+    var ref = useRef(null);
+    var p = useState(true), pinned = p[0], setPinned = p[1];
+    useEffect(function () {
+      /* Opens the menu once at a point inside the card, as a right-click would. */
+      var t = setTimeout(function () {
+        var target = ref.current && ref.current.querySelector('[aria-haspopup="menu"]');
+        if (!target) return;
+        var r = target.getBoundingClientRect();
+        target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + 150, clientY: r.top + 44 }));
+      }, 250);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h('div', { ref: ref },
+      h('div', { className: 'ax-hint' }, 'Right-click the card, or focus it and press Shift+F10'),
+      h(A.ContextMenu, {
+        label: 'File actions',
+        items: [
+          { id: 'open', label: 'Open in new tab', icon: ic(OPEN) },
+          { id: 'rename', label: 'Rename', icon: ic(EDIT) },
+          { id: 'duplicate', label: 'Duplicate', icon: ic(COPY) },
+          { id: 'link', label: 'Copy link', icon: ic(LINK) },
+          { id: 'pin', label: 'Pin to sidebar', checked: pinned, onSelect: function () { setPinned(!pinned); } },
+          { id: 'delete', label: 'Delete file', icon: ic(TRASH), destructive: true }
+        ]
+      },
+        h('div', { className: 'ax-file' },
+          h('div', { className: 'ax-thumb' }),
+          h('div', null, h('div', { className: 'ax-name' }, 'Q3 launch plan'), h('div', { className: 'ax-meta' }, 'Edited 2 hours ago'))
+        )
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

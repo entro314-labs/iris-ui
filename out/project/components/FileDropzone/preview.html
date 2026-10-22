@@ -1,0 +1,46 @@
+<!-- @dsCard group="Inputs" height=500 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FileDropzone — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(2, 420px); gap: 28px 40px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  var MB = 1024 * 1024;
+  function fakeUpload(item, opts) {
+    return new Promise(function (resolve, reject) {
+      var p = 0;
+      var id = setInterval(function () { p += 12; opts.onProgress(Math.min(100, p)); if (p >= 100) { clearInterval(id); resolve(); } }, 180);
+      opts.signal.addEventListener('abort', function () { clearInterval(id); reject(new Error('Upload cancelled')); });
+    });
+  }
+  var rows = [
+    { id: 'r1', name: 'q3-usage-report.pdf', size: 2.4 * MB, status: 'uploaded' },
+    { id: 'r2', name: 'support-transcripts.csv', size: 812 * 1024, status: 'uploading', progress: 64 },
+    { id: 'r3', name: 'onboarding-flow.png', size: 3.1 * MB, status: 'failed', error: 'Connection lost. Try again.', retryable: true }
+  ];
+  var inside = [
+    { id: 'i1', name: 'brand-guidelines.pdf', size: 5.6 * MB, status: 'uploaded' }
+  ];
+  function Demo() {
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Uploads with progress, list below'),
+        h(A.FileDropzone, { label: 'Add source files', accept: '.pdf,.csv,image/*', maxFiles: 5, maxSize: 10 * MB, note: 'PDF, CSV or images, up to 10 MB each', defaultItems: rows, onUpload: fakeUpload })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Compact prompt, list inside'),
+        h(A.FileDropzone, { label: 'Attach a contract', multiple: false, maxFiles: 1, accept: '.pdf', listPlacement: 'inside', compactAt: 1, defaultItems: inside, onUpload: fakeUpload }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

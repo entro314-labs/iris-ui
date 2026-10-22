@@ -1,0 +1,30 @@
+<!-- @dsCard group="Inputs" height=248 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MoneyInput — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; align-items: start; }
+  .ax-group { display: flex; flex-direction: column; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
+  function Demo() {
+    var a = useState(125000), budget = a[0], setBudget = a[1];
+    var b = useState(1500), tip = b[0], setTip = b[1];
+    var c = useState(500000), cap = c[0], setCap = c[1];
+    return h(React.Fragment, null,
+      group('Currency menu and quick add', h(A.MoneyInput, { label: 'Monthly budget', name: 'budget', value: budget, onValueChange: setBudget, description: 'Usage stops when the budget is reached.' })),
+      group('Single currency, custom chips', h(A.MoneyInput, { label: 'Credit top-up', value: tip, onValueChange: setTip, currencies: ['USD'], min: 500, max: 100000, quickAdd: [5, 10, 20] })),
+      group('Over the limit', h(A.MoneyInput, { label: 'Spend cap', value: cap, onValueChange: setCap, currencies: ['EUR'], quickAdd: [], error: 'Caps above €2,000 need an admin.' }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+[
+ {
+  "name": "InlineEdit",
+  "slug": "inline-edit",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/inline-edit",
+  "title": "Inline edit",
+  "description": "Rename in place: the text becomes a field without moving.",
+  "exports": [
+   "InlineEdit"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ExpandingSearch",
+  "slug": "expanding-search",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/expanding-search",
+  "title": "Expanding search",
+  "description": "An icon that morphs into a search field with results beneath it.",
+  "exports": [
+   "ExpandingSearch"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ChipGroup",
+  "slug": "chip-group",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/chip-group",
+  "title": "Chip group",
+  "description": "Filter by a few facets with chips that morph as you pick them.",
+  "exports": [
+   "ChipGroup"
+  ],
+  "demo": null
+ },
+ {
+  "name": "PasswordStrength",
+  "slug": "password-strength",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/password-strength",
+  "title": "Password strength",
+  "description": "Show how strong a new password is while it is typed.",
+  "exports": [
+   "PasswordStrength"
+  ],
+  "demo": null
+ },
+ {
+  "name": "SignaturePad",
+  "slug": "signature-pad",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/signature-pad",
+  "title": "Signature pad",
+  "description": "Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.",
+  "exports": [
+   "SignaturePad"
+  ],
+  "demo": null
+ },
+ {
+  "name": "DateRangePicker",
+  "slug": "date-range-picker",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/date-range-picker",
+  "title": "Date range picker",
+  "description": "A range picker that grows from its trigger into two months with presets and a stretching range highlight.",
+  "exports": [
+   "DateRangePicker"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ColorPicker",
+  "slug": "color-picker",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/color-picker",
+  "title": "Color picker",
+  "description": "A swatch that grows into a picker with format morphing, eyedropper, saved swatches, and contrast readout.",
+  "exports": [
+   "ColorPicker"
+  ],
+  "demo": null
+ },
+ {
+  "name": "MorphSelect",
+  "slug": "morph-select",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/morph-select",
+  "title": "Morph select",
+  "description": "A select whose trigger grows into the list, with a gliding highlight and type-ahead.",
+  "exports": [
+   "MorphSelect"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ScrubInput",
+  "slug": "scrub-input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/scrub-input",
+  "title": "Scrub input",
+  "description": "A Figma-style number field: drag the label to scrub, or type values, units, and arithmetic.",
+  "exports": [
+   "ScrubInput"
+  ],
+  "demo": null
+ },
+ {
+  "name": "PhoneInput",
+  "slug": "phone-input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/phone-input",
+  "title": "Phone input",
+  "description": "A phone field with a country picker, formatting as you type, and E.164 output.",
+  "exports": [
+   "PhoneInput"
+  ],
+  "demo": null
+ },
+ {
+  "name": "MoneyInput",
+  "slug": "money-input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/money-input",
+  "title": "Money input",
+  "description": "A currency field with live grouping, stable width, rolling digits, and minor-unit output.",
+  "exports": [
+   "MoneyInput"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ShortcutRecorder",
+  "slug": "shortcut-recorder",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/shortcut-recorder",
+  "title": "Shortcut recorder",
+  "description": "Record key combinations into key caps, with conflict warnings, Kbd, and a searchable cheatsheet.",
+  "exports": [
+   "ShortcutKbd",
+   "Kbd",
+   "ShortcutKeys",
+   "ShortcutRecorder",
+   "ShortcutList"
+  ],
+  "demo": null
+ },
+ {
+  "name": "MentionInput",
+  "slug": "mention-input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/mention-input",
+  "title": "Mention input",
+  "description": "A textarea with @people and #channel mentions that act as single tokens, with suggestions at the caret.",
+  "exports": [
+   "MentionInput"
+  ],
+  "demo": null
+ },
+ {
+  "name": "RichTextEditor",
+  "slug": "rich-text-editor",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/rich-text-editor",
+  "title": "Rich text editor",
+  "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, and HTML and markdown output.",
+  "exports": [
+   "RichTextEditor"
+  ],
+  "demo": null
+ },
+ {
+  "name": "BillingToggle",
+  "slug": "billing-toggle",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/billing-toggle",
+  "title": "Billing toggle",
+  "description": "A monthly and yearly switch with a savings badge and prices that roll to the new amount.",
+  "exports": [
+   "BillingToggle",
+   "BillingPrice"
+  ],
+  "demo": null
+ },
+ {
+  "name": "RadioCards",
+  "slug": "radio-cards",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/radio-cards",
+  "title": "Radio cards",
+  "description": "Selectable option cards with a sliding selection ring, price and description slots, and radio keyboard behavior.",
+  "exports": [
+   "RadioCards"
+  ],
+  "demo": null
+ },
+ {
+  "name": "FileUpload",
+  "slug": "file-upload",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/file-upload",
+  "title": "File upload",
+  "description": "A complete file selection flow with constraints, progress, and error feedback.",
+  "exports": [
+   "FileUpload"
+  ],
+  "demo": null
+ },
+ {
+  "name": "OtpInput",
+  "slug": "otp-input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/otp-input",
+  "title": "OTP input",
+  "description": "A six digit verification flow with paste support and keyboard navigation.",
+  "exports": [
+   "OtpInput"
+  ],
+  "demo": null
+ },
+ {
+  "name": "SegmentedControl",
+  "slug": "SegmentedControl",
+  "origin": "beautiful-ui",
+  "group": "Inputs",
+  "dir": "components/atoms",
+  "file": "SegmentedControl.tsx",
+  "exports": [
+   "SegmentedControl"
+  ]
+ },
+ {
+  "name": "Switch",
+  "slug": "Switch",
+  "origin": "beautiful-ui",
+  "group": "Inputs",
+  "dir": "components/atoms",
+  "file": "Switch.tsx",
+  "exports": [
+   "Switch"
+  ]
+ }
+]

@@ -1,0 +1,52 @@
+<!-- @dsCard group="Feedback" height=320 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ToastStack — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-frame { position: relative; overflow: hidden; width: 100%; height: 272px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-muted); }
+  .ax-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect;
+
+  // Rendered under ToastStackProvider, so useToastStack() reaches the same queue as the ToastStack below.
+  function Controls() {
+    var api = A.useToastStack();
+    useEffect(function () {
+      // Seed a resting stack that stays put in the gallery.
+      api.toast({ id: 'seed-rate', type: 'warning', title: 'Rate limit at 80%', description: 'Requests may slow down this hour.', duration: Infinity });
+      api.toast({ id: 'seed-model', type: 'info', title: 'Model updated', description: 'arcade-large now supports 200k context.', duration: Infinity });
+      api.toast({ id: 'seed-deploy', type: 'success', title: 'Deployment finished', description: 'Support assistant v3 is live in production.', duration: Infinity });
+    }, []);
+    return h('div', { className: 'ax-bar' },
+      h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () {
+        api.toast({ type: 'success', title: 'Prompt saved', description: 'Version 12 is now live.' });
+      } }, 'Save prompt'),
+      h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () {
+        var id = api.toast({ type: 'loading', title: 'Exporting 2,400 rows' });
+        setTimeout(function () { api.update(id, { type: 'success', title: 'Export ready', description: 'runs-october.csv · 1.2 MB' }); }, 1600);
+      } }, 'Export CSV'),
+      h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () {
+        api.toast({ type: 'info', title: 'Thread archived', action: { label: 'Undo', onClick: function (id) { api.update(id, { type: 'success', title: 'Thread restored', action: undefined }); } } });
+      } }, 'Archive thread'),
+      h(A.ArcButton, { size: 'sm', variant: 'ghost', disabled: api.count === 0, onClick: function () { api.dismiss(); } }, 'Clear all')
+    );
+  }
+
+  function Demo() {
+    return h(A.ToastStackProvider, null,
+      h('div', { className: 'ax-frame' },
+        h(Controls),
+        h(A.ToastStack, { contained: true, position: 'bottom-right', hotkey: false })
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

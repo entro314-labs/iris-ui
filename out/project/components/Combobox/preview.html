@@ -1,0 +1,46 @@
+<!-- @dsCard group="Inputs" height=380 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Combobox — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(3, 260px); gap: 28px 32px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  var regions = [
+    { value: 'us-east', label: 'US East (Virginia)', keywords: ['iad'] },
+    { value: 'eu-west', label: 'EU West (Dublin)', keywords: ['ireland'] },
+    { value: 'eu-central', label: 'EU Central (Frankfurt)', keywords: ['germany'] },
+    { value: 'ap-northeast', label: 'Asia Pacific (Tokyo)', disabled: true }
+  ];
+  var people = [
+    { value: 'maya', label: 'Maya Lindqvist' },
+    { value: 'tomas', label: 'Tomás Ferreira' },
+    { value: 'priya', label: 'Priya Raman' }
+  ];
+  function Demo() {
+    var ref = useRef(null);
+    var r = useState('eu-west'), region = r[0], setRegion = r[1];
+    useEffect(function () { var t = setTimeout(function () { if (ref.current) ref.current.focus(); }, 60); return function () { clearTimeout(t); }; }, []);
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Open'),
+        h(A.Combobox, { ref: ref, label: 'Deployment region', options: regions, value: region, onValueChange: setRegion })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Selected, with description'),
+        h(A.Combobox, { label: 'Assign to', options: people, defaultValue: 'priya', description: 'Owners are notified when a run fails.' })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Disabled'),
+        h(A.Combobox, { label: 'Reviewer', options: people, placeholder: 'Search teammates', disabled: true }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

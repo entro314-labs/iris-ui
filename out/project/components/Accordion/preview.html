@@ -1,0 +1,35 @@
+<!-- @dsCard group="Overlays & disclosure" height=308 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Accordion — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .ax-col { flex: 1 1 380px; max-width: 440px; display: flex; flex-direction: column; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var faq = [
+    { title: 'Which models can my workspace use?', content: 'Every plan includes the standard and fast models. Team and Enterprise plans add the large model and higher rate limits.' },
+    { title: 'Is my data used for training?', content: 'No. Prompts, files, and outputs stay in your workspace and are never used to train shared models.' },
+    { title: 'Can I export conversation history?', content: 'Admins can export all threads as JSON from Settings, then Data.' }
+  ];
+  var billing = [
+    { title: 'When am I billed?', content: 'On the first of each month, for seats active in the previous month.' },
+    { title: 'How do I change plans?', content: 'Open Billing and choose a new plan. Changes apply right away and are prorated.' },
+    { title: 'Do you offer annual pricing?', content: 'Yes, annual plans save two months compared with monthly billing.' }
+  ];
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Default · first item open'), h(A.Accordion, { items: faq })),
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'size="lg" · all closed'), h(A.Accordion, { items: billing, size: 'lg', defaultOpen: -1 }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

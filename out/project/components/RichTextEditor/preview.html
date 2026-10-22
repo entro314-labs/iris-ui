@@ -1,0 +1,53 @@
+<!-- @dsCard group="Inputs" height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>RichTextEditor — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 600px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+  var DOC = [
+    '## Release notes',
+    '',
+    'This week we shipped **shared agents** for Team plans and a faster search index.',
+    '',
+    '- Agents can be shared with a link',
+    '- Search results arrive in under 200 ms',
+    '- New `usage.export` endpoint for admins',
+    '',
+    '> Rolling out to all workspaces by Friday.'
+  ].join('\n');
+  /* Selects a phrase so the floating format toolbar shows. */
+  function selectText(root, phrase) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), node;
+    while ((node = walker.nextNode())) {
+      var i = node.nodeValue.indexOf(phrase);
+      if (i > -1) { var r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + phrase.length); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); return; }
+    }
+  }
+  function Demo() {
+    var ref = useRef(null);
+    useEffect(function () {
+      var id = setTimeout(function () {
+        var el = ref.current && ref.current.element;
+        if (!el) return;
+        el.spellcheck = false;
+        ref.current.focus();
+        setTimeout(function () { selectText(el, 'shared'); }, 250);
+        setTimeout(function () { selectText(el, 'shared agents'); }, 600);
+      }, 200);
+      return function () { clearTimeout(id); };
+    }, []);
+    return h('div', { className: 'ax-frame' }, h(A.RichTextEditor, { ref: ref, 'aria-label': 'Post body', placeholder: 'Write your update', defaultMarkdown: DOC }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('span', { className: 'ax-label' }, 'Markdown content with a selection and the floating toolbar'), h(Demo)));
+</script>
+</body>
+</html>

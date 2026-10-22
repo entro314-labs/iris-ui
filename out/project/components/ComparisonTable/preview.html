@@ -1,0 +1,49 @@
+<!-- @dsCard group="Blocks" width=1200 height=1115 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ComparisonTable — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var columns = [
+    { id: 'arcade', name: 'Arcade', caption: '$18 per seat', highlight: true },
+    { id: 'chat', name: 'Generic chat tools', caption: '$20 per seat' },
+    { id: 'search', name: 'Enterprise search', caption: '$35 per seat' },
+    { id: 'diy', name: 'Build it yourself', caption: 'Engineering time' }
+  ];
+  var sections = [
+    { id: 'answers', title: 'Answers', rows: [
+      { id: 'sources', feature: 'Cites the exact passage', values: { arcade: true, chat: false, search: 'partial', diy: 'partial' } },
+      { id: 'perms', feature: 'Respects source permissions', hint: 'People only see what they could already open', values: { arcade: true, chat: false, search: true, diy: { value: 'partial', note: 'Per integration' } } },
+      { id: 'connectors', feature: 'Integrations', values: { arcade: '120', chat: '10', search: '60', diy: 'Any' } }
+    ] },
+    { id: 'work', title: 'Work', rows: [
+      { id: 'agents', feature: 'Agents that take actions', values: { arcade: true, chat: 'partial', search: false, diy: true } },
+      { id: 'workflows', feature: 'Shared workflows', values: { arcade: true, chat: false, search: false, diy: 'partial' } },
+      { id: 'library', feature: 'Prompt libraries', values: { arcade: true, chat: true, search: false, diy: false } }
+    ] },
+    { id: 'admin', title: 'Admin', rows: [
+      { id: 'sso', feature: 'SSO and SCIM', values: { arcade: true, chat: { value: 'partial', note: 'Enterprise only' }, search: true, diy: 'partial' } },
+      { id: 'audit', feature: 'Audit log', values: { arcade: true, chat: false, search: true, diy: false } }
+    ] }
+  ];
+  function Demo() {
+    return h('div', { className: 'ax-frame' }, h(A.ComparisonTable, {
+      title: 'How Arcade compares',
+      description: 'Answers with sources, agents that act, and admin controls in one workspace.',
+      columns: columns,
+      sections: sections,
+      cta: { label: 'Start free trial', doneLabel: 'Trial started' }
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

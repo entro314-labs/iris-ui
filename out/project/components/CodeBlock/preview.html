@@ -1,0 +1,54 @@
+<!-- @dsCard group="AI interface" height=340 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CodeBlock — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-4); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+
+  var lines = [
+    'export async function rotateKey(workspaceId) {',
+    '  const key = await keys.get(workspaceId);',
+    '  const next = await keys.create({ workspaceId });',
+    '  await keys.revoke(key.id, { after: "24h" });',
+    '  if (!next.active) return null;',
+    '  return next.id;',
+    '}'
+  ];
+
+  var diff = [
+    { old: 1, cur: 1, type: 'ctx', pieces: [{ text: 'export async function rotateKey(workspaceId) {' }] },
+    { old: 2, cur: 2, type: 'ctx', pieces: [{ text: '  const key = await keys.get(workspaceId);' }] },
+    { old: 3, cur: 3, type: 'ctx', pieces: [{ text: '  const next = await keys.create({ workspaceId });' }] },
+    { old: 4, cur: null, type: 'del', pieces: [{ text: '  await keys.revoke(key.id, { after: ' }, { text: '"1h"', change: 'del' }, { text: ' });' }] },
+    { old: null, cur: 4, type: 'add', pieces: [{ text: '  await keys.revoke(key.id, { after: ' }, { text: '"24h"', change: 'add' }, { text: ' });' }] },
+    { old: null, cur: 5, type: 'add', pieces: [{ text: '  if (!next.active) return null;' }] },
+    { old: 5, cur: 6, type: 'ctx', pieces: [{ text: '  return next.id;' }] },
+    { old: 6, cur: 7, type: 'ctx', pieces: [{ text: '}' }] }
+  ];
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Code — line-numbered listing', h(A.CodeBlock, { variant: 'Code', filename: 'rotateKey.ts', lines: lines })),
+      Cell('Diff — unified, with word-level changes', h(A.CodeBlock, { variant: 'Diff', filename: 'rotateKey.ts', lines: lines, diff: diff }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

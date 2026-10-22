@@ -1,0 +1,262 @@
+[
+ {
+  "name": "Input",
+  "slug": "input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/input",
+  "title": "Input",
+  "description": "A single line field with clear labels and useful states.",
+  "exports": [
+   "Input"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Textarea",
+  "slug": "textarea",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/textarea",
+  "title": "Textarea",
+  "description": "A multiline field for notes, descriptions, and longer text.",
+  "exports": [
+   "Textarea"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Select",
+  "slug": "select",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/select",
+  "title": "Select",
+  "description": "A compact choice field with a keyboard friendly menu.",
+  "exports": [
+   "Select"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Combobox",
+  "slug": "combobox",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/combobox",
+  "title": "Combobox",
+  "description": "Search and select from a list without leaving the field.",
+  "exports": [
+   "Combobox"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Checkbox",
+  "slug": "checkbox",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/checkbox",
+  "title": "Checkbox",
+  "description": "A binary choice with a precise, legible state.",
+  "exports": [
+   "Checkbox"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ArcSwitch",
+  "slug": "switch",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/switch",
+  "title": "Switch",
+  "description": "A tactile toggle for settings that take effect immediately.",
+  "exports": [
+   "ArcSwitch"
+  ],
+  "demo": null
+ },
+ {
+  "name": "MultiSelect",
+  "slug": "multi-select",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/multi-select",
+  "title": "Multi-select",
+  "description": "Select several values while keeping the field readable.",
+  "exports": [
+   "MultiSelect"
+  ],
+  "demo": null
+ },
+ {
+  "name": "NumberField",
+  "slug": "number-field",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/number-field",
+  "title": "Number field",
+  "description": "Enter a bounded number with clear increment controls.",
+  "exports": [
+   "NumberField"
+  ],
+  "demo": null
+ },
+ {
+  "name": "PasswordField",
+  "slug": "password-field",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/password-field",
+  "title": "Password field",
+  "description": "Capture sensitive text with a visible reveal control.",
+  "exports": [
+   "PasswordField"
+  ],
+  "demo": null
+ },
+ {
+  "name": "SearchField",
+  "slug": "search-field",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/search-field",
+  "title": "Search field",
+  "description": "A recognizable search entry point with clear affordances.",
+  "exports": [
+   "SearchField"
+  ],
+  "demo": null
+ },
+ {
+  "name": "TagInput",
+  "slug": "tag-input",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/tag-input",
+  "title": "Tag input",
+  "description": "Turn short text values into removable tags.",
+  "exports": [
+   "TagInput"
+  ],
+  "demo": null
+ },
+ {
+  "name": "FileDropzone",
+  "slug": "file-dropzone",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/file-dropzone",
+  "title": "File dropzone",
+  "description": "A generous target for dropping one or more files.",
+  "exports": [
+   "FileDropzone"
+  ],
+  "demo": null
+ },
+ {
+  "name": "RadioGroup",
+  "slug": "radio-group",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/radio-group",
+  "title": "Radio group",
+  "description": "Choose one option from a visible set.",
+  "exports": [
+   "RadioGroup"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ArcSegmentedControl",
+  "slug": "segmented-control",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/segmented-control",
+  "title": "Segmented control",
+  "description": "Switch between a small set of related views.",
+  "exports": [
+   "ArcSegmentedControl"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Calendar",
+  "slug": "calendar",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/calendar",
+  "title": "Calendar",
+  "description": "Browse dates in a clear, compact month view.",
+  "exports": [
+   "Calendar"
+  ],
+  "demo": null
+ },
+ {
+  "name": "DatePicker",
+  "slug": "date-picker",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/date-picker",
+  "title": "Date picker",
+  "description": "Choose a date without losing context.",
+  "exports": [
+   "DatePicker"
+  ],
+  "demo": null
+ },
+ {
+  "name": "TimePicker",
+  "slug": "time-picker",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/time-picker",
+  "title": "Time picker",
+  "description": "Choose a time with sensible keyboard behavior.",
+  "exports": [
+   "TimePicker"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Rating",
+  "slug": "rating",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/rating",
+  "title": "Rating",
+  "description": "A simple, accessible way to capture a numeric opinion.",
+  "exports": [
+   "Rating"
+  ],
+  "demo": null
+ },
+ {
+  "name": "Slider",
+  "slug": "slider",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/slider",
+  "title": "Slider",
+  "description": "Pick a value or a range on a track that follows your finger.",
+  "exports": [
+   "Slider"
+  ],
+  "demo": null
+ },
+ {
+  "name": "ElasticSlider",
+  "slug": "elastic-slider",
+  "origin": "arc-library",
+  "group": "Inputs",
+  "dir": "registry/components/elastic-slider",
+  "title": "Elastic slider",
+  "description": "A slider that stretches like rubber past its ends, with a swaying value tag and detents the thumb clicks into.",
+  "exports": [
+   "ElasticSlider"
+  ],
+  "demo": null
+ }
+]

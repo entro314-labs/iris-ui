@@ -1,0 +1,35 @@
+<!-- @dsCard group="Data display" height=220 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Pagination — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .ax-col { display: flex; flex-direction: column; gap: 10px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-meta { font: 400 12.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function Demo() {
+    var a = useState(6), page = a[0], setPage = a[1];
+    var b = useState(1), small = b[0], setSmall = b[1];
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, '24 pages — window of five slides as you move'),
+        h(A.Pagination, { page: page, pageCount: 24, onPageChange: setPage, label: 'Invoices' }),
+        h('span', { className: 'ax-meta' }, 'Showing ' + ((page - 1) * 20 + 1) + '–' + (page * 20) + ' of 480 invoices')
+      ),
+      h('div', { className: 'ax-col' },
+        h('span', { className: 'ax-label' }, 'First page — previous disabled'),
+        h(A.Pagination, { page: small, pageCount: 3, onPageChange: setSmall, label: 'Search results' })
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

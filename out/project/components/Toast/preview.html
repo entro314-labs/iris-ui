@@ -1,0 +1,36 @@
+<!-- @dsCard group="Feedback" height=262 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Toast — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .ax-row { display: flex; gap: 8px; }
+  .ax-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 416px; min-height: 152px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function Demo() {
+    var a = useState(true), openA = a[0], setA = a[1];
+    var b = useState(true), openB = b[0], setB = b[1];
+    var c = useState(0), n = c[0], setN = c[1];
+    var titles = ['Changes saved', 'Draft published', 'Invite sent'];
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-row' },
+        h(A.ArcButton, { size: 'sm', variant: 'secondary', onClick: function () { setN((n + 1) % titles.length); setA(true); } }, 'Raise toast'),
+        h(A.ArcButton, { size: 'sm', variant: 'ghost', onClick: function () { setB(true); } }, 'Show title-only toast')
+      ),
+      h('div', { className: 'ax-list' },
+        // duration 0 keeps the preview toasts on screen; in product leave the default 4500 ms.
+        h(A.Toast, { title: titles[n], description: 'Your prompt library is up to date across 3 projects.', open: openA, onOpenChange: setA, duration: 0 }),
+        h(A.Toast, { title: 'Link copied', open: openB, onOpenChange: setB, duration: 0 })
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

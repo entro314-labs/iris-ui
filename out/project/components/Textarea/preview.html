@@ -1,0 +1,32 @@
+<!-- @dsCard group="Inputs" height=260 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Textarea — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(2, 340px); gap: 28px 40px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  var MAX = 280;
+  function Demo() {
+    var s = useState('Summarize each support thread in two sentences and draft a reply in the customer’s language. Hand billing questions to a person.'), text = s[0], setText = s[1];
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Live character count'),
+        h(A.Textarea, { label: 'System prompt', rows: 4, maxLength: MAX, value: text, onChange: function (ev) { setText(ev.target.value); }, description: (MAX - text.length) + ' characters left' })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Error'),
+        h(A.Textarea, { label: 'Release notes', rows: 4, placeholder: 'What changed in this version?', error: 'Add a short summary before publishing' }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

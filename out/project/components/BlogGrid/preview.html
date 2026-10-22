@@ -1,0 +1,52 @@
+<!-- @dsCard group="Blocks" width=1200 height=1215 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>BlogGrid — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .ax-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-window); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  // Flat placeholder covers: simple shapes in muted blue-grey, no photos.
+  function cover(v) {
+    var shapes = [
+      "<circle cx='880' cy='260' r='170' fill='#bcc7d6'/><rect x='120' y='420' width='620' height='120' rx='16' fill='#cdd5e1'/>",
+      "<rect x='140' y='140' width='420' height='420' rx='24' fill='#c6cfdc'/><rect x='640' y='240' width='420' height='320' rx='24' fill='#b3bfd0'/>",
+      "<path d='M0 560 380 200 700 480 940 300 1200 560z' fill='#bcc7d6'/><circle cx='980' cy='160' r='70' fill='#cdd5e1'/>",
+      "<rect x='160' y='120' width='880' height='80' rx='12' fill='#cdd5e1'/><rect x='160' y='240' width='600' height='80' rx='12' fill='#bcc7d6'/><rect x='160' y='360' width='740' height='80' rx='12' fill='#c6cfdc'/>"
+    ][v];
+    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700'><rect width='1200' height='700' fill='#e3e8f0'/>" + shapes + "</svg>");
+  }
+  var posts = [
+    { id: 'citations', featured: true, category: 'Product', date: '2026-10-14', readTime: 6, author: { name: 'Maya Okafor', role: 'Product lead' },
+      title: 'Why every answer now shows its sources', excerpt: 'We stopped asking people to trust the model and started showing them the passage instead.',
+      image: { src: cover(0), alt: 'Abstract cover with a circle and a bar' },
+      body: ['Last quarter we tracked how often people double checked an answer by hand. It was almost half the time.', 'Citations that open at the quoted line cut that in half within a month.'] },
+    { id: 'evals', category: 'Engineering', date: '2026-10-02', readTime: 9, author: { name: 'Daniel Sato', role: 'ML engineer' },
+      title: 'How we test answers before they ship', excerpt: 'A suite of 4,000 real questions runs on every model change.', image: { src: cover(1), alt: 'Abstract cover with two blocks' },
+      body: ['Every change to retrieval or prompts runs against a fixed set of questions with known answers.'] },
+    { id: 'quiet', category: 'Design', date: '2026-09-21', readTime: 5, author: { name: 'Lena Vogel', role: 'Design lead' },
+      title: 'Designing for the second visit', excerpt: 'The first session teaches the product. The second decides if people come back.', image: { src: cover(2), alt: 'Abstract cover with a mountain line' },
+      body: ['We redesigned the home screen around what people did last, not what we wanted to show them.'] },
+    { id: 'offsite', category: 'Company', date: '2026-09-08', readTime: 4, author: { name: 'Priya Raman', role: 'Operations' },
+      title: 'What we learned from a week without meetings', excerpt: 'Fewer syncs, more written updates, and one surprising side effect.', image: { src: cover(3), alt: 'Abstract cover with stacked bars' },
+      body: ['For one week in August the whole company cancelled recurring meetings.'] }
+  ];
+  function Demo() {
+    return h('div', { className: 'ax-frame' }, h(A.BlogGrid, {
+      title: 'Journal',
+      description: 'Product news, design notes and engineering deep dives from the Arcade team.',
+      posts: posts,
+      categories: ['Product', 'Design', 'Engineering', 'Company'],
+      pageSize: 3
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

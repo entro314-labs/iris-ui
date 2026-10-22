@@ -1,0 +1,51 @@
+<!-- @dsCard group="Actions" height=150 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>IconMorph — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(8, 88px); gap: 8px; }
+  .ax-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; box-shadow: var(--shadow-xs); }
+  .ax-tile:hover { background: var(--hover); }
+  .ax-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ax-tile[aria-pressed="true"] { color: var(--accent); }
+  .ax-name { font: 500 11.5px/1.3 var(--font-body); color: var(--ink-2); text-align: center; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
+  var ICONS = [
+    { name: 'menu', label: 'Menu · close' },
+    { name: 'play', label: 'Play · pause' },
+    { name: 'plus', label: 'Plus · check' },
+    { name: 'copy', label: 'Copy · check' },
+    { name: 'theme', label: 'Sun · moon' },
+    { name: 'chevron', label: 'Chevron' },
+    { name: 'bell', label: 'Bell · muted' },
+    { name: 'heart', label: 'Heart · liked' }
+  ];
+  function Demo() {
+    /* Every other icon starts in its second state; all of them flip together every few seconds, and a click flips one. */
+    var s = useState(ICONS.map(function (_, i) { return i % 2 === 1; })), states = s[0], setStates = s[1];
+    useEffect(function () {
+      var id = setInterval(function () { setStates(function (cur) { return cur.map(function (v) { return !v; }); }); }, 2600);
+      return function () { clearInterval(id); };
+    }, []);
+    return h(React.Fragment, null,
+      h('span', { className: 'ax-label' }, 'Click any icon to morph it'),
+      h('div', { className: 'ax-grid' }, ICONS.map(function (icon, i) {
+        return h('button', { key: icon.name, type: 'button', className: 'ax-tile', 'aria-pressed': states[i], 'aria-label': icon.label,
+          onClick: function () { setStates(states.map(function (v, j) { return j === i ? !v : v; })); } },
+          h(A.IconMorph, { name: icon.name, state: states[i], size: 24 }),
+          h('span', { className: 'ax-name' }, icon.label));
+      }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!-- @dsCard group="Inputs" height=345 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChipGroup — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: stretch; max-width: 560px; }
+  .ax-group { display: flex; flex-direction: column; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
+  var TOPICS = [
+    { value: 'agents', label: 'Agents' }, { value: 'evals', label: 'Evals' }, { value: 'retrieval', label: 'Retrieval' },
+    { value: 'billing', label: 'Billing' }, { value: 'security', label: 'Security' }, { value: 'api', label: 'API' },
+    { value: 'mobile', label: 'Mobile' }, { value: 'design', label: 'Design' }, { value: 'docs', label: 'Docs' },
+    { value: 'infra', label: 'Infrastructure' }, { value: 'growth', label: 'Growth' }
+  ];
+  var STATUS = [
+    { value: 'open', label: 'Open' }, { value: 'review', label: 'In review' }, { value: 'merged', label: 'Merged' }, { value: 'closed', label: 'Closed' }
+  ];
+  function Demo() {
+    var a = useState(['agents', 'evals']), topics = a[0], setTopics = a[1];
+    var b = useState(['review']), status = b[0], setStatus = b[1];
+    var c = useState(['retrieval']), folded = c[0], setFolded = c[1];
+    return h(React.Fragment, null,
+      group('Multiple', h(A.ChipGroup, { label: 'Topics', options: TOPICS.slice(0, 7), value: topics, onValueChange: setTopics })),
+      group('Single choice', h(A.ChipGroup, { label: 'Status', multiple: false, options: STATUS, value: status, onValueChange: setStatus })),
+      group('Folded with maxVisible', h(A.ChipGroup, { label: 'All topics', maxVisible: 5, options: TOPICS, value: folded, onValueChange: setFolded }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

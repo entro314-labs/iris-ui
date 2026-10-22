@@ -1,0 +1,73 @@
+<!-- @dsCard group="Data display" height=400 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Card — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { width: 272px; display: flex; flex-direction: column; gap: 10px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-media { display: block; width: 100%; height: 132px; }
+  .ax-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font: 400 13px/1.4 var(--font-body); }
+  .ax-facts dt { color: var(--ink-2); }
+  .ax-facts dd { margin: 0; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Media() {
+    return h('svg', { className: 'ax-media', viewBox: '0 0 272 132', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': true },
+      h('rect', { width: 272, height: 132, style: { fill: 'var(--inset)' } }),
+      h('rect', { x: 28, y: 26, width: 128, height: 80, rx: 8, style: { fill: 'var(--surface)', stroke: 'var(--line)' } }),
+      h('rect', { x: 40, y: 40, width: 64, height: 7, rx: 3.5, style: { fill: 'var(--line-strong)' } }),
+      h('rect', { x: 40, y: 54, width: 96, height: 5, rx: 2.5, style: { fill: 'var(--line)' } }),
+      h('rect', { x: 40, y: 64, width: 82, height: 5, rx: 2.5, style: { fill: 'var(--line)' } }),
+      h('rect', { x: 40, y: 82, width: 40, height: 14, rx: 4, style: { fill: 'var(--accent-tint)' } }),
+      h('circle', { cx: 206, cy: 66, r: 36, style: { fill: 'var(--accent-tint)' } }),
+      h('circle', { cx: 206, cy: 66, r: 16, style: { fill: 'var(--surface)', stroke: 'var(--line)' } })
+    );
+  }
+  function Demo() {
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-cell' },
+        h('span', { className: 'ax-label' }, 'Media, byline and action'),
+        h(A.Card, {
+          title: 'Onboarding checklist',
+          description: 'A five-step flow that walks new workspaces from invite to first published report.',
+          media: h(Media),
+          avatar: h(A.Avatar, { name: 'Maya Lindqvist', size: 'sm' }),
+          meta: 'Maya Lindqvist',
+          status: 'Updated 2h ago',
+          action: h(A.ArcButton, { size: 'sm', variant: 'secondary' }, 'Open')
+        })
+      ),
+      h('div', { className: 'ax-cell' },
+        h('span', { className: 'ax-label' }, 'With quick look — click the title'),
+        h(A.Card, {
+          title: 'Usage-based pricing',
+          description: 'Bill teams by tracked events instead of seats, with a soft cap and alerts at 80%.',
+          avatar: h(A.Avatar, { name: 'Jonah Reyes', size: 'sm' }),
+          meta: 'Jonah Reyes',
+          status: 'In review',
+          details: h('dl', { className: 'ax-facts' },
+            h('dt', null, 'Owner'), h('dd', null, 'Growth team'),
+            h('dt', null, 'Target'), h('dd', null, 'Q1 launch'),
+            h('dt', null, 'Risk'), h('dd', null, 'Invoice migration for annual plans')
+          )
+        })
+      ),
+      h('div', { className: 'ax-cell' },
+        h('span', { className: 'ax-label' }, 'Plain'),
+        h(A.Card, {
+          title: 'Weekly digest',
+          description: 'Sent every Monday at 9:00 to 1,240 subscribers.'
+        })
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

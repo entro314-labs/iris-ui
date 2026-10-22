@@ -1,0 +1,64 @@
+<!-- @dsCard group="AI interface" height=294 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>GlideMenu — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-6); display: flex; justify-content: center; }
+  .ax-menu { width: 220px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-raised); padding: 4px; }
+  .ax-menu-list { display: flex; flex-direction: column; gap: 1px; }
+  .ax-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 32px; padding: 0 8px; border: 0; background: none; border-radius: var(--radius-control); font: 400 13px/1 var(--font-body); color: var(--ink); text-align: left; cursor: pointer; }
+  .ax-row:focus-visible { outline: none; }
+  .ax-row-danger { color: var(--red); }
+  .ax-kbd { font: 400 11.5px/1 var(--font-code); color: var(--ink-3); }
+  .ax-sep { height: 1px; margin: 3px 4px; background: var(--line); }
+  .ax-glide-accent { left: 0; right: 0; border-radius: var(--radius-control); background: var(--accent-tint); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Row(label, kbd, danger) {
+    return h('button', { type: 'button', 'data-menu-row': true, className: 'ax-row' + (danger ? ' ax-row-danger' : '') },
+      h('span', null, label),
+      kbd ? h('span', { className: 'ax-kbd' }, kbd) : null);
+  }
+
+  // Simulates a pointer resting on one row so the gliding highlight is visible in a still frame.
+  function Menu(props) {
+    var ref = useRef(null);
+    useEffect(function () {
+      var rows = ref.current ? ref.current.querySelectorAll('[data-menu-row]') : [];
+      var row = rows[props.hover];
+      if (row) row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    }, []);
+    return h('div', { ref: ref, className: 'ax-menu' },
+      h(A.GlideMenu, { className: 'ax-menu-list', highlightClassName: props.highlightClassName },
+        Row('Rename chat', 'R'),
+        Row('Move to project', 'M'),
+        Row('Share', 'S'),
+        Row('Export as Markdown'),
+        Row('Delete', null, true)));
+  }
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Default highlight — one layer glides between rows', h(Menu, { hover: 1 })),
+      Cell('Custom highlightClassName', h(Menu, { hover: 2, highlightClassName: 'ax-glide-accent' }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Blocks" width=1200 height=615 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>EmptyStates — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  // EmptyStates takes no props: the four scenes and their copy are authored inside the block.
+  function Demo() { return h(A.EmptyStates); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

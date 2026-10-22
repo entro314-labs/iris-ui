@@ -1,0 +1,49 @@
+<!-- @dsCard group="Charts" height=528 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Treemap — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-panel { box-sizing: border-box; flex: 1 1 100%; min-width: 0; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  // Annual recurring revenue in $K by region and country; color is year-over-year growth in percent.
+  var data = { id: 'all', label: 'All regions', children: [
+    { id: 'na', label: 'North America', children: [
+      { id: 'us', label: 'United States', value: 18400, color: 24 },
+      { id: 'ca', label: 'Canada', value: 2350, color: 19 },
+      { id: 'mx', label: 'Mexico', value: 640, color: 41 }
+    ] },
+    { id: 'eu', label: 'Europe', children: [
+      { id: 'de', label: 'Germany', value: 4120, color: 28 },
+      { id: 'uk', label: 'United Kingdom', value: 3860, color: 17 },
+      { id: 'fr', label: 'France', value: 2210, color: 22 },
+      { id: 'nl', label: 'Netherlands', value: 1340, color: 33 },
+      { id: 'se', label: 'Sweden', value: 910, color: 12 }
+    ] },
+    { id: 'apac', label: 'Asia Pacific', children: [
+      { id: 'jp', label: 'Japan', value: 2980, color: 46 },
+      { id: 'au', label: 'Australia', value: 1720, color: 21 },
+      { id: 'in', label: 'India', value: 1180, color: 62 },
+      { id: 'sg', label: 'Singapore', value: 760, color: 38 }
+    ] },
+    { id: 'latam', label: 'Latin America', children: [
+      { id: 'br', label: 'Brazil', value: 1460, color: 52 },
+      { id: 'ar', label: 'Argentina', value: 420, color: 8 },
+      { id: 'cl', label: 'Chile', value: 380, color: 29 }
+    ] }
+  ] };
+  function money(v) { return v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'M' : '$' + v + 'K'; }
+  function Demo() {
+    return h('div', { className: 'ax-panel' },
+      h(A.Treemap, { data: data, label: 'ARR by region', formatValue: money, colorLabel: 'Growth', formatColor: function (v) { return '+' + Math.round(v) + '%'; }, height: 360 }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

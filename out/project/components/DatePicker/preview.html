@@ -1,0 +1,36 @@
+<!-- @dsCard group="Inputs" height=548 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DatePicker — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-grid { display: grid; grid-template-columns: repeat(2, 280px); gap: 28px 64px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Demo() {
+    var wrap = useRef(null);
+    var a = useState(new Date(2026, 9, 28)), b = useState(undefined);
+    useEffect(function () {
+      var t = setTimeout(function () { var btn = wrap.current && wrap.current.querySelector('button[aria-haspopup="dialog"]'); if (btn) btn.click(); }, 60);
+      return function () { clearTimeout(t); };
+    }, []);
+    return h('div', { className: 'ax-grid' },
+      h('div', { className: 'ax-cell', ref: wrap }, h('span', { className: 'ax-label' }, 'Open'),
+        h(A.DatePicker, { label: 'Launch date', value: a[0], onChange: a[1], showToday: true })),
+      h('div', { className: 'ax-cell' }, h('span', { className: 'ax-label' }, 'Empty, with description'),
+        h(A.DatePicker, { label: 'Renewal date', value: b[0], onChange: b[1], placeholder: 'Pick a renewal date', description: 'Leave empty to renew monthly.' }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!-- @dsCard group="AI interface" height=314 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TaskRows — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-cell { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-frame { background: var(--canvas); border-radius: var(--radius-window); box-shadow: var(--shadow-hairline); padding: var(--space-5); display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+
+  // Row keys matter: "index" is the row the timeline auto-expands.
+  var rows = [
+    { key: 'verify', label: 'Verified workspace members', amount: '48 seats', status: 'done',
+      details: [{ label: 'Matched SSO identities', meta: '48/48' }, { label: 'Flagged inactive seats', meta: '3' }] },
+    { key: 'index', label: 'Index the help center', amount: '412 articles', status: 'running', step: 2,
+      details: [{ label: 'Reading article exports', meta: '3 files' }, { label: 'Embedding chunks', meta: '68%' }] },
+    { key: 'draft', label: 'Draft renewal emails', amount: '2 messages', status: 'sequence', step: 3,
+      details: [{ label: 'Northwind renewal reminder', meta: 'draft' }, { label: 'Halden seat true-up', meta: 'draft' }] }
+  ];
+
+  function Cell(label, child) {
+    return h('div', { className: 'ax-cell' },
+      h('div', { className: 'ax-label' }, label),
+      h('div', { className: 'ax-frame' }, child));
+  }
+
+  function Demo() {
+    return h(React.Fragment, null,
+      Cell('Capsules', h(A.TaskRows, { variant: 'Capsules', rows: rows })),
+      Cell('List', h(A.TaskRows, { variant: 'List', rows: rows }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

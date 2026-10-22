@@ -1,0 +1,46 @@
+<!-- @dsCard group="Overlays & disclosure" height=380 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ResizablePanels — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-frame { width: 100%; height: 332px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+  .ax-pane { height: 100%; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; font: 400 13px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-pane h4 { margin: 0 0 8px; font: 600 12px/1.4 var(--font-body); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ax-pane.ax-muted { background: var(--surface-muted); }
+  .ax-row { padding: 7px 8px; border-radius: var(--radius-chip); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ax-row.ax-on { background: var(--accent-tint); color: var(--accent-ink); font-weight: 500; }
+  .ax-msg { padding: 8px 10px; border-radius: var(--radius-chip); }
+  .ax-msg b { display: block; color: var(--ink); font-weight: 500; }
+  .ax-msg.ax-on { background: var(--hover); }
+  .ax-read h3 { margin: 0; font: 600 16px/1.4 var(--font-body); color: var(--ink); }
+  .ax-read p { margin: 8px 0 0; font: 400 14px/1.6 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  function Demo() {
+    return h('div', { className: 'ax-frame' },
+      h(A.ResizablePanels, { label: 'Inbox layout' },
+        h(A.ResizablePanel, { id: 'folders', label: 'Folders', defaultSize: 20, minSize: 140, collapsible: true },
+          h('div', { className: 'ax-pane ax-muted' }, h('h4', null, 'Folders'),
+            h('div', { className: 'ax-row ax-on' }, 'Inbox'), h('div', { className: 'ax-row' }, 'Assigned to me'), h('div', { className: 'ax-row' }, 'Escalations'), h('div', { className: 'ax-row' }, 'Archive'))),
+        h(A.ResizablePanel, { id: 'threads', label: 'Threads', defaultSize: 32, minSize: 220 },
+          h('div', { className: 'ax-pane' }, h('h4', null, 'Threads'),
+            h('div', { className: 'ax-msg ax-on' }, h('b', null, 'Invoice shows wrong tax'), 'Halden · 4 min ago'),
+            h('div', { className: 'ax-msg' }, h('b', null, 'SSO setup question'), 'Quill · 1 h ago'),
+            h('div', { className: 'ax-msg' }, h('b', null, 'Export stuck at 90%'), 'Fernway · 3 h ago'))),
+        h(A.ResizablePanel, { id: 'reader', label: 'Message', defaultSize: 48, minSize: 280 },
+          h('div', { className: 'ax-pane ax-read' }, h('h3', null, 'Invoice shows wrong tax'),
+            h('p', null, 'Our October invoice applies 25% VAT, but we are registered in Ireland. Can you reissue it with the reverse charge note?'),
+            h('p', null, 'Drag a divider to trade space between panes, or focus it and use the arrow keys.')))
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

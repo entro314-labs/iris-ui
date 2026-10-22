@@ -1,0 +1,38 @@
+<!-- @dsCard group="Inputs" height=340 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>RadioGroup — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-cell { display: grid; gap: 10px; align-content: start; }
+  .ax-row { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+  .ax-w1 { width: 340px; } .ax-w2 { width: 220px; }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+
+  function Demo() {
+    var p = useState('team'), l = useState('balanced');
+    return h('div', { className: 'ax-row' },
+      h('div', { className: 'ax-cell ax-w1' }, h('span', { className: 'ax-label' }, 'With descriptions'),
+        h(A.RadioGroup, { label: 'Plan', value: p[0], onValueChange: p[1], options: [
+          { value: 'starter', label: 'Starter', description: 'One workspace, community support.' },
+          { value: 'team', label: 'Team', description: 'Shared projects and usage reports.' },
+          { value: 'enterprise', label: 'Enterprise', description: 'SSO, audit logs and a named contact.' }
+        ] })),
+      h('div', { className: 'ax-cell ax-w2' }, h('span', { className: 'ax-label' }, 'Labels only'),
+        h(A.RadioGroup, { label: 'Response length', value: l[0], onValueChange: l[1], options: [
+          { value: 'short', label: 'Short' }, { value: 'balanced', label: 'Balanced' }, { value: 'detailed', label: 'Detailed' }
+        ] }))
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

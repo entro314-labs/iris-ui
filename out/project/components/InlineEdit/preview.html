@@ -1,0 +1,41 @@
+<!-- @dsCard group="Inputs" height=290 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InlineEdit — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 20px; align-items: stretch; max-width: 520px; }
+  .ax-group { display: flex; flex-direction: column; gap: 6px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState;
+  function group(label, kid) { return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function Demo() {
+    var t = useState('Q3 launch plan'), title = t[0], setTitle = t[1];
+    var d = useState('Ship the agent workspace to all Team plans, with usage limits and an audit log for admins.'), desc = d[0], setDesc = d[1];
+    var o = useState(''), owner = o[0], setOwner = o[1];
+    return h(React.Fragment, null,
+      group('Title, validated and saved with a promise', h(A.InlineEdit, {
+        as: 'h2', label: 'Project name', value: title,
+        validate: function (v) { return v.trim() ? null : 'Name can’t be empty'; },
+        onSave: function (v) { return wait(700).then(function () { setTitle(v); }); }
+      })),
+      group('Body, multiline', h(A.InlineEdit, {
+        as: 'p', variant: 'body', multiline: true, label: 'Project description', value: desc,
+        onSave: function (v) { setDesc(v); }
+      })),
+      group('Empty with placeholder', h(A.InlineEdit, {
+        variant: 'body', label: 'Owner', value: owner, placeholder: 'Add an owner',
+        onSave: function (v) { setOwner(v); }
+      }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

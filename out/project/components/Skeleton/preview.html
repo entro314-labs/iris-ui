@@ -1,0 +1,39 @@
+<!-- @dsCard group="Feedback" height=170 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Skeleton — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .ax-col { flex: 1 1 260px; max-width: 300px; display: flex; flex-direction: column; gap: 8px; }
+  .ax-label { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-card { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-xs); }
+  .ax-loaded { display: flex; gap: 12px; }
+  .ax-av { flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--accent-ink); display: grid; place-items: center; font: 600 13px/1 var(--font-body); }
+  .ax-loaded b { display: block; font: 600 14px/1.4 var(--font-body); color: var(--ink); }
+  .ax-loaded p { margin: 2px 0 0; font: 400 13px/1.5 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
+  function Demo() {
+    var s = useState(true), loading = s[0], setLoading = s[1];
+    useEffect(function () {
+      var id = setInterval(function () { setLoading(function (x) { return !x; }); }, 2600);
+      return function () { clearInterval(id); };
+    }, []);
+    return h(React.Fragment, null,
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Default · 3 lines'), h('div', { className: 'ax-card' }, h(A.Skeleton, null))),
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'avatar · 2 lines'), h('div', { className: 'ax-card' }, h(A.Skeleton, { avatar: true, lines: 2, label: 'Loading profile' }))),
+      h('div', { className: 'ax-col' }, h('div', { className: 'ax-label' }, 'Crossfades into children'),
+        h('div', { className: 'ax-card' }, h(A.Skeleton, { avatar: true, lines: 2, loading: loading },
+          h('div', { className: 'ax-loaded' }, h('span', { className: 'ax-av' }, 'PK'),
+            h('div', null, h('b', null, 'Priya Kapoor'), h('p', null, 'Reviewed 4 prompts in Support triage'))))))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

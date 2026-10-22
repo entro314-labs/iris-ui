@@ -1,0 +1,54 @@
+<!-- @dsCard group="Data display" height=360 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Carousel — preview</title>
+<style>
+  body { margin: 0; }
+  .ax-stage { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .ax-slide { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+  .ax-art { display: block; width: 100%; height: 150px; }
+  .ax-copy { padding: 14px 16px 16px; }
+  .ax-kicker { font: 500 11.5px/1.4 var(--font-body); color: var(--ink-2); }
+  .ax-title { margin: 4px 0 4px; font: 600 15px/1.35 var(--font-body); color: var(--ink); }
+  .ax-text { margin: 0; font: 400 13px/1.45 var(--font-body); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="root" class="ax-stage"></div>
+<script>
+  var A = window.Arcade, h = React.createElement;
+  var slides = [
+    { kicker: 'Case study · Northwind', title: 'Cut ticket backlog by 38%', text: 'An agent that drafts first replies and routes the rest.', shape: 'bars' },
+    { kicker: 'Case study · Halden', title: 'Month-end close in two days', text: 'Invoice matching with a human check on every exception.', shape: 'rings' },
+    { kicker: 'Case study · Quill', title: 'Docs that stay current', text: 'Release notes written from merged pull requests.', shape: 'lines' },
+    { kicker: 'Case study · Fernway', title: 'Forecasts the team trusts', text: 'Churn signals surfaced a week earlier, with reasons.', shape: 'dots' },
+    { kicker: 'Case study · Ostra', title: 'Onboarding in one sitting', text: 'Workspaces set up from a single intake form.', shape: 'bars' }
+  ];
+  function Art(props) {
+    var bg = h('rect', { width: 340, height: 150, style: { fill: 'var(--inset)' } });
+    var acc = { fill: 'var(--accent-tint)' }, strong = { fill: 'var(--line-strong)' }, soft = { fill: 'var(--line)' };
+    var body;
+    if (props.shape === 'bars') body = [40, 80, 120, 160, 200, 240].map(function (x, i) { var hh = [40, 70, 55, 90, 75, 100][i]; return h('rect', { key: i, x: x + 20, y: 125 - hh, width: 26, height: hh, rx: 4, style: i === 5 ? { fill: 'var(--accent)' } : soft }); });
+    else if (props.shape === 'rings') body = [h('circle', { key: 1, cx: 130, cy: 75, r: 44, style: acc }), h('circle', { key: 2, cx: 210, cy: 75, r: 44, style: soft }), h('circle', { key: 3, cx: 170, cy: 75, r: 18, style: { fill: 'var(--surface)' } })];
+    else if (props.shape === 'lines') body = [0, 1, 2, 3, 4].map(function (i) { return h('rect', { key: i, x: 60, y: 30 + i * 20, width: [220, 180, 200, 140, 90][i], height: 8, rx: 4, style: i === 0 ? strong : soft }); });
+    else body = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return h('circle', { key: i, cx: 60 + i * 31, cy: 75 + Math.sin(i) * 26, r: 9, style: i === 6 ? { fill: 'var(--accent)' } : soft }); });
+    return h('svg', { className: 'ax-art', viewBox: '0 0 340 150', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': true }, bg, body);
+  }
+  function Demo() {
+    return h(A.Carousel, { label: 'Customer stories', defaultIndex: 1, slideSize: 'min(80cqw, 320px)' },
+      slides.map(function (s, i) {
+        return h('article', { key: i, className: 'ax-slide' },
+          h(Art, { shape: s.shape }),
+          h('div', { className: 'ax-copy' },
+            h('div', { className: 'ax-kicker' }, s.kicker),
+            h('h3', { className: 'ax-title' }, s.title),
+            h('p', { className: 'ax-text' }, s.text)
+          )
+        );
+      })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>
