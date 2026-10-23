@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 import { GROUPS, items } from "@/site/catalog";
-import { Footer, Header } from "@/site/chrome";
 import { baseUrl, installCommand } from "@/site/urls";
 import { ui } from "@/site/ui";
 
@@ -34,7 +33,6 @@ export default function ComponentsIndex() {
   const registriesJson = JSON.stringify({ registries: { "@iris": `${baseUrl}/r/{name}.json` } }, null, 2);
   return (
     <>
-      <Header current="components" />
       <main className={ui.main}>
         <p className={ui.eyebrow}>Catalogue</p>
         <h1 className={ui.title}>Components and blocks</h1>
@@ -112,7 +110,6 @@ export default function ComponentsIndex() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

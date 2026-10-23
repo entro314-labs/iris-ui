@@ -2,6 +2,7 @@
 
 import { SiteFooter } from "@/registry/blocks/site-footer/site-footer";
 import { SiteHeader } from "@/registry/blocks/site-header/site-header";
+import { usePathname } from "next/navigation";
 import { useTheme } from "./theme";
 
 const NAV = [
@@ -24,6 +25,14 @@ export function Header({ current }: { current?: string }) {
       primaryAction={{ label: "Browse components", href: "/components" }}
     />
   );
+}
+
+/** The header on docs pages: the current section follows the route (blocks are listed by name). */
+export function DocsHeader({ blocks }: { blocks: string[] }) {
+  const pathname = usePathname();
+  const name = pathname.split("/")[2];
+  const current = pathname.startsWith("/brand") ? "brand" : name && blocks.includes(name) ? "blocks" : "components";
+  return <Header current={current} />;
 }
 
 export function Footer() {

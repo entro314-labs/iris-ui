@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 import { cardSize, items, previewsFor, readCard } from "@/site/catalog";
-import { Footer, Header } from "@/site/chrome";
 import { importLine, readmeHtml } from "@/site/docs";
 import { PreviewFrame } from "@/site/preview-frame";
 import { installCommand } from "@/site/urls";
@@ -31,7 +30,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
   const previews = previewsFor(item).map((card) => ({ card, ...cardSize(readCard(card, "preview.html") ?? "") }));
   return (
     <>
-      <Header current={item.meta.kind === "block" ? "blocks" : "components"} />
       <main className={ui.main}>
         <p className={ui.eyebrow}>
           <Link href="/components">Components</Link>
@@ -83,7 +81,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
           </section>
         )}
       </main>
-      <Footer />
     </>
   );
 }

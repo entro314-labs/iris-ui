@@ -7,6 +7,8 @@
 - Iris UI site at irisui.dev: a landing page built from the system's own blocks, a component catalogue (`/components`) with a page per item (live preview in both themes, install command, import line, guidelines), the brand book (`/brand`) and standalone previews (`/preview/<Name>`).
 - shadcn registry at `/r/<item>.json` (index at `/r/registry.json`): 171 items that install under `components/iris/`. Use an item's URL, or register `"@iris": "https://irisui.dev/r/{name}.json"` in `components.json`.
 - `foundation` registry item: tokens, fonts, the Tailwind theme, motion variables, focus rules and keyframes in one import. `strict.css` (optional) removes Tailwind's default palette.
+- Docs sidebar on the catalogue, component pages and brand book: every component by group, the blocks and the brand book's sections, with a filter; a drawer on narrow screens.
+- The brand book shows its tokens: colour swatches in both themes with WCAG contrast, type specimens, the spacing and control-height scales, radii, pills in use, shadows in both themes, easing curves and durations you can run, focus rings and the icon sizes.
 - Visual regression checks for every component card (`pnpm visual:baseline`, `pnpm visual:check`).
 
 ### Changed

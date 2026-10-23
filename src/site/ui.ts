@@ -1,6 +1,6 @@
 /** Class strings shared by the site's catalogue, component and brand-book pages. */
 export const ui = {
-  main: "mx-auto box-border max-w-[960px] px-8 pt-12 pb-24 max-sm:px-4 max-sm:pt-8 max-sm:pb-16",
+  main: "box-border max-w-[960px] px-8 pt-10 pb-24 max-sm:px-4 max-sm:pt-8 max-sm:pb-16 lg:px-12",
   eyebrow: "mb-2 text-[12px] leading-[1.4] font-medium text-ink-2",
   title: "text-[28px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-ink",
   lede: "mt-3 max-w-[640px] text-[15px] leading-[1.55] text-pretty text-ink-2",
