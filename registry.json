@@ -2207,6 +2207,20 @@
       "dir": "src/registry/blocks/blog-grid"
     },
     {
+      "name": "project-ledger",
+      "type": "registry:block",
+      "title": "Project ledger",
+      "description": "A project index with stage filters and counts, spotlight cards led by a two-column feature, and a ledger of rows grouped under headings.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "ProjectLedger"
+      },
+      "dir": "src/registry/blocks/project-ledger"
+    },
+    {
       "name": "comparison-table",
       "type": "registry:block",
       "title": "Comparison table",
