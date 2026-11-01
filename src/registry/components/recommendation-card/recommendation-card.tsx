@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { Button, type ButtonVariant } from "@/registry/components/button/button";
 import { EntityChip } from "@/registry/components/entity-chip/entity-chip";
 import { ValuePill } from "@/registry/components/value-pill/value-pill";
@@ -9,7 +10,8 @@ import { ValuePill } from "@/registry/components/value-pill/value-pill";
  * RECOMMENDATION CARD
  * The card holds its shape. Pressing "Alternatives" opens a
  * new drawer listing the other options; picking one promotes
- * it to the recommendation. The primary action confirms.
+ * it to the recommendation. The primary action confirms and
+ * hands the chosen option to onAccept.
  * ───────────────────────────────────────────────────────── */
 
 export type RecommendationOption = {
@@ -100,10 +102,18 @@ function Meter({ signal, tone }: { signal: number; tone: string }) {
 export default function RecommendationCard({
   options = OPTIONS,
   labels,
+  onAccept,
+  busy = false,
+  className,
 }: {
   options?: RecommendationOption[];
   labels?: Partial<RecommendationLabels>;
   variant?: string;
+  /** Called with the option whose action was pressed: the recommendation, or an alternative promoted in its place. */
+  onAccept?: (option: RecommendationOption) => void;
+  /** The accepted option is being carried out: the actions are disabled and the primary one shows its spinner. */
+  busy?: boolean;
+  className?: string;
 } = {}) {
   const t = { ...DEFAULT_LABELS, ...labels };
   const [selected, setSelected] = useState(0);
@@ -114,7 +124,7 @@ export default function RecommendationCard({
   const others = options.map((o, i) => ({ o, i })).filter(({ i }) => i !== selected);
 
   return (
-    <div className="w-full max-w-95 overflow-hidden rounded-card bg-surface shadow-card">
+    <div className={cn("w-full max-w-95 overflow-hidden rounded-card bg-surface shadow-card", className)}>
       <div className="p-3">
         <span className="text-[14px] font-medium text-ink">{t.title}</span>
         <p
@@ -168,15 +178,21 @@ export default function RecommendationCard({
             variant="secondary"
             size="sm"
             aria-expanded={open}
+            disabled={busy}
             onClick={() => setOpen((current) => !current)}
             className="px-2.5 text-[12.5px]"
           >
             {t.alternatives}
           </Button>
           <Button
-            variant={accepted ? "success" : active.ctaVariant}
+            variant={accepted && !busy ? "success" : active.ctaVariant}
             size="sm"
-            onClick={() => setAccepted(true)}
+            disabled={busy}
+            loading={busy}
+            onClick={() => {
+              setAccepted(true);
+              onAccept?.(active);
+            }}
             className="text-[12.5px]"
           >
             {accepted ? t.accepted : active.cta}
