@@ -1,0 +1,93 @@
+<!-- @dsCard group="Text & motion" height=270 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MiddleTruncation — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-list {
+        width: 300px;
+        padding: 6px 16px;
+        display: grid;
+      }
+      .ax-row {
+        display: grid;
+        gap: 2px;
+        padding: 9px 0;
+        font: 400 13.5px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-row + .ax-row {
+        border-top: 1px solid var(--line-soft);
+      }
+      .ax-mono {
+        font-family: var(--font-code);
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .ax-meta {
+        font-size: 11.5px;
+        color: var(--ink-3);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      var rows = [
+        ["Keep the extension · end 4", "notdocs-search-spec-review-with-katerina-final.pdf", { end: 4 }, false],
+        ["Split evenly", "postgres://shop:****@cell-7f3a.eu-north-1.capydb.dev:5432/shop", {}, true],
+        ["Keep both ends of a hash · minEnd 6", "8f4c2e91d7a35b06c1e9a42f7d830b5e61c2a9f4", { minEnd: 6 }, true],
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-col" },
+          h("span", { className: "ax-label" }, "In a 300px column"),
+          h(
+            "div",
+            { className: "ax-panel ax-list" },
+            rows.map(function (r) {
+              return h(
+                "div",
+                { key: r[0], className: "ax-row" },
+                h("span", { className: "ax-meta" }, r[0]),
+                h(A.MiddleTruncation, Object.assign({ className: r[3] ? "ax-mono" : undefined }, r[2]), r[1]),
+              );
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

@@ -2131,6 +2131,21 @@
       "dir": "src/registry/components/expandable-text"
     },
     {
+      "name": "middle-truncation",
+      "type": "registry:ui",
+      "title": "Middle truncation",
+      "description": "Text that fits its container by cutting from the middle, so file names keep their extension and IDs keep both ends.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "MiddleTruncation",
+        "status": "new"
+      },
+      "dir": "src/registry/components/middle-truncation"
+    },
+    {
       "name": "signup-form",
       "type": "registry:block",
       "title": "Sign up form",
