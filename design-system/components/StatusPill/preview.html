@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=170 -->
+<!-- @dsCard group="Feedback" height=240 -->
 <!doctype html>
 <html>
   <head>
@@ -33,6 +33,29 @@
     <script>
       var A = window.Iris,
         h = React.createElement;
+      function svg(paths) {
+        return h(
+          "svg",
+          {
+            width: 12,
+            height: 12,
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 2.25,
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+          },
+          paths.map(function (d, i) {
+            return h("path", { key: i, d: d });
+          }),
+        );
+      }
+      var Check = svg(["M5 12.5l4.5 4.5L19 7.5"]);
+      var Sync = svg(["M20 12a8 8 0 01-14 5.3", "M4 12a8 8 0 0114-5.3", "M18 3v4h-4", "M6 21v-4h4"]);
+      var Clock = svg(["M12 21a9 9 0 100-18 9 9 0 000 18z", "M12 7v5l3 2"]);
+      var Cross = svg(["M12 21a9 9 0 100-18 9 9 0 000 18z", "M9 9l6 6", "M15 9l-6 6"]);
+      var Pause = svg(["M9 6v12", "M15 6v12"]);
       function Group(props) {
         return h(
           "div",
@@ -59,6 +82,15 @@
             { label: "Without dot" },
             h(A.StatusPill, { tone: "green", dot: false }, "4.2 GiB of 10 GiB"),
             h(A.StatusPill, { tone: "neutral", dot: false }, "18 of 30 connections"),
+          ),
+          h(
+            Group,
+            { label: "With icon" },
+            h(A.StatusPill, { tone: "green", icon: Check }, "Ready"),
+            h(A.StatusPill, { tone: "accent", icon: Sync }, "Backing up"),
+            h(A.StatusPill, { tone: "orange", icon: Clock }, "Verification pending"),
+            h(A.StatusPill, { tone: "red", icon: Cross }, "Failed"),
+            h(A.StatusPill, { tone: "neutral", icon: Pause }, "Paused"),
           ),
         );
       }

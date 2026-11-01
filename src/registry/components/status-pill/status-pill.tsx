@@ -17,10 +17,11 @@ const statusPillVariants = cva(
   },
 );
 
-type Tone = NonNullable<VariantProps<typeof statusPillVariants>["tone"]>;
+/** The tint of a pill: green, orange and red for states, accent for work in motion, neutral for the rest. */
+export type StatusPillTone = NonNullable<VariantProps<typeof statusPillVariants>["tone"]>;
 
 /* the leading dot lives on a separate element, so its color stays a small lookup */
-const dotColor: Record<Tone, string> = {
+const dotColor: Record<StatusPillTone, string> = {
   green: "bg-green",
   orange: "bg-orange",
   red: "bg-red",
@@ -32,16 +33,28 @@ export function StatusPill({
   tone = "neutral",
   children,
   dot = true,
+  icon,
   className,
 }: {
-  tone?: Tone;
+  tone?: StatusPillTone;
   children: React.ReactNode;
   dot?: boolean;
+  /** A leading glyph shown in place of the dot, so each state keeps its own shape in greyscale. Decorative: the label names the state. */
+  icon?: React.ReactNode;
   className?: string;
 }) {
   return (
     <span className={cn(statusPillVariants({ tone }), className)}>
-      {dot && <span className={cn("size-1.5 rounded-full", dotColor[tone])} />}
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className="-ml-0.5 inline-flex size-3 shrink-0 items-center justify-center [&>svg]:size-3"
+        >
+          {icon}
+        </span>
+      ) : (
+        dot && <span className={cn("size-1.5 rounded-full", dotColor[tone])} />
+      )}
       {children}
     </span>
   );
