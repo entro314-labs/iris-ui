@@ -25,18 +25,19 @@
 - `CtaSection` `variant="horizon"`: a closing band that stays dark in both themes, with an eyebrow, title, text and two actions over a glowing arc that draws itself in view.
 - `StatusPill` takes an `icon` that replaces its dot, so states placed side by side differ by shape as well as colour.
 - `DropdownMenu` takes `iconOnly` for a small round icon trigger, with `label` as its accessible name, for a row's own menu.
-- `DiffViewer`: a unified diff of two texts with unchanged lines folded into "N unchanged lines" that open on a press, a `+N −M` count, and optional per-change toggles that keep or leave out each change; `applyHunks` rebuilds the text from the kept ones.
+- `DiffViewer`: a unified diff of two texts with the changed words highlighted within each changed line, unchanged lines folded into "N unchanged lines" that open on a press, a `+N −M` count, and optional per-change toggles that keep or leave out each change; `applyHunks` rebuilds the text from the kept ones.
 - `ChangeApproval`: approve an agent's write before it happens, with property changes shown as old → new and a body diff whose changes can each be left out ("Apply N changes"), then the outcome as a status pill.
-- `ConflictResolver`: two versions of the same text that collided, with a recommended way out based on lines added, removed and colliding, the diff and both texts on tabs, and keep mine, take theirs or keep editing.
+- `ConflictResolver`: two versions of the same text that collided, with a recommended way out based on lines added, removed and colliding in a `RecommendationCard` whose alternatives hold the other ways out (keep mine, take theirs, keep editing), and the diff and both texts on tabs.
 - `VersionHistory`: a document's saved versions, newest first, by people and agents, each with its time, message and `+N −M`, opening into its diff and restored after a confirm in place.
 - `AgentTrace`: a data-driven agent run trace whose header shimmers with the step in flight, then folds into a summary such as "Read 2 documents · searched once", with reasoning, numbered spinning rings, inline failures, and time and tokens per step.
 - `ChipRow`: chips on one line that fold the rest into a "+N" chip naming them in a tooltip and to screen readers, re-fitted on resize and when web fonts load.
 - `RouteProgress`: a 2px bar at the top of the window that creeps while a route change is pending, then completes and fades.
-- `KanbanBoard`: columns of cards you move by dragging or with Alt and the arrow keys, with WIP limits, locked and collapsed columns, a busy state while a move saves, and a new card at each column's foot.
+- `KanbanBoard`: columns of cards you move by dragging or with Alt and the arrow keys, with WIP limits, locked and collapsed columns, a busy state while a move saves, a new card at each column's foot, and an optional quick-action menu on each card (Move to …, plus your own actions).
 - `EventCalendar`: a month table that puts items on their dates, with previous, next and today controls, a "+N more" fold for busy days and a count of undated items.
-- `TableOfContents`: an article's headings beside it; the one being read is marked as you scroll, a click scrolls to it and updates the address, and in a narrow container the list folds into an On this page disclosure.
+- `TableOfContents`: an article's headings beside it; the one being read is marked as you scroll, including the headings of a short last section, a click scrolls to it and updates the address, and in a narrow container the list folds into an On this page disclosure.
 - `PropertyPanel`: a record's properties as one row of pills that expands to a read-only card, with an Edit mode that has a typed control for each field; Escape cancels and ⌘/Ctrl+Enter saves.
-- `CollectionViews` block: one collection shown as a board, table, list, calendar or gallery, with type filter chips and a count shared by every view; a move on the board shows in all of them.
+- `CollectionViews` block: one collection shown as a board, table, list, calendar or gallery, with type filter chips and a count shared by every view. Each type keeps its own statuses (a spec is a draft, a decision is accepted) and the board groups them by stage; a move on the board shows in all views.
+- `RecommendationCard` takes `onAccept` (the option whose action was pressed), `busy` and `className`.
 - `ProgressRing` takes `indeterminate`: a short arc spins around the step number while work of unknown length runs, and holds still under reduced motion.
 - `Avatar` and `AvatarGroup` take `agent`: a coding agent shows as a square avatar named "· agent" in its label and tip.
 

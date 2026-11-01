@@ -27,7 +27,7 @@ Priority: **P1** means a product needs it now or it completes a family that is h
 | `ApiKeyField`           | Field that shows a created key once, with copy, a reveal timer, a scope chip and revoke confirmation.                                    | Every developer surface   | P2       |
 | `WebhookLog`            | Delivery attempts with status code, latency, payload viewer (reuses `JsonViewer`) and replay.                                            | Entropost, Epafi          | P2       |
 | `CronBuilder`           | Picks a schedule visually, shows the next 5 runs in the user's time zone, and round-trips cron text.                                     | CapyDB backups, Entropost | P3       |
-| `DiffViewer` split mode | `DiffViewer` ships unified only: add a split view, word-level highlights and comment anchors.                                            | notdocs, ErmisAI          | P2       |
+| `DiffViewer` split mode | `DiffViewer` ships unified only: add a split view and comment anchors.                                                                   | notdocs, ErmisAI          | P2       |
 
 ## Product surfaces
 
