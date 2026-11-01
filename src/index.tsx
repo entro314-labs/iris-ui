@@ -43,6 +43,7 @@ export { ExpandableCard } from "./registry/components/expandable-card/expandable
 export { Breadcrumb } from "./registry/components/breadcrumb/breadcrumb";
 export { collectHeadings } from "./registry/components/table-of-contents/table-of-contents";
 export { TableOfContents } from "./registry/components/table-of-contents/table-of-contents";
+export { LineNav } from "./registry/components/line-nav/line-nav";
 export { Alert } from "./registry/components/alert/alert";
 export { default as Toast } from "./registry/components/toast/toast";
 export { Rating } from "./registry/components/rating/rating";

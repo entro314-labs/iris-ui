@@ -769,6 +769,21 @@
       "dir": "src/registry/components/table-of-contents"
     },
     {
+      "name": "line-nav",
+      "type": "registry:ui",
+      "title": "Line nav",
+      "description": "A vertical list of links drawn as a ruler: a hairline tick per item that stretches out for the current and hovered one.",
+      "categories": ["navigation"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "LineNav",
+        "status": "new"
+      },
+      "dir": "src/registry/components/line-nav"
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
