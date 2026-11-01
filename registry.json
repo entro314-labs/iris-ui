@@ -2810,6 +2810,21 @@
         "export": "ToolChips"
       },
       "dir": "src/registry/components/tool-chips"
+    },
+    {
+      "name": "agent-trace",
+      "type": "registry:ui",
+      "title": "Agent trace",
+      "description": "One agent run as an expandable trace: reasoning, tool calls with a numbered spinning ring while they run, failures inline, time and tokens per step, settling into a one-line summary.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "AgentTrace",
+        "tags": ["agent", "trace", "tools"]
+      },
+      "dir": "src/registry/components/agent-trace"
     }
   ]
 }

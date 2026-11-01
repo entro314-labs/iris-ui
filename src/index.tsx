@@ -210,3 +210,4 @@ export { default as StreamingText } from "./registry/components/streaming-text/s
 export { default as TaskRows } from "./registry/components/task-rows/task-rows";
 export { default as ThinkingState } from "./registry/components/thinking-state/thinking-state";
 export { default as ToolChips } from "./registry/components/tool-chips/tool-chips";
+export { AgentTrace } from "./registry/components/agent-trace/agent-trace";
