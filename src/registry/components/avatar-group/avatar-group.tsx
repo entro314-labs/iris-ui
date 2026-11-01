@@ -10,6 +10,8 @@ export interface AvatarGroupMember {
   name: string;
   src?: string;
   status?: "online" | "offline";
+  /** An agent rather than a person: shown square, and named "· agent" in its label and tip. */
+  agent?: boolean;
 }
 export interface AvatarGroupProps {
   members: AvatarGroupMember[];
@@ -96,9 +98,16 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
                 "[transition:transform_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)]",
               )}
             >
-              <Avatar className={ring} name={member.name} src={member.src} status={member.status} size={size} />
+              <Avatar
+                className={ring}
+                name={member.name}
+                src={member.src}
+                status={member.status}
+                agent={member.agent}
+                size={size}
+              />
               <span className={tip} aria-hidden="true">
-                {member.name}
+                {member.agent ? `${member.name} · agent` : member.name}
               </span>
             </span>
           </motion.span>

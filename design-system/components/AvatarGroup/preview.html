@@ -40,6 +40,12 @@
         { name: "Noor Haddad" },
         { name: "Henrik Aas" },
       ];
+      var editors = [
+        { name: "Stelios Antoniou", status: "online" },
+        { name: "claude-code@agent", agent: true },
+        { name: "Tomasz Wrona" },
+        { name: "docs-bot@agent", agent: true },
+      ];
       function Demo() {
         return h(
           React.Fragment,
@@ -61,6 +67,12 @@
             { className: "ax-col" },
             h("span", { className: "ax-label" }, "Large, all shown"),
             h(A.AvatarGroup, { members: team.slice(0, 3), size: "lg", label: "Expedition leads" }),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("span", { className: "ax-label" }, "With agents — square, named as agents"),
+            h(A.AvatarGroup, { members: editors, label: "Editing Search spec" }),
           ),
         );
       }

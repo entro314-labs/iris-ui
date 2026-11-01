@@ -10,6 +10,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   src?: string;
   size?: "sm" | "md" | "lg" | "xl";
   status?: "online" | "offline";
+  /** An agent rather than a person: the avatar is square instead of round and its label says "· agent". */
+  agent?: boolean;
 }
 const sizes = {
   sm: "size-7 text-[10px]/[inherit]",
@@ -19,8 +21,10 @@ const sizes = {
 } as const;
 const statusSizes = { sm: "size-2 border-[1.5px]", md: "", lg: "size-3", xl: "right-1 bottom-1 size-3.5" } as const;
 const statusTones = { online: "bg-green", offline: "bg-ink-3" } as const;
+/** An agent's square keeps a corner about a fifth of its side at every size. */
+const agentRadii = { sm: "rounded-chip", md: "rounded-control", lg: "rounded-card", xl: "rounded-window" } as const;
 
-export function Avatar({ name, src, size = "md", status, className, ...props }: AvatarProps) {
+export function Avatar({ name, src, size = "md", status, agent = false, className, ...props }: AvatarProps) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -42,10 +46,11 @@ export function Avatar({ name, src, size = "md", status, className, ...props }: 
       className={cn(
         "relative inline-grid flex-none place-items-center overflow-visible rounded-full border border-line bg-hover text-xs/[inherit] font-medium text-ink",
         sizes[size],
+        agent && agentRadii[size],
         className,
       )}
       role="img"
-      aria-label={`${name}${status ? `, ${status}` : ""}`}
+      aria-label={`${name}${agent ? " · agent" : ""}${status ? `, ${status}` : ""}`}
     >
       {showImage ? (
         <ProvidedImage
