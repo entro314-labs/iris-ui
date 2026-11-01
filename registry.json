@@ -648,6 +648,21 @@
       "dir": "src/registry/components/time-picker"
     },
     {
+      "name": "wheel-picker",
+      "type": "registry:ui",
+      "title": "Wheel picker",
+      "description": "An iOS-style wheel for picking from a list: drag, flick or scroll it and it settles with inertia, optionally looping.",
+      "categories": ["forms"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "WheelPicker",
+        "status": "new"
+      },
+      "dir": "src/registry/components/wheel-picker"
+    },
+    {
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
