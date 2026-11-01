@@ -1544,6 +1544,21 @@
       "dir": "src/registry/components/timeline"
     },
     {
+      "name": "pull-quote",
+      "type": "registry:ui",
+      "title": "Pull quote",
+      "description": "One standout quote set large with hanging quotation marks, its author on a hairline below, the whole figure linking to the source.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "PullQuote",
+        "status": "new"
+      },
+      "dir": "src/registry/components/pull-quote"
+    },
+    {
       "name": "diff-viewer",
       "type": "registry:ui",
       "title": "Diff viewer",

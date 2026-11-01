@@ -1,0 +1,67 @@
+<!-- @dsCard group="Data display" height=300 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PullQuote — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-wide {
+        width: 560px;
+        max-width: 100%;
+        padding: 28px 28px 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-col" },
+          h("span", { className: "ax-label" }, "With a source link"),
+          h(
+            "div",
+            { className: "ax-panel ax-wide" },
+            h(A.PullQuote, {
+              quote: "Our specs live next to the code they describe now, and the agents read the same files we do.",
+              authorName: "Katerina Vlachou",
+              authorTagline: "Product lead, notdocs",
+              url: "#",
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

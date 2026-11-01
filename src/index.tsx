@@ -99,6 +99,7 @@ export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { Timeline } from "./registry/components/timeline/timeline";
+export { PullQuote } from "./registry/components/pull-quote/pull-quote";
 export { lineDiff, diffStat, diffHunks, applyHunks, wordDiff } from "./registry/components/diff-viewer/diff-viewer";
 export { DiffViewer } from "./registry/components/diff-viewer/diff-viewer";
 export { VersionHistory } from "./registry/components/version-history/version-history";
