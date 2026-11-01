@@ -35,7 +35,6 @@ Priority: **P1** means a product needs it now or it completes a family that is h
 | Component              | What it does                                                                                                                          | Who needs it                   | Priority |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | -------- |
 | `ListingCard`          | Rental listing with a photo carousel, price per month, area, rooms, an availability date and a match badge; save and compare actions. | MyRoomie, RoomieRadr, FairRent | P1       |
-| `CompatibilityScore`   | Ring or bar for a roommate or tenant match score, with a breakdown of factors (budget, schedule, habits) and an "explain" popover.    | MyRoomie                       | P1       |
 | `FloorPlan`            | SVG floor plan with rooms that can be selected, measured areas, and furniture and door layers.                                        | MyRoomie, PropertyOS           | P2       |
 | `AvailabilityCalendar` | Month grid of available, booked and pending ranges, with a check-in/check-out range selection and per-night prices.                   | MyRoomie, ReloFly              | P1       |
 | `MapPins`              | Map container (provider-agnostic slot) with clustered price pins, a list sync on hover and a "search this area" action.               | MyRoomie, RoomieRadr           | P2       |
@@ -58,6 +57,6 @@ Priority: **P1** means a product needs it now or it completes a family that is h
 
 ## Suggested order
 
-1. `ListingCard`, `CompatibilityScore` and `AvailabilityCalendar`: they serve MyRoomie directly and use existing parts (`Carousel`, `ProgressRing`, `Calendar`).
+1. `ListingCard` and `AvailabilityCalendar`: they serve MyRoomie directly and use existing parts (`Carousel`, `Calendar`), next to `CompatibilityScore`.
 2. `AgentTrace`, `SourceCitations` and `ModelPicker`: they complete the AI-interface family.
 3. `LogStream`, `QueryConsole` and `StatusTimeline`: they turn the data group into a developer-tools set for CapyDB.
