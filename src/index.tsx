@@ -92,6 +92,7 @@ export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { Timeline } from "./registry/components/timeline/timeline";
+export { DiffViewer, lineDiff, diffHunks, diffStat, applyHunks } from "./registry/components/diff-viewer/diff-viewer";
 export { userStatuses } from "./registry/components/user-menu/user-menu";
 export { PresenceDot, UserMenu } from "./registry/components/user-menu/user-menu";
 export { Stepper } from "./registry/components/stepper/stepper";
