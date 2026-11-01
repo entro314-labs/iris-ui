@@ -1152,3 +1152,14 @@
   --animate-terminal-settle: terminal-settle 0.24s var(--ease-enter) 2.4s forwards;
   --animate-terminal-caret: terminal-caret 1s steps(1, end) infinite;
 }
+
+/* ── progress-ring ── */
+/* The indeterminate arc turning around its track. It composes with the ring's resting -90° rotate. */
+@keyframes progress-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@theme {
+  --animate-progress-ring-spin: progress-ring-spin 1s linear infinite;
+}

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=220 -->
+<!-- @dsCard group="Feedback" height=312 -->
 <!doctype html>
 <html>
   <head>
@@ -65,7 +65,11 @@
         return h(
           "div",
           { className: "ax-task" },
-          h(A.ProgressRing, { progress: props.progress, tone: props.tone, size: 32 }, props.count),
+          h(
+            A.ProgressRing,
+            { progress: props.progress, indeterminate: props.indeterminate, tone: props.tone, size: 32 },
+            props.count,
+          ),
           h("div", null, props.title, h("small", null, props.meta)),
         );
       }
@@ -94,6 +98,19 @@
             h(A.ProgressRing, { progress: 1, tone: "green" }, "5"),
             h(A.ProgressRing, { progress: 0.8, tone: "red" }, "4"),
             h(A.ProgressRing, { progress: p, tone: "accent", size: 40 }, Math.round(p * 100)),
+          ),
+          h(
+            Group,
+            { label: "Indeterminate · step in progress" },
+            h(A.ProgressRing, { indeterminate: true, tone: "accent" }, "1"),
+            h(A.ProgressRing, { indeterminate: true, tone: "orange" }, "2"),
+            h(Task, {
+              indeterminate: true,
+              tone: "accent",
+              count: "4",
+              title: "Run migration 0042 on a preview",
+              meta: "Step 4 of 5 · running",
+            }),
           ),
           h(
             Group,
