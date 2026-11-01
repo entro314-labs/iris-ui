@@ -55,6 +55,7 @@ export { FilterMenu, FilterToolbar } from "./registry/components/filter-toolbar/
 export { SortableDataTable } from "./registry/components/sortable-data-table/sortable-data-table";
 export { Sparkline } from "./registry/components/sparkline/sparkline";
 export { Gauge } from "./registry/components/gauge/gauge";
+export { CompatibilityScore } from "./registry/components/compatibility-score/compatibility-score";
 export { AnimatedCounter } from "./registry/components/animated-counter/animated-counter";
 export { ReorderableList } from "./registry/components/reorderable-list/reorderable-list";
 export { TextReveal } from "./registry/components/text-reveal/text-reveal";

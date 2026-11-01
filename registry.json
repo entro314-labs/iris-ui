@@ -938,6 +938,20 @@
       "dir": "src/registry/components/gauge"
     },
     {
+      "name": "compatibility-score",
+      "type": "registry:ui",
+      "title": "Compatibility score",
+      "description": "A match score between two people: a ring with the overall percentage and its band, the weighted factors behind it as bars, and an explain panel.",
+      "categories": ["data-display"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "CompatibilityScore"
+      },
+      "dir": "src/registry/components/compatibility-score"
+    },
+    {
       "name": "animated-counter",
       "type": "registry:ui",
       "title": "Animated counter",
