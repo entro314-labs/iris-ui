@@ -2517,6 +2517,21 @@
       "dir": "src/registry/blocks/stats-band"
     },
     {
+      "name": "metrics-section",
+      "type": "registry:block",
+      "title": "Metrics section",
+      "description": "A metrics section: the period, a ruled row of headline numbers with their change, and the trend as a line chart.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "MetricsSection",
+        "status": "new"
+      },
+      "dir": "src/registry/blocks/metrics-section"
+    },
+    {
       "name": "cta-section",
       "type": "registry:block",
       "title": "CTA section",

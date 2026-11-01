@@ -192,6 +192,7 @@ export { ProjectLedger, ProjectLedgerBlock } from "./registry/blocks/project-led
 export { CollectionViews, CollectionViewsBlock } from "./registry/blocks/collection-views/collection-views";
 export { ComparisonTable, ComparisonTableBlock } from "./registry/blocks/comparison-table/comparison-table";
 export { StatsBand, StatsBandBlock } from "./registry/blocks/stats-band/stats-band";
+export { MetricsSection } from "./registry/blocks/metrics-section/metrics-section";
 export { CtaSection, CtaSectionBlock } from "./registry/blocks/cta-section/cta-section";
 export { featureBentoHeader, featureBentoItems } from "./registry/blocks/feature-bento/feature-bento-data";
 export { FeatureBento } from "./registry/blocks/feature-bento/feature-bento";
