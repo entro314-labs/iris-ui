@@ -2222,6 +2222,22 @@
       "dir": "src/registry/components/spotlight-mark"
     },
     {
+      "name": "dot-grid-spotlight",
+      "type": "registry:ui",
+      "title": "Dot grid spotlight",
+      "description": "A background grid of dots that grow and brighten into a soft spotlight around the pointer.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "DotGridSpotlight",
+        "tags": ["background", "pointer", "canvas", "decoration"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/dot-grid-spotlight"
+    },
+    {
       "name": "signup-form",
       "type": "registry:block",
       "title": "Sign up form",

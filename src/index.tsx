@@ -161,6 +161,7 @@ export { ExpandableText } from "./registry/components/expandable-text/expandable
 export { truncateMiddle } from "./registry/components/middle-truncation/middle-truncation";
 export { MiddleTruncation } from "./registry/components/middle-truncation/middle-truncation";
 export { SpotlightMark } from "./registry/components/spotlight-mark/spotlight-mark";
+export { DotGridSpotlight } from "./registry/components/dot-grid-spotlight/dot-grid-spotlight";
 export { SignupForm } from "./registry/blocks/signup-form/signup-form";
 export { LogoCarousel, LogoFlip, LogoSwap } from "./registry/blocks/logo-marquee/logo-cycles";
 export { LogoMarquee } from "./registry/blocks/logo-marquee/logo-marquee";
