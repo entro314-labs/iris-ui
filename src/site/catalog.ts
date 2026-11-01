@@ -21,10 +21,22 @@ export interface RegistryItem {
     /** Extra cards that preview layouts of the same item. */
     variants?: string[];
     tags?: string[];
+    /** Marks an item as new or recently updated; the site shows it as a badge. */
+    status?: ItemStatus;
+    /** For an updated item: what changed, in one sentence. */
+    changes?: string;
   };
 }
 
-export const items: RegistryItem[] = registry.items;
+export type ItemStatus = "new" | "updated";
+
+const isStatus = (value: unknown): value is ItemStatus => value === "new" || value === "updated";
+
+/** registry.json's items, with `meta.status` narrowed to the two values the site knows. */
+export const items: RegistryItem[] = registry.items.map((item) => {
+  const { status, ...meta } = item.meta;
+  return { ...item, meta: isStatus(status) ? { ...meta, status } : meta };
+});
 
 /** Group order on the components index; items without a group (foundation, variants) are listed under Foundation. */
 export const GROUPS = [
@@ -37,6 +49,32 @@ export const GROUPS = [
   "Overlays & disclosure",
   "Text & motion",
   "Blocks",
+];
+
+/** One line per group, under its heading on the catalogue. */
+export const GROUP_NOTES: Record<string, string> = {
+  "AI interface": "Agents at work: prompts, traces, approvals, streamed answers and the states in between.",
+  Actions: "Buttons and menus, from a single action to groups that morph and confirm.",
+  Inputs: "Fields and pickers that format, validate and explain as people type.",
+  "Data display": "Tables, boards, cards and timelines for records people read and act on.",
+  Charts: "Charts that scrub, morph between datasets and say what they show.",
+  Feedback: "Progress, status and messages that keep people oriented.",
+  "Overlays & disclosure": "Dialogs, sheets, popovers and the ways to reveal more in place.",
+  "Text & motion": "Headings, reveals and decorative motion with a reduced-motion path.",
+  Blocks: "Complete page sections built from the components: heroes, pricing, sign-in, FAQ.",
+};
+
+/** The anchor a group's section has on the catalogue. */
+export const groupSlug = (group: string) =>
+  group
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Items marked new, then items marked updated, each in catalogue order. */
+export const changedItems = () => [
+  ...items.filter((item) => item.meta.status === "new"),
+  ...items.filter((item) => item.meta.status === "updated"),
 ];
 
 const CARDS = path.join(process.cwd(), "design-system", "components");

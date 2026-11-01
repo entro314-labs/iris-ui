@@ -1,8 +1,9 @@
-import { GROUPS, items } from "./catalog";
+import { GROUPS, items, type ItemStatus } from "./catalog";
 
 export interface NavLink {
   label: string;
   href: string;
+  status?: ItemStatus;
 }
 
 export interface NavSection {
@@ -28,7 +29,11 @@ export const BRAND_SECTIONS = [
 const byGroup = (group: string) =>
   items
     .filter((item) => item.meta.group === group)
-    .map((item) => ({ label: item.meta.export ?? item.title, href: `/components/${item.name}` }))
+    .map((item) => ({
+      label: item.meta.export ?? item.title,
+      href: `/components/${item.name}`,
+      status: item.meta.status,
+    }))
     .toSorted((a, b) => a.label.localeCompare(b.label));
 
 /** The docs sidebar: getting started, the brand book's foundations, then every component by group and the blocks. */
@@ -38,6 +43,7 @@ export function docsNav(): NavSection[] {
       title: "Get started",
       links: [
         { label: "Overview", href: "/components" },
+        { label: "What's new", href: "/components#new" },
         { label: "Install", href: "/components#install" },
         { label: "Brand book", href: "/brand" },
       ],

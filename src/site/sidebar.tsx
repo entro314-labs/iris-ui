@@ -18,7 +18,9 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
     .map((section) => ({
       ...section,
       links: q
-        ? section.links.filter((link) => `${link.label} ${section.title}`.toLowerCase().includes(q))
+        ? section.links.filter((link) =>
+            `${link.label} ${section.title} ${link.status ?? ""}`.toLowerCase().includes(q),
+          )
         : section.links,
     }))
     .filter((section) => section.links.length);
@@ -56,12 +58,22 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "block truncate rounded-control px-2.5 py-1.5 text-[13px] leading-[1.35] text-ink-2 no-underline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink",
+                        "flex items-center gap-2 rounded-control px-2.5 py-1.5 text-[13px] leading-[1.35] text-ink-2 no-underline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink",
                         active &&
                           "bg-accent-tint font-medium text-accent-ink hover:bg-accent-tint hover:text-accent-ink",
                       )}
                     >
-                      {link.label}
+                      <span className="min-w-0 truncate">{link.label}</span>
+                      {link.status && (
+                        <span
+                          className={cn(
+                            "ml-auto flex-none text-[10.5px] leading-none font-medium",
+                            link.status === "new" ? "text-accent-ink" : "text-ink-3",
+                          )}
+                        >
+                          {link.status === "new" ? "New" : "Updated"}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

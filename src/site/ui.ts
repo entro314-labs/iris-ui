@@ -3,11 +3,27 @@ export const ui = {
   main: "box-border max-w-[960px] px-8 pt-10 pb-24 max-sm:px-4 max-sm:pt-8 max-sm:pb-16 lg:px-12",
   eyebrow: "mb-2 text-[12px] leading-[1.4] font-medium text-ink-2",
   title: "text-[28px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-ink",
-  lede: "mt-3 max-w-[640px] text-[15px] leading-[1.55] text-pretty text-ink-2",
+  lede: "mt-3 max-w-[640px] text-[15px] leading-[1.55] text-pretty text-ink-2 [&_a]:font-medium [&_a]:text-accent-ink",
   section:
     "mt-12 scroll-mt-20 [&>h2]:mb-4 [&>h2]:text-[17px] [&>h2]:leading-[1.4] [&>h2]:font-semibold [&>h2]:tracking-[-0.01em] [&>h2]:text-ink",
+  /** The line under a section heading. */
+  sectionNote: "-mt-2.5 mb-4 max-w-[640px] text-[13.5px] leading-[1.5] text-pretty text-ink-2",
+  /** The note on an updated item's page. */
+  changes:
+    "mt-4 max-w-[640px] rounded-control bg-inset px-3.5 py-2.5 text-[13.5px] leading-[1.5] text-ink-2 shadow-hairline [&>b]:mr-1.5 [&>b]:font-semibold [&>b]:text-ink",
+  /** Previous and next at the foot of a component page. */
+  pager:
+    "mt-16 grid grid-cols-2 gap-3 border-t border-line pt-6 max-sm:grid-cols-1 [&>a]:flex [&>a]:flex-col [&>a]:gap-1 [&>a]:rounded-card [&>a]:bg-surface [&>a]:px-4 [&>a]:py-3 [&>a]:no-underline [&>a]:shadow-card [&>a]:transition-shadow [&>a]:duration-fast [&>a]:ease-standard [&>a:hover]:shadow-raised [&_span]:flex [&_span]:items-center [&_span]:gap-1 [&_span]:text-[12px] [&_span]:text-ink-3 [&_b]:text-[14px] [&_b]:font-semibold [&_b]:text-ink",
+  /** A heading inside a section. */
+  subhead: "mt-6 mb-3 text-[13px] leading-[1.4] font-semibold text-ink-2 first-of-type:mt-0",
+  /** How many items a section holds, beside its heading. */
+  count: "ml-1 align-[2px] rounded-full bg-hover px-1.5 py-0.5 text-[11.5px] font-medium text-ink-3 tabular-nums",
+  /** The catalogue's row of section links. */
+  jumps: "mt-6 flex flex-wrap gap-1.5",
+  jump: "inline-flex h-7 items-center gap-1.5 rounded-button bg-surface px-3 text-[12.5px] font-medium text-ink-2 no-underline shadow-hairline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none",
+  jumpAccent: "bg-accent-tint text-accent-ink hover:bg-accent-tint hover:text-accent-ink",
+  jumpCount: "text-[11.5px] text-ink-3 tabular-nums",
   grid: "grid grid-cols-3 gap-3 max-[900px]:grid-cols-2 max-sm:grid-cols-1",
-  item: "block rounded-card bg-surface px-4 py-3.5 text-inherit no-underline shadow-card transition-shadow duration-fast ease-standard hover:shadow-raised [&>b]:block [&>b]:text-[13px] [&>b]:leading-[1.4] [&>b]:font-semibold [&>b]:text-ink [&>span]:mt-1 [&>span]:line-clamp-2 [&>span]:text-[12.5px] [&>span]:leading-[1.45] [&>span]:text-ink-2",
   steps: "m-0 grid list-decimal gap-4 pl-5 text-[14px] leading-[1.55] text-ink [&>li]:min-w-0 [&_p]:mb-2",
   command:
     "flex items-center gap-3 rounded-control bg-inset py-2 pr-2 pl-3.5 shadow-hairline [&>code]:min-w-0 [&>code]:flex-1 [&>code]:overflow-x-auto [&>code]:font-code [&>code]:text-[12.5px] [&>code]:leading-5 [&>code]:whitespace-nowrap [&>code]:text-ink",
