@@ -5,7 +5,7 @@
 ### Added
 
 - Iris UI site at irisui.dev: a landing page built from the system's own blocks, a component catalogue (`/components`) with a page per item (live preview in both themes, install command, import line, guidelines), the brand book (`/brand`) and standalone previews (`/preview/<Name>`).
-- shadcn registry at `/r/<item>.json` (index at `/r/registry.json`): 183 items that install under `components/iris/`. Use an item's URL, or register `"@iris": "https://irisui.dev/r/{name}.json"` in `components.json`.
+- shadcn registry at `/r/<item>.json` (index at `/r/registry.json`): 195 items that install under `components/iris/`. Use an item's URL, or register `"@iris": "https://irisui.dev/r/{name}.json"` in `components.json`.
 - `foundation` registry item: tokens, fonts, the Tailwind theme, motion variables, focus rules and keyframes in one import. `strict.css` (optional) removes Tailwind's default palette.
 - Docs sidebar on the catalogue, component pages and brand book: every component by group, the blocks and the brand book's sections, with a filter; a drawer on narrow screens.
 - The brand book shows its tokens: colour swatches in both themes with WCAG contrast, type specimens, the spacing and control-height scales, radii, pills in use, shadows in both themes, easing curves and durations you can run, focus rings and the icon sizes.
@@ -25,6 +25,20 @@
 - `CtaSection` `variant="horizon"`: a closing band that stays dark in both themes, with an eyebrow, title, text and two actions over a glowing arc that draws itself in view.
 - `StatusPill` takes an `icon` that replaces its dot, so states placed side by side differ by shape as well as colour.
 - `DropdownMenu` takes `iconOnly` for a small round icon trigger, with `label` as its accessible name, for a row's own menu.
+- `DiffViewer`: a unified diff of two texts with unchanged lines folded into "N unchanged lines" that open on a press, a `+N −M` count, and optional per-change toggles that keep or leave out each change; `applyHunks` rebuilds the text from the kept ones.
+- `ChangeApproval`: approve an agent's write before it happens, with property changes shown as old → new and a body diff whose changes can each be left out ("Apply N changes"), then the outcome as a status pill.
+- `ConflictResolver`: two versions of the same text that collided, with a recommended way out based on lines added, removed and colliding, the diff and both texts on tabs, and keep mine, take theirs or keep editing.
+- `VersionHistory`: a document's saved versions, newest first, by people and agents, each with its time, message and `+N −M`, opening into its diff and restored after a confirm in place.
+- `AgentTrace`: a data-driven agent run trace whose header shimmers with the step in flight, then folds into a summary such as "Read 2 documents · searched once", with reasoning, numbered spinning rings, inline failures, and time and tokens per step.
+- `ChipRow`: chips on one line that fold the rest into a "+N" chip naming them in a tooltip and to screen readers, re-fitted on resize and when web fonts load.
+- `RouteProgress`: a 2px bar at the top of the window that creeps while a route change is pending, then completes and fades.
+- `KanbanBoard`: columns of cards you move by dragging or with Alt and the arrow keys, with WIP limits, locked and collapsed columns, a busy state while a move saves, and a new card at each column's foot.
+- `EventCalendar`: a month table that puts items on their dates, with previous, next and today controls, a "+N more" fold for busy days and a count of undated items.
+- `TableOfContents`: an article's headings beside it; the one being read is marked as you scroll, a click scrolls to it and updates the address, and in a narrow container the list folds into an On this page disclosure.
+- `PropertyPanel`: a record's properties as one row of pills that expands to a read-only card, with an Edit mode that has a typed control for each field; Escape cancels and ⌘/Ctrl+Enter saves.
+- `CollectionViews` block: one collection shown as a board, table, list, calendar or gallery, with type filter chips and a count shared by every view; a move on the board shows in all of them.
+- `ProgressRing` takes `indeterminate`: a short arc spins around the step number while work of unknown length runs, and holds still under reduced motion.
+- `Avatar` and `AvatarGroup` take `agent`: a coding agent shows as a square avatar named "· agent" in its label and tip.
 
 ### Changed
 
