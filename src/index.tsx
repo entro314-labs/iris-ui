@@ -117,6 +117,7 @@ export { CookieConsent } from "./registry/components/cookie-consent/cookie-conse
 export { clearAnnouncementDismissal } from "./registry/components/announcement-bar/announcement-bar";
 export { AnnouncementBar } from "./registry/components/announcement-bar/announcement-bar";
 export { JsonViewer } from "./registry/components/json-viewer/json-viewer";
+export { Terminal } from "./registry/components/terminal/terminal";
 export { evaluateScrubExpression } from "./registry/components/scrub-input/scrub-input";
 export { ScrubInput } from "./registry/components/scrub-input/scrub-input";
 export { flagOf, formatNational, parsePhoneNumber, formatPhoneNumber } from "./registry/components/phone-input/phone-input";

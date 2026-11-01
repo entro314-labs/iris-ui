@@ -1730,6 +1730,20 @@
       "dir": "src/registry/components/json-viewer"
     },
     {
+      "name": "terminal",
+      "type": "registry:ui",
+      "title": "Terminal",
+      "description": "A terminal window that types out a transcript of commands, output and status lines once, with an optional input line that runs your commands.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Terminal"
+      },
+      "dir": "src/registry/components/terminal"
+    },
+    {
       "name": "scrub-input",
       "type": "registry:ui",
       "title": "Scrub input",

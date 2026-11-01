@@ -1133,3 +1133,22 @@
 @theme {
   --animate-path-diagram-settle: path-diagram-settle 0.4s var(--ease-enter) 2.4s forwards;
 }
+
+/* ── terminal ── */
+/* The fallback for a server rendered transcript whose scripts are late: it shows every line after 2.4s. */
+@keyframes terminal-settle {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The caret after the latest command. It only blinks while the transcript plays, which ends on its own. */
+@keyframes terminal-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@theme {
+  --animate-terminal-settle: terminal-settle 0.24s var(--ease-enter) 2.4s forwards;
+  --animate-terminal-caret: terminal-caret 1s steps(1, end) infinite;
+}
