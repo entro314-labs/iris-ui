@@ -46,7 +46,7 @@ function Doc() {
 
 ## Notes
 
-- The current heading is the last one whose top has passed a line 20% down the scrolling area. A heading that cannot scroll that far, near the end of a short article, is never current; leave some room after the last section.
+- The current heading is the last one whose top has passed a line 20% down the scrolling area. Over the last screen of scrolling the line slides down to the bottom, so the headings of a short last section become current in turn and the last one is current at the end. A clicked entry stays current until the reader scrolls on their own, since near the end its heading cannot reach the line.
 - Choosing an entry scrolls the container (or the page) to its heading, smoothly or at once under reduced motion, and pushes `#id` to the address. Modified clicks open the link as usual.
 - Below a container width of 36rem the list folds into a native `<details>` "On this page" above the article. The fold is a container query, so it follows the space the component has, not the window.
 - Accessibility: a `nav` labelled with `label`, nested ordered lists, and `aria-current="location"` on the current link. The current entry also changes weight and gets a highlight with an accent edge, so it does not rely on colour.

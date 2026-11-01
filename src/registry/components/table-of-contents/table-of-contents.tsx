@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
@@ -29,7 +29,10 @@ interface TocSection extends TocHeading {
   children: TocHeading[];
 }
 
-/** Share of the scrolling area, from its top, that a heading must pass to become current. */
+/**
+ * Share of the scrolling area, from its top, that a heading must pass to become current. Over the last screen of
+ * scrolling the line slides down to the bottom, so the headings of a short last section still become current in turn.
+ */
 const LINE = 0.2;
 
 /**
@@ -146,6 +149,7 @@ export function TableOfContents({
 }: TableOfContentsProps) {
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState<string | null>(headings[0]?.id ?? null);
+  const pinned = useRef(false);
   const sections = toSections(headings);
 
   useEffect(() => {
@@ -156,9 +160,15 @@ export function TableOfContents({
     const first = targets[0];
     if (!first) return undefined;
     const pick = () => {
-      const line = container
-        ? container.getBoundingClientRect().top + container.clientHeight * LINE
-        : window.innerHeight * LINE;
+      if (pinned.current) return;
+      const top = container ? container.getBoundingClientRect().top : 0;
+      const height = container ? container.clientHeight : window.innerHeight;
+      const remaining = container
+        ? container.scrollHeight - container.clientHeight - container.scrollTop
+        : document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      const reach = (1 - LINE) * height;
+      const share = LINE + (1 - LINE) * Math.max(0, 1 - Math.max(0, remaining) / reach);
+      const line = top + height * share;
       let best = first;
       for (const target of targets) {
         if (target.getBoundingClientRect().top - line > 0.5) break;
@@ -166,12 +176,22 @@ export function TableOfContents({
       }
       setCurrent(best.id);
     };
+    // A clicked entry stays current until the reader scrolls on their own: near the end its heading cannot reach the line.
+    const release = () => {
+      pinned.current = false;
+    };
     pick();
     const source: HTMLElement | Window = container ?? window;
     source.addEventListener("scroll", pick, { passive: true });
+    source.addEventListener("wheel", release, { passive: true });
+    source.addEventListener("touchmove", release, { passive: true });
+    window.addEventListener("keydown", release);
     window.addEventListener("resize", pick);
     return () => {
       source.removeEventListener("scroll", pick);
+      source.removeEventListener("wheel", release);
+      source.removeEventListener("touchmove", release);
+      window.removeEventListener("keydown", release);
       window.removeEventListener("resize", pick);
     };
   }, [headings, scrollContainer]);
@@ -183,6 +203,8 @@ export function TableOfContents({
     const target = findHeading(id, container);
     if (!target) return;
     event.preventDefault();
+    pinned.current = true;
+    setCurrent(id);
     const behavior = reduced ? "auto" : "smooth";
     const offset = target.getBoundingClientRect().top;
     if (container) {

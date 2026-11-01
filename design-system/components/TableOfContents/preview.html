@@ -66,9 +66,6 @@
       .ax-lede {
         color: var(--ink-3) !important;
       }
-      .ax-end {
-        height: 150px;
-      }
     </style>
   </head>
   <body>
@@ -125,7 +122,6 @@
                 h("p", null, copy[heading.id]),
               );
             }),
-            h("div", { className: "ax-end", "aria-hidden": "true" }),
           ),
         );
       }
@@ -159,7 +155,6 @@
             ),
             h("h2", null, "From the CLI and for agents"),
             h("p", null, "Agents list unresolved threads, reply and resolve them over MCP and the CLI."),
-            h("div", { className: "ax-end", "aria-hidden": "true" }),
           ),
         );
       }
