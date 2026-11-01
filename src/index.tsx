@@ -80,6 +80,7 @@ export { UsageMeter } from "./registry/components/usage-meter/usage-meter";
 export { OnboardingChecklist } from "./registry/components/onboarding-checklist/onboarding-checklist";
 export { ImageCompare } from "./registry/components/image-compare/image-compare";
 export { Carousel } from "./registry/components/carousel/carousel";
+export { PhotoPrints } from "./registry/components/photo-prints/photo-prints";
 export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";

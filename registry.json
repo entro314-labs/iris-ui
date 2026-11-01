@@ -1283,6 +1283,21 @@
       "dir": "src/registry/components/carousel"
     },
     {
+      "name": "photo-prints",
+      "type": "registry:ui",
+      "title": "Photo prints",
+      "description": "Two or three pictures shown as tilted prints on a desk, which settle in on view and straighten a little on hover.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "PhotoPrints",
+        "tags": ["image", "photo", "gallery"]
+      },
+      "dir": "src/registry/components/photo-prints"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",

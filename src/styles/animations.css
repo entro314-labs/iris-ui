@@ -1034,3 +1034,15 @@
 @theme {
   --animate-section-header-settle: section-header-settle 0.8s var(--ease-enter) 2.4s forwards;
 }
+
+/* ── photo-prints ── */
+/* The fallback for server rendered prints whose scripts are late: it settles each print at its own tilt after 2.4s. */
+@keyframes photo-prints-settle {
+  to {
+    opacity: 1;
+    transform: rotate(var(--print-tilt, 0deg));
+  }
+}
+@theme {
+  --animate-photo-prints-settle: photo-prints-settle 0.6s var(--ease-enter) 2.4s forwards;
+}
