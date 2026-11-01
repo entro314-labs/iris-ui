@@ -36,7 +36,7 @@ h(StatusButton, { type: "submit", status: pending ? "loading" : state?.ok ? "suc
 
 ## Notes
 
-- Built on `Button`: its spinner shows while loading, its label swap brings in the check, and its width follows the content on a spring.
+- Built on `Button`: its spinner shows while loading and its label swap brings in the check. While busy the button holds the width it had when pressed, so a shorter spinner or check never moves what sits beside it; a longer success label still widens it.
 - Loading and success keep the button focusable (`aria-disabled`, `aria-busy` while loading) and ignore presses; `data-status` is exposed for styling.
 - A visually hidden live region announces "Working", then the success label or "Done".
 - Reduced motion turns the swaps into fades and holds the spinner still, as `Button` does.
