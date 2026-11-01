@@ -2149,6 +2149,20 @@
       "dir": "src/registry/blocks/cta-section"
     },
     {
+      "name": "feature-bento",
+      "type": "registry:block",
+      "title": "Feature bento",
+      "description": "A feature grid of cards in large, wide, tall and small spans, each with a visual built from components, that collapses to one column on phones.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "FeatureBento"
+      },
+      "dir": "src/registry/blocks/feature-bento"
+    },
+    {
       "name": "newsletter-signup",
       "type": "registry:block",
       "title": "Newsletter signup",

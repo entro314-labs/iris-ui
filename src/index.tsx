@@ -162,6 +162,7 @@ export { BlogGrid, BlogGridBlock } from "./registry/blocks/blog-grid/blog-grid";
 export { ComparisonTable, ComparisonTableBlock } from "./registry/blocks/comparison-table/comparison-table";
 export { StatsBand, StatsBandBlock } from "./registry/blocks/stats-band/stats-band";
 export { CtaSection, CtaSectionBlock } from "./registry/blocks/cta-section/cta-section";
+export { FeatureBento } from "./registry/blocks/feature-bento/feature-bento";
 export { NewsletterSignup, NewsletterSignupBlock } from "./registry/blocks/newsletter-signup/newsletter-signup";
 export { Chip } from "./registry/components/chip/chip";
 export { Monogram, EntityChip } from "./registry/components/entity-chip/entity-chip";
