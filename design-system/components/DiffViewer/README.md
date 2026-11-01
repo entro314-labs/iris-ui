@@ -6,7 +6,7 @@ A unified diff of two texts, with unchanged lines folded away, a `+N −M` count
 
 - Showing what an edit does to a document or file: a proposed agent write, a version in a history, two versions that collided.
 - Letting someone take part of a change: with `selectable`, each changed run is a toggle, and `applyHunks` rebuilds the text from the kept ones.
-- Use `CodeBlock` with `diff` for a short, hand-written code diff that people read and copy, with syntax colouring and word-level highlights you supply. Use DiffViewer when you have two texts (or a computed diff) and want it computed, folded and, if needed, picked apart. Both share the same row look.
+- Use `CodeBlock` with `diff` for a short, hand-written code diff that people read and copy, with syntax colouring and word-level highlights you supply. Use DiffViewer when you have two texts (or a computed diff) and want it computed, word highlights included, folded and, if needed, picked apart. Both share the same row look and word highlight.
 - Use `DiffTable` for changes to table rows rather than lines of text.
 
 ## Usage
@@ -37,11 +37,11 @@ const body = applyHunks(onDisk, hunks, kept);
 | `maxHeight`         | `number \| string`                                                                            | —                      | Height at which the lines scroll inside the frame.                                             |
 | `labels`            | `Partial<{ hint; unchanged(count); hide(count); change(index, total); empty }>`               | English                | Text the viewer shows.                                                                         |
 
-Pure helpers, also on `window.Iris`: `lineDiff(before, after)` (line-level LCS diff), `diffHunks(lines)` (the changed runs, each with its place in the old text and its removed and added lines), `diffStat(lines)` (`{ added, removed }`) and `applyHunks(before, hunks, kept)` (the old text with only the kept hunks applied: all kept gives `after`, none gives `before`).
+Pure helpers, also on `window.Iris`: `lineDiff(before, after)` (line-level LCS diff), `diffHunks(lines)` (the changed runs, each with its place in the old text and its removed and added lines), `diffStat(lines)` (`{ added, removed }`), `wordDiff(before, after)` (the pieces of a changed line and its replacement, or null when they share less than a third of their words) and `applyHunks(before, hunks, kept)` (the old text with only the kept hunks applied: all kept gives `after`, none gives `before`).
 
 ## Notes
 
 - Accessibility: the frame is a labelled `section`; the count reads "N added, M removed". Changed lines carry hidden "Added:" and "Removed:" prefixes, and removals have a hatched bar, so a change reads without colour. Each toggle is a `button` with `aria-pressed` (pressed means kept), named "Change 2 of 3." followed by its lines. A left-out change dims, loses its tick and strikes through its added lines. Folds are buttons with `aria-expanded`. A diff capped by `maxHeight` is focusable so the keyboard can scroll it.
 - Motion: an opened fold grows to its height and the tick pops in and out; both are instant under reduced motion.
-- Unified view only. The diff is line by line: a changed word marks its whole line. Long lines wrap.
+- Unified view only. Within each change, the n-th removed line is compared word by word with the n-th added line, and the words that differ are highlighted; lines that share less than a third of their words keep only the row tint. A left-out change drops its word highlights. Long lines wrap.
 - Reads `--green`, `--green-tint`, `--red`, `--red-tint`, `--accent`, `--ink-*`, `--line` and `--line-soft`.

@@ -5,6 +5,7 @@ import { Check, FileText } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { diffPieceClass, type CodePiece } from "../code-block/code-block";
 
 /** One line of a unified diff: unchanged (`ctx`), added or removed, with its line number on each side. */
 export interface DiffLine {
@@ -143,6 +144,89 @@ export function applyHunks(before: string, hunks: readonly DiffHunk[], kept: Ite
   return out.join("\n");
 }
 
+/** Words, runs of spaces and single punctuation marks: the units a changed line is compared in. */
+const tokens = (line: string) => line.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu) ?? [];
+
+/** How many of a line's tokens are words rather than spaces. */
+const wordCount = (list: readonly string[]) => list.filter((token) => token.trim()).length;
+
+/** Spaces between two changed words belong to the change, so the highlight does not break at every gap. */
+const bridge = (list: readonly CodePiece[], change: "add" | "del"): CodePiece[] =>
+  list.map((part, k) =>
+    !part.change && !part.text.trim() && list[k - 1]?.change === change && list[k + 1]?.change === change
+      ? { ...part, change }
+      : part,
+  );
+
+/** Joins tokens into pieces, merging neighbours that share a change, so a highlight spans a phrase rather than each word. */
+function piecesOf(parts: readonly CodePiece[]): CodePiece[] {
+  const out: CodePiece[] = [];
+  for (const part of parts) {
+    const last = out.at(-1);
+    if (last && last.change === part.change) last.text += part.text;
+    else out.push({ ...part });
+  }
+  return out;
+}
+
+/**
+ * A word-level diff of one removed line against the added line that replaced it: both lines split into pieces, with the
+ * words only one side has marked `del` or `add`. Returns null when the lines share less than a third of their words,
+ * because highlighting nearly everything says less than the line tints already do.
+ */
+export function wordDiff(before: string, after: string): { removed: CodePiece[]; added: CodePiece[] } | null {
+  const a = tokens(before);
+  const b = tokens(after);
+  const lcs = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i -= 1) {
+    for (let j = b.length - 1; j >= 0; j -= 1) {
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+    }
+  }
+  const shared: string[] = [];
+  const removed: CodePiece[] = [];
+  const added: CodePiece[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      shared.push(a[i]);
+      removed.push({ text: a[i] });
+      added.push({ text: b[j] });
+      i += 1;
+      j += 1;
+    } else if (j >= b.length || (i < a.length && lcs[i + 1][j] >= lcs[i][j + 1])) {
+      removed.push({ text: a[i], change: "del" });
+      i += 1;
+    } else {
+      added.push({ text: b[j], change: "add" });
+      j += 1;
+    }
+  }
+  if (wordCount(shared) * 3 < Math.max(wordCount(a), wordCount(b))) return null;
+  return { removed: piecesOf(bridge(removed, "del")), added: piecesOf(bridge(added, "add")) };
+}
+
+/**
+ * Word-level pieces for the changed lines of each hunk, by line index: the n-th removed line of a hunk is compared with
+ * its n-th added line. Lines without a close partner keep their plain text.
+ */
+function wordPieces(lines: readonly DiffLine[], hunks: readonly DiffHunk[]): Map<number, CodePiece[]> {
+  const out = new Map<number, CodePiece[]>();
+  for (const hunk of hunks) {
+    const dels: number[] = [];
+    const adds: number[] = [];
+    for (let k = hunk.start; k < hunk.end; k += 1) (lines[k].type === "del" ? dels : adds).push(k);
+    for (let n = 0; n < Math.min(dels.length, adds.length); n += 1) {
+      const pair = wordDiff(lines[dels[n]].text, lines[adds[n]].text);
+      if (!pair) continue;
+      out.set(dels[n], pair.removed);
+      out.set(adds[n], pair.added);
+    }
+  }
+  return out;
+}
+
 type Segment =
   | { kind: "line"; at: number }
   | { kind: "hunk"; hunk: DiffHunk }
@@ -182,7 +266,17 @@ function segmentsOf(lines: readonly DiffLine[], hunks: readonly DiffHunk[], cont
 const hatch = "repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)";
 const mono = "[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]";
 
-function Row({ line, kept, toggle }: { line: DiffLine; kept: boolean; toggle: boolean }) {
+function Row({
+  line,
+  kept,
+  toggle,
+  pieces,
+}: {
+  line: DiffLine;
+  kept: boolean;
+  toggle: boolean;
+  pieces?: readonly CodePiece[];
+}) {
   const add = line.type === "add";
   const del = line.type === "del";
   const tinted = kept && (add || del);
@@ -217,7 +311,17 @@ function Row({ line, kept, toggle }: { line: DiffLine; kept: boolean; toggle: bo
         )}
       >
         {add || del ? <span className="sr-only">{add ? "Added: " : "Removed: "}</span> : null}
-        {line.text || " "}
+        {pieces && kept
+          ? pieces.map((piece, at) =>
+              piece.change ? (
+                <span key={at} className={diffPieceClass(piece.change)}>
+                  {piece.text}
+                </span>
+              ) : (
+                piece.text
+              ),
+            )
+          : line.text || " "}
       </span>
     </span>
   );
@@ -320,6 +424,7 @@ export function DiffViewer({
   const lines = useMemo(() => given ?? lineDiff(before, after), [given, before, after]);
   const hunks = useMemo(() => diffHunks(lines), [lines]);
   const segments = useMemo(() => segmentsOf(lines, hunks, context), [lines, hunks, context]);
+  const words = useMemo(() => wordPieces(lines, hunks), [lines, hunks]);
   const { added, removed } = useMemo(() => diffStat(lines), [lines]);
   const [leftOut, setLeftOut] = useState<ReadonlySet<number>>(() => new Set());
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
@@ -414,7 +519,9 @@ export function DiffViewer({
           const on = isKept(hunk.index);
           const rows = lines
             .slice(hunk.start, hunk.end)
-            .map((line, k) => <Row key={hunk.start + k} line={line} kept={on} toggle={selectable} />);
+            .map((line, k) => (
+              <Row key={hunk.start + k} line={line} kept={on} toggle={selectable} pieces={words.get(hunk.start + k)} />
+            ));
           if (!selectable) {
             return (
               <div key={`hunk-${hunk.start}`} className={cn(!on && "opacity-55")}>

@@ -131,6 +131,16 @@ function diffSource(rows: DiffRow[]) {
     .join("\n");
 }
 
+/** The word-level highlight on a changed piece of a diff row. Shared with DiffViewer so both diffs mark words alike. */
+export function diffPieceClass(change: "add" | "del") {
+  return cn(
+    "-mx-px rounded-[3px] px-0.5 [box-decoration-break:clone]",
+    change === "add"
+      ? "bg-[color-mix(in_srgb,var(--green)_18%,transparent)]"
+      : "bg-[color-mix(in_srgb,var(--red)_18%,transparent)]",
+  );
+}
+
 /** A unified diff: one gutter (removals keep the old number, everything else shows the new one), a green or hatched red bar and row tint,
  *  and word-level highlights on the pieces that changed. */
 function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
@@ -164,15 +174,7 @@ function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
             <span>
               {row.pieces.map((piece, at) =>
                 piece.change ? (
-                  <span
-                    key={at}
-                    className={cn(
-                      "-mx-px rounded-[3px] px-0.5 [box-decoration-break:clone]",
-                      piece.change === "add"
-                        ? "bg-[color-mix(in_srgb,var(--green)_18%,transparent)]"
-                        : "bg-[color-mix(in_srgb,var(--red)_18%,transparent)]",
-                    )}
-                  >
+                  <span key={at} className={diffPieceClass(piece.change)}>
                     {highlight(piece.text, language)}
                   </span>
                 ) : (
