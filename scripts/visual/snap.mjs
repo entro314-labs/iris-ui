@@ -10,6 +10,10 @@
 // pinned to 2026-10-22 09:41 local time so dates relative to today stay put.
 //
 // Several processes may run this at once: at most two browsers run at a time (lock slots in dist/visual/locks).
+//
+// Baselines are local (dist/ is not committed) and tied to this machine's browser, fonts and OS text rendering: after an
+// update to any of them, text can land a pixel apart with no code change. When a check fails, render an older commit
+// before suspecting the code; if it matches today's render rather than the baseline, retake the baseline.
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
