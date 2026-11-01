@@ -164,6 +164,7 @@ export { NewsletterSignup, NewsletterSignupBlock } from "./registry/blocks/newsl
 export { Chip } from "./registry/components/chip/chip";
 export { Monogram, EntityChip } from "./registry/components/entity-chip/entity-chip";
 export { ProgressRing } from "./registry/components/progress-ring/progress-ring";
+export { LevelBars } from "./registry/components/level-bars/level-bars";
 export { Shimmer } from "./registry/components/shimmer/shimmer";
 export { StatusPill } from "./registry/components/status-pill/status-pill";
 export { StreamText } from "./registry/components/stream-text/stream-text";

@@ -2174,6 +2174,20 @@
       "dir": "src/registry/components/progress-ring"
     },
     {
+      "name": "level-bars",
+      "type": "registry:ui",
+      "title": "Level bars",
+      "description": "A row of rising bars that reads a level on a short, fixed scale, raised one after another as it scrolls into view.",
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "LevelBars"
+      },
+      "dir": "src/registry/components/level-bars"
+    },
+    {
       "name": "shimmer",
       "type": "registry:ui",
       "title": "Shimmer",

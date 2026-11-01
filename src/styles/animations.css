@@ -1011,3 +1011,15 @@
   --animate-page-header-arrived: page-header-arrived 1.8s var(--ease-standard) both;
   --animate-page-header-menu-exit: page-header-menu-exit var(--duration-instant) linear both;
 }
+
+/* ── level-bars ── */
+/* The fallback for server rendered bars whose scripts are late: it raises every bar after 2.4s. */
+@keyframes level-bars-settle {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@theme {
+  --animate-level-bars-settle: level-bars-settle 0.36s var(--ease-enter) 2.4s forwards;
+}
