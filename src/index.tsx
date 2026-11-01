@@ -58,6 +58,7 @@ export { AnimatedCounter } from "./registry/components/animated-counter/animated
 export { ReorderableList } from "./registry/components/reorderable-list/reorderable-list";
 export { TextReveal } from "./registry/components/text-reveal/text-reveal";
 export { InViewTitle } from "./registry/components/in-view-title/in-view-title";
+export { SectionHeader } from "./registry/components/section-header/section-header";
 export { TextMorph } from "./registry/components/text-morph/text-morph";
 export { TextShimmer } from "./registry/components/text-shimmer/text-shimmer";
 export { HoldToConfirm } from "./registry/components/hold-to-confirm/hold-to-confirm";

@@ -1023,3 +1023,14 @@
 @theme {
   --animate-level-bars-settle: level-bars-settle 0.36s var(--ease-enter) 2.4s forwards;
 }
+
+/* ── section-header ── */
+/* The fallback for server rendered marks whose scripts are late: it draws the arc after 2.4s. */
+@keyframes section-header-settle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@theme {
+  --animate-section-header-settle: section-header-settle 0.8s var(--ease-enter) 2.4s forwards;
+}

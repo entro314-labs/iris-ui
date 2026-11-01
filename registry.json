@@ -983,6 +983,21 @@
       "dir": "src/registry/components/in-view-title"
     },
     {
+      "name": "section-header",
+      "type": "registry:ui",
+      "title": "Section header",
+      "description": "A heading unit with a small drawn mark, an index and eyebrow on a hairline, and a display title with its standfirst, for sections or a page.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "SectionHeader",
+        "tags": ["heading", "eyebrow", "section"]
+      },
+      "dir": "src/registry/components/section-header"
+    },
+    {
       "name": "text-morph",
       "type": "registry:ui",
       "title": "Text morph",
