@@ -1265,7 +1265,9 @@
         "kind": "component",
         "group": "Inputs",
         "export": "ElasticSlider",
-        "tags": ["inputs", "new"]
+        "tags": ["inputs", "new"],
+        "status": "updated",
+        "changes": "Takes magnetic: without marks, the thumb pulls to the nearest tenth of the range. Detent taps now reach iPhones too, through the haptic helper."
       },
       "dir": "src/registry/components/elastic-slider"
     },

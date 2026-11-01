@@ -22,6 +22,7 @@ import {
   type MotionStyle,
 } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
+import { haptic } from "@/lib/haptic";
 import { cn } from "@/lib/utils";
 
 export interface ElasticSliderMark {
@@ -44,6 +45,8 @@ export interface ElasticSliderProps {
   largeStep?: number;
   /** Detents. A dragged thumb clicks into each one and holds for a few pixels before letting go. Labels print under the track. */
   marks?: (number | ElasticSliderMark)[];
+  /** Without marks: pulls the thumb to the nearest tenth of the range when it passes within a few pixels, with no ticks drawn. */
+  magnetic?: boolean;
   /** Formats the readout, the bubble, and the spoken value. */
   format?: (value: number) => string;
   /** Show the value beside the label. The bubble over the thumb still appears while dragging or using keys. */
@@ -126,6 +129,7 @@ export function ElasticSlider({
   step: stepProp = 1,
   largeStep,
   marks,
+  magnetic = false,
   format,
   showValue = true,
   startIcon,
@@ -220,10 +224,10 @@ export function ElasticSlider({
   useEffect(() => () => window.clearTimeout(lingerTimer.current), []);
 
   /** A detent answers with a small pop of its tick and, where the device supports it, a short tap of vibration. */
-  function pulse(mark: number, haptic: boolean) {
+  function pulse(mark: number, touch: boolean) {
     const node = tickRefs.current.get(mark);
     if (node && !reduced) animate(node, { scale: [1, 2.1, 1] }, { duration: 0.34, ease: enterEase });
-    if (haptic && typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(6);
+    if (touch) haptic(6);
   }
   /** Moves the thumb to a new resting spot through a spring on the catch-up offset, so the jump reads as travel. */
   function glide(placed: number) {
@@ -236,13 +240,20 @@ export function ElasticSlider({
     lag.jump(from - placed);
     animate(lag, 0, thumbSpring);
   }
+  // Marks are the detents; a magnetic slider without marks uses the tenths of its range instead.
+  const detents =
+    markList.length > 0
+      ? markList.map((mark) => mark.value)
+      : magnetic
+        ? Array.from({ length: 11 }, (_, k) => snap(min + (k / 10) * span))
+        : [];
   const detentAt = (percent: number) => {
     let best: number | null = null,
       gap = DETENT_PX + 1;
-    for (const mark of markList) {
-      const distance = Math.abs(((percent - pct(mark.value)) / 100) * width.current);
+    for (const detent of detents) {
+      const distance = Math.abs(((percent - pct(detent)) / 100) * width.current);
       if (distance <= DETENT_PX && distance < gap) {
-        best = mark.value;
+        best = detent;
         gap = distance;
       }
     }
