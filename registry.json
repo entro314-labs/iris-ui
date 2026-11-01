@@ -1475,6 +1475,20 @@
       "dir": "src/registry/components/diff-viewer"
     },
     {
+      "name": "version-history",
+      "type": "registry:ui",
+      "title": "Version history",
+      "description": "The saved versions of a document, newest first, each with its author, time, message and +N −M, opening into its diff and restorable after a confirm.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "VersionHistory"
+      },
+      "dir": "src/registry/components/version-history"
+    },
+    {
       "name": "user-menu",
       "type": "registry:ui",
       "title": "User menu",

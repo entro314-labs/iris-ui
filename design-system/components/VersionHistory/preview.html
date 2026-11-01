@@ -1,0 +1,119 @@
+<!-- @dsCard group="Data display" height=604 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>VersionHistory — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        width: 600px;
+        max-width: 100%;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var NOW = Date.UTC(2026, 9, 22, 9, 41);
+      var min = 60000,
+        hour = 60 * min,
+        day = 24 * hour;
+      var head = ["# Search", "", "Status: draft · Owner: stelios", "", "## Goal"];
+      var v1 = head.concat(["TBD", "", "## Scope", "- Title and path match"]).join("\n");
+      var v2 = head
+        .concat([
+          "Find any page, task or decision from the command palette.",
+          "",
+          "## Scope",
+          "- Title and path match, ranked by recency",
+          "- Filters for type and status",
+        ])
+        .join("\n");
+      var v3 =
+        v2 +
+        "\n" +
+        [
+          "- Results in under 200 ms for 5,000 documents",
+          "",
+          "## Out of scope",
+          "- Semantic search",
+          "- Search inside attachments",
+        ].join("\n");
+      var v4 = v3
+        .replace("- Filters for type", "- Body text match with highlighted snippets\n- Filters for type")
+        .replace("200 ms for 5,000", "150 ms for 10,000")
+        .replace("- Semantic search\n", "");
+      var versions = [
+        {
+          id: "v4",
+          actor: "claude-code@agent",
+          at: NOW - 12 * min,
+          message: "Add body text match and raise the target to 10,000 documents",
+          before: v3,
+          after: v4,
+        },
+        {
+          id: "v3",
+          actor: "Stelios Antoniou",
+          at: NOW - 3 * hour,
+          message: "Set a latency target and list what is out of scope",
+          before: v2,
+          after: v3,
+        },
+        {
+          id: "v2",
+          actor: "Katerina Vlachou",
+          at: NOW - day - 2 * hour,
+          message: "Write the goal and scope",
+          before: v1,
+          after: v2,
+        },
+        {
+          id: "v1",
+          actor: "docs-bot@agent",
+          at: NOW - 4 * day,
+          message: "Create Search from the spec template",
+          before: "",
+          after: v1,
+        },
+      ];
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-col" },
+          h("span", { className: "ax-label" }, "notdocs “Search” spec · one version open"),
+          h(A.VersionHistory, {
+            versions: versions,
+            now: NOW,
+            path: "docs/specs/search.md",
+            defaultExpanded: ["v3"],
+            onRestore: function () {
+              return new Promise(function (resolve) {
+                setTimeout(resolve, 900);
+              });
+            },
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>
