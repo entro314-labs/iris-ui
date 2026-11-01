@@ -298,6 +298,22 @@
       "dir": "src/registry/components/copy-button"
     },
     {
+      "name": "share-menu",
+      "type": "registry:ui",
+      "title": "Share menu",
+      "description": "A share button whose menu copies the link, posts it to X or LinkedIn, or opens the device's share sheet.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "ShareMenu",
+        "tags": ["action", "share", "social"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/share-menu"
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",

@@ -1,0 +1,75 @@
+<!-- @dsCard group="Actions" height=200 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ShareMenu — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-post {
+        box-sizing: border-box;
+        max-width: 560px;
+        padding: 18px 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 0 8px;
+        font: 500 12px/1.4 var(--font-body);
+        color: var(--ink-3);
+      }
+      .ax-post h2 {
+        margin: 0 0 6px;
+        font: 600 17px/1.35 var(--font-display);
+        color: var(--ink);
+      }
+      .ax-post p {
+        margin: 0;
+        font: 400 13.5px/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      // A changelog post on the notdocs site, shared from the row above its title.
+      function Demo() {
+        return h(
+          "article",
+          { className: "ax-post" },
+          h(
+            "div",
+            { className: "ax-meta" },
+            h("span", null, "notdocs changelog · 28 October"),
+            h(A.ShareMenu, {
+              title: "Comments live in the repository",
+              url: "/changelog/comments-in-the-repository",
+              label: "Share this post",
+            }),
+          ),
+          h("h2", null, "Comments live in the repository"),
+          h(
+            "p",
+            null,
+            "Threads are files in .notdocs/comments/, committed like everything else, and agents reply to them over MCP.",
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

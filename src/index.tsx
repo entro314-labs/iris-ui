@@ -8,6 +8,7 @@ export { DropdownMenu } from "./registry/components/dropdown-menu/dropdown-menu"
 export { contextMenuExampleItems } from "./registry/components/context-menu/context-menu";
 export { ContextMenu } from "./registry/components/context-menu/context-menu";
 export { CopyButton } from "./registry/components/copy-button/copy-button";
+export { ShareMenu } from "./registry/components/share-menu/share-menu";
 export { useDrawerItem } from "./registry/components/drawer/drawer";
 export { Drawer, DrawerTrigger, DrawerClose, DrawerContent } from "./registry/components/drawer/drawer";
 export { ThemeSwitch } from "./registry/components/theme-switch/theme-switch";
