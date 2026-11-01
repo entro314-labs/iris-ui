@@ -10,6 +10,7 @@
 - Docs sidebar on the catalogue, component pages and brand book: every component by group, the blocks and the brand book's sections, with a filter; a drawer on narrow screens.
 - The brand book shows its tokens: colour swatches in both themes with WCAG contrast, type specimens, the spacing and control-height scales, radii, pills in use, shadows in both themes, easing curves and durations you can run, focus rings and the icon sizes.
 - Visual regression checks for every component card (`pnpm visual:baseline`, `pnpm visual:check`).
+- New and Updated badges: items marked in `registry.json` (`meta.status`, with `meta.changes` for what changed) show a badge in the sidebar, the catalogue and on their page. The catalogue opens with What's new (new items, then updated ones with what changed), a row of section links with counts and a line under each group, and moves the install guide to its end. Component pages show what changed and link to the previous and next item in their group. The landing page's announcements count the new items, and a Just added section shows four of them live with a link to every one.
 - `LevelBars`: a row of rising bars that reads a level on a short, fixed scale, raised one after another as it scrolls into view.
 - `LevelDial`: a semicircle dial for picking a level on a short named scale. The needle sweeps to your choice, the level buttons are a keyboard-operable radio group, and content for each level crossfades in below.
 - `SignalLine`: a decorative waveform with a gradient stroke, soft glow and faded fill that draws itself once and then breathes, for use behind a heading or as a thin separator.
@@ -60,6 +61,7 @@
 - `AnnouncementBar` and `FaqSection` hydrate without mismatches when the visitor prefers reduced motion.
 - `SlotText` measures each character again once web fonts finish loading; reels measured in the fallback font kept its wider spacing.
 - `TaskRows` lands on its settled state at once when the visitor prefers reduced motion, instead of playing the status run on timers.
+- `AnimatedCounter` with `animateOnView` shows its value at once when the visitor prefers reduced motion; it showed zeros until it scrolled into view.
 - `StreamText` shows its whole text at once when the visitor prefers reduced motion, and still reports progress and done, so `SelectionActions` reaches its Keep and Discard step without the character stream.
 
 ### Removed
