@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────
@@ -12,17 +13,20 @@ import { cn } from "@/lib/utils";
  *  3900ms   row 1 collapses; row 2 flips to Failed + retry
  *  5300ms   row 2 resolves to Completed
  * The status run completes once; task details stay clickable.
+ * With reduced motion the run lands on its settled state at once.
  * ───────────────────────────────────────────────────────── */
 
 const TICKS = [600, 900, 2400, 1400, 2400, 600];
 
 function useTick(intervals: number[]) {
   const [tick, setTick] = useState(0);
+  const reduced = !!useReducedMotion();
   useEffect(() => {
-    if (tick >= intervals.length - 1) return;
-    const t = setTimeout(() => setTick((x) => x + 1), intervals[tick]);
+    const last = intervals.length - 1;
+    if (tick >= last) return;
+    const t = setTimeout(() => setTick(reduced ? last : tick + 1), reduced ? 0 : intervals[tick]);
     return () => clearTimeout(t);
-  }, [tick, intervals]);
+  }, [tick, intervals, reduced]);
   return tick;
 }
 
