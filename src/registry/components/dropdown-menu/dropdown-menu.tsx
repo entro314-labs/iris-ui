@@ -20,6 +20,8 @@ export interface DropdownMenuProps {
   label: string;
   items: DropdownItem[];
   icon?: ReactNode;
+  /** Show only `icon` on a small round trigger; `label` becomes its accessible name. For a row's own menu, where a text trigger is too heavy. */
+  iconOnly?: boolean;
 }
 
 type Highlight = { top: number; height: number; danger: boolean; glide: boolean };
@@ -32,6 +34,9 @@ const triggerClass =
    the exit animation ends, so a no-op keyframe (dropdown-menu-exit) times the exit while the transition does the visual work. */
 const menuClass =
   "group/menu relative z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(12rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:[transform:translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-dropdown-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]";
+/** The icon-only trigger: a borderless circle that shows its surface only on hover, focus or while open. */
+const iconOnlyClass =
+  "size-7 min-h-7 justify-center gap-0 border-transparent bg-transparent px-0 hover:border-transparent hover:shadow-none active:border-transparent data-[state=open]:border-transparent";
 const itemClass =
   "relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-ink outline-none [transition:color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] focus-visible:outline-none data-disabled:cursor-default data-disabled:opacity-45 group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:[transform:translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none";
 
@@ -94,7 +99,7 @@ function TriggerLabel({ text }: { text: string }) {
   );
 }
 
-export function DropdownMenu({ label, items, icon }: DropdownMenuProps) {
+export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownMenuProps) {
   const reduced = useReducedMotion();
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const pointer = useRef(false);
@@ -122,19 +127,25 @@ export function DropdownMenu({ label, items, icon }: DropdownMenuProps) {
         }
       }}
     >
-      <DropdownPrimitive.Trigger className={triggerClass} type="button">
+      <DropdownPrimitive.Trigger
+        className={cn(triggerClass, iconOnly && iconOnlyClass)}
+        type="button"
+        aria-label={iconOnly ? label : undefined}
+      >
         {icon && (
           <span className="inline-flex flex-none text-ink-2" aria-hidden="true">
             {icon}
           </span>
         )}
-        <TriggerLabel text={label} />
-        <ChevronDown
-          className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-data-[state=open]/trig:[transform:rotate(180deg)] motion-reduce:transition-none"
-          size={15}
-          strokeWidth={1.8}
-          aria-hidden="true"
-        />
+        {!iconOnly && <TriggerLabel text={label} />}
+        {!iconOnly && (
+          <ChevronDown
+            className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-data-[state=open]/trig:[transform:rotate(180deg)] motion-reduce:transition-none"
+            size={15}
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+        )}
       </DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal>
         <DropdownPrimitive.Content

@@ -27,11 +27,12 @@ const { DropdownMenu } = window.Iris;
 
 ## Props
 
-| Prop    | Type             | Default | Description                                                                                                                               |
-| ------- | ---------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` | `string`         | —       | Trigger text (required). When it changes, the new label rises in and the trigger width springs to fit.                                    |
-| `items` | `DropdownItem[]` | —       | Required: `{ label, onSelect?, disabled?, icon?, destructive?, separatorBefore? }`. `label` is also the React key, so keep labels unique. |
-| `icon`  | `ReactNode`      | —       | Optional icon before the trigger label.                                                                                                   |
+| Prop       | Type             | Default | Description                                                                                                                               |
+| ---------- | ---------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`    | `string`         | —       | Trigger text (required). When it changes, the new label rises in and the trigger width springs to fit.                                    |
+| `items`    | `DropdownItem[]` | —       | Required: `{ label, onSelect?, disabled?, icon?, destructive?, separatorBefore? }`. `label` is also the React key, so keep labels unique. |
+| `icon`     | `ReactNode`      | —       | Optional icon before the trigger label.                                                                                                   |
+| `iconOnly` | `boolean`        | `false` | Show only `icon` on a small round trigger, with `label` as its accessible name. For a row's own menu.                                     |
 
 ## Notes
 
