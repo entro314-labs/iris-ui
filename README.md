@@ -47,6 +47,7 @@ pnpm bundle              # window.Iris bundle → design-system/components/
 2. Add an item to `registry.json` with its `dir`, `registryDependencies: ["foundation"]`, `meta.group` and `meta.export`. Dependencies on other items and npm packages are derived from the imports; `pnpm registry` fails on an import that no item owns.
 3. Write its card in `design-system/components/<Name>/` following `docs/card-brief.md`, with demo content from `docs/demo-world.md`.
 4. Take a baseline with `pnpm visual:baseline <Name>` once it looks right, so later changes can be checked against it.
+5. Mark it `"status": "new"` in its `meta` so the site shows a New badge, the catalogue's What's new and the landing page's Just added list it. When you change an existing item for its users, mark it `"status": "updated"` with `"changes"`: one sentence on what changed. Remove both when you cut a release.
 
 ## Deploy
 

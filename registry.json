@@ -243,7 +243,9 @@
         "kind": "component",
         "group": "Actions",
         "export": "DropdownMenu",
-        "tags": ["menu", "action"]
+        "tags": ["menu", "action"],
+        "status": "updated",
+        "changes": "Takes iconOnly for a small round icon trigger, for a row's own menu."
       },
       "dir": "src/registry/components/dropdown-menu"
     },
@@ -318,7 +320,9 @@
         "kind": "component",
         "group": "Data display",
         "export": "Avatar",
-        "tags": ["identity", "people"]
+        "tags": ["identity", "people"],
+        "status": "updated",
+        "changes": "Takes agent: a coding agent shows as a square avatar named as an agent."
       },
       "dir": "src/registry/components/avatar"
     },
@@ -333,7 +337,9 @@
         "kind": "component",
         "group": "Data display",
         "export": "AvatarGroup",
-        "tags": ["identity", "people"]
+        "tags": ["identity", "people"],
+        "status": "updated",
+        "changes": "Members take agent: agents show as square avatars, named as agents in the label and tip."
       },
       "dir": "src/registry/components/avatar-group"
     },
@@ -512,7 +518,8 @@
       "meta": {
         "kind": "component",
         "group": "Inputs",
-        "export": "CaptureBuckets"
+        "export": "CaptureBuckets",
+        "status": "new"
       },
       "dir": "src/registry/components/capture-buckets"
     },
@@ -572,7 +579,8 @@
         "kind": "component",
         "group": "Inputs",
         "export": "LevelDial",
-        "tags": ["input", "choice", "motion"]
+        "tags": ["input", "choice", "motion"],
+        "status": "new"
       },
       "dir": "src/registry/components/level-dial"
     },
@@ -737,7 +745,8 @@
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "TableOfContents",
-        "tags": ["toc", "scrollspy", "navigation", "new"]
+        "tags": ["toc", "scrollspy", "navigation", "new"],
+        "status": "new"
       },
       "dir": "src/registry/components/table-of-contents"
     },
@@ -812,7 +821,8 @@
         "kind": "component",
         "group": "Feedback",
         "export": "RouteProgress",
-        "tags": ["navigation", "loading", "status"]
+        "tags": ["navigation", "loading", "status"],
+        "status": "new"
       },
       "dir": "src/registry/components/route-progress"
     },
@@ -961,7 +971,8 @@
       "meta": {
         "kind": "component",
         "group": "Data display",
-        "export": "KanbanBoard"
+        "export": "KanbanBoard",
+        "status": "new"
       },
       "dir": "src/registry/components/kanban-board"
     },
@@ -975,7 +986,8 @@
       "meta": {
         "kind": "component",
         "group": "Data display",
-        "export": "EventCalendar"
+        "export": "EventCalendar",
+        "status": "new"
       },
       "dir": "src/registry/components/event-calendar"
     },
@@ -1019,7 +1031,8 @@
       "meta": {
         "kind": "component",
         "group": "Data display",
-        "export": "CompatibilityScore"
+        "export": "CompatibilityScore",
+        "status": "new"
       },
       "dir": "src/registry/components/compatibility-score"
     },
@@ -1034,7 +1047,9 @@
         "kind": "component",
         "group": "Data display",
         "export": "AnimatedCounter",
-        "tags": ["data", "motion"]
+        "tags": ["data", "motion"],
+        "status": "updated",
+        "changes": "Fixed: with reduced motion the value shows at once instead of zeros until it scrolls into view."
       },
       "dir": "src/registry/components/animated-counter"
     },
@@ -1094,7 +1109,8 @@
         "kind": "component",
         "group": "Text & motion",
         "export": "SectionHeader",
-        "tags": ["heading", "eyebrow", "section"]
+        "tags": ["heading", "eyebrow", "section"],
+        "status": "new"
       },
       "dir": "src/registry/components/section-header"
     },
@@ -1139,7 +1155,8 @@
         "kind": "component",
         "group": "Text & motion",
         "export": "SignalLine",
-        "tags": ["decoration", "motion", "svg"]
+        "tags": ["decoration", "motion", "svg"],
+        "status": "new"
       },
       "dir": "src/registry/components/signal-line"
     },
@@ -1154,7 +1171,8 @@
         "kind": "component",
         "group": "Text & motion",
         "export": "WaveDivider",
-        "tags": ["decoration", "motion", "divider"]
+        "tags": ["decoration", "motion", "divider"],
+        "status": "new"
       },
       "dir": "src/registry/components/wave-divider"
     },
@@ -1259,7 +1277,8 @@
         "kind": "component",
         "group": "Inputs",
         "export": "PropertyPanel",
-        "tags": ["properties", "frontmatter", "metadata", "new"]
+        "tags": ["properties", "frontmatter", "metadata", "new"],
+        "status": "new"
       },
       "dir": "src/registry/components/property-panel"
     },
@@ -1439,7 +1458,8 @@
         "kind": "component",
         "group": "Data display",
         "export": "PhotoPrints",
-        "tags": ["image", "photo", "gallery"]
+        "tags": ["image", "photo", "gallery"],
+        "status": "new"
       },
       "dir": "src/registry/components/photo-prints"
     },
@@ -1507,13 +1527,14 @@
       "name": "diff-viewer",
       "type": "registry:ui",
       "title": "Diff viewer",
-      "description": "A unified diff of two texts with folded unchanged lines, a +N −M count and optional per-change toggles that keep or leave out each change.",
+      "description": "A unified diff of two texts with folded unchanged lines, a +N \u2212M count and optional per-change toggles that keep or leave out each change.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
-        "export": "DiffViewer"
+        "export": "DiffViewer",
+        "status": "new"
       },
       "dir": "src/registry/components/diff-viewer"
     },
@@ -1521,13 +1542,14 @@
       "name": "version-history",
       "type": "registry:ui",
       "title": "Version history",
-      "description": "The saved versions of a document, newest first, each with its author, time, message and +N −M, opening into its diff and restorable after a confirm.",
+      "description": "The saved versions of a document, newest first, each with its author, time, message and +N \u2212M, opening into its diff and restorable after a confirm.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Data display",
-        "export": "VersionHistory"
+        "export": "VersionHistory",
+        "status": "new"
       },
       "dir": "src/registry/components/version-history"
     },
@@ -1766,7 +1788,8 @@
       "meta": {
         "kind": "component",
         "group": "Charts",
-        "export": "PathDiagram"
+        "export": "PathDiagram",
+        "status": "new"
       },
       "dir": "src/registry/components/path-diagram"
     },
@@ -1840,7 +1863,8 @@
       "meta": {
         "kind": "component",
         "group": "Data display",
-        "export": "Terminal"
+        "export": "Terminal",
+        "status": "new"
       },
       "dir": "src/registry/components/terminal"
     },
@@ -2035,7 +2059,9 @@
         "kind": "component",
         "group": "Text & motion",
         "export": "SlotText",
-        "tags": ["special", "text", "numbers", "new"]
+        "tags": ["special", "text", "numbers", "new"],
+        "status": "updated",
+        "changes": "Fixed: characters are measured again once web fonts load, so digits no longer keep the fallback font's spacing."
       },
       "dir": "src/registry/components/slot-text"
     },
@@ -2317,7 +2343,8 @@
       "meta": {
         "kind": "block",
         "group": "Blocks",
-        "export": "ProjectLedger"
+        "export": "ProjectLedger",
+        "status": "new"
       },
       "dir": "src/registry/blocks/project-ledger"
     },
@@ -2331,7 +2358,8 @@
       "meta": {
         "kind": "block",
         "group": "Blocks",
-        "export": "CollectionViews"
+        "export": "CollectionViews",
+        "status": "new"
       },
       "dir": "src/registry/blocks/collection-views"
     },
@@ -2374,7 +2402,9 @@
         "kind": "block",
         "group": "Blocks",
         "export": "CtaSection",
-        "variants": ["CtaHorizon"]
+        "variants": ["CtaHorizon"],
+        "status": "updated",
+        "changes": "New horizon variant: a closing band that stays dark in both themes, over an arc that draws itself in view."
       },
       "dir": "src/registry/blocks/cta-section"
     },
@@ -2388,7 +2418,8 @@
       "meta": {
         "kind": "block",
         "group": "Blocks",
-        "export": "FeatureBento"
+        "export": "FeatureBento",
+        "status": "new"
       },
       "dir": "src/registry/blocks/feature-bento"
     },
@@ -2431,7 +2462,8 @@
         "kind": "component",
         "group": "Data display",
         "export": "ChipRow",
-        "tags": ["chips", "tags", "overflow"]
+        "tags": ["chips", "tags", "overflow"],
+        "status": "new"
       },
       "dir": "src/registry/components/chip-row"
     },
@@ -2459,7 +2491,9 @@
       "meta": {
         "kind": "component",
         "group": "Feedback",
-        "export": "ProgressRing"
+        "export": "ProgressRing",
+        "status": "updated",
+        "changes": "New indeterminate state: a short arc spins around the step number while work of unknown length runs."
       },
       "dir": "src/registry/components/progress-ring"
     },
@@ -2473,7 +2507,8 @@
       "meta": {
         "kind": "component",
         "group": "Feedback",
-        "export": "LevelBars"
+        "export": "LevelBars",
+        "status": "new"
       },
       "dir": "src/registry/components/level-bars"
     },
@@ -2501,7 +2536,9 @@
       "meta": {
         "kind": "component",
         "group": "Feedback",
-        "export": "StatusPill"
+        "export": "StatusPill",
+        "status": "updated",
+        "changes": "Takes an icon that replaces the dot, so states side by side differ by shape as well as colour."
       },
       "dir": "src/registry/components/status-pill"
     },
@@ -2515,7 +2552,9 @@
       "meta": {
         "kind": "component",
         "group": "Text & motion",
-        "export": "StreamText"
+        "export": "StreamText",
+        "status": "updated",
+        "changes": "Fixed: with reduced motion the whole text shows at once."
       },
       "dir": "src/registry/components/stream-text"
     },
@@ -2551,7 +2590,7 @@
       "name": "agent-screen",
       "type": "registry:component",
       "title": "Agent screen",
-      "description": "Watch an agent's screen — open, teach a task, record.",
+      "description": "Watch an agent's screen \u2014 open, teach a task, record.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -2585,7 +2624,8 @@
       "meta": {
         "kind": "component",
         "group": "AI interface",
-        "export": "ChangeApproval"
+        "export": "ChangeApproval",
+        "status": "new"
       },
       "dir": "src/registry/components/change-approval"
     },
@@ -2599,7 +2639,8 @@
       "meta": {
         "kind": "component",
         "group": "AI interface",
-        "export": "ConflictResolver"
+        "export": "ConflictResolver",
+        "status": "new"
       },
       "dir": "src/registry/components/conflict-resolver"
     },
@@ -2627,7 +2668,9 @@
       "meta": {
         "kind": "component",
         "group": "AI interface",
-        "export": "CodeBlock"
+        "export": "CodeBlock",
+        "status": "updated",
+        "changes": "Exports diffPieceClass, the word highlight DiffViewer shares."
       },
       "dir": "src/registry/components/code-block"
     },
@@ -2767,7 +2810,9 @@
       "meta": {
         "kind": "component",
         "group": "AI interface",
-        "export": "RecommendationCard"
+        "export": "RecommendationCard",
+        "status": "updated",
+        "changes": "Reports the accepted option with onAccept, shows progress with busy, and takes a className."
       },
       "dir": "src/registry/components/recommendation-card"
     },
@@ -2845,13 +2890,15 @@
       "name": "task-rows",
       "type": "registry:component",
       "title": "Task rows",
-      "description": "Live agent task status — running, failed, completed.",
+      "description": "Live agent task status \u2014 running, failed, completed.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "AI interface",
-        "export": "TaskRows"
+        "export": "TaskRows",
+        "status": "updated",
+        "changes": "Fixed: with reduced motion the status run lands on its settled state at once."
       },
       "dir": "src/registry/components/task-rows"
     },
@@ -2859,7 +2906,7 @@
       "name": "thinking-state",
       "type": "registry:component",
       "title": "Thinking",
-      "description": "Expandable traces — steps, reasoning, search, coding.",
+      "description": "Expandable traces \u2014 steps, reasoning, search, coding.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -2894,7 +2941,8 @@
         "kind": "component",
         "group": "AI interface",
         "export": "AgentTrace",
-        "tags": ["agent", "trace", "tools"]
+        "tags": ["agent", "trace", "tools"],
+        "status": "new"
       },
       "dir": "src/registry/components/agent-trace"
     }
