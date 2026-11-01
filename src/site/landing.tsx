@@ -17,7 +17,12 @@ import { LineChart } from "@/registry/components/line-chart/line-chart";
 import { NumberField } from "@/registry/components/number-field/number-field";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { Sparkline } from "@/registry/components/sparkline/sparkline";
+import { CompatibilityScore } from "@/registry/components/compatibility-score/compatibility-score";
+import { DiffViewer } from "@/registry/components/diff-viewer/diff-viewer";
+import { LevelDial } from "@/registry/components/level-dial/level-dial";
+import { Terminal } from "@/registry/components/terminal/terminal";
 import { Footer, Header } from "./chrome";
+import { StatusBadge } from "./status-badge";
 
 /** Layout classes for the landing page. */
 const C = {
@@ -32,13 +37,16 @@ const C = {
   wide: "col-span-2 max-sm:col-span-1",
   stage:
     "box-border flex min-h-[168px] flex-1 items-center justify-center border-b border-line bg-canvas p-5 [&>*]:w-full",
-  cap: "px-4 pt-3.5 pb-4 [&>b]:block [&>b]:text-[13px] [&>b]:leading-[1.4] [&>b]:font-semibold [&>b]:tracking-[-0.01em] [&>b]:text-ink [&>span]:mt-0.5 [&>span]:block [&>span]:text-[12.5px] [&>span]:leading-[1.45] [&>span]:text-ink-2",
+  cap: "px-4 pt-3.5 pb-4 [&_b]:block [&_b]:text-[13px] [&_b]:leading-[1.4] [&_b]:font-semibold [&_b]:tracking-[-0.01em] [&_b]:text-ink [&>span]:mt-0.5 [&>span]:block [&>span]:text-[12.5px] [&>span]:leading-[1.45] [&>span]:text-ink-2",
   center: "flex justify-center",
   row: "flex flex-wrap justify-center gap-2.5",
   panel: "box-border rounded-card bg-surface p-4 shadow-card",
   kicker: "text-[12px] leading-[1.4] font-medium text-ink-2",
   fig: "mt-0.5 mb-2 block font-display text-[26px] leading-[1.1] font-medium tracking-[-0.03em] text-ink tabular-nums",
   counters: "grid grid-cols-3 gap-3 max-sm:grid-cols-1",
+  capRow: "flex items-center gap-2",
+  chips: "mt-5 flex flex-wrap items-center gap-1.5",
+  chip: "inline-flex h-7 items-center rounded-button bg-surface px-3 text-[12.5px] font-medium text-ink-2 no-underline shadow-hairline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none",
   text: "grid grid-cols-[300px_minmax(0,1fr)] items-center gap-10 rounded-window bg-surface p-7 shadow-card max-[900px]:grid-cols-1 max-[900px]:gap-4 max-sm:p-5 [&_h3]:mb-2 [&_h3]:text-[17px] [&_h3]:leading-[1.4] [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-ink [&_p]:mb-5 [&_p]:text-[14px] [&_p]:leading-[1.5] [&_p]:text-ink-2",
   titlebox: "flex min-h-[150px] items-center rounded-card bg-canvas px-8 py-6 max-sm:p-5",
   title: "m-0 font-display text-[56px] leading-[1.05] font-medium tracking-[-0.035em] text-ink max-sm:text-[36px]",
@@ -136,18 +144,28 @@ function Card({
   title,
   caption,
   wide,
+  fresh,
   children,
 }: {
   title: string;
   caption: string;
   wide?: boolean;
+  /** Marks a component that is new in this release. */
+  fresh?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className={wide ? `${C.card} ${C.wide}` : C.card}>
       <div className={C.stage}>{children}</div>
       <div className={C.cap}>
-        <b>{title}</b>
+        {fresh ? (
+          <div className={C.capRow}>
+            <b>{title}</b>
+            <StatusBadge status="new" />
+          </div>
+        ) : (
+          <b>{title}</b>
+        )}
         <span>{caption}</span>
       </div>
     </div>
@@ -264,6 +282,60 @@ function Live() {
   );
 }
 
+/** Nami's levels for the dial, each with how much of a plan it shows. */
+const dialLevels = [
+  { value: "rest", label: "Rest", description: "One of 8 steps. The rest wait for a fuller day." },
+  { value: "low", label: "Low", description: "3 of 8 steps. The rest wait for a fuller day." },
+  { value: "steady", label: "Steady", description: "4 of 8 steps. The rest wait for a fuller day." },
+  { value: "active", label: "Active", description: "6 of 8 steps. The rest wait for a fuller day." },
+  { value: "peak", label: "Peak", description: "All 8 steps, about 22 min." },
+];
+
+/** What is new in this release, as the catalogue counts it. */
+export interface LandingNews {
+  added: { name: string; label: string }[];
+  updated: number;
+}
+
+/** A few of the newest components, live, then every new one as a link. */
+function JustAdded({ news }: { news: LandingNews }) {
+  return (
+    <>
+      <div className={C.grid}>
+        <Card title="Terminal" caption="A transcript that plays once, or a shell for your own commands." wide fresh>
+          <Terminal />
+        </Card>
+        <Card title="Level dial" caption="Pick a level; the needle and the plan follow." fresh>
+          <div className={C.center}>
+            <LevelDial label="Your level today" levels={dialLevels} defaultValue="low" />
+          </div>
+        </Card>
+        <Card
+          title="Diff viewer"
+          caption="Word-level changes, folded context, and changes you can leave out."
+          wide
+          fresh
+        >
+          <DiffViewer title="docs/specs/search.md" selectable maxHeight={260} />
+        </Card>
+        <Card title="Compatibility score" caption="A match score with the weighted factors behind it." fresh>
+          <CompatibilityScore />
+        </Card>
+      </div>
+      <nav aria-label="New in this release" className={C.chips}>
+        {news.added.map((item) => (
+          <Link key={item.name} className={C.chip} href={`/components/${item.name}`}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <Link className={C.more} href="/components#new">
+        See everything new and updated <Arrow />
+      </Link>
+    </>
+  );
+}
+
 const TITLE_VARIANTS = ["blur", "word", "line", "wipe"] as const;
 type TitleVariant = (typeof TITLE_VARIANTS)[number];
 
@@ -289,7 +361,16 @@ function TextDemo() {
 }
 
 /** The Iris UI landing page: the design system's own blocks, wired to the component catalogue and the registry. */
-export function Landing({ count, foundationInstall }: { count: number; foundationInstall: string }) {
+export function Landing({
+  count,
+  foundationInstall,
+  news,
+}: {
+  count: number;
+  foundationInstall: string;
+  news: LandingNews;
+}) {
+  const fresh = `${news.added.length} new components and blocks, ${news.updated} updated`;
   const faq = [
     {
       question: "How do I add a component?",
@@ -322,8 +403,8 @@ export function Landing({ count, foundationInstall }: { count: number; foundatio
         messages={[
           {
             id: "registry",
-            message: `Iris UI: ${count} components and blocks, one token set, installable with shadcn.`,
-            action: { label: "Browse the catalogue", href: "/components" },
+            message: `Iris UI: ${fresh}. ${count} pieces on one token set, installable with shadcn.`,
+            action: { label: "See what's new", href: "/components#new" },
           },
         ]}
       />
@@ -332,7 +413,7 @@ export function Landing({ count, foundationInstall }: { count: number; foundatio
         variant="centered"
         title="The interface kit your AI product can grow into"
         description={`Agent states, data and forms, overlays and full page blocks: ${count} pieces on one calm token set, in light and dark.`}
-        announcement={{ label: "New: shadcn registry", href: "/components#install" }}
+        announcement={{ label: `New: ${news.added.length} components and blocks`, href: "/components#new" }}
         primaryAction={{ label: "Explore components", href: "/components" }}
         secondaryAction={{ label: "Read the brand book", href: "/brand" }}
         install={[{ label: "shadcn", command: foundationInstall }]}
@@ -349,6 +430,15 @@ export function Landing({ count, foundationInstall }: { count: number; foundatio
             Browse all components <Arrow />
           </Link>
         </section>
+        {news.added.length > 0 && (
+          <section className={C.sec}>
+            <SecHead
+              title="Just added"
+              text={`${fresh}. Agent traces, diffs you can pick apart, boards, calendars and more. A few of them, live:`}
+            />
+            <JustAdded news={news} />
+          </section>
+        )}
         <section className={C.sec}>
           <SecHead
             title="Components, then complete blocks"
