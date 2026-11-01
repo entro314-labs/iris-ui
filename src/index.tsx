@@ -46,6 +46,7 @@ export { Alert } from "./registry/components/alert/alert";
 export { default as Toast } from "./registry/components/toast/toast";
 export { Rating } from "./registry/components/rating/rating";
 export { Progress } from "./registry/components/progress/progress";
+export { RouteProgress } from "./registry/components/route-progress/route-progress";
 export { Skeleton } from "./registry/components/skeleton/skeleton";
 export { Badge } from "./registry/components/badge/badge";
 export { Card } from "./registry/components/card/card";

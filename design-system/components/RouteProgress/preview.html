@@ -1,0 +1,243 @@
+<!-- @dsCard group="Feedback" height=316 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>RouteProgress — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-frame {
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+        width: 420px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
+        font: 400 12px/1 var(--font-code);
+        color: var(--ink-3);
+      }
+      .ax-body {
+        display: grid;
+        grid-template-columns: 136px minmax(0, 1fr);
+        min-height: 168px;
+      }
+      .ax-nav {
+        display: grid;
+        align-content: start;
+        gap: 2px;
+        padding: 10px 8px;
+        border-right: 1px solid var(--line-soft);
+      }
+      .ax-link {
+        all: unset;
+        cursor: pointer;
+        padding: 5px 8px;
+        border-radius: var(--radius-control);
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-link:hover {
+        background: var(--hover);
+      }
+      .ax-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .ax-link[aria-current="page"] {
+        background: var(--hover);
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .ax-page {
+        padding: 16px 18px;
+        display: grid;
+        align-content: start;
+        gap: 6px;
+      }
+      .ax-page h3 {
+        margin: 0;
+        font: 600 16px/1.3 var(--font-display);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .ax-page p {
+        margin: 0;
+        font: 400 13px/1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-page small {
+        font: 400 11.5px/1.4 var(--font-code);
+        color: var(--ink-3);
+      }
+      .ax-pending {
+        opacity: 0.6;
+      }
+      .ax-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useRef = React.useRef,
+        useEffect = React.useEffect;
+      var pages = {
+        roadmap: ["Roadmap", "page", "docs/roadmap.md", "What ships this quarter, and what waits."],
+        search: [
+          "Search",
+          "spec · draft",
+          "docs/specs/search.md",
+          "Full-text search across every document on the branch.",
+        ],
+        pricing: [
+          "Seat-based pricing",
+          "decision · accepted",
+          "docs/decisions/seat-based-pricing.md",
+          "Plans are priced per seat, not per project.",
+        ],
+        outage: [
+          "API outage",
+          "postmortem · draft",
+          "docs/postmortems/api-outage.md",
+          "What went wrong on 16 Sep 2026, and what changed after.",
+        ],
+      };
+      function Page(props) {
+        var p = pages[props.at];
+        return h(
+          "div",
+          { className: "ax-frame" },
+          h(A.RouteProgress, { pending: props.pending, position: "absolute" }),
+          h(
+            "div",
+            { className: "ax-bar" },
+            "notdocs.dev/launch-desk/" + p[2].replace(/^docs\//, "").replace(/\.md$/, ""),
+          ),
+          h(
+            "div",
+            { className: "ax-body" },
+            h(
+              "nav",
+              { className: "ax-nav", "aria-label": "Documents" },
+              Object.keys(pages).map(function (key) {
+                return h(
+                  "button",
+                  {
+                    key: key,
+                    type: "button",
+                    className: "ax-link",
+                    "aria-current": key === props.at ? "page" : undefined,
+                    onClick: function () {
+                      if (props.go) props.go(key);
+                    },
+                  },
+                  pages[key][0],
+                );
+              }),
+            ),
+            h(
+              "div",
+              { className: "ax-page" + (props.pending ? " ax-pending" : "") },
+              h("h3", null, p[0]),
+              h("small", null, p[1]),
+              h("p", null, p[3]),
+            ),
+          ),
+        );
+      }
+      function Live() {
+        var a = useState("search"),
+          at = a[0],
+          setAt = a[1];
+        var b = useState(false),
+          pending = b[0],
+          setPending = b[1];
+        var timer = useRef(0);
+        useEffect(function () {
+          return function () {
+            clearTimeout(timer.current);
+          };
+        }, []);
+        // A link press waits 1.6s for the "next page", the way a slow route would.
+        function go(key) {
+          if (key === at) return;
+          clearTimeout(timer.current);
+          setPending(true);
+          timer.current = setTimeout(function () {
+            setAt(key);
+            setPending(false);
+          }, 1600);
+        }
+        return h(
+          "div",
+          { className: "ax-col" },
+          h("span", { className: "ax-label" }, "Pick a document, or hold the bar"),
+          h(Page, { at: at, pending: pending, go: go }),
+          h(
+            "div",
+            { className: "ax-actions" },
+            h(
+              A.Button,
+              {
+                size: "xs",
+                variant: "secondary",
+                onClick: function () {
+                  clearTimeout(timer.current);
+                  setPending(!pending);
+                },
+              },
+              pending ? "Finish loading" : "Start loading",
+            ),
+          ),
+        );
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(Live),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("span", { className: "ax-label" }, "Pending · resting"),
+            h(Page, { at: "pricing", pending: true }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

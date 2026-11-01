@@ -802,6 +802,21 @@
       "dir": "src/registry/components/progress"
     },
     {
+      "name": "route-progress",
+      "type": "registry:ui",
+      "title": "Route progress",
+      "description": "A two-pixel bar at the top of the window that creeps while a route change is pending, then completes and fades.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "RouteProgress",
+        "tags": ["navigation", "loading", "status"]
+      },
+      "dir": "src/registry/components/route-progress"
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
