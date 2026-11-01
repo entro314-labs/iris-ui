@@ -73,6 +73,7 @@ export { Reactions } from "./registry/components/reactions/reactions";
 export { Slider } from "./registry/components/slider/slider";
 export { ElasticSlider } from "./registry/components/elastic-slider/elastic-slider";
 export { InlineEdit } from "./registry/components/inline-edit/inline-edit";
+export { PropertyPanel } from "./registry/components/property-panel/property-panel";
 export { ExpandingSearch } from "./registry/components/expanding-search/expanding-search";
 export { ChipGroup } from "./registry/components/chip-group/chip-group";
 export { defaultPasswordStrengthMessages, countCodePoints, createPasswordRules, defaultPasswordRules, estimateStrength } from "./registry/components/password-strength/password-strength";

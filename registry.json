@@ -1206,6 +1206,21 @@
       "dir": "src/registry/components/inline-edit"
     },
     {
+      "name": "property-panel",
+      "type": "registry:ui",
+      "title": "Property panel",
+      "description": "A record's properties as a compact row of pills that expands to a read-only card and an edit mode with a typed control per field.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "PropertyPanel",
+        "tags": ["properties", "frontmatter", "metadata", "new"]
+      },
+      "dir": "src/registry/components/property-panel"
+    },
+    {
       "name": "expanding-search",
       "type": "registry:ui",
       "title": "Expanding search",
