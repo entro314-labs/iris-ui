@@ -1559,6 +1559,21 @@
       "dir": "src/registry/components/timeline"
     },
     {
+      "name": "timescale",
+      "type": "registry:ui",
+      "title": "Timescale",
+      "description": "A ruler-style timeline: a dashed rail with a tick per milestone, short labels and room for an entry, scrolling sideways or running down the page.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Timescale",
+        "status": "new"
+      },
+      "dir": "src/registry/components/timescale"
+    },
+    {
       "name": "pull-quote",
       "type": "registry:ui",
       "title": "Pull quote",

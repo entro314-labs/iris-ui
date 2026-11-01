@@ -100,6 +100,7 @@ export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { Timeline } from "./registry/components/timeline/timeline";
+export { Timescale, TimescaleViewport, TimescaleHeader, TimescaleTrack, TimescaleRail, TimescaleItem, TimescaleTick, TimescaleMarker, TimescaleDate, TimescaleContent, TimescaleIntroScroll } from "./registry/components/timescale/timescale";
 export { PullQuote } from "./registry/components/pull-quote/pull-quote";
 export { lineDiff, diffStat, diffHunks, applyHunks, wordDiff } from "./registry/components/diff-viewer/diff-viewer";
 export { DiffViewer } from "./registry/components/diff-viewer/diff-viewer";
