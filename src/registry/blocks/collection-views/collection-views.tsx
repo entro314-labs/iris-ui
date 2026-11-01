@@ -15,10 +15,10 @@ import { SortableDataTable } from "@/registry/components/sortable-data-table/sor
 import type { DataColumn } from "@/registry/components/sortable-data-table/sortable-data-table";
 import { StatusPill } from "@/registry/components/status-pill/status-pill";
 import { ValuePill } from "@/registry/components/value-pill/value-pill";
-import { collectionRecords, collectionStatuses, collectionTypes } from "./collection-views-data";
+import { collectionRecords, collectionStages, collectionTypes, type CollectionStatus } from "./collection-views-data";
 import type { CollectionRecord, CollectionType } from "./collection-views-data";
 
-export type { CollectionRecord, CollectionType } from "./collection-views-data";
+export type { CollectionRecord, CollectionStatus, CollectionType } from "./collection-views-data";
 
 export type CollectionView = "board" | "table" | "list" | "calendar" | "gallery";
 
@@ -27,9 +27,9 @@ export interface CollectionViewsProps {
   description?: string;
   /** The records. The block keeps its own copy, so a move on the board shows in every view. */
   records?: CollectionRecord[];
-  /** The statuses in order: the board's columns, and the pill on every record. */
-  statuses?: KanbanColumn[];
-  /** The kinds of record, in filter order. */
+  /** The board's columns, in order. Each kind's statuses name the stage they sit in. */
+  stages?: KanbanColumn[];
+  /** The kinds of record, in filter order, each with its own statuses. */
   types?: CollectionType[];
   /** The view it opens on. */
   defaultView?: CollectionView;
@@ -69,14 +69,16 @@ type TableRow = {
 /**
  * One collection shown five ways: a board by status, a sortable table, a list, a month calendar and a gallery of cards,
  * switched with a segmented control. Type filter chips and a count stay above every view. Records the filter leaves out
- * fold or fade away while the rest close up, and are inert while they go. Moving a card on the board changes its status
- * everywhere, and the board's “New” adds a record.
+ * fold or fade away while the rest close up, and are inert while they go. Each kind keeps its own statuses (a spec is a
+ * draft, a decision is accepted); the board groups them by stage, and moving a card to a stage gives it its kind's first
+ * status there, everywhere. A kind with no status in a stage refuses the move, and kinds without statuses stay off the
+ * board. The board's “New” adds a record.
  */
 export function CollectionViews({
   title = "Project documents",
   description = "Tasks, specs, decisions and meetings of the notdocs project, as markdown files in the repository.",
   records = collectionRecords,
-  statuses = collectionStatuses,
+  stages = collectionStages,
   types = collectionTypes,
   defaultView = "board",
   onViewChange,
@@ -93,7 +95,11 @@ export function CollectionViews({
   const list = state.source === records ? state.list : records;
 
   const typeOf = useMemo(() => new Map(types.map((type) => [type.value, type])), [types]);
-  const statusOf = useMemo(() => new Map(statuses.map((status) => [status.id, status])), [statuses]);
+  const statusOf = (record: CollectionRecord): CollectionStatus | undefined =>
+    typeOf.get(record.type)?.statuses?.find((status) => status.id === record.status);
+  /** A kind's first status in a stage: what a card becomes when it moves there. */
+  const statusIn = (type: string, stage: string) =>
+    typeOf.get(type)?.statuses?.find((status) => status.stage === stage);
   const shown = (record: CollectionRecord) => filter.length === 0 || filter.includes(record.type);
   const visible = useMemo(
     () => (filter.length === 0 ? list : list.filter((record) => filter.includes(record.type))),
@@ -110,38 +116,61 @@ export function CollectionViews({
     onViewChange?.(value);
   };
 
-  const boardItems = useMemo(
-    () =>
-      visible.map((record): KanbanItem => ({
+  // Records whose kind has no statuses (or with an unknown status) have no stage, so they stay off the board.
+  // Memoised, because the board starts over whenever it gets a new items array.
+  const { boardItems, offBoard } = useMemo(() => {
+    const items: KanbanItem[] = [];
+    for (const record of visible) {
+      const type = typeOf.get(record.type);
+      const status = type?.statuses?.find((entry) => entry.id === record.status);
+      if (!status) continue;
+      // The column names the stage; a status that says more (a spec in Draft, an Accepted decision) shows on the card.
+      const stage = stages.find((entry) => entry.id === status.stage);
+      const own = status.label !== stage?.label ? [{ label: status.label, tone: status.tone }] : [];
+      items.push({
         id: record.id,
-        column: record.status,
+        column: status.stage,
         title: record.title,
         badges: [
-          { label: typeOf.get(record.type)?.label ?? record.type, tone: "neutral" },
+          { label: type?.label ?? record.type, tone: "neutral" },
+          ...own,
           ...(record.priority ? [record.priority] : []),
         ],
         assignee: record.owner,
-      })),
-    [visible, typeOf],
-  );
+      });
+    }
+    return { boardItems: items, offBoard: visible.length - items.length };
+  }, [visible, typeOf, stages]);
   const onMove = (move: KanbanMove) => {
     const byId = new Map(list.map((record) => [record.id, record]));
+    const record = byId.get(move.item.id);
+    const next = record && (move.from === move.to ? statusOf(record) : statusIn(record.type, move.to));
+    // A kind with no status in that stage (a decision is never blocked) refuses: the board puts the card back and says so.
+    if (!record || !next) return Promise.reject(new Error(`No status for ${move.to}`));
     const moved = move.items.flatMap((item) => {
-      const record = byId.get(item.id);
-      return record ? [{ ...record, status: item.column }] : [];
+      const entry = byId.get(item.id);
+      if (!entry) return [];
+      return [item.id === record.id ? { ...entry, status: next.id } : entry];
     });
-    const placed = new Set(moved.map((record) => record.id));
-    commit([...moved, ...list.filter((record) => !placed.has(record.id))]);
+    const placed = new Set(moved.map((entry) => entry.id));
+    commit([...moved, ...list.filter((entry) => !placed.has(entry.id))]);
+    return undefined;
   };
-  const onCreate = (column: string, name: string) =>
-    commit(
-      [...list, { id: `${uid}-new-${state.added}`, title: name, type: types[0]?.value ?? "task", status: column }],
-      1,
-    );
+  // A new card is of the first kind that has a status in its stage.
+  const onCreate = (column: string, name: string) => {
+    const type = types.find((entry) => statusIn(entry.value, column));
+    const status = type && statusIn(type.value, column);
+    if (!type || !status) return;
+    commit([...list, { id: `${uid}-new-${state.added}`, title: name, type: type.value, status: status.id }], 1);
+  };
 
   const pill = (record: CollectionRecord) => {
-    const status = statusOf.get(record.status);
-    return <StatusPill tone={status?.tone ?? "neutral"}>{status?.label ?? record.status}</StatusPill>;
+    const status = statusOf(record);
+    return status ? (
+      <StatusPill tone={status.tone ?? "neutral"}>{status.label}</StatusPill>
+    ) : (
+      <span className="text-sm text-ink-3">—</span>
+    );
   };
   const typeChip = (record: CollectionRecord, size = "text-xs text-ink-3") => {
     const type = typeOf.get(record.type);
@@ -201,7 +230,7 @@ export function CollectionViews({
     id: record.id,
     title: record.title,
     type: typeOf.get(record.type)?.label ?? record.type,
-    status: statusOf.get(record.status)?.label ?? record.status,
+    status: statusOf(record)?.label ?? "",
     priority: record.priority?.label,
     owner: record.owner,
     date: record.date,
@@ -256,13 +285,21 @@ export function CollectionViews({
             className="min-w-0"
           >
             {view === "board" && (
-              <KanbanBoard
-                label={`${title} by status`}
-                columns={statuses}
-                items={boardItems}
-                onMove={onMove}
-                onCreate={onCreate}
-              />
+              <>
+                <KanbanBoard
+                  label={`${title} by status`}
+                  columns={stages}
+                  items={boardItems}
+                  onMove={onMove}
+                  onCreate={onCreate}
+                />
+                {offBoard > 0 && (
+                  <p className="m-0 mt-3 text-xs text-ink-3">
+                    {offBoard} {offBoard === 1 ? noun.one : noun.other} without a status, such as meetings, are not on
+                    the board.
+                  </p>
+                )}
+              </>
             )}
             {view === "table" && (
               <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
@@ -303,7 +340,7 @@ export function CollectionViews({
                   id: record.id,
                   date: record.date,
                   title: record.title,
-                  tone: statusOf.get(record.status)?.tone,
+                  tone: statusOf(record)?.tone,
                 }))}
               />
             )}
