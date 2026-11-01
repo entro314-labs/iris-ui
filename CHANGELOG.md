@@ -60,6 +60,7 @@
 - `AnnouncementBar` and `FaqSection` hydrate without mismatches when the visitor prefers reduced motion.
 - `SlotText` measures each character again once web fonts finish loading; reels measured in the fallback font kept its wider spacing.
 - `TaskRows` lands on its settled state at once when the visitor prefers reduced motion, instead of playing the status run on timers.
+- `StreamText` shows its whole text at once when the visitor prefers reduced motion, and still reports progress and done, so `SelectionActions` reaches its Keep and Discard step without the character stream.
 
 ### Removed
 

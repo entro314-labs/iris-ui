@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────
@@ -10,7 +11,10 @@ import { cn } from "@/lib/utils";
  * stays solid while streaming, then blinks once the text
  * settles. Inherits typography from its context, so it drops
  * into any text surface (Selection Actions, chat, etc.).
+ * With reduced motion the whole text shows at once.
  * ───────────────────────────────────────────────────────── */
+
+const subscribeHydration = () => () => {};
 
 export function StreamText({
   text,
@@ -40,7 +44,14 @@ export function StreamText({
   /* progress belongs to one run (text and pace); a new run starts again from zero */
   const run = `${charsPerTick}:${tickMs}:${text}`;
   const [progress, setProgress] = useState({ run, count: 0 });
-  const count = progress.run === run ? progress.count : 0;
+  // Reduced motion shows the whole text, once hydrated, so the server's empty start still matches the first client render.
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
+  const reduced = !!useReducedMotion() && hydrated;
+  const count = reduced ? text.length : progress.run === run ? progress.count : 0;
   const onProgressRef = useRef(onProgress);
   const onDoneRef = useRef(onDone);
   useLayoutEffect(() => {
@@ -49,6 +60,11 @@ export function StreamText({
   });
 
   useEffect(() => {
+    if (reduced) {
+      onProgressRef.current?.();
+      onDoneRef.current?.();
+      return undefined;
+    }
     let i = 0;
     const id = setInterval(() => {
       i = Math.min(i + charsPerTick, text.length);
@@ -60,7 +76,7 @@ export function StreamText({
       }
     }, tickMs);
     return () => clearInterval(id);
-  }, [run, text, charsPerTick, tickMs]);
+  }, [run, text, charsPerTick, tickMs, reduced]);
 
   const streaming = count < text.length;
   const shown = text.slice(0, count);
