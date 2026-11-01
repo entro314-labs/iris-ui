@@ -19,14 +19,14 @@ h(AnimatedCounter, { value: 4.99, prefix: "€", decimals: 2, label: "Anasa Clou
 
 ## Props
 
-| Prop                | Type      | Default      | Description                                                                      |
-| ------------------- | --------- | ------------ | -------------------------------------------------------------------------------- |
-| `value`             | `number`  | — (required) | The number to show.                                                              |
-| `label`             | `string`  | —            | Small caption above the number; changes rise in.                                 |
-| `prefix` / `suffix` | `string`  | `""`         | Static text before/after, e.g. `"€"` or `"%"`.                                   |
-| `decimals`          | `number`  | `0`          | Fixed fraction digits.                                                           |
-| `animateOnView`     | `boolean` | `false`      | Roll every digit up from zero the first time it scrolls into view.               |
-| `locale`            | `string`  | `"en-US"`    | Formatting locale; fixed by default so server and client render the same digits. |
+| Prop                | Type      | Default      | Description                                                                                                     |
+| ------------------- | --------- | ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `value`             | `number`  | — (required) | The number to show.                                                                                             |
+| `label`             | `string`  | —            | Small caption above the number; changes rise in.                                                                |
+| `prefix` / `suffix` | `string`  | `""`         | Static text before/after, e.g. `"€"` or `"%"`.                                                                  |
+| `decimals`          | `number`  | `0`          | Fixed fraction digits.                                                                                          |
+| `animateOnView`     | `boolean` | `false`      | Roll every digit up from zero the first time it scrolls into view. With reduced motion the value shows at once. |
+| `locale`            | `string`  | `"en-US"`    | Formatting locale; fixed by default so server and client render the same digits.                                |
 
 ## Notes
 

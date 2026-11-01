@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   AnimatePresence,
   animate,
@@ -147,6 +147,8 @@ function Column({
   );
 }
 
+const subscribeHydration = () => () => {};
+
 export function AnimatedCounter({
   value,
   label,
@@ -167,7 +169,14 @@ export function AnimatedCounter({
   }
   const parts = partsFor(value, decimals, locale);
   const text = `${prefix}${parts.map((part) => ("text" in part ? part.text : part.digit)).join("")}${suffix}`;
-  const armed = animateOnView && !inView;
+  // Waiting for the view only makes sense with motion; with reduced motion the value simply shows, from the first render
+  // after hydration so the markup still matches the server's.
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
+  const armed = animateOnView && !inView && !(reduceMotion && hydrated);
   return (
     <span
       ref={ref}
