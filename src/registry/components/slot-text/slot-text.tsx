@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import {
   AnimatePresence,
@@ -46,6 +46,22 @@ const LANDING = [0.12, 0.8, 0.16, 1] as const;
 const subscribe = () => () => {};
 /** Cell pitch in em. Keep in sync with the cell height (h-[1.6em]) below. */
 const CELL = 1.6;
+
+/** Web fonts finish loading after the first layout, so reels first measure their character in the fallback font. This
+ * counts finished font loads, so each reel can measure again whenever one lands. The count is kept by one listener that is
+ * registered before any reel's, so it has already moved when a reel is told to read it. */
+let fontLoads = 0;
+let countingFontLoads = false;
+const subscribeFontLoads = (notify: () => void) => {
+  if (!countingFontLoads) {
+    countingFontLoads = true;
+    document.fonts.addEventListener("loadingdone", () => fontLoads++);
+  }
+  document.fonts.addEventListener("loadingdone", notify);
+  return () => document.fonts.removeEventListener("loadingdone", notify);
+};
+const readFontLoads = () => fontLoads;
+const serverFontLoads = () => 0;
 
 function useReducedFlag() {
   const hydrated = useSyncExternalStore(
@@ -158,6 +174,24 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
       size.stop();
     };
   }, [reel, pos, width, reduced]);
+
+  // A reel first measured in the fallback font takes the web font's width once it arrives: in place when settled, on the
+  // running spring while the reel is still sizing.
+  const fonts = useSyncExternalStore(subscribeFontLoads, readFontLoads, serverFontLoads);
+  const measuredWith = useRef(fonts);
+  useEffect(() => {
+    const landed = measuredWith.current !== fonts;
+    measuredWith.current = fonts;
+    const measured = sizer.current?.getBoundingClientRect().width ?? 0;
+    const current = width.get();
+    const stale = landed && isPresent && current !== "auto" && Math.abs(current - measured) >= 0.25;
+    const size =
+      stale && !reduced && width.isAnimating()
+        ? animate(width, measured, { type: "spring", visualDuration: 0.3, bounce: 0 })
+        : null;
+    if (stale && !size) width.jump(measured);
+    return () => size?.stop();
+  }, [fonts, isPresent, reduced, width]);
 
   useLayoutEffect(() => {
     if (isPresent) return;
