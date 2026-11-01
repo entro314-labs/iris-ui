@@ -1,0 +1,65 @@
+# KanbanBoard
+
+Columns of cards that people move by pointer drag or with Alt and the arrow keys, with WIP limits, locked and collapsed columns, and a new card at each column's foot.
+
+## When to use
+
+- Work that moves through a few known stages: tasks by status, a review queue, an editorial pipeline.
+- When people change a card's stage often and want to see every stage at once.
+- Not for reordering one flat list; use `ReorderableList`. Not for comparing records field by field; use `SortableDataTable` or `RecordsTable`. To show one dataset as a board, table, list, calendar or gallery, use the `CollectionViews` block.
+
+## Usage
+
+```js
+const { KanbanBoard } = window.Iris;
+
+function Tasks() {
+  const [items, setItems] = React.useState([
+    {
+      id: "t1",
+      column: "doing",
+      title: "Add login",
+      badges: [{ label: "p1", tone: "orange" }],
+      assignee: "Katerina Vlachou",
+    },
+    { id: "t2", column: "review", title: "Move pricing page to EUR", assignee: "Nefeli Kontou" },
+  ]);
+  return h(KanbanBoard, {
+    label: "notdocs tasks",
+    columns: [
+      { id: "todo", label: "Todo" },
+      { id: "doing", label: "Doing", tone: "accent", limit: 3 },
+      { id: "review", label: "Review", tone: "orange" },
+      { id: "done", label: "Done", tone: "green", locked: true, collapsed: true },
+    ],
+    items,
+    onMove: (move) => {
+      setItems(move.items);
+      return save(move.item); // a promise marks the card busy; a rejection puts it back
+    },
+    onCreate: (column, title) => setItems((list) => [...list, { id: crypto.randomUUID(), column, title }]),
+  });
+}
+```
+
+## Props
+
+| Prop         | Type                                                          | Default   | Description                                                                                                                                    |
+| ------------ | ------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`    | `{ id, label, tone?, limit?, locked?, collapsed? }[]`         | required  | The columns in order. `limit` is the WIP limit, `locked` refuses moves in, `collapsed` starts the column as a strip.                           |
+| `items`      | `{ id, column, title, description?, badges?, assignee? }[]`   | required  | The cards, in order within each column. Extra fields are kept and passed back. A new array replaces what the board shows.                      |
+| `renderCard` | `(item) => ReactNode`                                         | —         | Draws a card's content in place of the default title, description, badges and initials. Keep it free of links and buttons.                     |
+| `onMove`     | `(move: { item, from, to, index, items }) => void \| Promise` | —         | Called after a card moves; `items` is the whole new order. A returned promise marks the card busy until it settles; a rejection moves it back. |
+| `onCreate`   | `(column, title) => void \| Promise`                          | —         | Adds “New” at the foot of every unlocked column. Add the card to `items` to show it.                                                           |
+| `label`      | `string`                                                      | `"Board"` | The board's accessible name.                                                                                                                   |
+| `className`  | `string`                                                      | —         | Extra classes on the board.                                                                                                                    |
+
+## Notes
+
+- Keyboard: every card is a tab stop. Alt (Option on a Mac) with ← or → moves it to the neighbouring column, with ↑ or ↓ along its own column; the card keeps focus and announces `aria-keyshortcuts`. A polite live region says what happened, such as “Moved Add login to Review.” or “Done is locked. Add login stays in Review.”
+- Pointer: a press that travels 4px lifts a copy of the card, leaves a dashed slot, highlights the column under the pointer and draws a line where the card would land. Escape cancels. On touch, only the grip at the card's top right starts a drag, so columns still scroll.
+- Guard: locked and collapsed columns refuse cards, by pointer and keyboard, and the live region says why.
+- WIP: with a `limit`, the header shows `4/3`; past it the count turns orange and gains a warning glyph, and the screen reader hears “over the limit”. The move is allowed.
+- Busy: while the promise from `onMove` is out, the card has `aria-busy` and a small spinner.
+- Motion: cards glide to their new place and the column they left closes the gap; a card that leaves the board fades out and is `inert` while it does. With reduced motion every move is immediate and the drag copy does not tilt.
+- Reads `--surface`, `--inset`, `--line`, `--line-soft`, `--accent`, `--orange` and the tone colours.

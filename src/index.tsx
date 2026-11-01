@@ -56,6 +56,7 @@ export { TreeView } from "./registry/components/tree-view/tree-view";
 export { Pagination } from "./registry/components/pagination/pagination";
 export { FilterMenu, FilterToolbar } from "./registry/components/filter-toolbar/filter-toolbar";
 export { SortableDataTable } from "./registry/components/sortable-data-table/sortable-data-table";
+export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";
 export { Sparkline } from "./registry/components/sparkline/sparkline";
 export { Gauge } from "./registry/components/gauge/gauge";
 export { CompatibilityScore } from "./registry/components/compatibility-score/compatibility-score";

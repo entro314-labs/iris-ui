@@ -952,6 +952,20 @@
       "dir": "src/registry/components/sortable-data-table"
     },
     {
+      "name": "kanban-board",
+      "type": "registry:ui",
+      "title": "Kanban board",
+      "description": "Columns of cards moved by pointer drag or Alt with the arrow keys, with WIP limits, locked and collapsed columns, and a new card at each column foot.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "KanbanBoard"
+      },
+      "dir": "src/registry/components/kanban-board"
+    },
+    {
       "name": "sparkline",
       "type": "registry:ui",
       "title": "Sparkline",

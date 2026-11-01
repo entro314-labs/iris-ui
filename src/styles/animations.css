@@ -1163,3 +1163,14 @@
 @theme {
   --animate-progress-ring-spin: progress-ring-spin 1s linear infinite;
 }
+
+/* ── kanban-board ── */
+/* The ring on a card whose move is still being saved; reduced motion holds it still. */
+@keyframes kanban-board-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@theme {
+  --animate-kanban-board-spin: kanban-board-spin 0.8s linear infinite;
+}

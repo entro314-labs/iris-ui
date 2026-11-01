@@ -1,0 +1,92 @@
+<!-- @dsCard group="Data display" height=532 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>KanbanBoard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      var priority = {
+        p0: { label: "p0", tone: "red" },
+        p1: { label: "p1", tone: "orange" },
+        p2: { label: "p2", tone: "accent" },
+        p3: { label: "p3", tone: "neutral" },
+      };
+      var columns = [
+        { id: "todo", label: "Todo", tone: "neutral" },
+        { id: "doing", label: "Doing", tone: "accent", limit: 3 },
+        { id: "blocked", label: "Blocked", tone: "red" },
+        { id: "review", label: "Review", tone: "orange" },
+        { id: "done", label: "Done", tone: "green", locked: true, collapsed: true },
+      ];
+      function task(id, column, title, p, assignee, description) {
+        return {
+          id: id,
+          column: column,
+          title: title,
+          badges: [priority[p]],
+          assignee: assignee,
+          description: description,
+        };
+      }
+      var start = [
+        task("t1", "todo", "Write the first spec", "p2", "Katerina Vlachou"),
+        task("t2", "todo", "Connect an agent", "p3", undefined, "Over MCP or the CLI, with a project token."),
+        task("t3", "todo", "Open the workspace from /sign-in on notdocs.dev", "p2", "Tomasz Wrona"),
+        task("t4", "doing", "Add login", "p1", "Katerina Vlachou", "Due 22 Sep 2026."),
+        task("t5", "doing", "Semantic search for specs", "p2", "Stelios Antoniou"),
+        task("t6", "doing", "History for each document", "p2", "Tomasz Wrona"),
+        task("t7", "doing", "Public site theme", "p3", "Nefeli Kontou"),
+        task(
+          "t8",
+          "blocked",
+          "Custom domain for the public site",
+          "p0",
+          "claude-code@agent",
+          "Waiting on the DNS record.",
+        ),
+        task("t9", "review", "Move pricing page to EUR", "p2", "Nefeli Kontou"),
+        task("t10", "review", "Print preview", "p2", "Tomasz Wrona", "Print or save as PDF."),
+        task("t11", "done", "The workspace fits a phone", "p1", "Tomasz Wrona"),
+        task("t12", "done", "Seat-based pricing", "p2", "Katerina Vlachou"),
+      ];
+      var next = 13;
+      function Demo() {
+        var state = useState(start),
+          items = state[0],
+          setItems = state[1];
+        return h(A.KanbanBoard, {
+          label: "notdocs tasks",
+          columns: columns,
+          items: items,
+          onMove: function (move) {
+            setItems(move.items);
+            // A save that takes a moment, so the card shows it is busy.
+            return new Promise(function (resolve) {
+              setTimeout(resolve, 700);
+            });
+          },
+          onCreate: function (column, title) {
+            setItems(function (current) {
+              return current.concat([task("t" + next++, column, title, "p3")]);
+            });
+          },
+        });
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>
