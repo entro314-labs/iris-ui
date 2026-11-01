@@ -148,6 +148,7 @@ export { normalizeUrl, markdownToHtml, htmlToMarkdown, sanitizeHtml } from "./re
 export { RichTextEditor } from "./registry/components/rich-text-editor/rich-text-editor";
 export { BillingToggle, BillingPrice } from "./registry/components/billing-toggle/billing-toggle";
 export { ScrollArea } from "./registry/components/scroll-area/scroll-area";
+export { ScrollFade } from "./registry/components/scroll-fade/scroll-fade";
 export { RadioCards } from "./registry/components/radio-cards/radio-cards";
 export { CommentThread } from "./registry/components/comment-thread/comment-thread";
 export { SlotText } from "./registry/components/slot-text/slot-text";

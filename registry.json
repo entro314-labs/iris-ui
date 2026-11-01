@@ -2069,6 +2069,21 @@
       "dir": "src/registry/components/scroll-area"
     },
     {
+      "name": "scroll-fade",
+      "type": "registry:ui",
+      "title": "Scroll fade",
+      "description": "A scroll container whose edges fade where there is more to see, driven by a CSS scroll timeline with no script.",
+      "categories": ["layout"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "ScrollFade",
+        "status": "new"
+      },
+      "dir": "src/registry/components/scroll-fade"
+    },
+    {
       "name": "radio-cards",
       "type": "registry:ui",
       "title": "Radio cards",

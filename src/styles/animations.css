@@ -1174,3 +1174,75 @@
 @theme {
   --animate-kanban-board-spin: kanban-board-spin 0.8s linear infinite;
 }
+
+/* ── scroll-fade ── */
+/* Each edge of a ScrollFade container is a mask gradient whose size a scroll timeline drives: the near edge grows in over
+ * the first --scroll-fade-buffer of scroll, the far edge shrinks away over the last. Registered properties so they animate. */
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 48px;
+}
+@keyframes scroll-fade-start-in {
+  to {
+    --scroll-fade-start: var(--scroll-fade-size);
+  }
+}
+@keyframes scroll-fade-end-out {
+  to {
+    --scroll-fade-end: 0px;
+  }
+}
+@utility scroll-fade-y {
+  --scroll-fade-size: 48px;
+  --scroll-fade-buffer: 2rem;
+  mask-image:
+    linear-gradient(to top, transparent, black 90%), linear-gradient(to bottom, transparent, black),
+    linear-gradient(black, black);
+  mask-size:
+    100% var(--scroll-fade-start),
+    100% var(--scroll-fade-end),
+    100% 100%;
+  mask-position:
+    0 0,
+    0 100%,
+    0 0;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+  animation-name: scroll-fade-start-in, scroll-fade-end-out;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self);
+  animation-range:
+    0 var(--scroll-fade-buffer),
+    calc(100% - var(--scroll-fade-buffer)) 100%;
+}
+@utility scroll-fade-x {
+  --scroll-fade-size: 48px;
+  --scroll-fade-buffer: 2rem;
+  mask-image:
+    linear-gradient(to left, transparent, black 90%), linear-gradient(to right, transparent, black),
+    linear-gradient(black, black);
+  mask-size:
+    var(--scroll-fade-start) 100%,
+    var(--scroll-fade-end) 100%,
+    100% 100%;
+  mask-position:
+    0 0,
+    100% 0,
+    0 0;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+  animation-name: scroll-fade-start-in, scroll-fade-end-out;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self inline), scroll(self inline);
+  animation-range:
+    0 var(--scroll-fade-buffer),
+    calc(100% - var(--scroll-fade-buffer)) 100%;
+}
