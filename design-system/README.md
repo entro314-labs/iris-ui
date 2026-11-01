@@ -78,7 +78,7 @@ In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surf
 - **lucide** line icons (bundled), 14–18px, stroke 1.75–2, `currentColor`, round caps and joins. Size icons to the text they sit beside: 13–14px in 12–13px labels, 16px in controls, 18px in navigation.
 - Custom glyphs are inline SVG paths in the same stroke style.
 - No emoji in UI, no filled or duotone icon sets, no brand logos you don't have rights to. Sign-in blocks show Google, Apple and GitHub marks only as provider buttons.
-- Iris UI has no logo mark yet: set the name in plain type — Geist 600, -0.035em — as the header and footer blocks do.
+- The Iris UI mark is Bloom: three white petals at 78% opacity turning around one centre, rotated 15°, on an Iris blue (#2580F2) tile with the window radius (15 on a 64 grid). Its source is `src/app/icon.svg`, which also serves as the site's icon; never recolour, outline or animate it. Set the name beside it in plain type — Geist 600, -0.035em — as the header and footer blocks do.
 
 ## Using the components
 
