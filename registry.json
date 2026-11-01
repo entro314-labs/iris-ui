@@ -503,6 +503,20 @@
       "dir": "src/registry/components/tag-input"
     },
     {
+      "name": "capture-buckets",
+      "type": "registry:ui",
+      "title": "Capture buckets",
+      "description": "A quick-capture field over columns of notes: add with Enter, and move or remove each note from its own menu.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "CaptureBuckets"
+      },
+      "dir": "src/registry/components/capture-buckets"
+    },
+    {
       "name": "file-dropzone",
       "type": "registry:ui",
       "title": "File dropzone",

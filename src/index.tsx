@@ -25,6 +25,7 @@ export { defaultPasswordFieldMessages } from "./registry/components/password-fie
 export { PasswordField } from "./registry/components/password-field/password-field";
 export { SearchField } from "./registry/components/search-field/search-field";
 export { TagInput } from "./registry/components/tag-input/tag-input";
+export { CaptureBuckets } from "./registry/components/capture-buckets/capture-buckets";
 export { formatFileSize } from "./registry/components/file-dropzone/file-dropzone";
 export { FileDropzone } from "./registry/components/file-dropzone/file-dropzone";
 export { RadioGroup } from "./registry/components/radio-group/radio-group";
