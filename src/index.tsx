@@ -41,6 +41,7 @@ export { Tooltip } from "./registry/components/tooltip/tooltip";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./registry/components/tabs/tabs";
 export { ExpandableCard } from "./registry/components/expandable-card/expandable-card";
 export { Breadcrumb } from "./registry/components/breadcrumb/breadcrumb";
+export { TableOfContents, collectHeadings } from "./registry/components/table-of-contents/table-of-contents";
 export { Alert } from "./registry/components/alert/alert";
 export { default as Toast } from "./registry/components/toast/toast";
 export { Rating } from "./registry/components/rating/rating";

@@ -727,6 +727,21 @@
       "dir": "src/registry/components/breadcrumb"
     },
     {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of contents",
+      "description": "An article with its section headings listed beside it, the one being read marked by a gliding highlight as it scrolls, folding into an On this page disclosure in narrow containers.",
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "TableOfContents",
+        "tags": ["toc", "scrollspy", "navigation", "new"]
+      },
+      "dir": "src/registry/components/table-of-contents"
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",

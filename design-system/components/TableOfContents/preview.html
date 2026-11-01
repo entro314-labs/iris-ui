@@ -1,0 +1,188 @@
+<!-- @dsCard group="Overlays & disclosure" height=410 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>TableOfContents — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-scroll {
+        box-sizing: border-box;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 4px 0 0;
+      }
+      .ax-article h1 {
+        margin: 0 0 6px;
+        font: 600 20px/1.25 var(--font-display);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .ax-article h2 {
+        margin: 22px 0 6px;
+        font: 600 15px/1.35 var(--font-display);
+        color: var(--ink);
+      }
+      .ax-article h3 {
+        margin: 16px 0 4px;
+        font: 600 13.5px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-article p {
+        margin: 0 0 8px;
+        font: 400 13.5px/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-article code {
+        font: 400 12px/1 var(--font-code);
+        color: var(--ink);
+      }
+      .ax-lede {
+        color: var(--ink-3) !important;
+      }
+      .ax-end {
+        height: 150px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useRef = React.useRef,
+        useState = React.useState,
+        useLayoutEffect = React.useLayoutEffect;
+
+      var editing = [
+        { id: "one-session", text: "One session per open document", level: 2 },
+        { id: "file-stays-truth", text: "The file stays the truth", level: 2 },
+        { id: "why-server-writes", text: "Why the server writes", level: 3 },
+        { id: "agent-edits", text: "When an agent edits the document", level: 2 },
+        { id: "file-changes", text: "When the file changes underneath", level: 2 },
+        { id: "what-it-costs", text: "What it costs", level: 2 },
+      ];
+      var copy = {
+        "one-session":
+          "A document open in more than one browser is one shared session. Every keystroke, the title and the properties show on every screen as they are typed, and other people's carets show with their name beside them.",
+        "file-stays-truth":
+          "The server holds the session and is the only one writing the file. It writes after 1.5 s of quiet, 10 s at most while people keep typing, and when the last person leaves. ⌘S writes now.",
+        "why-server-writes":
+          "A browser can close mid-sentence. The server writes what the session holds, so keystrokes are never stranded in a tab. A crash of the server process loses at most 1.5 s of typing.",
+        "agent-edits":
+          "An agent that updates a document people have open edits the session rather than the file under it. Its change is merged with what people typed since, and it is a commit of its own, in its name.",
+        "file-changes":
+          "A change can also land on disk while people type: a push to the branch, a checkout on the local daemon. The server folds it into the session with the same three-way merge a save uses.",
+        "what-it-costs":
+          "While a session is on, the Source view shows the markdown but does not edit it. The hosted service needs its K/V store; without one the editor works alone.",
+      };
+
+      function Wide() {
+        var frame = useRef(null);
+        return h(
+          A.TableOfContents,
+          { headings: editing, scrollContainer: frame },
+          h(
+            "div",
+            { ref: frame, className: "ax-scroll ax-article", style: { height: 300 } },
+            h("h1", null, "Editing together"),
+            h(
+              "p",
+              { className: "ax-lede" },
+              "A document open in several browsers is one session with everybody's carets; the server writes the file after a pause.",
+            ),
+            editing.map(function (heading) {
+              return h(
+                React.Fragment,
+                { key: heading.id },
+                h(heading.level === 3 ? "h3" : "h2", { id: heading.id }, heading.text),
+                h("p", null, copy[heading.id]),
+              );
+            }),
+            h("div", { className: "ax-end", "aria-hidden": "true" }),
+          ),
+        );
+      }
+
+      function Narrow() {
+        var frame = useRef(null);
+        var state = useState([]);
+        useLayoutEffect(function () {
+          state[1](A.collectHeadings(frame.current));
+        }, []);
+        return h(
+          A.TableOfContents,
+          { headings: state[0], scrollContainer: frame },
+          h(
+            "div",
+            { ref: frame, className: "ax-scroll ax-article", style: { height: 244 } },
+            h("h1", null, "Comments"),
+            h("h2", null, "Where they live"),
+            h(
+              "p",
+              null,
+              "Comments are files in the repository, in ",
+              h("code", null, ".notdocs/comments/"),
+              ", committed like everything else. A thread is anchored to a heading, a block or the whole document.",
+            ),
+            h("h2", null, "In the workspace"),
+            h(
+              "p",
+              null,
+              "Comment handles sit in the gutter beside headings. The comments rail lists threads, replies and resolves them.",
+            ),
+            h("h2", null, "From the CLI and for agents"),
+            h("p", null, "Agents list unresolved threads, reply and resolve them over MCP and the CLI."),
+            h("div", { className: "ax-end", "aria-hidden": "true" }),
+          ),
+        );
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col", style: { width: 616 } },
+            h("span", { className: "ax-label" }, "Beside the article"),
+            h("div", { className: "ax-panel" }, h(Wide)),
+          ),
+          h(
+            "div",
+            { className: "ax-col", style: { width: 280 } },
+            h("span", { className: "ax-label" }, "Narrow container · folded"),
+            h("div", { className: "ax-panel" }, h(Narrow)),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>
