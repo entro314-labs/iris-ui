@@ -51,6 +51,7 @@
 - `SidebarNav` uses lucide icons instead of a commercial icon set; `AgentScreen` and `LoadingState` no longer load media from outside hosts by default.
 - Everything pressable is pill-shaped: buttons, calls to action, tabs, segmented controls, toggle and filter chips, pagination and icon buttons (icon-only buttons are circles; `Button` sizes itself square when its only child is an icon). The shape comes from one new token, `radius-button` (`rounded-button`); fields, menus, cards and panels keep their radii.
 - Placeholder pictures in the demos switch to dark tones in dark mode.
+- Docs pages (catalogue, component pages, brand book) drop the site footer where the sidebar shows; below the `lg` breakpoint, where the sidebar is a drawer, the footer stays.
 
 ### Fixed
 
