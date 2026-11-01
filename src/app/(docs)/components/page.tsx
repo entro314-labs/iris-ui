@@ -1,25 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { CopyButton } from "@/registry/components/copy-button/copy-button";
 import { GROUP_NOTES, GROUPS, changedItems, groupSlug, items } from "@/site/catalog";
 import { ItemTile } from "@/site/item-tile";
-import { baseUrl, installCommand } from "@/site/urls";
+import { InstallCommand } from "@/site/install-command";
+import { baseUrl } from "@/site/urls";
 import { ui } from "@/site/ui";
 
 export const metadata: Metadata = {
   title: "Components",
   description: "Every Iris UI component and block, with live previews and shadcn install commands.",
 };
-
-function Command({ value }: { value: string }) {
-  return (
-    <div className={ui.command}>
-      <code>{value}</code>
-      <CopyButton value={value} iconOnly label="Copy command" />
-    </div>
-  );
-}
 
 /** A pill in the jump row: a section's name and how many items it holds. */
 function Jump({
@@ -133,7 +124,7 @@ export default function ComponentsIndex() {
               In a project set up for shadcn (<code>npx shadcn@latest init</code>), add the foundation: tokens, fonts
               and focus rules.
             </p>
-            <Command value={installCommand("foundation")} />
+            <InstallCommand url={`${baseUrl}/r/foundation.json`} />
           </li>
           <li>
             <p>
@@ -149,7 +140,7 @@ export default function ComponentsIndex() {
               Add any component by its URL, or register the namespace in <code>components.json</code> and use{" "}
               <code>@iris/&lt;name&gt;</code>.
             </p>
-            <Command value={installCommand("split-button")} />
+            <InstallCommand url={`${baseUrl}/r/split-button.json`} />
             <pre className={`${ui.code} mt-2`}>{registriesJson}</pre>
           </li>
           <li>

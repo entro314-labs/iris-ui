@@ -14,6 +14,8 @@ export const ui = {
   /** Previous and next at the foot of a component page. */
   pager:
     "mt-16 grid grid-cols-2 gap-3 border-t border-line pt-6 max-sm:grid-cols-1 [&>a]:flex [&>a]:flex-col [&>a]:gap-1 [&>a]:rounded-card [&>a]:bg-surface [&>a]:px-4 [&>a]:py-3 [&>a]:no-underline [&>a]:shadow-card [&>a]:transition-shadow [&>a]:duration-fast [&>a]:ease-standard [&>a:hover]:shadow-raised [&_span]:flex [&_span]:items-center [&_span]:gap-1 [&_span]:text-[12px] [&_span]:text-ink-3 [&_b]:text-[14px] [&_b]:font-semibold [&_b]:text-ink",
+  /** A key cap beside a shortcut. */
+  kbd: "ml-1 inline-grid h-[18px] min-w-[18px] place-items-center rounded-chip bg-inset px-1 font-code text-[11px] text-ink-3 shadow-hairline max-sm:hidden",
   /** A heading inside a section. */
   subhead: "mt-6 mb-3 text-[13px] leading-[1.4] font-semibold text-ink-2 first-of-type:mt-0",
   /** How many items a section holds, beside its heading. */
