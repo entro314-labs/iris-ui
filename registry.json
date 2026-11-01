@@ -2490,6 +2490,20 @@
       "dir": "src/registry/components/approval-card"
     },
     {
+      "name": "change-approval",
+      "type": "registry:ui",
+      "title": "Change approval",
+      "description": "Approve an agent's write before it happens: the property changes and a body diff whose changes can each be kept or left out, then the outcome.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ChangeApproval"
+      },
+      "dir": "src/registry/components/change-approval"
+    },
+    {
       "name": "chat-panel",
       "type": "registry:component",
       "title": "Chat panel",
