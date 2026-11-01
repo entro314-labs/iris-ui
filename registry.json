@@ -314,6 +314,22 @@
       "dir": "src/registry/components/share-menu"
     },
     {
+      "name": "status-button",
+      "type": "registry:ui",
+      "title": "Status button",
+      "description": "A button that shows a spinner while its work runs, then a check, then returns to rest.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "StatusButton",
+        "tags": ["action", "async", "loading", "feedback"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/status-button"
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",

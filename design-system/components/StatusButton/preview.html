@@ -1,0 +1,114 @@
+<!-- @dsCard group="Actions" height=220 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>StatusButton — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .ax-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function wait(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+      function group(label, child) {
+        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+      }
+      // Controlled: the form owns the status, and the button only submits it.
+      function Publish() {
+        var state = useState("idle");
+        return h(
+          "form",
+          {
+            onSubmit: function (event) {
+              event.preventDefault();
+              state[1]("loading");
+              wait(1200).then(function () {
+                state[1]("success");
+              });
+            },
+          },
+          h(
+            A.StatusButton,
+            {
+              type: "submit",
+              variant: "accent",
+              status: state[0],
+              onStatusChange: state[1],
+              successLabel: "Published",
+            },
+            "Publish changelog",
+          ),
+        );
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          group(
+            "Runs the promise from onClick",
+            h(
+              "div",
+              { className: "ax-row" },
+              h(
+                A.StatusButton,
+                {
+                  successLabel: "Invite sent",
+                  onClick: function () {
+                    return wait(1200);
+                  },
+                },
+                "Invite Maya to Anasa",
+              ),
+              h(
+                A.StatusButton,
+                {
+                  variant: "secondary",
+                  onClick: function () {
+                    return wait(900);
+                  },
+                },
+                "Save draft",
+              ),
+            ),
+          ),
+          group("Status from a form submission", h(Publish)),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

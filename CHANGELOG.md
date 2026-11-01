@@ -58,6 +58,7 @@
 - `Avatar` and `AvatarGroup` take `agent`: a coding agent shows as a square avatar named "· agent" in its label and tip.
 - `ShareMenu`: a share button whose menu copies the link (with a Link copied toast), posts it to X or LinkedIn, or opens the device's share sheet where there is one.
 - `DotGridSpotlight`: a background grid of dots in the token colours that grow and brighten into a soft spotlight around the pointer, anywhere over its parent.
+- `StatusButton`: a `Button` that shows a spinner while its work runs, then a check with an optional label, then returns to rest, holding its width throughout. It follows the promise from `onClick`, or takes `status` from a form submission.
 - `LogoMarquee` takes `variant`: `carousel`, `flip` and `swap` cycle the brands through four slots (two by two on narrow widths) instead of scrolling the row. The cycles are also exported on their own as `LogoCarousel`, `LogoFlip` and `LogoSwap`.
 
 ### Changed
