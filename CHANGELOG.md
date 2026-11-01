@@ -43,6 +43,8 @@
 - `ColorPicker`'s contrast readout truncates instead of rounding, so it never shows 4.50 beside a grade that 4.499 earned.
 - `StreamingText` keys its sources by domain and name, so two sources from one domain no longer collide.
 - `AnnouncementBar` and `FaqSection` hydrate without mismatches when the visitor prefers reduced motion.
+- `SlotText` measures each character again once web fonts finish loading; reels measured in the fallback font kept its wider spacing.
+- `TaskRows` lands on its settled state at once when the visitor prefers reduced motion, instead of playing the status run on timers.
 
 ### Removed
 
