@@ -174,6 +174,7 @@ export { contactExampleChannels, contactExampleOffices } from "./registry/blocks
 export { ContactSection, ContactSectionBlock } from "./registry/blocks/contact-section/contact-section";
 export { BlogGrid, BlogGridBlock } from "./registry/blocks/blog-grid/blog-grid";
 export { ProjectLedger, ProjectLedgerBlock } from "./registry/blocks/project-ledger/project-ledger";
+export { CollectionViews, CollectionViewsBlock } from "./registry/blocks/collection-views/collection-views";
 export { ComparisonTable, ComparisonTableBlock } from "./registry/blocks/comparison-table/comparison-table";
 export { StatsBand, StatsBandBlock } from "./registry/blocks/stats-band/stats-band";
 export { CtaSection, CtaSectionBlock } from "./registry/blocks/cta-section/cta-section";

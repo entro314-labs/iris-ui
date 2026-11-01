@@ -2322,6 +2322,20 @@
       "dir": "src/registry/blocks/project-ledger"
     },
     {
+      "name": "collection-views",
+      "type": "registry:block",
+      "title": "Collection views",
+      "description": "One collection shown as a board, table, list, calendar or gallery, with shared type filters and a count; filtered-out records fold or fade away.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "CollectionViews"
+      },
+      "dir": "src/registry/blocks/collection-views"
+    },
+    {
       "name": "comparison-table",
       "type": "registry:block",
       "title": "Comparison table",
