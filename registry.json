@@ -2137,13 +2137,14 @@
       "name": "cta-section",
       "type": "registry:block",
       "title": "CTA section",
-      "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, or a dismissible banner.",
+      "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, a dismissible banner, or a dark band over a drawn horizon.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
-        "export": "CtaSection"
+        "export": "CtaSection",
+        "variants": ["CtaHorizon"]
       },
       "dir": "src/registry/blocks/cta-section"
     },

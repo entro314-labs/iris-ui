@@ -1,0 +1,44 @@
+<!-- @dsCard group="Blocks" width=1200 height=626 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CtaHorizon — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-frame" },
+          h(A.CtaSection, {
+            variant: "horizon",
+            eyebrow: "Start writing",
+            title: "Your docs, in the repository they describe",
+            description:
+              "Pages, tasks and decisions are markdown files that you and your agents edit side by side. Free for 1 seat.",
+            primaryAction: { label: "Start for free", confirmedLabel: "Organization created" },
+            secondaryAction: { label: "Read the docs", confirmedLabel: "Docs opened" },
+          }),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

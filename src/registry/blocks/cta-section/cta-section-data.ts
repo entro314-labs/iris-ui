@@ -33,9 +33,25 @@ export const ctaCopy = {
     description: "Version 1.5.0 also adds print preview.",
     primary: { label: "See the changelog", confirmedLabel: "Opened" },
   },
+  horizon: {
+    eyebrow: "Start writing",
+    title: "Your docs, in the repository they describe",
+    description:
+      "Pages, tasks and decisions are markdown files that you and your agents edit side by side. Free for 1 seat.",
+    primary: { label: "Start for free", confirmedLabel: "Organization created" },
+    secondary: { label: "Read the docs", confirmedLabel: "Docs opened" },
+  },
 } satisfies Record<
   string,
-  { title: string; description: string; primary: CtaAction; secondary?: CtaAction; note?: string; points?: string[] }
+  {
+    eyebrow?: string;
+    title: string;
+    description: string;
+    primary: CtaAction;
+    secondary?: CtaAction;
+    note?: string;
+    points?: string[];
+  }
 >;
 
 /** A flat initials avatar as an inline SVG, so the samples need no portrait files. */

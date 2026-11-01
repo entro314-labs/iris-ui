@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, X } from "lucide-react";
@@ -11,11 +11,16 @@ import { cn } from "@/lib/utils";
 import { ctaCopy, ctaFaces, ctaSetup, type CtaAction } from "./cta-section-data";
 
 export type { CtaAction } from "./cta-section-data";
-export type CtaVariant = "centered" | "split" | "banner";
+export type CtaVariant = "centered" | "split" | "banner" | "horizon";
 
 export interface CtaSectionProps {
-  /** `centered` is a closing section, `split` sits beside a product visual, `banner` is one dismissible line. */
+  /**
+   * `centered` is a closing section, `split` sits beside a product visual, `banner` is one dismissible line, and
+   * `horizon` is a closing band that stays dark in both themes, over an arc drawn across its foot.
+   */
   variant?: CtaVariant;
+  /** Horizon only: a short sentence-case label above the title. */
+  eyebrow?: string;
   title?: string;
   description?: string;
   primaryAction?: CtaAction;
@@ -220,6 +225,62 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
   );
 }
 
+const subscribeHydration = () => () => {};
+/** Matches the delay of the stylesheet fallback: scripts that arrive later find the horizon drawn and leave it. */
+const FALLBACK_MS = 2400;
+const lateBoot = typeof window !== "undefined" && performance.now() > FALLBACK_MS;
+/** Server rendered horizons start undrawn; if scripts are late, the stylesheet draws them after 2.4s. Dropped on hydration. */
+const PENDING = "animate-cta-section-settle motion-reduce:animate-none";
+
+/**
+ * The horizon variant's backdrop: a soft accent glow rising from the foot of the band, an arc across it that draws itself
+ * the first time it scrolls into view, and a small dot that rises above the arc once it is drawn. Decorative only.
+ */
+function HorizonArt({ reduced }: { reduced: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
+  const [serverRendered] = useState(!hydrated);
+  const instant = hydrated && (reduced || (serverRendered && lateBoot));
+  const shown = instant || inView;
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-72 @max-[560px]/cta:h-48">
+      <div className="absolute inset-0 bg-[radial-gradient(60%_100%_at_50%_100%,color-mix(in_oklab,var(--accent)_22%,transparent),transparent)]" />
+      <svg
+        ref={ref}
+        viewBox="0 0 1200 320"
+        preserveAspectRatio="xMidYMax slice"
+        className="absolute inset-0 size-full"
+        fill="none"
+      >
+        <motion.path
+          d="M 240 320 A 560 560 0 0 1 960 320"
+          pathLength={1}
+          strokeDasharray="1 2"
+          vectorEffect="non-scaling-stroke"
+          className={cn("stroke-accent [stroke-width:2] motion-reduce:[stroke-dashoffset:0]!", !hydrated && PENDING)}
+          initial={false}
+          animate={{ strokeDashoffset: shown ? 0 : 1 }}
+          transition={instant ? { duration: 0 } : { duration: 1.4, delay: 0.1, ease: enter }}
+        />
+        <motion.circle
+          cx={600}
+          cy={172}
+          r={5}
+          className={cn("fill-ink motion-reduce:transform-none! motion-reduce:opacity-100!", !hydrated && PENDING)}
+          initial={false}
+          animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
+          transition={instant ? { duration: 0 } : { duration: 0.9, delay: 1, ease: enter }}
+        />
+      </svg>
+    </div>
+  );
+}
+
 function Faces({ faces }: { faces: string[] }) {
   if (!faces.length) return null;
   return (
@@ -233,12 +294,14 @@ function Faces({ faces }: { faces: string[] }) {
 }
 
 /**
- * A call to action in three shapes: a centered closing section, a split layout beside a setup card that completes
- * itself in view, and a compact banner that closes its gap when dismissed.
+ * A call to action in four shapes: a centered closing section, a split layout beside a setup card that completes
+ * itself in view, a compact banner that closes its gap when dismissed, and a closing band that stays dark in both themes
+ * over a horizon arc that draws itself in view.
  */
 export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaSection(
   {
     variant = "centered",
+    eyebrow,
     title: titleProp,
     description: descriptionProp,
     primaryAction,
@@ -314,6 +377,34 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
     );
   }
 
+  if (variant === "horizon") {
+    const label = eyebrow ?? ctaCopy.horizon.eyebrow;
+    return (
+      <section
+        ref={ref}
+        data-theme="dark"
+        className={cn(classes, "relative overflow-hidden")}
+        data-variant="horizon"
+        aria-labelledby={`${id}-title`}
+      >
+        <HorizonArt reduced={reduced} />
+        <div className="relative mx-auto max-w-[1120px] px-8 pt-28 pb-44 @max-[560px]/cta:px-4 @max-[560px]/cta:pt-16 @max-[560px]/cta:pb-32">
+          <div className="grid max-w-[40rem] justify-items-start gap-4">
+            {label && <p className="m-0 text-sm leading-body text-ink-2">{label}</p>}
+            <h2 id={`${id}-title`} className={cn(title, "max-w-[18ch]")}>
+              {heading}
+            </h2>
+            <p className={cn(description, "max-w-[34rem]")}>{text}</p>
+            <div className={cn(actions, "mt-4")}>
+              <Action action={primary} variant="primary" arrow />
+              {secondary && <Action action={secondary} variant="secondary" />}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (variant === "split") {
     const list = points ?? ctaCopy.split.points;
     return (
@@ -384,6 +475,7 @@ const variantOptions = [
   { value: "centered", label: "Centered" },
   { value: "split", label: "Split" },
   { value: "banner", label: "Banner" },
+  { value: "horizon", label: "Horizon" },
 ];
 
 /** Springs the frame to its content's height after a discrete change (a new layout, a dismissed banner), so the preview never snaps.
@@ -417,7 +509,7 @@ function useFrameHeight(key: string, reduced: boolean) {
   return { content, height };
 }
 
-/** Preview: all three shapes. Buttons confirm in place; nothing is sent. */
+/** Preview: all four shapes. Buttons confirm in place; nothing is sent. */
 export function CtaSectionBlock() {
   const reduced = !!useReducedMotion();
   const [variant, setVariant] = useState<CtaVariant>("centered");
