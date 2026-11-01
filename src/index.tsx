@@ -63,6 +63,7 @@ export { SectionHeader } from "./registry/components/section-header/section-head
 export { TextMorph } from "./registry/components/text-morph/text-morph";
 export { TextShimmer } from "./registry/components/text-shimmer/text-shimmer";
 export { SignalLine } from "./registry/components/signal-line/signal-line";
+export { WaveDivider } from "./registry/components/wave-divider/wave-divider";
 export { HoldToConfirm } from "./registry/components/hold-to-confirm/hold-to-confirm";
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
 export { Reactions } from "./registry/components/reactions/reactions";

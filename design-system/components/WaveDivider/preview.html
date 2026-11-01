@@ -1,0 +1,76 @@
+<!-- @dsCard group="Text & motion" height=420 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>WaveDivider — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        max-width: 560px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .ax-block {
+        padding: 24px 28px;
+        display: grid;
+        gap: 6px;
+      }
+      .ax-eyebrow {
+        font: 500 12px/1.4 var(--font-body);
+        color: var(--ink-3);
+      }
+      .ax-title {
+        margin: 0;
+        font: 600 20px/1.25 var(--font-display);
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+      .ax-text {
+        margin: 0;
+        font: 400 13.5px/1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      function block(eyebrow, title, text) {
+        return h(
+          "div",
+          { className: "ax-block" },
+          h("span", { className: "ax-eyebrow" }, eyebrow),
+          h("h3", { className: "ax-title" }, title),
+          h("p", { className: "ax-text" }, text),
+        );
+      }
+      function Demo() {
+        return h(
+          "div",
+          { className: "ax-panel" },
+          block("Today", "The one thing", "Find the number today; that is the whole task."),
+          h(A.WaveDivider, { height: 80 }),
+          block(
+            "Recovery",
+            "What helps",
+            "Five minutes of breathing, a cup of tea, slowly, or sounds from outside. Pick one, or none.",
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

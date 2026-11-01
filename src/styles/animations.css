@@ -1098,3 +1098,14 @@
   --animate-signal-line-draw: signal-line-draw 1.6s var(--ease-enter) 0.3s backwards;
   --animate-signal-line-breathe: signal-line-breathe 5s var(--ease-in-out) 2s infinite;
 }
+
+/* ── wave-divider ── */
+/* Each strip holds its swell twice, so sliding it by half its width loops without a seam. Layers set their own duration and direction. */
+@keyframes wave-divider-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@theme {
+  --animate-wave-divider-drift: wave-divider-drift 36s linear infinite;
+}

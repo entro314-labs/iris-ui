@@ -1058,6 +1058,21 @@
       "dir": "src/registry/components/signal-line"
     },
     {
+      "name": "wave-divider",
+      "type": "registry:ui",
+      "title": "Wave divider",
+      "description": "A decorative band of slow, drifting swells that separates two sections.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "WaveDivider",
+        "tags": ["decoration", "motion", "divider"]
+      },
+      "dir": "src/registry/components/wave-divider"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",
