@@ -771,7 +771,7 @@
       "name": "table-of-contents",
       "type": "registry:ui",
       "title": "Table of contents",
-      "description": "An article with its section headings listed beside it, the one being read marked by a gliding highlight as it scrolls, folding into an On this page disclosure in narrow containers.",
+      "description": "An article with its section headings listed beside it, or as a minimap of dashes that opens the list, the one being read marked as it scrolls, folding into an On this page disclosure in narrow containers.",
       "categories": ["disclosure"],
       "registryDependencies": ["foundation"],
       "meta": {

@@ -1,6 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
@@ -22,6 +32,8 @@ export interface TableOfContentsProps {
   children: ReactNode;
   /** Name of the list, shown above it and on the folded summary. */
   label?: string;
+  /** `list` shows the headings beside the article; `minimap` shows a dash per heading that opens the list on hover or click. */
+  variant?: "list" | "minimap";
   className?: string;
 }
 
@@ -73,6 +85,129 @@ function toSections(headings: TocHeading[]): TocSection[] {
 
 function findHeading(id: string, container: HTMLElement | null | undefined) {
   return container ? container.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : document.getElementById(id);
+}
+
+/** How long the minimap's list stays open after the pointer leaves it, so the pointer can cross the gap between the two. */
+const MINIMAP_CLOSE_DELAY = 150;
+
+/**
+ * A dash per heading, the current one in full ink and subsections shorter and indented, that opens the full list over
+ * the article: at once on hover, or on click, Enter or Space, which also moves focus into the list.
+ */
+function TocMinimap({
+  headings,
+  sections,
+  current,
+  onPick,
+  label,
+}: {
+  headings: TocHeading[];
+  sections: TocSection[];
+  current: string | null;
+  onPick: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
+  label: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  /** Whether the open list came from hover, so leaving closes it; a click or key keeps it until dismissed. */
+  const hovered = useRef(false);
+  const list = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  /** Focus goes to the entry being read, so the reader starts where they are. */
+  const focusEntry = () =>
+    (
+      list.current?.querySelector<HTMLElement>("[aria-current]") ?? list.current?.querySelector<HTMLElement>("a")
+    )?.focus();
+  const enter = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return;
+    window.clearTimeout(closeTimer.current);
+    if (!open) hovered.current = true;
+    setOpen(true);
+  };
+  const leave = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch" || !hovered.current) return;
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), MINIMAP_CLOSE_DELAY);
+  };
+  return (
+    <PopoverPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) hovered.current = false;
+        setOpen(next);
+      }}
+    >
+      <PopoverPrimitive.Anchor asChild>
+        <button
+          ref={trigger}
+          type="button"
+          aria-label={label}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          data-state={open ? "open" : "closed"}
+          onPointerEnter={enter}
+          onPointerLeave={leave}
+          onClick={() => {
+            window.clearTimeout(closeTimer.current);
+            // A click on a list that hover opened keeps it open and moves focus into it; otherwise a click toggles.
+            if (open && hovered.current) {
+              hovered.current = false;
+              focusEntry();
+            } else setOpen(!open);
+          }}
+          className="flex max-h-[50dvh] w-12 cursor-pointer flex-col items-end gap-3 overflow-hidden rounded-control border-0 bg-transparent px-3 py-3 transition-opacity duration-standard ease-standard data-[state=open]:opacity-0 motion-reduce:transition-none"
+        >
+          {headings.map((heading) => (
+            <span
+              key={heading.id}
+              aria-hidden="true"
+              className={cn(
+                "h-0.5 flex-none rounded-full transition-colors duration-standard ease-standard motion-reduce:transition-none",
+                heading.level === 3 ? "w-4" : "w-6",
+                heading.id === current ? "bg-ink" : "bg-line-strong",
+              )}
+            />
+          ))}
+        </button>
+      </PopoverPrimitive.Anchor>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          ref={list}
+          id={listId}
+          side="left"
+          align="start"
+          // The list covers the dashes it opened from, so the two read as one surface.
+          sideOffset={-48}
+          collisionPadding={12}
+          onPointerEnter={enter}
+          onPointerLeave={leave}
+          // Opened by hover, the list leaves focus where it was; opened by a click or a key, focus moves into it.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            if (!hovered.current) focusEntry();
+          }}
+          // The trigger's own click decides what a press on it does.
+          onInteractOutside={(event) => {
+            if (event.target instanceof Node && trigger.current?.contains(event.target)) event.preventDefault();
+          }}
+          className="z-60 max-h-[min(50dvh,var(--radix-popover-content-available-height))] w-60 overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-1.5 shadow-floating transition-[opacity,translate] duration-standard ease-enter outline-none starting:translate-x-2 starting:opacity-0 motion-reduce:transition-none"
+        >
+          <nav aria-label={label}>
+            <TocList
+              sections={sections}
+              current={current}
+              onPick={(event, id) => {
+                onPick(event, id);
+                setOpen(false);
+              }}
+            />
+          </nav>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  );
 }
 
 /** The highlight is one element per list that glides to the current entry; the text also turns from quiet to full ink and medium weight. */
@@ -145,6 +280,7 @@ export function TableOfContents({
   scrollContainer,
   children,
   label = "On this page",
+  variant = "list",
   className,
 }: TableOfContentsProps) {
   const reduced = useReducedMotion();
@@ -218,7 +354,14 @@ export function TableOfContents({
 
   return (
     <div className={cn("@container/toc min-w-0", className)}>
-      <div className="grid gap-4 @min-[36rem]/toc:grid-cols-[minmax(0,1fr)_12rem] @min-[36rem]/toc:gap-6">
+      <div
+        className={cn(
+          "grid gap-4",
+          variant === "list"
+            ? "@min-[36rem]/toc:grid-cols-[minmax(0,1fr)_12rem] @min-[36rem]/toc:gap-6"
+            : "@min-[36rem]/toc:grid-cols-[minmax(0,1fr)_3rem] @min-[36rem]/toc:gap-2",
+        )}
+      >
         <details className="group/toc rounded-card border border-line bg-surface @min-[36rem]/toc:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-card px-3 py-2.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
             {label}
@@ -234,13 +377,19 @@ export function TableOfContents({
           </nav>
         </details>
         <div className="min-w-0">{children}</div>
-        <nav
-          aria-label={label}
-          className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-6 @min-[36rem]/toc:block"
-        >
-          <p className="m-0 mb-2 pl-3 text-xs font-medium text-ink-2">{label}</p>
-          <TocList sections={sections} current={current} onPick={onPick} />
-        </nav>
+        {variant === "list" ? (
+          <nav
+            aria-label={label}
+            className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-6 @min-[36rem]/toc:block"
+          >
+            <p className="m-0 mb-2 pl-3 text-xs font-medium text-ink-2">{label}</p>
+            <TocList sections={sections} current={current} onPick={onPick} />
+          </nav>
+        ) : (
+          <div className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-6 @min-[36rem]/toc:block">
+            <TocMinimap headings={headings} sections={sections} current={current} onPick={onPick} label={label} />
+          </div>
+        )}
       </div>
     </div>
   );

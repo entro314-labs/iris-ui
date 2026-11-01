@@ -1,6 +1,6 @@
 # TableOfContents
 
-An article with its section headings listed beside it, the one being read marked by a highlight that glides along as the article scrolls.
+An article with its section headings listed beside it, the one being read marked by a highlight that glides along as the article scrolls. The minimap variant shrinks the list to a column of dashes that opens it on demand.
 
 ## When to use
 
@@ -34,13 +34,14 @@ function Doc() {
 
 ## Props
 
-| Prop              | Type                                            | Default          | Description                                                                                                |
-| ----------------- | ----------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| `headings`        | `{ id: string; text: string; level: 2 \| 3 }[]` | required         | The headings in document order. Each `id` matches a heading element; level 3 nests under the h2 before it. |
-| `children`        | `ReactNode`                                     | required         | The article. It sits beside the list, or below the folded list in a narrow container.                      |
-| `scrollContainer` | `RefObject<HTMLElement \| null>`                | —                | The element the article scrolls in. Leave it out when the page scrolls.                                    |
-| `label`           | `string`                                        | `"On this page"` | Name of the list, shown above it, on the folded summary and as the `nav` label.                            |
-| `className`       | `string`                                        | —                | Extra classes on the root.                                                                                 |
+| Prop              | Type                                            | Default          | Description                                                                                                                                                               |
+| ----------------- | ----------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `headings`        | `{ id: string; text: string; level: 2 \| 3 }[]` | required         | The headings in document order. Each `id` matches a heading element; level 3 nests under the h2 before it.                                                                |
+| `children`        | `ReactNode`                                     | required         | The article. It sits beside the list, or below the folded list in a narrow container.                                                                                     |
+| `scrollContainer` | `RefObject<HTMLElement \| null>`                | —                | The element the article scrolls in. Leave it out when the page scrolls.                                                                                                   |
+| `label`           | `string`                                        | `"On this page"` | Name of the list, shown above it, on the folded summary and as the `nav` label.                                                                                           |
+| `variant`         | `"list" \| "minimap"`                           | `"list"`         | `list` shows the headings beside the article. `minimap` shows a dash per heading (the current one in full ink, subsections shorter) that opens the list over the article. |
+| `className`       | `string`                                        | —                | Extra classes on the root.                                                                                                                                                |
 
 `collectHeadings(container)` reads the `h2` and `h3` elements inside `container` into `headings`. A heading without an id gets one made from its text, written onto the element.
 
@@ -50,5 +51,6 @@ function Doc() {
 - Choosing an entry scrolls the container (or the page) to its heading, smoothly or at once under reduced motion, and pushes `#id` to the address. Modified clicks open the link as usual.
 - Below a container width of 36rem the list folds into a native `<details>` "On this page" above the article. The fold is a container query, so it follows the space the component has, not the window.
 - Accessibility: a `nav` labelled with `label`, nested ordered lists, and `aria-current="location"` on the current link. The current entry also changes weight and gets a highlight with an accent edge, so it does not rely on colour.
+- Minimap: hovering the dashes opens the list at once, and it closes 150 ms after the pointer leaves both. A click, Enter or Space opens it and moves focus to the first entry; it then stays until Escape, a click outside or a choice. The dashes are a button named by `label` with `aria-expanded`.
 - Motion: the highlight glides between entries with the `morph` spring; with reduced motion it moves at once.
 - Reads `--ink`, `--ink-2`, `--hover`, `--accent`, `--line` and `--surface`.
