@@ -42,6 +42,6 @@ h(LevelDial, {
 ## Notes
 
 - Accessibility: the level buttons are native radios in a `fieldset` whose legend is `label`, so Tab reaches the group and the arrow keys move the choice. The dial picture is hidden from assistive technology. The chosen level is marked by the needle, a filled button and a heavier label, not by colour alone. A level's `description` follows the group in reading order and is not announced on change.
-- Motion: the arc draws itself once on load, the needle sweeps from the first level to the chosen one on mount and springs to each new choice with a small overshoot, and the description crossfades. With reduced motion everything is in place at once. A server rendered needle turns to the chosen level on its own after 2.4s if scripts are late.
+- Motion: the arc draws itself once on load, the needle sweeps from the first level to the chosen one on mount and glides to each new choice without overshooting, and the description crossfades. With reduced motion everything is in place at once. A server rendered needle turns to the chosen level on its own after 2.4s if scripts are late.
 - Reads `--accent`, `--accent-tint`, `--accent-ink`, `--ink`, `--ink-3`, `--line-strong`, `--line-soft` and `--hover`.
 - Content of different lengths changes the height below the dial; give the parent room for the longest one.
