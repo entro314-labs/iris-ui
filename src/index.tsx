@@ -156,6 +156,7 @@ export { SlotText } from "./registry/components/slot-text/slot-text";
 export { ExpandableText } from "./registry/components/expandable-text/expandable-text";
 export { truncateMiddle } from "./registry/components/middle-truncation/middle-truncation";
 export { MiddleTruncation } from "./registry/components/middle-truncation/middle-truncation";
+export { SpotlightMark } from "./registry/components/spotlight-mark/spotlight-mark";
 export { SignupForm } from "./registry/blocks/signup-form/signup-form";
 export { LogoMarquee } from "./registry/blocks/logo-marquee/logo-marquee";
 export { PlanComparison } from "./registry/blocks/plan-comparison/plan-comparison";

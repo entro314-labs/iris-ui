@@ -2176,6 +2176,21 @@
       "dir": "src/registry/components/middle-truncation"
     },
     {
+      "name": "spotlight-mark",
+      "type": "registry:ui",
+      "title": "Spotlight mark",
+      "description": "The Iris UI mark as an etched outline whose highlight follows the pointer, with a springy press and a haptic tap.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "SpotlightMark",
+        "status": "new"
+      },
+      "dir": "src/registry/components/spotlight-mark"
+    },
+    {
       "name": "signup-form",
       "type": "registry:block",
       "title": "Sign up form",
