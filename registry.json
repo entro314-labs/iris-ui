@@ -75,6 +75,24 @@
       }
     },
     {
+      "name": "haptic",
+      "type": "registry:lib",
+      "title": "Haptic",
+      "description": "A short haptic tap on touch devices: the Vibration API where it exists, the native switch tap on iOS.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/haptic.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib",
+        "status": "new"
+      }
+    },
+    {
       "name": "provider",
       "type": "registry:lib",
       "title": "Link and image provider",
@@ -1527,7 +1545,7 @@
       "name": "diff-viewer",
       "type": "registry:ui",
       "title": "Diff viewer",
-      "description": "A unified diff of two texts with folded unchanged lines, a +N \u2212M count and optional per-change toggles that keep or leave out each change.",
+      "description": "A unified diff of two texts with folded unchanged lines, a +N −M count and optional per-change toggles that keep or leave out each change.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -1542,7 +1560,7 @@
       "name": "version-history",
       "type": "registry:ui",
       "title": "Version history",
-      "description": "The saved versions of a document, newest first, each with its author, time, message and +N \u2212M, opening into its diff and restorable after a confirm.",
+      "description": "The saved versions of a document, newest first, each with its author, time, message and +N −M, opening into its diff and restorable after a confirm.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -2590,7 +2608,7 @@
       "name": "agent-screen",
       "type": "registry:component",
       "title": "Agent screen",
-      "description": "Watch an agent's screen \u2014 open, teach a task, record.",
+      "description": "Watch an agent's screen — open, teach a task, record.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -2890,7 +2908,7 @@
       "name": "task-rows",
       "type": "registry:component",
       "title": "Task rows",
-      "description": "Live agent task status \u2014 running, failed, completed.",
+      "description": "Live agent task status — running, failed, completed.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -2906,7 +2924,7 @@
       "name": "thinking-state",
       "type": "registry:component",
       "title": "Thinking",
-      "description": "Expandable traces \u2014 steps, reasoning, search, coding.",
+      "description": "Expandable traces — steps, reasoning, search, coding.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": {
