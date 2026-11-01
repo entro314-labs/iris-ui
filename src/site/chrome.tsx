@@ -3,7 +3,7 @@
 import { SiteFooter } from "@/registry/blocks/site-footer/site-footer";
 import { SiteHeader } from "@/registry/blocks/site-header/site-header";
 import { usePathname } from "next/navigation";
-import { IrisMark } from "./mark";
+import { IrisMark, MarkMenu } from "./mark";
 import { useTheme } from "./theme";
 
 const NAV = [
@@ -19,7 +19,7 @@ export function Header({ current }: { current?: string }) {
   return (
     <SiteHeader
       variant="simple"
-      brand={{ name: "Iris UI", href: "/", mark: <IrisMark /> }}
+      brand={{ name: "Iris UI", href: "/", mark: <MarkMenu /> }}
       items={NAV}
       current={current}
       secondaryAction={{ label: other === "dark" ? "Dark mode" : "Light mode", onClick: () => setTheme(other) }}
