@@ -178,6 +178,7 @@ export { featureBentoHeader, featureBentoItems } from "./registry/blocks/feature
 export { FeatureBento } from "./registry/blocks/feature-bento/feature-bento";
 export { NewsletterSignup, NewsletterSignupBlock } from "./registry/blocks/newsletter-signup/newsletter-signup";
 export { Chip } from "./registry/components/chip/chip";
+export { ChipRow } from "./registry/components/chip-row/chip-row";
 export { Monogram, EntityChip } from "./registry/components/entity-chip/entity-chip";
 export { ProgressRing } from "./registry/components/progress-ring/progress-ring";
 export { LevelBars } from "./registry/components/level-bars/level-bars";

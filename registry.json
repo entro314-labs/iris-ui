@@ -2364,6 +2364,21 @@
       "dir": "src/registry/components/chip"
     },
     {
+      "name": "chip-row",
+      "type": "registry:ui",
+      "title": "Chip row",
+      "description": "Chips on one line in a space that cannot grow: as many as fit, then a +N chip that names the rest in a tooltip and to screen readers.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "ChipRow",
+        "tags": ["chips", "tags", "overflow"]
+      },
+      "dir": "src/registry/components/chip-row"
+    },
+    {
       "name": "entity-chip",
       "type": "registry:ui",
       "title": "Entity chip",
