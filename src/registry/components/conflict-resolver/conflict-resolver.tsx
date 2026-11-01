@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/components/button/button";
+import RecommendationCard, {
+  type RecommendationOption,
+} from "@/registry/components/recommendation-card/recommendation-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/components/tabs/tabs";
 import { ValuePill } from "@/registry/components/value-pill/value-pill";
 import { DiffViewer, diffHunks, diffStat, lineDiff } from "@/registry/components/diff-viewer/diff-viewer";
@@ -30,9 +32,17 @@ export function recommendResolution(added: number, removed: number, colliding: n
   return { way: "mine", confidence: 2 };
 }
 
-/** Text on the resolver. `explain` receives the counts behind the recommendation. */
+/** Text on the resolver. `explain` receives the counts behind each way out. */
 export interface ConflictResolverLabels {
-  recommended: string;
+  /** The question over the recommendation. */
+  question: string;
+  /** What the ways out that are not recommended say beside their bars. */
+  alternative: string;
+  /** The button that opens the other ways out, and their heading. */
+  alternatives: string;
+  otherOptions: string;
+  /** The primary action once a way out was chosen. */
+  chosen: string;
   confidence: Record<1 | 2 | 3, string>;
   explain: Record<
     ConflictResolution,
@@ -48,7 +58,11 @@ export interface ConflictResolverLabels {
 const lines = (count: number) => `${count} ${count === 1 ? "line" : "lines"}`;
 
 const DEFAULT_LABELS: ConflictResolverLabels = {
-  recommended: "Recommended",
+  question: "How should this save?",
+  alternative: "Also possible",
+  alternatives: "Alternatives",
+  otherOptions: "Other ways out",
+  chosen: "Chosen",
   confidence: { 3: "High confidence", 2: "Likely", 1: "Needs review" },
   explain: {
     mine: ({ added, removed, colliding }) => (
@@ -77,7 +91,11 @@ const DEFAULT_LABELS: ConflictResolverLabels = {
 };
 
 /** Bar colours per way out; the label beside the bars names the confidence, so colour is never the only cue. */
-const tones: Record<ConflictResolution, string> = { mine: "bg-green", theirs: "bg-orange", edit: "bg-ink-2" };
+const tones: Record<ConflictResolution, string> = {
+  mine: "var(--green)",
+  theirs: "var(--orange)",
+  edit: "var(--ink-2)",
+};
 
 /* The notdocs Roadmap: an agent saved it while you were editing. */
 const THEIRS = `# Roadmap
@@ -129,9 +147,9 @@ export interface ConflictResolverProps {
 
 /**
  * For two versions of the same text that collided, such as yours in the editor and theirs on disk. It recommends a
- * way out from the lines added, removed and colliding (`recommendResolution`), shows the change on tabs (the diff,
- * their text, your text) and offers the three ways out, the recommended one as the accent action. It renders inline; put it in a
- * Dialog to interrupt a save.
+ * way out from the lines added, removed and colliding (`recommendResolution`) in a RecommendationCard, whose
+ * alternatives hold the other two ways out, and shows the change on tabs (the diff, their text, your text). It renders
+ * inline; put it in a Dialog to interrupt a save.
  */
 export function ConflictResolver({
   theirs = THEIRS,
@@ -148,7 +166,6 @@ export function ConflictResolver({
 }: ConflictResolverProps) {
   const t = { ...DEFAULT_LABELS, ...labels };
   const titleId = useId();
-  const [pressed, setPressed] = useState<ConflictResolution | null>(null);
   const diff = useMemo(() => lineDiff(theirs, yours), [theirs, yours]);
   const { added, removed } = useMemo(() => diffStat(diff), [diff]);
   const colliding = useMemo(
@@ -156,16 +173,30 @@ export function ConflictResolver({
     [diff],
   );
   const pick = recommendResolution(added, removed, colliding);
-  const handlers: Record<ConflictResolution, (() => void) | undefined> = {
+  const handlers: Record<string, (() => void) | undefined> = {
     mine: onKeepMine,
     theirs: onTakeTheirs,
     edit: onKeepEditing,
   };
-  // The recommended way out is the accent button at the end of the row.
-  const order: ConflictResolution[] = [
-    ...(["edit", "theirs", "mine"] as const).filter((way) => way !== pick.way),
+  const counts = {
+    added: <ValuePill>{lines(added)}</ValuePill>,
+    removed: <ValuePill>{lines(removed)}</ValuePill>,
+    colliding: <ValuePill>{`${colliding} colliding ${colliding === 1 ? "part" : "parts"}`}</ValuePill>,
+  };
+  // The recommended way out leads with its confidence; the other two wait under Alternatives, with no bars lit.
+  const options: RecommendationOption[] = [
     pick.way,
-  ];
+    ...(["mine", "theirs", "edit"] as const).filter((way) => way !== pick.way),
+  ].map((way) => ({
+    key: way,
+    body: t.explain[way](counts),
+    short: t.actions[way],
+    signal: way === pick.way ? pick.confidence : 0,
+    tone: tones[way],
+    label: way === pick.way ? t.confidence[pick.confidence] : t.alternative,
+    cta: t.actions[way],
+    ctaVariant: way === pick.way ? "accent" : "primary",
+  }));
   const pre =
     "m-0 max-h-[280px] overflow-auto rounded-control bg-inset px-4 py-3 text-[13px]/[1.65] [overflow-wrap:anywhere] whitespace-pre-wrap text-ink [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]";
 
@@ -183,28 +214,13 @@ export function ConflictResolver({
         </div>
       ) : null}
 
-      <div className="rounded-card border border-line bg-surface p-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-ink-2">
-          <span className="flex items-end gap-0.5" aria-hidden="true">
-            {[1, 2, 3].map((bar) => (
-              <span
-                key={bar}
-                className={cn("h-2.5 w-1 rounded-full", bar <= pick.confidence ? tones[pick.way] : "bg-line-strong")}
-              />
-            ))}
-          </span>
-          <span>{t.confidence[pick.confidence]}</span>
-          <span className="text-ink-3">·</span>
-          <span className="text-ink-3">{t.recommended}</span>
-        </div>
-        <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-ink-2">
-          {t.explain[pick.way]({
-            added: <ValuePill>{lines(added)}</ValuePill>,
-            removed: <ValuePill>{lines(removed)}</ValuePill>,
-            colliding: <ValuePill>{`${colliding} colliding ${colliding === 1 ? "part" : "parts"}`}</ValuePill>,
-          })}
-        </p>
-      </div>
+      <RecommendationCard
+        options={options}
+        labels={{ title: t.question, alternatives: t.alternatives, otherOptions: t.otherOptions, accepted: t.chosen }}
+        busy={busy}
+        onAccept={(option) => handlers[option.key]?.()}
+        className="max-w-none border border-line shadow-none"
+      />
 
       <Tabs defaultValue="changes">
         <TabsList aria-label={t.compare}>
@@ -232,24 +248,6 @@ export function ConflictResolver({
           </pre>
         </TabsContent>
       </Tabs>
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {order.map((way) => (
-          <Button
-            key={way}
-            size="sm"
-            variant={way === pick.way ? "accent" : "secondary"}
-            disabled={busy}
-            loading={busy && pressed === way}
-            onClick={() => {
-              setPressed(way);
-              handlers[way]?.();
-            }}
-          >
-            {t.actions[way]}
-          </Button>
-        ))}
-      </div>
     </section>
   );
 }
