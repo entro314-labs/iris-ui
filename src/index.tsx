@@ -99,7 +99,7 @@ export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { Timeline } from "./registry/components/timeline/timeline";
-export { lineDiff, diffStat, diffHunks, applyHunks } from "./registry/components/diff-viewer/diff-viewer";
+export { lineDiff, diffStat, diffHunks, applyHunks, wordDiff } from "./registry/components/diff-viewer/diff-viewer";
 export { DiffViewer } from "./registry/components/diff-viewer/diff-viewer";
 export { VersionHistory } from "./registry/components/version-history/version-history";
 export { userStatuses } from "./registry/components/user-menu/user-menu";
@@ -203,6 +203,7 @@ export { ChangeApproval } from "./registry/components/change-approval/change-app
 export { recommendResolution } from "./registry/components/conflict-resolver/conflict-resolver";
 export { ConflictResolver } from "./registry/components/conflict-resolver/conflict-resolver";
 export { default as ChatPanel } from "./registry/components/chat-panel/chat-panel";
+export { diffPieceClass } from "./registry/components/code-block/code-block";
 export { CodeBlock } from "./registry/components/code-block/code-block";
 export { default as ContextCards } from "./registry/components/context-cards/context-cards";
 export { default as DiffTable } from "./registry/components/diff-table/diff-table";
