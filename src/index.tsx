@@ -109,6 +109,7 @@ export { Ridgeline } from "./registry/components/ridgeline/ridgeline";
 export { Treemap } from "./registry/components/treemap/treemap";
 export { WaffleChart } from "./registry/components/waffle-chart/waffle-chart";
 export { SlopeChart } from "./registry/components/slope-chart/slope-chart";
+export { PathDiagram } from "./registry/components/path-diagram/path-diagram";
 export { toEpoch } from "./registry/components/countdown/countdown";
 export { Countdown } from "./registry/components/countdown/countdown";
 export { defaultCookieCategories, readCookieConsent } from "./registry/components/cookie-consent/cookie-consent";

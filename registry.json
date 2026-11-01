@@ -1656,6 +1656,20 @@
       "dir": "src/registry/components/slope-chart"
     },
     {
+      "name": "path-diagram",
+      "type": "registry:ui",
+      "title": "Path diagram",
+      "description": "A goal at the top, parallel paths beneath it and a shared start, joined by connectors that draw from the start up to the goal.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "PathDiagram"
+      },
+      "dir": "src/registry/components/path-diagram"
+    },
+    {
       "name": "countdown",
       "type": "registry:ui",
       "title": "Countdown",

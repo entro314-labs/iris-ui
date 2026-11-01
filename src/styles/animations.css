@@ -1122,3 +1122,14 @@
 @theme {
   --animate-compatibility-score-settle: compatibility-score-settle 0.6s var(--ease-enter) 2.4s forwards;
 }
+
+/* ── path-diagram ── */
+/* The fallback for server rendered connectors whose scripts are late: it draws every segment after 2.4s. */
+@keyframes path-diagram-settle {
+  to {
+    transform: none;
+  }
+}
+@theme {
+  --animate-path-diagram-settle: path-diagram-settle 0.4s var(--ease-enter) 2.4s forwards;
+}
