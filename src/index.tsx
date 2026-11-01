@@ -29,6 +29,7 @@ export { formatFileSize } from "./registry/components/file-dropzone/file-dropzon
 export { FileDropzone } from "./registry/components/file-dropzone/file-dropzone";
 export { RadioGroup } from "./registry/components/radio-group/radio-group";
 export { default as SegmentedControl } from "./registry/components/segmented-control/segmented-control";
+export { LevelDial } from "./registry/components/level-dial/level-dial";
 export { Calendar } from "./registry/components/calendar/calendar";
 export { DatePicker } from "./registry/components/date-picker/date-picker";
 export { TimePicker } from "./registry/components/time-picker/time-picker";

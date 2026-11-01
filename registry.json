@@ -548,6 +548,21 @@
       "dir": "src/registry/components/segmented-control"
     },
     {
+      "name": "level-dial",
+      "type": "registry:ui",
+      "title": "Level dial",
+      "description": "Pick a level on a short, named scale with a dial whose needle sweeps to the choice, and show what each level means beneath it.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "LevelDial",
+        "tags": ["input", "choice", "motion"]
+      },
+      "dir": "src/registry/components/level-dial"
+    },
+    {
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
