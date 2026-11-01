@@ -188,6 +188,7 @@ export { ValuePill } from "./registry/components/value-pill/value-pill";
 export { default as AgentScreen } from "./registry/components/agent-screen/agent-screen";
 export { default as ApprovalCard } from "./registry/components/approval-card/approval-card";
 export { ChangeApproval } from "./registry/components/change-approval/change-approval";
+export { ConflictResolver, recommendResolution } from "./registry/components/conflict-resolver/conflict-resolver";
 export { default as ChatPanel } from "./registry/components/chat-panel/chat-panel";
 export { CodeBlock } from "./registry/components/code-block/code-block";
 export { default as ContextCards } from "./registry/components/context-cards/context-cards";

@@ -2504,6 +2504,20 @@
       "dir": "src/registry/components/change-approval"
     },
     {
+      "name": "conflict-resolver",
+      "type": "registry:ui",
+      "title": "Conflict resolver",
+      "description": "Two versions of the same text that collided: a recommended way out from the lines added, removed and colliding, the diff and both texts on tabs, and the three ways out.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ConflictResolver"
+      },
+      "dir": "src/registry/components/conflict-resolver"
+    },
+    {
       "name": "chat-panel",
       "type": "registry:component",
       "title": "Chat panel",
