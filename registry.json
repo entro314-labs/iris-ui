@@ -1043,6 +1043,21 @@
       "dir": "src/registry/components/text-shimmer"
     },
     {
+      "name": "signal-line",
+      "type": "registry:ui",
+      "title": "Signal line",
+      "description": "A decorative waveform that draws itself once and breathes behind a heading or as a thin separator.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "SignalLine",
+        "tags": ["decoration", "motion", "svg"]
+      },
+      "dir": "src/registry/components/signal-line"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",

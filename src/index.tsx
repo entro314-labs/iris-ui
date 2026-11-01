@@ -62,6 +62,7 @@ export { InViewTitle } from "./registry/components/in-view-title/in-view-title";
 export { SectionHeader } from "./registry/components/section-header/section-header";
 export { TextMorph } from "./registry/components/text-morph/text-morph";
 export { TextShimmer } from "./registry/components/text-shimmer/text-shimmer";
+export { SignalLine } from "./registry/components/signal-line/signal-line";
 export { HoldToConfirm } from "./registry/components/hold-to-confirm/hold-to-confirm";
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
 export { Reactions } from "./registry/components/reactions/reactions";
