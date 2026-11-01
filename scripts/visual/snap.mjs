@@ -6,7 +6,8 @@
 //
 // With no cards, every card in design-system/components is used. Needs a running site (`pnpm dev` or `pnpm start`) at
 // VISUAL_URL (default http://127.0.0.1:3000). THEMES defaults to "light,dark"; THRESHOLD is the share of differing
-// pixels that fails a check (default 0.002). Pages render with reduced motion so animations settle.
+// pixels that fails a check (default 0.002). Pages render with reduced motion so animations settle, and with the clock
+// pinned to 2026-10-22 09:41 local time so dates relative to today stay put.
 //
 // Several processes may run this at once: at most two browsers run at a time (lock slots in dist/visual/locks).
 import fs from "node:fs";
@@ -24,6 +25,8 @@ const URL_BASE = (process.env.VISUAL_URL || "http://127.0.0.1:3000").replace(/\/
 const THEMES = (process.env.THEMES || "light,dark").split(",");
 const THRESHOLD = Number(process.env.THRESHOLD || 0.002);
 const WAIT = Number(process.env.WAIT || 1500);
+/** The page clock is pinned to this local time, so "today" never drifts between a baseline and a check. */
+const CLOCK = "2026-10-22T09:41:00";
 const CARDS = "design-system/components";
 const OUT = "dist/visual";
 const cards = args.length
@@ -81,6 +84,8 @@ try {
         viewport: { width, height: Math.max(height, 200) },
         reducedMotion: "reduce",
       });
+      // Cards that show dates relative to today (date pickers, calendars) render the same day on every run.
+      await page.clock.setFixedTime(new Date(CLOCK));
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
       page.on("console", (m) => {
