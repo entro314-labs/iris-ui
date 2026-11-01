@@ -51,6 +51,7 @@ function Tasks() {
 | `renderCard` | `(item) => ReactNode`                                         | —         | Draws a card's content in place of the default title, description, badges and initials. Keep it free of links and buttons.                     |
 | `onMove`     | `(move: { item, from, to, index, items }) => void \| Promise` | —         | Called after a card moves; `items` is the whole new order. A returned promise marks the card busy until it settles; a rejection moves it back. |
 | `onCreate`   | `(column, title) => void \| Promise`                          | —         | Adds “New” at the foot of every unlocked column. Add the card to `items` to show it.                                                           |
+| `cardActions` | `(item) => { label, onSelect?, icon?, destructive?, disabled? }[]` | — | Gives every card a menu: “Move to …” for each other column that takes cards, then these actions. Return `[]` for the moves alone. |
 | `label`      | `string`                                                      | `"Board"` | The board's accessible name.                                                                                                                   |
 | `className`  | `string`                                                      | —         | Extra classes on the board.                                                                                                                    |
 
@@ -60,6 +61,7 @@ function Tasks() {
 - Pointer: a press that travels 4px lifts a copy of the card, leaves a dashed slot, highlights the column under the pointer and draws a line where the card would land. Escape cancels. On touch, only the grip at the card's top right starts a drag, so columns still scroll.
 - Guard: locked and collapsed columns refuse cards, by pointer and keyboard, and the live region says why.
 - WIP: with a `limit`, the header shows `4/3`; past it the count turns orange and gains a warning glyph, and the screen reader hears “over the limit”. The move is allowed.
+- Quick actions: with `cardActions`, a menu button sits at the card's top right, shown on hover and focus and always on touch, where the grip moves beside it; Tab reaches it after the card. A busy card hides its menu until the save settles. Its moves go to the end of the chosen column and keep focus on the card.
 - Busy: while the promise from `onMove` is out, the card has `aria-busy` and a small spinner.
 - Motion: cards glide to their new place and the column they left closes the gap; a card that leaves the board fades out and is `inert` while it does. With reduced motion every move is immediate and the drag copy does not tilt.
 - Reads `--surface`, `--inset`, `--line`, `--line-soft`, `--accent`, `--orange` and the tone colours.

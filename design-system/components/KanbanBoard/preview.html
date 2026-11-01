@@ -84,6 +84,34 @@
               return current.concat([task("t" + next++, column, title, "p3")]);
             });
           },
+          // Each card's menu: the moves come first, then these.
+          cardActions: function (item) {
+            return [
+              {
+                label: item.assignee === "Katerina Vlachou" ? "Unassign me" : "Assign to me",
+                onSelect: function () {
+                  setItems(function (current) {
+                    return current.map(function (entry) {
+                      if (entry.id !== item.id) return entry;
+                      var mine = entry.assignee === "Katerina Vlachou";
+                      return Object.assign({}, entry, { assignee: mine ? undefined : "Katerina Vlachou" });
+                    });
+                  });
+                },
+              },
+              {
+                label: "Delete task",
+                destructive: true,
+                onSelect: function () {
+                  setItems(function (current) {
+                    return current.filter(function (entry) {
+                      return entry.id !== item.id;
+                    });
+                  });
+                },
+              },
+            ];
+          },
         });
       }
       ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));

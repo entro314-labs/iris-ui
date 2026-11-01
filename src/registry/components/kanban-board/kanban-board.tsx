@@ -4,10 +4,11 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion } from "motion/react";
 import type { AnimationPlaybackControls, Transition, Variants } from "motion/react";
-import { ChevronsLeft, ChevronsRight, GripVertical, Lock, Plus, TriangleAlert } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Ellipsis, GripVertical, Lock, Plus, TriangleAlert } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/registry/components/avatar/avatar";
+import { DropdownMenu, type DropdownItem } from "@/registry/components/dropdown-menu/dropdown-menu";
 import { ValuePill } from "@/registry/components/value-pill/value-pill";
 
 export type KanbanTone = "neutral" | "accent" | "green" | "orange" | "red";
@@ -56,6 +57,9 @@ export interface KanbanMove<T extends KanbanItem = KanbanItem> {
   items: T[];
 }
 
+/** A quick action in a card's menu: a label, what it does, and optionally an icon or a destructive style. */
+export type KanbanCardAction = DropdownItem;
+
 export interface KanbanBoardProps<T extends KanbanItem = KanbanItem> {
   columns: KanbanColumn[];
   /** The cards. The board moves them on screen at once; a new array replaces what it shows. */
@@ -66,6 +70,11 @@ export interface KanbanBoardProps<T extends KanbanItem = KanbanItem> {
   onMove?: (move: KanbanMove<T>) => void | Promise<unknown>;
   /** Adds a “New” control at the foot of every unlocked column. The board shows the card once `items` holds it. */
   onCreate?: (column: string, title: string) => void | Promise<unknown>;
+  /**
+   * Gives every card a menu of quick actions: “Move to …” for each other column that takes cards, then the actions
+   * returned here (return `[]` for the moves alone). The menu opens from a button on the card, also reached with Tab.
+   */
+  cardActions?: (item: T) => KanbanCardAction[];
   /** Accessible name of the board, such as “Tasks”. */
   label?: string;
   className?: string;
@@ -129,6 +138,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   renderCard,
   onMove,
   onCreate,
+  cardActions,
   label = "Board",
   className,
 }: KanbanBoardProps<T>) {
@@ -229,6 +239,23 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
       setOrder((current) => moveItem(current, id, from, fromIndex));
       announce(`Could not move ${item.title}. It is back in ${source}.`);
     });
+  }
+
+  /** A card's menu: a move to every other column that takes cards (to its end), then the owner's actions. */
+  function actionsFor(item: T): DropdownItem[] | undefined {
+    if (!cardActions) return undefined;
+    const moves = columns
+      .filter((column) => column.id !== item.column && !refusal(column))
+      .map((column) => ({
+        label: `Move to ${column.label}`,
+        // After the menu has closed and handed focus back to its button, so the moved card can take focus from it.
+        onSelect: () => requestAnimationFrame(() => move(item.id, column.id, inColumn(order, column.id).length, true)),
+      }));
+    const own = cardActions(item);
+    return [
+      ...moves,
+      ...own.map((action, k) => (k === 0 && moves.length ? { ...action, separatorBefore: true } : action)),
+    ];
   }
 
   function onCardKeyDown(event: KeyboardEvent<HTMLElement>, item: T) {
@@ -421,6 +448,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
                         key={item.id}
                         item={item}
                         busy={pending.has(item.id)}
+                        actions={actionsFor(item)}
                         fresh={!state.known.has(item.id)}
                         hintId={`${uid}-hint`}
                         transition={transition}
@@ -468,14 +496,14 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
           style={{ left: ghostX, top: ghostY, width: drag.width }}
         >
           <motion.div
-            className={cardClass}
+            className={cn(cardClass, cardActions && "pointer-coarse:pr-14")}
             initial={false}
             animate={reduced ? { scale: 1, rotate: 0 } : { scale: 1.02, rotate: 1.2 }}
             transition={motionTokens.spring.snappy}
             style={{ boxShadow: "var(--shadow-floating)" }}
           >
             {renderCard ? renderCard(dragged) : <DefaultCard item={dragged} />}
-            <Grip />
+            <Grip shifted={!!cardActions} />
           </motion.div>
         </motion.div>
       )}
@@ -486,12 +514,16 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
 const cardClass =
   "group/card relative block rounded-control border border-line bg-surface py-2.5 pr-8 pl-3 text-left shadow-resting";
 
-function Grip() {
+/** The drag handle. Next to an actions button it only shows on touch, where it is the only way to start a drag; with a mouse the whole card drags. */
+function Grip({ shifted = false }: { shifted?: boolean }) {
   return (
     <span
       data-kanban-grip=""
       aria-hidden="true"
-      className="absolute top-2 right-1.5 grid size-6 cursor-grab touch-none place-items-center rounded-chip text-ink-3 opacity-0 transition-opacity duration-fast ease-standard group-hover/card:opacity-100 group-focus-visible/card:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"
+      className={cn(
+        "absolute top-2 grid size-6 cursor-grab touch-none place-items-center rounded-chip text-ink-3 opacity-0 transition-opacity duration-fast ease-standard group-hover/card:opacity-100 group-focus-visible/card:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none",
+        shifted ? "right-8 pointer-fine:hidden" : "right-1.5",
+      )}
     >
       <GripVertical size={14} strokeWidth={1.75} />
     </span>
@@ -501,6 +533,7 @@ function Grip() {
 function Card({
   item,
   busy,
+  actions,
   fresh,
   hintId,
   transition,
@@ -513,6 +546,8 @@ function Card({
 }: {
   item: KanbanItem;
   busy: boolean;
+  /** The card's quick actions; without them the card has no menu. */
+  actions?: DropdownItem[];
   /** New to the board, so it fades in; a moved card glides from where it was instead. */
   fresh: boolean;
   hintId: string;
@@ -566,7 +601,7 @@ function Card({
       aria-busy={busy || undefined}
       aria-describedby={hintId}
       aria-keyshortcuts={SHORTCUTS}
-      className={cn(cardClass, "cursor-grab list-none")}
+      className={cn(cardClass, actions && "pointer-coarse:pr-14", "cursor-grab list-none")}
       variants={variants}
       initial={reduced || !fresh ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: busy ? 0.7 : 1, y: 0, scale: 1 }}
@@ -582,7 +617,18 @@ function Card({
           className="absolute top-3.5 right-3 size-3 animate-kanban-board-spin rounded-full border-[1.5px] border-line-strong border-t-accent motion-reduce:animate-none"
         />
       ) : (
-        <Grip />
+        <Grip shifted={!!actions} />
+      )}
+      {actions && !busy && (
+        // Shown on hover and focus like the grip, and kept while its menu is open.
+        <span className="absolute top-1.5 right-1 opacity-0 transition-opacity duration-fast ease-standard group-hover/card:opacity-100 group-focus-within/card:opacity-100 pointer-coarse:opacity-100 has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+          <DropdownMenu
+            iconOnly
+            label={`Actions for ${item.title}`}
+            icon={<Ellipsis size={16} strokeWidth={1.8} />}
+            items={actions}
+          />
+        </span>
       )}
     </motion.li>
   );
