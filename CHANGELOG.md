@@ -39,6 +39,16 @@
 - `TableOfContents`: an article's headings beside it; the one being read is marked as you scroll, including the headings of a short last section, a click scrolls to it and updates the address, and in a narrow container the list folds into an On this page disclosure.
 - `PropertyPanel`: a record's properties as one row of pills that expands to a read-only card, with an Edit mode that has a typed control for each field; Escape cancels and ⌘/Ctrl+Enter saves.
 - `CollectionViews` block: one collection shown as a board, table, list, calendar or gallery, with type filter chips and a count shared by every view. Each type keeps its own statuses (a spec is a draft, a decision is accepted) and the board groups them by stage; a move on the board shows in all views.
+- `PullQuote`: one standout quote set large with hanging quotation marks and its author on a hairline below; with a `url` the whole figure links to the source.
+- `LineNav`: a vertical list of links drawn as a ruler, a hairline tick per item that stretches out for the current and hovered one.
+- `MiddleTruncation`: text that fits its container by cutting from the middle, so file names keep their extension and IDs keep both ends; `truncateMiddle` is exported.
+- `ScrollFade`: a scroll container whose edges fade where there is more to see, driven by a CSS scroll timeline with no script.
+- `Timescale`: a ruler-style timeline with a tick per milestone, short labels and room for an entry, scrolling sideways with faded edges or running down the page.
+- `SpotlightMark`: the Iris UI mark as an etched outline whose highlight follows the pointer, with a springy press and a haptic tap.
+- `WheelPicker`: an iOS-style wheel for picking from a list, with inertia, looping, type-ahead, keyboard control and several wheels side by side; each wheel is a labelled spinbutton.
+- `MetricsSection` block: the period, a ruled row of headline numbers with their change, and the trend as a line chart.
+- `haptic` lib: a short haptic tap on touch devices, through the Vibration API or the system tap on iPhones.
+- `ElasticSlider` takes `magnetic`: without marks, the thumb pulls to the nearest tenth of the range. Detent taps reach iPhones too.
 - `RecommendationCard` takes `onAccept` (the option whose action was pressed), `busy` and `className`.
 - `ProgressRing` takes `indeterminate`: a short arc spins around the step number while work of unknown length runs, and holds still under reduced motion.
 - `Avatar` and `AvatarGroup` take `agent`: a coding agent shows as a square avatar named "· agent" in its label and tip.
