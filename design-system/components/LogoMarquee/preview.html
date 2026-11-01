@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=330 -->
+<!-- @dsCard group="Blocks" width=1200 height=990 -->
 <!doctype html>
 <html>
   <head>
@@ -25,14 +25,40 @@
       var brands = ["CapyDB", "notdocs", "MyRoomie", "ErmisAI", "Anasa", "Entrolytics", "OpsisID"].map(function (name) {
         return { name: name, icon: "" };
       });
+      // The scrolling row, then the three cycles that show four slots at a time.
       function Demo() {
-        return h(A.LogoMarquee, {
-          title: "Products from one studio",
-          description:
-            "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
-          brands: brands,
-          tone: "mono",
-        });
+        return h(
+          React.Fragment,
+          null,
+          h(A.LogoMarquee, {
+            title: "Products from one studio",
+            description:
+              "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
+            brands: brands,
+            tone: "mono",
+          }),
+          h(A.LogoMarquee, {
+            title: "Carousel",
+            description: "Each column cycles its own share of the names, the change rippling from left to right.",
+            brands: brands,
+            tone: "mono",
+            variant: "carousel",
+          }),
+          h(A.LogoMarquee, {
+            title: "Flip",
+            description: "Cards turn over one after another to show the next batch.",
+            brands: brands,
+            tone: "mono",
+            variant: "flip",
+          }),
+          h(A.LogoMarquee, {
+            title: "Swap",
+            description: "One slot at a time takes the next name, in a scattered order.",
+            brands: brands,
+            tone: "mono",
+            variant: "swap",
+          }),
+        );
       }
       ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
     </script>

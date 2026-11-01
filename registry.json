@@ -2223,13 +2223,15 @@
       "name": "logo-marquee",
       "type": "registry:block",
       "title": "Logo marquee",
-      "description": "A quiet, continuously moving row of brand marks with a pause control.",
+      "description": "A quiet, continuously moving row of brand marks with a pause control, or three ways to cycle them through four slots.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
       "meta": {
         "kind": "block",
         "group": "Blocks",
-        "export": "LogoMarquee"
+        "export": "LogoMarquee",
+        "status": "updated",
+        "changes": "New variant prop: carousel, flip and swap cycle the brands through four slots. Under reduced motion the marquee row now wraps instead of clipping."
       },
       "dir": "src/registry/blocks/logo-marquee"
     },

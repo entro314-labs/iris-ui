@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
 import { cn } from "@/lib/utils";
+import { LogoCarousel, LogoFlip, LogoSwap } from "./logo-cycles";
 
 export interface LogoMarqueeBrand {
   name: string;
@@ -17,12 +18,19 @@ export interface LogoMarqueeBrand {
 
 export type LogoMarqueeTone = "color" | "mono";
 
+export type LogoMarqueeVariant = "marquee" | "carousel" | "flip" | "swap";
+
 export interface LogoMarqueeProps {
   title?: string;
   description?: string;
   brands?: LogoMarqueeBrand[];
   /** `color` shows each mark in its official colors; `mono` draws every mark in the text color. */
   tone?: LogoMarqueeTone;
+  /**
+   * How the logos move: `marquee` scrolls the whole row; `carousel`, `flip` and `swap` cycle them through four slots,
+   * rippling up column by column, turning over like cards, or changing one slot at a time.
+   */
+  variant?: LogoMarqueeVariant;
 }
 
 const exampleBrands: LogoMarqueeBrand[] = [
@@ -66,39 +74,38 @@ function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarquee
   );
 }
 
+const brandClass = (tone: LogoMarqueeTone) =>
+  cn("inline-flex flex-none items-center gap-2.5 whitespace-nowrap", tone === "color" ? "text-ink" : "text-ink-2");
+const nameClass = "text-lg/[inherit] font-medium tracking-body @max-[640px]/logos:text-base/[inherit]";
+
 function BrandList({
   brands,
   tone,
   duplicate = false,
+  className,
 }: {
   brands: LogoMarqueeBrand[];
   tone: LogoMarqueeTone;
   duplicate?: boolean;
+  className?: string;
 }) {
   return (
     // Under reduced motion the row stops, so the copy that closes the loop goes away and the names wrap and centre.
     <ul
       className={cn(
         "m-0 flex flex-none list-none items-center gap-x-14 p-0 pr-14 @max-[640px]/logos:gap-x-10 @max-[640px]/logos:pr-10",
-        "motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-5 motion-reduce:px-6",
+        "motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-5 motion-reduce:px-6",
         duplicate && "motion-reduce:hidden",
+        className,
       )}
       aria-label={duplicate ? undefined : "Brands"}
       aria-hidden={duplicate || undefined}
     >
       {brands.map((brand, index) => (
         // In color tone the marks carry the brand color and the names read at full contrast.
-        <li
-          className={cn(
-            "inline-flex flex-none items-center gap-2.5 whitespace-nowrap",
-            tone === "color" ? "text-ink" : "text-ink-2",
-          )}
-          key={`${brand.name}-${index}`}
-        >
+        <li className={brandClass(tone)} key={`${brand.name}-${index}`}>
           <BrandMark brand={brand} tone={tone} />
-          <span className="text-lg/[inherit] font-medium tracking-body @max-[640px]/logos:text-base/[inherit]">
-            {brand.name}
-          </span>
+          <span className={nameClass}>{brand.name}</span>
         </li>
       ))}
     </ul>
@@ -110,9 +117,20 @@ export function LogoMarquee({
   description = "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
   brands = exampleBrands,
   tone = "color",
+  variant = "marquee",
 }: LogoMarqueeProps) {
   const titleId = useId();
   const [paused, setPaused] = useState(false);
+  const cycle = {
+    items: brands.map((brand, index) => (
+      <span key={`${brand.name}-${index}`} className={brandClass(tone)}>
+        <BrandMark brand={brand} tone={tone} />
+        <span className={nameClass}>{brand.name}</span>
+      </span>
+    )),
+    paused,
+    className: "px-10 motion-reduce:hidden @max-[640px]/logos:px-5 @max-[640px]/logos:[--column-count:2]",
+  };
 
   return (
     <section
@@ -136,17 +154,28 @@ export function LogoMarquee({
         className="group/marquee relative overflow-hidden border-y border-line-soft py-8 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] @max-[640px]/logos:py-6"
         aria-label="Brands"
       >
-        {/* Hovering the row holds it still, so a name can be read. */}
-        <div
-          className={cn(
-            "flex w-max animate-logo-marquee-travel will-change-transform group-hover/marquee:[animation-play-state:paused]",
-            "motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center motion-reduce:will-change-auto",
-            paused && "[animation-play-state:paused]",
-          )}
-        >
-          <BrandList brands={brands} tone={tone} />
-          <BrandList brands={brands} tone={tone} duplicate />
-        </div>
+        {variant === "marquee" ? (
+          // Hovering the row holds it still, so a name can be read.
+          <div
+            className={cn(
+              "flex w-max animate-logo-marquee-travel will-change-transform group-hover/marquee:[animation-play-state:paused]",
+              "motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center motion-reduce:will-change-auto",
+              paused && "[animation-play-state:paused]",
+            )}
+          >
+            <BrandList brands={brands} tone={tone} />
+            <BrandList brands={brands} tone={tone} duplicate />
+          </div>
+        ) : (
+          // The cycle shows a few logos at a time, so the full list stays for assistive technology, and under reduced
+          // motion it replaces the cycle as the wrapped, centred row.
+          <>
+            <BrandList brands={brands} tone={tone} className="sr-only motion-reduce:not-sr-only" />
+            {variant === "carousel" && <LogoCarousel {...cycle} />}
+            {variant === "flip" && <LogoFlip {...cycle} />}
+            {variant === "swap" && <LogoSwap {...cycle} />}
+          </>
+        )}
       </section>
 
       <div className="flex items-center justify-end gap-4 px-4 py-2.5 @max-[640px]/logos:px-3 motion-reduce:hidden">

@@ -161,6 +161,7 @@ export { truncateMiddle } from "./registry/components/middle-truncation/middle-t
 export { MiddleTruncation } from "./registry/components/middle-truncation/middle-truncation";
 export { SpotlightMark } from "./registry/components/spotlight-mark/spotlight-mark";
 export { SignupForm } from "./registry/blocks/signup-form/signup-form";
+export { LogoCarousel, LogoFlip, LogoSwap } from "./registry/blocks/logo-marquee/logo-cycles";
 export { LogoMarquee } from "./registry/blocks/logo-marquee/logo-marquee";
 export { PlanComparison } from "./registry/blocks/plan-comparison/plan-comparison";
 export { CommandPalette } from "./registry/components/command-palette/command-palette";
