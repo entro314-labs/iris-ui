@@ -1,0 +1,86 @@
+<!-- @dsCard group="Data display" height=704 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>EventCalendar — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-legend {
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+        font: 400 12px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .ax-legend i {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+      var kinds = {
+        meeting: { tone: "accent", label: "Meeting", color: "var(--accent)" },
+        launch: { tone: "green", label: "Launch", color: "var(--green)" },
+        decision: { tone: "orange", label: "Decision", color: "var(--orange)" },
+        postmortem: { tone: "red", label: "Postmortem", color: "var(--red)" },
+      };
+      var rows = [
+        ["2026-09-15", "Seat-based pricing", "decision"],
+        ["2026-09-16", "Weekly sync", "meeting"],
+        ["2026-09-16", "API outage", "postmortem"],
+        ["2026-09-22", "Changelog launch", "launch"],
+        ["2026-09-23", "Weekly sync", "meeting"],
+        ["2026-09-30", "Release 1.5.0", "launch"],
+        ["2026-10-06", "Use CapyDB for the hosted index", "decision"],
+        ["2026-10-07", "Weekly sync", "meeting"],
+        ["2026-10-08", "Pricing page review", "meeting"],
+        ["2026-10-14", "Weekly sync", "meeting"],
+        ["2026-10-14", "Search spec review", "meeting"],
+        ["2026-10-20", "Release 1.6.0", "launch"],
+        ["2026-10-21", "Weekly sync", "meeting"],
+        ["2026-10-22", "Activation experiment readout", "meeting"],
+        ["2026-10-22", "Plans in EUR", "decision"],
+        ["2026-10-22", "Design review", "meeting"],
+        ["2026-10-22", "Public site launch", "launch"],
+        ["2026-10-28", "Weekly sync", "meeting"],
+        [undefined, "Retro for 1.6.0", "meeting"],
+        [undefined, "Project tokens per agent", "decision"],
+      ];
+      var items = rows.map(function (row, i) {
+        return { id: "e" + i, date: row[0], title: row[1], tone: kinds[row[2]].tone };
+      });
+      function Demo() {
+        return h(
+          "div",
+          null,
+          h(A.EventCalendar, { items: items, label: "notdocs launches, meetings and decisions" }),
+          h(
+            "div",
+            { className: "ax-legend" },
+            Object.keys(kinds).map(function (key) {
+              return h("span", { key: key }, h("i", { style: { background: kinds[key].color } }), kinds[key].label);
+            }),
+          ),
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

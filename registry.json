@@ -966,6 +966,20 @@
       "dir": "src/registry/components/kanban-board"
     },
     {
+      "name": "event-calendar",
+      "type": "registry:ui",
+      "title": "Event calendar",
+      "description": "A month grid with items on their dates, a +N more fold for busy days, prev, next and today controls, and undated items counted below.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "EventCalendar"
+      },
+      "dir": "src/registry/components/event-calendar"
+    },
+    {
       "name": "sparkline",
       "type": "registry:ui",
       "title": "Sparkline",

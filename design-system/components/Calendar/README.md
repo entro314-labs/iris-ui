@@ -7,6 +7,7 @@ A month grid with a gliding selection disc, sliding month strip, keyboard naviga
 - Inline date selection where the calendar should stay visible (scheduling panels, booking sidebars).
 - With `minDate`, `maxDate` and `disabledDates` for availability rules.
 - In a form field, use `DatePicker`, which wraps this calendar in a popover.
+- Not for showing events or records on their dates; use `EventCalendar`, a full-width month table that places items on days.
 
 ## Usage
 
