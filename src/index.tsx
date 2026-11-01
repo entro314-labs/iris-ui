@@ -170,6 +170,7 @@ export { ProjectLedger, ProjectLedgerBlock } from "./registry/blocks/project-led
 export { ComparisonTable, ComparisonTableBlock } from "./registry/blocks/comparison-table/comparison-table";
 export { StatsBand, StatsBandBlock } from "./registry/blocks/stats-band/stats-band";
 export { CtaSection, CtaSectionBlock } from "./registry/blocks/cta-section/cta-section";
+export { featureBentoHeader, featureBentoItems } from "./registry/blocks/feature-bento/feature-bento-data";
 export { FeatureBento } from "./registry/blocks/feature-bento/feature-bento";
 export { NewsletterSignup, NewsletterSignupBlock } from "./registry/blocks/newsletter-signup/newsletter-signup";
 export { Chip } from "./registry/components/chip/chip";

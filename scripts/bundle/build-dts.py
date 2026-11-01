@@ -82,6 +82,8 @@ export interface PageHeaderProps {}
 export interface EmptyStatesProps {}
 /** A complete demo block: takes no props. */
 export interface PlanComparisonProps {}
+/** The CtaHorizon card is CtaSection with variant="horizon". */
+export type CtaHorizonProps = CtaSectionProps;
 '''
 s = open("dist/bundle/index.d.ts").read() + extra
 open("dist/bundle/index.d.ts", "w").write(s)
