@@ -3,6 +3,7 @@
 import { SiteFooter } from "@/registry/blocks/site-footer/site-footer";
 import { SiteHeader } from "@/registry/blocks/site-header/site-header";
 import { usePathname } from "next/navigation";
+import { IrisMark } from "./mark";
 import { useTheme } from "./theme";
 
 const NAV = [
@@ -18,7 +19,7 @@ export function Header({ current }: { current?: string }) {
   return (
     <SiteHeader
       variant="simple"
-      brand={{ name: "Iris UI", href: "/" }}
+      brand={{ name: "Iris UI", href: "/", mark: <IrisMark /> }}
       items={NAV}
       current={current}
       secondaryAction={{ label: other === "dark" ? "Dark mode" : "Light mode", onClick: () => setTheme(other) }}
@@ -39,7 +40,7 @@ export function Footer() {
   return (
     <SiteFooter
       variant="columns"
-      brand={{ name: "Iris UI", href: "/" }}
+      brand={{ name: "Iris UI", href: "/", mark: <IrisMark size={20} /> }}
       tagline="Interface pieces for products that think out loud."
       year={2026}
       columns={[
