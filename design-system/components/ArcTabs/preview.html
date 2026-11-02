@@ -1,0 +1,133 @@
+<!-- @dsCard group="Overlays & disclosure" height=420 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ArcTabs — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-wrap {
+        width: 100%;
+        max-width: 560px;
+      }
+      .ax-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-panel h4 {
+        margin: 0;
+        font: 600 14px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-panel p {
+        margin: 0;
+        font: 400 14px/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-label {
+        display: block;
+        margin-bottom: 8px;
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+      function Panel(props) {
+        return h(
+          A.ArcTabsContent,
+          { value: props.value },
+          h("div", { className: "ax-panel" }, h("h4", null, props.title), h("p", null, props.children)),
+        );
+      }
+      function Account() {
+        var s = useState("profile"),
+          tab = s[0],
+          setTab = s[1];
+        return h(
+          "div",
+          { className: "ax-wrap" },
+          h("span", { className: "ax-label" }, "Filled"),
+          h(
+            A.ArcTabs,
+            { value: tab, onValueChange: setTab },
+            h(
+              A.ArcTabsList,
+              { "aria-label": "Account" },
+              h(A.ArcTabsTrigger, { value: "profile" }, "Profile"),
+              h(A.ArcTabsTrigger, { value: "activity" }, "Activity"),
+              h(A.ArcTabsTrigger, { value: "settings" }, "Settings"),
+            ),
+            h(
+              Panel,
+              { value: "profile", title: "Maya Lindqvist" },
+              "Product designer at Anasa. 13 posts, 37 followers, 18 following.",
+            ),
+            h(
+              Panel,
+              { value: "activity", title: "This week" },
+              "Published two notes, commented on the onboarding review and archived the old roadmap.",
+            ),
+            h(
+              Panel,
+              { value: "settings", title: "Account settings" },
+              "Email, password, notifications and the data export live here.",
+            ),
+          ),
+        );
+      }
+      function Documents() {
+        var s = useState("brief"),
+          tab = s[0],
+          setTab = s[1];
+        return h(
+          "div",
+          { className: "ax-wrap" },
+          h("span", { className: "ax-label" }, "Flat"),
+          h(
+            A.ArcTabs,
+            { appearance: "flat", value: tab, onValueChange: setTab },
+            h(
+              A.ArcTabsList,
+              { "aria-label": "Open documents" },
+              h(A.ArcTabsTrigger, { value: "brief" }, "Brief.md"),
+              h(A.ArcTabsTrigger, { value: "spec" }, "Spec.md"),
+              h(A.ArcTabsTrigger, { value: "notes", disabled: true }, "Notes.md"),
+              h(A.ArcTabsTrigger, { value: "changelog" }, "CHANGELOG.md"),
+            ),
+            h(
+              Panel,
+              { value: "brief", title: "Brief" },
+              "One page on who the product is for and what it must do first.",
+            ),
+            h(
+              Panel,
+              { value: "spec", title: "Spec" },
+              "Screens, states and the copy for each, with open questions marked.",
+            ),
+            h(Panel, { value: "changelog", title: "Changelog" }, "Unreleased: the share menu and the status button."),
+          ),
+        );
+      }
+      function Demo() {
+        return h(React.Fragment, null, h(Account), h(Documents));
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

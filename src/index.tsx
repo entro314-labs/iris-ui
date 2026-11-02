@@ -44,6 +44,7 @@ export { Dialog, DialogTrigger, DialogClose, DialogContent } from "./registry/co
 export { Popover, PopoverClose, PopoverTrigger, PopoverContent } from "./registry/components/popover/popover";
 export { Tooltip } from "./registry/components/tooltip/tooltip";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./registry/components/tabs/tabs";
+export { ArcTabs, ArcTabsList, ArcTabsTrigger, ArcTabsContent } from "./registry/components/arc-tabs/arc-tabs";
 export { ExpandableCard } from "./registry/components/expandable-card/expandable-card";
 export { Breadcrumb } from "./registry/components/breadcrumb/breadcrumb";
 export { collectHeadings } from "./registry/components/table-of-contents/table-of-contents";
