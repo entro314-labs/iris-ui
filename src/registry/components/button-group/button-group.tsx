@@ -8,6 +8,7 @@ import type { TargetAndTransition } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export type ButtonGroupVariant = "outline" | "solid";
 export type ButtonGroupSize = "sm" | "md";
@@ -441,6 +442,7 @@ export function ButtonGroup({
     list[target]!.focus();
   };
 
+  const pointerFocus = usePointerFocus();
   // A label that changes right after its segment is pressed, such as "Copied", is announced once; the quiet revert is not.
   const [announcement, setAnnouncement] = useState("");
   const labels = useRef<Map<string, string> | null>(null);
@@ -578,6 +580,7 @@ export function ButtonGroup({
           sideOffset={6}
           collisionPadding={12}
           loop
+          onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
           {menu.items.map((action, index) => {
             const classes = cn(

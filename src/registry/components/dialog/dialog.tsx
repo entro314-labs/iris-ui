@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 import { motionTokens } from "@/lib/motion-tokens";
 
 /* While the layers leave, clicks pass through, so the trigger can reopen the dialog mid-exit. Radix sets pointer-events inline on the overlay. */
@@ -102,6 +103,7 @@ export function DialogContent({
   useLayoutEffect(() => {
     change.current = { open, at: performance.now() };
   }, [open]);
+  const pointerFocus = usePointerFocus();
   const pressOutside: DialogContentProps["onPointerDownOutside"] = (event) => {
     onPointerDownOutside?.(event);
     if (open !== null && (!change.current.open || event.detail.originalEvent.timeStamp < change.current.at))
@@ -140,6 +142,7 @@ export function DialogContent({
         <DialogPrimitive.Overlay className={cn(overlayClass, overlayKeyframes)} />
         <DialogPrimitive.Content
           {...props}
+          {...pointerFocus.content}
           onPointerDownOutside={pressOutside}
           className={cn(classes, contentKeyframes)}
         >
@@ -163,7 +166,13 @@ export function DialogContent({
               }
             />
           </DialogPrimitive.Overlay>
-          <DialogPrimitive.Content {...props} onPointerDownOutside={pressOutside} asChild forceMount>
+          <DialogPrimitive.Content
+            {...props}
+            {...pointerFocus.content}
+            onPointerDownOutside={pressOutside}
+            asChild
+            forceMount
+          >
             <motion.div
               className={classes}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}

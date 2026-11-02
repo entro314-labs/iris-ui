@@ -8,6 +8,7 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 import { Calendar, type CalendarDateMatcher } from "@/registry/components/calendar/calendar";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" | "onChange"> {
   label: string;
@@ -91,6 +92,7 @@ export function DatePicker({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const pointerFocus = usePointerFocus();
   const closeTimer = useRef<number | undefined>(undefined);
   const formatter = new Intl.DateTimeFormat(locale, format);
   const reduce = useReducedMotion() ?? false;
@@ -123,15 +125,18 @@ export function DatePicker({
   /** Opening moves focus to the day that owns the tab stop, so arrows work at once; a pointer open shows no ring. */
   useEffect(() => {
     if (open)
-      popoverRef.current
-        ?.querySelector<HTMLButtonElement>('[data-present] [data-date][tabindex="0"]')
-        ?.focus({ preventScroll: true });
-  }, [open]);
+      pointerFocus.focus(
+        popoverRef.current?.querySelector<HTMLButtonElement>('[data-present] [data-date][tabindex="0"]'),
+        {
+          preventScroll: true,
+        },
+      );
+  }, [open, pointerFocus]);
 
   /** Closing hands focus back to the trigger when it was inside the calendar, so keyboard users never land on the page body. */
   const close = () => {
     window.clearTimeout(closeTimer.current);
-    if (popoverRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+    if (popoverRef.current?.contains(document.activeElement)) pointerFocus.focus(triggerRef.current);
     setOpen(false);
   };
   /** The calendar always opens on the month of the current value, or today's month. */

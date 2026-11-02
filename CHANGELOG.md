@@ -75,6 +75,7 @@
 
 ### Fixed
 
+- No focus ring from pointer use. Chromium draws one whenever a script moves focus during a click, so a page's first click on a tab, choosing a menu option or a select value, opening or closing a dialog, picking a date and the like all left a ring behind. `Tabs`, `ArcTabs`, `Select`, `DropdownMenu`, `SplitButton`, `ButtonGroup`, `SwipeActions`, `Dialog`, `NotificationCenter`, `DatePicker`, `DateRangePicker`, `ExpandingSearch`, `MorphSelect`, `SiteHeader` and `PageHeader` now move focus without a ring after a pointer and keep it for the keyboard; the `use-pointer-focus` hook does this for your own components.
 - `MoneyInput` starts on the first of `currencies` when no `currency` or `defaultCurrency` is given (it showed USD).
 - `Slider`'s rolling readout no longer produces duplicate React keys for labels such as "30 requests / 10 s".
 - `ColorPicker`'s contrast readout truncates instead of rounding, so it never shows 4.50 beside a grade that 4.499 earned.

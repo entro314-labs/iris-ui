@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { cn, focusFromPointer } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 import { motionTokens } from "@/lib/motion-tokens";
 
 export interface SelectProps extends Omit<ComponentPropsWithoutRef<typeof SelectPrimitive.Root>, "children"> {
@@ -61,8 +62,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 ) {
   const generatedId = useId();
   const trigger = useRef<HTMLButtonElement | null>(null);
-  // True while the menu is being driven by a pointer, so the focus that returns to the trigger on close carries no ring.
-  const pointer = useRef(false);
+  const pointerFocus = usePointerFocus(trigger);
   const controlId = id ?? generatedId;
   const hintId = description ? `${controlId}-description` : undefined;
   const reduceMotion = useReducedMotion();
@@ -98,13 +98,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           }}
           id={controlId}
           aria-describedby={hintId}
-          onPointerDown={(event) => {
-            pointer.current = true;
-            focusFromPointer(event);
-          }}
-          onKeyDown={() => {
-            pointer.current = false;
-          }}
+          onPointerDown={focusFromPointer}
           // The trigger anchors the floating menu. Radix opens on pointerdown and measures this box, so it never scales: press feedback is color only.
           className={cn(
             "group/select relative box-border flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-line bg-surface px-3 text-left text-sm/[inherit] text-ink transition-[border-color,background-color,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
@@ -145,20 +139,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             position="popper"
             sideOffset={4}
             collisionPadding={12}
-            onPointerDownCapture={() => {
-              pointer.current = true;
-            }}
-            onKeyDownCapture={() => {
-              pointer.current = false;
-            }}
-            onCloseAutoFocus={(event) => {
-              // A press on another control keeps that control's focus; otherwise focus returns to the trigger, without a ring.
-              const focused = document.activeElement;
-              const inside = event.currentTarget instanceof Node && focused && event.currentTarget.contains(focused);
-              if (!pointer.current || (focused && focused !== document.body && !inside)) return;
-              event.preventDefault();
-              trigger.current?.focus({ focusVisible: false });
-            }}
+            onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
           >
             <SelectPrimitive.ScrollUpButton className="grid h-7 place-items-center text-ink-3">
               <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />

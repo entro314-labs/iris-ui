@@ -28,6 +28,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Avatar } from "@/registry/components/avatar/avatar";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export interface NotificationItem {
   id: string;
@@ -229,6 +230,7 @@ export function NotificationCenter({
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
   const allTabRef = useRef<HTMLButtonElement>(null);
   const unreadTabRef = useRef<HTMLButtonElement>(null);
+  const pointerFocus = usePointerFocus();
   const isOpen = open ?? internalOpen;
   const unreadCount = useMemo(() => items.filter((item) => !item.read).length, [items]);
   const readCount = items.length - unreadCount;
@@ -247,7 +249,7 @@ export function NotificationCenter({
     if (next && view === "unread") {
       const index = visible.findIndex((entry) => entry.id === item.id);
       const nextId = visible[index + 1]?.id ?? visible[index - 1]?.id;
-      requestAnimationFrame(() => (nextId ? itemRefs.current.get(nextId)?.focus() : unreadTabRef.current?.focus()));
+      requestAnimationFrame(() => pointerFocus.focus(nextId ? itemRefs.current.get(nextId) : unreadTabRef.current));
     }
     setBulk(false);
     setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, read: next } : entry)));
@@ -260,13 +262,13 @@ export function NotificationCenter({
     setBulk(true);
     setItems((current) => current.map((item) => ({ ...item, read: true })));
     setExpandedId(null);
-    requestAnimationFrame(() => (view === "unread" ? unreadTabRef : allTabRef).current?.focus());
+    requestAnimationFrame(() => pointerFocus.focus((view === "unread" ? unreadTabRef : allTabRef).current));
   }
 
   function dismiss(item: NotificationItem) {
     const index = visible.findIndex((entry) => entry.id === item.id);
     const nextId = visible[index + 1]?.id ?? visible[index - 1]?.id;
-    requestAnimationFrame(() => (nextId ? itemRefs.current.get(nextId)?.focus() : unreadTabRef.current?.focus()));
+    requestAnimationFrame(() => pointerFocus.focus(nextId ? itemRefs.current.get(nextId) : unreadTabRef.current));
     setBulk(false);
     setItems((current) => current.filter((entry) => entry.id !== item.id));
     if (expandedId === item.id) setExpandedId(null);
@@ -277,7 +279,7 @@ export function NotificationCenter({
     items.filter((item) => item.read).forEach((item) => onDismiss?.(item));
     setBulk(true);
     setItems((current) => current.filter((item) => !item.read));
-    requestAnimationFrame(() => allTabRef.current?.focus());
+    requestAnimationFrame(() => pointerFocus.focus(allTabRef.current));
   }
 
   const height: Transition = reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter };
@@ -327,6 +329,7 @@ export function NotificationCenter({
           collisionPadding={12}
           avoidCollisions={avoidCollisions}
           aria-label={label}
+          {...pointerFocus.content}
         >
           <div className="flex items-start justify-between gap-3 px-6 pt-[23px] pb-[18px] max-[380px]:px-4 max-[380px]:pt-5 max-[380px]:pb-4">
             <div>

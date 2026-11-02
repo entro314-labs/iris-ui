@@ -32,6 +32,7 @@ import SegmentedControl from "@/registry/components/segmented-control/segmented-
 import { motionTokens } from "@/lib/motion-tokens";
 import { photo } from "@/lib/media";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export type SiteHeaderVariant = "simple" | "centered" | "mega";
 
@@ -318,6 +319,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
   const openTimer = useRef<number | undefined>(undefined),
     closeTimer = useRef<number | undefined>(undefined);
   const focusFirst = useRef(false);
+  const pointerFocus = usePointerFocus();
   const hasPanels = variant === "mega";
   const centered = variant === "centered";
   const openItem = open ? items.find((item) => item.value === open.value) : undefined;
@@ -356,16 +358,19 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       clearTimers();
       const was = open?.value;
       openPanel(null);
-      if (restoreFocus && was) triggerRefs.current.get(was)?.focus();
+      if (restoreFocus && was) pointerFocus.focus(triggerRefs.current.get(was));
     },
-    [open, openPanel, clearTimers],
+    [open, openPanel, clearTimers, pointerFocus],
   );
 
-  const closeMenu = useCallback((restoreFocus = false) => {
-    setMenuOpen(false);
-    setExpanded(null);
-    if (restoreFocus) menuButtonRef.current?.focus();
-  }, []);
+  const closeMenu = useCallback(
+    (restoreFocus = false) => {
+      setMenuOpen(false);
+      setExpanded(null);
+      if (restoreFocus) pointerFocus.focus(menuButtonRef.current);
+    },
+    [pointerFocus],
+  );
 
   const choose = useCallback(
     (destination: SiteHeaderDestination, section: string | undefined) => {
@@ -432,10 +437,10 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     if (!open || !focusFirst.current) return;
     focusFirst.current = false;
     const frame = requestAnimationFrame(() =>
-      panelRef.current?.querySelector<HTMLElement>("[data-panel-link]")?.focus(),
+      pointerFocus.focus(panelRef.current?.querySelector<HTMLElement>("[data-panel-link]")),
     );
     return () => cancelAnimationFrame(frame);
-  }, [open]);
+  }, [open, pointerFocus]);
 
   function onTriggerPointerEnter(event: ReactPointerEvent, value: string) {
     if (event.pointerType !== "mouse") return;

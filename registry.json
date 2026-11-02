@@ -58,6 +58,23 @@
       }
     },
     {
+      "name": "use-pointer-focus",
+      "type": "registry:lib",
+      "title": "Pointer focus hook",
+      "description": "Keeps a focus ring off focus that scripts move during a pointer interaction; keyboard focus keeps its ring.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/use-pointer-focus.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "kind": "lib"
+      }
+    },
+    {
       "name": "use-copy-feedback",
       "type": "registry:lib",
       "title": "Copy feedback hook",

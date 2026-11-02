@@ -37,6 +37,7 @@ import { Button } from "@/registry/components/button/button";
 import { Progress } from "@/registry/components/progress/progress";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 /** The header condenses past CONDENSE_AT and only opens again near the top, so it never flickers at the threshold. */
 const CONDENSE_AT = 16;
@@ -252,6 +253,7 @@ function StatusDot() {
 function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: boolean }) {
   const [highlight, setHighlight] = useState<{ top: number; height: number; glide: boolean } | null>(null);
   const pointer = useRef(false);
+  const pointerFocus = usePointerFocus();
   const clearTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(clearTimer.current), []);
   function onFocus(event: FocusEvent<HTMLDivElement>) {
@@ -298,6 +300,7 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
           onKeyDownCapture={() => {
             pointer.current = false;
           }}
+          onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
           <motion.span
             className={cn("pointer-events-none absolute top-0 right-[5px] left-[5px] bg-hover opacity-0", menuRadius)}

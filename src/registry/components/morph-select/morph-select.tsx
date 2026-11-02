@@ -12,6 +12,7 @@ import type { Transition, Variants } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export interface MorphSelectOption {
   value: string;
@@ -197,6 +198,7 @@ export function MorphSelect({
   const listFaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const pointerFocus = usePointerFocus();
   const inputRef = useRef<HTMLInputElement>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
   const optionRefs = useRef(new Map<string, HTMLElement>());
@@ -358,8 +360,8 @@ export function MorphSelect({
     const target = pendingFocus.current;
     pendingFocus.current = null;
     if (target === "input") inputRef.current?.focus({ preventScroll: true });
-    if (target === "trigger") triggerRef.current?.focus({ preventScroll: true });
-  }, [open]);
+    if (target === "trigger") pointerFocus.focus(triggerRef.current, { preventScroll: true });
+  }, [open, pointerFocus]);
 
   const typeahead = useRef({ buffer: "", at: 0 });
   /** Space opens and picks on keydown; the click a button fires on the matching keyup must not undo it. */

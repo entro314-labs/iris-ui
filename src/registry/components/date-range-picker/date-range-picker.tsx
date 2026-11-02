@@ -21,6 +21,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-rea
 import { motionTokens } from "@/lib/motion-tokens";
 import { useToday } from "@/lib/use-today";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 /** An inclusive range of whole days. */
 export interface DateRange {
@@ -540,6 +541,7 @@ export function DateRangePicker({
   const panelRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<"trigger" | "day" | null>(null);
+  const pointerFocus = usePointerFocus();
 
   /* ---------- One surface: the trigger's box springs to the panel's box and back ---------- */
   // Before the first measurement the surface simply fills the root and the root wraps the trigger, so server markup already looks right.
@@ -726,17 +728,17 @@ export function DateRangePicker({
     if (!target) return;
     if (target === "trigger" && !open) {
       pendingFocus.current = null;
-      triggerRef.current?.focus({ preventScroll: true });
+      pointerFocus.focus(triggerRef.current, { preventScroll: true });
       return;
     }
     if (target === "day" && open) {
       const node = panelRef.current?.querySelector<HTMLButtonElement>(`[data-current] [data-date="${focusKey}"]`);
       if (node) {
         pendingFocus.current = null;
-        node.focus({ preventScroll: true });
+        pointerFocus.focus(node, { preventScroll: true });
       }
     }
-  }, [focusKey, open, view, compact]);
+  }, [focusKey, open, view, compact, pointerFocus]);
 
   useEffect(() => {
     if (!open) return;

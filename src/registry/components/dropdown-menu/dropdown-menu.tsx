@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export interface DropdownItem {
   label: string;
@@ -104,6 +105,7 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const pointer = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const pointerFocus = usePointerFocus(trigger);
   const clearTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(clearTimer.current), []);
   // Radix focuses the highlighted item (pointer or keyboard) and the content when the pointer leaves an item.
@@ -133,12 +135,6 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
         className={cn(triggerClass, iconOnly && iconOnlyClass)}
         type="button"
         aria-label={iconOnly ? label : undefined}
-        onPointerDown={() => {
-          pointer.current = true;
-        }}
-        onKeyDown={() => {
-          pointer.current = false;
-        }}
       >
         {icon && (
           <span className="inline-flex flex-none text-ink-2" aria-hidden="true">
@@ -169,14 +165,7 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
           onKeyDownCapture={() => {
             pointer.current = false;
           }}
-          onCloseAutoFocus={(event) => {
-            // A press on another control keeps that control's focus; otherwise focus returns to the trigger, without a ring.
-            const focused = document.activeElement;
-            const inside = event.currentTarget instanceof Node && focused && event.currentTarget.contains(focused);
-            if (!pointer.current || (focused && focused !== document.body && !inside)) return;
-            event.preventDefault();
-            trigger.current?.focus({ focusVisible: false });
-          }}
+          onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
           {/* One highlight glides between items for the pointer and jumps instantly for the keyboard. */}
           <motion.span

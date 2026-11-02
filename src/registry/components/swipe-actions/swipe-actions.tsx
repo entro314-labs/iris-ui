@@ -23,6 +23,7 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { MoreHorizontal } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export interface SwipeAction {
   label: string;
@@ -180,6 +181,7 @@ export function SwipeActionsRow({
   const leaving = useRef(false);
   const swallowClick = useRef(false);
   const focusNeighbour = useRef(false);
+  const pointerFocus = usePointerFocus();
   const restoreTimer = useRef(0);
 
   const actionsOf = (side: Side) => (side === "leading" ? leading : trailing);
@@ -510,7 +512,10 @@ export function SwipeActionsRow({
                 collisionPadding={12}
                 loop
                 onCloseAutoFocus={(event) => {
-                  if (!focusNeighbour.current) return;
+                  if (!focusNeighbour.current) {
+                    pointerFocus.content.onCloseAutoFocus(event);
+                    return;
+                  }
                   focusNeighbour.current = false;
                   event.preventDefault();
                   moveFocusToNeighbour();

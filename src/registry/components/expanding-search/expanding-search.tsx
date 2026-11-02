@@ -8,6 +8,7 @@ import type { MotionValue } from "motion/react";
 import { Search, X } from "lucide-react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
 
 export interface ExpandingSearchItem {
   id: string;
@@ -332,6 +333,7 @@ export function ExpandingSearch({
   const shellRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const pointerFocus = usePointerFocus();
   const [expanded, setExpanded] = useState(false);
   const [focused, setFocused] = useState(false);
   const [query, setQuery] = useState("");
@@ -402,7 +404,7 @@ export function ExpandingSearch({
       setQuery("");
       setActive(-1);
     });
-    if (returnFocus) buttonRef.current?.focus({ preventScroll: true });
+    if (returnFocus) pointerFocus.focus(buttonRef.current, { preventScroll: true });
     morphTo(size.current.collapsed);
     onExpandedChange?.(false);
   }
