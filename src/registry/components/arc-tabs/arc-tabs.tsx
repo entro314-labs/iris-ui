@@ -5,7 +5,7 @@ import { createContext, useContext, useId, useLayoutEffect, useRef, useState } f
 import type { ComponentPropsWithoutRef, CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { cn, focusFromPointer } from "@/lib/utils";
 
 type Appearance = "filled" | "flat";
 /** Where the selected tab sits in its strip, and whether a panel is showing. Set after each commit from the DOM. */
@@ -163,6 +163,7 @@ export function ArcTabsTrigger({
   className,
   children,
   value,
+  onPointerDown,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
   const { active, appearance, layoutId } = useContext(ArcTabsContext);
@@ -177,6 +178,10 @@ export function ArcTabsTrigger({
       {...props}
       value={value}
       data-value={value}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        focusFromPointer(event);
+      }}
       className={cn(
         "relative inline-flex min-h-control-sm flex-none cursor-pointer items-center justify-center gap-2 rounded-(--arc-tab-radius) border-0 px-3.5 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:z-10 data-[state=active]:text-ink motion-reduce:transition-none",
         appearance === "filled" ? "bg-hover-2" : cn("bg-transparent hover:bg-hover-2", divider),

@@ -200,6 +200,9 @@ function MorphText({ text, reduced }: { text: string; reduced: boolean }) {
 export function SplitButton({ label, actions, onClick, disabled, icon, variant = "primary" }: SplitButtonProps) {
   const reduced = useReducedMotion() ?? false;
   const contentRef = useRef<HTMLSpanElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // True while the menu is being driven by a pointer, so the focus that returns to the trigger on close carries no ring.
+  const pointer = useRef(false);
   const glyph = iconKey(icon);
   const width = useMorphWidth(contentRef, `${glyph}|${label}`, reduced);
   return (
@@ -241,10 +244,17 @@ export function SplitButton({ label, actions, onClick, disabled, icon, variant =
           </span>
         </button>
         <DropdownPrimitive.Trigger
+          ref={trigger}
           className={cn(halfClass[variant], triggerClass[variant])}
           type="button"
           aria-label={`${label} more actions`}
           disabled={disabled}
+          onPointerDown={() => {
+            pointer.current = true;
+          }}
+          onKeyDown={() => {
+            pointer.current = false;
+          }}
         >
           <ChevronDown
             className="[transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-[state=open]/trig:[transform:rotate(180deg)] motion-reduce:transition-none"
@@ -255,7 +265,27 @@ export function SplitButton({ label, actions, onClick, disabled, icon, variant =
         </DropdownPrimitive.Trigger>
       </div>
       <DropdownPrimitive.Portal>
-        <DropdownPrimitive.Content className={menuClass} sideOffset={4} align="end" collisionPadding={12} loop>
+        <DropdownPrimitive.Content
+          className={menuClass}
+          sideOffset={4}
+          align="end"
+          collisionPadding={12}
+          loop
+          onPointerDownCapture={() => {
+            pointer.current = true;
+          }}
+          onKeyDownCapture={() => {
+            pointer.current = false;
+          }}
+          onCloseAutoFocus={(event) => {
+            // A press on another control keeps that control's focus; otherwise focus returns to the trigger, without a ring.
+            const focused = document.activeElement;
+            const inside = event.currentTarget instanceof Node && focused && event.currentTarget.contains(focused);
+            if (!pointer.current || (focused && focused !== document.body && !inside)) return;
+            event.preventDefault();
+            trigger.current?.focus({ focusVisible: false });
+          }}
+        >
           {actions.map((action, index) => (
             <DropdownPrimitive.Item
               key={action.label}

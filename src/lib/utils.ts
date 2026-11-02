@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
+import type { PointerEvent } from "react";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /** tailwind-merge taught Iris UI's theme names (src/styles/theme.css), so `cn("rounded-control", "rounded-full")` keeps the
@@ -22,4 +23,13 @@ const twMerge = extendTailwindMerge({
 /** Merge class names, letting later Tailwind classes win over conflicting earlier ones. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+/**
+ * A pointerdown handler that takes focus without a focus ring. Primitives that call focus() from their mousedown
+ * handler (tabs, select) would otherwise draw one on a page's first click: Chromium treats script focus with nothing
+ * focused before as keyboard focus. Keyboard focus still draws the ring.
+ */
+export function focusFromPointer(event: PointerEvent<HTMLElement>) {
+  if (event.button === 0 && !event.defaultPrevented) event.currentTarget.focus({ focusVisible: false });
 }

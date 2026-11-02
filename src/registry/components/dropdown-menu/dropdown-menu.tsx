@@ -103,6 +103,7 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
   const reduced = useReducedMotion();
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const pointer = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const clearTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(clearTimer.current), []);
   // Radix focuses the highlighted item (pointer or keyboard) and the content when the pointer leaves an item.
@@ -128,9 +129,16 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
       }}
     >
       <DropdownPrimitive.Trigger
+        ref={trigger}
         className={cn(triggerClass, iconOnly && iconOnlyClass)}
         type="button"
         aria-label={iconOnly ? label : undefined}
+        onPointerDown={() => {
+          pointer.current = true;
+        }}
+        onKeyDown={() => {
+          pointer.current = false;
+        }}
       >
         {icon && (
           <span className="inline-flex flex-none text-ink-2" aria-hidden="true">
@@ -160,6 +168,14 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
           }}
           onKeyDownCapture={() => {
             pointer.current = false;
+          }}
+          onCloseAutoFocus={(event) => {
+            // A press on another control keeps that control's focus; otherwise focus returns to the trigger, without a ring.
+            const focused = document.activeElement;
+            const inside = event.currentTarget instanceof Node && focused && event.currentTarget.contains(focused);
+            if (!pointer.current || (focused && focused !== document.body && !inside)) return;
+            event.preventDefault();
+            trigger.current?.focus({ focusVisible: false });
           }}
         >
           {/* One highlight glides between items for the pointer and jumps instantly for the keyboard. */}

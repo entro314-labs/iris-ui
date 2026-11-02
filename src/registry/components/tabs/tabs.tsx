@@ -7,7 +7,7 @@ import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from "luci
 import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from "motion/react";
 import type { AnimationPlaybackControls, Variants } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { cn, focusFromPointer } from "@/lib/utils";
 
 type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>;
 /** `direction` is +1 when the new tab sits after the old one; `panelHeightRef` holds the visible panel height so the next panel can morph from it; `leavingRectRef` pins the outgoing panel where it was on screen. */
@@ -197,6 +197,7 @@ export function TabsTrigger({
   className,
   children,
   value,
+  onPointerDown,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
   const { active } = useContext(TabsContext);
@@ -207,6 +208,10 @@ export function TabsTrigger({
       {...props}
       value={value}
       data-value={value}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        focusFromPointer(event);
+      }}
       className={cn(
         "relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none",
         className,
