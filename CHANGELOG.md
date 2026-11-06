@@ -62,6 +62,7 @@
 - `ArcTabs`: tabs whose selected tab flares into its panel through concave corners, like a browser tab strip. The frame, tab and panel radii are concentric from one `radius`, the selection card glides between tabs, and `appearance="flat"` leaves unselected tabs as labels with hairlines between them.
 - `LogoMarquee` takes `variant`: `carousel`, `flip` and `swap` cycle the brands through four slots (two by two on narrow widths) instead of scrolling the row. The cycles are also exported on their own as `LogoCarousel`, `LogoFlip` and `LogoSwap`.
 - `Divider`: a hairline between two pieces of content, horizontal or vertical, in soft, default or strong tone, with an optional label set into the line at its start, centre or end, and a `flush` mode that stands in for a border. It opens a new Layout group in the catalogue.
+- `MiniCalendar`: a strip of consecutive days for picking one, with up to three dots for the items on each day, arrows and Page Up/Down that page by the strip's length, arrow keys that cross into the next page, and a selection that glides from day to day.
 
 ### Changed
 

@@ -1306,6 +1306,22 @@
       "dir": "src/registry/components/wave-divider"
     },
     {
+      "name": "divider",
+      "type": "registry:ui",
+      "title": "Divider",
+      "description": "A hairline between two pieces of content, horizontal or vertical, in three tones, with an optional label set into the line.",
+      "categories": ["layout"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Layout",
+        "export": "Divider",
+        "tags": ["separator", "layout"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/divider"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",

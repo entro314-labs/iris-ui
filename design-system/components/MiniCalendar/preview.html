@@ -1,0 +1,101 @@
+<!-- @dsCard group="Inputs" height=260 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MiniCalendar — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 20px;
+        justify-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        justify-items: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-note {
+        font: 400 13px/1.5 var(--font-body);
+        color: var(--ink-2);
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+
+      // Viewings booked for "Bright double room in Pangrati", counted per day.
+      var viewings = { 0: 1, 1: 3, 3: 2, 5: 1 };
+      function base() {
+        var d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+      function offset(date) {
+        return Math.round((date - base()) / 864e5);
+      }
+      var fmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short" });
+
+      function Demo() {
+        var picked = useState(function () {
+          var d = base();
+          d.setDate(d.getDate() + 1);
+          return d;
+        });
+        var count = viewings[offset(picked[0])] || 0;
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Viewings this week"),
+            h(A.MiniCalendar, {
+              label: "Viewing day",
+              value: picked[0],
+              onChange: picked[1],
+              defaultStartDate: base(),
+              minDate: base(),
+              marks: function (date) {
+                return viewings[offset(date)] || 0;
+              },
+            }),
+            h(
+              "p",
+              { className: "ax-note" },
+              fmt.format(picked[0]) +
+                " · " +
+                (count ? count + (count === 1 ? " viewing" : " viewings") : "no viewings"),
+            ),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Five days, weekends closed"),
+            h(A.MiniCalendar, {
+              days: 5,
+              label: "Desk booking day",
+              disabledDates: function (date) {
+                return date.getDay() === 0 || date.getDay() === 6;
+              },
+            }),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>
