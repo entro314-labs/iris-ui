@@ -1,0 +1,164 @@
+<!-- @dsCard group="Data display" height=490 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Table — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 22px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+      .ax-muted {
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+
+      var cells = [
+        { name: "capy-eu-1", region: "EU North", nodes: 3, storage: 182.4, state: "Healthy" },
+        { name: "capy-eu-2", region: "EU North", nodes: 3, storage: 96.1, state: "Healthy" },
+        { name: "capy-eu-3", region: "EU West", nodes: 2, storage: 41.7, state: "Degraded" },
+      ];
+      var listings = [
+        ["Bright double room in Pangrati", "Athens", "€420", "14 m²"],
+        ["Studio in Exarchia", "Athens", "€560", "28 m²"],
+        ["Room in a 3-bed flat near Aristotle University", "Thessaloniki", "€330", "12 m²"],
+      ];
+
+      function Demo() {
+        var sort = useState("descending");
+        var picked = useState("capy-eu-2");
+        var rows = cells.slice().sort(function (a, b) {
+          return sort[0] === "ascending" ? a.storage - b.storage : b.storage - a.storage;
+        });
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Bordered, sortable, clickable rows, with a foot"),
+            h(
+              A.Table,
+              { bordered: true, caption: "Cells", captionHidden: true },
+              h(
+                A.TableHead,
+                null,
+                h(
+                  A.TableRow,
+                  null,
+                  h(A.TableHeading, null, "Cell"),
+                  h(A.TableHeading, null, "Region"),
+                  h(A.TableHeading, { numeric: true, width: "auto" }, "Nodes"),
+                  h(
+                    A.TableHeading,
+                    {
+                      numeric: true,
+                      width: 140,
+                      sort: sort[0],
+                      onSort: function () {
+                        sort[1](sort[0] === "descending" ? "ascending" : "descending");
+                      },
+                    },
+                    "Storage",
+                  ),
+                  h(A.TableHeading, { width: "auto" }, "State"),
+                ),
+              ),
+              h(
+                A.TableBody,
+                null,
+                rows.map(function (cell) {
+                  return h(
+                    A.TableRow,
+                    {
+                      key: cell.name,
+                      selected: picked[0] === cell.name,
+                      onClick: function () {
+                        picked[1](cell.name);
+                      },
+                    },
+                    h(A.TableCell, null, cell.name),
+                    h(A.TableCell, { className: "ax-muted" }, cell.region),
+                    h(A.TableCell, { numeric: true }, cell.nodes),
+                    h(A.TableCell, { numeric: true }, cell.storage.toFixed(1) + " GiB"),
+                    h(
+                      A.TableCell,
+                      null,
+                      h(A.StatusPill, { tone: cell.state === "Healthy" ? "green" : "orange" }, cell.state),
+                    ),
+                  );
+                }),
+              ),
+              h(
+                A.TableFoot,
+                null,
+                h(
+                  A.TableRow,
+                  null,
+                  h(A.TableCell, { colSpan: 2 }, "3 cells"),
+                  h(A.TableCell, { numeric: true }, 8),
+                  h(A.TableCell, { numeric: true }, "320.2 GiB"),
+                  h(A.TableCell, null),
+                ),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Compact, column borders, a highlighted row"),
+            h(
+              A.Table,
+              { density: "compact", columnBorders: true, bordered: true },
+              h(
+                A.TableHead,
+                null,
+                h(
+                  A.TableRow,
+                  null,
+                  h(A.TableHeading, null, "Listing"),
+                  h(A.TableHeading, null, "City"),
+                  h(A.TableHeading, { numeric: true }, "Rent"),
+                  h(A.TableHeading, { numeric: true }, "Size"),
+                ),
+              ),
+              h(
+                A.TableBody,
+                null,
+                listings.map(function (row, index) {
+                  return h(
+                    A.TableRow,
+                    { key: row[0], highlighted: index === 1 },
+                    h(A.TableHeading, { scope: "row" }, row[0]),
+                    h(A.TableCell, null, row[1]),
+                    h(A.TableCell, { numeric: true }, row[2] + "/month"),
+                    h(A.TableCell, { numeric: true }, row[3]),
+                  );
+                }),
+              ),
+            ),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

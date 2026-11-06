@@ -66,6 +66,7 @@ export { TreeView } from "./registry/components/tree-view/tree-view";
 export { Pagination } from "./registry/components/pagination/pagination";
 export { FilterMenu, FilterToolbar } from "./registry/components/filter-toolbar/filter-toolbar";
 export { SortableDataTable } from "./registry/components/sortable-data-table/sortable-data-table";
+export { Table, TableHead, TableBody, TableFoot, TableRow, TableCell, TableHeading } from "./registry/components/table/table";
 export { moveItem, dropIndex } from "./registry/components/kanban-board/kanban-board";
 export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";
 export { isDay, monthOf, shiftMonth, monthGrid, initialMonth } from "./registry/components/event-calendar/event-calendar";

@@ -1107,6 +1107,22 @@
       "dir": "src/registry/components/sortable-data-table"
     },
     {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "A semantic table built from parts, with an optional frame, column borders, two densities, a sticky head, sortable headings, and highlighted, selected or clickable rows.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Table",
+        "tags": ["table", "data", "rows"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/table"
+    },
+    {
       "name": "kanban-board",
       "type": "registry:ui",
       "title": "Kanban board",

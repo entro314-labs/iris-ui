@@ -66,6 +66,7 @@
 - `View`: a flex stack on the spacing scale with direction, gap, alignment, padding and wrapping, and `divided` to draw a `Divider` between children (kept valid inside lists).
 - `Surface`: a plain container on one of the theme grounds (`card`, `flat`, `raised`, `overlay`, `canvas`, `inset` or `transparent`) with its matching edge, a radius token and padding from the spacing scale.
 - `Spinner`: an indicator for work of unknown length in three forms (a turning ring, a ring of fading bars, three rising dots), four sizes and three tones, announced as a status with its own label or hidden when nearby text says the same. Under reduced motion the ring and dots breathe instead of moving.
+- `Table`: a semantic table built from parts (`TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeading`, `TableCell`) with an optional frame, column borders, compact and default densities, a sticky head, sortable headings with `aria-sort`, numeric and shrink-to-fit columns, and highlighted, selected or clickable rows that run on Enter or Space.
 
 ### Changed
 
