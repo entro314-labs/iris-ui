@@ -84,6 +84,7 @@ export { TextReveal } from "./registry/components/text-reveal/text-reveal";
 export { InViewTitle } from "./registry/components/in-view-title/in-view-title";
 export { SectionHeader } from "./registry/components/section-header/section-header";
 export { Text } from "./registry/components/text/text";
+export { Prose } from "./registry/components/prose/prose";
 export { TextMorph } from "./registry/components/text-morph/text-morph";
 export { TextShimmer } from "./registry/components/text-shimmer/text-shimmer";
 export { SignalLine } from "./registry/components/signal-line/signal-line";

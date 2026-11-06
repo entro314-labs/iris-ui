@@ -1358,6 +1358,22 @@
       "dir": "src/registry/components/text"
     },
     {
+      "name": "prose",
+      "type": "registry:ui",
+      "title": "Prose",
+      "description": "Typesetting for rendered Markdown and articles: headings, links, lists, quotes, inline and block code, tables, images and rules on the system type and colours, with a not-prose escape.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "Prose",
+        "tags": ["typography", "markdown", "article"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/prose"
+    },
+    {
       "name": "text-morph",
       "type": "registry:ui",
       "title": "Text morph",

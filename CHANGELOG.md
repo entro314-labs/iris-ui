@@ -73,6 +73,7 @@
 - `AlertDialog`: a modal question that has to be answered, with a toned icon, the decision, its consequences and a named confirm button. It ignores presses outside, Escape cancels, focus starts on Cancel, and a promise from `onConfirm` keeps the button busy, closing on success and showing the error on failure.
 - `Indicator`: a dot or a count pinned to a corner of an avatar, icon button or tab, cut out by a ring. Counts roll to their new value and cap at `max+`, the indicator scales in and out as it appears and goes, `shape="circle"` seats it on a round anchor's edge, and `pulse` marks something live.
 - `Text`: text set in one of the brand book's type roles (display, title, heading, body, label, caption, code), rendered as the matching element, with a tone, alignment, a line clamp, balanced or pretty wrapping and tabular figures.
+- `Prose`: typesetting for rendered Markdown and articles in two sizes. Headings, links, lists, quotes, inline and block code, keys, marks, tables, images and rules take the system's type and colours at zero specificity, and `.not-prose` opts a subtree out. The styles are also available as the `iris-prose` utility.
 
 ### Changed
 
