@@ -74,6 +74,7 @@
 - `Indicator`: a dot or a count pinned to a corner of an avatar, icon button or tab, cut out by a ring. Counts roll to their new value and cap at `max+`, the indicator scales in and out as it appears and goes, `shape="circle"` seats it on a round anchor's edge, and `pulse` marks something live.
 - `Text`: text set in one of the brand book's type roles (display, title, heading, body, label, caption, code), rendered as the matching element, with a tone, alignment, a line clamp, balanced or pretty wrapping and tabular figures.
 - `Prose`: typesetting for rendered Markdown and articles in two sizes. Headings, links, lists, quotes, inline and block code, keys, marks, tables, images and rules take the system's type and colours at zero specificity, and `.not-prose` opts a subtree out. The styles are also available as the `iris-prose` utility.
+- `Gantt`: tasks as bars over days, weeks or months beside a list of their names, with groups, progress fills, today's line, weekend shading and dated markers. With `onTaskChange`, bars move by drag and resize from either end with a date tooltip, and from the keyboard (← → move a day, Shift changes the end) with the new dates announced.
 
 ### Changed
 

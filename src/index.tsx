@@ -75,6 +75,7 @@ export { moveItem, dropIndex } from "./registry/components/kanban-board/kanban-b
 export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";
 export { isDay, monthOf, shiftMonth, monthGrid, initialMonth } from "./registry/components/event-calendar/event-calendar";
 export { EventCalendar } from "./registry/components/event-calendar/event-calendar";
+export { Gantt } from "./registry/components/gantt/gantt";
 export { Sparkline } from "./registry/components/sparkline/sparkline";
 export { Gauge } from "./registry/components/gauge/gauge";
 export { CompatibilityScore } from "./registry/components/compatibility-score/compatibility-score";

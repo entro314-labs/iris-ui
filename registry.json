@@ -1219,6 +1219,22 @@
       "dir": "src/registry/components/event-calendar"
     },
     {
+      "name": "gantt",
+      "type": "registry:ui",
+      "title": "Gantt",
+      "description": "Tasks as bars over days, weeks or months beside a list of their names, with groups, progress, today and dated markers; bars move by drag or arrow keys and resize from either end.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Gantt",
+        "tags": ["timeline", "schedule", "planning"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/gantt"
+    },
+    {
       "name": "sparkline",
       "type": "registry:ui",
       "title": "Sparkline",
