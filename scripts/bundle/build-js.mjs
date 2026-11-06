@@ -55,6 +55,6 @@ let out = fs
   .replace(/<\/script/gi, "<\\/script");
 // The design-system frame reads the component list from this header line.
 const cards = JSON.parse(fs.readFileSync("dist/bundle/cards.json", "utf8"));
-const header = `/* @ds-bundle: ${JSON.stringify({ format: 4, namespace: "Iris", components: cards.map((c) => ({ name: c.name })).sort((a, b) => a.name.localeCompare(b.name)) })} */\n`;
+const header = `/* @ds-bundle: ${JSON.stringify({ format: 4, namespace: "Iris", components: cards.map((c) => ({ name: c.name })).toSorted((a, b) => a.name.localeCompare(b.name)) })} */\n`;
 fs.writeFileSync("dist/bundle/bundle.js", header + out);
 console.log("after fix <!--:", out.includes("<!--"));

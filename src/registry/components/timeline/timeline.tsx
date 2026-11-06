@@ -475,7 +475,7 @@ export function Timeline({
     const byDay = new Map<string, Row[]>();
     [...events]
       .map((event) => ({ ...event, time: new Date(event.at).getTime() }))
-      .sort((a, b) => b.time - a.time)
+      .toSorted((a, b) => b.time - a.time)
       .forEach((event) => {
         const day = dayKey(event.time, timeZone);
         byDay.set(day, [...(byDay.get(day) ?? []), { ...event, day }]);

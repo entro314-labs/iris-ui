@@ -193,7 +193,7 @@ export function getStrokeOutline(input: InkPoint[], options: OutlineOptions): Ve
   const end = pts[pts.length - 1];
   const endCap = cap(end.at, left[left.length - 1], right[right.length - 1], mul(end.vector, -1));
   const startCap = cap(start.at, right[0], left[0], start.vector);
-  return [...left, ...endCap, ...right.reverse(), ...startCap];
+  return [...left, ...endCap, ...right.toReversed(), ...startCap];
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;

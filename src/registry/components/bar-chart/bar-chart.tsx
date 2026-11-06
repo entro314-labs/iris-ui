@@ -324,7 +324,7 @@ function fittingLabels(data: BarChartDatum[], width: number, sizes: Record<strin
       const natural = width - (data.length - 1 - index + 0.5) * (width / count) - size / 2;
       return [{ key: item.key, size, natural, left: clamp(natural, 0, Math.max(0, width - size)) }];
     })
-    .reverse();
+    .toReversed();
   for (let stride = 1; stride <= labels.length; stride++) {
     const picked = labels.filter((_, rank) => rank % stride === 0);
     if (
@@ -488,7 +488,7 @@ export function BarChart({
     const incoming = data
       .map((item, index) => ({ key: item.key, place: last - index }))
       .filter((item) => !known.keys.has(item.key))
-      .sort((a, b) => a.place - b.place);
+      .toSorted((a, b) => a.place - b.place);
     const step = Math.min(stagger.item, 0.32 / Math.max(1, incoming.length));
     setKnown({
       signature,

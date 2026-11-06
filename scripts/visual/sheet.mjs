@@ -23,7 +23,7 @@ const cards = new Set(
 const files = fs
   .readdirSync(dir)
   .filter((f) => f.endsWith(`-${theme}.png`) && cards.has(f.slice(0, -`-${theme}.png`.length)))
-  .sort();
+  .toSorted();
 
 /** Box-filter downscale of a PNG to `width`, keeping the aspect ratio and cropping at MAX_THUMB. */
 function scale(img, width) {

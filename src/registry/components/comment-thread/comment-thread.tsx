@@ -288,7 +288,7 @@ function Body({ text, people }: { text: string; people: CommentAuthor[] }) {
   const parts = useMemo(() => {
     const names = people
       .map((person) => person.name)
-      .sort((a, b) => b.length - a.length)
+      .toSorted((a, b) => b.length - a.length)
       .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     if (!names.length) return [text];
     return text.split(new RegExp(`(@(?:${names.join("|")}))`, "g"));

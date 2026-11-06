@@ -279,7 +279,7 @@ export function BrushChart({
     });
   }, [points]);
   const events = useMemo(
-    () => annotations.map((item) => ({ ...item, t: time(item.date) })).sort((a, b) => a.t - b.t),
+    () => annotations.map((item) => ({ ...item, t: time(item.date) })).toSorted((a, b) => a.t - b.t),
     [annotations],
   );
   const empty = points.length < 2;
@@ -390,7 +390,7 @@ export function BrushChart({
       )
         .slice(1)
         .split("L")
-        .reverse()
+        .toReversed()
         .join("L")}Z`
     : "";
   // How much of the raw line shows: all of it past about four pixels a point, none below about three.

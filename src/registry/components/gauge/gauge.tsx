@@ -109,7 +109,7 @@ export function Gauge({ value, min = 0, max = 100, label, detail, tone = "accent
   const safeMax = max > min ? max : min + 1;
   const percentage = Math.min(1, Math.max(0, (value - min) / (safeMax - min)));
   const displayValue = Math.round(percentage * 100);
-  const bands = [...(thresholds ?? [])].sort((a, b) => a.from - b.from);
+  const bands = [...(thresholds ?? [])].toSorted((a, b) => a.from - b.from);
   const bandAt = (at: number) => bands.filter((threshold) => at >= threshold.from - 1e-6).pop();
   const band = bandAt(value);
   const ref = useRef<HTMLElement>(null);

@@ -38,7 +38,7 @@ export function WheelPickerGroupProvider({ children }: { children: React.ReactNo
 
   const getPickerRef = useCallback((index: number) => pickerRefsRef.current.get(index) ?? null, []);
 
-  const getPickerIndices = useCallback(() => Array.from(pickerRefsRef.current.keys()).sort((a, b) => a - b), []);
+  const getPickerIndices = useCallback(() => Array.from(pickerRefsRef.current.keys()).toSorted((a, b) => a - b), []);
 
   const value = useMemo<WheelPickerGroupContextValue>(
     () => ({

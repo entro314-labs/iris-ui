@@ -88,7 +88,7 @@ function quantile(sorted: number[], q: number) {
   return sorted[low] + (sorted[high] - sorted[low]) * (at - low);
 }
 function statsOf(values: number[]): Stats {
-  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
+  const sorted = values.filter(Number.isFinite).toSorted((a, b) => a - b);
   return {
     sorted,
     n: sorted.length,

@@ -27,7 +27,7 @@ for (const item of reg.items)
   item.files ??= fs
     .readdirSync(item.dir)
     .filter((f) => !f.startsWith("."))
-    .sort()
+    .toSorted()
     .map((f) => ({ path: `${item.dir}/${f}`, type: "registry:component" }));
 const byName = new Map(reg.items.map((item) => [item.name, item]));
 
@@ -127,7 +127,7 @@ for (const item of reg.items) {
     title: item.title,
     description: item.description,
     ...(item.categories?.length ? { categories: item.categories } : {}),
-    ...(dependencies.size ? { dependencies: [...dependencies].sort((a, b) => a.localeCompare(b)) } : {}),
+    ...(dependencies.size ? { dependencies: [...dependencies].toSorted((a, b) => a.localeCompare(b)) } : {}),
     registryDependencies: [...registryDependencies].map((d) => `${BASE}/r/${d}.json`),
     files,
     docs: `Docs and live preview: ${docs}`,

@@ -251,7 +251,7 @@ export function Calendar({
     const controls = animate(position, target, stripSpring);
     return () => controls.stop();
   }, [ready, target, reducedMotion, position]);
-  const paneIndexes = Array.from(new Set([span[0], span[1], target])).sort((a, b) => a - b);
+  const paneIndexes = Array.from(new Set([span[0], span[1], target])).toSorted((a, b) => a - b);
   const formatter = useMemo(() => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }), [locale]);
   const weekdayFormatter = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "short" }), [locale]);
   const weekdays = useMemo(

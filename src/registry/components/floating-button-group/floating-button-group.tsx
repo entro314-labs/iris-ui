@@ -341,7 +341,7 @@ export function FloatingButtonGroup({
     const usable = (node: HTMLButtonElement) => node.getAttribute("aria-disabled") !== "true";
     let target: HTMLButtonElement | undefined;
     if (event.key === "Home") target = all.find(usable);
-    else if (event.key === "End") target = [...all].reverse().find(usable);
+    else if (event.key === "End") target = [...all].toReversed().find(usable);
     else if (event.key === next || event.key === previous) {
       const step = event.key === next ? 1 : -1;
       for (let offset = 1; offset <= all.length; offset += 1) {

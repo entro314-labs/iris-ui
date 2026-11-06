@@ -75,7 +75,7 @@ function rank(items: ExpandingSearchItem[], query: string, limit: number) {
     if (score >= 0) scored.push({ item, score, order });
   });
   return scored
-    .sort((a, b) => a.score - b.score || a.order - b.order)
+    .toSorted((a, b) => a.score - b.score || a.order - b.order)
     .slice(0, limit)
     .map((entry) => entry.item);
 }
@@ -92,7 +92,7 @@ function groupBy(list: ExpandingSearchItem[], source: ExpandingSearchItem[]): Gr
     groups.set(name, [...(groups.get(name) ?? []), item]);
   });
   return [...groups]
-    .sort((a, b) => (order.get(a[0]) ?? 0) - (order.get(b[0]) ?? 0))
+    .toSorted((a, b) => (order.get(a[0]) ?? 0) - (order.get(b[0]) ?? 0))
     .map(([name, items]) => ({ name, items }));
 }
 

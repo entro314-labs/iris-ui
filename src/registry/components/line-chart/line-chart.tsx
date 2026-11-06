@@ -287,9 +287,9 @@ function axisPicks(data: LineChartDatum[], width: number) {
   const room = Math.max(2, Math.floor(width / 76));
   const stride = Math.ceil(labeled.length / room);
   return labeled
-    .reverse()
+    .toReversed()
     .filter((_, rank) => rank % stride === 0)
-    .reverse();
+    .toReversed();
 }
 
 export function LineChart({
@@ -473,7 +473,7 @@ export function LineChart({
         update(track, { shape: target });
         continue;
       }
-      const xs = [...new Set([...grid, ...target.map(([x]) => x)])].sort((a, b) => a - b);
+      const xs = [...new Set([...grid, ...target.map(([x]) => x)])].toSorted((a, b) => a - b);
       moves.push({
         track,
         xs,

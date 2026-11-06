@@ -202,9 +202,9 @@ function axisPicks(data: StreamgraphDatum[], width: number) {
   if (!width || !labeled.length) return [];
   const stride = Math.ceil(labeled.length / Math.max(2, Math.floor(width / 72)));
   return labeled
-    .reverse()
+    .toReversed()
     .filter((_, rank) => rank % stride === 0)
-    .reverse();
+    .toReversed();
 }
 
 export function Streamgraph({
@@ -723,7 +723,7 @@ export function Streamgraph({
               {reading?.label ?? ""}
             </p>
             {stackOrder(series.length, offset)
-              .reverse()
+              .toReversed()
               .map((at) => series[at])
               .filter((line) => !hidden.includes(line.key))
               .map((line) => (

@@ -96,7 +96,7 @@ function allocate(data: WaffleCategory[], total: number, cells: number): number[
   let left = cells - counts.reduce((sum, count) => sum + count, 0);
   const order = exact
     .map((value, index) => ({ index, rest: value - Math.floor(value) }))
-    .sort((a, b) => b.rest - a.rest);
+    .toSorted((a, b) => b.rest - a.rest);
   for (let k = 0; left > 0 && k < order.length; k++, left--) counts[order[k].index]++;
   return counts;
 }
@@ -106,7 +106,7 @@ function allocate(data: WaffleCategory[], total: number, cells: number): number[
  * surplus cells join the categories that grew, and every block takes its cells in their previous order so paths never cross.
  */
 function reassign(previous: Cell[], data: WaffleCategory[], counts: number[]): Cell[] {
-  const bySlot = [...previous].sort((a, b) => a.slot - b.slot);
+  const bySlot = [...previous].toSorted((a, b) => a.slot - b.slot);
   const kept = new Map<string, Cell[]>();
   const pool: Cell[] = [];
   const want = new Map(data.map((item, index) => [item.key, counts[index]]));
@@ -122,10 +122,10 @@ function reassign(previous: Cell[], data: WaffleCategory[], counts: number[]): C
   data.forEach((item, index) => {
     const own = kept.get(item.key) ?? [];
     while (own.length < counts[index] && pool.length) own.push(pool.shift()!);
-    own.sort((a, b) => a.slot - b.slot).forEach((cell) => next.push({ id: cell.id, key: item.key, slot: slot++ }));
+    own.toSorted((a, b) => a.slot - b.slot).forEach((cell) => next.push({ id: cell.id, key: item.key, slot: slot++ }));
   });
   pool.forEach((cell) => next.push({ id: cell.id, key: null, slot: slot++ }));
-  return next.sort((a, b) => a.id - b.id);
+  return next.toSorted((a, b) => a.id - b.id);
 }
 
 /** A share that rolls to its new value on a spring and holds its width with tabular figures. */

@@ -136,7 +136,7 @@ function Sheet({
         .split(",")
         .map(Number)
         .filter((stop) => stop > 0)
-        .sort((a, b) => a - b),
+        .toSorted((a, b) => a - b),
     [detentKey],
   );
   const top = stops.length - 1;

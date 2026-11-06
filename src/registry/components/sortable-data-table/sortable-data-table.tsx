@@ -298,7 +298,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
     if (!sort) return rows;
     return rows
       .map((row, index) => ({ row, index }))
-      .sort((a, b) => {
+      .toSorted((a, b) => {
         const left = comparable(a.row[sort.key]);
         const right = comparable(b.row[sort.key]);
         // Empty values stay at the bottom in both directions.

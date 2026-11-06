@@ -119,7 +119,7 @@ function sliceData(data: DonutChartDatum[], groupBelow: number, maxSegments: num
   const parts = data.filter((item) => item.value > 0);
   const total = parts.reduce((sum, item) => sum + item.value, 0);
   if (!total) return [];
-  const ranked = [...parts].sort((a, b) => b.value - a.value);
+  const ranked = [...parts].toSorted((a, b) => b.value - a.value);
   const keep = new Set(
     ranked.filter((item, rank) => item.value / total >= groupBelow && rank < maxSegments - 1).map((item) => item.key),
   );
@@ -320,7 +320,7 @@ export function DonutChart({
       if (next.some((slice) => slice.key === item.key)) return;
       const before = drawn
         .slice(0, index)
-        .reverse()
+        .toReversed()
         .find((prior) => next.some((slice) => slice.key === prior.key));
       next.splice(before ? next.findIndex((slice) => slice.key === before.key) + 1 : 0, 0, { ...item, value: 0 });
     });
@@ -426,7 +426,7 @@ export function DonutChart({
     const place = (index: number) => {
       const before = order
         .slice(0, index)
-        .reverse()
+        .toReversed()
         .find((item) => goal.has(item.key));
       return before ? goal.get(before.key)!.end : 0;
     };
@@ -444,7 +444,7 @@ export function DonutChart({
         // A new segment opens from the edge of the one before it, as it is right now.
         const prior = order
           .slice(0, index)
-          .reverse()
+          .toReversed()
           .map((entry) => segments.current.get(entry.key))
           .find(Boolean);
         const from = first ? 0 : prior ? prior.end.get() : 0;

@@ -572,7 +572,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const needle = query.trim().toLowerCase();
 
   const sections = useMemo<Section[]>(() => {
-    const sorted = [...pool].sort((a, b) => a.name.localeCompare(b.name));
+    const sorted = [...pool].toSorted((a, b) => a.name.localeCompare(b.name));
     if (needle && needle !== "+") {
       const hits = sorted.filter((entry) => matchesQuery(entry, needle));
       const digitsOnly = onlyDigits(needle);
@@ -600,7 +600,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const rows = useMemo(() => sections.flatMap((section) => section.rows), [sections]);
   const activeKey = active !== null && rows.some((row) => row.key === active) ? active : (rows[0]?.key ?? null);
   const orderOf = useMemo(
-    () => new Map([...pool].sort((a, b) => a.name.localeCompare(b.name)).map((entry, index) => [entry.iso, index])),
+    () => new Map([...pool].toSorted((a, b) => a.name.localeCompare(b.name)).map((entry, index) => [entry.iso, index])),
     [pool],
   );
 

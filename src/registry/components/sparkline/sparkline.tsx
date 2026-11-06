@@ -393,7 +393,7 @@ export function Sparkline({
       paint();
       return;
     }
-    const xs = [...new Set([...grid, ...target.map(([x]) => x)])].sort((a, b) => a - b);
+    const xs = [...new Set([...grid, ...target.map(([x]) => x)])].toSorted((a, b) => a - b);
     const start = xs.map((x) => heightAt(from, x)),
       goal = xs.map((x) => heightAt(target, x));
     const controls = animate(0, 1, {

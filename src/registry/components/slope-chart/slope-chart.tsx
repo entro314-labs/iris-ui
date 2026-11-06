@@ -82,7 +82,7 @@ function useReducedMotionSafe() {
 
 /** Moves labels apart just enough to stop overlaps: touching labels form a group centred on where its members want to be. */
 function spread(wanted: number[], gap: number, low: number, high: number): number[] {
-  const order = wanted.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y);
+  const order = wanted.map((y, index) => ({ y, index })).toSorted((a, b) => a.y - b.y);
   let groups = order.map((entry) => ({ members: [entry], top: entry.y }));
   for (let changed = true; changed;) {
     changed = false;
@@ -209,7 +209,7 @@ export function SlopeChart({
   }
   const yOf = (value: number) => PAD + (1 - (value - lo) / (hi - lo)) * (plotHeight - PAD * 2);
   const rankOf = (field: "start" | "end") => {
-    const sorted = [...data].sort((a, b) => b[field] - a[field]);
+    const sorted = [...data].toSorted((a, b) => b[field] - a[field]);
     return (item: SlopeItem) => sorted.indexOf(item) + 1;
   };
   const r0 = rankOf("start"),
@@ -236,7 +236,7 @@ export function SlopeChart({
     rank1: r1(item),
     order: 0,
   }));
-  const byEnd = [...rows].sort((a, b) => a.rank1 - b.rank1);
+  const byEnd = [...rows].toSorted((a, b) => a.rank1 - b.rank1);
   byEnd.forEach((row, k) => {
     row.order = k;
   });

@@ -146,7 +146,7 @@ function flatten(root: TreemapNode) {
 
 /** Squarified layout: rows of tiles along the short side, each row closed when adding a tile would make the worst aspect ratio worse. */
 function squarify(items: { id: string; value: number }[], rect: Rect, out: Map<string, Rect>) {
-  const list = items.filter((item) => item.value > 0).sort((a, b) => b.value - a.value);
+  const list = items.filter((item) => item.value > 0).toSorted((a, b) => b.value - a.value);
   const total = list.reduce((sum, item) => sum + item.value, 0);
   if (!total || rect.w <= 0 || rect.h <= 0) {
     for (const item of items) out.set(item.id, { x: rect.x, y: rect.y, w: 0, h: 0 });

@@ -7,7 +7,7 @@ for (const item of reg.items)
   item.files ??= fs
     .readdirSync(item.dir)
     .filter((f) => !f.startsWith("."))
-    .sort()
+    .toSorted()
     .map((f) => ({ path: `${item.dir}/${f}` }));
 const HIDE = new Set(["PAD", "PHONE"]);
 const exportsOf = (file) =>

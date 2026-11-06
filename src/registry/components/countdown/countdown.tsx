@@ -198,7 +198,7 @@ export function Countdown({
   const reduced = !!useReducedMotion() && hydrated;
   const end = toEpoch(target, timeZone);
   const valid = Number.isFinite(end);
-  const shownUnits = units.length ? [...units].sort((a, b) => SECONDS[b] - SECONDS[a]) : DEFAULT_UNITS;
+  const shownUnits = units.length ? [...units].toSorted((a, b) => SECONDS[b] - SECONDS[a]) : DEFAULT_UNITS;
 
   // The clock only ticks while the countdown is on screen and the tab is visible; coming back reads the clock again, so nothing drifts.
   const pageVisible = useSyncExternalStore(

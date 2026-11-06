@@ -90,7 +90,7 @@ function cssMesh(points: readonly HeroMeshPoint[]): CSSProperties {
     (p, i) =>
       `radial-gradient(ellipse ${p.spread * 100}% ${p.spread * 100}% at ${p.x * 100}% ${p.y * 100}%, ${stops.map(([t, a]) => `color-mix(in srgb, var(--mesh-${i + 1}) ${a}%, transparent) ${t * 100}%`).join(", ")})`,
   );
-  return { backgroundColor: "var(--mesh-base)", backgroundImage: layers.reverse().join(", ") };
+  return { backgroundColor: "var(--mesh-base)", backgroundImage: layers.toReversed().join(", ") };
 }
 
 /**

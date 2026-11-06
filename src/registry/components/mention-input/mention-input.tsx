@@ -110,7 +110,7 @@ export function serializeMentions(
 ) {
   let out = "",
     at = 0;
-  for (const mention of [...value.mentions].sort((a, b) => a.start - b.start)) {
+  for (const mention of [...value.mentions].toSorted((a, b) => a.start - b.start)) {
     out += value.text.slice(at, mention.start) + format(mention);
     at = mention.end;
   }
@@ -272,7 +272,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           }));
     return scored
       .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score)
+      .toSorted((a, b) => b.score - a.score)
       .slice(0, maxSuggestions)
       .map((entry) => entry.entry);
   }, [channels, maxSuggestions, people, trigger]);
