@@ -62,6 +62,7 @@ export { Spinner } from "./registry/components/spinner/spinner";
 export { RouteProgress } from "./registry/components/route-progress/route-progress";
 export { Skeleton } from "./registry/components/skeleton/skeleton";
 export { Badge } from "./registry/components/badge/badge";
+export { Indicator } from "./registry/components/indicator/indicator";
 export { Card } from "./registry/components/card/card";
 export { MetricCard } from "./registry/components/metric-card/metric-card";
 export { EmptyState } from "./registry/components/empty-state/empty-state";

@@ -1052,6 +1052,22 @@
       "dir": "src/registry/components/badge"
     },
     {
+      "name": "indicator",
+      "type": "registry:ui",
+      "title": "Indicator",
+      "description": "A dot or a count pinned to the corner of an avatar, icon button or tab, cut out by a ring, rolling to new counts and scaling in and out as it appears and goes.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Indicator",
+        "tags": ["badge", "notification", "count"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/indicator"
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",

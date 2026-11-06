@@ -1372,3 +1372,19 @@
   --animate-spinner-dot: spinner-dot 1s var(--ease-in-out-strong) infinite;
   --animate-spinner-breathe: spinner-breathe 1.6s ease-in-out infinite;
 }
+
+/* ── indicator ── */
+/* A ring of the dot's own colour that grows and fades, for something live. Not rendered under reduced motion. */
+@keyframes indicator-pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@theme {
+  --animate-indicator-pulse: indicator-pulse 1.8s var(--ease-out-strong) infinite;
+}
