@@ -1,21 +1,114 @@
 {
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Next.js",
+  "_version": "3.0.0",
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": false,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
+    /* Language & environment */
+    "target": "ESNext",
+    "lib": ["dom", "esnext", "webworker", "esnext.intl"],
+    "libReplacement": false,
+    "jsx": "react-jsx",
+    "allowJs": true,
+
+    /* Modules */
+    "module": "ESNext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
+    "esModuleInterop": true,
     "isolatedModules": true,
-    "jsx": "react-jsx",
+    // "verbatimModuleSyntax": true,
+
+    /* Type checking */
+    "strict": true,
+    "noImplicitAny": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
+    "exactOptionalPropertyTypes": false,
+    // "noImplicitReturns": true,
+    // "noPropertyAccessFromIndexSignature": true,
+    // "noUnusedLocals": true,
+    // "noUnusedParameters": true,
+
+    /* Emit & diagnostics */
+    "noEmit": true,
+    "noErrorTruncation": true,
+    "extendedDiagnostics": true,
+    // "explainFiles": true,
+
+    /* Source maps. These only affect tsc output, and tsc never emits here (noEmit). Next/SWC
+       ignores them; Sentry source maps for Next are configured in next.config.ts via
+       withSentryConfig. Left for reference in case a non-Next tsc emit is ever added. */
+    // "sourceMap": true,
+    // "inlineSources": true,
+    // "sourceRoot": "/",
+
+    /* Performance */
+    "skipLibCheck": true,
     "incremental": true,
-    "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] }
+    "tsBuildInfoFile": ".tsbuildinfo",
+    "assumeChangesOnlyAffectDirectDependencies": true,
+
+    /* Ambient types. Listing anything here disables auto-inclusion of every other @types package,
+       and every entry MUST resolve or tsc fails with TS2688. This is the one part of the template
+       that is not safe to copy verbatim: install the matching packages in each repo (vitest,
+       @types/mdx, webmcp-types) or trim the list per project.
+       "webmcp-types" is a global ambient declaration (Document.modelContext) with no runtime module
+       to import, so it only takes effect from this list. "mdx" enables `import X from "./x.mdx"`. */
+    "types": ["node"],
+
+    /* Path mapping. "@/*" already covers @/components, @/lib, @/hooks, etc. */
+    "paths": { "@/*": ["./src/*"], "@/public/*": ["./public/*"], "~/*": ["./public/*"] },
+
+    "plugins": [{ "name": "next", "options": { "typescript": { "memoryLimit": 4096 } } }]
   },
-  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "next.config.ts",
+    "global.d.ts",
+    "proxy.ts",
+    "instrumentation.ts",
+    "playwright.config.ts",
+    "tailwind.config.ts",
+    "postcss.config.mjs",
+    "src/**/*",
+    // TS globs skip dot-directories, which would silently drop the .well-known routes from the
+    // program (tsc would never typecheck them and type-aware lint could not resolve aliases).
+    "src/app/.well-known/**/*.ts",
+    "scripts/**/*.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    ".vercel",
+    "out",
+    "build",
+    "dist",
+    "coverage",
+    "public",
+    "android",
+    "ios",
+    "docker",
+    "supabase/functions",
+    "ermisai/wordpress-plugin",
+    "news-sources",
+    "mpath-anims",
+    "_archived",
+    "_shelved",
+    ".agent",
+    ".claude",
+    ".cursor",
+    ".github",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/__tests__/**",
+    "**/__mocks__/**",
+    "**/*.stories.ts",
+    "**/*.stories.tsx"
+  ]
 }
