@@ -1,0 +1,90 @@
+<!-- @dsCard group="Layout" height=220 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Divider — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 14px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-text {
+        font: 400 13px/1.5 var(--font-body);
+        color: var(--ink);
+        margin: 0;
+      }
+      .ax-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 20px;
+        font: 400 12.5px/1 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Label in the line"),
+            h(A.Button, { variant: "secondary" }, "Continue with a passkey"),
+            h(A.Divider, { label: "or" }),
+            h(A.Button, { variant: "secondary" }, "Email me a sign-in code"),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Start label, soft tone"),
+            h(A.Divider, { label: "Today", align: "start", tone: "soft" }),
+            h("p", { className: "ax-text" }, "Backup of cell capy-eu-2 finished in 4 min 12 s."),
+            h(A.Divider, { label: "Yesterday", align: "start", tone: "soft" }),
+            h("p", { className: "ax-text" }, "The pooler restarted on node 3 after a config change."),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Vertical, between inline items"),
+            h(
+              "div",
+              { className: "ax-meta" },
+              h("span", null, "CapyDB"),
+              h(A.Divider, { vertical: true }),
+              h("span", null, "EU North"),
+              h(A.Divider, { vertical: true }),
+              h("span", null, "3 nodes"),
+            ),
+            h("div", { className: "ax-label" }, "Strong, no label"),
+            h(A.Divider, { tone: "strong" }),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

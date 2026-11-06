@@ -47,6 +47,7 @@ export const GROUPS = [
   "Charts",
   "Feedback",
   "Overlays & disclosure",
+  "Layout",
   "Text & motion",
   "Blocks",
 ];
@@ -60,6 +61,7 @@ export const GROUP_NOTES: Record<string, string> = {
   Charts: "Charts that scrub, morph between datasets and say what they show.",
   Feedback: "Progress, status and messages that keep people oriented.",
   "Overlays & disclosure": "Dialogs, sheets, popovers and the ways to reveal more in place.",
+  Layout: "Containers, stacks and dividers that set out a screen on the theme's surfaces and spacing.",
   "Text & motion": "Headings, reveals and decorative motion with a reduced-motion path.",
   Blocks: "Complete page sections built from the components: heroes, pricing, sign-in, FAQ.",
 };

@@ -667,6 +667,22 @@
       "dir": "src/registry/components/calendar"
     },
     {
+      "name": "mini-calendar",
+      "type": "registry:ui",
+      "title": "Mini calendar",
+      "description": "A strip of consecutive days for picking one, with dots for the days that have items, arrows that page and a selection that glides from day to day.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "MiniCalendar",
+        "tags": ["date", "calendar", "schedule"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/mini-calendar"
+    },
+    {
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date picker",

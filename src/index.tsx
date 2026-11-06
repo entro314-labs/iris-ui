@@ -34,6 +34,7 @@ export { RadioGroup } from "./registry/components/radio-group/radio-group";
 export { default as SegmentedControl } from "./registry/components/segmented-control/segmented-control";
 export { LevelDial } from "./registry/components/level-dial/level-dial";
 export { Calendar } from "./registry/components/calendar/calendar";
+export { MiniCalendar } from "./registry/components/mini-calendar/mini-calendar";
 export { DatePicker } from "./registry/components/date-picker/date-picker";
 export { TimePicker } from "./registry/components/time-picker/time-picker";
 export { useWheelPickerGroup } from "./registry/components/wheel-picker/context";

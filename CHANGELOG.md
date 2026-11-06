@@ -61,6 +61,7 @@
 - `StatusButton`: a `Button` that shows a spinner while its work runs, then a check with an optional label, then returns to rest, holding its width throughout. It follows the promise from `onClick`, or takes `status` from a form submission.
 - `ArcTabs`: tabs whose selected tab flares into its panel through concave corners, like a browser tab strip. The frame, tab and panel radii are concentric from one `radius`, the selection card glides between tabs, and `appearance="flat"` leaves unselected tabs as labels with hairlines between them.
 - `LogoMarquee` takes `variant`: `carousel`, `flip` and `swap` cycle the brands through four slots (two by two on narrow widths) instead of scrolling the row. The cycles are also exported on their own as `LogoCarousel`, `LogoFlip` and `LogoSwap`.
+- `Divider`: a hairline between two pieces of content, horizontal or vertical, in soft, default or strong tone, with an optional label set into the line at its start, centre or end, and a `flush` mode that stands in for a border. It opens a new Layout group in the catalogue.
 
 ### Changed
 
