@@ -910,7 +910,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                           }
                         >
                           {openItem.feature.image && (
-                            <span className="relative mb-1 block aspect-[16/10] overflow-hidden rounded-[12px] bg-line">
+                            <span className="relative mb-1 block aspect-16/10 overflow-hidden rounded-[12px] bg-line">
                               <Image
                                 className="object-cover transition-transform duration-considered ease-standard group-hover/feature:scale-103 motion-reduce:transition-none"
                                 src={openItem.feature.image.src}
@@ -971,7 +971,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
               transition={reduced ? { duration: 0 } : GROW}
             >
               <nav
-                className="max-h-[var(--site-header-sheet-max,calc(100dvh-65px))] overflow-y-auto overscroll-contain px-4 pt-2 pb-5"
+                className="max-h-(--site-header-sheet-max,calc(100dvh-65px)) overflow-y-auto overscroll-contain px-4 pt-2 pb-5"
                 aria-label={label}
               >
                 <ul>
@@ -1156,7 +1156,7 @@ export function SiteHeaderBlock({ variant: initial = 'mega' }: { variant?: SiteH
             onClick: () => setLast('Browse components'),
           }}
         />
-        <div className="-mt-[65px]">
+        <div className="mt-[-65px]">
           <div className="grid justify-items-center gap-3 bg-(image:--gradient-soft) px-6 pt-32 pb-18 text-center @max-[520px]:px-4 @max-[520px]:pt-28 @max-[520px]:pb-14">
             <h2 className="font-display text-3xl leading-display font-medium tracking-display">
               {pageLabels[current] ?? 'Iris UI'}

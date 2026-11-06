@@ -275,7 +275,7 @@ function Gridline({
   if (value === 0) return null
   return (
     <motion.line
-      className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]"
+      className="stroke-line stroke-1 [shape-rendering:crispEdges]"
       x1={0}
       x2="100%"
       y1={y}
@@ -773,7 +773,7 @@ export function BarChart({
               ))}
             </AnimatePresence>
             <motion.line
-              className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]"
+              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
               x1={cursorX}
               x2={cursorX}
               y1={TOP}
@@ -801,7 +801,7 @@ export function BarChart({
               ))}
             </AnimatePresence>
             <line
-              className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]"
+              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
               x1={0}
               x2="100%"
               y1={height - 0.5}
@@ -809,7 +809,7 @@ export function BarChart({
             />
             {showAverage && (
               <motion.line
-                className="stroke-ink-2 [stroke-width:1] [shape-rendering:crispEdges] [stroke-dasharray:3_3]"
+                className="stroke-ink-2 stroke-1 [shape-rendering:crispEdges] [stroke-dasharray:3_3]"
                 x1={0}
                 x2="100%"
                 y1={meanY}

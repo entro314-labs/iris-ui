@@ -247,7 +247,7 @@ export function BillingToggle({
                   className={cn(
                     'inline-flex h-[calc(var(--bt-h)-10px)] items-center rounded-full px-2 text-xs leading-none font-medium tabular-nums transition-[background-color,color] duration-standard ease-standard motion-reduce:transition-none',
                     selected
-                      ? 'bg-[color-mix(in_oklab,var(--bt-accent)_13%,transparent)] text-[color-mix(in_oklab,var(--bt-accent)_88%,var(--ink))] dark:bg-[color-mix(in_oklab,var(--bt-accent)_18%,transparent)] dark:text-(color:--bt-accent)'
+                      ? 'bg-[color-mix(in_oklab,var(--bt-accent)_13%,transparent)] text-[color-mix(in_oklab,var(--bt-accent)_88%,var(--ink))] dark:bg-[color-mix(in_oklab,var(--bt-accent)_18%,transparent)] dark:text-(--bt-accent)'
                       : 'bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] text-ink-2',
                   )}
                   data-active={selected || undefined}

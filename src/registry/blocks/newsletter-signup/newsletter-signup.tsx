@@ -346,8 +346,8 @@ function Readers({
           />
         ))}
       </span>
-      <span className="min-w-0 whitespace-nowrap tabular-nums @max-[360px]/newsletter:min-h-[calc(2*1.4em)] @max-[360px]/newsletter:whitespace-normal">
-        <span className="inline-block text-ink [&>span]:align-bottom [&>span]:[font-family:inherit] [&>span]:[font-size:inherit] [&>span]:[line-height:inherit] [&>span]:font-medium [&>span]:[letter-spacing:inherit] [&>span]:text-inherit">
+      <span className="min-w-0 whitespace-nowrap tabular-nums @max-[360px]/newsletter:min-h-[2.8em] @max-[360px]/newsletter:whitespace-normal">
+        <span className="inline-block text-ink [&>span]:align-bottom [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:font-medium [&>span]:tracking-[inherit] [&>span]:text-inherit">
           <AnimatedCounter value={readers.count + (done ? 1 : 0)} />
         </span>{' '}
         readers
@@ -721,7 +721,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(
               {publication && (
                 <div className="grid h-[248px] grid-rows-[minmax(0,1fr)] justify-items-center overflow-hidden border-b border-line bg-hover px-8 pt-5 @max-[520px]/newsletter:h-[232px] @max-[520px]/newsletter:px-5 @max-[520px]/newsletter:pt-4 dark:bg-page">
                   <IssueStack
-                    className="h-full [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_64px),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%_-_64px),transparent)]"
+                    className="h-full mask-[linear-gradient(to_bottom,#000_calc(100%-64px),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%-64px),transparent)]"
                     publication={publication}
                     delivered={done}
                     to={sentTo}
@@ -764,7 +764,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(
           <div className="grid max-w-[540px] @max-[860px]/newsletter:max-w-[600px]">
             <h2
               id={`${id}-title`}
-              className={`${displayHeading} text-[length:clamp(2rem,1.1rem_+_3.2cqi,var(--text-4xl))]`}
+              className={`${displayHeading} text-[clamp(2rem,1.1rem+3.2cqi,var(--text-4xl))]`}
             >
               {title ?? copy.title}
             </h2>

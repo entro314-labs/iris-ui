@@ -265,7 +265,7 @@ function SelectBox({
       {/* The native checkbox is hidden, so its keyboard focus outline is drawn on the visible box. */}
       <span
         className={cn(
-          'pointer-events-none relative block size-[18px] flex-none rounded-[5px] border bg-surface text-control-glyph [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] peer-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] peer-focus-visible:outline-offset-2 peer-active:[transform:scale(.95)] peer-active:[transition:border-color_var(--duration-fast)_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:transition-none! motion-reduce:peer-active:[transform:none]',
+          'pointer-events-none relative block size-[18px] flex-none rounded-[5px] border bg-surface text-control-glyph [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] peer-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] peer-focus-visible:outline-offset-2 peer-active:transform-[scale(.95)] peer-active:[transition:border-color_var(--duration-fast)_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:transition-none! motion-reduce:peer-active:transform-none',
           on ? 'border-control-on' : 'border-line-strong group-hover/select:border-ink-3',
         )}
         data-on={on || undefined}
@@ -631,7 +631,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
           <thead role="rowgroup" className="max-[620px]:block">
             <tr
               role="row"
-              className="max-[620px]:flex max-[620px]:[scrollbar-width:none] max-[620px]:items-center max-[620px]:gap-1 max-[620px]:overflow-x-auto max-[620px]:border-b max-[620px]:border-line max-[620px]:px-2 max-[620px]:py-1 max-[620px]:[&::-webkit-scrollbar]:hidden"
+              className="max-[620px]:flex max-[620px]:scrollbar-none max-[620px]:items-center max-[620px]:gap-1 max-[620px]:overflow-x-auto max-[620px]:border-b max-[620px]:border-line max-[620px]:px-2 max-[620px]:py-1 max-[620px]:[&::-webkit-scrollbar]:hidden"
             >
               {/* On a phone select all stays pinned while the sort controls scroll beneath it; once the strip scrolls, a fade off the pinned cell hides the
               word sliding under it. Browsers without scroll-driven animations would play the fade once and leave it on, so they keep it off. */}

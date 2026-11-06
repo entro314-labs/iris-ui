@@ -313,7 +313,7 @@ function segmentsOf(
    so a change still reads without colour. */
 const hatch =
   'repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)'
-const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
 
 function Row({
   line,
@@ -355,7 +355,7 @@ function Row({
       </span>
       <span
         className={cn(
-          'min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap',
+          'min-w-0 wrap-anywhere whitespace-pre-wrap',
           !kept && add && 'line-through decoration-ink-3',
         )}
       >

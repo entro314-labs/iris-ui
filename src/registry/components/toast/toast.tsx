@@ -132,7 +132,7 @@ function HeightFrame({
   return (
     <motion.div ref={frame} className="block min-w-0 flex-1" style={{ height }}>
       {/* The top padding centers the title's first line on the 30px status icon. */}
-      <div ref={content} className="relative grid min-w-0 gap-0.5 pt-[0.3125rem]">
+      <div ref={content} className="relative grid min-w-0 gap-0.5 pt-1.25">
         {children}
       </div>
     </motion.div>
@@ -276,7 +276,7 @@ export default function Toast({
           onDragEnd={handleDragEnd}
         >
           <span
-            className="grid size-[1.875rem] flex-[0_0_auto] place-items-center rounded-full border border-[color-mix(in_oklab,var(--green)_24%,var(--line))] bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] text-green"
+            className="grid size-7.5 flex-[0_0_auto] place-items-center rounded-full border border-[color-mix(in_oklab,var(--green)_24%,var(--line))] bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] text-green"
             aria-hidden="true"
           >
             <svg
@@ -327,7 +327,7 @@ export default function Toast({
             </AnimatePresence>
           </HeightFrame>
           <button
-            className="-mt-px mr-[-0.125rem] mb-0 ml-0 grid size-8 flex-[0_0_auto] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
+            className="-mt-px -mr-0.5 mb-0 ml-0 grid size-8 flex-[0_0_auto] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
             type="button"
             aria-label="Dismiss notification"
             onClick={() => dismiss(0)}

@@ -24,10 +24,10 @@ export interface ThemeSwitchProps {
  * returns.
  */
 const darkNudge: Record<ThemeSwitchVariant, string> = {
-  reveal: '[transform:scale(1.08)]',
-  eclipse: '[transform:translateX(-2px)]',
-  split: '[transform:translateX(1px)]',
-  rise: '[transform:translateY(-2px)]',
+  reveal: 'transform-[scale(1.08)]',
+  eclipse: 'transform-[translateX(-2px)]',
+  split: 'transform-[translateX(1px)]',
+  rise: 'transform-[translateY(-2px)]',
 }
 
 /**

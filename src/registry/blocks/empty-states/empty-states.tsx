@@ -491,7 +491,7 @@ export function EmptyStates() {
     >
       <div className="flex flex-col items-center gap-[clamp(20px,4cqi,32px)] rounded-[20px] border border-line bg-surface px-[clamp(16px,4cqi,40px)] py-[clamp(16px,5cqi,48px)]">
         <div
-          className="isolate grid w-[min(100%,460px)] [scrollbar-width:none] grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-button border border-line bg-hover p-[3px] [&::-webkit-scrollbar]:hidden"
+          className="isolate grid w-[min(100%,460px)] scrollbar-none grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-button border border-line bg-hover p-[3px] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Empty state"
         >
@@ -533,7 +533,7 @@ export function EmptyStates() {
           aria-labelledby={`${uid}-tab-${view.scene}`}
         >
           <div
-            className="aspect-[320/216] w-[min(100%,360px)]"
+            className="aspect-320/216 w-[min(100%,360px)]"
             onPointerMove={onPointerMove}
             onPointerLeave={() => engine.current?.pointer(0, 0)}
           >

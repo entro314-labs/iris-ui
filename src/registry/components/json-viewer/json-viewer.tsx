@@ -845,7 +845,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
           id={`${uid}-tree`}
           role="tree"
           aria-label={label}
-          className="relative max-h-[var(--json-max-height,420px)] [scrollbar-width:thin] overflow-auto overscroll-contain p-1.5 [font-family:var(--mono)] text-[13px] tracking-[0] [font-variant-ligatures:none] [overflow-anchor:none] max-[420px]:[--indent:12px]"
+          className="relative max-h-(--json-max-height,420px) scrollbar-thin overflow-auto overscroll-contain p-1.5 [font-family:var(--mono)] text-[13px] tracking-normal [font-variant-ligatures:none] [overflow-anchor:none] max-[420px]:[--indent:12px]"
           onKeyDown={onTreeKeyDown}
         >
           <AnimatePresence initial={false}>
@@ -908,7 +908,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                   ) : null}
                   <span
                     className={cn(
-                      'relative flex h-[30px] min-w-0 items-center gap-1.5 pr-1.5 pl-[calc(4px_+_var(--level,0)_*_var(--indent))] whitespace-nowrap',
+                      'relative flex h-[30px] min-w-0 items-center gap-1.5 pr-1.5 pl-[calc(4px+var(--level,0)*var(--indent))] whitespace-nowrap',
                       row.kind === 'node' && 'cursor-pointer',
                     )}
                   >
@@ -926,7 +926,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                         <span
                           className={cn(
                             'inline-grid size-3.5 flex-none place-items-center [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-                            row.open && '[transform:rotate(90deg)]',
+                            row.open && 'transform-[rotate(90deg)]',
                             branch && isActive ? 'text-ink' : 'text-ink-3',
                             branch && 'group-hover/row:text-ink',
                           )}
@@ -951,7 +951,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                             <Highlight text={row.name} needle={mark} current={isCurrentMatch} />
                           )}
                         </span>
-                        <span className="-ml-[5px] flex-none text-ink-3" aria-hidden="true">
+                        <span className="ml-[-5px] flex-none text-ink-3" aria-hidden="true">
                           {row.name === null && branch ? '' : ':'}
                         </span>
                         {branch ? (
@@ -1036,7 +1036,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
       {showPath && activeRow ? (
         <div className="flex min-w-0 items-center gap-2.5 border-t border-line-soft py-1.5 pr-1.5 pl-3.5">
           <code
-            className="min-w-0 flex-1 truncate [font-family:var(--mono)] text-(length:--text-xs) tracking-[0] text-ink-2"
+            className="min-w-0 flex-1 truncate [font-family:var(--mono)] text-(length:--text-xs) tracking-normal text-ink-2"
             title={activeRow.kind === 'node' ? activeRow.id : (activeRow.parent ?? '')}
           >
             {activeRow.kind === 'node' ? activeRow.id : activeRow.parent}

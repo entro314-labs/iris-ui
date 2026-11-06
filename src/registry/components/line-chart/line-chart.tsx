@@ -271,7 +271,7 @@ function Gridline({ value, scale, height }: { value: number; scale: Scale; heigh
   const y = useRowY(value, scale, height)
   return (
     <motion.line
-      className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]"
+      className="stroke-line stroke-1 [shape-rendering:crispEdges]"
       x1={0}
       x2="100%"
       y1={y}
@@ -712,7 +712,7 @@ export function LineChart({
                 key={line.key}
                 type="button"
                 className={cn(
-                  'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none',
+                  'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:transform-[scale(.97)] motion-reduce:transition-none',
                   off ? 'text-ink-3' : 'text-ink-2',
                 )}
                 aria-pressed={!off}
@@ -726,8 +726,8 @@ export function LineChart({
                       ? 'before:bg-[repeating-linear-gradient(to_right,var(--series)_0_4px,transparent_4px_7px)]'
                       : 'before:bg-(--series)',
                     off
-                      ? 'before:[transform:translateY(-50%)_scaleX(.35)] before:opacity-45'
-                      : 'before:[transform:translateY(-50%)_scaleX(1)]',
+                      ? 'before:transform-[translateY(-50%)_scaleX(.35)] before:opacity-45'
+                      : 'before:transform-[translateY(-50%)_scaleX(1)]',
                   )}
                   data-dashed={line.dashed || undefined}
                   aria-hidden="true"
@@ -798,7 +798,7 @@ export function LineChart({
               ))}
             </AnimatePresence>
             <line
-              className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]"
+              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
               x1={0}
               x2="100%"
               y1={height - 0.5}
@@ -807,7 +807,7 @@ export function LineChart({
             <line
               ref={crosshair}
               className={cn(
-                'stroke-line-strong [stroke-width:1] transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
+                'stroke-line-strong stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
                 scrubbing ? 'opacity-100' : 'opacity-0',
               )}
               y1={TOP - 4}
@@ -846,8 +846,8 @@ export function LineChart({
                     className={cn(
                       'fill-none stroke-(--series) transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
                       line.dashed
-                        ? '[stroke-width:1.75] [stroke-dasharray:4_5]'
-                        : '[stroke-width:2]',
+                        ? 'stroke-[1.75] [stroke-dasharray:4_5]'
+                        : 'stroke-2',
                     )}
                     data-dashed={line.dashed || undefined}
                   />
@@ -862,7 +862,7 @@ export function LineChart({
                   else dots.current.delete(line.key)
                 }}
                 className={cn(
-                  'fill-(--series) stroke-surface [stroke-width:2] transition-opacity duration-instant ease-standard motion-reduce:transition-none',
+                  'fill-(--series) stroke-surface stroke-2 transition-opacity duration-instant ease-standard motion-reduce:transition-none',
                   scrubbing && !hidden.includes(line.key) ? 'opacity-100' : 'opacity-0',
                 )}
                 r={4}
@@ -876,7 +876,7 @@ export function LineChart({
             ref={tip}
             className={cn(
               'pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(220px,100%)] min-w-[140px] gap-1 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-              scrubbing ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+              scrubbing ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
             )}
             style={{ x: tipX, y: tipY }}
             aria-hidden="true"

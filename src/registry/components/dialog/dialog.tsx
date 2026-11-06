@@ -16,7 +16,7 @@ const overlayClass =
   'fixed inset-0 z-50 bg-[oklch(10%_0_0/.46)] backdrop-blur-[7px] data-[state=closed]:pointer-events-none!'
 /* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
 const contentClass =
-  'fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh_-_var(--space-8))] w-[min(calc(100vw_-_var(--space-8)),var(--dialog-width))] overflow-auto rounded-surface border border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!'
+  'fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),var(--dialog-width))] overflow-auto rounded-surface border border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!'
 /* Motion animates both layers. These keyframes only run when DialogContent sits under a bare Radix root. */
 const overlayKeyframes =
   'data-[state=closed]:animate-dialog-overlay-out data-[state=open]:animate-dialog-overlay-in motion-reduce:data-[state=closed]:animate-dialog-overlay-fade-out motion-reduce:data-[state=open]:animate-dialog-fade-in'
@@ -157,18 +157,18 @@ export function DialogContent({
       <div className="flex items-start justify-between gap-5 border-b border-line p-6">
         <div>
           {/* Line height sits on the text itself, so a page-level heading reset cannot shrink the title and pull the close button off its line. */}
-          <DialogPrimitive.Title className="relative m-0 font-body text-lg leading-body font-medium tracking-body [overflow-wrap:anywhere]">
+          <DialogPrimitive.Title className="relative m-0 font-body text-lg leading-body font-medium tracking-body wrap-anywhere">
             <SwapText text={title} className="leading-body" />
           </DialogPrimitive.Title>
           {description ? (
-            <DialogPrimitive.Description className="relative mt-2 mb-0 text-sm leading-body [overflow-wrap:anywhere] text-ink-2">
+            <DialogPrimitive.Description className="relative mt-2 mb-0 text-sm leading-body wrap-anywhere text-ink-2">
               <SwapText text={description} />
             </DialogPrimitive.Description>
           ) : null}
         </div>
         {/* A compact icon button: quick press, spring release. The negative margin centres it on the title's first line. */}
         <DialogPrimitive.Close
-          className="my-[calc((var(--text-lg)_*_var(--leading-body)_-_var(--space-8))_/_2)] grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-[color-mix(in_oklab,var(--hover)_50%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none"
+          className="my-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-[color-mix(in_oklab,var(--hover)_50%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:transform-[scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none"
           aria-label="Close dialog"
         >
           <X size={16} strokeWidth={1.75} aria-hidden="true" />

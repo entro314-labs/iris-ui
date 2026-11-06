@@ -399,10 +399,10 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
         {/* The menu grows from the overflow button. Transitions, not keyframes, so a quick reopen reverses from where it is. */}
         <DropdownPrimitive.Content
           className={cn(
-            'relative z-60 min-w-[13rem] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]',
-            'data-[state=open]:starting:[transform:translateY(var(--menu-y))_scale(.97)] data-[state=open]:starting:opacity-0',
-            'data-[state=closed]:pointer-events-none data-[state=closed]:[transform:translateY(calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:animate-page-header-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
-            'motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]',
+            'relative z-60 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]',
+            'data-[state=open]:starting:transform-[translateY(var(--menu-y))_scale(.97)] data-[state=open]:starting:opacity-0',
+            'data-[state=closed]:pointer-events-none data-[state=closed]:transform-[translateY(calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:animate-page-header-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
+            'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]',
           )}
           align="end"
           sideOffset={6}
@@ -437,7 +437,7 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
           {actions.map((action) => (
             <Fragment key={action.key}>
               {action.separatorBefore && (
-                <DropdownPrimitive.Separator className="-mx-[5px] my-1 h-px bg-line-soft" />
+                <DropdownPrimitive.Separator className="mx-[-5px] my-1 h-px bg-line-soft" />
               )}
               <DropdownPrimitive.Item
                 className={cn(
@@ -573,7 +573,7 @@ function IssuesPanel({
                     ref={(node) => register(issue.id, node)}
                     type="button"
                     className={cn(
-                      'relative -ml-[7px] grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5',
+                      'relative ml-[-7px] grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5',
                       isClosing &&
                         'cursor-default text-green hover:bg-transparent hover:text-green',
                     )}
@@ -1207,7 +1207,7 @@ export function PageHeader() {
               <motion.div
                 ref={tabList}
                 layoutScroll
-                className="relative -mx-(--pad) mt-0.5 mb-0 flex [scrollbar-width:none] gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
+                className="relative -mx-(--pad) mt-0.5 mb-0 flex scrollbar-none gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:mask-[linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
               >
                 {sections.map((item) => {
                   const count =
@@ -1227,7 +1227,7 @@ export function PageHeader() {
                       <span className="relative">{item.label}</span>
                       {/* The shared counter renders at display size by default; here it takes the tab's type. */}
                       {count !== null && (
-                        <span className="relative text-ink-3 tabular-nums group-data-[state=active]/tab:text-ink-2 [&>span]:[font-family:inherit] [&>span]:[font-size:inherit] [&>span]:[line-height:inherit] [&>span]:[font-weight:inherit] [&>span]:[letter-spacing:inherit] [&>span]:[color:inherit]">
+                        <span className="relative text-ink-3 tabular-nums group-data-[state=active]/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
                           <AnimatedCounter value={count} />
                         </span>
                       )}
@@ -1250,7 +1250,7 @@ export function PageHeader() {
 
         <div
           ref={scroller}
-          className="relative min-h-0 flex-auto [scrollbar-width:thin] [scrollbar-color:var(--line-strong)_transparent] overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-[84px] @max-[559px]/page-header:[--pad:18px]"
+          className="relative min-h-0 flex-auto scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-[84px] @max-[559px]/page-header:[--pad:18px]"
           onScroll={onScroll}
         >
           <AnimatePresence initial={false} mode="popLayout" custom={view.direction}>

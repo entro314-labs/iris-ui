@@ -87,7 +87,7 @@ const tones = {
  * stroke scales with the ring.
  */
 const ring =
-  'fill-none [stroke-width:9] [stroke-linecap:round] transition-[stroke] duration-standard ease-standard motion-reduce:transition-none'
+  'fill-none stroke-9 [stroke-linecap:round] transition-[stroke] duration-standard ease-standard motion-reduce:transition-none'
 /** The first fill is slower and never overshoots, like a ring closing when the view opens. */
 const reveal = {
   ...motionTokens.spring.smooth,
@@ -227,7 +227,7 @@ export function Gauge({
       aria-label={`${label}: ${value} of ${safeMax}${band ? `, ${band.label}` : ''}`}
     >
       <div
-        className="relative aspect-[100/90] w-[min(100%,176px)]"
+        className="relative aspect-100/90 w-[min(100%,176px)]"
         role="meter"
         aria-label={label}
         aria-valuemin={min}
@@ -246,7 +246,7 @@ export function Gauge({
             d={track}
           />
           <motion.path
-            className={cn(ring, 'stroke-(color:--gauge-color)')}
+            className={cn(ring, 'stroke-(--gauge-color)')}
             d={path}
             style={{ opacity: arcOpacity }}
           />
@@ -263,7 +263,7 @@ export function Gauge({
             >
               {digits}
             </motion.span>
-            <span className="ml-px font-body text-[.5em] tracking-[0] text-ink-2">%</span>
+            <span className="ml-px font-body text-[.5em] tracking-normal text-ink-2">%</span>
             <span
               ref={sizer}
               className="pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap"
@@ -272,7 +272,7 @@ export function Gauge({
             </span>
           </span>
           {thresholds && (
-            <span className="min-h-[1.4em] min-w-[100px] text-(length:--text-xs) leading-[1.4] font-medium text-(color:--gauge-text) transition-[color] duration-standard ease-standard motion-reduce:transition-none">
+            <span className="min-h-[1.4em] min-w-[100px] text-(length:--text-xs) leading-[1.4] font-medium text-(--gauge-text) transition-[color] duration-standard ease-standard motion-reduce:transition-none">
               <Swap text={filled ? (shown?.label ?? '') : ''} direction={moved.direction} />
             </span>
           )}

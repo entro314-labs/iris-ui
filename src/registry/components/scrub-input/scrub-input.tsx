@@ -622,7 +622,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
   return (
     <div
       className={cn(
-        'group/scrub relative isolate grid h-(--scrub-height) w-[var(--scrub-input-width,100%)] min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch font-body text-sm/[inherit] tracking-body text-ink [--scrub-fill:color-mix(in_oklab,var(--ink)_6%,transparent)] [--scrub-height:var(--control-height-sm)] [--scrub-radius:calc(var(--radius-control)_-_6px)] data-disabled:opacity-50 data-scrubbing:[--scrub-fill:color-mix(in_oklab,var(--ink)_10%,transparent)] data-[size=sm]:text-xs/[inherit] data-[size=sm]:[--scrub-height:30px] data-[size=sm]:[--scrub-radius:9px]',
+        'group/scrub relative isolate grid h-(--scrub-height) w-(--scrub-input-width,100%) min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch font-body text-sm/[inherit] tracking-body text-ink [--scrub-fill:color-mix(in_oklab,var(--ink)_6%,transparent)] [--scrub-height:var(--control-height-sm)] [--scrub-radius:calc(var(--radius-control)-6px)] data-disabled:opacity-50 data-scrubbing:[--scrub-fill:color-mix(in_oklab,var(--ink)_10%,transparent)] data-[size=sm]:text-xs/[inherit] data-[size=sm]:[--scrub-height:30px] data-[size=sm]:[--scrub-radius:9px]',
         className,
       )}
       data-size={size}
@@ -728,7 +728,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
         {multiplier && !scrubbing?.locked && (
           <motion.span
             key="tag"
-            className="pointer-events-none absolute bottom-[calc(100%_+_6px)] left-1.5 z-2 rounded-full bg-ink px-[7px] py-0.5 text-xs/4 text-page tabular-nums"
+            className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1.5 z-2 rounded-full bg-ink px-[7px] py-0.5 text-xs/4 text-page tabular-nums"
             aria-hidden="true"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -744,7 +744,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
         scrubbing?.locked &&
         createPortal(
           <motion.div
-            className="pointer-events-none fixed top-0 left-0 z-[2147483647] -mt-2 -ml-[13px] flex items-center gap-1"
+            className="pointer-events-none fixed top-0 left-0 z-2147483647 -mt-2 ml-[-13px] flex items-center gap-1"
             style={{ x: cursorX, y: cursorY }}
             aria-hidden="true"
             initial={{ opacity: 0 }}
@@ -755,7 +755,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
               width="26"
               height="16"
               viewBox="0 0 26 16"
-              className="block drop-shadow-[0_1px_2px_oklch(0%_0_0/.3)] [&_path]:fill-[oklch(15%_0_0)] [&_path]:stroke-white [&_path]:[stroke-width:1.4] [&_path]:[stroke-linejoin:round]"
+              className="block drop-shadow-[0_1px_2px_oklch(0%_0_0/.3)] [&_path]:fill-[oklch(15%_0_0)] [&_path]:stroke-white [&_path]:stroke-[1.4] [&_path]:[stroke-linejoin:round]"
             >
               <path d="M1.5 8 L7.5 2.5 V6 H18.5 V2.5 L24.5 8 L18.5 13.5 V10 H7.5 V13.5 Z" />
             </svg>

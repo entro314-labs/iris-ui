@@ -180,7 +180,7 @@ export function TableRow({
       className={cn(
         'group/row transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
         section === 'body' && 'hover:bg-hover/60',
-        interactive && 'cursor-pointer focus-visible:bg-hover focus-visible:outline-offset-[-2px]',
+        interactive && 'cursor-pointer focus-visible:bg-hover focus-visible:-outline-offset-2',
         highlighted && 'bg-hover',
         selected && 'bg-accent-tint hover:bg-accent-tint',
         className,
@@ -276,7 +276,7 @@ export function TableHeading({
           type="button"
           onClick={onSort}
           className={cn(
-            'group/sort inline-flex h-full min-h-[inherit] w-full cursor-pointer items-center gap-1.5 border-0 bg-transparent px-4 font-[inherit] text-[length:inherit] text-[color:inherit] transition-colors duration-fast ease-standard hover:text-ink focus-visible:outline-offset-[-2px] motion-reduce:transition-none',
+            'group/sort inline-flex h-full min-h-[inherit] w-full cursor-pointer items-center gap-1.5 border-0 bg-transparent px-4 font-[inherit] text-[length:inherit] text-inherit transition-colors duration-fast ease-standard hover:text-ink focus-visible:-outline-offset-2 motion-reduce:transition-none',
             end && 'flex-row-reverse',
             align === 'center' && 'justify-center',
             active && 'text-ink',

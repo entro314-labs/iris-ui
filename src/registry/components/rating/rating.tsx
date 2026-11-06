@@ -397,7 +397,7 @@ export function Rating({
       }}
       type="button"
       role="radio"
-      className={half ? `${hit} end-1/2 z-1 rounded-e-none` : hit}
+      className={half ? `${hit} inset-e-1/2 z-1 rounded-e-none` : hit}
       aria-checked={currentValue === next}
       aria-label={spokenFor(next)}
       tabIndex={interactive && next === tabStop ? 0 : -1}
@@ -419,7 +419,7 @@ export function Rating({
         <div
           ref={group}
           className={cn(
-            'group/stars mx-[calc((var(--glyph)_-_var(--cell))/2)] inline-flex touch-pan-y gap-0.5 select-none group-data-disabled/rating:opacity-50',
+            'group/stars mx-[calc((var(--glyph)-var(--cell))/2)] inline-flex touch-pan-y gap-0.5 select-none group-data-disabled/rating:opacity-50',
             sizes[size],
           )}
           role={readOnly ? 'img' : 'radiogroup'}
@@ -454,7 +454,7 @@ export function Rating({
                 ref={(node) => {
                   cells.current[index] = node
                 }}
-                className="relative grid size-(--cell) flex-none place-items-center rounded-[calc(var(--radius-control)_-_6px)]"
+                className="relative grid size-(--cell) flex-none place-items-center rounded-[calc(var(--radius-control)-6px)]"
               >
                 <StarGlyph
                   fill={fill}

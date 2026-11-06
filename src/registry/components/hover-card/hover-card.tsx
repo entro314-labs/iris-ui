@@ -166,7 +166,7 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface(
       {...props}
       ref={setRef}
       className={cn(
-        'z-60 box-border w-[18.5rem] max-w-[min(18.5rem,var(--radix-popover-content-available-width,calc(100vw_-_24px)))] origin-(--radix-popover-content-transform-origin) rounded-panel border border-line bg-surface p-4 font-body tracking-body text-ink shadow-floating outline-none',
+        'z-60 box-border w-74 max-w-[min(18.5rem,var(--radix-popover-content-available-width,calc(100vw-24px)))] origin-(--radix-popover-content-transform-origin) rounded-panel border border-line bg-surface p-4 font-body tracking-body text-ink shadow-floating outline-none',
         className,
       )}
       style={{ ...style, x, y, scale, opacity }}
@@ -373,7 +373,7 @@ function Portrait({ src }: { src: string }) {
  * downloading fades in from a soft blur.
  */
 const avatarClass =
-  'relative grid size-12 flex-none place-items-center overflow-hidden rounded-full border border-line bg-hover text-(length:--text-sm) font-medium text-ink [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:transition-[opacity,filter] [&_img]:duration-standard [&_img]:ease-enter [&_img[data-loading]]:[filter:blur(4px)] [&_img[data-loading]]:opacity-0 [&_img[data-loading]]:transition-none motion-reduce:[&_img]:transition-none motion-reduce:[&_img[data-loading]]:[filter:none]'
+  'relative grid size-12 flex-none place-items-center overflow-hidden rounded-full border border-line bg-hover text-(length:--text-sm) font-medium text-ink [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:transition-[opacity,filter] [&_img]:duration-standard [&_img]:ease-enter [&_img[data-loading]]:filter-[blur(4px)] [&_img[data-loading]]:opacity-0 [&_img[data-loading]]:transition-none motion-reduce:[&_img]:transition-none motion-reduce:[&_img[data-loading]]:filter-none'
 
 const DEFAULT_STATS: NonNullable<HoverCardProfileProps['stats']> = []
 

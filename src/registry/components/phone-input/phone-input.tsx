@@ -415,7 +415,7 @@ function MessageRow({ id, text, tone }: { id: string; text: string; tone: 'hint'
 
 /** Flags draw from the colour emoji fonts before the body font. */
 const flagClass =
-  "inline-grid w-5 flex-none place-items-center [font-family:'Apple_Color_Emoji','Segoe_UI_Emoji','Noto_Color_Emoji',var(--font-body)] text-[17px] leading-none font-normal"
+  "inline-grid w-5 flex-none place-items-center font-['Apple_Color_Emoji','Segoe_UI_Emoji','Noto_Color_Emoji',var(--font-body)] text-[17px] leading-none font-normal"
 const groupClass = 'grid gap-0.5 [&+&]:mt-1'
 
 interface Row {
@@ -1003,7 +1003,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
           {/* Sizes the closed button: same padding and content, so the width spring has a target before anything moves. */}
           <span
             ref={measureRef}
-            className="pointer-events-none invisible box-border flex h-[calc(var(--pi-h)_-_2px)] w-max items-center pr-9 pl-3 text-sm/[inherit] font-medium whitespace-nowrap"
+            className="pointer-events-none invisible box-border flex h-[calc(var(--pi-h)-2px)] w-max items-center pr-9 pl-3 text-sm/[inherit] font-medium whitespace-nowrap"
             aria-hidden="true"
           >
             {face(current!)}
@@ -1014,11 +1014,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             className="absolute top-0 left-0 z-2 overflow-clip bg-surface [transition:box-shadow_var(--duration-considered)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-data-disabled/field:bg-transparent group-data-open/field:[translate:-1px_-1px] group-data-open/field:bg-surface group-data-open/field:shadow-floating after:pointer-events-none after:absolute after:inset-0 after:z-3 after:rounded-[inherit] after:border after:border-line after:opacity-0 after:transition-opacity after:duration-fast after:ease-standard after:content-[''] group-data-open/field:after:opacity-100 motion-reduce:duration-0 motion-reduce:after:duration-0 contrast-more:after:border-line-strong"
             style={{ width: shapeW, height: shapeH, borderRadius: radius }}
           >
-            <div className="absolute top-0 right-0 left-0 z-1 h-[calc(var(--pi-h)_-_2px)]">
+            <div className="absolute top-0 right-0 left-0 z-1 h-[calc(var(--pi-h)-2px)]">
               <button
                 ref={triggerRef}
                 type="button"
-                className="absolute inset-y-[3px] right-auto left-[3px] m-0 box-border flex h-auto w-[calc(100%_-_6px)] cursor-pointer touch-manipulation items-center rounded-button border-0 bg-transparent pr-[33px] pl-[9px] text-left text-sm/[inherit] font-medium whitespace-nowrap text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-group-data-open/field:not-group-data-disabled/field:bg-hover focus-visible:bg-hover active:enabled:bg-hover disabled:cursor-not-allowed"
+                className="absolute inset-y-[3px] right-auto left-[3px] m-0 box-border flex h-auto w-[calc(100%-6px)] cursor-pointer touch-manipulation items-center rounded-button border-0 bg-transparent pr-[33px] pl-[9px] text-left text-sm/[inherit] font-medium whitespace-nowrap text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-group-data-open/field:not-group-data-disabled/field:bg-hover focus-visible:bg-hover active:enabled:bg-hover disabled:cursor-not-allowed"
                 disabled={disabled}
                 inert={open || undefined}
                 tabIndex={open ? -1 : 0}
@@ -1060,7 +1060,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
 
               {/* Search takes the lid's place while the list is open. */}
               <motion.div
-                className="absolute inset-0 flex items-center gap-2 pr-0.5 pl-[13px] [&[inert]]:pointer-events-none"
+                className="absolute inset-0 flex items-center gap-2 pr-0.5 pl-[13px] [[inert]]:pointer-events-none"
                 inert={!open || undefined}
                 initial={false}
                 animate={
@@ -1141,7 +1141,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             {/* The list hangs under the lid at its final width, so rows never reflow while the surface springs open. */}
             <motion.div
               ref={listFaceRef}
-              className="absolute top-[calc(var(--pi-h)_-_2px)] left-0 box-border w-(--pi-panel-w) px-1.5 pb-1.5 before:absolute before:top-0 before:right-3.5 before:left-3.5 before:h-px before:bg-line-soft before:content-[''] [&[inert]]:pointer-events-none"
+              className="absolute top-[calc(var(--pi-h)-2px)] left-0 box-border w-(--pi-panel-w) px-1.5 pb-1.5 before:absolute before:top-0 before:right-3.5 before:left-3.5 before:h-px before:bg-line-soft before:content-[''] [[inert]]:pointer-events-none"
               inert={!open || undefined}
               aria-hidden={!open || undefined}
               initial={false}
@@ -1166,7 +1166,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             >
               <div
                 ref={scrollRef}
-                className="max-h-[280px] [scrollbar-width:thin] overflow-y-auto overscroll-contain pt-1.5"
+                className="max-h-[280px] scrollbar-thin overflow-y-auto overscroll-contain pt-1.5"
               >
                 <div
                   id={listId}
@@ -1212,7 +1212,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                             +{row.entry.dial}
                           </span>
                           <span
-                            className="grid size-4 flex-none [transform:scale(.6)] place-items-center text-ink opacity-0 [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:[transform:none] data-on:opacity-100 motion-reduce:duration-0"
+                            className="grid size-4 flex-none transform-[scale(.6)] place-items-center text-ink opacity-0 [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:transform-none data-on:opacity-100 motion-reduce:duration-0"
                             data-on={selected || undefined}
                             aria-hidden="true"
                           >
@@ -1288,7 +1288,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             {showCheck && (
               <motion.span
                 key="ok"
-                className="pointer-events-none absolute top-1/2 right-3 z-1 -mt-[9px] grid size-[18px] place-items-center text-green"
+                className="pointer-events-none absolute top-1/2 right-3 z-1 mt-[-9px] grid size-[18px] place-items-center text-green"
                 aria-hidden="true"
                 initial={
                   reduced

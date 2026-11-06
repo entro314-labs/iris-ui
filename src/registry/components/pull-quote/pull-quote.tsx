@@ -37,11 +37,11 @@ export function PullQuote({ quote, authorName, authorTagline, url, className }: 
   return (
     <figure
       className={cn(
-        'relative m-0 flex max-w-[34rem] flex-col gap-6 pl-3 has-[a:focus-visible]:rounded-control has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent',
+        'relative m-0 flex max-w-136 flex-col gap-6 pl-3 has-[a:focus-visible]:rounded-control has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent',
         className,
       )}
     >
-      <blockquote className="relative m-0 font-display text-[length:clamp(1.25rem,1rem_+_1vw,1.625rem)] leading-[1.35] font-medium tracking-[-0.02em] text-ink">
+      <blockquote className="relative m-0 font-display text-[clamp(1.25rem,1rem+1vw,1.625rem)] leading-[1.35] font-medium tracking-[-0.02em] text-ink">
         <span className="absolute -left-3 text-ink-3 select-none" aria-hidden="true">
           “
         </span>

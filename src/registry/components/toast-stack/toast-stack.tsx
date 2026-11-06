@@ -727,7 +727,7 @@ function ToastItem({
               <motion.div
                 key="action"
                 ref={actionRef}
-                className="-mt-1 flex flex-none justify-end data-[moving=true]:overflow-hidden @max-[21rem]:order-1 @max-[21rem]:mt-0 @max-[21rem]:basis-full @max-[21rem]:justify-start @max-[21rem]:pl-[calc(18px_+_var(--space-3))]"
+                className="-mt-1 flex flex-none justify-end data-[moving=true]:overflow-hidden @max-[21rem]:order-1 @max-[21rem]:mt-0 @max-[21rem]:basis-full @max-[21rem]:justify-start @max-[21rem]:pl-[calc(18px+var(--space-3))]"
                 initial={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }}
                 animate={{ width: 'auto', opacity: 1 }}
                 exit={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }}
@@ -877,7 +877,7 @@ export function ToastStack({
     <section
       ref={regionRef}
       className={cn(
-        'pointer-events-none w-[min(22.5rem,calc(100%_-_var(--space-8)))]',
+        'pointer-events-none w-[min(22.5rem,calc(100%-var(--space-8)))]',
         contained
           ? 'absolute bottom-4 z-2'
           : 'fixed bottom-6 z-60 max-[30rem]:right-0 max-[30rem]:bottom-4 max-[30rem]:left-0 max-[30rem]:mx-auto',

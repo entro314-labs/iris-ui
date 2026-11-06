@@ -162,7 +162,7 @@ export function LevelDial({
           })}
           <motion.g
             className={cn(
-              'motion-reduce:[transform:rotate(var(--level-dial-to))]!',
+              'motion-reduce:transform-[rotate(var(--level-dial-to))]!',
               !hydrated && PENDING,
             )}
             style={{ rotate: turn }}

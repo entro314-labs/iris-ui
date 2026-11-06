@@ -70,7 +70,7 @@ function SourceChip({ source }: { source?: StreamingSource }) {
       href={source.href}
       target="_blank"
       rel="noreferrer"
-      className="mr-1 ml-0 inline-flex h-4.5 translate-y-[-1px] animate-streaming-text-cite-in items-center gap-1 rounded-button bg-inset pr-[5px] pl-[5px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline transition-colors duration-150 hover:bg-hover hover:text-ink"
+      className="mr-1 ml-0 inline-flex h-4.5 -translate-y-px animate-streaming-text-cite-in items-center gap-1 rounded-button bg-inset pr-[5px] pl-[5px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline transition-colors duration-150 hover:bg-hover hover:text-ink"
     >
       <ProvidedImage
         src={sourceImage(source)}
@@ -158,7 +158,7 @@ export default function StreamingText({
   }, [count, done, loop])
 
   return (
-    <div className={fill ? 'w-full' : 'min-h-[15.5rem] w-full max-w-95'}>
+    <div className={fill ? 'w-full' : 'min-h-62 w-full max-w-95'}>
       <p className="text-[13px] leading-relaxed text-ink">
         {content.slice(0, count).map((token, i) =>
           token.cite ? (
@@ -247,7 +247,7 @@ export default function StreamingText({
                   height={16}
                   className={cn('size-4 rounded-[4px]', avatarRing)}
                 />
-                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-[280ms] after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">
+                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-280 after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">
                   {source.name}
                 </span>
                 <span className="ml-auto font-mono text-[10.5px] text-ink-3">{source.domain}</span>

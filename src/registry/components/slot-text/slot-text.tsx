@@ -243,9 +243,9 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
         {char === ' ' ? '\u00A0' : char}
       </span>
       {/* The window reaches a little past the line so glyphs fade at the edges instead of being cut. */}
-      <span className="absolute -inset-x-[.08em] -inset-y-[.22em] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_.24em,#000_calc(100%_-_.24em),transparent)]">
+      <span className="absolute inset-x-[-0.08em] inset-y-[-0.22em] overflow-hidden mask-[linear-gradient(to_bottom,transparent,#000_.24em,#000_calc(100%-.24em),transparent)]">
         <motion.span
-          className="absolute top-[calc(.22em_-_.225em)] right-[.08em] left-[.08em] flex flex-col items-center will-change-transform"
+          className="absolute top-[-0.0050000000000000044em] right-[.08em] left-[.08em] flex flex-col items-center will-change-transform"
           style={{ transform: y, filter: blur }}
         >
           {reel.strip.map((cell, i) => (

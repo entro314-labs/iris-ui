@@ -274,7 +274,7 @@ export function HeroRelay({
           'isolate grid items-center bg-[color-mix(in_oklab,var(--accent)_2%,var(--page))]',
           '[--dot:color-mix(in_oklab,var(--ink)_13%,transparent)] [--node-shadow:0_1px_1px_rgb(20_24_40/.04),0_8px_24px_-12px_rgb(20_24_40/.14)] [--wire:color-mix(in_oklab,var(--ink)_17%,transparent)]',
           'dark:[--dot:color-mix(in_oklab,var(--ink)_17%,transparent)] dark:[--node-shadow:inset_0_1px_0_color-mix(in_oklab,var(--ink)_7%,transparent),0_12px_32px_-14px_rgb(0_0_0/.7)] dark:[--wire:color-mix(in_oklab,var(--ink)_20%,transparent)]',
-          "before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(circle_at_1px_1px,var(--dot)_1px,transparent_1.5px)] before:[mask-image:radial-gradient(70%_80%_at_72%_52%,#000_30%,transparent_85%)] before:bg-[length:22px_22px] before:content-[''] @max-[900px]/hero:before:[mask-image:radial-gradient(90%_60%_at_50%_78%,#000_30%,transparent_85%)]",
+          "before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(circle_at_1px_1px,var(--dot)_1px,transparent_1.5px)] before:mask-[radial-gradient(70%_80%_at_72%_52%,#000_30%,transparent_85%)] before:bg-size-[22px_22px] before:content-[''] @max-[900px]/hero:before:mask-[radial-gradient(90%_60%_at_50%_78%,#000_30%,transparent_85%)]",
           className,
         )}
       >
@@ -288,7 +288,7 @@ export function HeroRelay({
             <motion.h1
               variants={item}
               className={cn(
-                'text-[length:clamp(2.5rem,1.2rem+4.6cqi,4.5rem)]',
+                'text-[clamp(2.5rem,1.2rem+4.6cqi,4.5rem)]',
                 heroTitle,
                 'max-w-[12ch]',
               )}

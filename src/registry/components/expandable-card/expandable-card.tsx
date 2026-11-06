@@ -165,8 +165,8 @@ export function ExpandableCard({
     room !== null
       ? 'max-w-full'
       : expanded
-        ? 'max-w-[var(--expandable-card-expanded-width,var(--expandable-card-width,100%))]'
-        : 'max-w-[var(--expandable-card-width,100%)]'
+        ? 'max-w-(--expandable-card-expanded-width,var(--expandable-card-width,100%))'
+        : 'max-w-(--expandable-card-width,100%)'
   const capVars = {
     '--expandable-card-width': width ? `${width}px` : undefined,
     '--expandable-card-expanded-width': openCap ? `${openCap}px` : undefined,

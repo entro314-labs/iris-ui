@@ -92,7 +92,7 @@ const SIDEBAR_MOTION = {
 const COLLAPSIBLE_ROW =
   'w-[208px] duration-(--sidebar-copy-duration) ease-(--sidebar-easing) group-data-[sidebar-collapsed=true]/sidebar:w-9'
 const COPY =
-  'translate-x-0 opacity-100 transition-[opacity,translate] duration-(--sidebar-copy-duration) [transition-timing-function:ease-out,var(--sidebar-easing)] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:translate-x-[calc(var(--sidebar-copy-offset)*-1)] group-data-[sidebar-collapsed=true]/sidebar:opacity-0'
+  'translate-x-0 opacity-100 transition-[opacity,translate] duration-(--sidebar-copy-duration) ease-[ease-out,var(--sidebar-easing)] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:-translate-x-(--sidebar-copy-offset) group-data-[sidebar-collapsed=true]/sidebar:opacity-0'
 /* header controls fade on the copy duration; the open-state ones hide when collapsed, the expand control shows */
 const HIDE_COLLAPSED =
   'duration-(--sidebar-copy-duration) ease-out group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:opacity-0'

@@ -708,7 +708,7 @@ function Card({
       )}
       {actions && !busy && (
         // Shown on hover and focus like the grip, and kept while its menu is open.
-        <span className="absolute top-1.5 right-1 opacity-0 transition-opacity duration-fast ease-standard group-focus-within/card:opacity-100 group-hover/card:opacity-100 has-[[data-state=open]]:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100">
+        <span className="absolute top-1.5 right-1 opacity-0 transition-opacity duration-fast ease-standard group-focus-within/card:opacity-100 group-hover/card:opacity-100 has-data-[state=open]:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100">
           <DropdownMenu
             iconOnly
             label={`Actions for ${item.title}`}
@@ -843,7 +843,7 @@ function ColumnHeader({
 
 function DropLine() {
   // Net zero height inside the 8px gap, so nothing shifts while the line moves.
-  return <li aria-hidden="true" className="-my-[5px] h-0.5 list-none rounded-full bg-accent" />
+  return <li aria-hidden="true" className="my-[-5px] h-0.5 list-none rounded-full bg-accent" />
 }
 
 function Slot() {

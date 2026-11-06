@@ -189,10 +189,10 @@ const actionClass =
   'inline-flex h-7 cursor-pointer items-center justify-center rounded-button border-0 bg-transparent px-2 text-(length:--text-xs) font-medium text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink motion-reduce:transition-none'
 const iconActionClass = cn(actionClass, 'w-7 p-0')
 const pillButtonClass =
-  'inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:[transform:scale(.97)] motion-reduce:transition-none'
+  'inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:transform-[scale(.97)] motion-reduce:transition-none'
 /** Overlapping avatars, each cut out of the surface by a ring. */
 const stackClass =
-  'inline-flex flex-none pl-1 [&>*]:-ml-[5px] [&>*]:shadow-[0_0_0_2px_var(--surface)]'
+  'inline-flex flex-none pl-1 *:ml-[-5px] *:shadow-[0_0_0_2px_var(--surface)]'
 const DEFAULT_REACTIONS = ['👍', '❤️', '🎉', '👀', '🚀', '✅']
 
 const subscribe = () => () => {}
@@ -285,7 +285,7 @@ function Avatar({
   className?: string
 }) {
   const avatarClass = cn(
-    'inline-grid flex-none place-items-center overflow-hidden rounded-full bg-hover object-cover text-(length:--text-xs) font-medium tracking-[0] text-ink-2',
+    'inline-grid flex-none place-items-center overflow-hidden rounded-full bg-hover object-cover text-(length:--text-xs) font-medium tracking-normal text-ink-2',
     className,
   )
   return author.avatar ? (
@@ -569,7 +569,7 @@ function Composer({
       <div className="grid min-w-0">
         <textarea
           ref={field}
-          className="[field-sizing:content] max-h-40 min-h-[38px] w-full resize-none rounded-[14px] border border-line bg-surface px-3 py-2 text-ink transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong"
+          className="field-sizing-content max-h-40 min-h-[38px] w-full resize-none rounded-[14px] border border-line bg-surface px-3 py-2 text-ink transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong"
           value={text}
           placeholder={placeholder}
           rows={1}
@@ -644,7 +644,7 @@ function Composer({
             type="button"
             className={cn(
               composerButton,
-              'bg-transparent text-ink-2 hover:bg-hover hover:text-ink active:[transform:scale(.97)]',
+              'bg-transparent text-ink-2 hover:bg-hover hover:text-ink active:transform-[scale(.97)]',
             )}
             onClick={onCancel}
           >
@@ -655,7 +655,7 @@ function Composer({
           type="button"
           className={cn(
             composerButton,
-            'bg-ink text-page hover:not-disabled:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))] active:not-disabled:[transform:scale(.97)] disabled:cursor-default disabled:opacity-35',
+            'bg-ink text-page hover:not-disabled:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))] active:not-disabled:transform-[scale(.97)] disabled:cursor-default disabled:opacity-35',
           )}
           disabled={!text.trim() || text.trim() === initial.trim()}
           onClick={send}
@@ -909,7 +909,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                                       type="button"
                                       layout={!reduced}
                                       className={cn(
-                                        'inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) font-medium transition-[background-color,border-color,color] duration-fast ease-standard hover:border-line-strong active:[transform:scale(.94)] motion-reduce:transition-none',
+                                        'inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) font-medium transition-[background-color,border-color,color] duration-fast ease-standard hover:border-line-strong active:transform-[scale(.94)] motion-reduce:transition-none',
                                         pressed
                                           ? 'border-[color-mix(in_oklab,var(--accent)_45%,var(--line))] bg-accent-tint text-ink'
                                           : 'border-line bg-surface text-ink-2',
@@ -1023,7 +1023,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                                     key={emoji}
                                     type="button"
                                     className={cn(
-                                      'grid size-7 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(length:--text-base) leading-none [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.88)] motion-reduce:transition-none',
+                                      'grid size-7 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(length:--text-base) leading-none [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover focus-visible:bg-hover focus-visible:text-ink active:transform-[scale(.88)] motion-reduce:transition-none',
                                       !!comment.reactions
                                         ?.find((reaction) => reaction.emoji === emoji)
                                         ?.users.includes(currentUser.id) && 'bg-accent-tint',

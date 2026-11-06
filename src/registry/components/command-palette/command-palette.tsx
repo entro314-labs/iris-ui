@@ -42,7 +42,7 @@ const GLIDE_ROWS = 6
  */
 /** Keyboard hints: the ⌘ K badge and per-result shortcuts. They hide on narrow screens. */
 const key =
-  'inline-flex flex-none items-center justify-center border [font-family:inherit] text-xs leading-none font-medium text-ink-3 tabular-nums max-[480px]:hidden'
+  'inline-flex flex-none items-center justify-center border font-[inherit] text-xs leading-none font-medium text-ink-3 tabular-nums max-[480px]:hidden'
 /** Small square buttons in the search row that light up under the pointer. */
 const rowButton =
   'flex-none cursor-pointer place-items-center rounded-button text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-surface hover:text-ink active:bg-surface active:text-ink motion-reduce:transition-none'

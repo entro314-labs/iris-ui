@@ -81,7 +81,7 @@ export function Avatar({
           ref={image}
           src={src}
           alt=""
-          className="pointer-events-none rounded-[inherit] object-cover transition-[opacity,filter] duration-standard ease-enter data-loading:opacity-0 data-loading:blur-[4px] data-loading:transition-none motion-reduce:transition-none motion-reduce:data-loading:filter-none"
+          className="pointer-events-none rounded-[inherit] object-cover transition-[opacity,filter] duration-standard ease-enter data-loading:opacity-0 data-loading:blur-xs data-loading:transition-none motion-reduce:transition-none motion-reduce:data-loading:filter-none"
           fill
           sizes={size === 'xl' ? '88px' : size === 'lg' ? '48px' : size === 'md' ? '36px' : '28px'}
           onLoad={(event) => {

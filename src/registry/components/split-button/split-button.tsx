@@ -31,9 +31,9 @@ export interface SplitButtonProps {
    measures it on pointerdown to place the menu. */
 const groupClass = {
   primary:
-    'inline-flex items-stretch rounded-button border border-ink bg-ink [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:[transform:scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:[transform:none]',
+    'inline-flex items-stretch rounded-button border border-ink bg-ink [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:transform-[scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:transform-none',
   secondary:
-    'inline-flex items-stretch rounded-button border border-line bg-surface [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:[transform:scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:[transform:none]',
+    'inline-flex items-stretch rounded-button border border-line bg-surface [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:transform-[scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:transform-none',
 }
 /* Both halves share the fill and press colours; an open menu keeps its half pressed. */
 const halfClass = {
@@ -59,10 +59,10 @@ const triggerClass = {
    of snapping to rest first. Radix unmounts when the exit animation ends, so a no-op keyframe (split-button-menu-exit) times the
    exit while the transition does the visual work. */
 const menuClass =
-  'group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(12rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:[transform:translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-split-button-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
+  'group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(12rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-split-button-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
 /* Highlight follows the pointer and arrow keys instantly, like a native menu. */
 const itemClass =
-  'flex min-h-control-sm cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:[transform:translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
+  'flex min-h-control-sm cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
 
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
 const fadeIn: TargetAndTransition = { ...rest, opacity: 0 }
@@ -298,7 +298,7 @@ export function SplitButton({
           disabled={disabled}
         >
           <ChevronDown
-            className="[transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-[state=open]/trig:[transform:rotate(180deg)] motion-reduce:transition-none"
+            className="[transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-[state=open]/trig:transform-[rotate(180deg)] motion-reduce:transition-none"
             size={16}
             strokeWidth={1.75}
             aria-hidden="true"

@@ -233,7 +233,7 @@ function Face({
   return (
     <motion.div
       ref={ref}
-      className="group/face flex h-full flex-none items-center gap-0.5 px-1 whitespace-nowrap data-[face=idle]:p-0 [&[inert]]:pointer-events-none [&[inert]]:absolute [&[inert]]:start-0 [&[inert]]:top-0"
+      className="group/face flex h-full flex-none items-center gap-0.5 px-1 whitespace-nowrap data-[face=idle]:p-0 [[inert]]:pointer-events-none [[inert]]:absolute [[inert]]:inset-s-0 [[inert]]:top-0"
       data-face={id}
       role={labelledBy ? 'group' : undefined}
       aria-labelledby={labelledBy}
@@ -845,7 +845,7 @@ export function ConfirmMorph({
     <div
       ref={rootRef}
       className={cn(
-        'group/cm relative inline-flex max-w-full min-w-0 align-middle font-body text-sm leading-5 tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent] [&_:focus]:outline-none',
+        'group/cm relative inline-flex max-w-full min-w-0 align-middle font-body text-sm leading-5 tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent] **:focus:outline-none',
         className,
       )}
       data-state={state}

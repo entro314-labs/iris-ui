@@ -303,7 +303,7 @@ function Glyphs({
       {parts.map((part) => (
         <motion.span
           key={part.key}
-          className="relative -my-(--feather) inline-block overflow-x-visible overflow-y-clip [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.4),#000_calc(100%_-_var(--feather)_*_1.4),transparent)] py-(--feather) transition-[color] duration-standard ease-standard [--feather:.18em] data-ghost:text-[color-mix(in_oklab,var(--ink-3)_55%,transparent)] motion-reduce:duration-0"
+          className="relative -my-(--feather) inline-block overflow-x-visible overflow-y-clip mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.4),#000_calc(100%-var(--feather)*1.4),transparent)] py-(--feather) transition-[color] duration-standard ease-standard [--feather:.18em] data-ghost:text-[color-mix(in_oklab,var(--ink-3)_55%,transparent)] motion-reduce:duration-0"
           data-ghost={part.ghost || undefined}
           custom={direction}
           variants={columnVariants}
@@ -981,7 +981,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
               {menuOpen && (
                 <motion.div
                   key="menu"
-                  className="absolute top-[calc(100%_+_var(--drop))] -right-2 z-30 box-border w-[min(256px,calc(100vw_-_2rem))] origin-[calc(100%_-_44px)_calc(var(--drop)_*_-1_-_18px)] rounded-panel border border-line bg-surface p-1.5 shadow-floating [--drop:calc((var(--money-input-height,76px)_-_36px)_/_2_+_var(--space-2))]"
+                  className="absolute top-[calc(100%+var(--drop))] -right-2 z-30 box-border w-[min(256px,calc(100vw-2rem))] origin-[calc(100%-44px)_calc(var(--drop)*-1-18px)] rounded-panel border border-line bg-surface p-1.5 shadow-floating [--drop:calc((var(--money-input-height,76px)-36px)/2+var(--space-2))]"
                   initial={
                     reduced
                       ? { opacity: 0 }
@@ -1012,7 +1012,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                   <div
                     ref={listRef}
                     id={`${uid}-currencies`}
-                    className="relative grid max-h-[288px] [scrollbar-width:thin] gap-0.5 overflow-y-auto overscroll-contain outline-none"
+                    className="relative grid max-h-[288px] scrollbar-thin gap-0.5 overflow-y-auto overscroll-contain outline-none"
                     role="listbox"
                     tabIndex={-1}
                     aria-label="Currency"
@@ -1055,7 +1055,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                           {option.name}
                         </span>
                         <span
-                          className="grid size-4 flex-none [transform:scale(.6)] place-items-center text-ink opacity-0 [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:[transform:none] data-on:opacity-100 motion-reduce:duration-0"
+                          className="grid size-4 flex-none transform-[scale(.6)] place-items-center text-ink opacity-0 [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:transform-none data-on:opacity-100 motion-reduce:duration-0"
                           data-on={option.code === code || undefined}
                           aria-hidden="true"
                         >
@@ -1085,7 +1085,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                   <button
                     key={amount}
                     type="button"
-                    className="h-[30px] cursor-pointer touch-manipulation rounded-button border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:[transform:scale(.96)] active:enabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:[transform:none]"
+                    className="h-[30px] cursor-pointer touch-manipulation rounded-button border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:transform-[scale(.96)] active:enabled:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:transform-none"
                     disabled={disabled}
                     aria-disabled={atMax || undefined}
                     aria-controls={inputId}

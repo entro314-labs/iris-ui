@@ -74,7 +74,7 @@ function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarquee
     <span
       className={cn(
         markClass,
-        'bg-current [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]',
+        'bg-current mask-contain mask-center mask-no-repeat',
       )}
       style={{
         maskImage: `url("${brand.icon}")`,
@@ -168,7 +168,7 @@ export function LogoMarquee({
       </div>
 
       <section
-        className="group/marquee relative overflow-hidden border-y border-line-soft [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] py-8 @max-[640px]/logos:py-6"
+        className="group/marquee relative overflow-hidden border-y border-line-soft mask-[linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] py-8 @max-[640px]/logos:py-6"
         aria-label="Brands"
       >
         {variant === 'marquee' ? (

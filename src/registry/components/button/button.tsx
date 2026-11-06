@@ -251,7 +251,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const classes = cn(
     'relative inline-flex items-center justify-center gap-2 rounded-button border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent]',
     'transition-[color,background-color,border-color,opacity,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
-    'disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [&:is([aria-haspopup]:not([aria-haspopup=false]),[data-state],[role=combobox])]:transform-none!',
+    'disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [[aria-haspopup]:not([aria-haspopup=false]),[data-state],[role=combobox]]:transform-none!',
     variants[variant],
     sizes[size],
     iconOnly && circles[size],

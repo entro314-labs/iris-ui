@@ -500,7 +500,7 @@ export function ElasticSlider({
             <motion.div className="absolute inset-0" style={{ x: bubbleX }}>
               {/* The tag centers on the thumb until it would pass the component's edge, then holds there; it hangs from its bottom edge, so a swing pivots on the thumb. */}
               <motion.span
-                className="pointer-events-none absolute right-0 bottom-[calc(50%_+_var(--elastic-thumb)/2_+_10px)] flex [translate:clamp(calc(100%_-_var(--edge)_-_var(--x)),50%,calc(100cqw_+_var(--edge)_-_var(--x)))_0] [--edge:calc(var(--elastic-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] pointer-coarse:bottom-[calc(50%_+_var(--elastic-thumb)/2_+_20px)]"
+                className="pointer-events-none absolute right-0 bottom-[calc(50%+var(--elastic-thumb)/2+10px)] flex [translate:clamp(calc(100%-var(--edge)-var(--x)),50%,calc(100cqw+var(--edge)-var(--x)))_0] [--edge:calc(var(--elastic-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] pointer-coarse:bottom-[calc(50%+var(--elastic-thumb)/2+20px)]"
                 style={{ x: over, '--at': bubbleAt } as MotionStyle}
               >
                 <AnimatePresence>
@@ -568,7 +568,7 @@ export function ElasticSlider({
               // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- mark labels are aria-hidden pointer shortcuts; keys reach every value through the thumb
               <span
                 key={mark.value}
-                className="absolute top-0 [translate:-50%_0] cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard group-data-disabled/elastic:cursor-not-allowed hover:text-ink data-on:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%_+_var(--elastic-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--elastic-thumb)/-2))_0] motion-reduce:transition-none"
+                className="absolute top-0 [translate:-50%_0] cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard group-data-disabled/elastic:cursor-not-allowed hover:text-ink data-on:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%+var(--elastic-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--elastic-thumb)/-2))_0] motion-reduce:transition-none"
                 data-on={mark.value === current || undefined}
                 data-edge={mark.value === min ? 'start' : mark.value === max ? 'end' : undefined}
                 style={{ left: `${pct(mark.value)}%` }}

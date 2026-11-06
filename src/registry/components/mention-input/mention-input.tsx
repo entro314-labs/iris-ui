@@ -120,7 +120,7 @@ const INSTANT: Transition = { duration: 0 }
 
 /* The mirror and the textarea share every metric so tokens sit exactly under their characters. */
 const textMetrics =
-  'm-0 box-border w-full border-0 px-3.5 py-[11px] text-base leading-6 tracking-body [overflow-wrap:break-word] whitespace-pre-wrap [tab-size:4] [word-break:break-word]'
+  'm-0 box-border w-full border-0 px-3.5 py-[11px] text-base leading-6 tracking-body wrap-break-word whitespace-pre-wrap tab-4 [word-break:break-word]'
 const optionMeta = 'truncate text-(length:--text-xs) text-ink-3'
 
 export const mentionText = (kind: MentionKind, label: string) => `${SYMBOL[kind]}${label}`
@@ -648,7 +648,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         <span
           key={`${mention.start}-${mention.id}`}
           className={cn(
-            '-mx-[3px] rounded-[6px] bg-accent-tint box-decoration-clone px-[3px] py-px text-accent-ink',
+            'mx-[-3px] rounded-[6px] bg-accent-tint box-decoration-clone px-[3px] py-px text-accent-ink',
             mention.kind === 'channel' &&
               'bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink',
           )}
@@ -704,7 +704,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           name={name}
           className={cn(
             textMetrics,
-            'absolute inset-0 block h-full resize-none [scrollbar-width:none] overflow-y-auto bg-transparent text-transparent caret-ink outline-none [-webkit-text-fill-color:transparent] selection:bg-[color-mix(in_oklab,var(--accent)_24%,transparent)] placeholder:text-ink-3 placeholder:opacity-100 placeholder:[-webkit-text-fill-color:var(--ink-3)] disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden',
+            'absolute inset-0 block h-full resize-none scrollbar-none overflow-y-auto bg-transparent text-transparent caret-ink outline-none [-webkit-text-fill-color:transparent] selection:bg-[color-mix(in_oklab,var(--accent)_24%,transparent)] placeholder:text-ink-3 placeholder:opacity-100 placeholder:[-webkit-text-fill-color:var(--ink-3)] disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden',
           )}
           value={value.text}
           placeholder={placeholder}

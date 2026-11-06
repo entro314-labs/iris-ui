@@ -158,7 +158,7 @@ function CountUp({
         {suffix}
       </span>
       <span
-        className="inline-flex items-baseline font-display text-[length:clamp(2.5rem,1.4rem_+_3cqi,var(--text-4xl))] leading-none font-medium tracking-display whitespace-nowrap tabular-nums"
+        className="inline-flex items-baseline font-display text-[clamp(2.5rem,1.4rem+3cqi,var(--text-4xl))] leading-none font-medium tracking-display whitespace-nowrap tabular-nums"
         aria-hidden="true"
       >
         {stat.prefix && (
@@ -185,7 +185,7 @@ function CountUp({
  */
 const draw = (shown: boolean) =>
   cn(
-    'block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
+    'block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
     !shown && '[clip-path:inset(0_100%_0_0)] motion-reduce:[clip-path:inset(0_-4px_0_0)]',
   )
 
@@ -212,17 +212,17 @@ function Trend({ values, shown }: { values: number[]; shown: boolean }) {
           d={`${line} L100 40 L0 40 Z`}
         />
         <path
-          className="fill-none stroke-(--stat-ink) [stroke-width:1.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
+          className="fill-none stroke-(--stat-ink) stroke-[1.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
           d={line}
           vectorEffect="non-scaling-stroke"
         />
       </svg>
       <span
         className={cn(
-          'absolute -mt-[3.5px] -ml-[3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
+          'absolute mt-[-3.5px] ml-[-3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
           shown
-            ? '[transition-delay:0ms,calc(var(--start)+1000ms),calc(var(--start)+1000ms)]'
-            : '[transform:scale(.3)] opacity-0 motion-reduce:[transform:none] motion-reduce:opacity-100',
+            ? 'delay-[0ms,calc(var(--start)+1000ms),calc(var(--start)+1000ms)]'
+            : 'transform-[scale(.3)] opacity-0 motion-reduce:transform-none motion-reduce:opacity-100',
         )}
         style={{ left: `${endX}%`, top: `${(endY / 40) * 100}%` }}
       />
@@ -236,12 +236,12 @@ function Trend({ values, shown }: { values: number[]; shown: boolean }) {
  */
 const bar = (shown: boolean, inked: boolean, dense?: boolean) =>
   cn(
-    'h-full flex-[1_1_0] origin-bottom [transform:scaleY(var(--h))] rounded-[1px] bg-(--stat-soft) [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
+    'h-full flex-[1_1_0] origin-bottom transform-[scaleY(var(--h))] rounded-[1px] bg-(--stat-soft) [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
     inked && 'bg-(--stat-ink)',
     dense && 'rounded-none [clip-path:inset(0_22%_0_22%)]',
     shown
-      ? '[transition-delay:0ms,calc(var(--start)+var(--j)*420ms)]'
-      : '[transform:scaleY(0)] motion-reduce:[transform:scaleY(var(--h))]',
+      ? 'delay-[0ms,calc(var(--start)+var(--j)*420ms)]'
+      : 'transform-[scaleY(0)] motion-reduce:transform-[scaleY(var(--h))]',
   )
 
 function Uptime({ days, shown }: { days: number[]; shown: boolean }) {
@@ -333,14 +333,14 @@ function nearestLand(lon: number, lat: number) {
 
 /** The detail and the context share one grid cell and cross-fade. */
 const captionLine =
-  'min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:[transition-duration:0ms]'
+  'min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:duration-[0ms]'
 
 function WorldMap({ points, shown }: { points: Array<[number, number]>; shown: boolean }) {
   const lit = useMemo(() => new Set(points.map(([lon, lat]) => nearestLand(lon, lat))), [points])
   return (
     <div className="relative flex h-full @max-[520px]/stats:justify-end">
       <svg
-        className={cn(draw(shown), 'aspect-[80/30] w-auto')}
+        className={cn(draw(shown), 'aspect-80/30 w-auto')}
         viewBox={`0 0 ${WORLD.columns} ${WORLD.rows}`}
       >
         {worldLand.map(
@@ -429,14 +429,14 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
         {(title || description) && (
           <header
             className={cn(
-              'mb-16 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] [align-items:last_baseline] gap-x-12 gap-y-4 @max-[800px]/stats:mb-12 @max-[800px]/stats:grid-cols-[minmax(0,1fr)] @max-[520px]/stats:mb-10',
+              'mb-16 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-baseline-last gap-x-12 gap-y-4 @max-[800px]/stats:mb-12 @max-[800px]/stats:grid-cols-[minmax(0,1fr)] @max-[520px]/stats:mb-10',
               !title && 'grid-cols-[minmax(0,1fr)]',
             )}
           >
             {title && (
               <h2
                 id={`${id}-title`}
-                className="m-0 max-w-[16ch] font-display text-[length:clamp(1.875rem,1rem_+_2.6cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
+                className="m-0 max-w-[16ch] font-display text-[clamp(1.875rem,1rem+2.6cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
               >
                 {title}
               </h2>
@@ -444,7 +444,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
             {description && (
               <p
                 className={cn(
-                  'm-0 max-w-[34ch] justify-self-end text-base/[1.5] text-pretty text-ink-2 @max-[800px]/stats:justify-self-start',
+                  'm-0 max-w-[34ch] justify-self-end text-base/normal text-pretty text-ink-2 @max-[800px]/stats:justify-self-start',
                   !title && 'justify-self-start',
                 )}
               >
@@ -459,12 +459,12 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
         <dl
           ref={list}
           className={cn(
-            'relative m-0 grid grid-cols-[repeat(var(--count),minmax(0,1fr))] @max-[800px]/stats:grid-cols-[repeat(2,minmax(0,1fr))] @max-[520px]/stats:grid-cols-[minmax(0,1fr)]',
+            'relative m-0 grid grid-cols-[repeat(var(--count),minmax(0,1fr))] @max-[800px]/stats:grid-cols-2 @max-[520px]/stats:grid-cols-[minmax(0,1fr)]',
             count === 3 && '@max-[800px]/stats:grid-cols-[minmax(0,1fr)]',
             divided
               ? cn(
-                  "gap-0 before:absolute before:inset-x-0 before:top-0 before:h-px before:origin-left before:[transform:scaleX(0)] before:bg-line before:content-[''] before:[transition:transform_900ms_var(--ease-in-out)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:[transform:scaleX(0)] after:bg-line after:content-[''] after:[transition:transform_900ms_var(--ease-in-out)_120ms] motion-reduce:before:[transition-delay:0ms] motion-reduce:before:[transition-duration:0ms] motion-reduce:after:[transition-delay:0ms] motion-reduce:after:[transition-duration:0ms]",
-                  shown && 'before:[transform:scaleX(1)] after:[transform:scaleX(1)]',
+                  "gap-0 before:absolute before:inset-x-0 before:top-0 before:h-px before:origin-left before:transform-[scaleX(0)] before:bg-line before:content-[''] before:[transition:transform_900ms_var(--ease-in-out)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:transform-[scaleX(0)] after:bg-line after:content-[''] after:[transition:transform_900ms_var(--ease-in-out)_120ms] motion-reduce:before:delay-[0ms] motion-reduce:before:duration-[0ms] motion-reduce:after:delay-[0ms] motion-reduce:after:duration-[0ms]",
+                  shown && 'before:transform-[scaleX(1)] after:transform-[scaleX(1)]',
                 )
               : 'gap-x-10 gap-y-16 @max-[800px]/stats:gap-x-8 @max-[800px]/stats:gap-y-12 @max-[520px]/stats:gap-y-10',
           )}
@@ -485,8 +485,8 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                   'group/stat relative flex min-w-0 cursor-default flex-col [--start:calc(var(--i)*90ms+var(--draw))] [--stat-ink:var(--ink-2)] [--stat-soft:var(--line-strong)] [-webkit-tap-highlight-color:transparent] focus:outline-none',
                   'hover:[--stat-ink:var(--accent)] hover:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] focus-visible:[--stat-ink:var(--accent)] focus-visible:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] [@media(hover:none)]:focus:[--stat-ink:var(--accent)] [@media(hover:none)]:focus:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))]',
                   /* Entry: stats rise in sequence while the numbers count. */
-                  '[transform:translateY(8px)] opacity-0 [transition-delay:calc(var(--i)*90ms)] [transition:opacity_480ms_var(--ease-enter),transform_640ms_var(--ease-enter)] motion-reduce:[transform:none] motion-reduce:opacity-100 motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
-                  shown && '[transform:none] opacity-100',
+                  'transform-[translateY(8px)] opacity-0 delay-[calc(var(--i)*90ms)] [transition:opacity_480ms_var(--ease-enter),transform_640ms_var(--ease-enter)] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
+                  shown && 'transform-none opacity-100',
                   /* Phone: the visual sits beside the number so nothing is cramped. */
                   "@max-[520px]/stats:grid @max-[520px]/stats:grid-cols-[minmax(0,1fr)_minmax(0,40%)] @max-[520px]/stats:gap-x-6 @max-[520px]/stats:[grid-template-areas:'figure_visual'_'label_label'_'caption_caption']",
                   divided &&
@@ -502,8 +502,8 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                         : '@max-[800px]/stats:pr-8',
                       !first &&
                         cn(
-                          "before:absolute before:inset-y-0 before:left-0 before:w-px before:origin-top before:[transform:scaleY(0)] before:bg-line before:[transition-delay:calc(var(--i)*90ms+240ms)] before:content-[''] before:[transition:transform_700ms_var(--ease-enter)] motion-reduce:before:[transition-delay:0ms] motion-reduce:before:[transition-duration:0ms] @max-[520px]/stats:before:hidden",
-                          shown && 'before:[transform:scaleY(1)]',
+                          "before:absolute before:inset-y-0 before:left-0 before:w-px before:origin-top before:transform-[scaleY(0)] before:bg-line before:delay-[calc(var(--i)*90ms+240ms)] before:content-[''] before:[transition:transform_700ms_var(--ease-enter)] motion-reduce:before:delay-[0ms] motion-reduce:before:duration-[0ms] @max-[520px]/stats:before:hidden",
+                          shown && 'before:transform-[scaleY(1)]',
                           (count === 3 || odd) && '@max-[800px]/stats:before:hidden',
                         ),
                       (count === 3 ? index >= 1 : index >= 2) &&
@@ -537,7 +537,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                         className={cn(
                           captionLine,
                           hasContext &&
-                            'group-hover/stat:[transform:translateY(-4px)] group-hover/stat:opacity-0 group-focus-visible/stat:[transform:translateY(-4px)] group-focus-visible/stat:opacity-0 [@media(hover:none)]:group-focus/stat:[transform:translateY(-4px)] [@media(hover:none)]:group-focus/stat:opacity-0',
+                            'group-hover/stat:transform-[translateY(-4px)] group-hover/stat:opacity-0 group-focus-visible/stat:transform-[translateY(-4px)] group-focus-visible/stat:opacity-0 [@media(hover:none)]:group-focus/stat:transform-[translateY(-4px)] [@media(hover:none)]:group-focus/stat:opacity-0',
                         )}
                       >
                         {stat.detail}
@@ -549,7 +549,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                           captionLine,
                           'text-ink-2',
                           hasContext &&
-                            '[transform:translateY(4px)] opacity-0 group-hover/stat:[transform:none] group-hover/stat:opacity-100 group-focus-visible/stat:[transform:none] group-focus-visible/stat:opacity-100 [@media(hover:none)]:group-focus/stat:[transform:none] [@media(hover:none)]:group-focus/stat:opacity-100',
+                            'transform-[translateY(4px)] opacity-0 group-hover/stat:transform-none group-hover/stat:opacity-100 group-focus-visible/stat:transform-none group-focus-visible/stat:opacity-100 [@media(hover:none)]:group-focus/stat:transform-none [@media(hover:none)]:group-focus/stat:opacity-100',
                         )}
                       >
                         {stat.context}

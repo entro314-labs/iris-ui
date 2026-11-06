@@ -118,7 +118,7 @@ export function PhotoPrints({
             key={`${print.src}-${index}`}
             className={cn(
               'm-0 rounded-card border border-line bg-surface p-2 shadow-card',
-              'motion-reduce:[transform:rotate(var(--print-tilt))]! motion-reduce:opacity-100!',
+              'motion-reduce:transform-[rotate(var(--print-tilt))]! motion-reduce:opacity-100!',
               !hydrated && PENDING,
             )}
             style={tiltStyle}

@@ -555,7 +555,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
             }
           >
             <ul
-              className="m-0 flex [scrollbar-width:none] list-none gap-2 overflow-x-auto pt-2 pr-2 pb-2.5 pl-1"
+              className="m-0 flex scrollbar-none list-none gap-2 overflow-x-auto pt-2 pr-2 pb-2.5 pl-1"
               aria-label={t.attachments}
             >
               <AnimatePresence initial={false} mode="popLayout">
@@ -607,7 +607,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
           <>
             <button
               type="button"
-              className="mb-px grid size-10 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]"
+              className="mb-px grid size-10 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:transform-[scale(.94)]"
               aria-label={t.attach}
               disabled={disabled}
               onClick={() => pickerRef.current?.click()}
@@ -652,7 +652,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
               ref={areaRef}
               className={cn(
                 fieldText,
-                'absolute inset-0 block h-full resize-none [scrollbar-width:none] overflow-y-auto bg-transparent text-ink outline-none placeholder:text-ink-3',
+                'absolute inset-0 block h-full resize-none scrollbar-none overflow-y-auto bg-transparent text-ink outline-none placeholder:text-ink-3',
               )}
               value={text}
               rows={1}
@@ -669,7 +669,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
             className={cn(
               'relative mr-1 mb-1 grid size-8 flex-none place-items-center overflow-hidden rounded-button border-0 p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
               ready
-                ? 'cursor-pointer bg-accent text-on-accent active:[transform:scale(.92)]'
+                ? 'cursor-pointer bg-accent text-on-accent active:transform-[scale(.92)]'
                 : 'cursor-default bg-transparent text-ink-3',
             )}
             data-ready={ready || undefined}
@@ -961,7 +961,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 [scrollbar-width:thin] [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain"
+          className="min-h-0 flex-1 scrollbar-thin scrollbar-gutter-stable overflow-x-hidden overflow-y-auto overscroll-contain"
           onScroll={onScroll}
           data-chat-scroller=""
         >
@@ -1074,11 +1074,11 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                       className={cn(
                                         'relative block overflow-hidden bg-hover',
                                         images.length === 1
-                                          ? 'aspect-[4/3] rounded-[16px]'
+                                          ? 'aspect-4/3 rounded-[16px]'
                                           : 'rounded-[6px]',
                                         images.length > 1 &&
                                           (Math.min(images.length, 4) === 3 && at === 0
-                                            ? 'col-span-2 aspect-[2/1]'
+                                            ? 'col-span-2 aspect-2/1'
                                             : 'aspect-square'),
                                       )}
                                       href={image.url}
@@ -1199,7 +1199,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                         <button
                                           type="button"
                                           className={cn(
-                                            'inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:[transform:scale(.95)] [&>span:first-child]:text-[14px]',
+                                            'inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:transform-[scale(.95)] [&>span:first-child]:text-[14px]',
                                             reaction.mine
                                               ? 'border-[color-mix(in_oklab,var(--accent)_28%,transparent)] bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))] text-ink'
                                               : 'border-line-soft bg-surface text-ink-2',
@@ -1497,15 +1497,15 @@ function ReactionPicker({
             aria-label={labels.reactions}
             className={cn(
               'absolute z-5 flex gap-0.5 rounded-full border border-line bg-surface p-1 shadow-floating',
-              below ? 'top-[calc(100%_+_6px)]' : 'bottom-[calc(100%_+_6px)]',
+              below ? 'top-[calc(100%+6px)]' : 'bottom-[calc(100%+6px)]',
               mine ? '-left-1' : '-right-1',
               below
                 ? mine
                   ? 'origin-[18px_0]'
-                  : 'origin-[calc(100%_-_18px)_0]'
+                  : 'origin-[calc(100%-18px)_0]'
                 : mine
                   ? 'origin-[18px_100%]'
-                  : 'origin-[calc(100%_-_18px)_100%]',
+                  : 'origin-[calc(100%-18px)_100%]',
             )}
             data-mine={mine || undefined}
             onKeyDown={onKeyDown}
@@ -1527,7 +1527,7 @@ function ReactionPicker({
               <motion.button
                 key={emoji}
                 type="button"
-                className="grid size-[34px] cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-[19px] leading-none [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:[transform:scale(1.12)] hover:bg-hover focus-visible:bg-hover active:[transform:scale(.9)]"
+                className="grid size-[34px] cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-[19px] leading-none [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:transform-[scale(1.12)] hover:bg-hover focus-visible:bg-hover active:transform-[scale(.9)]"
                 aria-label={labels.reactWith(emoji)}
                 data-emoji-index={index}
                 tabIndex={index === active ? 0 : -1}

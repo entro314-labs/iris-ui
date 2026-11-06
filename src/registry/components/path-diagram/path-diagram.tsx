@@ -239,7 +239,7 @@ export function PathDiagram({
               origin="bottom"
               step={3}
               {...line}
-              className="top-1/2 bottom-0 -ml-[0.75px] bg-(--path-color)"
+              className="top-1/2 bottom-0 ml-[-0.75px] bg-(--path-color)"
               style={{ left: `${centre}%` }}
             />
             {centre !== 50 && (
@@ -248,7 +248,7 @@ export function PathDiagram({
                 origin={centre < 50 ? 'left' : 'right'}
                 step={4}
                 {...line}
-                className="top-1/2 -mt-[0.75px] bg-(--path-color)"
+                className="top-1/2 mt-[-0.75px] bg-(--path-color)"
                 style={rail(centre)}
               />
             )}
@@ -259,7 +259,7 @@ export function PathDiagram({
           origin="bottom"
           step={5}
           {...line}
-          className="top-0 bottom-1/2 left-1/2 -ml-[0.75px] bg-line-strong"
+          className="top-0 bottom-1/2 left-1/2 ml-[-0.75px] bg-line-strong"
         />
       </div>
 
@@ -288,7 +288,7 @@ export function PathDiagram({
               step={2}
               {...line}
               className={cn(
-                'top-[31px] -left-[26.75px] w-[26.75px] bg-(--path-color)',
+                'top-[31px] left-[-26.75px] w-[26.75px] bg-(--path-color)',
                 '@[560px]/path:hidden',
               )}
             />
@@ -335,7 +335,7 @@ export function PathDiagram({
           origin="bottom"
           step={0}
           {...line}
-          className="top-1/2 bottom-0 left-1/2 -ml-[0.75px] bg-line-strong"
+          className="top-1/2 bottom-0 left-1/2 ml-[-0.75px] bg-line-strong"
         />
         {centres.map((centre, index) => (
           <span key={paths[index]?.id} className={tones[paths[index]?.tone ?? 'accent']}>
@@ -345,7 +345,7 @@ export function PathDiagram({
                 origin={centre < 50 ? 'right' : 'left'}
                 step={1}
                 {...line}
-                className="top-1/2 -mt-[0.75px] bg-(--path-color)"
+                className="top-1/2 mt-[-0.75px] bg-(--path-color)"
                 style={rail(centre)}
               />
             )}
@@ -354,7 +354,7 @@ export function PathDiagram({
               origin="bottom"
               step={2}
               {...line}
-              className="top-0 bottom-1/2 -ml-[0.75px] bg-(--path-color)"
+              className="top-0 bottom-1/2 ml-[-0.75px] bg-(--path-color)"
               style={{ left: `${centre}%` }}
             />
           </span>

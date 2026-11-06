@@ -87,7 +87,7 @@ export function StreamText({
     <span className={className}>
       {shown.slice(0, split)}
       {split < shown.length && (
-        <span className="[mask-image:linear-gradient(to_right,oklch(0_0_0)_20%,oklch(0_0_0/0.2))] blur-[1.6px] motion-reduce:[mask-image:none] motion-reduce:blur-none">
+        <span className="mask-[linear-gradient(to_right,oklch(0_0_0)_20%,oklch(0_0_0/0.2))] blur-[1.6px] motion-reduce:mask-none motion-reduce:blur-none">
           {shown.slice(split)}
         </span>
       )}

@@ -75,7 +75,7 @@ const srOnly = 'absolute m-0 size-px overflow-hidden whitespace-nowrap p-0 [clip
 const srOnlyNarrow =
   '@max-[30rem]/stepper:absolute @max-[30rem]/stepper:m-0 @max-[30rem]/stepper:size-px @max-[30rem]/stepper:overflow-hidden @max-[30rem]/stepper:whitespace-nowrap @max-[30rem]/stepper:p-0 @max-[30rem]/stepper:[clip-path:inset(50%)]'
 const detailText =
-  'block pt-0.5 text-(length:--text-xs) leading-body font-normal [overflow-wrap:break-word]'
+  'block pt-0.5 text-(length:--text-xs) leading-body font-normal wrap-break-word'
 const descriptionText = cn(detailText, 'text-ink-3')
 const errorText = cn(detailText, 'text-red')
 const discTone: Record<StepperStatus, string> = {
@@ -383,7 +383,7 @@ export function Stepper({
       ? cn(
           'w-full items-start',
           compact
-            ? 'grid-cols-[var(--marker)] gap-x-0'
+            ? 'grid-cols-(--marker) gap-x-0'
             : 'grid-cols-[var(--marker)_minmax(0,1fr)] gap-x-3',
         )
       : 'w-fit max-w-full justify-items-start gap-y-3',
@@ -441,7 +441,7 @@ export function Stepper({
               >
                 <span
                   className={cn(
-                    'block text-(length:--text-sm) leading-5 font-medium [overflow-wrap:break-word] transition-[color] duration-standard ease-standard motion-reduce:transition-none',
+                    'block text-(length:--text-sm) leading-5 font-medium wrap-break-word transition-[color] duration-standard ease-standard motion-reduce:transition-none',
                     labelTone[status],
                     clickable && 'group-hover/head:text-ink',
                   )}
@@ -471,8 +471,8 @@ export function Stepper({
                   className={cn(
                     'pointer-events-none absolute overflow-hidden rounded-full bg-line',
                     vertical
-                      ? '[inset-inline-start:calc(var(--marker)_/_2_-_1px)] top-[calc(var(--marker)_+_var(--halo)_+_2px)] bottom-[calc(var(--halo)_+_2px)] w-0.5'
-                      : '[inset-inline:calc(var(--marker)_+_var(--halo)_+_var(--space-1))_calc(var(--halo)_+_var(--space-1))] top-[calc(var(--marker)_/_2_-_1px)] h-0.5',
+                      ? 'inset-s-[calc(var(--marker)/2-1px)] top-[calc(var(--marker)+var(--halo)+2px)] bottom-[calc(var(--halo)+2px)] w-0.5'
+                      : 'inset-x-[calc(var(--marker)+var(--halo)+var(--space-1))_calc(var(--halo)+var(--space-1))] top-[calc(var(--marker)/2-1px)] h-0.5',
                   )}
                   aria-hidden="true"
                 >

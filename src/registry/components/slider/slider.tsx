@@ -79,7 +79,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
  * turning digit fades at the edge.
  */
 const column =
-  'relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] my-[calc(var(--feather)*-1)] py-(--feather) [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%_-_var(--feather)*1.5),transparent)]'
+  'relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] -my-(--feather) py-(--feather) mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)]'
 /** Ticks inside the fill are the "on" set, cut exactly at the thumb. */
 const tick = 'absolute top-1/2 -mt-0.5 -ml-0.5 size-1 rounded-full'
 /**
@@ -354,7 +354,7 @@ function Thumb({
         data-index={index}
         data-active={lifted || undefined}
         data-quiet={quiet || undefined}
-        className="pointer-events-auto absolute top-1/2 right-0 box-border size-(--slider-thumb) [translate:50%_-50%] cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing after:absolute after:-inset-[11px] after:rounded-[inherit] after:content-[''] motion-reduce:transition-none"
+        className="pointer-events-auto absolute top-1/2 right-0 box-border size-(--slider-thumb) [translate:50%_-50%] cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing after:absolute after:inset-[-11px] after:rounded-[inherit] after:content-[''] motion-reduce:transition-none"
         tabIndex={disabled ? -1 : 0}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : labelledBy}
@@ -374,7 +374,7 @@ function Thumb({
       {/* The bubble centers on the thumb until it would pass the component's edge, then holds there: --at is the thumb position in percent of
         the track and cqw measures the track, so the clamp needs no measuring. It floats higher on touch so a fingertip never hides it. */}
       <motion.span
-        className="pointer-events-none absolute right-0 bottom-[calc(50%_+_var(--slider-thumb)/2_+_8px)] flex [translate:clamp(calc(100%_-_var(--edge)_-_var(--x)),50%,calc(100cqw_+_var(--edge)_-_var(--x)))_0] [--edge:calc(var(--slider-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] pointer-coarse:bottom-[calc(50%_+_var(--slider-thumb)/2_+_18px)]"
+        className="pointer-events-none absolute right-0 bottom-[calc(50%+var(--slider-thumb)/2+8px)] flex [translate:clamp(calc(100%-var(--edge)-var(--x)),50%,calc(100cqw+var(--edge)-var(--x)))_0] [--edge:calc(var(--slider-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] pointer-coarse:bottom-[calc(50%+var(--slider-thumb)/2+18px)]"
         style={{ '--at': shown } as MotionStyle}
       >
         <AnimatePresence>
@@ -841,7 +841,7 @@ export function Slider<T extends SliderValue = number>({
               // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- mark labels are aria-hidden pointer shortcuts; keys reach every value through the thumb
               <span
                 key={mark.value}
-                className="absolute top-0 [translate:-50%_0] cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed hover:text-ink data-on:text-ink-2 data-on:hover:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%_+_var(--slider-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--slider-thumb)/-2))_0] motion-reduce:transition-none"
+                className="absolute top-0 [translate:-50%_0] cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed hover:text-ink data-on:text-ink-2 data-on:hover:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%+var(--slider-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--slider-thumb)/-2))_0] motion-reduce:transition-none"
                 data-on={inRange(mark.value) || undefined}
                 data-edge={mark.value === min ? 'start' : mark.value === max ? 'end' : undefined}
                 style={{ left: `${pct(mark.value)}%` }}

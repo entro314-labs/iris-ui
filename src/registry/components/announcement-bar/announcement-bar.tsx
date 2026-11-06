@@ -234,7 +234,7 @@ function Countdown({
         />
       ))
   return (
-    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-(color:--muted)">
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-(--muted)">
       {label ? <span className="text-inherit">{label}</span> : null}
       <span
         role="timer"
@@ -247,7 +247,7 @@ function Countdown({
           <>
             <span className="inline-flex items-baseline">
               {digits(String(d), 'd')}
-              <span className="ml-px font-normal text-(color:--muted)" aria-hidden="true">
+              <span className="ml-px font-normal text-(--muted)" aria-hidden="true">
                 d
               </span>
             </span>
@@ -256,14 +256,14 @@ function Countdown({
         ) : null}
         {digits(pad(h), 'h')}
         <span
-          className="inline-block px-px [font-feature-settings:'case'] font-normal text-(color:--muted)"
+          className="inline-block px-px font-features-['case'] font-normal text-(--muted)"
           aria-hidden="true"
         >
           :
         </span>
         {digits(pad(m), 'm')}
         <span
-          className="inline-block px-px [font-feature-settings:'case'] font-normal text-(color:--muted)"
+          className="inline-block px-px font-features-['case'] font-normal text-(--muted)"
           aria-hidden="true"
         >
           :
@@ -531,7 +531,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
             }}
           >
             <div
-              className="group/bar grid grid-cols-[calc(var(--controls,0)_*_var(--icon)_+_max(var(--controls,0)_-_1,0)_*_var(--control-gap))_minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-hover py-1.5 pr-2 pl-4 text-ink [--control-gap:2px] [--icon:32px] [--muted:var(--ink-2)] data-[tone=inverted]:border-b-transparent data-[tone=inverted]:bg-ink data-[tone=inverted]:text-page data-[tone=inverted]:[--muted:color-mix(in_oklab,var(--page)_66%,transparent)] @max-[560px]:grid-cols-[0_minmax(0,1fr)_auto] @max-[560px]:gap-x-2 @max-[560px]:gap-y-0 @max-[560px]:pl-3.5"
+              className="group/bar grid grid-cols-[calc(var(--controls,0)*var(--icon)+max(var(--controls,0)-1,0)*var(--control-gap))_minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-hover py-1.5 pr-2 pl-4 text-ink [--control-gap:2px] [--icon:32px] [--muted:var(--ink-2)] data-[tone=inverted]:border-b-transparent data-[tone=inverted]:bg-ink data-[tone=inverted]:text-page data-[tone=inverted]:[--muted:color-mix(in_oklab,var(--page)_66%,transparent)] @max-[560px]:grid-cols-[0_minmax(0,1fr)_auto] @max-[560px]:gap-x-2 @max-[560px]:gap-y-0 @max-[560px]:pl-3.5"
               data-tone={tone}
               style={{ '--controls': controlCount } as CSSProperties}
             >
@@ -562,7 +562,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
                   <>
                     <button
                       type="button"
-                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                       aria-label="Previous announcement"
                       aria-controls={`${uid}-slides`}
                       onClick={() => go(-1)}
@@ -572,7 +572,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
                     {rotating ? (
                       <button
                         type="button"
-                        className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                        className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                         aria-label={userPaused ? 'Resume announcements' : 'Pause announcements'}
                         aria-pressed={userPaused}
                         onClick={() => setUserPaused((paused) => !paused)}
@@ -618,7 +618,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
                     ) : null}
                     <button
                       type="button"
-                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                      className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                       aria-label="Next announcement"
                       aria-controls={`${uid}-slides`}
                       onClick={() => go(1)}
@@ -630,7 +630,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(
                 {dismissible ? (
                   <button
                     type="button"
-                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(color:--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
+                    className="relative grid size-(--icon) flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-(--muted) transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] hover:text-ink group-data-[tone=inverted]/bar:hover:text-page active:bg-[color-mix(in_oklab,currentColor_12%,transparent)] active:text-inherit motion-reduce:transition-none"
                     aria-label="Dismiss"
                     onClick={dismiss}
                   >

@@ -1066,7 +1066,7 @@ export default function RecordsTable({
       <section
         data-records-scroll
         className={cn(
-          'max-h-[438px] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-gutter:stable] overflow-auto overscroll-none [--focus-outline-offset:-2px]',
+          'max-h-[438px] [scrollbar-color:var(--line-strong)_transparent] scrollbar-gutter-stable overflow-auto overscroll-none [--focus-outline-offset:-2px]',
           fill && 'max-h-none flex-1',
         )}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the scroll viewport must take keyboard focus so arrow keys can scroll it (WCAG 2.1.1)
@@ -1589,7 +1589,7 @@ export default function RecordsTable({
             aria-label={`${prop.col} calculation prompt`}
             aria-multiline="true"
             spellCheck
-            className="mt-2 min-h-[88px] cursor-text rounded-[10px] bg-inset p-3 text-[13px] leading-relaxed shadow-hairline transition-[box-shadow] duration-150 outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="mt-2 min-h-[88px] cursor-text rounded-[10px] bg-inset p-3 text-[13px] leading-relaxed shadow-hairline transition-shadow duration-150 outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
           >
             {meta.prompt ? (
               <span className="text-ink">

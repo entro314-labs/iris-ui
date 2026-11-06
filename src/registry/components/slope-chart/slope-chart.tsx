@@ -427,14 +427,14 @@ export function SlopeChart({
                 focusable="false"
               >
                 <line
-                  className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]"
+                  className="stroke-line stroke-1 [shape-rendering:crispEdges]"
                   x1={x0}
                   x2={x0}
                   y1={0}
                   y2={plotHeight}
                 />
                 <line
-                  className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]"
+                  className="stroke-line stroke-1 [shape-rendering:crispEdges]"
                   x1={x1}
                   x2={x1}
                   y1={0}
@@ -463,19 +463,19 @@ export function SlopeChart({
                       data-dim={(active !== null && !on) || undefined}
                     >
                       <motion.path
-                        className="fill-none stroke-line-strong [stroke-width:1]"
+                        className="fill-none stroke-line-strong stroke-1"
                         initial={false}
                         animate={{ d: `M${x0 - 6},${row.l0}L${x0 - 1},${row.y0}` }}
                         transition={settle}
                       />
                       <motion.path
-                        className="fill-none stroke-line-strong [stroke-width:1]"
+                        className="fill-none stroke-line-strong stroke-1"
                         initial={false}
                         animate={{ d: `M${x1 + 6},${row.l1}L${x1 + 1},${row.y1}` }}
                         transition={settle}
                       />
                       <motion.line
-                        className="fill-none stroke-(--line-ink) [stroke-width:2] transition-[stroke] duration-fast ease-standard [stroke-linecap:round] motion-reduce:transition-none"
+                        className="fill-none stroke-(--line-ink) stroke-2 transition-[stroke] duration-fast ease-standard [stroke-linecap:round] motion-reduce:transition-none"
                         x1={x0}
                         x2={x1}
                         initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }}
@@ -489,7 +489,7 @@ export function SlopeChart({
                         }}
                       />
                       <motion.circle
-                        className="origin-center fill-(--line-ink) stroke-surface [stroke-width:2] transition-[fill] duration-fast ease-standard [transform-box:fill-box] motion-reduce:transition-none"
+                        className="origin-center fill-(--line-ink) stroke-surface stroke-2 transition-[fill] duration-fast ease-standard transform-fill motion-reduce:transition-none"
                         cx={x0}
                         r={4}
                         initial={reduced ? false : { cy: row.y0, scale: 0 }}
@@ -500,7 +500,7 @@ export function SlopeChart({
                         }}
                       />
                       <motion.circle
-                        className="origin-center fill-(--line-ink) stroke-surface [stroke-width:2] transition-[fill] duration-fast ease-standard [transform-box:fill-box] motion-reduce:transition-none"
+                        className="origin-center fill-(--line-ink) stroke-surface stroke-2 transition-[fill] duration-fast ease-standard transform-fill motion-reduce:transition-none"
                         cx={x1}
                         r={4}
                         initial={reduced ? false : { cy: row.y1, scale: 0 }}
@@ -535,7 +535,7 @@ export function SlopeChart({
                   >
                     <motion.span
                       className={cn(
-                        'pointer-events-none absolute top-0 -mt-[10px] flex h-5 max-w-full items-center justify-end whitespace-nowrap',
+                        'pointer-events-none absolute top-0 mt-[-10px] flex h-5 max-w-full items-center justify-end whitespace-nowrap',
                         narrow
                           ? 'gap-[6px] text-(length:--text-xs) leading-[20px]'
                           : 'gap-2 text-(length:--text-sm) leading-[20px]',
@@ -559,7 +559,7 @@ export function SlopeChart({
                     </motion.span>
                     <motion.span
                       className={cn(
-                        'pointer-events-none absolute top-0 -mt-[10px] flex h-5 items-center whitespace-nowrap',
+                        'pointer-events-none absolute top-0 mt-[-10px] flex h-5 items-center whitespace-nowrap',
                         narrow
                           ? 'gap-[6px] text-(length:--text-xs) leading-[20px]'
                           : 'gap-2 text-(length:--text-sm) leading-[20px]',
@@ -584,7 +584,7 @@ export function SlopeChart({
           ref={tip}
           className={cn(
             'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[168px] gap-[3px] rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-            active ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+            active ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
           aria-hidden="true"

@@ -830,7 +830,7 @@ export function MorphSelect({
           >
             <div
               ref={scrollRef}
-              className="max-h-(--ms-list-max) [scrollbar-width:thin] overflow-y-auto overscroll-contain pt-1.5"
+              className="max-h-(--ms-list-max) scrollbar-thin overflow-y-auto overscroll-contain pt-1.5"
             >
               <div
                 id={listId}
@@ -895,7 +895,7 @@ export function MorphSelect({
                           </span>
                         )}
                         <span
-                          className="grid size-4 flex-none [transform:scale(.6)] place-items-center text-ink opacity-0 [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:[transform:none] data-on:opacity-100 motion-reduce:duration-0"
+                          className="grid size-4 flex-none transform-[scale(.6)] place-items-center text-ink opacity-0 [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] data-on:transform-none data-on:opacity-100 motion-reduce:duration-0"
                           data-on={isSelected || undefined}
                           aria-hidden="true"
                         >

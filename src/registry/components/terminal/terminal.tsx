@@ -100,7 +100,7 @@ const PENDING = 'animate-terminal-settle motion-reduce:animate-none'
  * Lines keep their spaces so columns line up, and wrap like a terminal: a long command continues
  * under its prompt.
  */
-const lineClass = 'min-w-0 whitespace-pre-wrap break-words'
+const lineClass = 'min-w-0 whitespace-pre-wrap wrap-break-word'
 
 function delayOf(line: TerminalLine | undefined, index: number) {
   if (!line || index === 0) return 0

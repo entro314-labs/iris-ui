@@ -20,7 +20,7 @@ import { Button } from '@/registry/components/button/button'
 
 /* aspect ratio of a desktop capture (2964×1856) — used so the collapsed
  * card shows the whole desktop with no crop */
-const SCREEN_ASPECT = 'aspect-[2964/1856]'
+const SCREEN_ASPECT = 'aspect-2964/1856'
 
 function Ico({ path, size = 15, sw = 2 }: { path: React.ReactNode; size?: number; sw?: number }) {
   return (
@@ -90,7 +90,7 @@ function CursorSvg({ className, style }: { className?: string; style?: React.CSS
 function DriftCursor() {
   return (
     <CursorSvg
-      className="pointer-events-none absolute [filter:drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]"
+      className="pointer-events-none absolute filter-[drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]"
       style={{ left: '42%', top: '53%' }}
     />
   )
@@ -357,7 +357,7 @@ export default function AgentScreen({
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-label={`${agentName}'s screen`}
@@ -389,7 +389,7 @@ export default function AgentScreen({
               {/* the screen — inset with a little padding (the crop framing);
                   the image sizes the window so the whole screen fits */}
               <div
-                className="relative min-h-0 [cursor:none] overflow-hidden rounded-[8px] bg-inset"
+                className="relative min-h-0 cursor-none overflow-hidden rounded-[8px] bg-inset"
                 onMouseMove={(e) => {
                   const r = e.currentTarget.getBoundingClientRect()
                   setCursorPos({ x: e.clientX - r.left, y: e.clientY - r.top })

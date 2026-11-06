@@ -70,7 +70,7 @@ const pill =
 const highlight = 'absolute inset-0 -z-1 rounded-[inherit]'
 /** The cover zooms a little while its card is hovered, and the frame dips while it is pressed. */
 const image =
-  'block size-full object-cover transition-transform duration-considered ease-standard motion-safe:group-hover/card:[transform:scale(1.03)] motion-reduce:transition-none'
+  'block size-full object-cover transition-transform duration-considered ease-standard motion-safe:group-hover/card:transform-[scale(1.03)] motion-reduce:transition-none'
 const avatar = 'size-6 flex-none rounded-full bg-hover object-cover'
 const meta =
   'm-0 flex flex-wrap gap-1.5 text-xs/[inherit] text-ink-3 [&>span:first-child]:font-medium [&>span:first-child]:text-ink'
@@ -81,7 +81,7 @@ const pageButton = cn(
 /** Previous and next drop their words below 540 px and keep the chevrons. */
 const pageStep = cn(
   pageButton,
-  'px-3 enabled:hover:text-ink enabled:active:[transform:scale(.97)] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 @max-[540px]/blog:p-0 @max-[540px]/blog:[&_span]:hidden',
+  'px-3 enabled:hover:text-ink enabled:active:transform-[scale(.97)] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 @max-[540px]/blog:p-0 @max-[540px]/blog:[&_span]:hidden',
 )
 const paragraph = 'm-0 text-lg/[1.65] text-ink-2 text-pretty @max-[680px]/blog:text-base/[1.65]'
 
@@ -288,9 +288,9 @@ export function BlogGrid({
             layoutId={reduced ? undefined : `${uid}-image-${post.id}`}
             transition={morph}
             className={cn(
-              'relative aspect-[3/2] overflow-hidden rounded-[20px] bg-hover transition-transform duration-fast ease-standard group-active/card:[transform:scale(.99)] motion-reduce:transition-none',
+              'relative aspect-3/2 overflow-hidden rounded-[20px] bg-hover transition-transform duration-fast ease-standard group-active/card:transform-[scale(.99)] motion-reduce:transition-none',
               isFeatured &&
-                'aspect-[16/10] rounded-[26px] @max-[680px]/blog:aspect-[3/2] @max-[680px]/blog:rounded-[20px]',
+                'aspect-16/10 rounded-[26px] @max-[680px]/blog:aspect-3/2 @max-[680px]/blog:rounded-[20px]',
             )}
           >
             <img
@@ -307,7 +307,7 @@ export function BlogGrid({
             className={
               isFeatured
                 ? cn(
-                    'text-[length:clamp(var(--text-2xl),1rem_+_2.2cqi,var(--text-3xl))]',
+                    'text-[clamp(var(--text-2xl),1rem+2.2cqi,var(--text-3xl))]',
                     displayTitle,
                   )
                 : 'm-0 text-lg/[1.3] font-medium text-balance transition-[color] duration-fast ease-standard group-hover/card:text-ink-2'
@@ -317,8 +317,8 @@ export function BlogGrid({
           </h3>
           <p
             className={cn(
-              'm-0 line-clamp-2 text-sm/[1.5] text-pretty text-ink-2',
-              isFeatured && 'line-clamp-3 text-base/[1.5]',
+              'm-0 line-clamp-2 text-sm/normal text-pretty text-ink-2',
+              isFeatured && 'line-clamp-3 text-base/normal',
             )}
           >
             {post.excerpt}
@@ -397,7 +397,7 @@ export function BlogGrid({
                   <h2
                     id={`${uid}-reader-title`}
                     className={cn(
-                      'text-[length:clamp(var(--text-2xl),1rem_+_3.4cqi,var(--text-4xl))]',
+                      'text-[clamp(var(--text-2xl),1rem+3.4cqi,var(--text-4xl))]',
                       displayTitle,
                     )}
                   >
@@ -424,7 +424,7 @@ export function BlogGrid({
                   <p
                     className={cn(
                       paragraph,
-                      'text-xl/[1.5] text-ink @max-[680px]/blog:text-lg/[1.5]',
+                      'text-xl/normal text-ink @max-[680px]/blog:text-lg/normal',
                     )}
                   >
                     {reading.excerpt}
@@ -448,7 +448,7 @@ export function BlogGrid({
                 <motion.header className="grid max-w-[600px] gap-3" {...enterFade(back)}>
                   <h2
                     className={cn(
-                      'text-[length:clamp(1.75rem,1rem_+_3cqi,var(--text-4xl))]',
+                      'text-[clamp(1.75rem,1rem+3cqi,var(--text-4xl))]',
                       displayTitle,
                     )}
                   >
@@ -462,7 +462,7 @@ export function BlogGrid({
                 </motion.header>
 
                 <motion.fieldset
-                  className="-mx-6 flex min-w-0 [scrollbar-width:none] gap-0.5 overflow-x-auto px-6 @max-[680px]/blog:-mx-4 @max-[680px]/blog:px-4 [&::-webkit-scrollbar]:hidden"
+                  className="-mx-6 flex min-w-0 scrollbar-none gap-0.5 overflow-x-auto px-6 @max-[680px]/blog:-mx-4 @max-[680px]/blog:px-4 [&::-webkit-scrollbar]:hidden"
                   aria-label="Filter by category"
                   {...enterFade(back)}
                 >

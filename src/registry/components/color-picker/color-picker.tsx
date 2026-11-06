@@ -365,7 +365,7 @@ const LABEL_TEXT = 'grid min-w-0 text-start leading-[1.15]'
 const THUMB =
   'absolute size-[22px] -translate-1/2 rounded-full shadow-[0_0_0_3px_#fff,0_2px_8px_oklch(0%_0_0/.3),inset_0_0_0_1px_oklch(0%_0_0/.12)] [transition:scale_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:none]'
 const ICON_BUTTON =
-  'grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] motion-reduce:[transition:none]'
+  'grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink active:transform-[scale(.94)] motion-reduce:[transition:none]'
 /* The gradient stops sit at the thumb's travel ends, so the color under the thumb is the value it reports. */
 const HUE_TRACK =
   'linear-gradient(to right, #f00 11px, #ff0 calc(11px + (100% - 22px) * .1666), #0f0 calc(11px + (100% - 22px) * .3333), #0ff 50%, #00f calc(11px + (100% - 22px) * .6666), #f0f calc(11px + (100% - 22px) * .8333), #f00 calc(100% - 11px))'
@@ -409,7 +409,7 @@ function Slider({
   return (
     <div
       className={cn(
-        "relative mx-[11px] h-[14px] cursor-pointer touch-none rounded-full before:absolute before:-inset-x-[11px] before:inset-y-0 before:rounded-[inherit] before:shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)] before:content-[''] before:[background:var(--track)]",
+        "relative mx-[11px] h-[14px] cursor-pointer touch-none rounded-full before:absolute before:inset-x-[-11px] before:inset-y-0 before:rounded-[inherit] before:shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)] before:content-[''] before:[background:var(--track)]",
       )}
       style={style}
       {...pad}
@@ -759,7 +759,7 @@ export function ColorPicker({
     <div
       ref={rootRef}
       className={cn(
-        'relative inline-block font-body tracking-body text-ink [--checker:repeating-conic-gradient(oklch(88%_0_0)_0_25%,oklch(100%_0_0)_0_50%)_0_0/10px_10px] [--picker-fill:var(--surface)] [--picker-width:min(19rem,calc(100vw_-_32px))] dark:[--checker:repeating-conic-gradient(oklch(42%_0_0)_0_25%,oklch(30%_0_0)_0_50%)_0_0/10px_10px]',
+        'relative inline-block font-body tracking-body text-ink [--checker:repeating-conic-gradient(oklch(88%_0_0)_0_25%,oklch(100%_0_0)_0_50%)_0_0/10px_10px] [--picker-fill:var(--surface)] [--picker-width:min(19rem,calc(100vw-32px))] dark:[--checker:repeating-conic-gradient(oklch(42%_0_0)_0_25%,oklch(30%_0_0)_0_50%)_0_0/10px_10px]',
         className,
       )}
       style={style}
@@ -787,7 +787,7 @@ export function ColorPicker({
         <div
           className={cn(
             // The floating layer. Its drop shadow follows the clipped shape, so the shadow grows with the panel.
-            'absolute top-[-1px] left-[-1px] z-20 [filter:drop-shadow(0_18px_36px_oklch(0%_0_0/.12))_drop-shadow(0_2px_6px_oklch(0%_0_0/.06))] dark:[filter:drop-shadow(0_20px_44px_oklch(0%_0_0/.5))]',
+            'absolute -top-px -left-px z-20 filter-[drop-shadow(0_18px_36px_oklch(0%_0_0/.12))_drop-shadow(0_2px_6px_oklch(0%_0_0/.06))] dark:filter-[drop-shadow(0_20px_44px_oklch(0%_0_0/.5))]',
             open ? 'pointer-events-auto' : 'pointer-events-none',
           )}
           data-open={open || undefined}
@@ -969,7 +969,7 @@ export function ColorPicker({
 
               <div className="flex items-center gap-[10px] text-sm leading-[inherit]">
                 <span
-                  className="grid h-7 w-9 flex-none place-items-center rounded-[9px] border border-line bg-(--picker-bg) font-medium text-(color:--picker-color)"
+                  className="grid h-7 w-9 flex-none place-items-center rounded-[9px] border border-line bg-(--picker-bg) font-medium text-(--picker-color)"
                   aria-hidden="true"
                 >
                   Aa
@@ -1009,7 +1009,7 @@ export function ColorPicker({
               <div className="flex min-h-8 items-center gap-1.5">
                 <button
                   type="button"
-                  className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-button border border-dashed border-line-strong bg-transparent p-0 text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:border-ink hover:text-ink active:[transform:scale(.92)] motion-reduce:[transition:none]"
+                  className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-button border border-dashed border-line-strong bg-transparent p-0 text-ink-2 [transition:color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:border-ink hover:text-ink active:transform-[scale(.92)] motion-reduce:[transition:none]"
                   onClick={saveSwatch}
                   aria-label={`Save ${hex}`}
                 >

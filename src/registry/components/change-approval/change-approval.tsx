@@ -197,7 +197,7 @@ export function ChangeApproval({
             {actor}
             {actor && path ? ' · ' : null}
             {path ? (
-              <span className="[font-family:ui-monospace,SFMono-Regular,Menlo,monospace]">
+              <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace]">
                 {path}
               </span>
             ) : null}

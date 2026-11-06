@@ -108,7 +108,7 @@ export function ProjectLedger({
           <div className="grid max-w-[600px] gap-3">
             <h2
               id={`${uid}-title`}
-              className="m-0 font-display text-[length:clamp(1.75rem,1rem_+_3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
+              className="m-0 font-display text-[clamp(1.75rem,1rem+3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
             >
               {title}
             </h2>
@@ -173,7 +173,7 @@ export function ProjectLedger({
                         className={cn(
                           'm-0 font-display font-medium tracking-display text-balance',
                           featured
-                            ? 'mt-8 text-[length:clamp(2rem,1rem_+_3.4cqi,var(--text-5xl))] leading-display @max-[680px]/ledger:mt-6'
+                            ? 'mt-8 text-[clamp(2rem,1rem+3.4cqi,var(--text-5xl))] leading-display @max-[680px]/ledger:mt-6'
                             : 'mt-6 text-2xl leading-display',
                         )}
                       >
@@ -222,7 +222,7 @@ export function ProjectLedger({
                     {group.label}
                   </h3>
                   {group.description && (
-                    <p className="m-0 text-sm/[1.5] text-pretty text-ink-3">{group.description}</p>
+                    <p className="m-0 text-sm/normal text-pretty text-ink-3">{group.description}</p>
                   )}
                 </div>
                 <ul className="m-0 list-none self-start overflow-hidden rounded-card border border-line bg-surface p-0 shadow-card">

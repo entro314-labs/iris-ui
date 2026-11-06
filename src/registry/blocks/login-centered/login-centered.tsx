@@ -44,16 +44,16 @@ interface StepCustom {
 }
 
 /* Shared class strings. Container steps follow the `login-centered` container: 520 px and 400 px. */
-const ringBase = 'fill-none stroke-1 motion-reduce:[transform:none]'
-const ringClass = `${ringBase} [transform:translate(calc(var(--dx,0px)*var(--k,1)),calc(var(--dy,0px)*var(--k,1)))]`
-const axisClass = `${ringBase} stroke-line-soft [transform:translate(var(--dx,0px),var(--dy,0px))]`
+const ringBase = 'fill-none stroke-1 motion-reduce:transform-none'
+const ringClass = `${ringBase} transform-[translate(calc(var(--dx,0px)*var(--k,1)),calc(var(--dy,0px)*var(--k,1)))]`
+const axisClass = `${ringBase} stroke-line-soft transform-[translate(var(--dx,0px),var(--dy,0px))]`
 const barClass =
   'flex min-w-0 items-center justify-between gap-4 px-6 @max-[520px]/login-centered:px-4'
 const stepClass =
   'grid min-w-0 p-8 @max-[520px]/login-centered:p-6 @max-[400px]/login-centered:px-5'
 const headingClass =
   'mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance @max-[400px]/login-centered:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2'
-const addressClass = 'text-ink [overflow-wrap:anywhere]'
+const addressClass = 'text-ink wrap-anywhere'
 const textButtonClass =
   'relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-button px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none'
 
@@ -587,7 +587,7 @@ export function LoginCentered({
       className={cn(
         '@container/login-centered relative isolate grid w-full min-w-0 grid-rows-[var(--bar)_minmax(0,1fr)_var(--bar)] self-stretch justify-self-stretch overflow-hidden bg-page font-body tracking-body text-ink [--bar:64px]',
         fullScreen
-          ? 'min-h-dvh rounded-[0] border-0'
+          ? 'min-h-dvh rounded-none border-0'
           : 'min-h-[640px] rounded-panel border border-line',
         className,
       )}
@@ -596,7 +596,7 @@ export function LoginCentered({
       onPointerLeave={drift.onPointerLeave}
     >
       <motion.div
-        className="pointer-events-none absolute inset-0 -z-1 [mask-image:radial-gradient(ellipse_72%_78%_at_50%_50%,#000_38%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 -z-1 mask-[radial-gradient(ellipse_72%_78%_at_50%_50%,#000_38%,transparent_100%)]"
         style={drift.style}
         aria-hidden="true"
       >

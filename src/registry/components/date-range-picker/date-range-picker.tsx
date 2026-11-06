@@ -256,11 +256,11 @@ const surfaceHover =
 const presetClass =
   'relative flex h-8 flex-none items-center rounded-button border-0 bg-transparent px-3 text-left whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:text-ink focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink not-aria-pressed:hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] aria-pressed:font-medium aria-pressed:text-ink group-data-compact/panel:px-[11px] motion-reduce:duration-0'
 const navButtonClass =
-  'absolute top-0 z-2 grid size-8 place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink enabled:hover:bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] enabled:hover:text-ink enabled:active:[transform:scale(.92)] disabled:cursor-default disabled:opacity-35 motion-reduce:duration-0'
+  'absolute top-0 z-2 grid size-8 place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink enabled:hover:bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] enabled:hover:text-ink enabled:active:transform-[scale(.92)] disabled:cursor-default disabled:opacity-35 motion-reduce:duration-0'
 const dayClass =
-  "group/day relative z-1 grid size-full place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink tabular-nums [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard data-edge:font-medium data-edge:text-on-accent data-edge:delay-[40ms] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 data-today:after:absolute data-today:after:bottom-[5px] data-today:after:left-1/2 data-today:after:-ml-0.5 data-today:after:size-1 data-today:after:rounded-[50%] data-today:after:bg-accent data-today:after:content-[''] data-today:data-edge:after:bg-on-accent motion-reduce:duration-0"
+  "group/day relative z-1 grid size-full place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink tabular-nums [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard data-edge:font-medium data-edge:text-on-accent data-edge:delay-40 disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 data-today:after:absolute data-today:after:bottom-[5px] data-today:after:left-1/2 data-today:after:-ml-0.5 data-today:after:size-1 data-today:after:rounded-[50%] data-today:after:bg-accent data-today:after:content-[''] data-today:data-edge:after:bg-on-accent motion-reduce:duration-0"
 const dayFaceClass =
-  'relative grid size-[calc(100%-6px)] place-items-center rounded-[50%] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] group-[:active:enabled]/day:[transform:scale(.9)] group-[:focus-visible:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] group-[:hover:enabled:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] motion-reduce:duration-0'
+  'relative grid size-[calc(100%-6px)] place-items-center rounded-[50%] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] group-[:active:enabled]/day:transform-[scale(.9)] group-[:focus-visible:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] group-[:hover:enabled:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] motion-reduce:duration-0'
 const actionClass =
   'inline-flex h-control-sm items-center justify-center rounded-button border-0 px-3.5 font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0'
 const weekGrid = 'grid grid-cols-[repeat(7,var(--cell))]'
@@ -1157,7 +1157,7 @@ export function DateRangePicker({
                 {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the labelled preset group owns roving arrow-key focus between its buttons; a fieldset would change the flex layout */}
                 <div
                   ref={railRef}
-                  className="relative flex w-37 flex-none flex-col gap-0.5 border-r border-line-soft pr-2.5 group-data-compact/panel:-mx-2 group-data-compact/panel:w-auto group-data-compact/panel:[scrollbar-width:none] group-data-compact/panel:flex-row group-data-compact/panel:overflow-x-auto group-data-compact/panel:overscroll-x-contain group-data-compact/panel:border-r-0 group-data-compact/panel:border-b group-data-compact/panel:px-2 group-data-compact/panel:pt-0 group-data-compact/panel:pb-2 group-data-compact/panel:[&::-webkit-scrollbar]:hidden"
+                  className="relative flex w-37 flex-none flex-col gap-0.5 border-r border-line-soft pr-2.5 group-data-compact/panel:-mx-2 group-data-compact/panel:w-auto group-data-compact/panel:scrollbar-none group-data-compact/panel:flex-row group-data-compact/panel:overflow-x-auto group-data-compact/panel:overscroll-x-contain group-data-compact/panel:border-r-0 group-data-compact/panel:border-b group-data-compact/panel:px-2 group-data-compact/panel:pt-0 group-data-compact/panel:pb-2 group-data-compact/panel:[&::-webkit-scrollbar]:hidden"
                   role="group"
                   aria-label="Presets"
                   onKeyDown={onRailKey}
@@ -1287,7 +1287,7 @@ export function DateRangePicker({
                     type="button"
                     className={cn(
                       actionClass,
-                      'bg-transparent text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:[transform:scale(.97)]',
+                      'bg-transparent text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:transform-[scale(.97)]',
                     )}
                     onClick={() => close(true)}
                   >
@@ -1297,7 +1297,7 @@ export function DateRangePicker({
                     type="button"
                     className={cn(
                       actionClass,
-                      'min-w-19 bg-accent text-on-accent enabled:hover:bg-accent-ink enabled:active:[transform:scale(.97)] disabled:cursor-default disabled:opacity-45',
+                      'min-w-19 bg-accent text-on-accent enabled:hover:bg-accent-ink enabled:active:transform-[scale(.97)] disabled:cursor-default disabled:opacity-45',
                     )}
                     onClick={apply}
                     disabled={!shown}

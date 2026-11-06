@@ -139,7 +139,7 @@ function ReadValue({ field, value }: { field: PropertyField; value: PropertyValu
     case 'number':
       return <span className="tabular-nums">{plainText(value)}</span>
     case 'text':
-      return <span className="break-words">{plainText(value)}</span>
+      return <span className="wrap-break-word">{plainText(value)}</span>
     default:
       return unreachable(field.type)
   }
@@ -408,7 +408,7 @@ export function PropertyPanel({
           />
         </button>
         {!expanded && pills.length > 0 && (
-          <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden [&>*]:shrink-0">
+          <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden *:shrink-0">
             {pills.map((field) => {
               const value = values[field.key]
               return value === undefined ? null : (
@@ -500,7 +500,7 @@ export function PropertyPanel({
                   ))}
                   {extra.map(([key, value]) => (
                     <Row key={key} label={<span className="font-mono text-xs">{key}</span>}>
-                      <span className="break-words">{plainText(value)}</span>
+                      <span className="wrap-break-word">{plainText(value)}</span>
                     </Row>
                   ))}
                 </motion.dl>
@@ -531,7 +531,7 @@ function ExtraRows({ entries }: { entries: Array<[string, PropertyValue]> }) {
     <dl className="m-0 rounded-control bg-inset px-3 py-1">
       {entries.map(([key, value]) => (
         <Row key={key} label={<span className="font-mono text-xs">{key}</span>}>
-          <span className="break-words">{plainText(value)}</span>
+          <span className="wrap-break-word">{plainText(value)}</span>
         </Row>
       ))}
     </dl>

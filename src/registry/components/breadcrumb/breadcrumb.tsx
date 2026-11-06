@@ -80,7 +80,7 @@ export function Breadcrumb({ items, ariaLabel = 'Breadcrumb' }: BreadcrumbProps)
               >
                 {index > 0 && (
                   <NavArrowRight
-                    className="size-4 flex-none [stroke-width:1.75] text-line-strong"
+                    className="size-4 flex-none stroke-[1.75] text-line-strong"
                     width={14}
                     height={14}
                     aria-hidden="true"

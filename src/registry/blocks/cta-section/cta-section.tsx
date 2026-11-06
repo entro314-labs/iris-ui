@@ -64,7 +64,7 @@ const standard = [...motionTokens.ease.standard] as Bezier
 
 /* Container breakpoints of the `cta` container, matching the old 860 px and 560 px steps. */
 const title =
-  'm-0 font-display text-[length:clamp(1.875rem,1rem_+_3.4cqi,var(--text-4xl))] font-medium leading-display tracking-display text-balance'
+  'm-0 font-display text-[clamp(1.875rem,1rem+3.4cqi,var(--text-4xl))] font-medium leading-display tracking-display text-balance'
 const description = 'm-0 text-lg leading-body text-ink-2 text-pretty @max-[560px]/cta:text-base'
 const actions =
   'flex flex-wrap gap-3 @max-[560px]/cta:w-full @max-[560px]/cta:flex-col @max-[560px]/cta:*:w-full'
@@ -95,7 +95,7 @@ function Action({
       <a
         className={cn(
           'group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-button border border-transparent px-5 text-sm/[inherit] font-medium no-underline',
-          '[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]',
+          '[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:transform-[scale(.97)]',
           size === 'sm' && 'h-control-sm px-3.5',
           variant === 'primary' ? 'bg-ink text-page' : 'border-line bg-surface text-ink',
         )}
@@ -144,8 +144,8 @@ const status = (on: boolean) =>
   cn(
     '[grid-area:1/1] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-enter),filter_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
     on
-      ? '[transform:none] opacity-100 [filter:blur(0)]'
-      : '[transform:translateY(4px)] opacity-0 [filter:blur(2px)]',
+      ? 'transform-none opacity-100 filter-[blur(0)]'
+      : 'transform-[translateY(4px)] opacity-0 filter-[blur(2px)]',
   )
 
 /** A setup card that ticks through its steps once it scrolls into view. */
@@ -191,7 +191,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
       </div>
       <div className="mx-[18px] h-0.5 overflow-hidden rounded-[1px] bg-line">
         <span
-          className="block h-full origin-left bg-green transition-transform duration-considered ease-(--ease-in-out) motion-reduce:transition-none"
+          className="block h-full origin-left bg-green transition-transform duration-considered ease-in-out motion-reduce:transition-none"
           style={{ transform: `scaleX(${shown / total})` }}
         />
       </div>
@@ -222,7 +222,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
                 <Check
                   className={cn(
                     '[transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-                    done ? '[transform:scale(1)] opacity-100' : '[transform:scale(.5)] opacity-0',
+                    done ? 'transform-[scale(1)] opacity-100' : 'transform-[scale(.5)] opacity-0',
                   )}
                   size={12}
                   strokeWidth={2.75}
@@ -239,8 +239,8 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
                         faceImage,
                         'size-[22px] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none',
                         done || active
-                          ? '[transform:none] opacity-100'
-                          : '[transform:translateX(-6px)_scale(.9)] opacity-0',
+                          ? 'transform-none opacity-100'
+                          : 'transform-[translateX(-6px)_scale(.9)] opacity-0',
                       )}
                       src={src}
                       alt=""
@@ -307,7 +307,7 @@ function HorizonArt({ reduced }: { reduced: boolean }) {
           strokeDasharray="1 2"
           vectorEffect="non-scaling-stroke"
           className={cn(
-            'stroke-accent [stroke-width:2] motion-reduce:[stroke-dashoffset:0]!',
+            'stroke-accent stroke-2 motion-reduce:[stroke-dashoffset:0]!',
             !hydrated && PENDING,
           )}
           initial={false}
@@ -406,7 +406,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
                     }
               }
             >
-              <div className="mx-auto max-w-[calc(1120px_+_2*var(--space-8))] px-8 py-6 @max-[560px]/cta:p-4">
+              <div className="mx-auto max-w-[calc(1120px+2*var(--space-8))] px-8 py-6 @max-[560px]/cta:p-4">
                 <div className="flex items-center justify-between gap-4 rounded-[20px] border border-line bg-surface py-2.5 pr-2.5 pl-5 @max-[560px]/cta:flex-col @max-[560px]/cta:items-start @max-[560px]/cta:p-4">
                   <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-body">
                     <strong id={`${id}-title`} className="font-medium">
@@ -419,7 +419,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
                     {onDismiss !== undefined && (
                       <button
                         type="button"
-                        className="grid size-control-sm cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:[transform:scale(.94)]"
+                        className="grid size-control-sm cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:transform-[scale(.94)]"
                         aria-label="Dismiss"
                         onClick={() => setOpen(false)}
                       >
@@ -448,12 +448,12 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
       >
         <HorizonArt reduced={reduced} />
         <div className="relative mx-auto max-w-[1120px] px-8 pt-28 pb-44 @max-[560px]/cta:px-4 @max-[560px]/cta:pt-16 @max-[560px]/cta:pb-32">
-          <div className="grid max-w-[40rem] justify-items-start gap-4">
+          <div className="grid max-w-160 justify-items-start gap-4">
             {label && <p className="m-0 text-sm leading-body text-ink-2">{label}</p>}
             <h2 id={`${id}-title`} className={cn(title, 'max-w-[18ch]')}>
               {heading}
             </h2>
-            <p className={cn(description, 'max-w-[34rem]')}>{text}</p>
+            <p className={cn(description, 'max-w-136')}>{text}</p>
             <div className={cn(actions, 'mt-4')}>
               <Action action={primary} variant="primary" arrow />
               {secondary && <Action action={secondary} variant="secondary" />}
@@ -516,7 +516,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
           <h2 id={`${id}-title`} className={cn(title, 'max-w-[18ch]')}>
             {heading}
           </h2>
-          <p className={cn(description, 'max-w-[34rem]')}>{text}</p>
+          <p className={cn(description, 'max-w-136')}>{text}</p>
           <div className={cn(actions, 'mt-4 justify-center')}>
             <Action action={primary} variant="primary" arrow />
             {secondary && <Action action={secondary} variant="secondary" />}

@@ -488,7 +488,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       {legalRow}
       {variant === 'logo' && (
         <motion.div
-          className="pointer-events-none mx-[calc(var(--footer-pad)*-1)] mt-10 mask-[linear-gradient(to_bottom,#000_18%,transparent_96%)]"
+          className="pointer-events-none -mx-(--footer-pad) mt-10 mask-[linear-gradient(to_bottom,#000_18%,transparent_96%)]"
           aria-hidden="true"
           initial={reduced ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

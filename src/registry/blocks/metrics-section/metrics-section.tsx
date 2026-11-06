@@ -96,7 +96,7 @@ export function MetricsSection({
                 className={cn(
                   'flex flex-col justify-between gap-2 px-5 py-4',
                   i % 4 !== 3 && 'border-r border-line',
-                  '@max-[640px]/metrics:border-r-0 @max-[640px]/metrics:odd:border-r @max-[640px]/metrics:[&:nth-child(-n+2)]:border-b',
+                  '@max-[640px]/metrics:border-r-0 @max-[640px]/metrics:odd:border-r @max-[640px]/metrics:nth-[-n+2]:border-b',
                 )}
               >
                 <dt className="flex items-start justify-between gap-2 text-sm/4 text-ink-2">

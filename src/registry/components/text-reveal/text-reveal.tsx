@@ -28,7 +28,7 @@ const MAX_STAGGER = motionTokens.duration.considered
  * descenders, so resting words are never dimmed.
  */
 const clip =
-  'inline-block align-top -mx-[.16em] -mt-[.1em] -mb-[.24em] px-[.16em] pt-[.1em] pb-[.24em] [mask-image:linear-gradient(#000_calc(100%_-_.18em),transparent)] motion-reduce:[mask-image:none]'
+  'inline-block align-top mx-[-0.16em] mt-[-0.1em] mb-[-0.24em] px-[.16em] pt-[.1em] pb-[.24em] mask-[linear-gradient(#000_calc(100%-.18em),transparent)] motion-reduce:mask-none'
 
 export function TextReveal({ text, as = 'h2', className, id, delay = 0 }: TextRevealProps) {
   const Tag = as

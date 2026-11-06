@@ -264,7 +264,7 @@ export function CaptureBuckets({
                               }
                         }
                       >
-                        <span className="min-w-0 flex-1 py-1 text-sm leading-body break-words text-ink">
+                        <span className="min-w-0 flex-1 py-1 text-sm leading-body wrap-break-word text-ink">
                           {note.text}
                         </span>
                         <DropdownMenu

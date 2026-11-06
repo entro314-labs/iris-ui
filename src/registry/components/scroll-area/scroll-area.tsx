@@ -84,10 +84,10 @@ const overflow = {
  */
 const fades = {
   vertical:
-    '[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top),#000_calc(100%_-_var(--fade-bottom)),transparent)]',
+    'mask-[linear-gradient(to_bottom,transparent,#000_var(--fade-top),#000_calc(100%-var(--fade-bottom)),transparent)]',
   horizontal:
-    '[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%_-_var(--fade-right)),transparent)]',
-  both: '[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top),#000_calc(100%_-_var(--fade-bottom)),transparent),linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%_-_var(--fade-right)),transparent)] [mask-composite:intersect]',
+    'mask-[linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%-var(--fade-right)),transparent)]',
+  both: 'mask-[linear-gradient(to_bottom,transparent,#000_var(--fade-top),#000_calc(100%-var(--fade-bottom)),transparent),linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%-var(--fade-right)),transparent)] mask-intersect',
 } as const
 /**
  * Bars show while scrolling, while dragging, while the pointer is over the area, and always when
@@ -97,7 +97,7 @@ const bars =
   '[&[data-scrolling]>[data-axis]]:pointer-events-auto [&[data-scrolling]>[data-axis]]:opacity-100 [&[data-scrolling]>[data-axis]]:duration-fast ' +
   '[&[data-dragging]>[data-axis]]:pointer-events-auto [&[data-dragging]>[data-axis]]:opacity-100 [&[data-dragging]>[data-axis]]:duration-fast ' +
   '[&[data-scrollbars=always]>[data-axis]]:pointer-events-auto [&[data-scrollbars=always]>[data-axis]]:opacity-100 [&[data-scrollbars=always]>[data-axis]]:duration-fast ' +
-  'hover:[&>[data-axis]]:pointer-events-auto hover:[&>[data-axis]]:opacity-100 hover:[&>[data-axis]]:duration-fast'
+  'hover:*:data-axis:pointer-events-auto hover:*:data-axis:opacity-100 hover:*:data-axis:duration-fast'
 /**
  * Overlay scrollbars: a generous hit area around a thin pill that thickens under the pointer or
  * while its thumb is dragged.
@@ -352,7 +352,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
       <div
         ref={viewport}
         className={cn(
-          'min-h-0 min-w-0 flex-auto [scrollbar-width:none] overscroll-x-contain [--fade-bottom:0px] [--fade-left:0px] [--fade-right:0px] [--fade-top:0px] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden',
+          'min-h-0 min-w-0 flex-auto scrollbar-none overscroll-x-contain [--fade-bottom:0px] [--fade-left:0px] [--fade-right:0px] [--fade-top:0px] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden',
           overflow[orientation],
           fade > 0 && fades[orientation],
           viewportClassName,

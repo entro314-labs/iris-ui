@@ -254,7 +254,7 @@ export function Card({
             {...shared('byline', side, 'position')}
           >
             {avatar ? (
-              <span className="grid size-8 flex-none overflow-hidden rounded-full bg-hover [&>*]:size-full [&>*]:object-cover">
+              <span className="grid size-8 flex-none overflow-hidden rounded-full bg-hover *:size-full *:object-cover">
                 {avatar}
               </span>
             ) : null}
@@ -369,7 +369,7 @@ export function Card({
                 {...(description ? {} : { 'aria-describedby': undefined })}
               >
                 <motion.div
-                  className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh_-_var(--space-8))] w-[min(calc(100vw_-_var(--space-8)),30rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-surface border border-line bg-surface text-ink shadow-floating transition-[background-color,box-shadow] duration-standard ease-standard focus:outline-none data-returning:pointer-events-none data-returning:inset-auto data-returning:top-(--landing-top) data-returning:left-(--landing-left) data-returning:m-0 data-returning:h-(--landing-height) data-returning:max-h-none data-returning:w-(--landing-width) data-returning:overflow-hidden data-returning:border-line data-returning:bg-surface data-returning:shadow-none"
+                  className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),30rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-surface border border-line bg-surface text-ink shadow-floating transition-[background-color,box-shadow] duration-standard ease-standard focus:outline-none data-returning:pointer-events-none data-returning:inset-auto data-returning:top-(--landing-top) data-returning:left-(--landing-left) data-returning:m-0 data-returning:h-(--landing-height) data-returning:max-h-none data-returning:w-(--landing-width) data-returning:overflow-hidden data-returning:border-line data-returning:bg-surface data-returning:shadow-none"
                   data-framer-portal-id={group}
                   data-returning={returning || undefined}
                   layoutScroll
@@ -429,7 +429,7 @@ export function Card({
                     <Dialog.Close asChild>
                       <motion.button
                         type="button"
-                        className="grid size-8 cursor-pointer place-items-center rounded-button border border-[color-mix(in_oklab,var(--line)_70%,transparent)] bg-[color-mix(in_oklab,var(--surface)_74%,transparent)] p-0 text-ink backdrop-blur-[12px] transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-surface motion-reduce:duration-instant"
+                        className="grid size-8 cursor-pointer place-items-center rounded-button border border-[color-mix(in_oklab,var(--line)_70%,transparent)] bg-[color-mix(in_oklab,var(--surface)_74%,transparent)] p-0 text-ink backdrop-blur-md transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-surface motion-reduce:duration-instant"
                         aria-label="Close quick look"
                         whileTap={reduced ? undefined : { scale: 0.94 }}
                         transition={spring.snappy}

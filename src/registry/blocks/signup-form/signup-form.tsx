@@ -466,7 +466,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                       </span>
                     </div>
                   </div>
-                  <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)_-_18px)/-2)]">
+                  <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
                     <Checkbox
                       label="Email me product updates"
                       checked={productUpdates}
@@ -581,7 +581,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                   </h2>
                   <p>
                     Your account is ready. We sent a confirmation to{' '}
-                    <span className="[overflow-wrap:anywhere] text-ink">{email.trim()}</span>.
+                    <span className="wrap-anywhere text-ink">{email.trim()}</span>.
                   </p>
                 </div>
                 <dl className="mx-0 mt-0 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">

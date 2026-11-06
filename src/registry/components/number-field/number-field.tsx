@@ -296,7 +296,7 @@ function Digits({
           key={part.key}
           className={
             'digit' in part
-              ? 'relative my-[calc(var(--feather)*-1)] inline-block overflow-x-visible overflow-y-clip [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%_-_var(--feather)*1.5),transparent)] [mask-clip:no-clip] [mask-repeat:repeat-x] py-(--feather) [--feather:.2em]'
+              ? 'relative -my-(--feather) inline-block overflow-x-visible overflow-y-clip mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)] mask-no-clip mask-repeat-x py-(--feather) [--feather:.2em]'
               : 'inline-block overflow-x-clip whitespace-pre'
           }
           custom={direction}
@@ -527,7 +527,7 @@ function LimitNote({ id, edge, text }: { id: string; edge: 1 | -1 | 0; text: str
         <motion.span
           key="limit"
           id={id}
-          className="flex-none text-xs leading-body font-medium tracking-body whitespace-nowrap text-(color:--nf-limit) tabular-nums"
+          className="flex-none text-xs leading-body font-medium tracking-body whitespace-nowrap text-(--nf-limit) tabular-nums"
           initial={
             reduced
               ? { opacity: 0 }
@@ -596,16 +596,16 @@ function StepButton({
         !pressed && 'focus-visible:bg-hover focus-visible:text-ink focus-visible:outline-none',
         // Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats.
         enabled &&
-          'active:bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] active:text-ink active:[transition:background-color_60ms_linear,color_60ms_linear] motion-safe:active:[&_svg]:[transform:scale(.82)] motion-safe:active:[&_svg]:[transition:transform_90ms_var(--ease-standard)]',
+          'active:bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] active:text-ink active:[transition:background-color_60ms_linear,color_60ms_linear] motion-safe:active:[&_svg]:transform-[scale(.82)] motion-safe:active:[&_svg]:[transition:transform_90ms_var(--ease-standard)]',
         enabled &&
           pressed &&
-          'bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] text-ink [transition:background-color_60ms_linear,color_60ms_linear] motion-safe:[&_svg]:[transform:scale(.82)] motion-safe:[&_svg]:[transition:transform_90ms_var(--ease-standard)]',
+          'bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] text-ink [transition:background-color_60ms_linear,color_60ms_linear] motion-safe:[&_svg]:transform-[scale(.82)] motion-safe:[&_svg]:[transition:transform_90ms_var(--ease-standard)]',
         // At a limit the button dims and refuses, but stays in the tab order; pressing it strains the value toward the limit and it shakes once.
         limit && 'cursor-not-allowed opacity-[.32]',
         limit &&
           (toward > 0
-            ? 'group-data-[strain=max]/control:text-(color:--nf-limit) group-data-[strain=max]/control:opacity-60 group-data-[strain=max]/control:[transition:opacity_60ms_linear,color_60ms_linear]'
-            : 'group-data-[strain=min]/control:text-(color:--nf-limit) group-data-[strain=min]/control:opacity-60 group-data-[strain=min]/control:[transition:opacity_60ms_linear,color_60ms_linear]'),
+            ? 'group-data-[strain=max]/control:text-(--nf-limit) group-data-[strain=max]/control:opacity-60 group-data-[strain=max]/control:[transition:opacity_60ms_linear,color_60ms_linear]'
+            : 'group-data-[strain=min]/control:text-(--nf-limit) group-data-[strain=min]/control:opacity-60 group-data-[strain=min]/control:[transition:opacity_60ms_linear,color_60ms_linear]'),
         'disabled:cursor-not-allowed disabled:opacity-35',
       )}
       disabled={disabled}
@@ -1098,7 +1098,7 @@ export function NumberField({
         >
           <motion.span
             ref={groupRef}
-            className="inline-flex items-center text-(length:--nf-text) leading-body font-medium tracking-body whitespace-nowrap text-ink tabular-nums [transition:color_var(--duration-standard)_var(--ease-standard)] motion-reduce:group-data-strain/control:text-(color:--nf-limit) motion-reduce:group-data-strain/control:[transition:none]"
+            className="inline-flex items-center text-(length:--nf-text) leading-body font-medium tracking-body whitespace-nowrap text-ink tabular-nums [transition:color_var(--duration-standard)_var(--ease-standard)] motion-reduce:group-data-strain/control:text-(--nf-limit) motion-reduce:group-data-strain/control:[transition:none]"
             style={{ x, y: bumpY }}
           >
             <AffixText

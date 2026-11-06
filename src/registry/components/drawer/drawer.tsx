@@ -15,7 +15,7 @@ type Side = 'left' | 'right' | 'top' | 'bottom'
 /* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is.
    Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
 const overlayClass =
-  'fixed inset-0 z-50 bg-[oklch(10%_0_0/.38)] backdrop-blur-[4px] data-[state=closed]:pointer-events-none!'
+  'fixed inset-0 z-50 bg-[oklch(10%_0_0/.38)] backdrop-blur-xs data-[state=closed]:pointer-events-none!'
 /* Inside a container the layers anchor to that element instead of the viewport. */
 const overlayContained = 'absolute z-1 bg-[oklch(10%_0_0/.16)] backdrop-blur-none'
 const panelClass =
@@ -23,11 +23,11 @@ const panelClass =
 /* Each edge anchors the panel, rounds its free corners and names the off-screen start (--drawer-from) for the keyframes. */
 const panelSides: Record<Side, string> = {
   right:
-    'inset-[0_0_0_auto] rounded-[22px_0_0_22px] [--drawer-from:translateX(100%)] max-[40rem]:rounded-[18px_0_0_18px]',
-  left: 'inset-[0_auto_0_0] rounded-[0_22px_22px_0] [--drawer-from:translateX(-100%)] max-[40rem]:rounded-[0_18px_18px_0]',
-  top: 'inset-[0_0_auto] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[0_0_22px_22px] [--drawer-from:translateY(-100%)] max-[40rem]:rounded-[0_0_18px_18px]',
+    'inset-[0_0_0_auto] rounded-[22px_0_0_22px] [--drawer-from:translateX(100%)] max-sm:rounded-[18px_0_0_18px]',
+  left: 'inset-[0_auto_0_0] rounded-[0_22px_22px_0] [--drawer-from:translateX(-100%)] max-sm:rounded-[0_18px_18px_0]',
+  top: 'inset-[0_0_auto] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[0_0_22px_22px] [--drawer-from:translateY(-100%)] max-sm:rounded-[0_0_18px_18px]',
   bottom:
-    "inset-[auto_0_0] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[22px_22px_0_0] [--drawer-from:translateY(100%)] max-[40rem]:rounded-[18px_18px_0_0] before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-full before:bg-line-strong before:opacity-75 before:content-['']",
+    "inset-[auto_0_0] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[22px_22px_0_0] [--drawer-from:translateY(100%)] max-sm:rounded-[18px_18px_0_0] before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-full before:bg-line-strong before:opacity-75 before:content-['']",
 }
 /* On the page the panel draws every edge but the one it is anchored to; in a container the container draws the outer edges, so only the inner edge keeps a border. */
 const panelBorders: Record<Side, [string, string]> = {
@@ -43,7 +43,7 @@ const panelKeyframes =
   'data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:data-[state=closed]:animate-drawer-fade-out motion-reduce:data-[state=open]:animate-drawer-fade-in'
 /* A compact icon button centred on the first line of the title rather than its top edge: quick press, spring release. */
 const closeClass =
-  'mt-[calc((var(--text-lg)_*_var(--leading-body)_-_var(--space-8))_/_2)] grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-[color-mix(in_oklab,var(--hover)_65%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none'
+  'mt-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-[color-mix(in_oklab,var(--hover)_65%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:transform-[scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none'
 
 /**
  * The last item a drawer showed. Pass the selected item (or null when nothing is open) and render
@@ -201,10 +201,10 @@ export function DrawerContent({
     panelBorders[side][contained ? 1 : 0],
     contained
       ? cn(
-          'absolute z-2 max-h-full shadow-none [--drawer-size:min(22rem,calc(100%_-_var(--space-8)))]',
-          (side === 'top' || side === 'bottom') && 'max-h-[min(32rem,calc(100%_-_var(--space-8)))]',
+          'absolute z-2 max-h-full shadow-none [--drawer-size:min(22rem,calc(100%-var(--space-8)))]',
+          (side === 'top' || side === 'bottom') && 'max-h-[min(32rem,calc(100%-var(--space-8)))]',
         )
-      : '[--drawer-size:min(30rem,calc(100vw_-_var(--space-4)))] max-[40rem]:[--drawer-size:calc(100vw_-_var(--space-3))]',
+      : '[--drawer-size:min(30rem,calc(100vw-var(--space-4)))] max-sm:[--drawer-size:calc(100vw-var(--space-3))]',
     className,
   )
   const draggable = drawer !== null && !reduced
@@ -241,7 +241,7 @@ export function DrawerContent({
       {/* The header doubles as the drag handle, so touch drags move the panel instead of the page. */}
       <motion.div
         className={cn(
-          'flex flex-none items-start justify-between gap-5 border-b border-line p-6 max-[40rem]:p-5',
+          'flex flex-none items-start justify-between gap-5 border-b border-line p-6 max-sm:p-5',
           draggable && 'touch-none select-none',
           draggable && (side === 'top' || side === 'bottom') && 'cursor-grab',
         )}
@@ -263,7 +263,7 @@ export function DrawerContent({
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </DialogPrimitive.Close>
       </motion.div>
-      <div className="min-h-0 [scrollbar-width:thin] overflow-auto overscroll-contain p-6 text-sm leading-body max-[40rem]:p-5">
+      <div className="min-h-0 scrollbar-thin overflow-auto overscroll-contain p-6 text-sm leading-body max-sm:p-5">
         {children}
       </div>
     </>

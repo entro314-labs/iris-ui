@@ -38,7 +38,7 @@ const layer =
   'absolute inset-0 [&_:where(img,picture,video)]:pointer-events-none [&_:where(img,picture,video)]:block [&_:where(img,picture,video)]:size-full [&_:where(img,picture,video)]:object-cover [&_:where(img,picture,video)]:[-webkit-user-drag:none]'
 /** Captions sit on a frosted chip so they read over any photo, below the divider. */
 const chip =
-  'pointer-events-none absolute z-1 rounded-full bg-[color-mix(in_oklab,var(--page)_74%,transparent)] px-2.5 py-[3px] text-xs leading-body font-medium tracking-body text-ink backdrop-blur-[12px] backdrop-saturate-[1.4]'
+  'pointer-events-none absolute z-1 rounded-full bg-[color-mix(in_oklab,var(--page)_74%,transparent)] px-2.5 py-[3px] text-xs leading-body font-medium tracking-body text-ink backdrop-blur-md backdrop-saturate-[1.4]'
 
 interface Metrics {
   w: number
@@ -458,7 +458,7 @@ export function ImageCompare({
     <div
       ref={rootRef}
       className={cn(
-        "group/compare [container-type:size] relative isolate block w-full cursor-ew-resize touch-pan-y overflow-clip rounded-panel bg-hover select-none [-webkit-tap-highlight-color:transparent] after:pointer-events-none after:absolute after:inset-0 after:z-3 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ink)_8%,transparent)] after:content-[''] data-[orientation=vertical]:cursor-ns-resize data-[orientation=vertical]:touch-pan-x",
+        "group/compare @container-size relative isolate block w-full cursor-ew-resize touch-pan-y overflow-clip rounded-panel bg-hover select-none [-webkit-tap-highlight-color:transparent] after:pointer-events-none after:absolute after:inset-0 after:z-3 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ink)_8%,transparent)] after:content-[''] data-[orientation=vertical]:cursor-ns-resize data-[orientation=vertical]:touch-pan-x",
         className,
       )}
       data-orientation={orientation}
@@ -517,7 +517,7 @@ export function ImageCompare({
       >
         {/* The line sits on photography, not on the theme, so it stays light in dark mode too. */}
         <motion.span className="absolute top-0 left-0 size-0" style={{ rotate: theta }}>
-          <span className="absolute top-[calc((100cqw_+_100cqh)*-1)] -left-px h-[calc((100cqw_+_100cqh)*2)] w-0.5 bg-surface shadow-[0_0_0_.5px_oklch(0%_0_0/.14)] dark:bg-ink" />
+          <span className="absolute -top-[(100cqw+100cqh)] -left-px h-[calc((100cqw+100cqh)*2)] w-0.5 bg-surface shadow-[0_0_0_.5px_oklch(0%_0_0/.14)] dark:bg-ink" />
         </motion.span>
         <motion.span className="absolute top-0 left-0" style={{ x: handleX, y: handleY }}>
           <motion.div
@@ -541,7 +541,7 @@ export function ImageCompare({
           >
             <motion.span className="flex items-center" style={{ rotate: theta }} aria-hidden="true">
               <motion.span
-                className="-mx-[2.5px] grid place-items-center"
+                className="mx-[-2.5px] grid place-items-center"
                 initial={false}
                 animate={{ x: dragging ? -4 : 0 }}
                 transition={reduced ? { duration: 0 } : spring.morph}
@@ -549,7 +549,7 @@ export function ImageCompare({
                 <ChevronLeft size={16} strokeWidth={1.75} />
               </motion.span>
               <motion.span
-                className="-mx-[2.5px] grid place-items-center"
+                className="mx-[-2.5px] grid place-items-center"
                 initial={false}
                 animate={{ x: dragging ? 4 : 0 }}
                 transition={reduced ? { duration: 0 } : spring.morph}

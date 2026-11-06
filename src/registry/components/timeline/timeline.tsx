@@ -341,7 +341,7 @@ function TimelineRow({
       {/* The line runs from just under this marker to just above the next one and draws downward from its top. */}
       {!last && (
         <motion.span
-          className="absolute top-[calc(var(--marker-top)_+_var(--marker)_+_var(--line-gap))] bottom-[calc(var(--line-gap)_-_var(--marker-top))] left-[calc(var(--marker)/2_-_.5px)] w-px origin-[50%_0] bg-line-strong"
+          className="absolute top-[calc(var(--marker-top)+var(--marker)+var(--line-gap))] bottom-[calc(var(--line-gap)-var(--marker-top))] left-[calc(var(--marker)/2-.5px)] w-px origin-[50%_0] bg-line-strong"
           aria-hidden="true"
           initial={{ scaleY: 0 }}
           animate={shown ? { scaleY: 1 } : undefined}
@@ -397,7 +397,7 @@ function TimelineRow({
           </span>
           {/* Times keep a steady column, so "9m" becoming "10m" never rewraps the title beside it. */}
           <time
-            className="flex min-w-[2.75rem] justify-end text-(length:--text-xs) leading-[20px] whitespace-nowrap text-ink-3 tabular-nums"
+            className="flex min-w-11 justify-end text-(length:--text-xs) leading-[20px] whitespace-nowrap text-ink-3 tabular-nums"
             dateTime={new Date(row.time).toISOString()}
             title={timeFull}
           >
@@ -636,7 +636,7 @@ export function Timeline({
           className={cn(
             'min-w-0 [overflow-anchor:none]',
             scrolls &&
-              'max-h-(--timeline-height) [scrollbar-width:thin] [scrollbar-color:var(--line-strong)_transparent] overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_var(--timeline-feather)),transparent)] transition-[--timeline-feather] duration-standard ease-standard data-more:[--timeline-feather:36px] motion-reduce:duration-instant',
+              'max-h-(--timeline-height) scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-y-auto overscroll-contain mask-[linear-gradient(to_bottom,#000_calc(100%-var(--timeline-feather)),transparent)] transition-(--timeline-feather) duration-standard ease-standard data-more:[--timeline-feather:36px] motion-reduce:duration-instant',
           )}
           data-scrolls={scrolls || undefined}
           style={
@@ -660,7 +660,7 @@ export function Timeline({
                 >
                   {/* Day labels stay pinned while their updates scroll under them. Set --timeline-surface when the feed sits on another surface. */}
                   <Heading
-                    className="sticky top-0 z-2 m-0 flex items-baseline justify-between gap-3 bg-[var(--timeline-surface,var(--surface))] py-2 pr-3 pl-0 text-(length:--text-sm) leading-body font-medium text-ink"
+                    className="sticky top-0 z-2 m-0 flex items-baseline justify-between gap-3 bg-(--timeline-surface,var(--surface)) py-2 pr-3 pl-0 text-(length:--text-sm) leading-body font-medium text-ink"
                     id={`${id}-${group.day}`}
                   >
                     <span>{group.label}</span>

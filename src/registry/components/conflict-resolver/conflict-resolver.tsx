@@ -220,7 +220,7 @@ export function ConflictResolver({
     ctaVariant: way === pick.way ? 'accent' : 'primary',
   }))
   const pre =
-    'm-0 max-h-[280px] overflow-auto rounded-control bg-inset px-4 py-3 text-[13px]/[1.65] [overflow-wrap:anywhere] whitespace-pre-wrap text-ink [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+    'm-0 max-h-[280px] overflow-auto rounded-control bg-inset px-4 py-3 text-[13px]/[1.65] wrap-anywhere whitespace-pre-wrap text-ink font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
 
   return (
     <section

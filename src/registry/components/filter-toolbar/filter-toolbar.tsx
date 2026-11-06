@@ -86,7 +86,7 @@ const optionText = (entry: FilterOption) => entry.label ?? entry.value
  * pressing shortens the scale to an instant.
  */
 const pressTransition =
-  '[transition:background_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-instant)] active:[transition-timing-function:var(--ease-standard),var(--ease-standard),var(--ease-standard)] motion-reduce:transition-none'
+  '[transition:background_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] active:duration-[var(--duration-fast),var(--duration-fast),var(--duration-instant)] active:ease-[var(--ease-standard),var(--ease-standard),var(--ease-standard)] motion-reduce:transition-none'
 const textMotion = (reduced: boolean) => ({
   initial: reduced
     ? { opacity: 0 }
@@ -404,7 +404,7 @@ function MenuList({
     // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- roving menu: focus lands on one item at a time, never on the list
     <div
       ref={list}
-      className="relative grid max-h-[min(20rem,55vh)] [scrollbar-width:thin] overflow-y-auto overscroll-contain"
+      className="relative grid max-h-[min(20rem,55vh)] scrollbar-thin overflow-y-auto overscroll-contain"
       role="menu"
       aria-labelledby={labelledBy}
       data-current={present ? '' : undefined}
@@ -416,7 +416,7 @@ function MenuList({
       }}
     >
       <motion.span
-        className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)_-_6px)] bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] opacity-0"
+        className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] opacity-0"
         data-ring={highlight?.ring || undefined}
         aria-hidden="true"
         initial={false}
@@ -434,7 +434,7 @@ function MenuList({
         <button
           key={row.key}
           type="button"
-          className="relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)_-_6px)] border-0 bg-transparent px-2.5 text-left text-(length:--text-sm) tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent]"
+          className="relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] border-0 bg-transparent px-2.5 text-left text-(length:--text-sm) tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent]"
           role={radio ? 'menuitemradio' : 'menuitem'}
           aria-checked={radio ? !!row.checked : undefined}
           tabIndex={index === current ? 0 : -1}
@@ -869,7 +869,7 @@ export function FilterMenu({
           ref={panel}
           id={panelId}
           className={cn(
-            'absolute top-0 left-0 w-[min(var(--filter-menu-width,16rem),calc(100vw_-_var(--space-8)))] p-1.5 outline-none',
+            'absolute top-0 left-0 w-[min(var(--filter-menu-width,16rem),calc(100vw-var(--space-8)))] p-1.5 outline-none',
             up && 'top-auto bottom-0',
             closed && 'invisible',
           )}
@@ -1065,7 +1065,7 @@ export function FilterToolbar({
             {filters.map((filter, index) => (
               <motion.span className={slotClass} key={filter.id} {...slot(8)}>
                 <motion.span
-                  className="inline-flex min-h-control-sm max-w-[calc(100%_+_var(--slot-moving,0)_*_100vw)] flex-none items-center gap-2 rounded-full border border-line bg-hover pr-2 pl-3 text-(length:--text-xs) text-ink-2"
+                  className="inline-flex min-h-control-sm max-w-[calc(100%+var(--slot-moving,0)*100vw)] flex-none items-center gap-2 rounded-full border border-line bg-hover pr-2 pl-3 text-(length:--text-xs) text-ink-2"
                   {...chip}
                 >
                   <span className="overflow-x-clip overflow-y-visible text-ellipsis whitespace-nowrap">
@@ -1080,7 +1080,7 @@ export function FilterToolbar({
                   <button
                     type="button"
                     className={cn(
-                      'grid size-6 flex-[0_0_24px] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 hover:bg-line hover:text-ink motion-safe:active:[transform:scale(.96)]',
+                      'grid size-6 flex-[0_0_24px] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 hover:bg-line hover:text-ink motion-safe:active:transform-[scale(.96)]',
                       pressTransition,
                     )}
                     data-chip-remove={filter.id}
@@ -1127,7 +1127,7 @@ export function FilterToolbar({
             <motion.span key="clear" className={slotClass} {...slot(12)}>
               <button
                 className={cn(
-                  'min-h-control-sm cursor-pointer rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) leading-body tracking-body whitespace-nowrap text-ink-3 hover:bg-hover hover:text-ink motion-safe:active:[transform:scale(.97)]',
+                  'min-h-control-sm cursor-pointer rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) leading-body tracking-body whitespace-nowrap text-ink-3 hover:bg-hover hover:text-ink motion-safe:active:transform-[scale(.97)]',
                   pressTransition,
                 )}
                 type="button"

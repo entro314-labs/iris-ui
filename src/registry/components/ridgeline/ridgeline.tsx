@@ -674,14 +674,14 @@ export function Ridgeline({
                   if (element) medians.current.set(entry.id, element)
                   else medians.current.delete(entry.id)
                 }}
-                className="stroke-[color-mix(in_oklab,var(--ridge)_55%,var(--surface))] [stroke-width:1] transition-[stroke] duration-considered ease-standard"
+                className="stroke-[color-mix(in_oklab,var(--ridge)_55%,var(--surface))] stroke-1 transition-[stroke] duration-considered ease-standard"
               />
               <path
                 ref={(element) => {
                   if (element) lines.current.set(entry.id, element)
                   else lines.current.delete(entry.id)
                 }}
-                className="fill-none stroke-(--ridge) [stroke-width:1.5] transition-[stroke] duration-considered ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
+                className="fill-none stroke-(--ridge) stroke-[1.5] transition-[stroke] duration-considered ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
               />
             </g>
           ))}
@@ -693,8 +693,8 @@ export function Ridgeline({
             className={cn(
               'pointer-events-none [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none',
               current
-                ? '[transform:translateY(-6px)] opacity-100'
-                : '[transform:translateY(0)] opacity-0',
+                ? 'transform-[translateY(-6px)] opacity-100'
+                : 'transform-[translateY(0)] opacity-0',
             )}
             data-on={current ? true : undefined}
             style={
@@ -717,13 +717,13 @@ export function Ridgeline({
               ref={(element) => {
                 lifted.current.median = element
               }}
-              className="stroke-ink [stroke-width:1.5] [stroke-linecap:round]"
+              className="stroke-ink stroke-[1.5] [stroke-linecap:round]"
             />
             <path
               ref={(element) => {
                 lifted.current.line = element
               }}
-              className="fill-none stroke-(--ridge) [stroke-width:2.25] [stroke-linecap:round] [stroke-linejoin:round]"
+              className="fill-none stroke-(--ridge) stroke-[2.25] [stroke-linecap:round] [stroke-linejoin:round]"
             />
           </g>
         </svg>
@@ -751,7 +751,7 @@ export function Ridgeline({
           ref={tip}
           className={cn(
             'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[170px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-            current ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+            current ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
           aria-hidden="true"

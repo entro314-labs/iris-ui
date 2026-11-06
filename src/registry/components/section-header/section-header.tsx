@@ -131,12 +131,12 @@ export function SectionHeader({
         {topRow}
         <Heading
           id={id}
-          className="mt-6 mb-0 max-w-[20ch] font-display text-[length:clamp(2.25rem,1.2rem_+_4.4cqi,var(--text-5xl))] leading-display font-medium tracking-display text-balance"
+          className="mt-6 mb-0 max-w-[20ch] font-display text-[clamp(2.25rem,1.2rem+4.4cqi,var(--text-5xl))] leading-display font-medium tracking-display text-balance"
         >
           {title}
         </Heading>
         {description && (
-          <p className="mt-5 mb-0 max-w-[40rem] text-lg leading-body text-pretty text-ink-2 @max-[560px]/section-header:text-base">
+          <p className="mt-5 mb-0 max-w-160 text-lg leading-body text-pretty text-ink-2 @max-[560px]/section-header:text-base">
             {description}
           </p>
         )}
@@ -156,12 +156,12 @@ export function SectionHeader({
       >
         <Heading
           id={id}
-          className="m-0 font-display text-[length:clamp(1.75rem,1rem_+_3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
+          className="m-0 font-display text-[clamp(1.75rem,1rem+3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
         >
           {title}
         </Heading>
         {description && (
-          <p className="m-0 max-w-[34rem] text-base leading-body text-pretty text-ink-2 @min-[720px]/section-header:justify-self-end @min-[720px]/section-header:pb-1">
+          <p className="m-0 max-w-136 text-base leading-body text-pretty text-ink-2 @min-[720px]/section-header:justify-self-end @min-[720px]/section-header:pb-1">
             {description}
           </p>
         )}

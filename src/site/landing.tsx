@@ -32,13 +32,13 @@ const C = {
   wrap: 'mx-auto box-border max-w-[1120px] px-8 max-sm:px-4',
   sec: 'pt-16 last:pb-16',
   sechead:
-    'mb-8 grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-end gap-8 max-[900px]:grid-cols-1 max-[900px]:gap-4 [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[36px] [&>h2]:leading-[1.1] [&>h2]:font-medium [&>h2]:tracking-[-0.03em] [&>h2]:text-balance [&>h2]:text-ink max-sm:[&>h2]:text-[28px] [&>p]:m-0 [&>p]:text-[15px] [&>p]:leading-[1.5] [&>p]:tracking-[-0.01em] [&>p]:text-ink-2',
+    'mb-8 grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] items-end gap-8 max-[900px]:grid-cols-1 max-[900px]:gap-4 [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[36px] [&>h2]:leading-[1.1] [&>h2]:font-medium [&>h2]:tracking-[-0.03em] [&>h2]:text-balance [&>h2]:text-ink max-sm:[&>h2]:text-[28px] [&>p]:m-0 [&>p]:text-[15px] [&>p]:leading-normal [&>p]:tracking-[-0.01em] [&>p]:text-ink-2',
   more: 'mt-5 inline-flex items-center gap-1.5 text-[13px] leading-none font-medium text-accent-ink no-underline',
   grid: 'grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-sm:grid-cols-1',
   card: 'flex min-w-0 flex-col overflow-hidden rounded-window bg-surface shadow-card',
   wide: 'col-span-2 max-sm:col-span-1',
   stage:
-    'box-border flex min-h-[168px] flex-1 items-center justify-center border-b border-line bg-canvas p-5 [&>*]:w-full',
+    'box-border flex min-h-[168px] flex-1 items-center justify-center border-b border-line bg-canvas p-5 *:w-full',
   cap: 'px-4 pt-3.5 pb-4 [&_b]:block [&_b]:text-[13px] [&_b]:leading-[1.4] [&_b]:font-semibold [&_b]:tracking-[-0.01em] [&_b]:text-ink [&>span]:mt-0.5 [&>span]:block [&>span]:text-[12.5px] [&>span]:leading-[1.45] [&>span]:text-ink-2',
   center: 'flex justify-center',
   row: 'flex flex-wrap justify-center gap-2.5',
@@ -49,7 +49,7 @@ const C = {
   capRow: 'flex items-center gap-2',
   chips: 'mt-5 flex flex-wrap items-center gap-1.5',
   chip: 'inline-flex h-7 items-center rounded-button bg-surface px-3 text-[12.5px] font-medium text-ink-2 no-underline shadow-hairline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none',
-  text: 'grid grid-cols-[300px_minmax(0,1fr)] items-center gap-10 rounded-window bg-surface p-7 shadow-card max-[900px]:grid-cols-1 max-[900px]:gap-4 max-sm:p-5 [&_h3]:mb-2 [&_h3]:text-[17px] [&_h3]:leading-[1.4] [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-ink [&_p]:mb-5 [&_p]:text-[14px] [&_p]:leading-[1.5] [&_p]:text-ink-2',
+  text: 'grid grid-cols-[300px_minmax(0,1fr)] items-center gap-10 rounded-window bg-surface p-7 shadow-card max-[900px]:grid-cols-1 max-[900px]:gap-4 max-sm:p-5 [&_h3]:mb-2 [&_h3]:text-[17px] [&_h3]:leading-[1.4] [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-ink [&_p]:mb-5 [&_p]:text-[14px] [&_p]:leading-normal [&_p]:text-ink-2',
   titlebox: 'flex min-h-[150px] items-center rounded-card bg-canvas px-8 py-6 max-sm:p-5',
   title:
     'm-0 font-display text-[56px] leading-[1.05] font-medium tracking-[-0.035em] text-ink max-sm:text-[36px]',

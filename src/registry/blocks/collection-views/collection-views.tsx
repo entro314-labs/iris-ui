@@ -275,7 +275,7 @@ export function CollectionViews({
         <header className="grid max-w-[640px] gap-2">
           <h2
             id={`${uid}-title`}
-            className="m-0 font-display text-[length:clamp(1.5rem,1rem_+_2cqi,var(--text-3xl))] leading-display font-medium tracking-display text-balance"
+            className="m-0 font-display text-[clamp(1.5rem,1rem+2cqi,var(--text-3xl))] leading-display font-medium tracking-display text-balance"
           >
             {title}
           </h2>

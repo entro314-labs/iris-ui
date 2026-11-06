@@ -654,7 +654,7 @@ export function Streamgraph({
                 key={line.key}
                 type="button"
                 className={cn(
-                  'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none',
+                  'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:transform-[scale(.97)] motion-reduce:transition-none',
                   off ? 'text-ink-3' : lit ? 'text-ink' : 'text-ink-2',
                   lit && 'bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]',
                   activeKey !== null && !lit && 'opacity-56',
@@ -675,7 +675,7 @@ export function Streamgraph({
                 <span
                   className={cn(
                     'size-[10px] flex-none rounded-[3px] bg-(--series) [transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-                    off && '[transform:scale(.6)] opacity-35',
+                    off && 'transform-[scale(.6)] opacity-35',
                   )}
                   aria-hidden="true"
                 />
@@ -739,7 +739,7 @@ export function Streamgraph({
                   else paths.current.delete(line.key)
                 }}
                 className={cn(
-                  'stroke-surface [stroke-width:2] [stroke-linejoin:round] [transition:opacity_var(--duration-fast)_var(--ease-standard),fill_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none',
+                  'stroke-surface stroke-2 [stroke-linejoin:round] [transition:opacity_var(--duration-fast)_var(--ease-standard),fill_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none',
                   activeKey === line.key
                     ? 'fill-(--series)'
                     : 'fill-[color-mix(in_oklab,var(--series)_82%,var(--surface))]',
@@ -752,7 +752,7 @@ export function Streamgraph({
             ))}
             <motion.line
               className={cn(
-                'pointer-events-none stroke-ink [stroke-width:1] transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] [stroke-opacity:.5] motion-reduce:transition-none',
+                'pointer-events-none stroke-ink stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] [stroke-opacity:.5] motion-reduce:transition-none',
                 index !== null ? 'opacity-100' : 'opacity-0',
               )}
               x1={0}
@@ -770,7 +770,7 @@ export function Streamgraph({
                     else labels.current.delete(line.key)
                   }}
                   className={cn(
-                    'pointer-events-none fill-ink stroke-surface [stroke-width:3px] text-xs font-medium [paint-order:stroke] [stroke-linejoin:round] [stroke-opacity:.85] [transition:opacity_var(--duration-standard)_var(--ease-standard),fill_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                    'pointer-events-none fill-ink stroke-surface stroke-[3px] text-xs font-medium [paint-order:stroke] [stroke-linejoin:round] [stroke-opacity:.85] [transition:opacity_var(--duration-standard)_var(--ease-standard),fill_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
                     (hidden.includes(line.key) || (activeKey && activeKey !== line.key)) &&
                       'opacity-0!',
                   )}
@@ -789,7 +789,7 @@ export function Streamgraph({
             ref={tip}
             className={cn(
               'pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(256px,100%)] min-w-[156px] gap-1 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-              index !== null ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+              index !== null ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
             )}
             style={{ x: tipLeft, y: tipTop }}
             aria-hidden="true"

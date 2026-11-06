@@ -83,7 +83,7 @@ function TooltipText({ text }: { text: string }) {
     >
       <span
         ref={measure}
-        className="pointer-events-none invisible absolute top-0 left-0 w-max max-w-[calc(15rem_-_2_*_var(--space-4)_-_2px)]"
+        className="pointer-events-none invisible absolute top-0 left-0 w-max max-w-[calc(15rem-2*var(--space-4)-2px)]"
         aria-hidden="true"
       >
         {text}
@@ -91,7 +91,7 @@ function TooltipText({ text }: { text: string }) {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={text}
-          className="block w-max max-w-[calc(15rem_-_2_*_var(--space-4)_-_2px)]"
+          className="block w-max max-w-[calc(15rem-2*var(--space-4)-2px)]"
           initial={
             reduced
               ? false
@@ -128,9 +128,9 @@ function TooltipText({ text }: { text: string }) {
    animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
 const bubble = [
   'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-4 py-3 text-sm leading-body font-normal text-page shadow-raised [--tooltip-y:3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=bottom]:[--tooltip-y:-3px]',
-  'starting:[&[data-state$=-open]]:[transform:translateY(var(--tooltip-y))_scale(.97)] starting:[&[data-state$=-open]]:opacity-0 starting:[&[data-instant][data-state$=-open]]:transform-none',
+  'starting:data-[state$=-open]:transform-[translateY(var(--tooltip-y))_scale(.97)] starting:data-[state$=-open]:opacity-0 starting:[&[data-instant][data-state$=-open]]:transform-none',
   '[&[data-instant][data-state$=-open]]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
-  'data-[state=closed]:animate-tooltip-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:scale(.98)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
+  'data-[state=closed]:animate-tooltip-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[scale(.98)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
   'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:[&[data-instant][data-state$=-open]]:transform-none motion-reduce:[&[data-instant][data-state$=-open]]:[transition:opacity_var(--duration-instant)_var(--ease-standard)]',
 ].join(' ')
 

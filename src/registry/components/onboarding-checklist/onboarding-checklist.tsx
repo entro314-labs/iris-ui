@@ -92,10 +92,10 @@ const softHover = 'hover:bg-[color-mix(in_oklab,var(--hover)_60%,transparent)]'
  */
 const titleText = (done: boolean) =>
   cn(
-    'bg-[linear-gradient(currentColor,currentColor)] bg-[position:0_60%] bg-no-repeat transition-[background-size,color] motion-reduce:transition-none',
+    'bg-[linear-gradient(currentColor,currentColor)] bg-position-[0_60%] bg-no-repeat transition-[background-size,color] motion-reduce:transition-none',
     done
-      ? 'bg-[size:100%_1px] text-ink-3 delay-[80ms,0s] duration-[var(--duration-considered),var(--duration-standard)] ease-[var(--ease-enter),var(--ease-standard)]'
-      : 'bg-[size:0%_1px] duration-[var(--duration-fast),var(--duration-standard)] ease-standard',
+      ? 'bg-size-[100%_1px] text-ink-3 delay-[80ms,0s] duration-[var(--duration-considered),var(--duration-standard)] ease-[var(--ease-enter),var(--ease-standard)]'
+      : 'bg-size-[0%_1px] duration-[var(--duration-fast),var(--duration-standard)] ease-standard',
   )
 
 function init({
@@ -464,7 +464,7 @@ function CheckButton({
         aria-hidden="true"
       >
         <motion.span
-          className="absolute -inset-[1.5px] rounded-[inherit] bg-accent"
+          className="absolute inset-[-1.5px] rounded-[inherit] bg-accent"
           initial={false}
           animate={{ scale: checked ? 1 : 0.6, opacity: checked ? 1 : 0 }}
           transition={
@@ -478,7 +478,7 @@ function CheckButton({
                 }
           }
         />
-        <svg className="absolute -inset-[1.5px] size-[22px]" viewBox="0 0 22 22" fill="none">
+        <svg className="absolute inset-[-1.5px] size-[22px]" viewBox="0 0 22 22" fill="none">
           <motion.path
             d="M6.75 11.25 9.75 14.25 15.25 8.25"
             stroke="currentColor"

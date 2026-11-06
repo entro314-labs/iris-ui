@@ -45,7 +45,7 @@ function toGlyphs(text: string) {
  * jump.
  */
 const frameClass =
-  'relative inline-block box-content -mt-[.5em] -mr-[.5em] -mb-[.5em] -ml-[.2em] pt-[.5em] pr-[.5em] pb-[.5em] pl-[.2em] text-start whitespace-nowrap [mask-image:linear-gradient(90deg,#000_calc(100%_-_.5em),transparent)]'
+  'relative inline-block box-content mt-[-0.5em] mr-[-0.5em] mb-[-0.5em] ml-[-0.2em] pt-[.5em] pr-[.5em] pb-[.5em] pl-[.2em] text-start whitespace-nowrap mask-[linear-gradient(90deg,#000_calc(100%-.5em),transparent)]'
 const measure = (element: HTMLElement) => Number.parseFloat(getComputedStyle(element).width)
 
 export function TextMorph({ children, as = 'span', className, id }: TextMorphProps) {

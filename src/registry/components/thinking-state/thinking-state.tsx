@@ -278,7 +278,7 @@ export default function ThinkingState({
                           ? 'leading-relaxed whitespace-normal text-ink-2'
                           : 'font-medium text-ink',
                         variant === 'Search' &&
-                          "relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-[280ms] after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100",
+                          "relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-280 after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100",
                       )}
                     >
                       {row.primary}

@@ -159,7 +159,7 @@ export function ArcTabsList({
   return (
     <div
       className={cn(
-        'relative z-1 -mb-(--arc-notch) [scrollbar-width:none] overflow-x-auto rounded-t-(--arc-radius) border border-b-0 border-line pb-(--arc-notch) [&::-webkit-scrollbar]:hidden',
+        'relative z-1 -mb-(--arc-notch) scrollbar-none overflow-x-auto rounded-t-(--arc-radius) border border-b-0 border-line pb-(--arc-notch) [&::-webkit-scrollbar]:hidden',
         shape.empty && 'rounded-b-(--arc-radius) border-b',
       )}
     >

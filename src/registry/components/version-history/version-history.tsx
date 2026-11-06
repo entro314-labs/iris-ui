@@ -107,7 +107,7 @@ function actorOf(actor: string) {
   }
 }
 
-const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
 
 function VersionRow({
   version,

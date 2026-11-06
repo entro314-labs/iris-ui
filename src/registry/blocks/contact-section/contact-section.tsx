@@ -823,7 +823,7 @@ function Channels({
       <LayoutGroup id={id}>
         {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- roving tabindex: the selected tab takes focus, and arrow keys bubble up to this list */}
         <div
-          className="grid gap-0.5 @max-[820px]/contact:flex @max-[820px]/contact:[scrollbar-width:none] @max-[820px]/contact:overflow-x-auto @max-[820px]/contact:[&::-webkit-scrollbar]:hidden"
+          className="grid gap-0.5 @max-[820px]/contact:flex @max-[820px]/contact:scrollbar-none @max-[820px]/contact:overflow-x-auto @max-[820px]/contact:[&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-orientation="vertical"
           aria-label="Ways to reach us"
@@ -963,11 +963,11 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
         <div className="grid max-w-[520px] content-start gap-3">
           <h2
             id={`${id}-title`}
-            className="m-0 font-display text-[length:clamp(1.75rem,1rem_+_3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
+            className="m-0 font-display text-[clamp(1.75rem,1rem+3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
           >
             {title ?? copy.title}
           </h2>
-          <p className="m-0 text-base/[1.5] text-pretty text-ink-2">
+          <p className="m-0 text-base/normal text-pretty text-ink-2">
             {description ?? copy.description}
           </p>
           {variant === 'form' && (

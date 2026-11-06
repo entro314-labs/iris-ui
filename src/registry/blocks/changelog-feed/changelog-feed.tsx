@@ -311,7 +311,7 @@ const exampleEntries: Entry[] = [
 ]
 
 /* Layout steps follow the viewport: below 640 px the header stacks and each row puts its date above the text; below 480 px the month bar drops its counts. */
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] tracking-[0]'
+const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] tracking-normal'
 /**
  * Each kind sets the colour of its dot (`--kind`), of its filled filter mark (`--mark`) and of the
  * tick on that mark (`--tick`).
@@ -525,7 +525,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   />
                   <button
                     type="submit"
-                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-ink p-0 text-page transition-transform duration-instant ease-standard outline-none motion-safe:active:[transform:scale(.94)]"
+                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-ink p-0 text-page transition-transform duration-instant ease-standard outline-none motion-safe:active:transform-[scale(.94)]"
                     aria-label="Subscribe to release notes"
                   >
                     <ArrowRight size={14} />
@@ -616,7 +616,7 @@ function EntryMedia({ media }: { media: Media }) {
   if (media.type === 'photo') {
     return (
       <figure className="mt-[18px] max-w-[560px]">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
+        <div className="relative aspect-16/10 overflow-hidden rounded-[16px] bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
           {typeof media.src === 'string' ? (
             <Image
               className={photoImage}
@@ -649,7 +649,7 @@ function EntryMedia({ media }: { media: Media }) {
       <pre
         className={cn(
           mono,
-          'm-0 [scrollbar-width:thin] overflow-x-auto px-4 pt-3.5 pb-4 text-xs/[1.7] [tab-size:2] text-ink',
+          'm-0 scrollbar-thin overflow-x-auto px-4 pt-3.5 pb-4 text-xs/[1.7] tab-2 text-ink',
         )}
       >
         <code>{media.code}</code>
@@ -925,7 +925,7 @@ export function ChangelogFeed({
   return (
     <section
       className={cn(
-        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:[&_*]:[transition-duration:0ms]!',
+        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:**:duration-[0ms]!',
         className,
       )}
       aria-labelledby={`${uid}-title`}
@@ -952,7 +952,7 @@ export function ChangelogFeed({
                 key={kind.id}
                 type="button"
                 className={cn(
-                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:[transform:scale(.97)]',
+                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:transform-[scale(.97)]',
                   kindColors[kind.id],
                 )}
                 data-kind={kind.id}
@@ -1076,7 +1076,7 @@ export function ChangelogFeed({
                 type="button"
                 aria-label={`Jump to ${group.label}`}
                 aria-current={selected ? 'true' : undefined}
-                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-[current=true]:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
+                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-current:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
                 onClick={() => jumpTo(group.key)}
               >
                 {selected && (
@@ -1096,7 +1096,7 @@ export function ChangelogFeed({
       <motion.div
         layoutScroll
         ref={scrollRef}
-        className="relative h-[560px] [scrollbar-width:thin] overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_36px),transparent)] outline-none [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%_-_36px),transparent)] max-[640px]:h-[520px]"
+        className="relative h-[560px] scrollbar-thin overflow-y-auto overscroll-contain mask-[linear-gradient(to_bottom,#000_calc(100%-36px),transparent)] outline-none [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%-36px),transparent)] max-[640px]:h-[520px]"
         onScroll={onScroll}
         tabIndex={0}
         aria-label="Release notes"

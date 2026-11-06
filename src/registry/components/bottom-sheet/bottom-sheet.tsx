@@ -580,7 +580,7 @@ function Sheet({
         <motion.div
           ref={sheetRef}
           className={cn(
-            'group/sheet fixed right-0 -bottom-(--sheet-extension) left-0 z-51 mx-auto flex h-[calc(var(--sheet-max)_*_100dvh_+_var(--sheet-extension))] w-[min(100%,36rem)] flex-col overflow-hidden rounded-t-surface border border-b-0 border-line bg-surface pb-[calc(var(--sheet-extension)_+_env(safe-area-inset-bottom,0px))] font-body tracking-body text-ink shadow-floating will-change-transform outline-none data-[state=closed]:pointer-events-none!',
+            'group/sheet fixed right-0 -bottom-(--sheet-extension) left-0 z-51 mx-auto flex h-[calc(var(--sheet-max)*100dvh+var(--sheet-extension))] w-[min(100%,36rem)] flex-col overflow-hidden rounded-t-surface border border-b-0 border-line bg-surface pb-[calc(var(--sheet-extension)+env(safe-area-inset-bottom,0px))] font-body tracking-body text-ink shadow-floating will-change-transform outline-none data-[state=closed]:pointer-events-none!',
             className,
           )}
           style={style}
@@ -632,7 +632,7 @@ function Sheet({
           <div
             ref={bodyRef}
             className={cn(
-              'min-h-0 flex-auto touch-pan-y [scrollbar-width:thin] overflow-y-auto overscroll-contain px-5 pt-1 pb-6 text-sm leading-body max-sm:px-4',
+              'min-h-0 flex-auto touch-pan-y scrollbar-thin overflow-y-auto overscroll-contain px-5 pt-1 pb-6 text-sm leading-body max-sm:px-4',
               !expanded && 'touch-none overflow-hidden',
             )}
             onWheel={bodyWheel}

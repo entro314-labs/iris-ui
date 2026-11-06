@@ -128,7 +128,7 @@ const itemClass =
    when the exit animation ends, so a no-op keyframe (floating-button-group-tip-exit) times the exit while the transition does
    the visual work. */
 const sideTipClass =
-  'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-4 py-3 font-body text-sm leading-body font-normal tracking-body text-page shadow-raised [--tip-x:-3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=left]:[--tip-x:3px] data-[state$=-open]:starting:opacity-0 data-[state$=-open]:starting:[transform:translateX(var(--tip-x))_scale(.97)] data-[state=closed]:animate-floating-button-group-tip-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:scale(.98)] data-[state=closed]:[transition:opacity_110ms_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:[transform:none] motion-reduce:[transition:opacity_90ms_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_90ms_linear]'
+  'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-4 py-3 font-body text-sm leading-body font-normal tracking-body text-page shadow-raised [--tip-x:-3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=left]:[--tip-x:3px] data-[state$=-open]:starting:opacity-0 data-[state$=-open]:starting:transform-[translateX(var(--tip-x))_scale(.97)] data-[state=closed]:animate-floating-button-group-tip-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[scale(.98)] data-[state=closed]:[transition:opacity_110ms_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_90ms_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_90ms_linear]'
 
 function Phase({ children, reduced }: { children: ReactNode; reduced: boolean }) {
   const present = useIsPresent()
@@ -184,7 +184,7 @@ function ItemBody({
         <Phase key={label} reduced={reduced}>
           {icon ? (
             <span
-              className="inline-flex flex-none [&_svg]:size-4 [&_svg]:[stroke-width:1.75]"
+              className="inline-flex flex-none [&_svg]:size-4 [&_svg]:stroke-[1.75]"
               aria-hidden="true"
             >
               {icon}
@@ -460,7 +460,7 @@ export function FloatingButtonGroup({
           return (
             <hr
               key={item.id ?? `separator-${position}`}
-              className="mx-0.5 h-[calc(var(--fbg-h)*.5)] w-px flex-none self-center rounded-[1px] border-0 bg-(--fbg-rule) group-aria-[orientation=vertical]/fbg:mx-0 group-aria-[orientation=vertical]/fbg:my-0.5 group-aria-[orientation=vertical]/fbg:h-px group-aria-[orientation=vertical]/fbg:w-[calc(var(--fbg-h)*.5)]"
+              className="mx-0.5 h-[calc(var(--fbg-h)*0.5)] w-px flex-none self-center rounded-[1px] border-0 bg-(--fbg-rule) group-aria-[orientation=vertical]/fbg:mx-0 group-aria-[orientation=vertical]/fbg:my-0.5 group-aria-[orientation=vertical]/fbg:h-px group-aria-[orientation=vertical]/fbg:w-[calc(var(--fbg-h)*0.5)]"
               aria-orientation={vertical ? 'horizontal' : 'vertical'}
             />
           )

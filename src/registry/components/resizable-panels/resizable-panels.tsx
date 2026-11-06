@@ -156,7 +156,7 @@ export function ResizablePanels({
   const reduced = useReducedMotion() ?? false
   const startsCollapsed = (config: ResizablePanelProps) =>
     Boolean(config.collapsible && config.defaultCollapsed)
-  // Sizes are flex-grow factors: the default shares before the first interaction, then px. Flex keeps them proportional as the group resizes.
+  // Sizes are grow factors: the default shares before the first interaction, then px. Flex keeps them proportional as the group resizes.
   const [sizes] = useState(() =>
     configs.map((config) => motionValue(startsCollapsed(config) ? 0 : config.defaultSize)),
   )
@@ -561,7 +561,7 @@ export function ResizablePanels({
     )
   }
 
-  // Panes share the width through flex-grow factors, so the layout is right on the server and stays proportional as the group resizes.
+  // Panes share the width through grow factors, so the layout is right on the server and stays proportional as the group resizes.
   // A size container, so each pane's floor can scale with the group when it is too narrow for every minimum (see --panel-min).
   return (
     <div
@@ -707,7 +707,7 @@ interface HandleProps {
 const handle =
   "group/handle relative z-2 flex-[0_0_1px] touch-none outline-none [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard before:absolute before:inset-y-0 before:-inset-x-1.5 before:content-[''] motion-reduce:transition-none"
 const grip =
-  'pointer-events-none absolute top-1/2 left-1/2 h-8 w-1 rounded-full opacity-0 [transform:translate(-50%,-50%)_scaleY(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none'
+  'pointer-events-none absolute top-1/2 left-1/2 h-8 w-1 rounded-full opacity-0 transform-[translate(-50%,-50%)_scaleY(.6)] [transition:opacity_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none'
 /** Once a neighbour is hidden, a tab on the divider points the way it will come back. */
 const restore =
   'pointer-events-none absolute top-1/2 -mt-5 grid h-10 w-[18px] place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-resting transition-[border-color,color] duration-fast ease-standard group-hover/handle:border-line-strong group-hover/handle:text-ink group-focus-visible/handle:border-line-strong group-focus-visible/handle:text-ink motion-reduce:transition-none'
@@ -751,7 +751,7 @@ function Handle({
       className={cn(
         handle,
         active ? 'bg-line-strong' : open ? 'bg-line hover:bg-line-strong' : 'bg-transparent',
-        open ? 'cursor-col-resize' : 'cursor-pointer before:-inset-x-[30px]',
+        open ? 'cursor-col-resize' : 'cursor-pointer before:inset-x-[-30px]',
         mode === 'before' && 'before:left-0',
         mode === 'after' && 'before:right-0',
       )}
@@ -768,10 +768,10 @@ function Handle({
         className={cn(
           grip,
           active
-            ? '[transform:translate(-50%,-50%)_scaleY(1)] bg-ink opacity-100'
+            ? 'transform-[translate(-50%,-50%)_scaleY(1)] bg-ink opacity-100'
             : 'bg-line-strong',
           open &&
-            'group-hover/handle:[transform:translate(-50%,-50%)_scaleY(1)] group-hover/handle:opacity-100 group-focus-visible/handle:[transform:translate(-50%,-50%)_scaleY(1)] group-focus-visible/handle:opacity-100',
+            'group-hover/handle:transform-[translate(-50%,-50%)_scaleY(1)] group-hover/handle:opacity-100 group-focus-visible/handle:transform-[translate(-50%,-50%)_scaleY(1)] group-focus-visible/handle:opacity-100',
         )}
         aria-hidden="true"
       />

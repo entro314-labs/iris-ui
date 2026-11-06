@@ -370,7 +370,7 @@ function RuleMark({ met, delay, reduced }: { met: boolean; delay: number; reduce
       aria-hidden="true"
     >
       <motion.span
-        className="absolute -inset-[1.25px] rounded-[inherit] bg-[color-mix(in_oklab,var(--green)_16%,transparent)]"
+        className="absolute inset-[-1.25px] rounded-[inherit] bg-[color-mix(in_oklab,var(--green)_16%,transparent)]"
         initial={false}
         animate={{ scale: met ? 1 : 0.5, opacity: met ? 1 : 0 }}
         transition={
@@ -386,7 +386,7 @@ function RuleMark({ met, delay, reduced }: { met: boolean; delay: number; reduce
         }
       />
       <svg
-        className="absolute -inset-[1.25px] size-4"
+        className="absolute inset-[-1.25px] size-4"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
@@ -624,7 +624,7 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
           />
           <button
             type="button"
-            className="grid size-[34px] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:[transform:scale(.94)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_100ms_var(--ease-standard)] aria-pressed:text-ink motion-reduce:transition-none motion-reduce:active:[transform:none]"
+            className="grid size-[34px] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:transform-[scale(.94)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_100ms_var(--ease-standard)] aria-pressed:text-ink motion-reduce:transition-none motion-reduce:active:transform-none"
             onClick={toggleReveal}
             aria-label={messages.showPassword}
             aria-pressed={revealed}

@@ -648,7 +648,7 @@ export function Treemap({
                   {index < trail.length - 1 ? (
                     <button
                       type="button"
-                      className="-mx-1 my-0 min-h-8 cursor-pointer rounded-button border-0 bg-transparent px-2 py-0 text-sm leading-body whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:[transform:scale(.97)] motion-reduce:transition-none"
+                      className="-mx-1 my-0 min-h-8 cursor-pointer rounded-button border-0 bg-transparent px-2 py-0 text-sm leading-body whitespace-nowrap text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink active:transform-[scale(.97)] motion-reduce:transition-none"
                       onClick={() => {
                         zoomTo(node.id)
                         setActive(null)
@@ -725,7 +725,7 @@ export function Treemap({
                   focusTop !== null &&
                   top !== null &&
                   focusTop.id !== top.id &&
-                  '[filter:opacity(.5)]',
+                  'filter-[opacity(.5)]',
               )}
               data-branch={isBranch || undefined}
               data-active={active === node.id || undefined}
@@ -772,7 +772,7 @@ export function Treemap({
           ref={tip}
           className={cn(
             'pointer-events-none absolute top-0 left-0 z-50 grid max-w-[min(240px,100%)] min-w-[160px] grid-cols-[minmax(0,1fr)] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-            activeNode ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+            activeNode ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
           aria-hidden="true"

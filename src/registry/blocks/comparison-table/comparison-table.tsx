@@ -50,14 +50,14 @@ const srOnly = 'absolute h-px w-px overflow-hidden whitespace-nowrap [clip:rect(
 /** The included mark: a soft disc with a drawn tick, filled with the control colour in your column. */
 const checkMark = (own?: boolean) =>
   cn(
-    '[&_circle]:fill-[color-mix(in_oklab,var(--ink)_8%,transparent)] [&_path]:fill-none [&_path]:stroke-ink [&_path]:[stroke-width:1.9] [&_path]:[stroke-linecap:round] [&_path]:[stroke-linejoin:round]',
+    '[&_circle]:fill-[color-mix(in_oklab,var(--ink)_8%,transparent)] [&_path]:fill-none [&_path]:stroke-ink [&_path]:stroke-[1.9] [&_path]:[stroke-linecap:round] [&_path]:[stroke-linejoin:round]',
     own && '[&_circle]:fill-control-on [&_path]:stroke-control-glyph',
   )
 const partialMark =
-  '[&_circle]:fill-none [&_circle]:stroke-ink-3 [&_circle]:[stroke-width:1.5] [&_path]:fill-ink-3'
+  '[&_circle]:fill-none [&_circle]:stroke-ink-3 [&_circle]:stroke-[1.5] [&_path]:fill-ink-3'
 const crossMark = 'text-ink-3 opacity-70'
 /** Grid tracks come from `--grid` on the table, which narrows at the container breakpoints. */
-const gridRow = 'grid grid-cols-[var(--grid)]'
+const gridRow = 'grid grid-cols-(--grid)'
 /** Every cell of a body row: a hairline under it and a faint wash while the row is hovered. */
 const rowCell =
   'border-b border-line-soft transition-[background-color] duration-fast ease-standard group-hover/row:bg-[color-mix(in_oklab,var(--ink)_2.5%,transparent)]'
@@ -268,7 +268,7 @@ export function ComparisonTable({
           <div className="grid max-w-[560px] gap-3">
             <h2
               id={`${uid}-title`}
-              className="m-0 font-display text-[length:clamp(var(--text-2xl),1rem_+_3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
+              className="m-0 font-display text-[clamp(var(--text-2xl),1rem+3cqi,var(--text-4xl))] leading-display font-medium tracking-display text-balance"
             >
               {title}
             </h2>
@@ -290,14 +290,14 @@ export function ComparisonTable({
               className="relative h-[22px] w-[38px] flex-none rounded-full bg-control-track transition-[background-color] duration-fast ease-standard group-hover/toggle:peer-not-checked:bg-control-track-hover peer-checked:bg-control-on"
               aria-hidden="true"
             >
-              <span className="absolute top-0.5 left-0.5 size-[18px] rounded-full bg-control-thumb shadow-thumb [transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] group-has-checked/toggle:[transform:translateX(16px)] group-has-checked/toggle:bg-control-thumb-on motion-reduce:transition-none" />
+              <span className="absolute top-0.5 left-0.5 size-[18px] rounded-full bg-control-thumb shadow-thumb [transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] group-has-checked/toggle:transform-[translateX(16px)] group-has-checked/toggle:bg-control-thumb-on motion-reduce:transition-none" />
             </span>
           </label>
         </header>
 
         {narrow && others.length > 1 && (
           <div
-            className="-mx-4 flex [scrollbar-width:none] gap-0.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 flex scrollbar-none gap-0.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
             role="group"
             aria-label={`Compare ${own!.name} with`}
           >
@@ -325,7 +325,7 @@ export function ComparisonTable({
         )}
 
         <div
-          className="relative [scrollbar-width:thin] overscroll-contain"
+          className="relative scrollbar-thin overscroll-contain"
           style={maxHeight !== undefined ? { maxHeight, overflowY: 'auto' } : undefined}
           tabIndex={maxHeight !== undefined ? 0 : undefined}
           aria-label={maxHeight !== undefined ? title : undefined}
@@ -339,7 +339,7 @@ export function ComparisonTable({
           >
             <div
               role="rowgroup"
-              className="sticky top-[var(--sticky-top,0)] z-3 bg-[color-mix(in_oklab,var(--page)_94%,transparent)] [backdrop-filter:blur(14px)_saturate(1.4)]"
+              className="sticky top-(--sticky-top,0) z-3 bg-[color-mix(in_oklab,var(--page)_94%,transparent)] [backdrop-filter:blur(14px)_saturate(1.4)]"
             >
               {header}
             </div>
@@ -448,7 +448,7 @@ export function ComparisonTable({
                 >
                   <span>
                     <svg
-                      className={cn(checkMark(), '[&_path]:[stroke-width:2.2]')}
+                      className={cn(checkMark(), '[&_path]:stroke-[2.2]')}
                       width="16"
                       height="16"
                       viewBox="0 0 22 22"
@@ -493,7 +493,7 @@ export function ComparisonTable({
                         <a
                           className={cn(
                             ctaClass,
-                            '[transition:transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]',
+                            '[transition:transform_var(--duration-instant)_var(--ease-standard)] active:transform-[scale(.97)]',
                           )}
                           href={cta.href}
                         >

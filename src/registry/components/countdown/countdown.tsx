@@ -227,7 +227,7 @@ function Wheel({
   }, [base, delay, digit, position, reduced])
   return (
     <motion.span
-      className="relative -my-(--feather) inline-block overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)_*_1.5),#000_calc(100%_-_var(--feather)_*_1.5),transparent)] py-(--feather) [--feather:.16em]"
+      className="relative -my-(--feather) inline-block overflow-hidden mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)] py-(--feather) [--feather:.16em]"
       initial={{ width: 0, opacity: 0 }}
       animate={{ width: 'auto', opacity: 1 }}
       exit={{ width: 0, opacity: 0 }}
@@ -425,7 +425,7 @@ export function Countdown({
                   'inline-flex items-center gap-[.4em] whitespace-nowrap',
                   compact
                     ? 'text-(length:--text-sm) leading-[1.3] font-medium text-green'
-                    : 'font-display text-[length:clamp(1.75rem,11cqi,var(--text-4xl))] leading-[1.1] font-medium tracking-display',
+                    : 'font-display text-[clamp(1.75rem,11cqi,var(--text-4xl))] leading-[1.1] font-medium tracking-display',
                 )}
                 {...swap}
               >
@@ -439,7 +439,7 @@ export function Countdown({
                   'inline-flex items-start whitespace-nowrap',
                   compact
                     ? 'gap-1.5 text-(length:--text-sm) leading-[1.3] font-medium'
-                    : 'gap-0 font-display text-[length:clamp(1.75rem,12.5cqi,var(--text-5xl))] leading-none font-medium tracking-display',
+                    : 'gap-0 font-display text-[clamp(1.75rem,12.5cqi,var(--text-5xl))] leading-none font-medium tracking-display',
                 )}
                 {...swap}
               >
@@ -449,7 +449,7 @@ export function Countdown({
                   return (
                     <span key={part.unit} className="inline-flex items-start">
                       {!compact && group > 0 && (
-                        <span className="-translate-y-[.06em] px-[.12em] leading-none text-ink-3 opacity-60">
+                        <span className="translate-y-[-0.06em] px-[.12em] leading-none text-ink-3 opacity-60">
                           :
                         </span>
                       )}
@@ -457,7 +457,7 @@ export function Countdown({
                         className={
                           compact
                             ? 'inline-flex items-baseline gap-px'
-                            : 'inline-grid min-w-[min(calc((100cqi_-_1.6em)_/_4),calc(var(--text-xs)_*_4.2))] justify-items-center gap-1.5'
+                            : 'inline-grid min-w-[min(calc((100cqi-1.6em)/4),calc(var(--text-xs)*4.2))] justify-items-center gap-1.5'
                         }
                       >
                         <span

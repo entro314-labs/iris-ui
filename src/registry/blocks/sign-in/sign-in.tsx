@@ -499,7 +499,7 @@ export function SignIn({ demoCode = '123456', onSignIn }: SignInProps) {
                         {suggestion && (
                           <motion.div
                             key="suggestion"
-                            className="overflow-hidden [&_p]:m-0 [&_p]:px-0 [&_p]:pt-2 [&_p]:pb-1 [&_p]:text-xs [&_p]:leading-body [&_p]:[overflow-wrap:anywhere] [&_p]:text-ink-2"
+                            className="overflow-hidden [&_p]:m-0 [&_p]:px-0 [&_p]:pt-2 [&_p]:pb-1 [&_p]:text-xs [&_p]:leading-body [&_p]:wrap-anywhere [&_p]:text-ink-2"
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
@@ -609,7 +609,7 @@ export function SignIn({ demoCode = '123456', onSignIn }: SignInProps) {
                         className="size-full text-[length:inherit]"
                       />
                     </motion.span>
-                    <span className="min-w-0 flex-1 text-sm leading-body [overflow-wrap:anywhere]">
+                    <span className="min-w-0 flex-1 text-sm leading-body wrap-anywhere">
                       {account.email}
                     </span>
                     <Button
@@ -706,7 +706,7 @@ export function SignIn({ demoCode = '123456', onSignIn }: SignInProps) {
                 >
                   <div className="relative mt-0 mr-0 mb-6 -ml-1 size-24">
                     <svg
-                      className="absolute inset-0 size-full [transform:rotate(-90deg)] overflow-visible text-green"
+                      className="absolute inset-0 size-full transform-[rotate(-90deg)] overflow-visible text-green"
                       viewBox="0 0 96 96"
                       aria-hidden="true"
                     >
@@ -759,7 +759,7 @@ export function SignIn({ demoCode = '123456', onSignIn }: SignInProps) {
                     <h2 ref={doneRef} tabIndex={-1}>
                       Welcome back, {account.name.split(' ')[0]}
                     </h2>
-                    <p className="[overflow-wrap:anywhere]">{account.email}</p>
+                    <p className="wrap-anywhere">{account.email}</p>
                   </motion.div>
                   <motion.dl
                     className="mx-0 mt-0 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2"

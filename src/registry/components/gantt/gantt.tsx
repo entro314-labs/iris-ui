@@ -376,7 +376,7 @@ export function Gantt({
                   onPointerEnter={() => setHovered(row.task.id)}
                   onPointerLeave={() => setHovered(null)}
                   className={cn(
-                    'flex h-full w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 text-left text-sm text-ink transition-colors duration-fast ease-standard focus-visible:outline-offset-[-2px] motion-reduce:transition-none',
+                    'flex h-full w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 text-left text-sm text-ink transition-colors duration-fast ease-standard focus-visible:-outline-offset-2 motion-reduce:transition-none',
                     hovered === row.task.id && 'bg-hover/60',
                   )}
                 >
@@ -463,7 +463,7 @@ export function Gantt({
               className="pointer-events-none absolute bottom-0 z-1 w-px bg-accent"
               style={{ left: x(today) + px / 2, top: HEAD - 4 }}
             >
-              <span className="absolute -top-0.5 -left-[3px] size-[7px] rounded-full bg-accent" />
+              <span className="absolute -top-0.5 left-[-3px] size-[7px] rounded-full bg-accent" />
             </div>
           ) : null}
           {markers.map((marker) => (

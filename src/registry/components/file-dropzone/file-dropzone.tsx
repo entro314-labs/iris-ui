@@ -623,7 +623,7 @@ const light =
  * open on hover and spread wider under a file.
  */
 const sheet =
-  "absolute inset-0 grid origin-bottom items-end justify-items-center rounded-[7px] border bg-surface pb-[5px] shadow-[0_1px_2px_oklch(0%_0_0/.05),0_3px_8px_oklch(0%_0_0/.04)] [transform:translate(var(--x),var(--y))_rotate(var(--r))] [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none before:absolute before:top-2 before:left-[7px] before:h-0.5 before:w-4 before:rounded-[2px] before:bg-current before:opacity-30 before:content-[''] after:absolute after:top-[13px] after:left-[7px] after:h-0.5 after:w-[11px] after:rounded-[2px] after:bg-current after:opacity-30 after:content-['']"
+  "absolute inset-0 grid origin-bottom items-end justify-items-center rounded-[7px] border bg-surface pb-[5px] shadow-[0_1px_2px_oklch(0%_0_0/.05),0_3px_8px_oklch(0%_0_0/.04)] transform-[translate(var(--x),var(--y))_rotate(var(--r))] [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none before:absolute before:top-2 before:left-[7px] before:h-0.5 before:w-4 before:rounded-[2px] before:bg-current before:opacity-30 before:content-[''] after:absolute after:top-[13px] after:left-[7px] after:h-0.5 after:w-[11px] after:rounded-[2px] after:bg-current after:opacity-30 after:content-['']"
 
 export function FileDropzone({
   accept,
@@ -1083,7 +1083,7 @@ export function FileDropzone({
             className={cn(
               'fill-none stroke-1 [transition:stroke_var(--duration-fast)_var(--ease-standard),stroke-dasharray_var(--duration-standard)_var(--ease-standard),stroke-dashoffset_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none pointer-fine:group-has-[[data-trigger]:hover]/zone:stroke-ink-3',
               dragging
-                ? 'stroke-[color:color-mix(in_oklab,var(--accent)_40%,var(--line))] [stroke-dasharray:7_0] [stroke-dashoffset:1.75]'
+                ? 'stroke-[color-mix(in_oklab,var(--accent)_40%,var(--line))] [stroke-dasharray:7_0] [stroke-dashoffset:1.75]'
                 : 'stroke-line-strong [stroke-dasharray:3.5_3.5] [stroke-dashoffset:0]',
             )}
             width="100%"
@@ -1159,7 +1159,7 @@ export function FileDropzone({
                     <ArrowUp
                       className={cn(
                         'transition-transform duration-spring ease-spring motion-reduce:transition-none',
-                        dragging && '-translate-y-[3px]',
+                        dragging && 'translate-y-[-3px]',
                       )}
                       size={14}
                       strokeWidth={2}

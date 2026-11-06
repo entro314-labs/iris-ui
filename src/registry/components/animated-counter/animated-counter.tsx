@@ -179,7 +179,7 @@ function Column({
   }, [armed, delay, digit, direction, position, reduceMotion])
   return (
     <motion.span
-      className="relative my-[calc(var(--feather)*-1)] inline-block overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%_-_var(--feather)*1.5),transparent)] py-(--feather) [--feather:.16em]"
+      className="relative -my-(--feather) inline-block overflow-hidden mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)] py-(--feather) [--feather:.16em]"
       {...presence}
       transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}
     >

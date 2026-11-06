@@ -382,7 +382,7 @@ export function NotificationCenter({
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
-          className="z-90 flex max-h-[min(590px,calc(100vh_-_24px))] w-[min(424px,calc(100vw_-_24px))] origin-(--radix-popover-content-transform-origin) flex-col overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink shadow-floating [--panel-x:0px] [--panel-y:-6px] data-[side=left]:[--panel-x:6px] data-[side=left]:[--panel-y:0px] data-[side=right]:[--panel-x:-6px] data-[side=right]:[--panel-y:0px] data-[side=top]:[--panel-y:6px] data-[state=closed]:animate-notification-center-panel-close data-[state=open]:animate-notification-center-panel-open motion-reduce:data-state:animate-none"
+          className="z-90 flex max-h-[min(590px,calc(100vh-24px))] w-[min(424px,calc(100vw-24px))] origin-(--radix-popover-content-transform-origin) flex-col overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink shadow-floating [--panel-x:0px] [--panel-y:-6px] data-[side=left]:[--panel-x:6px] data-[side=left]:[--panel-y:0px] data-[side=right]:[--panel-x:-6px] data-[side=right]:[--panel-y:0px] data-[side=top]:[--panel-y:6px] data-[state=closed]:animate-notification-center-panel-close data-[state=open]:animate-notification-center-panel-open motion-reduce:data-state:animate-none"
           align="center"
           side="bottom"
           sideOffset={12}
@@ -485,7 +485,7 @@ export function NotificationCenter({
 
           {/* Rows collapse their own height on the way out, so the list and the panel close the gap together. */}
           <div
-            className="min-h-0 [scrollbar-width:none] overflow-y-auto overscroll-contain px-[11px] pt-[9px] pb-2.5 max-[380px]:px-[5px] max-[380px]:py-2 [&::-webkit-scrollbar]:hidden"
+            className="min-h-0 scrollbar-none overflow-y-auto overscroll-contain px-[11px] pt-[9px] pb-2.5 max-[380px]:px-[5px] max-[380px]:py-2 [&::-webkit-scrollbar]:hidden"
             role="list"
             aria-label={view === 'all' ? 'All notifications' : 'Unread notifications'}
           >
@@ -519,7 +519,7 @@ export function NotificationCenter({
                 >
                   <article
                     className={cn(
-                      'relative animate-notification-center-item-in rounded-[calc(var(--radius-panel)_-_12px)] p-2.5 transition-[background] duration-fast ease-standard hover:bg-hover motion-reduce:animate-none motion-reduce:transition-none max-[380px]:px-[7px]',
+                      'relative animate-notification-center-item-in rounded-[calc(var(--radius-panel)-12px)] p-2.5 transition-[background] duration-fast ease-standard hover:bg-hover motion-reduce:animate-none motion-reduce:transition-none max-[380px]:px-[7px]',
                       expandedId === item.id && 'bg-hover',
                     )}
                     style={{ '--index': Math.min(index, 7) } as CSSProperties}

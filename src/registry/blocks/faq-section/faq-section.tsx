@@ -275,7 +275,7 @@ function Question({
             className={cn(
               'flex-none [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
               open
-                ? '[transform:rotate(45deg)] text-ink'
+                ? 'transform-[rotate(45deg)] text-ink'
                 : 'text-ink-3 group-hover/trigger:text-ink',
             )}
             size={18}
@@ -329,7 +329,7 @@ function Question({
 
 /** The way to reach a person: a quiet card whose arrow leans forward on hover. */
 const contactClass =
-  'group/contact flex w-full cursor-pointer items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-5 py-4 text-left text-ink no-underline [-webkit-tap-highlight-color:transparent] [transition:transform_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover active:[transform:scale(.99)] motion-reduce:transition-none motion-reduce:active:[transform:none]'
+  'group/contact flex w-full cursor-pointer items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-5 py-4 text-left text-ink no-underline [-webkit-tap-highlight-color:transparent] [transition:transform_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover active:transform-[scale(.99)] motion-reduce:transition-none motion-reduce:active:transform-none'
 
 function Contact({ contact }: { contact: NonNullable<FaqSectionProps['contact']> }) {
   const inner = (
@@ -489,7 +489,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
             {heading}
             <LayoutGroup id={`${id}-rail`}>
               <div
-                className="grid gap-0.5 @max-[760px]/faq:flex @max-[760px]/faq:[scrollbar-width:none] @max-[760px]/faq:overflow-x-auto @max-[760px]/faq:[&::-webkit-scrollbar]:hidden"
+                className="grid gap-0.5 @max-[760px]/faq:flex @max-[760px]/faq:scrollbar-none @max-[760px]/faq:overflow-x-auto @max-[760px]/faq:[&::-webkit-scrollbar]:hidden"
                 role="group"
                 aria-label="Question topics"
               >
@@ -600,7 +600,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
                 </p>
                 <button
                   type="button"
-                  className="h-control-sm cursor-pointer rounded-button border border-line bg-surface px-4 text-sm/[inherit] font-medium text-ink transition-transform duration-fast ease-standard active:[transform:scale(.97)] motion-reduce:transition-none motion-reduce:active:[transform:none]"
+                  className="h-control-sm cursor-pointer rounded-button border border-line bg-surface px-4 text-sm/[inherit] font-medium text-ink transition-transform duration-fast ease-standard active:transform-[scale(.97)] motion-reduce:transition-none motion-reduce:active:transform-none"
                   onClick={() => setQuery('')}
                 >
                   Clear search

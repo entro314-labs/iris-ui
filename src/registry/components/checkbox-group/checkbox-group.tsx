@@ -94,7 +94,7 @@ export function CheckboxGroup({
       ) : null}
       <div className="mt-1.5 grid [--inset:calc((var(--control-height-md)-18px)/2)]">
         {selectAll ? (
-          <div className="mb-0.5 border-b border-line-soft pb-0.5 [&>*]:-ml-(--inset)">
+          <div className="mb-0.5 border-b border-line-soft pb-0.5 *:-ml-(--inset)">
             <Checkbox
               label={typeof selectAll === 'string' ? selectAll : 'Select all'}
               checked={parent}

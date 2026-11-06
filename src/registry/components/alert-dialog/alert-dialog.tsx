@@ -168,7 +168,7 @@ export function AlertDialog({
               onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
             >
               <motion.div
-                className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh_-_var(--space-8))] w-[min(calc(100vw_-_var(--space-8)),400px)] overflow-auto rounded-surface border border-line bg-surface p-6 text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!"
+                className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),400px)] overflow-auto rounded-surface border border-line bg-surface p-6 text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!"
                 initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={
@@ -199,7 +199,7 @@ export function AlertDialog({
                     {glyph}
                   </span>
                 ) : null}
-                <DialogPrimitive.Title className="m-0 font-body text-lg leading-body font-medium tracking-body text-balance [overflow-wrap:anywhere]">
+                <DialogPrimitive.Title className="m-0 font-body text-lg leading-body font-medium tracking-body text-balance wrap-anywhere">
                   {title}
                 </DialogPrimitive.Title>
                 {description ? (
@@ -213,7 +213,7 @@ export function AlertDialog({
                     {error}
                   </p>
                 ) : null}
-                <div className="mt-6 flex flex-wrap justify-end gap-2 max-[420px]:flex-col-reverse max-[420px]:[&>*]:w-full">
+                <div className="mt-6 flex flex-wrap justify-end gap-2 max-[420px]:flex-col-reverse max-[420px]:*:w-full">
                   <Button ref={cancelRef} variant="secondary" disabled={busy} onClick={cancel}>
                     {cancelLabel}
                   </Button>

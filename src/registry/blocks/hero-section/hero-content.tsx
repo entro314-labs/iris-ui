@@ -219,7 +219,7 @@ export function HeroContent({
             <motion.h1
               variants={item}
               className={cn(
-                'text-[length:clamp(2.25rem,1.3rem+4.4cqi,4.5rem)]',
+                'text-[clamp(2.25rem,1.3rem+4.4cqi,4.5rem)]',
                 heroTitle,
                 'max-w-[16ch]',
               )}

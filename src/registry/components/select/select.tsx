@@ -126,7 +126,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             <SelectPrimitive.Value placeholder={placeholder} />
           </span>
           <span
-            className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] [&>[data-placeholder]]:text-ink-3 [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0 [&>span]:truncate"
+            className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] *:data-placeholder:text-ink-3 [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0 [&>span]:truncate"
             aria-hidden="true"
           >
             <AnimatePresence initial={false} custom={direction}>
@@ -143,14 +143,14 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               </motion.span>
             </AnimatePresence>
           </span>
-          <SelectPrimitive.Icon className="inline-flex flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-data-[state=open]/select:[transform:rotate(180deg)] motion-reduce:transition-none">
+          <SelectPrimitive.Icon className="inline-flex flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-data-[state=open]/select:transform-[rotate(180deg)] motion-reduce:transition-none">
             <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
         <SelectPrimitive.Portal>
           {/* Radix holds the animation until the menu is positioned, so it always grows from the trigger edge. */}
           <SelectPrimitive.Content
-            className="z-1000 box-border max-h-[min(320px,var(--radix-select-content-available-height))] w-(--radix-select-trigger-width) max-w-[min(24rem,calc(100vw_-_20px))] min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-select-in overflow-hidden rounded-[calc(var(--radius-control)_+_2px)] border border-line bg-surface p-1.5 text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-[side=left]:[--menu-x:6px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-6px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:6px] data-[state=closed]:animate-select-out motion-reduce:animate-select-fade-in motion-reduce:data-[state=closed]:animate-select-fade-out"
+            className="z-1000 box-border max-h-[min(320px,var(--radix-select-content-available-height))] w-(--radix-select-trigger-width) max-w-[min(24rem,calc(100vw-20px))] min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-select-in overflow-hidden rounded-[calc(var(--radius-control)+2px)] border border-line bg-surface p-1.5 text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-[side=left]:[--menu-x:6px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-6px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:6px] data-[state=closed]:animate-select-out motion-reduce:animate-select-fade-in motion-reduce:data-[state=closed]:animate-select-fade-out"
             position="popper"
             sideOffset={4}
             collisionPadding={12}
@@ -165,7 +165,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="relative flex min-h-9 cursor-default items-center rounded-[calc(var(--radius-control)_-_4px)] pr-[34px] pl-[11px] text-sm/[inherit] text-ink transition-[background-color,color] duration-instant ease-standard outline-none select-none data-disabled:opacity-45 data-highlighted:bg-hover motion-reduce:transition-none"
+                  className="relative flex min-h-9 cursor-default items-center rounded-[calc(var(--radius-control)-4px)] pr-[34px] pl-[11px] text-sm/[inherit] text-ink transition-[background-color,color] duration-instant ease-standard outline-none select-none data-disabled:opacity-45 data-highlighted:bg-hover motion-reduce:transition-none"
                 >
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className="absolute right-2.5 inline-flex animate-select-indicator-in items-center text-ink motion-reduce:animate-none">

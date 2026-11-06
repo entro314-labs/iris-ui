@@ -219,7 +219,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
       aria-disabled={disabled || undefined}
       aria-required={required || undefined}
       className={cn(
-        'relative grid gap-[10px] font-body text-sm leading-body tracking-body text-ink [&_*]:box-border',
+        'relative grid gap-[10px] font-body text-sm leading-body tracking-body text-ink **:box-border',
         grid
           ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-column,180px)),1fr))]'
           : 'grid-cols-[minmax(0,1fr)] gap-2',

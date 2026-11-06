@@ -175,14 +175,14 @@ const triggerClass =
 /* One mark, three shapes: solid for available, a bar for busy, a ring for away. Colour and shape change together, so status
    never rests on colour alone. The hole and the bar are cut in the surface colour the dot sits on (--presence-surface). */
 const dotClass =
-  "relative inline-block size-(--dot-size,10px) flex-none rounded-full bg-(--dot-color) [--dot-color:var(--green)] [transition:background-color_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] before:absolute before:inset-0 before:m-auto before:size-[46%] before:rounded-full before:bg-(--presence-surface,var(--surface)) before:[transform:scale(0)] before:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] before:content-[''] after:absolute after:inset-0 after:m-auto after:h-[22%] after:min-h-[1.5px] after:w-[58%] after:rounded-[1px] after:bg-(--presence-surface,var(--surface)) after:[transform:scaleX(0)] after:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] after:content-[''] data-[status=away]:[--dot-color:var(--orange)] data-[status=away]:before:[transform:scale(1)] data-[status=busy]:[--dot-color:var(--red)] data-[status=busy]:after:[transform:scaleX(1)] data-[status=offline]:[--dot-color:var(--ink-3)] data-[status=offline]:before:[transform:scale(1)] motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:after:transition-none"
+  "relative inline-block size-(--dot-size,10px) flex-none rounded-full bg-(--dot-color) [--dot-color:var(--green)] [transition:background-color_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] before:absolute before:inset-0 before:m-auto before:size-[46%] before:rounded-full before:bg-(--presence-surface,var(--surface)) before:transform-[scale(0)] before:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] before:content-[''] after:absolute after:inset-0 after:m-auto after:h-[22%] after:min-h-[1.5px] after:w-[58%] after:rounded-[1px] after:bg-(--presence-surface,var(--surface)) after:transform-[scaleX(0)] after:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] after:content-[''] data-[status=away]:[--dot-color:var(--orange)] data-[status=away]:before:transform-[scale(1)] data-[status=busy]:[--dot-color:var(--red)] data-[status=busy]:after:transform-[scaleX(1)] data-[status=offline]:[--dot-color:var(--ink-3)] data-[status=offline]:before:transform-[scale(1)] motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:after:transition-none"
 const portraitClass =
   'block size-full rounded-full bg-hover object-cover object-[50%_15%] outline -outline-offset-1 outline-[color-mix(in_oklab,var(--ink)_9%,transparent)] select-none'
 /* Inside the bottom sheet (aria-modal) rows grow and text steps up to the base size. */
 const iconClass =
   'inline-grid w-4 flex-none place-items-center text-ink-2 transition-[color] duration-fast ease-standard group-focus/item:text-ink motion-reduce:transition-none'
 const itemClass =
-  'group/item relative m-0 box-border flex h-(--menu-row) w-full cursor-pointer items-center gap-2.5 rounded-[6px] border-0 bg-transparent px-2 text-left text-[13px] text-ink outline-none select-none [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard group-aria-[modal=true]/panel:text-base group-aria-[modal=true]/panel:leading-[inherit] motion-reduce:transition-none [@media(hover:none)]:active:bg-hover'
+  'group/item relative m-0 box-border flex h-(--menu-row) w-full cursor-pointer items-center gap-2.5 rounded-[6px] border-0 bg-transparent px-2 text-left text-[13px] text-ink outline-none select-none [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard group-aria-modal/panel:text-base group-aria-modal/panel:leading-[inherit] motion-reduce:transition-none [@media(hover:none)]:active:bg-hover'
 const separatorClass =
   '-mx-(--menu-inset) border-0 my-(--menu-inset) h-[.5px] bg-(--menu-line) [@media(max-resolution:1dppx)]:h-px [@media(max-resolution:1dppx)]:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)]'
 /* The panel scales out of the avatar it belongs to; the component sets the origin once it is placed. */
@@ -221,7 +221,7 @@ function Portrait({ user }: { user: UserMenuUser }) {
       <span
         className={cn(
           portraitClass,
-          'grid place-items-center text-[length:calc(var(--face-size)*.36)] leading-none font-medium text-ink-2',
+          'grid place-items-center text-[calc(var(--face-size)*0.36)] leading-none font-medium text-ink-2',
         )}
       >
         {initials}
@@ -303,7 +303,7 @@ function Rise({ text, reduced }: { text: string; reduced: boolean }) {
 function Keys({ keys }: { keys: string[] }) {
   return (
     <kbd
-      className="ml-auto inline-flex flex-none items-center gap-px font-body text-xs leading-[inherit] tracking-normal text-ink-3 tabular-nums opacity-80 group-aria-[modal=true]/panel:hidden"
+      className="ml-auto inline-flex flex-none items-center gap-px font-body text-xs leading-[inherit] tracking-normal text-ink-3 tabular-nums opacity-80 group-aria-modal/panel:hidden"
       aria-hidden="true"
     >
       {keys.map((key, index) => (
@@ -343,7 +343,7 @@ function Segmented<T extends string>({
   )
   return (
     <motion.div
-      className="relative flex h-9 items-center gap-2.5 pr-1 pl-2 group-aria-[modal=true]/panel:h-13"
+      className="relative flex h-9 items-center gap-2.5 pr-1 pl-2 group-aria-modal/panel:h-13"
       data-stop="group"
       data-label={label}
       variants={variants}
@@ -352,20 +352,20 @@ function Segmented<T extends string>({
         {icon}
       </span>
       <span
-        className="flex-1 text-[13px] text-ink group-aria-[modal=true]/panel:text-base group-aria-[modal=true]/panel:leading-[inherit]"
+        className="flex-1 text-[13px] text-ink group-aria-modal/panel:text-base group-aria-modal/panel:leading-[inherit]"
         aria-hidden="true"
       >
         {label}
       </span>
       <div
-        className="relative isolate inline-grid h-[26px] flex-none auto-cols-(--segment) grid-flow-col rounded-button bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] p-0.5 [--segment:28px] group-aria-[modal=true]/panel:h-[34px] group-aria-[modal=true]/panel:[--segment:40px]"
+        className="relative isolate inline-grid h-[26px] flex-none auto-cols-(--segment) grid-flow-col rounded-button bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] p-0.5 [--segment:28px] group-aria-modal/panel:h-[34px] group-aria-modal/panel:[--segment:40px]"
         role="group"
         aria-label={label}
         style={{ '--index': index, '--count': options.length } as CSSProperties}
       >
         {/* The thumb slides under the icons; the group owns the stacking context. */}
         <span
-          className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) [transform:translateX(calc(var(--index)*100%))] rounded-button bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none"
+          className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) transform-[translateX(calc(var(--index)*100%))] rounded-button bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none"
           aria-hidden="true"
         />
         {options.map((option) => (
@@ -742,14 +742,14 @@ export function UserMenu({
   const content = (
     <>
       <motion.div
-        className="flex items-center gap-2.5 p-2 group-aria-[modal=true]/panel:px-2 group-aria-[modal=true]/panel:pt-1 group-aria-[modal=true]/panel:pb-3"
+        className="flex items-center gap-2.5 p-2 group-aria-modal/panel:px-2 group-aria-modal/panel:pt-1 group-aria-modal/panel:pb-3"
         variants={row}
       >
         <Face user={user} status={showStatus ? status : undefined} size="md" />
         <div className="grid min-w-0 flex-1 gap-0.5">
           {/* The name keeps its room; a long plan or role shrinks and truncates first. */}
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="min-w-0 flex-[0_1_auto] overflow-hidden text-[13px] leading-[1.25] font-medium tracking-[-.012em] text-ellipsis whitespace-nowrap text-ink">
+            <span className="min-w-0 flex-[0_1_auto] overflow-hidden text-[13px] leading-tight font-medium tracking-[-.012em] text-ellipsis whitespace-nowrap text-ink">
               {user.name}
             </span>
             {user.plan && (
@@ -962,7 +962,7 @@ export function UserMenu({
               {user.name}
             </span>
             <ChevronDown
-              className="-ml-0.5 flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-hover/trig:text-ink group-data-[state=open]/trig:[transform:rotate(180deg)] group-data-[state=open]/trig:text-ink motion-reduce:transition-none max-sm:hidden"
+              className="-ml-0.5 flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-hover/trig:text-ink group-data-[state=open]/trig:transform-[rotate(180deg)] group-data-[state=open]/trig:text-ink motion-reduce:transition-none max-sm:hidden"
               size={16}
               strokeWidth={1.75}
               aria-hidden="true"

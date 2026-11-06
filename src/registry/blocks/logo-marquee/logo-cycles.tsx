@@ -252,7 +252,7 @@ export function LogoSwap({ items, columns = 4, paused, className }: LogoCyclePro
           // The bleed holds the feathered edge, so logos at rest are never dimmed.
           <div
             key={slot}
-            className="-my-3 grid h-20 min-w-0 grid-cols-1 grid-rows-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_15%,#000_85%,transparent)] py-3"
+            className="-my-3 grid h-20 min-w-0 grid-cols-1 grid-rows-1 overflow-hidden mask-[linear-gradient(to_bottom,transparent,#000_15%,#000_85%,transparent)] py-3"
           >
             <AnimatePresence initial={false}>
               <motion.div

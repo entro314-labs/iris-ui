@@ -151,11 +151,11 @@ export function TabsList({
   // The viewport fades out under the edge it can still scroll toward.
   const mask =
     edges.left && edges.right
-      ? '[mask-image:linear-gradient(to_right,transparent,black_35px,black_calc(100%_-_35px),transparent)]'
+      ? 'mask-[linear-gradient(to_right,transparent,black_35px,black_calc(100%-35px),transparent)]'
       : edges.left
-        ? '[mask-image:linear-gradient(to_right,transparent,black_35px,black)]'
+        ? 'mask-[linear-gradient(to_right,transparent,black_35px,black)]'
         : edges.right
-          ? '[mask-image:linear-gradient(to_right,black,black_calc(100%_-_35px),transparent)]'
+          ? 'mask-[linear-gradient(to_right,black,black_calc(100%-35px),transparent)]'
           : undefined
   const scrollTabs = (direction: number) =>
     viewport.current?.scrollBy({
@@ -185,7 +185,7 @@ export function TabsList({
         ref={viewport}
         layoutScroll
         className={cn(
-          'min-w-0 [scrollbar-width:none] overflow-x-auto rounded-[inherit] [&::-webkit-scrollbar]:hidden',
+          'min-w-0 scrollbar-none overflow-x-auto rounded-[inherit] [&::-webkit-scrollbar]:hidden',
           mask,
         )}
         onFocusCapture={(event) => {
@@ -235,7 +235,7 @@ export function TabsTrigger({
         focusFromPointer(event)
       }}
       className={cn(
-        'relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none',
+        'relative inline-grid min-h-control-sm min-w-22 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none',
         className,
       )}
     >

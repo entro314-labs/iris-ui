@@ -531,7 +531,7 @@ export function InlineEdit({
   const fieldProps = {
     className: cn(
       'absolute top-0 left-0 z-2 m-0 box-border size-full resize-none overflow-hidden rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left indent-0 leading-(--leading) normal-case caret-ink outline-none [-webkit-tap-highlight-color:transparent] [word-spacing:inherit] placeholder:text-ink-3 placeholder:opacity-100 focus-visible:outline-none',
-      multiline && '[overflow-wrap:break-word] whitespace-pre-wrap',
+      multiline && 'wrap-break-word whitespace-pre-wrap',
     ),
     value: draft,
     onChange,
@@ -550,7 +550,7 @@ export function InlineEdit({
     <div
       ref={root}
       className={cn(
-        'relative ms-[calc(-1*(var(--pad-x)+1px))] grid min-w-0 font-body tracking-body [--pad-x:8px]',
+        'relative -ms-[(var(--pad-x)+1px)] grid min-w-0 font-body tracking-body [--pad-x:8px]',
         variant === 'title'
           ? '[--leading:round(var(--text-xl)*1.3,2px)] [--pad-y:3px]'
           : '[--leading:round(var(--text-sm)*1.5,1px)] [--pad-y:5px]',
@@ -614,7 +614,7 @@ export function InlineEdit({
                   className={cn(
                     'block',
                     multiline
-                      ? 'overflow-visible [overflow-wrap:break-word] whitespace-pre-wrap'
+                      ? 'overflow-visible wrap-break-word whitespace-pre-wrap'
                       : 'overflow-hidden text-ellipsis whitespace-pre',
                   )}
                   custom={layer.direction}

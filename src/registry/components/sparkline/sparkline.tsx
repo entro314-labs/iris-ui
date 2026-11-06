@@ -598,7 +598,7 @@ export function Sparkline({
             />
           )}
           <line
-            className="stroke-line [stroke-width:1]"
+            className="stroke-line stroke-1"
             x1="0"
             y1={box.h - 0.5}
             x2={box.w}
@@ -606,7 +606,7 @@ export function Sparkline({
           />
           {/* While scrubbing, the stretch after the cursor dims, as if the later points have not happened yet. */}
           <motion.path
-            className="fill-none stroke-line-strong [stroke-width:2.5] [stroke-linecap:round] [stroke-linejoin:round]"
+            className="fill-none stroke-line-strong stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round]"
             d={trail}
             clipPath={`url(#${uid}-dim)`}
             initial={false}
@@ -615,7 +615,7 @@ export function Sparkline({
           />
           <motion.polyline
             className={cn(
-              'fill-none [stroke-width:2.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
+              'fill-none stroke-[2.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
               toneStroke[tone],
             )}
             points={line}
@@ -623,7 +623,7 @@ export function Sparkline({
             style={{ pathLength: drawn, opacity: lineOpacity }}
           />
           <motion.line
-            className="stroke-line-strong [stroke-width:1]"
+            className="stroke-line-strong stroke-1"
             x1={cursorX}
             x2={cursorX}
             y1={0}

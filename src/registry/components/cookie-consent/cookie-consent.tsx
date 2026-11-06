@@ -613,7 +613,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                         {labels.message}
                         {policyLink ? <> {policyLink}</> : null}
                       </p>
-                      <div className="flex flex-none items-center gap-1.5 group-data-stack/inner:grid group-data-stack/inner:grid-cols-[auto_1fr_1fr] group-data-stack/inner:@max-[300px]:grid-cols-2 group-data-stack/inner:@max-[300px]:[&>:first-child]:order-1 group-data-stack/inner:@max-[300px]:[&>:first-child]:col-span-full">
+                      <div className="flex flex-none items-center gap-1.5 group-data-stack/inner:grid group-data-stack/inner:grid-cols-[auto_1fr_1fr] group-data-stack/inner:@max-[300px]:grid-cols-2 group-data-stack/inner:@max-[300px]:*:first:order-1 group-data-stack/inner:@max-[300px]:*:first:col-span-full">
                         <Button
                           size="sm"
                           variant="ghost"
@@ -674,7 +674,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                       {labels.preferencesDescription}
                       {policyLink ? <> {policyLink}</> : null}
                     </p>
-                    <ul className="-mx-1.5 my-0 grid max-h-[var(--cookie-consent-list-max,min(46vh,300px))] [scrollbar-width:thin] list-none overflow-y-auto overscroll-contain p-0">
+                    <ul className="-mx-1.5 my-0 grid max-h-(--cookie-consent-list-max,min(46vh,300px)) scrollbar-thin list-none overflow-y-auto overscroll-contain p-0">
                       {categories.map((category) => {
                         const switchId = `${uid}-${category.id}`,
                           hintId = `${switchId}-hint`
@@ -686,7 +686,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                             <div className="grid min-w-0 gap-0.5">
                               <label
                                 htmlFor={category.required ? undefined : switchId}
-                                className="text-(length:--text-sm) leading-body font-medium text-ink [&[for]]:cursor-pointer"
+                                className="text-(length:--text-sm) leading-body font-medium text-ink [[for]]:cursor-pointer"
                               >
                                 {category.label}
                               </label>

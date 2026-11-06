@@ -306,12 +306,12 @@ export interface ShortcutKbdProps extends HTMLAttributes<HTMLElement> {
  * shadow. Held, it drops a pixel and takes the accent.
  */
 const kbdBase =
-  'box-border inline-grid place-items-center rounded-control border border-b-2 border-line-strong bg-surface pt-0 pb-px font-body text-xs leading-none font-medium tracking-[0] whitespace-nowrap text-ink tabular-nums [transition:translate_var(--duration-spring)_var(--ease-spring),border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-bottom-width_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0'
+  'box-border inline-grid place-items-center rounded-control border border-b-2 border-line-strong bg-surface pt-0 pb-px font-body text-xs leading-none font-medium tracking-normal whitespace-nowrap text-ink tabular-nums [transition:translate_var(--duration-spring)_var(--ease-spring),border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-bottom-width_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0'
 const kbdPressed =
-  'translate-y-px border-b border-[color:color-mix(in_oklab,var(--accent)_55%,var(--line-strong))] bg-accent-tint text-accent-ink [transition-duration:90ms] motion-reduce:translate-none motion-reduce:duration-0'
+  'translate-y-px border-b border-[color-mix(in_oklab,var(--accent)_55%,var(--line-strong))] bg-accent-tint text-accent-ink duration-90 motion-reduce:translate-none motion-reduce:duration-0'
 /** Classes for a cap that warns, such as a combination that is already taken. */
 const kbdWarning =
-  'border-[color:color-mix(in_oklab,var(--orange)_55%,var(--line-strong))] bg-[color:color-mix(in_oklab,var(--orange)_12%,var(--surface))] text-ink'
+  'border-[color-mix(in_oklab,var(--orange)_55%,var(--line-strong))] bg-[color-mix(in_oklab,var(--orange)_12%,var(--surface))] text-ink'
 
 /** A key cap. Use it inline in copy, in menus, or through `ShortcutKeys` for a whole combination. */
 export const ShortcutKbd = forwardRef<HTMLElement, ShortcutKbdProps>(function ShortcutKbd(

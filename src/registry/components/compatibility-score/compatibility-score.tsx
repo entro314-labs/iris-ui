@@ -226,7 +226,7 @@ export function CompatibilityScore({
               {explainLabel}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-[min(20rem,calc(100vw_-_20px))] p-0">
+          <PopoverContent align="end" className="w-[min(20rem,calc(100vw-20px))] p-0">
             <div className="grid gap-1 px-4 pt-3.5 pb-3">
               <strong className="text-sm leading-body font-medium">
                 How the score is weighted
@@ -282,14 +282,14 @@ export function CompatibilityScore({
             focusable="false"
           >
             <circle
-              className="fill-none stroke-[color-mix(in_oklab,var(--compat-color)_13%,transparent)] [stroke-width:8]"
+              className="fill-none stroke-[color-mix(in_oklab,var(--compat-color)_13%,transparent)] stroke-8"
               cx="50"
               cy="50"
               r={RADIUS}
             />
             <motion.circle
               className={cn(
-                'fill-none stroke-(color:--compat-color) [stroke-width:8] [stroke-linecap:round] motion-reduce:opacity-100! motion-reduce:[stroke-dashoffset:var(--compatibility-score-offset)]!',
+                'fill-none stroke-(--compat-color) stroke-8 [stroke-linecap:round] motion-reduce:opacity-100! motion-reduce:[stroke-dashoffset:var(--compatibility-score-offset)]!',
                 pending,
               )}
               style={arcVars}
@@ -316,10 +316,10 @@ export function CompatibilityScore({
           >
             <span className="inline-flex items-baseline font-display text-(length:--text-3xl) leading-none font-medium tracking-display tabular-nums">
               {score}
-              <span className="ml-px font-body text-[.5em] tracking-[0] text-ink-2">%</span>
+              <span className="ml-px font-body text-[.5em] tracking-normal text-ink-2">%</span>
             </span>
             {band && (
-              <span className="text-(length:--text-xs) leading-[1.4] font-medium text-(color:--compat-text)">
+              <span className="text-(length:--text-xs) leading-[1.4] font-medium text-(--compat-text)">
                 {band.label}
               </span>
             )}

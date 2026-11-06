@@ -96,7 +96,7 @@ const MENU = 'button-group-menu'
    segments instead of each one lighting up; the dividers beside it step aside so it reads as one shape. The group sets the
    --bg-* variables its parts read. */
 const groupBase =
-  'group/bg relative isolate inline-flex max-w-full items-stretch overflow-x-auto overscroll-x-contain rounded-(--bg-radius) border border-line bg-surface align-middle text-ink [scrollbar-width:none] aria-disabled:opacity-52 [&::-webkit-scrollbar]:hidden [--bg-divider-inset:11px] [--bg-divider:var(--line)] [--focus-outline-offset:-2px] [--bg-gap:var(--space-2)] [--bg-h:var(--control-height-md)] [--bg-highlight-pressed:color-mix(in_oklab,var(--hover),var(--line-strong)_30%)] [--bg-highlight:var(--hover)] [--bg-inset:3px] [--bg-muted-ink:var(--ink-2)] [--bg-pad-x:14px] [--bg-radius:var(--radius-button)]'
+  'group/bg relative isolate inline-flex max-w-full items-stretch overflow-x-auto overscroll-x-contain rounded-(--bg-radius) border border-line bg-surface align-middle text-ink scrollbar-none aria-disabled:opacity-52 [&::-webkit-scrollbar]:hidden [--bg-divider-inset:11px] [--bg-divider:var(--line)] [--focus-outline-offset:-2px] [--bg-gap:var(--space-2)] [--bg-h:var(--control-height-md)] [--bg-highlight-pressed:color-mix(in_oklab,var(--hover),var(--line-strong)_30%)] [--bg-highlight:var(--hover)] [--bg-inset:3px] [--bg-muted-ink:var(--ink-2)] [--bg-pad-x:14px] [--bg-radius:var(--radius-button)]'
 const groupSizes: Record<ButtonGroupSize, string> = {
   sm: '[--bg-divider-inset:9px] [--bg-gap:6px] [--bg-h:var(--control-height-sm)] [--bg-pad-x:12px]',
   md: '[--bg-h:var(--control-height-md)]',
@@ -113,7 +113,7 @@ const highlightClass =
 /* Hairline dividers sit between segments (a segment after the highlight has none) and fade where the highlight arrives, so it
    never sits beside a line. Collapsed rows keep the icon and drop the label; the label moves to aria-label and the tooltip. */
 const segmentClass =
-  "group/seg relative z-1 m-0 inline-flex h-[calc(var(--bg-h)-2px)] min-w-[calc(var(--bg-h)-2px)] flex-none cursor-pointer items-center justify-center rounded-button border-0 bg-transparent px-(--bg-pad-x) text-sm leading-none font-medium tracking-body whitespace-nowrap text-inherit no-underline select-none [-webkit-tap-highlight-color:transparent] aria-disabled:cursor-not-allowed group-aria-disabled/bg:cursor-not-allowed group-data-[orientation=vertical]/bg:w-full group-data-[orientation=vertical]/bg:justify-start group-data-compact/bg:data-collapsible:w-[calc(var(--bg-h)-2px)] group-data-compact/bg:data-collapsible:p-0 before:pointer-events-none before:absolute before:top-(--bg-divider-inset) before:bottom-(--bg-divider-inset) before:-left-[.5px] before:w-px before:bg-(--bg-divider) before:transition-opacity before:duration-fast before:ease-standard before:content-[''] data-quiet:before:opacity-0 group-data-[orientation=vertical]/bg:before:top-[-.5px] group-data-[orientation=vertical]/bg:before:right-(--bg-divider-inset) group-data-[orientation=vertical]/bg:before:bottom-auto group-data-[orientation=vertical]/bg:before:left-(--bg-divider-inset) group-data-[orientation=vertical]/bg:before:h-px group-data-[orientation=vertical]/bg:before:w-auto motion-reduce:before:transition-none [:not([data-key])+&]:before:hidden"
+  "group/seg relative z-1 m-0 inline-flex h-[calc(var(--bg-h)-2px)] min-w-[calc(var(--bg-h)-2px)] flex-none cursor-pointer items-center justify-center rounded-button border-0 bg-transparent px-(--bg-pad-x) text-sm leading-none font-medium tracking-body whitespace-nowrap text-inherit no-underline select-none [-webkit-tap-highlight-color:transparent] aria-disabled:cursor-not-allowed group-aria-disabled/bg:cursor-not-allowed group-data-[orientation=vertical]/bg:w-full group-data-[orientation=vertical]/bg:justify-start group-data-compact/bg:data-collapsible:w-[calc(var(--bg-h)-2px)] group-data-compact/bg:data-collapsible:p-0 before:pointer-events-none before:absolute before:top-(--bg-divider-inset) before:bottom-(--bg-divider-inset) before:left-[-0.5px] before:w-px before:bg-(--bg-divider) before:transition-opacity before:duration-fast before:ease-standard before:content-[''] data-quiet:before:opacity-0 group-data-[orientation=vertical]/bg:before:top-[-.5px] group-data-[orientation=vertical]/bg:before:right-(--bg-divider-inset) group-data-[orientation=vertical]/bg:before:bottom-auto group-data-[orientation=vertical]/bg:before:left-(--bg-divider-inset) group-data-[orientation=vertical]/bg:before:h-px group-data-[orientation=vertical]/bg:before:w-auto motion-reduce:before:transition-none [:not([data-key])+&]:before:hidden"
 const iconOnlyClass =
   'w-[calc(var(--bg-h)-2px)] p-0 group-data-[orientation=vertical]/bg:justify-center group-data-[orientation=vertical]/bg:p-0'
 const triggerClass =
@@ -123,18 +123,18 @@ const triggerClass =
 const contentClass =
   'relative inline-flex items-center [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] group-aria-disabled/seg:opacity-40 motion-reduce:transition-none'
 const pressClass =
-  'group-[:active:not([aria-disabled=true])]/seg:[transform:scale(.97)] group-[:active:not([aria-disabled=true])]/seg:duration-instant group-[:active:not([aria-disabled=true])]/seg:ease-standard motion-reduce:group-[:active:not([aria-disabled=true])]/seg:[transform:none]'
-const iconOnlyPressClass = 'group-[:active:not([aria-disabled=true])]/seg:[transform:scale(.9)]'
+  'group-[:active:not([aria-disabled=true])]/seg:transform-[scale(.97)] group-[:active:not([aria-disabled=true])]/seg:duration-instant group-[:active:not([aria-disabled=true])]/seg:ease-standard motion-reduce:group-[:active:not([aria-disabled=true])]/seg:transform-none'
+const iconOnlyPressClass = 'group-[:active:not([aria-disabled=true])]/seg:transform-[scale(.9)]'
 const labelClass = 'inline-block group-data-compact/bg:data-collapsible:hidden'
 const srOnlyClass = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 /* The menu grows from the group's edge: offset toward it, scale from the Radix origin, and leave faster than it arrives.
    Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is. Radix unmounts when
    the exit animation ends, so a no-op keyframe (button-group-menu-exit) times the exit while the transition does the visual work. */
 const menuClass =
-  'group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(13rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:[transform:translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-button-group-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transform:translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
+  'group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(13rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-button-group-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
 const itemClass =
-  'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-inherit no-underline outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:[transform:translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
-const itemIconClass = 'inline-flex flex-none text-ink-2 [&_svg]:size-4 [&_svg]:[stroke-width:1.75]'
+  'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-inherit no-underline outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
+const itemIconClass = 'inline-flex flex-none text-ink-2 [&_svg]:size-4 [&_svg]:stroke-[1.75]'
 
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
 const textIn: TargetAndTransition = {
@@ -257,7 +257,7 @@ function SegmentContent({ item, reduced }: { item: ButtonGroupItem; reduced: boo
             }
           >
             {item.icon ? (
-              <span className="inline-flex flex-none [&_svg]:size-4 [&_svg]:[stroke-width:1.75]">
+              <span className="inline-flex flex-none [&_svg]:size-4 [&_svg]:stroke-[1.75]">
                 {item.icon}
               </span>
             ) : null}
@@ -612,7 +612,7 @@ export function ButtonGroup({
         >
           <span className={contentClass}>
             <ChevronDown
-              className="size-4 [stroke-width:1.75] transition-transform duration-spring ease-spring group-data-[state=open]/seg:rotate-180 motion-reduce:transition-none"
+              className="size-4 stroke-[1.75] transition-transform duration-spring ease-spring group-data-[state=open]/seg:rotate-180 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </span>

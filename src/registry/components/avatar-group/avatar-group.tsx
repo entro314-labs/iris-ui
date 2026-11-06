@@ -83,12 +83,12 @@ const chipSizes = {
    its overlap from the center; the person under the pointer lifts with a crisp ring and names themselves, and their neighbors ease aside.
    Reduced motion keeps the stack still; the ring and name still answer the pointer. */
 const lift =
-  'relative -ml-1.5 inline-flex rounded-full [--aside:0px] [--fan:0px] [--rise:0px] [transform:translate(calc(var(--fan)_+_var(--aside)),var(--rise))] group-hover/stack:[--fan:calc((var(--index)_-_(var(--count)_-_1)_/_2)_*_4px)] group-hover/slot:[--rise:-2px] [@media(hover:hover)]:[[data-slot]:hover~[data-slot]_&]:[--aside:3px] [@media(hover:hover)]:[[data-slot]:has(~[data-slot]:hover)_&]:[--aside:-3px] motion-reduce:transform-none! motion-reduce:transition-none'
+  'relative -ml-1.5 inline-flex rounded-full [--aside:0px] [--fan:0px] [--rise:0px] transform-[translate(calc(var(--fan)+var(--aside)),var(--rise))] group-hover/stack:[--fan:calc((var(--index)-(var(--count)-1)/2)*4px)] group-hover/slot:[--rise:-2px] [@media(hover:hover)]:[[data-slot]:hover~[data-slot]_&]:[--aside:3px] [@media(hover:hover)]:[[data-slot]:has(~[data-slot]:hover)_&]:[--aside:-3px] motion-reduce:transform-none! motion-reduce:transition-none'
 const ring =
   'border-2 border-surface shadow-[0_0_0_1px_var(--line)] transition-shadow duration-fast ease-standard group-hover/slot:shadow-[0_0_0_1px_var(--line-strong)]'
 /* The name floats above the stack, outside the layout, so showing it never moves anything. */
 const tip =
-  'pointer-events-none absolute bottom-[calc(100%_+_8px)] left-1/2 z-2 rounded-full bg-ink px-2 py-1 text-xs leading-body font-medium whitespace-nowrap text-page opacity-0 [transform:translate(-50%,3px)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/slot:[transform:translate(-50%,0)] group-hover/slot:opacity-100 group-hover/slot:delay-60 motion-reduce:[transform:translate(-50%,0)] motion-reduce:transition-none'
+  'pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-2 rounded-full bg-ink px-2 py-1 text-xs leading-body font-medium whitespace-nowrap text-page opacity-0 transform-[translate(-50%,3px)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/slot:transform-[translate(-50%,0)] group-hover/slot:opacity-100 group-hover/slot:delay-60 motion-reduce:transform-[translate(-50%,0)] motion-reduce:transition-none'
 /* Each slot is the avatar's visible width, so a slot that opens or closes moves the rest of the stack smoothly. */
 const slotClass =
   'group/slot relative inline-flex h-(--avatar-size) flex-none items-center hover:z-1'

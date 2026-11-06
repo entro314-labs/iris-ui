@@ -154,7 +154,7 @@ export function HeroLumen({
           <motion.h1
             variants={item}
             className={cn(
-              'text-[length:clamp(2.5rem,1.2rem+5cqi,var(--text-5xl))]',
+              'text-[clamp(2.5rem,1.2rem+5cqi,var(--text-5xl))]',
               heroTitle,
               'max-w-[14ch]',
             )}
@@ -179,7 +179,7 @@ export function HeroLumen({
 
         <motion.div
           ref={stage}
-          className="relative mx-auto mt-[calc(var(--space-12)-var(--halo))] box-border min-h-0 w-full max-w-[calc(1200px+2*var(--space-10))] flex-[1_1_0] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)] px-10 pt-(--halo) [--halo:96px] @max-[560px]/hero:mt-[calc(var(--space-10)-var(--halo))] @max-[560px]/hero:px-0 @max-[560px]/hero:[--halo:56px]"
+          className="relative mx-auto mt-[calc(var(--space-12)-var(--halo))] box-border min-h-0 w-full max-w-[calc(1200px+2*var(--space-10))] flex-[1_1_0] overflow-hidden mask-[linear-gradient(to_bottom,#000_62%,transparent_100%)] px-10 pt-(--halo) [--halo:96px] @max-[560px]/hero:mt-[calc(var(--space-10)-var(--halo))] @max-[560px]/hero:px-0 @max-[560px]/hero:[--halo:56px]"
           initial={animateIn ? { opacity: 0, y: 56 } : false}
           animate={{ opacity: 1, y: 0 }}
           transition={

@@ -695,7 +695,7 @@ export function SignaturePad({
       <div
         ref={padRef}
         className={cn(
-          'relative isolate aspect-[600/260] cursor-crosshair touch-none overflow-hidden rounded-panel border border-line bg-surface transition-[border-color] duration-fast ease-standard select-none',
+          'relative isolate aspect-600/260 cursor-crosshair touch-none overflow-hidden rounded-panel border border-line bg-surface transition-[border-color] duration-fast ease-standard select-none',
           drawing && 'border-line-strong',
         )}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a drawing surface: it takes pointer and keyboard input and is announced as one graphic, the signature
@@ -713,7 +713,7 @@ export function SignaturePad({
       >
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <X
-            className="absolute top-[72%] left-[7%] translate-y-[calc(-100%_-_6px)] text-ink-3"
+            className="absolute top-[72%] left-[7%] translate-y-[calc(-100%-6px)] text-ink-3"
             size={14}
             strokeWidth={1.75}
           />
@@ -727,7 +727,7 @@ export function SignaturePad({
             {showHint && (
               <motion.span
                 key="hint"
-                className="absolute top-[72%] left-1/2 -translate-x-1/2 translate-y-[calc(-100%_-_8px)] text-lg leading-body whitespace-nowrap text-ink-3"
+                className="absolute top-[72%] left-1/2 -translate-x-1/2 translate-y-[calc(-100%-8px)] text-lg leading-body whitespace-nowrap text-ink-3"
                 initial={hintHidden}
                 animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
                 exit={{

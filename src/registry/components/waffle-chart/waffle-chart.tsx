@@ -520,7 +520,7 @@ export function WaffleChart({
               ref={tip}
               className={cn(
                 'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[150px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-2 shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-                pointer ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+                pointer ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
               )}
               data-shown={pointer ? true : undefined}
               style={{ x: shownX, y: shownY }}
@@ -563,7 +563,7 @@ export function WaffleChart({
                 <button
                   type="button"
                   className={cn(
-                    'grid min-h-9 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-button border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:[transform:scale(.98)] motion-reduce:transition-none',
+                    'grid min-h-9 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-button border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:transform-[scale(.98)] motion-reduce:transition-none',
                     active === item.key || pinned === item.key ? 'text-ink' : 'text-ink-2',
                     active === item.key && 'bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]',
                     active !== null && active !== item.key && 'opacity-50',

@@ -760,7 +760,7 @@ export function BrushChart({
             {ticks.slice(1).map((value) => (
               <line
                 key={value}
-                className="stroke-line [stroke-width:1] [shape-rendering:crispEdges]"
+                className="stroke-line stroke-1 [shape-rendering:crispEdges]"
                 x1={0}
                 x2="100%"
                 y1={Math.round(y(value)) + 0.5}
@@ -768,7 +768,7 @@ export function BrushChart({
               />
             ))}
             <line
-              className="stroke-line-strong [stroke-width:1] [shape-rendering:crispEdges]"
+              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
               x1={0}
               x2="100%"
               y1={plotH - 0.5}
@@ -781,7 +781,7 @@ export function BrushChart({
                 <line
                   key={event.t}
                   className={cn(
-                    '[stroke-width:1] transition-[stroke] duration-fast ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
+                    'stroke-1 transition-[stroke] duration-fast ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
                     lit ? 'stroke-series-2' : 'stroke-line-strong',
                   )}
                   x1={Math.round(x(event.t)) + 0.5}
@@ -804,19 +804,19 @@ export function BrushChart({
                 style={{ opacity: detail }}
               />
               <path
-                className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]"
+                className="fill-none stroke-series-1 stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"
                 d={trend}
                 style={{ opacity: 1 - detail }}
               />
               <path
-                className="fill-none stroke-series-1 [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]"
+                className="fill-none stroke-series-1 stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"
                 d={line}
                 style={{ opacity: detail }}
               />
             </g>
             <line
               className={cn(
-                'pointer-events-none stroke-ink [stroke-width:1] transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] [stroke-opacity:.45] motion-reduce:transition-none',
+                'pointer-events-none stroke-ink stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] [stroke-opacity:.45] motion-reduce:transition-none',
                 tipOn ? 'opacity-100' : 'opacity-0',
               )}
               x1={Math.round(cx) + 0.5}
@@ -826,7 +826,7 @@ export function BrushChart({
             />
             <circle
               className={cn(
-                'pointer-events-none fill-series-1 stroke-surface [stroke-width:2] transition-opacity duration-instant ease-standard motion-reduce:transition-none',
+                'pointer-events-none fill-series-1 stroke-surface stroke-2 transition-opacity duration-instant ease-standard motion-reduce:transition-none',
                 tipOn ? 'opacity-100' : 'opacity-0',
               )}
               cx={cx}
@@ -860,7 +860,7 @@ export function BrushChart({
                 <span
                   className={cn(
                     "grid size-6 flex-none place-items-center before:size-[7px] before:rounded-full before:bg-series-2 before:shadow-[0_0_0_2px_var(--surface)] before:transition-transform before:duration-fast before:ease-standard before:content-[''] motion-reduce:before:transition-none",
-                    lit && 'before:[transform:scale(1.3)]',
+                    lit && 'before:transform-[scale(1.3)]',
                   )}
                 />
                 <span
@@ -879,7 +879,7 @@ export function BrushChart({
             ref={tip}
             className={cn(
               'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(220px,100%)] min-w-[132px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-              tipOn ? '[scale:1] opacity-100' : '[scale:.96] opacity-0',
+              tipOn ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
             )}
             style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
             aria-hidden="true"
@@ -983,7 +983,7 @@ export function BrushChart({
               d={overview.area}
             />
             <path
-              className="fill-none stroke-[color-mix(in_oklab,var(--ink)_28%,var(--surface))] [stroke-width:1] [stroke-linejoin:round]"
+              className="fill-none stroke-[color-mix(in_oklab,var(--ink)_28%,var(--surface))] stroke-1 [stroke-linejoin:round]"
               d={overview.line}
             />
             <g clipPath={`url(#${uid}-window)`}>
@@ -992,14 +992,14 @@ export function BrushChart({
                 d={overview.area}
               />
               <path
-                className="fill-none stroke-series-1 [stroke-width:1] [stroke-linejoin:round]"
+                className="fill-none stroke-series-1 stroke-1 [stroke-linejoin:round]"
                 d={overview.line}
               />
             </g>
             {overview.marks.map((mark) => (
               <circle
                 key={mark.t}
-                className="fill-series-2 stroke-surface [stroke-width:1.5]"
+                className="fill-series-2 stroke-surface stroke-[1.5]"
                 cx={mark.x}
                 cy={mark.y}
                 r={2.5}
@@ -1032,7 +1032,7 @@ export function BrushChart({
                 onKeyDown={(event) => onHandleKey(event, 'window')}
               />
               <div
-                className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
+                className="group/handle absolute top-1/2 ml-[-14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
                 style={{ left: wx0 }}
                 role="slider"
                 tabIndex={0}
@@ -1043,10 +1043,10 @@ export function BrushChart({
                 aria-valuetext={shortDate.format(start)}
                 onKeyDown={(event) => onHandleKey(event, 'start')}
               >
-                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" />
+                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
               </div>
               <div
-                className="group/handle absolute top-1/2 -ml-[14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
+                className="group/handle absolute top-1/2 ml-[-14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
                 style={{ left: wx1 }}
                 role="slider"
                 tabIndex={0}
@@ -1057,7 +1057,7 @@ export function BrushChart({
                 aria-valuetext={shortDate.format(end)}
                 onKeyDown={(event) => onHandleKey(event, 'end')}
               >
-                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:[transform:scaleY(1.12)] group-active/handle:[transform:scaleY(1.12)] motion-reduce:transition-none" />
+                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
               </div>
             </>
           )}

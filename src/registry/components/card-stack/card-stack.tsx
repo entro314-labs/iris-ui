@@ -557,7 +557,7 @@ export function CardStack<T>({
     >
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the stack is one focusable widget decided with the arrow keys; <fieldset> would add form semantics */}
       <div
-        className="group/stage relative isolate h-[calc(var(--card-height)_+_var(--stack-peek))] w-[min(100%,20rem)] outline-none focus-visible:[--focus-outline-width:0px]"
+        className="group/stage relative isolate h-[calc(var(--card-height)+var(--stack-peek))] w-[min(100%,20rem)] outline-none focus-visible:[--focus-outline-width:0px]"
         role="group"
         aria-roledescription="card stack"
         aria-label={label}

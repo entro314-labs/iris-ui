@@ -1083,15 +1083,15 @@ const fadeVariants: Variants = {
  * unmarked.
  */
 const EDITOR = [
-  'min-h-32 py-0.5 text-base leading-[1.65] whitespace-pre-wrap text-ink caret-accent outline-none [overflow-wrap:break-word] [word-break:break-word] selection:bg-[color-mix(in_oklab,var(--accent)_22%,transparent)]',
+  'min-h-32 py-0.5 text-base leading-[1.65] whitespace-pre-wrap text-ink caret-accent outline-none wrap-break-word [word-break:break-word] selection:bg-[color-mix(in_oklab,var(--accent)_22%,transparent)]',
   '[&>:not(h1,h2,h3)+:not(p,ul,ol,h1,h2,h3,hr)]:mt-[.6em] [&>:not(h1,h2,h3)+:is(h1,h2,h3)]:mt-[1.1em] [&>:is(h1,h2,h3)+:not(ul,ol,hr)]:mt-[.45em]',
-  '[&_:is(h1,h2,h3)]:font-medium [&_:is(h1,h2,h3)]:tracking-[-.02em] [&_h1]:text-2xl/[1.25] [&_h2]:text-xl/[1.25] [&_h3]:text-lg/[1.25]',
+  '[&_:is(h1,h2,h3)]:font-medium [&_:is(h1,h2,h3)]:tracking-[-.02em] [&_h1]:text-2xl/tight [&_h2]:text-xl/tight [&_h3]:text-lg/tight',
   '[&_strong]:font-semibold [&_s]:text-ink-2 [&_s]:decoration-1',
-  '[&_a]:cursor-text [&_a]:text-accent-ink [&_a]:underline [&_a]:decoration-[color:color-mix(in_oklab,var(--accent)_45%,transparent)] [&_a]:decoration-1 [&_a]:underline-offset-3',
-  "[&_code]:rounded-chip [&_code]:bg-hover [&_code]:px-[.38em] [&_code]:py-[.12em] [&_code]:text-[.86em] [&_code]:[font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
+  '[&_a]:cursor-text [&_a]:text-accent-ink [&_a]:underline [&_a]:decoration-[color-mix(in_oklab,var(--accent)_45%,transparent)] [&_a]:decoration-1 [&_a]:underline-offset-3',
+  "[&_code]:rounded-chip [&_code]:bg-hover [&_code]:px-[.38em] [&_code]:py-[.12em] [&_code]:text-[.86em] [&_code]:font-[ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
   '[&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3.5 [&_blockquote]:text-ink-2',
   '[&_:is(ul,ol)]:pl-[1.45em] [&_ul]:list-disc [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_li]:pl-[.2em] [&_li+li]:mt-[.2em] [&_li>:is(ul,ol)]:mt-[.2em] [&_li]:marker:text-ink-3 [&_ol>li]:marker:[font-variant-numeric:tabular-nums]',
-  "[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/[1.6] [&_pre]:whitespace-pre [&_pre]:[tab-size:2] [&_pre]:[font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
+  "[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/[1.6] [&_pre]:whitespace-pre [&_pre]:tab-2 [&_pre]:font-[ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
   '[&_hr]:my-[1.1em] [&_hr]:h-px [&_hr]:border-0 [&_hr]:bg-line',
 ].join(' ')
 /**
@@ -1099,9 +1099,9 @@ const EDITOR = [
  * caret.
  */
 const HINT =
-  'focus:[&_[data-hint]]:before:pointer-events-none focus:[&_[data-hint]]:before:float-left focus:[&_[data-hint]]:before:h-0 focus:[&_[data-hint]]:before:text-ink-3'
+  'focus:**:data-hint:before:pointer-events-none focus:**:data-hint:before:float-left focus:**:data-hint:before:h-0 focus:**:data-hint:before:text-ink-3'
 const PLACEHOLDER =
-  '[&>:first-child]:before:pointer-events-none [&>:first-child]:before:float-left [&>:first-child]:before:h-0 [&>:first-child]:before:text-ink-3 [&>:first-child]:before:content-(--placeholder)'
+  '*:first:before:pointer-events-none *:first:before:float-left *:first:before:h-0 *:first:before:text-ink-3 *:first:before:content-(--placeholder)'
 const TOOL =
   'grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:scale-92 aria-pressed:bg-accent-tint aria-pressed:text-accent-ink aria-pressed:hover:bg-accent-tint aria-pressed:hover:text-accent-ink [&[aria-pressed=true]:focus-visible:not(:hover)]:bg-hover [&[aria-pressed=true]:focus-visible:not(:hover)]:text-ink'
 
@@ -2399,8 +2399,8 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
             readOnly && 'caret-transparent',
             HINT,
             empty
-              ? cn(PLACEHOLDER, 'focus:[&_[data-hint]]:before:content-(--placeholder)')
-              : 'focus:[&_[data-hint]]:before:content-(--hint)',
+              ? cn(PLACEHOLDER, 'focus:**:data-hint:before:content-(--placeholder)')
+              : 'focus:**:data-hint:before:content-(--hint)',
           )}
           tabIndex={readOnly ? undefined : 0}
           style={cssVars}
@@ -2611,7 +2611,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
               key={`${slash.offset}-${slash.y}`}
               ref={slashPanel}
               className={cn(
-                'absolute z-40 w-60 max-w-[calc(100%-8px)] [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[18px] border border-line bg-surface shadow-floating',
+                'absolute z-40 w-60 max-w-[calc(100%-8px)] scrollbar-none overflow-x-hidden overflow-y-auto overscroll-contain rounded-[18px] border border-line bg-surface shadow-floating',
                 slash.above && '-translate-y-full',
               )}
               data-above={slash.above || undefined}
@@ -2674,7 +2674,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                       <span className="grid w-5 flex-none place-items-center">{item.icon}</span>
                       <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
                       {item.hint && (
-                        <kbd className="flex-none [font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace] text-xs/[inherit] text-ink-3">
+                        <kbd className="flex-none font-[ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace] text-xs/[inherit] text-ink-3">
                           {item.hint}
                         </kbd>
                       )}

@@ -150,7 +150,7 @@ export function SignalLine({
             measured on screen, so `pathLength` no longer maps them to the whole line. */}
         <clipPath id={`${id}-reveal`} clipPathUnits="userSpaceOnUse">
           <rect
-            className="origin-left animate-signal-line-draw [transform-box:fill-box] motion-reduce:animate-none"
+            className="origin-left animate-signal-line-draw transform-fill motion-reduce:animate-none"
             x={-40}
             y={-40}
             width={WIDTH + 80}

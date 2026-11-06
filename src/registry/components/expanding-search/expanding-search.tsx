@@ -71,7 +71,7 @@ const FALLBACK_SIZE = 44
    control radius. The root is the lane the field may grow into; only the shell and the panel take pointer events. A compact
    press while it is still a button; the morph takes over on release. */
 const shellClass =
-  'pointer-events-auto absolute top-0 right-0 h-full overflow-hidden rounded-[calc(var(--control-height-md)_/_2_-_(var(--control-height-md)_/_2_-_var(--radius-control))_*_var(--es-open,0))] border border-line bg-surface text-ink-2 [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] group-data-[anchor=start]/es:right-auto group-data-[anchor=start]/es:left-0 data-expanded:border-line-strong data-expanded:text-ink has-[>button:first-child:focus-visible]:border-ink has-[>button:first-child:focus-visible]:text-ink has-[>button:first-child:focus-visible]:shadow-[0_0_0_3px_var(--focus-ring)] has-[>input:focus]:border-ink has-[>input:focus]:text-ink has-[>input:focus]:shadow-[0_0_0_3px_var(--focus-ring)] not-data-expanded:hover:bg-hover not-data-expanded:hover:text-ink data-expanded:not-has-[>input:focus]:hover:border-ink not-data-expanded:has-[>button:first-child:active]:[transform:scale(.97)] not-data-expanded:has-[>button:first-child:active]:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-standard),var(--duration-instant)] motion-reduce:transition-none motion-reduce:not-data-expanded:has-[>button:first-child:active]:[transform:none]'
+  'pointer-events-auto absolute top-0 right-0 h-full overflow-hidden rounded-[calc(var(--control-height-md)/2-(var(--control-height-md)/2-var(--radius-control))*var(--es-open,0))] border border-line bg-surface text-ink-2 [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] group-data-[anchor=start]/es:right-auto group-data-[anchor=start]/es:left-0 data-expanded:border-line-strong data-expanded:text-ink has-[>button:first-child:focus-visible]:border-ink has-[>button:first-child:focus-visible]:text-ink has-[>button:first-child:focus-visible]:shadow-[0_0_0_3px_var(--focus-ring)] has-[>input:focus]:border-ink has-[>input:focus]:text-ink has-[>input:focus]:shadow-[0_0_0_3px_var(--focus-ring)] not-data-expanded:hover:bg-hover not-data-expanded:hover:text-ink data-expanded:not-has-[>input:focus]:hover:border-ink not-data-expanded:has-[>button:first-child:active]:transform-[scale(.97)] not-data-expanded:has-[>button:first-child:active]:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-standard),var(--duration-instant)] motion-reduce:transition-none motion-reduce:not-data-expanded:has-[>button:first-child:active]:transform-none'
 /* Nested corners step down from the panel by its inset. The highlight paints under every row's content, so text never hides while it travels. */
 const optionClass =
   'group/option relative flex min-h-12 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-panel)-6px)] px-3 py-1.5 text-ink select-none [-webkit-tap-highlight-color:transparent]'
@@ -175,7 +175,7 @@ function Panel({
     >
       <div
         ref={bodyRef}
-        className="relative max-h-[min(22rem,60vh)] w-[calc(var(--es-width,360px)-2px)] [scrollbar-width:thin] overflow-x-hidden overflow-y-auto overscroll-contain p-1.5"
+        className="relative max-h-[min(22rem,60vh)] w-[calc(var(--es-width,360px)-2px)] scrollbar-thin overflow-x-hidden overflow-y-auto overscroll-contain p-1.5"
       >
         {children}
       </div>
@@ -668,7 +668,7 @@ export function ExpandingSearch({
               >
                 {mode === 'empty' ? (
                   <div className="grid gap-0.5 px-3 pt-3 pb-3.5">
-                    <p className="m-0 text-sm leading-body font-medium [overflow-wrap:anywhere] text-ink">
+                    <p className="m-0 text-sm leading-body font-medium wrap-anywhere text-ink">
                       No results for “{trimmed}”
                     </p>
                     <p className="m-0 text-xs leading-body text-ink-3">{emptyHint}</p>

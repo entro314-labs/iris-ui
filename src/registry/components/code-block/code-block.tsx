@@ -89,7 +89,7 @@ const tokenClasses: Record<TokenKind, string> = {
 /* Deleted rows carry a hatched bar, so the change still reads without colour. */
 const hatch =
   'repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)'
-const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
 
 function normaliseLanguage(language: string) {
   return language.toLowerCase().replace(/^\./, '')
@@ -525,14 +525,14 @@ export function CodeBlock({
       </header>
       {/* The source area follows its content height on a spring. Before it measures, a collapsed block clips from CSS. */}
       <motion.div
-        className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)_*_var(--text-sm)_*_1.7_+_var(--space-5)_*_2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)_*_var(--text-xs)_*_1.7_+_var(--space-4)_*_2)]"
+        className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)*var(--text-sm)*1.7+var(--space-5)*2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)*var(--text-xs)*1.7+var(--space-4)*2)]"
         style={{ height }}
       >
         <pre
           ref={preRef}
           id={preId}
           className={cn(
-            'relative m-0 overflow-auto p-5 [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] text-sm/[1.7] whitespace-pre [tab-size:2] text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/[1.7]',
+            'relative m-0 overflow-auto p-5 font-[ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] text-sm/[1.7] whitespace-pre tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/[1.7]',
             (diff || rows) && 'px-0 max-[420px]:px-0',
           )}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it

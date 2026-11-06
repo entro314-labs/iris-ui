@@ -348,7 +348,7 @@ export function BackgroundsVisual() {
         <div className="grid h-28 place-items-center rounded-card bg-canvas shadow-hairline">
           <span className={label}>canvas</span>
         </div>
-        <div className="iris-stripes grid h-28 place-items-center rounded-card [background-attachment:scroll] shadow-hairline">
+        <div className="iris-stripes grid h-28 place-items-center rounded-card bg-scroll shadow-hairline">
           <span className="rounded-control bg-surface px-2.5 py-1 shadow-card">
             <span className={label}>.iris-stripes</span>
           </span>

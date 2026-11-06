@@ -39,7 +39,7 @@ const standard = [...motionTokens.ease.standard] as [number, number, number, num
 const TRACK_EM = 0.06
 /** Every moving part: reduced motion pins it at rest, whatever motion has written inline. */
 const PART =
-  'motion-reduce:opacity-100! motion-reduce:transform-none! motion-reduce:filter-none! motion-reduce:[mask-image:none]!'
+  'motion-reduce:opacity-100! motion-reduce:transform-none! motion-reduce:filter-none! motion-reduce:mask-none!'
 /**
  * Server rendered titles start hidden. If scripts have not taken over after 2.4s, show them anyway;
  * the class is dropped on hydration.
@@ -50,16 +50,16 @@ const PENDING = 'animate-in-view-title-settle motion-reduce:animate-none'
  * without changing layout.
  */
 const CLIP =
-  'inline-block overflow-hidden align-top -mx-[.14em] -mt-[.08em] -mb-[.2em] px-[.14em] pt-[.08em] pb-[.2em]'
+  'inline-block overflow-hidden align-top mx-[-0.14em] mt-[-0.08em] mb-[-0.2em] px-[.14em] pt-[.08em] pb-[.2em]'
 const LINE_CLIP =
-  'block overflow-hidden -mx-[.12em] -mt-[.06em] -mb-[.18em] px-[.12em] pt-[.06em] pb-[.18em]'
+  'block overflow-hidden mx-[-0.12em] mt-[-0.06em] mb-[-0.18em] px-[.12em] pt-[.06em] pb-[.18em]'
 /**
  * The wipe mask is 2.3 times the title's width with a feathered middle, so the soft edge sits fully
  * outside the title at both ends of the sweep. Padding with matching negative margins keeps
  * descenders and overhangs inside the masked box without changing layout.
  */
 const WIPE =
-  '-mx-[.12em] -mt-[.1em] -mb-[.22em] px-[.12em] pt-[.1em] pb-[.22em] [mask-image:linear-gradient(90deg,#000_44%,transparent_56%)] [mask-size:230%_100%] [mask-repeat:no-repeat] [mask-position:var(--wipe,0%)_0]'
+  'mx-[-0.12em] mt-[-0.1em] mb-[-0.22em] px-[.12em] pt-[.1em] pb-[.22em] mask-[linear-gradient(90deg,#000_44%,transparent_56%)] mask-size-[230%_100%] mask-no-repeat mask-position-[var(--wipe,0%)_0]'
 
 /**
  * Transform settles longest, blur clears sooner, and opacity leads, so text is readable before it

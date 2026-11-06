@@ -7,10 +7,10 @@ export const ui = {
   section:
     'mt-12 scroll-mt-20 [&>h2]:mb-4 [&>h2]:text-[17px] [&>h2]:leading-[1.4] [&>h2]:font-semibold [&>h2]:tracking-[-0.01em] [&>h2]:text-ink',
   /** The line under a section heading. */
-  sectionNote: '-mt-2.5 mb-4 max-w-[640px] text-[13.5px] leading-[1.5] text-pretty text-ink-2',
+  sectionNote: '-mt-2.5 mb-4 max-w-[640px] text-[13.5px] leading-normal text-pretty text-ink-2',
   /** The note on an updated item's page. */
   changes:
-    'mt-4 max-w-[640px] rounded-control bg-inset px-3.5 py-2.5 text-[13.5px] leading-[1.5] text-ink-2 shadow-hairline [&>b]:mr-1.5 [&>b]:font-semibold [&>b]:text-ink',
+    'mt-4 max-w-[640px] rounded-control bg-inset px-3.5 py-2.5 text-[13.5px] leading-normal text-ink-2 shadow-hairline [&>b]:mr-1.5 [&>b]:font-semibold [&>b]:text-ink',
   /** Previous and next at the foot of a component page. */
   pager:
     'mt-16 grid grid-cols-2 gap-3 border-t border-line pt-6 max-sm:grid-cols-1 [&>a]:flex [&>a]:flex-col [&>a]:gap-1 [&>a]:rounded-card [&>a]:bg-surface [&>a]:px-4 [&>a]:py-3 [&>a]:no-underline [&>a]:shadow-card [&>a]:transition-shadow [&>a]:duration-fast [&>a]:ease-standard [&>a:hover]:shadow-raised [&_span]:flex [&_span]:items-center [&_span]:gap-1 [&_span]:text-[12px] [&_span]:text-ink-3 [&_b]:text-[14px] [&_b]:font-semibold [&_b]:text-ink',

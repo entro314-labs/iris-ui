@@ -82,14 +82,14 @@ export function HeroCadence({
           <motion.h1
             variants={item}
             className={cn(
-              'text-[length:clamp(2.75rem,1rem+7cqi,7rem)]',
+              'text-[clamp(2.75rem,1rem+7cqi,7rem)]',
               heroTitle,
-              'row-[2] max-w-[14ch]',
+              'row-2 max-w-[14ch]',
             )}
           >
             Your notes, in plain Markdown
           </motion.h1>
-          <div className="row-[3] grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-16 gap-y-8 @max-[800px]/hero:grid-cols-[minmax(0,1fr)] @max-[800px]/hero:items-start">
+          <div className="row-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-16 gap-y-8 @max-[800px]/hero:grid-cols-[minmax(0,1fr)] @max-[800px]/hero:items-start">
             <motion.p
               variants={item}
               className={cn(
@@ -116,7 +116,7 @@ export function HeroCadence({
           </div>
           <motion.div
             variants={item}
-            className="row-[5] grid gap-5 border-t border-[color-mix(in_oklab,var(--ink)_14%,transparent)] pt-6"
+            className="row-5 grid gap-5 border-t border-[color-mix(in_oklab,var(--ink)_14%,transparent)] pt-6"
           >
             <p className={cn('m-0 text-(length:--text-sm)', soft)}>More from the same studio</p>
             <ul

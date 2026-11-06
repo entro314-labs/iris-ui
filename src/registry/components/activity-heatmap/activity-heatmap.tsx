@@ -103,9 +103,9 @@ const levelColors =
  * keeps full opacity and the rest step back.
  */
 const cellBase =
-  'block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none]'
+  'block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*0.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none]'
 /** Days outside the range shrink away in the sweep and grow back when a range needs them. */
-const emptyCell = `${cellBase} bg-(--level-0) [transform:scale(0)] group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:[transform:none] motion-reduce:opacity-0`
+const emptyCell = `${cellBase} bg-(--level-0) transform-[scale(0)] group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:transform-none motion-reduce:opacity-0`
 const dayCell = [
   'bg-(--level-0) group-data-highlight/grid:not-group-data-[highlight=0]/grid:opacity-20',
   'bg-(--level-1) group-data-highlight/grid:not-group-data-[highlight=1]/grid:opacity-20',
@@ -114,7 +114,7 @@ const dayCell = [
   'bg-(--level-4) group-data-highlight/grid:not-group-data-[highlight=4]/grid:opacity-20',
 ].map(
   (level) =>
-    `${cellBase} ${level} hover:outline-[color-mix(in_oklab,var(--ink)_45%,transparent)] group-data-[reveal=hidden]/grid:[transform:scale(.5)] not-group-data-highlight/grid:group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:[transform:none]`,
+    `${cellBase} ${level} hover:outline-[color-mix(in_oklab,var(--ink)_45%,transparent)] group-data-[reveal=hidden]/grid:transform-[scale(.5)] not-group-data-highlight/grid:group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:transform-none`,
 )
 /** The visible square stays the size of a day while the button keeps a comfortable target around it. */
 const swatchBase =
@@ -720,20 +720,20 @@ export function ActivityHeatmap({
       {/* The scroller starts at its right edge on narrow screens (the most recent weeks) without script, through its writing direction. */}
       <div
         ref={scrollerRef}
-        className="-m-[6px] [scrollbar-width:thin] [scrollbar-color:var(--line-strong)_transparent] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px] [direction:rtl]"
+        className="m-[-6px] scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px] [direction:rtl]"
       >
         <div
-          className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi_-_var(--label)_-_var(--gap)_*_53)_/_53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)_+_var(--gap))] [direction:ltr]"
+          className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi-var(--label)-var(--gap)*53)/53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)+var(--gap))] [direction:ltr]"
           style={{ '--weeks': model.weeks } as CSSProperties}
         >
           <div
-            className="relative [grid-column:2] [grid-row:1] h-4 text-xs leading-4 text-ink-3"
+            className="relative col-2 row-1 h-4 text-xs leading-4 text-ink-3"
             aria-hidden="true"
           >
             {model.months.map((month, order) => (
               <span
                 key={`${month.month % 12}-${model.months.findIndex((item) => item.month % 12 === month.month % 12) === order ? 0 : 1}`}
-                className="absolute top-0 left-0 [transform:translateX(calc(var(--col)*var(--step)))] whitespace-nowrap [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
+                className="absolute top-0 left-0 transform-[translateX(calc(var(--col)*var(--step)))] whitespace-nowrap [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
                 style={{ '--col': month.col } as CSSProperties}
               >
                 {month.label}
@@ -742,7 +742,7 @@ export function ActivityHeatmap({
           </div>
           {/* Weekday labels stay pinned while a narrow grid scrolls under them. Set --heatmap-surface when the heatmap sits on another surface. */}
           <div
-            className="sticky -left-[6px] z-1 [grid-column:1] [grid-row:1/3] my-0 mr-[calc(var(--gap)*-1)] -ml-[6px] grid grid-rows-[repeat(7,var(--cell))] content-end gap-y-(--gap) bg-[var(--heatmap-surface,var(--surface))] py-0 pr-(--gap) pl-[6px] text-(length:--text-xs) text-ink-3"
+            className="sticky left-[-6px] z-1 col-1 row-[1/3] my-0 -mr-(--gap) ml-[-6px] grid grid-rows-[repeat(7,var(--cell))] content-end gap-y-(--gap) bg-(--heatmap-surface,var(--surface)) py-0 pr-(--gap) pl-[6px] text-(length:--text-xs) text-ink-3"
             aria-hidden="true"
           >
             {weekdayLabels.map((text, row) => (
@@ -754,7 +754,7 @@ export function ActivityHeatmap({
               </span>
             ))}
           </div>
-          <div ref={plotRef} className="relative [grid-column:2] [grid-row:2]">
+          <div ref={plotRef} className="relative col-2 row-2">
             {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the day cells through a roving tabindex, per the ARIA grid pattern */}
             <div
               ref={gridRef}
@@ -777,7 +777,7 @@ export function ActivityHeatmap({
             {/* The selection ring glides between days, and follows its day when the range changes. */}
             <span
               ref={ringRef}
-              className="pointer-events-none absolute -top-[3px] -left-[3px] size-[calc(var(--cell)+6px)] [transform:translate(calc(var(--col)*var(--step)),calc(var(--row)*var(--step)))] rounded-[calc(var(--cell)*.28+3px)] border-[1.5px] border-ink opacity-0 [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] data-shown:opacity-100 motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
+              className="pointer-events-none absolute top-[-3px] left-[-3px] size-[calc(var(--cell)+6px)] transform-[translate(calc(var(--col)*var(--step)),calc(var(--row)*var(--step)))] rounded-[calc(var(--cell)*0.28+3px)] border-[1.5px] border-ink opacity-0 [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] data-shown:opacity-100 motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
               data-shown={ringShown || undefined}
               style={{ '--col': selectedCol, '--row': selectedRow } as CSSProperties}
               aria-hidden="true"

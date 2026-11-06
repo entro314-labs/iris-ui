@@ -39,7 +39,7 @@ export function TimescaleViewport({ className, ...props }: ComponentProps<'div'>
     <div
       data-slot="timescale-viewport"
       className={cn(
-        'w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'w-full scrollbar-none [&::-webkit-scrollbar]:hidden',
         'group-data-[orientation=horizontal]/timescale:flex group-data-[orientation=horizontal]/timescale:flex-1 group-data-[orientation=horizontal]/timescale:overflow-x-auto group-data-[orientation=horizontal]/timescale:overscroll-x-contain group-data-[orientation=horizontal]/timescale:scroll-fade-x group-data-[orientation=horizontal]/timescale:pl-20 group-data-[orientation=horizontal]/timescale:[--scroll-fade-size:5rem]',
         className,
       )}

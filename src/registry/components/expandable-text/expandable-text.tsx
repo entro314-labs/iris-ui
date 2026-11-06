@@ -49,7 +49,7 @@ const closeDuration = (distance: number) => 0.4 + Math.min(distance / 2000, 0.05
  * incoming label rises from below, the outgoing one lifts away.
  */
 const label =
-  'pointer-events-none [grid-area:1/1] [filter:blur(2px)] opacity-0 [transform:translateY(-4px)] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-considered)_var(--ease-standard),filter_var(--duration-standard)_var(--ease-standard)] data-active:[filter:blur(0)] data-active:opacity-100 data-active:[transform:none] motion-reduce:transition-none'
+  'pointer-events-none [grid-area:1/1] filter-[blur(2px)] opacity-0 transform-[translateY(-4px)] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-considered)_var(--ease-standard),filter_var(--duration-standard)_var(--ease-standard)] data-active:filter-[blur(0)] data-active:opacity-100 data-active:transform-none motion-reduce:transition-none'
 
 /** Reduced motion only counts after hydration, so the server and the first client render agree. */
 function useReduced() {
@@ -217,7 +217,7 @@ export function ExpandableText({
       <motion.div
         ref={content}
         id={contentId}
-        className="relative w-full min-w-0 overflow-hidden wrap-anywhere data-clamped:max-h-[calc(var(--expandable-text-lines)_*_1lh)]"
+        className="relative w-full min-w-0 overflow-hidden wrap-anywhere data-clamped:max-h-[calc(var(--expandable-text-lines)*1lh)]"
         data-clamped={clamped ? '' : undefined}
         style={{
           height,
@@ -228,12 +228,12 @@ export function ExpandableText({
         {/* Exactly `lines` lines tall in the text's own line height; measured to decide whether the toggle is needed. */}
         <span
           ref={probe}
-          className="pointer-events-none invisible absolute top-0 left-0 h-[calc(var(--expandable-text-lines)_*_1lh)] w-0"
+          className="pointer-events-none invisible absolute top-0 left-0 h-[calc(var(--expandable-text-lines)*1lh)] w-0"
           aria-hidden="true"
         />
         <div
           ref={inner}
-          className="[&_p]:m-0 [&_p]:mb-[.75em] [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+          className="[&_p]:m-0 [&_p]:mb-[.75em] *:first:mt-0 *:last:mb-0"
         >
           {children}
         </div>
@@ -256,7 +256,7 @@ export function ExpandableText({
               {moreLabel}
             </span>
             <span
-              className={cn(label, 'not-data-active:[transform:translateY(4px)]')}
+              className={cn(label, 'not-data-active:transform-[translateY(4px)]')}
               data-active={expanded || undefined}
               aria-hidden={!expanded || undefined}
             >

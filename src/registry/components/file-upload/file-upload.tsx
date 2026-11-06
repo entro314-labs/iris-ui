@@ -486,7 +486,7 @@ export function FileUpload({
         <span
           className={cn(
             'grid size-6 flex-none place-items-center text-accent-ink transition-transform duration-spring ease-spring motion-reduce:transition-none',
-            dragging && '-translate-y-[3px] motion-reduce:translate-none',
+            dragging && 'translate-y-[-3px] motion-reduce:translate-none',
           )}
         >
           <UploadCloud size={20} strokeWidth={1.8} aria-hidden="true" />
@@ -509,7 +509,7 @@ export function FileUpload({
           </strong>
           <span
             id={`${inputId}-description`}
-            className="text-xs leading-body [overflow-wrap:anywhere] text-ink-3"
+            className="text-xs leading-body wrap-anywhere text-ink-3"
           >
             {description}
           </span>

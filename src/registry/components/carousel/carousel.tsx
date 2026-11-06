@@ -66,7 +66,7 @@ export interface CarouselProps {
 
 /** Play and the arrows. Only the press scales, on a faster curve than the release. */
 const control =
-  'grid size-control-sm flex-none cursor-pointer place-items-center rounded-button border border-line bg-surface p-0 text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:not-aria-disabled:bg-hover active:not-aria-disabled:[transform:scale(.97)] active:not-aria-disabled:[transition:transform_100ms_var(--ease-standard)] aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50 motion-reduce:transition-none motion-reduce:[transform:none] motion-reduce:active:not-aria-disabled:transition-none motion-reduce:active:not-aria-disabled:[transform:none]'
+  'grid size-control-sm flex-none cursor-pointer place-items-center rounded-button border border-line bg-surface p-0 text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:not-aria-disabled:bg-hover active:not-aria-disabled:transform-[scale(.97)] active:not-aria-disabled:[transition:transform_100ms_var(--ease-standard)] aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none motion-reduce:active:not-aria-disabled:transition-none motion-reduce:active:not-aria-disabled:transform-none'
 
 interface Drag {
   pointer: number
@@ -537,7 +537,7 @@ export function Carousel({
         {/* Side padding centers the first and last slides; before hydration the start slide is placed with CSS so nothing moves on first paint. */}
         <motion.div
           ref={trackRef}
-          className="flex gap-(--carousel-gap) px-[calc((100cqw_-_var(--carousel-slide))/2)] select-none not-data-measured:[translate:calc(var(--carousel-start)_*_-1_*_(var(--carousel-slide)_+_var(--carousel-gap)))_0]"
+          className="flex gap-(--carousel-gap) px-[calc((100cqw-var(--carousel-slide))/2)] select-none not-data-measured:[translate:calc(var(--carousel-start)*-1*(var(--carousel-slide)+var(--carousel-gap)))_0]"
           style={{ x }}
         >
           {slides.map((slide, i) => (
@@ -556,7 +556,7 @@ export function Carousel({
       </div>
       {/* Controls line up with the edges of the centered slide; on phone widths the row tightens so play, indicators, and arrows still fit beside a narrow slide. */}
       {count > 1 && (
-        <div className="flex min-w-0 items-center gap-2 px-[calc((100cqw_-_var(--carousel-slide))/2)] @max-[340px]:gap-1 @max-[340px]:px-[max(0px,calc((100cqw_-_var(--carousel-slide))/2_-_var(--space-2)))]">
+        <div className="flex min-w-0 items-center gap-2 px-[calc((100cqw-var(--carousel-slide))/2)] @max-[340px]:gap-1 @max-[340px]:px-[max(0px,calc((100cqw-var(--carousel-slide))/2-var(--space-2)))]">
           {canRotate && (
             <button
               ref={playRef}
