@@ -126,11 +126,16 @@ export function Gantt({
   const [status, setStatus] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
 
-  const { from, to } = useMemo(
-    // The window is set by the tasks the parent passed, so it does not jump while a bar is dragged past its edge.
-    () => windowFor(tasksProp, markers, today, scale),
-    [tasksProp, markers, today, scale],
-  );
+  // The window follows the tasks the parent passed (not a bar mid-drag) and only ever grows within a scale, so saving
+  // an edit never shifts the columns under the pointer; a new scale starts afresh.
+  const fitted = useMemo(() => windowFor(tasksProp, markers, today, scale), [tasksProp, markers, today, scale]);
+  const [view, setView] = useState({ scale, ...fitted });
+  const grown =
+    view.scale !== scale
+      ? { scale, ...fitted }
+      : { scale, from: Math.min(view.from, fitted.from), to: Math.max(view.to, fitted.to) };
+  if (grown.scale !== view.scale || grown.from !== view.from || grown.to !== view.to) setView(grown);
+  const { from, to } = grown;
   const width = (to - from) * px;
   const x = (day: number) => (day - from) * px;
 
@@ -200,9 +205,15 @@ export function Gantt({
 
   // Open on today, or on the earliest bar when today is outside the window, without animating the first placement.
   const placed = useRef(false);
+  const shownFrom = useRef({ from, scale });
   useLayoutEffect(() => {
     const node = scroller.current;
-    if (!node || placed.current || today === undefined) return;
+    if (!node) return;
+    // Growing to the left pushes every column right; scroll by the same amount so the view stays put.
+    const last = shownFrom.current;
+    shownFrom.current = { from, scale };
+    if (placed.current && last.scale === scale && last.from !== from) node.scrollLeft += (last.from - from) * px;
+    if (placed.current || today === undefined) return;
     placed.current = true;
     const target =
       (today >= from && today < to) || tasksProp.length === 0

@@ -57,5 +57,5 @@ h(Gantt, {
 - Opens scrolled to today (or the earliest bar when today is outside the plan). Weekends are shaded in the day scale; today is a line with a dot in the header.
 - Editing: drag a bar to move it, drag either end to resize; days snap and a tooltip shows the dates while dragging. Each bar is a focusable button: ← and → move it a day, Shift with them changes its end, and the new dates are announced.
 - The list of names scrolls the timeline to a task's bar; hovering either highlights the row in both. Below 560px the list hides and bars carry their names.
-- Dates are whole days, so daylight-saving changes never change a bar's length. Edits show at once; a new `tasks` array from the parent replaces them.
+- Dates are whole days, so daylight-saving changes never change a bar's length. Edits show at once; a new `tasks` array from the parent replaces them. The window only grows as tasks move past its edges, keeping the view still, and starts afresh when `scale` changes.
 - Bars grow in with a short stagger on the `smooth` spring; reduced motion shows them in place.
