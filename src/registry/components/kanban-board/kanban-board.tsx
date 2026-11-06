@@ -164,7 +164,7 @@ export function moveItem<T extends KanbanItem>(
   const at = anchor
     ? rest.indexOf(anchor)
     : there.length
-      ? rest.indexOf(there[there.length - 1]) + 1
+      ? rest.indexOf(there.at(-1)!) + 1
       : rest.length
   return [...rest.slice(0, at), moved, ...rest.slice(at)]
 }

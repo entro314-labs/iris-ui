@@ -600,7 +600,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
 
   function cycleUnit() {
     if (unitList.length < 2) return
-    const next = unitList[(unitList.indexOf(unit) + 1) % unitList.length]
+    const next = unitList[(unitList.indexOf(unit) + 1) % unitList.length]!
     if (unitProp === undefined) setInnerUnit(next)
     onUnitChange?.(next)
     latest.current = { ...latest.current, unit: next }

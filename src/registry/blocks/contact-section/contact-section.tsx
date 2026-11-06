@@ -233,7 +233,7 @@ function TopicPicker({
     if (!delta) return
     event.preventDefault()
     const next = (topics.indexOf(value) + delta + topics.length) % topics.length
-    onChange(topics[next])
+    onChange(topics[next]!)
     refs.current[next]?.focus()
   }
   return (
@@ -356,7 +356,7 @@ function ContactForm({
     }
     try {
       await (onSubmit ? onSubmit(payload) : new Promise((resolve) => setTimeout(resolve, 1100)))
-      setSentTo({ name: payload.name.split(/\s+/)[0], email: payload.email })
+      setSentTo({ name: payload.name.split(/\s+/)[0]!, email: payload.email })
       setPhase('sent')
     } catch {
       setPhase('editing')
@@ -795,10 +795,10 @@ function Channels({
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const active = channels.find((channel) => channel.value === value) ?? channels[0]
   const choose = (next: string) => {
-    if (next === active.value) return
+    if (next === active!.value) return
     setDirection(
       Math.sign(
-        channels.findIndex((channel) => channel.value === next) - channels.indexOf(active),
+        channels.findIndex((channel) => channel.value === next) - channels.indexOf(active!),
       ) || 1,
     )
     onChange(next)
@@ -814,8 +814,8 @@ function Channels({
     if (!delta && edge < 0) return
     event.preventDefault()
     const next =
-      edge >= 0 ? edge : (channels.indexOf(active) + delta + channels.length) % channels.length
-    choose(channels[next].value)
+      edge >= 0 ? edge : (channels.indexOf(active!) + delta + channels.length) % channels.length
+    choose(channels[next]!.value)
     refs.current[next]?.focus()
   }
   return (
@@ -830,7 +830,7 @@ function Channels({
           onKeyDown={onKeyDown}
         >
           {channels.map((channel, index) => {
-            const selected = channel.value === active.value
+            const selected = channel.value === active!.value
             return (
               <button
                 key={channel.value}
@@ -874,17 +874,17 @@ function Channels({
         </div>
       </LayoutGroup>
       <MorphPanel
-        faceKey={active.value}
+        faceKey={active!.value}
         direction={direction}
         axis="y"
         reduced={reduced}
         className="rounded-panel border border-line bg-surface *:p-6 @max-[520px]/contact:*:p-5"
         id={`${id}-panel`}
         role="tabpanel"
-        aria-labelledby={`${id}-tab-${active.value}`}
+        aria-labelledby={`${id}-tab-${active!.value}`}
       >
         <div className="grid justify-items-start gap-3 [&_h3]:m-0 [&_h3]:text-lg [&_h3]:leading-body [&_h3]:font-medium [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-2 [&_p]:max-w-[480px] [&_p]:text-sm/[1.6] [&_p]:text-ink-2">
-          {active.detail}
+          {active!.detail}
         </div>
       </MorphPanel>
     </div>

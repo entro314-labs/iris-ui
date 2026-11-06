@@ -183,7 +183,7 @@ export function HeroMesh({ points, grain = 0.35, speed = 1, className, style }: 
     const draw = () => {
       const a = (2 * Math.PI * t) / PERIOD
       pts.forEach((p, i) => {
-        const d = drift[i]
+        const d = drift[i]!
         P[i * 4] = p.x + TRAVEL * Math.sin(a * d.k1 + d.ph1)
         P[i * 4 + 1] = p.y + TRAVEL * Math.cos(a * d.k2 + d.ph2)
         P[i * 4 + 2] = p.spread * (1 + BREATH * Math.sin(a + d.ph1 * 0.7))

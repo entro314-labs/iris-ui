@@ -494,7 +494,7 @@ function Composer({
 
   const readQuery = (value: string, caret: number) => {
     const match = /(^|\s)@([\p{L}]*)$/u.exec(value.slice(0, caret))
-    setQuery(match ? { start: caret - match[2].length - 1, term: match[2] } : null)
+    setQuery(match ? { start: caret - match[2]!.length - 1, term: match[2]! } : null)
     setActive(0)
   }
 
@@ -533,7 +533,7 @@ function Composer({
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
         event.preventDefault()
-        insert(suggestions[active])
+        insert(suggestions[active]!)
         return
       }
       if (event.key === 'Escape') {

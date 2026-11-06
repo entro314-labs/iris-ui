@@ -284,8 +284,9 @@ export function TagInput({
     let handled = true
     if (key === 'Enter' || key === ',') add()
     else if ((key === 'Backspace' || key === 'Delete') && active !== null) remove(active)
-    else if (key === 'Backspace' && atStart && tags.length) pick(tags[tags.length - 1])
-    else if (key === 'ArrowLeft' && (atStart || active !== null) && index > 0) pick(tags[index - 1])
+    else if (key === 'Backspace' && atStart && tags.length) pick(tags.at(-1)!)
+    else if (key === 'ArrowLeft' && (atStart || active !== null) && index > 0)
+      pick(tags[index - 1]!)
     else if (key === 'ArrowRight' && active !== null) pick(tags[index + 1] ?? null)
     else if (key === 'Escape' && active !== null) pick(null)
     else handled = false

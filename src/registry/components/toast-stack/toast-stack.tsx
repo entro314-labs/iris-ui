@@ -243,11 +243,11 @@ function layoutStack(
   expanded: boolean,
   visibleToasts: number,
 ) {
-  const front = toasts.length ? (heights[toasts[0].id] ?? 0) : 0
+  const front = toasts.length ? (heights[toasts[0]!.id] ?? 0) : 0
   const tops = toasts.reduce<number[]>(
     (sum, item, index) => [
       ...sum,
-      sum[index] + (index < visibleToasts ? (heights[item.id] ?? 0) + GAP : 0),
+      sum[index]! + (index < visibleToasts ? (heights[item.id] ?? 0) + GAP : 0),
     ],
     [0],
   )
@@ -256,7 +256,7 @@ function layoutStack(
     const depth = Math.min(index, visibleToasts)
     return expanded
       ? {
-          y: -tops[index],
+          y: -tops[index]!,
           scale: 1,
           height: heights[item.id] ?? 0,
           opacity: visible ? 1 : 0,
@@ -273,7 +273,7 @@ function layoutStack(
   const listHeight = !toasts.length
     ? 0
     : expanded
-      ? tops[toasts.length] - GAP
+      ? tops[toasts.length]! - GAP
       : front + PEEK * (Math.min(toasts.length, visibleToasts) - 1)
   return { targets, listHeight }
 }
@@ -582,7 +582,7 @@ function ToastItem({
     // Right follows the finger 1:1; left is the wrong way, so it resists like an overscroll.
     x.set(raw >= 0 ? raw : -rubberBand(-raw, event.currentTarget.offsetWidth))
     current.samples.push({ t: event.timeStamp, x: raw })
-    while (current.samples.length > 2 && event.timeStamp - current.samples[0].t > 100)
+    while (current.samples.length > 2 && event.timeStamp - current.samples[0]!.t > 100)
       current.samples.shift()
   }
 
@@ -594,7 +594,7 @@ function ToastItem({
     delete event.currentTarget.dataset.dragging
     onDragChange(false)
     const first = current.samples[0],
-      last = current.samples[current.samples.length - 1]
+      last = current.samples.at(-1)
     // A finger that stopped before lifting carries no throw.
     const velocity =
       cancelled || !first || !last || last.t === first.t || event.timeStamp - last.t > 60
@@ -808,7 +808,7 @@ export function ToastStack({
           store
             .getSnapshot()
             .filter((item) => item.id in current)
-            .map((item) => [item.id, current[item.id]]),
+            .map((item) => [item.id, current[item.id]!]),
         ),
       ),
     [store],
@@ -823,8 +823,7 @@ export function ToastStack({
     const items = Array.from(listRef.current?.children ?? []) as HTMLElement[]
     const at = items.indexOf(leaving)
     const candidates = items.filter((item) => item !== leaving && !item.hasAttribute('inert'))
-    const next =
-      candidates.find((item) => items.indexOf(item) > at) ?? candidates[candidates.length - 1]
+    const next = candidates.find((item) => items.indexOf(item) > at) ?? candidates.at(-1)
     const button = next?.querySelector<HTMLElement>('button')
     if (keyboard && button) button.focus()
     else if (keyboard && returnFocus.current?.isConnected) returnFocus.current.focus()
@@ -912,7 +911,7 @@ export function ToastStack({
             <ToastItem
               key={item.id}
               toast={item}
-              target={targets[index]}
+              target={targets[index]!}
               expanded={expanded}
               front={index === 0}
               hidden={index >= visibleToasts}

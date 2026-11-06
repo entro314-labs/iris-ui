@@ -97,7 +97,7 @@ function spread(wanted: number[], gap: number, low: number, high: number): numbe
     changed = false
     const next: typeof groups = []
     for (const group of groups) {
-      const prev = next[next.length - 1]
+      const prev = next.at(-1)
       if (prev && prev.top + prev.members.length * gap > group.top) {
         const members = [...prev.members, ...group.members]
         next[next.length - 1] = {
@@ -239,8 +239,8 @@ export function SlopeChart({
     item,
     y0: yOf(item.start),
     y1: yOf(item.end),
-    l0: l0[i],
-    l1: l1[i],
+    l0: l0[i]!,
+    l1: l1[i]!,
     rank0: r0(item),
     rank1: r1(item),
     order: 0,
@@ -342,7 +342,7 @@ export function SlopeChart({
     }
     if (!(event.key in moves)) return
     event.preventDefault()
-    setActive(byEnd[clamp(moves[event.key], 0, byEnd.length - 1)].item.key)
+    setActive(byEnd[clamp(moves[event.key]!, 0, byEnd.length - 1)]!.item.key)
   }
 
   const format = (value: number) => (formatValue ? formatValue(value) : grouped.format(value))
@@ -399,7 +399,7 @@ export function SlopeChart({
         onBlur={() => setActive(null)}
         onFocus={(event) => {
           if (event.currentTarget.matches(':focus-visible') && !empty && !active)
-            setActive(byEnd[0].item.key)
+            setActive(byEnd[0]!.item.key)
         }}
       >
         {width > 0 && (

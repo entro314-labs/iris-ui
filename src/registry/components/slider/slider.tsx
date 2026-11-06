@@ -454,9 +454,9 @@ export function Slider<T extends SliderValue = number>({
   const valueAt = (percent: number) => min + (percent / 100) * span
   const snap = (input: number) =>
     Number((min + Math.round((input - min) / step) * step).toFixed(decimals))
-  const lowOf = (index: number, current: number[]) => (index === 1 ? current[0] + gap : min)
+  const lowOf = (index: number, current: number[]) => (index === 1 ? current[0]! + gap : min)
   const highOf = (index: number, current: number[]) =>
-    index === 0 && isRange ? current[1] - gap : max
+    index === 0 && isRange ? current[1]! - gap : max
   const settle = (index: number, input: number, current: number[]) =>
     clamp(snap(clamp(input, min, max)), lowOf(index, current), highOf(index, current))
 
@@ -475,8 +475,8 @@ export function Slider<T extends SliderValue = number>({
 
   // Each thumb is a committed position plus a catch-up offset: a pressed track springs the offset to zero while the pointer moves the
   // position 1:1, so the thumb glides to the finger and never lags behind it.
-  const pos0 = useMotionValue(pct(values[0])),
-    pos1 = useMotionValue(pct(values[1] ?? values[0]))
+  const pos0 = useMotionValue(pct(values[0]!)),
+    pos1 = useMotionValue(pct(values[1] ?? values[0]!))
   const lag0 = useMotionValue(0),
     lag1 = useMotionValue(0)
   const shown0 = useTransform(() => pos0.get() + lag0.get())
@@ -509,11 +509,11 @@ export function Slider<T extends SliderValue = number>({
         thumb = thumbs[index]
       if (drag.current?.index === index || goal.current[index] === target) return
       goal.current[index] = target
-      const from = thumb.pos.get() + thumb.lag.get()
-      thumb.lag.jump(0)
-      thumb.pos.jump(from)
-      if (reduced) thumb.pos.jump(target)
-      else animate(thumb.pos, target, thumbSpring)
+      const from = thumb!.pos.get() + thumb!.lag.get()
+      thumb!.lag.jump(0)
+      thumb!.pos.jump(from)
+      if (reduced) thumb!.pos.jump(target)
+      else animate(thumb!.pos, target, thumbSpring)
     })
   })
   useEffect(() => () => window.clearTimeout(lingerTimer.current), [])
@@ -535,9 +535,9 @@ export function Slider<T extends SliderValue = number>({
   const trackWidth = () => trackRef.current?.getBoundingClientRect().width || 1
   function nearest(at: number, current: number[]) {
     if (!isRange) return 0
-    const low = Math.abs(at - pct(current[0])),
-      high = Math.abs(at - pct(current[1]))
-    return low === high ? (at < pct(current[0]) ? 0 : 1) : low < high ? 0 : 1
+    const low = Math.abs(at - pct(current[0]!)),
+      high = Math.abs(at - pct(current[1]!))
+    return low === high ? (at < pct(current[0]!) ? 0 : 1) : low < high ? 0 : 1
   }
   function holdBubble(index: number) {
     window.clearTimeout(lingerTimer.current)
@@ -550,7 +550,7 @@ export function Slider<T extends SliderValue = number>({
    * grabbed thumb keeps its grab offset.
    */
   function begin(state: Drag, index: number, at: number, press: boolean) {
-    const thumb = thumbs[index]
+    const thumb = thumbs[index]!
     const from = thumb.pos.get() + thumb.lag.get()
     state.index = index
     state.grab = press ? 0 : at - from
@@ -579,11 +579,11 @@ export function Slider<T extends SliderValue = number>({
     const edge = clamp(raw, low, high)
     const placed = reduced ? edge : edge + (rubber(((raw - edge) / 100) * width) / width) * 100
     if (press && !reduced) {
-      const from = thumb.pos.get()
-      thumb.pos.jump(placed)
-      thumb.lag.jump(from - placed)
-      animate(thumb.lag, 0, thumbSpring)
-    } else thumb.pos.set(placed)
+      const from = thumb!.pos.get()
+      thumb!.pos.jump(placed)
+      thumb!.lag.jump(from - placed)
+      animate(thumb!.lag, 0, thumbSpring)
+    } else thumb!.pos.set(placed)
     state.raw = raw
     state.samples.push({ t: time, p: placed })
     if (state.samples.length > 6) state.samples.shift()
@@ -613,7 +613,7 @@ export function Slider<T extends SliderValue = number>({
       return
     }
     begin(state, grabbed ? Number(grabbed.dataset.index) : nearest(at, current), at, !grabbed)
-    state.samples = [{ t: event.timeStamp, p: thumbs[state.index ?? 0].pos.get() }]
+    state.samples = [{ t: event.timeStamp, p: thumbs[state.index ?? 0]!.pos.get() }]
   }
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const state = drag.current
@@ -640,13 +640,13 @@ export function Slider<T extends SliderValue = number>({
     // Velocity from the last few frames, in percent per second; a pointer that paused before letting go carries none.
     const samples = state.samples,
       first = samples[0],
-      last = samples[samples.length - 1]
+      last = samples.at(-1)
     const elapsed = last && first ? (last.t - first.t) / 1000 : 0
     // A release during the catch-up spring keeps that spring's speed too.
     const velocity =
       (last && first && elapsed > 0.008 && event.timeStamp - last.t < 60
         ? (last.p - first.p) / elapsed
-        : 0) + thumb.lag.getVelocity()
+        : 0) + thumb!.lag.getVelocity()
     // On a coarse grid the release momentum may carry the thumb one step further, never more.
     const stepPct = (step / span) * 100
     const carry =
@@ -654,13 +654,13 @@ export function Slider<T extends SliderValue = number>({
         ? clamp(project(velocity), -stepPct, stepPct)
         : 0
     const next = settle(index, valueAt(state.raw + carry), current)
-    const from = thumb.pos.get() + thumb.lag.get(),
+    const from = thumb!.pos.get() + thumb!.lag.get(),
       target = pct(next)
-    thumb.lag.jump(0)
-    thumb.pos.jump(from)
+    thumb!.lag.jump(0)
+    thumb!.pos.jump(from)
     goal.current[index] = target
-    if (reduced) thumb.pos.jump(target)
-    else animate(thumb.pos, target, { ...thumbSpring, velocity })
+    if (reduced) thumb!.pos.jump(target)
+    else animate(thumb!.pos, target, { ...thumbSpring, velocity })
     commit(index, next)
     setDragging(null)
     holdBubble(index)
@@ -685,10 +685,10 @@ export function Slider<T extends SliderValue = number>({
     else if (event.key === 'End') wanted = highOf(index, current)
     else if (event.key in moves)
       wanted =
-        now +
+        now! +
         (event.shiftKey && event.key.startsWith('Arrow')
-          ? Math.sign(moves[event.key]) * large
-          : moves[event.key])
+          ? Math.sign(moves[event.key]!) * large
+          : moves[event.key]!)
     else return
     event.preventDefault()
     setKeyFocus(index)
@@ -699,7 +699,7 @@ export function Slider<T extends SliderValue = number>({
     if (next === now) {
       const toward = Math.sign(wanted - now)
       if (toward && !reduced)
-        animate(thumbs[index].pos, goal.current[index], {
+        animate(thumbs[index]!.pos, goal.current[index]!, {
           ...kickSpring,
           velocity: ((toward * BUMP_PX) / trackWidth()) * 100,
         })
@@ -727,7 +727,7 @@ export function Slider<T extends SliderValue = number>({
   const ticks = markList.filter((mark) => mark.value > min && mark.value < max)
   const labelled = markList.filter((mark) => mark.label)
   const inRange = (mark: number) =>
-    isRange ? mark >= values[0] && mark <= values[1] : mark <= values[0]
+    isRange ? mark >= values[0]! && mark <= values[1]! : mark <= values[0]!
   const names = thumbLabels ?? [`${label}, minimum`, `${label}, maximum`]
 
   return (
@@ -749,11 +749,11 @@ export function Slider<T extends SliderValue = number>({
             className="inline-flex flex-none items-center gap-[.3em] whitespace-nowrap text-ink-2 tabular-nums"
             aria-hidden="true"
           >
-            <RollingNumber value={values[0]} text={formatValue(values[0])} />
+            <RollingNumber value={values[0]!} text={formatValue(values[0]!)} />
             {isRange && (
               <>
                 <span className="text-ink-3">–</span>
-                <RollingNumber value={values[1]} text={formatValue(values[1])} />
+                <RollingNumber value={values[1]!} text={formatValue(values[1]!)} />
               </>
             )}
           </span>
@@ -807,7 +807,7 @@ export function Slider<T extends SliderValue = number>({
                 key={index}
                 quiet={quiet === index}
                 index={index}
-                shown={thumbs[index].shown}
+                shown={thumbs[index]!.shown}
                 value={item}
                 text={formatValue(item)}
                 low={lowOf(index, values)}

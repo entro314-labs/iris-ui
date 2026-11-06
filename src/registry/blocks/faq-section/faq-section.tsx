@@ -203,7 +203,7 @@ function onListKeyDown(event: KeyboardEvent<HTMLElement>) {
       : event.key === 'End'
         ? triggers.length - 1
         : (index + (event.key === 'ArrowDown' ? 1 : -1) + triggers.length) % triggers.length
-  triggers[next].focus()
+  triggers[next]!.focus()
 }
 
 function Question({

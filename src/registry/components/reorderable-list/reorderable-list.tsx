@@ -61,7 +61,7 @@ export function ReorderableList({
     const next = index + direction
     if (next < 0 || next >= items.length) return
     const copy = [...items]
-    ;[copy[index], copy[next]] = [copy[next], copy[index]]
+    ;[copy[index], copy[next]] = [copy[next]!, copy[index]!]
     setMoved(id)
     onReorder(copy)
   }

@@ -518,7 +518,7 @@ export function ExpandingButtonGroup({
               : -1
     if (target < 0) return
     event.preventDefault()
-    list[target].focus()
+    list[target]!.focus()
   }
 
   const m = metrics[size]

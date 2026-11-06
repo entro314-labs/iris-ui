@@ -203,7 +203,7 @@ export function parseColor(input: string, hue = 0): Hsva | null {
   const text = input.trim().toLowerCase()
   let match = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text)
   if (match) {
-    let digits = match[1]
+    let digits = match[1]!
     if (digits.length <= 4)
       digits = digits
         .split('')
@@ -218,9 +218,9 @@ export function parseColor(input: string, hue = 0): Hsva | null {
   if (match)
     return rgbToHsv(
       {
-        r: clamp(+match[1] / 255),
-        g: clamp(+match[2] / 255),
-        b: clamp(+match[3] / 255),
+        r: clamp(+match[1]! / 255),
+        g: clamp(+match[2]! / 255),
+        b: clamp(+match[3]! / 255),
         a: readAlpha(match[4]),
       },
       hue,
@@ -230,9 +230,9 @@ export function parseColor(input: string, hue = 0): Hsva | null {
       text,
     )
   if (match) {
-    const h = +match[1] % 360
+    const h = +match[1]! % 360
     const next = rgbToHsv(
-      hslToRgb(h, clamp(+match[2] / 100), clamp(+match[3] / 100), readAlpha(match[4])),
+      hslToRgb(h, clamp(+match[2]! / 100), clamp(+match[3]! / 100), readAlpha(match[4])),
       h,
     )
     return { ...next, h }
@@ -241,8 +241,8 @@ export function parseColor(input: string, hue = 0): Hsva | null {
     text,
   )
   if (match) {
-    const L = match[2] ? +match[1] / 100 : +match[1]
-    return rgbToHsv(oklchToRgb(clamp(L), +match[3], +match[4], readAlpha(match[5])), hue)
+    const L = match[2] ? +match[1]! / 100 : +match[1]!
+    return rgbToHsv(oklchToRgb(clamp(L), +match[3]!, +match[4]!, readAlpha(match[5])), hue)
   }
   return null
 }
@@ -661,7 +661,7 @@ export function ColorPicker({
   }, [morph])
 
   function cycleFormat() {
-    const next = formats[(formats.indexOf(kind) + 1) % formats.length]
+    const next = formats[(formats.indexOf(kind) + 1) % formats.length]!
     setKind(next)
     setDraft(null)
     setInvalid(false)
@@ -700,7 +700,7 @@ export function ColorPicker({
     setFocusSwatch(entry.id)
   }
   function onSwatchKey(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
-    const item = swatches[index]
+    const item = swatches[index]!
     const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault()
@@ -733,8 +733,8 @@ export function ColorPicker({
         : event.key === 'End'
           ? swatches.length - 1
           : (index + move + swatches.length) % swatches.length
-    setFocusSwatch(swatches[target].id)
-    swatchRefs.current.get(swatches[target].id)?.focus({ preventScroll: true })
+    setFocusSwatch(swatches[target]!.id)
+    swatchRefs.current.get(swatches[target]!.id)?.focus({ preventScroll: true })
   }
 
   const ratioValue = useFollow(ratio, reduced)

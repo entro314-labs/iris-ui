@@ -114,7 +114,7 @@ const reducedFade = { duration: 0.15, ease: 'linear' } as const
 function velocityOf(samples: Array<{ t: number; x: number; y: number }>, now: number): Point {
   const recent = samples.filter((sample) => now - sample.t <= 80)
   const first = recent[0],
-    last = recent[recent.length - 1]
+    last = recent.at(-1)
   if (!first || !last || first === last || now - last.t > 60) return { x: 0, y: 0 }
   const seconds = (last.t - first.t) / 1000
   return { x: (last.x - first.x) / seconds, y: (last.y - first.y) / seconds }
@@ -483,7 +483,7 @@ export function CardStack<T>({
   }
 
   function undo() {
-    const last = history[history.length - 1]
+    const last = history.at(-1)
     const item = last && items.find((entry) => getKey(entry) === last.key)
     if (!last || !item) return
     const exit = exits.current[last.key]

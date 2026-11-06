@@ -174,7 +174,7 @@ export function SwipeActions({ label, children, className }: SwipeActionsProps) 
 }
 
 function velocityOf(samples: Array<[number, number]>) {
-  const last = samples[samples.length - 1]
+  const last = samples.at(-1)
   if (!last) return 0
   const first = samples.find((sample) => last[0] - sample[0] <= 80) ?? last
   const elapsed = (last[0] - first[0]) / 1000

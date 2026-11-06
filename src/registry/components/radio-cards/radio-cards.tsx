@@ -107,7 +107,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
   const selectedIndex = options.findIndex((option) => option.value === selected)
   const usable = (option: RadioCardOption) => !disabled && !option.disabled
   const tabStop =
-    selectedIndex !== -1 && usable(options[selectedIndex])
+    selectedIndex !== -1 && usable(options[selectedIndex]!)
       ? selectedIndex
       : options.findIndex(usable)
 
@@ -187,7 +187,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
           : 0
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault()
-      if (usable(options[index])) select(options[index].value)
+      if (usable(options[index]!)) select(options[index]!.value)
       return
     }
     if (!step && event.key !== 'Home' && event.key !== 'End') return
@@ -203,9 +203,9 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
     const dir = event.key === 'Home' ? 1 : event.key === 'End' ? -1 : step * rtl
     for (let tries = 0; tries < count; tries++) {
       at = (at + dir + count) % count
-      if (usable(options[at])) {
+      if (usable(options[at]!)) {
         cards()[at]?.focus()
-        select(options[at].value)
+        select(options[at]!.value)
         return
       }
     }

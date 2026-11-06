@@ -501,7 +501,7 @@ export function ChipGroup({
     }
     if (!(event.key in moves)) return
     event.preventDefault()
-    buttons[moves[event.key]].focus()
+    buttons[moves[event.key]!]!.focus()
   }
 
   return (

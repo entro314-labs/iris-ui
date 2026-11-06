@@ -118,9 +118,9 @@ const iconEnter = {
 
 function velocityOf(samples: Array<[number, number]>, now: number) {
   const recent = samples.filter(([time]) => now - time <= 90)
-  if (recent.length < 2 || now - recent[recent.length - 1][0] > 50) return 0
-  const [firstTime, firstX] = recent[0],
-    [lastTime, lastX] = recent[recent.length - 1]
+  if (recent.length < 2 || now - recent.at(-1)![0] > 50) return 0
+  const [firstTime, firstX] = recent[0]!,
+    [lastTime, lastX] = recent.at(-1)!
   return lastTime > firstTime ? (lastX - firstX) / ((lastTime - firstTime) / 1000) : 0
 }
 
@@ -282,7 +282,7 @@ export function Carousel({
   const advance = useEffectEvent(() => select(index >= last ? 0 : index + 1, { announce: false }))
   useEffect(() => {
     if (!running || !interval) return
-    const drain = drains[index]
+    const drain = drains[index]!
     if (!drain) return
     const controls = animate(drain, 1, {
       duration: ((1 - drain.get()) * interval) / 1000,
@@ -596,7 +596,7 @@ export function Carousel({
                 index={i}
                 last={last}
                 progress={progress}
-                drain={drains[i]}
+                drain={drains[i]!}
                 selected={i === index}
                 label={slideLabel(i, count)}
                 controls={`${id}-slide-${i}`}

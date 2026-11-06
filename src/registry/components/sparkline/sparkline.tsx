@@ -247,20 +247,20 @@ function curveFor(data: number[]): Point[] {
   const ys = data.map((value) => (span ? (value - min) / span : 0.5))
   const last = ys.length - 1,
     step = 1 / last
-  const slopes = ys.slice(1).map((y, index) => (y - ys[index]) / step)
+  const slopes = ys.slice(1).map((y, index) => (y - ys[index]!) / step)
   const tangents = ys.map((_, index) =>
     index === 0 || index === last
       ? slopes[0]
-      : (Math.sign(slopes[index - 1]) + Math.sign(slopes[index])) *
+      : (Math.sign(slopes[index - 1]!) + Math.sign(slopes[index]!)) *
           Math.min(
-            Math.abs(slopes[index - 1]),
-            Math.abs(slopes[index]),
-            Math.abs(slopes[index - 1] + slopes[index]) / 4,
+            Math.abs(slopes[index - 1]!),
+            Math.abs(slopes[index]!),
+            Math.abs(slopes[index - 1]! + slopes[index]!) / 4,
           ) || 0,
   )
   if (last > 1) {
-    tangents[0] = (3 * slopes[0] - tangents[1]) / 2
-    tangents[last] = (3 * slopes[last - 1] - tangents[last - 1]) / 2
+    tangents[0] = (3 * slopes[0]! - tangents[1]!) / 2
+    tangents[last] = (3 * slopes[last - 1]! - tangents[last - 1]!) / 2
   }
   const samples = Math.max(1, Math.min(16, Math.round(128 / last)))
   const points: Point[] = []
@@ -270,13 +270,13 @@ function curveFor(data: number[]): Point[] {
         t2 = t * t,
         t3 = t2 * t
       const y =
-        (2 * t3 - 3 * t2 + 1) * ys[index] +
-        (t3 - 2 * t2 + t) * step * tangents[index] +
-        (3 * t2 - 2 * t3) * ys[index + 1] +
-        (t3 - t2) * step * tangents[index + 1]
+        (2 * t3 - 3 * t2 + 1) * ys[index]! +
+        (t3 - 2 * t2 + t) * step * tangents[index]! +
+        (3 * t2 - 2 * t3) * ys[index + 1]! +
+        (t3 - t2) * step * tangents[index + 1]!
       points.push([(index + t) * step, Math.min(1, Math.max(0, y))])
     }
-  points.push([1, ys[last]])
+  points.push([1, ys[last]!])
   return points
 }
 
@@ -284,15 +284,15 @@ function curveFor(data: number[]): Point[] {
 function heightAt(shape: Point[], x: number) {
   let low = 0,
     high = shape.length - 1
-  if (x <= shape[low][0]) return shape[low][1]
-  if (x >= shape[high][0]) return shape[high][1]
+  if (x <= shape[low]![0]) return shape[low]![1]
+  if (x >= shape[high]![0]) return shape[high]![1]
   while (high - low > 1) {
     const middle = (low + high) >> 1
-    if (shape[middle][0] < x) low = middle
+    if (shape[middle]![0] < x) low = middle
     else high = middle
   }
-  const [x0, y0] = shape[low],
-    [x1, y1] = shape[high]
+  const [x0, y0] = shape[low]!,
+    [x1, y1] = shape[high]!
   return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
 }
 
@@ -323,15 +323,15 @@ function geometryOf(shape: Point[], w: number, h: number, at: number) {
 function tipAt(points: Point[], progress: number) {
   const steps = points
     .slice(1)
-    .map(([x, y], index) => Math.hypot(x - points[index][0], y - points[index][1]))
+    .map(([x, y], index) => Math.hypot(x - points[index]![0], y - points[index]![1]))
   let left = progress * steps.reduce((sum, step) => sum + step, 0)
   for (let index = 0; index < steps.length; index++) {
     const step = steps[index],
-      from = points[index][0]
-    if (left <= step) return from + (points[index + 1][0] - from) * (step ? left / step : 1)
-    left -= step
+      from = points[index]![0]
+    if (left <= step!) return from + (points[index + 1]![0] - from) * (step ? left / step : 1)
+    left -= step!
   }
-  return points[points.length - 1][0]
+  return points.at(-1)![0]
 }
 
 export function Sparkline({
@@ -447,7 +447,10 @@ export function Sparkline({
     const controls = animate(0, 1, {
       ...motionTokens.spring.smooth,
       onUpdate: (progress) => {
-        shape.current = xs.map((x, at): Point => [x, start[at] + (goal[at] - start[at]) * progress])
+        shape.current = xs.map((x, at): Point => [
+          x,
+          start[at]! + (goal[at]! - start[at]!) * progress,
+        ])
         paint()
       },
       onComplete: () => {
@@ -471,7 +474,7 @@ export function Sparkline({
 
   const scrubbing = index !== null
   const format = (at: number) =>
-    formatValue ? formatValue(safeData[at], at) : grouped.format(safeData[at])
+    formatValue ? formatValue(safeData[at]!, at) : grouped.format(safeData[at]!)
   const point = format(index ?? last),
     when = labels?.[index ?? last]
   const headline = value === undefined ? undefined : scrubbing ? point : value

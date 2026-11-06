@@ -114,7 +114,7 @@ function quantile(sorted: number[], q: number) {
   const at = (sorted.length - 1) * q,
     low = Math.floor(at),
     high = Math.ceil(at)
-  return sorted[low] + (sorted[high] - sorted[low]) * (at - low)
+  return sorted[low]! + (sorted[high]! - sorted[low]!) * (at - low)
 }
 function statsOf(values: number[]): Stats {
   const sorted = values.filter(Number.isFinite).toSorted((a, b) => a - b)
@@ -122,7 +122,7 @@ function statsOf(values: number[]): Stats {
     sorted,
     n: sorted.length,
     min: sorted[0] ?? 0,
-    max: sorted[sorted.length - 1] ?? 0,
+    max: sorted.at(-1) ?? 0,
     q1: quantile(sorted, 0.25),
     median: quantile(sorted, 0.5),
     q3: quantile(sorted, 0.75),
@@ -162,11 +162,11 @@ function density(stats: Stats, lo: number, hi: number, bandwidth: number) {
 }
 const heightAt = (shape: Shape, x: number) => {
   const { xs, ys } = shape
-  if (x <= xs[0] || x >= xs[xs.length - 1]) return 0
+  if (x <= xs[0]! || x >= xs.at(-1)!) return 0
   let i = 1
-  while (i < xs.length - 1 && xs[i] < x) i++
-  const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1] || 1)
-  return mix(ys[i - 1], ys[i], t)
+  while (i < xs.length - 1 && xs[i]! < x) i++
+  const t = (x - xs[i - 1]!) / (xs[i]! - xs[i - 1]! || 1)
+  return mix(ys[i - 1]!, ys[i]!, t)
 }
 
 const subscribeNothing = () => () => {}
@@ -234,7 +234,7 @@ export function Ridgeline({
     const stats = series.map((entry) => statsOf(entry.values))
     const widths = stats.map((entry) => bandwidth ?? silverman(entry))
     const filled = stats
-      .map((entry, index) => ({ entry, room: 2.5 * widths[index] }))
+      .map((entry, index) => ({ entry, room: 2.5 * widths[index]! }))
       .filter(({ entry }) => entry.n)
     let lo = domain?.[0] ?? Math.min(...filled.map(({ entry, room }) => entry.min - room))
     let hi = domain?.[1] ?? Math.max(...filled.map(({ entry, room }) => entry.max + room))
@@ -249,7 +249,7 @@ export function Ridgeline({
     }
     const curves = stats.map((entry, index) =>
       entry.n
-        ? density(entry, lo, hi, widths[index])
+        ? density(entry, lo, hi, widths[index]!)
         : {
             xs: Array.from({ length: SAMPLES }, (_, i) => lo + ((hi - lo) * i) / (SAMPLES - 1)),
             ys: Array.from({ length: SAMPLES }, () => 0),
@@ -263,12 +263,12 @@ export function Ridgeline({
         return [
           entry.id,
           {
-            xs: curve.xs,
-            ys: curve.ys.map((y) => y / peak),
+            xs: curve!.xs,
+            ys: curve!.ys.map((y) => y / peak),
             row: index,
-            q1: stat.q1,
-            median: stat.median,
-            q3: stat.q3,
+            q1: stat!.q1,
+            median: stat!.median,
+            q3: stat!.q3,
           },
         ]
       }),
@@ -320,14 +320,14 @@ export function Ridgeline({
         points.push(`${sx(x).toFixed(2)},${(base - y * lift).toFixed(2)}`)
       if (from > -Infinity) push(from, heightAt(shape, from))
       shape.xs.forEach((x, i) => {
-        if (x > from && x < to) push(x, shape.ys[i])
+        if (x > from && x < to) push(x, shape.ys[i]!)
       })
       if (to < Infinity) push(to, heightAt(shape, to))
       if (!points.length) return ''
       const first = from > -Infinity ? from : shape.xs[0],
-        last = to < Infinity ? to : shape.xs[shape.xs.length - 1]
+        last = to < Infinity ? to : shape.xs.at(-1)
       return closed
-        ? `M${sx(first).toFixed(2)},${base}L${points.join('L')}L${sx(last).toFixed(2)},${base}Z`
+        ? `M${sx(first!).toFixed(2)},${base}L${points.join('L')}L${sx(last!).toFixed(2)},${base}Z`
         : `M${points.join('L')}`
     }
     for (const [id, shape] of d.shapes) {
@@ -409,8 +409,8 @@ export function Ridgeline({
             ? clamp((t - to.row * 0.025) / (1 - Math.min(0.5, model.shapes.size * 0.025)), 0, 1)
             : t
           for (let i = 0; i < SAMPLES; i++) {
-            out.xs[i] = mix(f.xs[i], to.xs[i], local)
-            out.ys[i] = mix(f.ys[i], to.ys[i], local)
+            out.xs[i] = mix(f.xs[i]!, to.xs[i]!, local)
+            out.ys[i] = mix(f.ys[i]!, to.ys[i]!, local)
           }
           out.row = mix(f.row, to.row, local)
           out.q1 = mix(f.q1, to.q1, local)

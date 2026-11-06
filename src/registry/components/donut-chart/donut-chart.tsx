@@ -676,7 +676,7 @@ export function DonutChart({
     )
     if (next === undefined) return
     event.preventDefault()
-    const item = visible[(next + visible.length) % visible.length]
+    const item = visible[(next + visible.length) % visible.length]!
     setPreview(item.key)
     setAnnouncement(describe(item))
   }

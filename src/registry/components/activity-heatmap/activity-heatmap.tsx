@@ -148,7 +148,7 @@ function buildModel(
   const counts = Array.from({ length }, () => 0)
   days.forEach((day) => {
     const index = Math.round((toUtc(day.date) - start) / DAY)
-    if (index >= 0 && index < length) counts[index] += Math.max(0, day.count)
+    if (index >= 0 && index < length) counts[index]! += Math.max(0, day.count)
   })
   const max = counts.reduce((a, b) => Math.max(a, b), 0)
   const bounds =
@@ -175,9 +175,9 @@ function buildModel(
       })
   }
   // A partial first month keeps its label only when there is room before the next one.
-  if (months.length > 1 && months[1].col - months[0].col < 3) months.shift()
+  if (months.length > 1 && months[1]!.col - months[0]!.col < 3) months.shift()
   const perLevel = [0, 0, 0, 0, 0]
-  levels.forEach((level) => perLevel[level]++)
+  levels.forEach((level) => perLevel[level]!++)
   return {
     start,
     length,
@@ -478,7 +478,7 @@ export function ActivityHeatmap({
     tipWidth = useMotionValue<number | 'auto'>('auto')
 
   function contentFor(index: number, anchor: HTMLElement): Tip {
-    const count = model.counts[index]
+    const count = model.counts[index]!
     const date = new Date(model.start + index * DAY)
     return {
       key: `day-${toIso(date.getTime())}`,
@@ -506,7 +506,7 @@ export function ActivityHeatmap({
   const dayCount =
     highlight === null
       ? ''
-      : `${formats.number.format(model.perLevel[highlight])} ${model.perLevel[highlight] === 1 ? 'day' : 'days'}`
+      : `${formats.number.format(model.perLevel[highlight]!)} ${model.perLevel[highlight] === 1 ? 'day' : 'days'}`
   const caption = highlight === null ? '' : `${dayCount} with ${shortRanges[highlight]}`
   function show(next: Tip) {
     window.clearTimeout(hideTimer.current)
@@ -596,7 +596,7 @@ export function ActivityHeatmap({
     }
     if (event.key in moves) {
       event.preventDefault()
-      focusDay(Math.min(Math.max(moves[event.key], 0), model.length - 1))
+      focusDay(Math.min(Math.max(moves[event.key]!, 0), model.length - 1))
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onSelectDate?.(toIso(model.start + hit.index * DAY))
@@ -619,7 +619,7 @@ export function ActivityHeatmap({
     }
     if (!(event.key in moves)) return
     event.preventDefault()
-    const next = Math.min(Math.max(moves[event.key], 0), 4)
+    const next = Math.min(Math.max(moves[event.key]!, 0), 4)
     rootRef.current?.querySelector<HTMLElement>(`[data-level-key="${next}"]`)?.focus()
   }
 
@@ -659,14 +659,14 @@ export function ActivityHeatmap({
                   aria-hidden="true"
                 />
               )
-            const count = model.counts[index]
+            const count = model.counts[index]!
             const date = new Date(model.start + index * DAY)
             return (
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the day is the focusable gridcell of the ARIA grid pattern; the grid handles its keys
               <span
                 key={col}
                 role="gridcell"
-                className={dayCell[model.levels[index]]}
+                className={dayCell[model.levels[index]!]}
                 style={wave}
                 data-index={index}
                 data-level={model.levels[index]}

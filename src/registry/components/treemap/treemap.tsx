@@ -193,12 +193,12 @@ function squarify(items: Array<{ id: string; value: number }>, rect: Rect, out: 
   }
   while (i < list.length) {
     const side = Math.min(w, h),
-      row: number[] = [list[i].value * scale]
+      row: number[] = [list[i]!.value * scale]
     let j = i + 1
     while (j < list.length) {
-      const next = [...row, list[j].value * scale]
+      const next = [...row, list[j]!.value * scale]
       if (worst(next, side) > worst(row, side)) break
-      row.push(list[j].value * scale)
+      row.push(list[j]!.value * scale)
       j++
     }
     const sum = row.reduce((a, b) => a + b, 0)
@@ -206,8 +206,8 @@ function squarify(items: Array<{ id: string; value: number }>, rect: Rect, out: 
       const cw = sum / h
       let cy = y
       for (let k = i; k < j; k++) {
-        const th = (list[k].value * scale) / cw
-        out.set(list[k].id, { x, y: cy, w: cw, h: th })
+        const th = (list[k]!.value * scale) / cw
+        out.set(list[k]!.id, { x, y: cy, w: cw, h: th })
         cy += th
       }
       x += cw
@@ -216,8 +216,8 @@ function squarify(items: Array<{ id: string; value: number }>, rect: Rect, out: 
       const rh = sum / w
       let cx = x
       for (let k = i; k < j; k++) {
-        const tw = (list[k].value * scale) / rh
-        out.set(list[k].id, { x: cx, y, w: tw, h: rh })
+        const tw = (list[k]!.value * scale) / rh
+        out.set(list[k]!.id, { x: cx, y, w: tw, h: rh })
         cx += tw
       }
       y += rh
@@ -545,7 +545,7 @@ export function Treemap({
         setActive(topTiles[0]?.id ?? null)
         return
       }
-      const [dx, dy] = dirs[event.key],
+      const [dx, dy] = dirs[event.key]!,
         o = target.get(current.id)!,
         ox = o.x + o.w / 2,
         oy = o.y + o.h / 2
@@ -570,12 +570,12 @@ export function Treemap({
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
       setPointer(null)
-      setActive((event.key === 'Home' ? topTiles[0] : topTiles[topTiles.length - 1])?.id ?? null)
+      setActive((event.key === 'Home' ? topTiles[0] : topTiles.at(-1))?.id ?? null)
     } else if (event.key === 'Enter' || event.key === ' ') {
       if (current?.children.length) {
         event.preventDefault()
         zoomTo(current.id)
-        setActive(current.children[0])
+        setActive(current.children[0]!)
       }
     } else if (event.key === 'Escape' || event.key === 'Backspace') {
       if (center.parent) {

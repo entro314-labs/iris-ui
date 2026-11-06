@@ -561,7 +561,7 @@ export function Timeline({
           ? 'Today'
           : day === yesterday
             ? 'Yesterday'
-            : heading.format(new Date(rows[0].time)),
+            : heading.format(new Date(rows[0]!.time)),
     }))
   }, [events, now, timeZone, locale])
   const formats = useMemo(

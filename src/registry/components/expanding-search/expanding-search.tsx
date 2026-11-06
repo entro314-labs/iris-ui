@@ -90,7 +90,7 @@ function rank(items: ExpandingSearchItem[], query: string, limit: number) {
       word.toLocaleLowerCase().includes(q),
     )
     const score =
-      at === 0 ? 0 : at > 0 && /[\s\-/]/.test(title[at - 1]) ? 1 : at > 0 ? 2 : extra ? 3 : -1
+      at === 0 ? 0 : at > 0 && /[\s\-/]/.test(title[at - 1]!) ? 1 : at > 0 ? 2 : extra ? 3 : -1
     if (score >= 0) scored.push({ item, score, order })
   })
   return scored

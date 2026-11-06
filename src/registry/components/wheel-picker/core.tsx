@@ -221,9 +221,9 @@ function WheelPicker<T extends WheelPickerValue>({
         const appendIndex = i + options.length
 
         items.unshift(
-          renderItem(options[options.length - i - 1], prependIndex, itemAngle * (i + 1)),
+          renderItem(options[options.length - i - 1]!, prependIndex, itemAngle * (i + 1)),
         )
-        items.push(renderItem(options[i], appendIndex, -itemAngle * appendIndex))
+        items.push(renderItem(options[i]!, appendIndex, -itemAngle * appendIndex))
       }
     }
 
@@ -256,8 +256,8 @@ function WheelPicker<T extends WheelPickerValue>({
     const items = options.map((option, index) => renderItem(option, index))
 
     if (infiniteProp) {
-      const firstItem = options[0]
-      const lastItem = options[options.length - 1]
+      const firstItem = options[0]!
+      const lastItem = options.at(-1)!
 
       items.unshift(renderItem(lastItem, 'infinite-start'))
       items.push(renderItem(firstItem, 'infinite-end'))
@@ -718,7 +718,7 @@ function WheelPicker<T extends WheelPickerValue>({
         targetPos = currentPos < sortedIndices.length - 1 ? currentPos + 1 : 0
       }
 
-      const targetIndex = sortedIndices[targetPos]
+      const targetIndex = sortedIndices[targetPos]!
       const targetRef = group.getPickerRef(targetIndex)
 
       if (targetRef) {
@@ -919,7 +919,7 @@ function WheelPicker<T extends WheelPickerValue>({
   }, [handleDragEndEvent, handleDragStartEvent, handleWheelEvent])
 
   useEffect(() => {
-    selectByValue(value)
+    selectByValue(value!)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, valueProp, options]) // selected value is changed when options are changed
 

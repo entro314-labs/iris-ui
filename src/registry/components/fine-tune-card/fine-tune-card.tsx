@@ -292,7 +292,7 @@ export default function FineTuneCard({
               <ScrubField
                 key={f.key}
                 label={f.label}
-                value={values[f.key]}
+                value={values[f.key]!}
                 onChange={(v) => setValue(f.key, v)}
                 min={f.min}
                 max={f.max}

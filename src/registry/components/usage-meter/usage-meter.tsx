@@ -449,13 +449,13 @@ function Segment({
   // Each segment starts where the ones before it end, so growth in any of them pushes the rest along in the same frame.
   const x = useTransform(() => {
     let start = 0
-    for (let at = 0; at < index; at++) start += amounts[at].get()
+    for (let at = 0; at < index; at++) start += amounts[at]!.get()
     return (start / span.get()) * width.get()
   })
   const scaleX = useTransform(() => {
     const w = width.get()
     if (!w) return 0
-    const size = (amounts[index].get() / span.get()) * w,
+    const size = (amounts[index]!.get() / span.get()) * w,
       rest = w - x.get() - size
     return Math.max(0, size - Math.min(GAP, size, Math.max(0, rest))) / w
   })

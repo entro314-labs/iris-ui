@@ -357,10 +357,10 @@ export function ElasticSlider({
     drag.current = null
     const samples = state.samples,
       first = samples[0],
-      last = samples[samples.length - 1]
+      last = samples.at(-1)
     const elapsed = last && first ? (last.t - first.t) / 1000 : 0
     const velocity =
-      (elapsed > 0.008 && event.timeStamp - last.t < 60 ? (last.p - first.p) / elapsed : 0) +
+      (elapsed > 0.008 && event.timeStamp - last!.t < 60 ? (last!.p - first!.p) / elapsed : 0) +
       lag.getVelocity()
     const next = state.detent ?? snap(valueAt(state.edge))
     const from = pos.get() + lag.get(),
@@ -403,8 +403,8 @@ export function ElasticSlider({
       wanted =
         now +
         (event.shiftKey && event.key.startsWith('Arrow')
-          ? Math.sign(moves[event.key]) * large
-          : moves[event.key])
+          ? Math.sign(moves[event.key]!) * large
+          : moves[event.key]!)
     else return
     event.preventDefault()
     setKeyed(true)

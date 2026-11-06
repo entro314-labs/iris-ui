@@ -168,7 +168,7 @@ export function BillingToggle({
             : -1
     if (target < 0) return
     event.preventDefault()
-    onValueChange(options[target].value)
+    onValueChange(options[target]!.value)
     refs.current[target]?.focus()
   }
 

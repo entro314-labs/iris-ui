@@ -203,7 +203,7 @@ function Trend({ values, shown }: { values: number[]; shown: boolean }) {
   const line = points
     .map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`)
     .join(' ')
-  const [endX, endY] = points[points.length - 1]
+  const [endX, endY] = points.at(-1)!
   return (
     <div className="relative mr-[3px] h-full">
       <svg className={draw(shown)} viewBox="0 0 100 40" preserveAspectRatio="none">

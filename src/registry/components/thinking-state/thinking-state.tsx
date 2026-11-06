@@ -123,9 +123,9 @@ export default function ThinkingState({
   const base = VARIANTS[variant] ?? VARIANTS.Steps
   const v = {
     ...base,
-    rows: rows ?? base.rows,
-    active: active ?? base.active,
-    done: done ?? base.done,
+    rows: rows ?? base!.rows,
+    active: active ?? base!.active,
+    done: done ?? base!.done,
   }
   const autoExpanded = stage >= 1 && stage < 4
   const expanded = manualExpanded ?? autoExpanded
@@ -252,7 +252,7 @@ export default function ThinkingState({
               {v.rows.slice(0, visible).map((row, i) => {
                 const content = (
                   <>
-                    {variant === 'Search' && <Dot tone={TONES[i % 3]} />}
+                    {variant === 'Search' && <Dot tone={TONES[i % 3]!} />}
                     {variant === 'Steps' &&
                       (i < visible - 1 || !working ? (
                         <svg

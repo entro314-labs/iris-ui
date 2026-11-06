@@ -160,7 +160,7 @@ export function ContextMenu({ children, items, label = 'Context menu' }: Context
     if (nextPosition !== undefined && enabled.length) {
       event.preventDefault()
       event.currentTarget
-        .querySelector<HTMLElement>(`[data-index="${enabled[nextPosition].index}"]`)
+        .querySelector<HTMLElement>(`[data-index="${enabled[nextPosition]!.index}"]`)
         ?.focus()
     }
     if (event.key === 'Escape') {

@@ -54,22 +54,22 @@ const TAG_PALETTE: Record<string, TagColor> = {
 }
 
 const TAG_COLORS: Record<string, TagColor> = {
-  'Pre-seed': TAG_PALETTE.amber,
-  Seed: TAG_PALETTE.lime,
-  'Series A': TAG_PALETTE.purple,
-  'Series B+': TAG_PALETTE.magenta,
-  Growth: TAG_PALETTE.orange,
-  SaaS: TAG_PALETTE.cyan,
-  B2B: TAG_PALETTE.yellow,
-  Marketplaces: TAG_PALETTE.pink,
-  'Deep tech': TAG_PALETTE.red,
-  Climate: TAG_PALETTE.green,
-  Energy: TAG_PALETTE.yellow,
-  Fintech: TAG_PALETTE.cyan,
-  'AI/ML': TAG_PALETTE.purple,
-  DevTools: TAG_PALETTE.red,
-  Mobility: TAG_PALETTE.orange,
-  Generalist: TAG_PALETTE.green,
+  'Pre-seed': TAG_PALETTE.amber!,
+  Seed: TAG_PALETTE.lime!,
+  'Series A': TAG_PALETTE.purple!,
+  'Series B+': TAG_PALETTE.magenta!,
+  Growth: TAG_PALETTE.orange!,
+  SaaS: TAG_PALETTE.cyan!,
+  B2B: TAG_PALETTE.yellow!,
+  Marketplaces: TAG_PALETTE.pink!,
+  'Deep tech': TAG_PALETTE.red!,
+  Climate: TAG_PALETTE.green!,
+  Energy: TAG_PALETTE.yellow!,
+  Fintech: TAG_PALETTE.cyan!,
+  'AI/ML': TAG_PALETTE.purple!,
+  DevTools: TAG_PALETTE.red!,
+  Mobility: TAG_PALETTE.orange!,
+  Generalist: TAG_PALETTE.green!,
 }
 
 export interface RecordRow {
@@ -569,7 +569,7 @@ function TagList({ tags }: { tags: string[] }) {
       let count = 0
 
       for (let index = 0; index < tagWidths.length; index += 1) {
-        const nextUsed = used + (count > 0 ? 4 : 0) + tagWidths[index]
+        const nextUsed = used + (count > 0 ? 4 : 0) + tagWidths[index]!
         const hiddenAfter = tags.length - (index + 1)
         const totalWithOverflow = nextUsed + (hiddenAfter > 0 ? 4 + moreWidth : 0)
         if (totalWithOverflow > available) break
@@ -897,16 +897,16 @@ export default function RecordsTable({
     if (headers.length < 6) return
 
     const measured: Record<ColumnKey, number> = {
-      company: headers[0].getBoundingClientRect().width,
-      categories: headers[1].getBoundingClientRect().width,
-      last: headers[2].getBoundingClientRect().width,
-      strength: headers[3].getBoundingClientRect().width,
-      links: headers[4].getBoundingClientRect().width,
+      company: headers[0]!.getBoundingClientRect().width,
+      categories: headers[1]!.getBoundingClientRect().width,
+      last: headers[2]!.getBoundingClientRect().width,
+      strength: headers[3]!.getBoundingClientRect().width,
+      links: headers[4]!.getBoundingClientRect().width,
       ai: DEFAULT_COLUMN_WIDTHS.ai,
     }
     initialColumnWidthsRef.current = measured
     setColumnWidths(measured)
-    setActionColumnWidth(headers[headers.length - 1].getBoundingClientRect().width)
+    setActionColumnWidth(headers.at(-1)!.getBoundingClientRect().width)
     setColumnWidthsLocked(true)
   }, [columnWidthsLocked])
 
@@ -1430,7 +1430,7 @@ export default function RecordsTable({
               className="flex items-center gap-1.5 rounded-button px-2 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
               <span className="text-ink-2">
-                <Icon size={14}>{TYPE_GLYPHS[meta.type] ?? TYPE_GLYPHS.Text}</Icon>
+                <Icon size={14}>{TYPE_GLYPHS[meta.type!] ?? TYPE_GLYPHS.Text}</Icon>
               </span>
               {meta.type}
               <span className="text-ink-3">
@@ -1442,7 +1442,7 @@ export default function RecordsTable({
             {configMenu === 'type' && (
               <ConfigPicker
                 label="Property type"
-                selected={meta.type}
+                selected={meta.type!}
                 options={NEW_PROPERTY_TYPES.map((type) => ({
                   label: type,
                   icon: <Icon size={15}>{TYPE_GLYPHS[type]}</Icon>,
@@ -1471,7 +1471,7 @@ export default function RecordsTable({
                     {TOOL_GLYPHS.model}
                   </svg>
                 ) : (
-                  <Icon size={14}>{TOOL_GLYPHS[meta.toolKind]}</Icon>
+                  <Icon size={14}>{TOOL_GLYPHS[meta.toolKind!]}</Icon>
                 )}
               </span>
               {meta.tool}
@@ -1484,7 +1484,7 @@ export default function RecordsTable({
             {configMenu === 'tool' && (
               <ConfigPicker
                 label="Model"
-                selected={meta.tool}
+                selected={meta.tool!}
                 options={MODEL_OPTIONS.map((model) => ({
                   label: model,
                   icon: (

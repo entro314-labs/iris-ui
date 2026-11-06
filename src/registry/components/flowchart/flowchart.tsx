@@ -300,7 +300,7 @@ function ConditionBody() {
   ) => (
     <SelectChip
       id={id}
-      value={values[id]}
+      value={values[id]!}
       items={items}
       width={width}
       open={open === id}
@@ -418,9 +418,9 @@ export default function Flowchart({
   )
   const rowY: number[] = []
   rows.forEach((_, i) => {
-    rowY[i] = i === 0 ? PAD_Y : rowY[i - 1] + rowH[i - 1] + ROW_GAP
+    rowY[i] = i === 0 ? PAD_Y : rowY[i - 1]! + rowH[i - 1]! + ROW_GAP
   })
-  const canvasH = rowY[rows.length - 1] + rowH[rows.length - 1] + PAD_Y
+  const canvasH = rowY[rows.length - 1]! + rowH[rows.length - 1]! + PAD_Y
 
   const cw = width || 480
   const place = (n: StepNode) => {
@@ -429,7 +429,7 @@ export default function Flowchart({
     return {
       w,
       cx: n.x * cw + (off?.dx ?? 0),
-      top: rowY[rows.indexOf(n.row)] + (off?.dy ?? 0),
+      top: rowY[rows.indexOf(n.row)]! + (off?.dy ?? 0),
     }
   }
 
@@ -477,7 +477,7 @@ export default function Flowchart({
     const { w } = place(node)
     const h = heights[node.id] ?? 90
     const baseCx = node.x * cw
-    const baseTop = rowY[rows.indexOf(node.row)]
+    const baseTop = rowY[rows.indexOf(node.row)]!
     const cx = Math.min(Math.max(baseCx + dx, w / 2 + 8), cw - w / 2 - 8)
     const top = Math.min(Math.max(baseTop + dy, 8), canvasH - h - 8)
     setOffsets((current) => ({ ...current, [node.id]: { dx: cx - baseCx, dy: top - baseTop } }))

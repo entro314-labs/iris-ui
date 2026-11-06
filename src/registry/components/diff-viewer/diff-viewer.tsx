@@ -67,7 +67,8 @@ export function lineDiff(before: string, after: string): DiffLine[] {
   const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1))
   for (let i = n - 1; i >= 0; i -= 1) {
     for (let j = m - 1; j >= 0; j -= 1) {
-      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
+      lcs[i]![j] =
+        a[i] === b[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!)
     }
   }
   const out: DiffLine[] = []
@@ -75,19 +76,19 @@ export function lineDiff(before: string, after: string): DiffLine[] {
   let j = 0
   while (i < n && j < m) {
     if (a[i] === b[j]) {
-      out.push({ type: 'ctx', text: a[i], old: i + 1, cur: j + 1 })
+      out.push({ type: 'ctx', text: a[i]!, old: i + 1, cur: j + 1 })
       i += 1
       j += 1
-    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
-      out.push({ type: 'del', text: a[i], old: i + 1, cur: null })
+    } else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) {
+      out.push({ type: 'del', text: a[i]!, old: i + 1, cur: null })
       i += 1
     } else {
-      out.push({ type: 'add', text: b[j], old: null, cur: j + 1 })
+      out.push({ type: 'add', text: b[j]!, old: null, cur: j + 1 })
       j += 1
     }
   }
-  for (; i < n; i += 1) out.push({ type: 'del', text: a[i], old: i + 1, cur: null })
-  for (; j < m; j += 1) out.push({ type: 'add', text: b[j], old: null, cur: j + 1 })
+  for (; i < n; i += 1) out.push({ type: 'del', text: a[i]!, old: i + 1, cur: null })
+  for (; j < m; j += 1) out.push({ type: 'add', text: b[j]!, old: null, cur: j + 1 })
   return out
 }
 
@@ -110,12 +111,12 @@ export function diffHunks(lines: readonly DiffLine[]): DiffHunk[] {
   const hunks: DiffHunk[] = []
   let at = 0
   while (at < lines.length) {
-    if (lines[at].type === 'ctx') {
+    if (lines[at]!.type === 'ctx') {
       at += 1
       continue
     }
     const start = at
-    while (at < lines.length && lines[at].type !== 'ctx') at += 1
+    while (at < lines.length && lines[at]!.type !== 'ctx') at += 1
     const run = lines.slice(start, at)
     const firstRemoved = run.find((line) => line.type === 'del')
     let oldStart = 0
@@ -211,7 +212,8 @@ export function wordDiff(
   const lcs = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1))
   for (let i = a.length - 1; i >= 0; i -= 1) {
     for (let j = b.length - 1; j >= 0; j -= 1) {
-      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
+      lcs[i]![j] =
+        a[i] === b[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!)
     }
   }
   const shared: string[] = []
@@ -221,16 +223,16 @@ export function wordDiff(
   let j = 0
   while (i < a.length || j < b.length) {
     if (i < a.length && j < b.length && a[i] === b[j]) {
-      shared.push(a[i])
-      removed.push({ text: a[i] })
-      added.push({ text: b[j] })
+      shared.push(a[i]!)
+      removed.push({ text: a[i]! })
+      added.push({ text: b[j]! })
       i += 1
       j += 1
-    } else if (j >= b.length || (i < a.length && lcs[i + 1][j] >= lcs[i][j + 1])) {
-      removed.push({ text: a[i], change: 'del' })
+    } else if (j >= b.length || (i < a.length && lcs[i + 1]![j]! >= lcs[i]![j + 1]!)) {
+      removed.push({ text: a[i]!, change: 'del' })
       i += 1
     } else {
-      added.push({ text: b[j], change: 'add' })
+      added.push({ text: b[j]!, change: 'add' })
       j += 1
     }
   }
@@ -250,12 +252,12 @@ function wordPieces(
   for (const hunk of hunks) {
     const dels: number[] = []
     const adds: number[] = []
-    for (let k = hunk.start; k < hunk.end; k += 1) (lines[k].type === 'del' ? dels : adds).push(k)
+    for (let k = hunk.start; k < hunk.end; k += 1) (lines[k]!.type === 'del' ? dels : adds).push(k)
     for (let n = 0; n < Math.min(dels.length, adds.length); n += 1) {
-      const pair = wordDiff(lines[dels[n]].text, lines[adds[n]].text)
+      const pair = wordDiff(lines[dels[n]!]!.text, lines[adds[n]!]!.text)
       if (!pair) continue
-      out.set(dels[n], pair.removed)
-      out.set(adds[n], pair.added)
+      out.set(dels[n]!, pair.removed)
+      out.set(adds[n]!, pair.added)
     }
   }
   return out
@@ -297,7 +299,7 @@ function segmentsOf(
       at += 1
     } else {
       let to = at
-      while (to < lines.length && !near[to] && lines[to].type === 'ctx') to += 1
+      while (to < lines.length && !near[to] && lines[to]!.type === 'ctx') to += 1
       // A fold that hides a single line saves nothing, so that line just shows.
       if (to - at < 2) for (let k = at; k < to; k += 1) out.push({ kind: 'line', at: k })
       else out.push({ kind: 'fold', from: at, to })
@@ -546,7 +548,7 @@ export function DiffViewer({
         ) : null}
         {segments.map((segment) => {
           if (segment.kind === 'line') {
-            return <Row key={segment.at} line={lines[segment.at]} kept toggle={false} />
+            return <Row key={segment.at} line={lines[segment.at]!} kept toggle={false} />
           }
           if (segment.kind === 'fold') {
             const count = segment.to - segment.from

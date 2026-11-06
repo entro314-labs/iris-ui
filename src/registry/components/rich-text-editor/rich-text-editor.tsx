@@ -95,17 +95,17 @@ function listMarkdown(lines: string[]) {
   const items = lines.map((line) => {
     const match = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line)!
     return {
-      indent: match[1].replace(/\t/g, '  ').length,
-      tag: /\d/.test(match[2]) ? 'ol' : 'ul',
+      indent: match[1]!.replace(/\t/g, '  ').length,
+      tag: /\d/.test(match[2]!) ? 'ol' : 'ul',
       text: match[3],
     }
   })
   let html = ''
   const stack: Array<{ indent: number; tag: string }> = []
   for (const item of items) {
-    while (stack.length > 1 && item.indent < stack[stack.length - 1].indent)
+    while (stack.length > 1 && item.indent < stack.at(-1)!.indent)
       html += `</li></${stack.pop()!.tag}>`
-    const top = stack[stack.length - 1]
+    const top = stack.at(-1)
     if (!top || item.indent > top.indent) {
       html += `<${item.tag}><li>`
       stack.push({ indent: item.indent, tag: item.tag })
@@ -113,7 +113,7 @@ function listMarkdown(lines: string[]) {
       html += `</li></${top.tag}><${item.tag}><li>`
       top.tag = item.tag
     } else html += '</li><li>'
-    html += inlineMarkdown(item.text)
+    html += inlineMarkdown(item.text!)
   }
   while (stack.length) html += `</li></${stack.pop()!.tag}>`
   return html
@@ -135,12 +135,12 @@ export function markdownToHtml(markdown: string) {
   }
   const isItem = (line: string) => /^\s*([-*+]|\d+[.)])\s+/.test(line)
   for (let index = 0; index < lines.length;) {
-    const line = lines[index]
+    const line = lines[index]!
     if (/^\s*```/.test(line)) {
       flush()
       const code: string[] = []
       index++
-      while (index < lines.length && !/^\s*```/.test(lines[index])) code.push(lines[index++])
+      while (index < lines.length && !/^\s*```/.test(lines[index]!)) code.push(lines[index++]!)
       index++
       out.push(`<pre>${escapeHtml(code.join('\n')) || '<br>'}</pre>`)
       continue
@@ -153,8 +153,8 @@ export function markdownToHtml(markdown: string) {
     const heading = /^(#{1,6})\s+(.*)$/.exec(line)
     if (heading) {
       flush()
-      const level = Math.min(3, heading[1].length)
-      out.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`)
+      const level = Math.min(3, heading[1]!.length)
+      out.push(`<h${level}>${inlineMarkdown(heading[2]!)}</h${level}>`)
       index++
       continue
     }
@@ -167,15 +167,15 @@ export function markdownToHtml(markdown: string) {
     if (/^\s*>/.test(line)) {
       flush()
       const quote: string[] = []
-      while (index < lines.length && /^\s*>/.test(lines[index]))
-        quote.push(lines[index++].replace(/^\s*>\s?/, ''))
+      while (index < lines.length && /^\s*>/.test(lines[index]!))
+        quote.push(lines[index++]!.replace(/^\s*>\s?/, ''))
       out.push(`<blockquote>${quote.map(inlineMarkdown).join('<br>')}</blockquote>`)
       continue
     }
     if (isItem(line)) {
       flush()
       const items: string[] = []
-      while (index < lines.length && isItem(lines[index])) items.push(lines[index++])
+      while (index < lines.length && isItem(lines[index]!)) items.push(lines[index++]!)
       out.push(listMarkdown(items))
       continue
     }
@@ -485,7 +485,7 @@ function pointToOffset(root: Node, container: Node, offset: number) {
         found = count
         return
       }
-      visit(children[index])
+      visit(children[index]!)
       if (found >= 0) return
     }
     if (node === container) found = count
@@ -1309,7 +1309,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       if (state.index <= 0) return
       state.index -= 1
       setSlash(null)
-      restore(state.stack[state.index])
+      restore(state.stack[state.index]!)
       setAnnounce('Undone')
     }, [restore])
     const redo = useCallback(() => {
@@ -1317,7 +1317,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       if (state.index >= state.stack.length - 1) return
       state.index += 1
       setSlash(null)
-      restore(state.stack[state.index])
+      restore(state.stack[state.index]!)
       setAnnounce('Redone')
     }, [restore])
 
@@ -1390,10 +1390,10 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       const rect = rects.length ? rects[0] : range.getBoundingClientRect()
       const whole = range.getBoundingClientRect()
       const box = root.getBoundingClientRect()
-      const below = rect.top - clipBand(root).top < 60
+      const below = rect!.top - clipBand(root).top < 60
       setBar({
         x: whole.left + whole.width / 2 - box.left,
-        y: below ? whole.bottom - box.top + 8 : rect.top - box.top - 8,
+        y: below ? whole.bottom - box.top + 8 : rect!.top - box.top - 8,
         below,
       })
     }, [readOnly])
@@ -1530,11 +1530,11 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         const whole = tag === 'em' ? match[1] : match[0]
         const inner =
           tag === 'em' ? match[2] : tag === 'code' ? match[1] : tag === 's' ? match[1] : match[2]
-        const from = range.startOffset - whole.length
+        const from = range.startOffset - whole!.length
         node.splitText(range.startOffset)
         const middle = node.splitText(from)
         const element = document.createElement(tag)
-        element.textContent = inner
+        element.textContent = inner!
         replaceNode(middle, element)
         // A zero width space after the mark keeps the next keystroke outside it; output strips it.
         const exit = document.createTextNode('\u200B')
@@ -1556,7 +1556,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       const offset = range.startOffset - 1
       if (
         node.data[offset] !== '/' ||
-        (offset > 0 && !/[\s\u00A0\u200B]/.test(node.data[offset - 1]))
+        (offset > 0 && !/[\s\u00A0\u200B]/.test(node.data[offset - 1]!))
       )
         return
       const mark = document.createRange()
@@ -2130,7 +2130,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         }
         if (single) {
           const nodes = Array.from(fragment.firstElementChild!.childNodes)
-          const last = nodes[nodes.length - 1]
+          const last = nodes.at(-1)
           const holder = document.createDocumentFragment()
           nodes.forEach((node) => holder.appendChild(node))
           range.insertNode(holder)

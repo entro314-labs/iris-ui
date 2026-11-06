@@ -451,7 +451,7 @@ export function Calendar({
       <SelectionDisc cell={cellOf(paneMonth)} reduced={reducedMotion} />
       <div className="grid gap-y-1" role="grid" aria-label={formatter.format(paneMonth)}>
         {makeWeeks(paneMonth, weekStartsOn).map((week) => (
-          <div key={dateKey(week[0])} className={weekGrid} role="row">
+          <div key={dateKey(week[0]!)} className={weekGrid} role="row">
             {week.map((date) => {
               const key = dateKey(date)
               const selected = sameDay(date, value)

@@ -358,13 +358,13 @@ export function ButtonGroup({
     const values = [x, y, width, height]
     if (!shown.current || reduced) {
       // Arriving from nowhere, it appears in place; only moves between segments travel.
-      values.forEach((value, index) => value.jump(target[index]))
+      values.forEach((value, index) => value.jump(target[index]!))
       animate(opacity, 1, {
         duration: reduced ? motionTokens.duration.instant : motionTokens.duration.fast,
         ease: [...motionTokens.ease.standard],
       })
     } else {
-      values.forEach((value, index) => animate(value, target[index], motionTokens.spring.snappy))
+      values.forEach((value, index) => animate(value, target[index]!, motionTokens.spring.snappy))
       animate(opacity, 1, { duration: motionTokens.duration.fast })
     }
     shown.current = active
@@ -382,10 +382,10 @@ export function ButtonGroup({
       if (!node) return
       const target = boxOf(group, node)
       ;[x, y, width, height].forEach((value, index) => {
-        if (Math.abs(value.get() - target[index]) < 0.01) return
+        if (Math.abs(value.get() - target[index]!) < 0.01) return
         if (value.isAnimating() && !reduced)
-          animate(value, target[index], motionTokens.spring.snappy)
-        else value.jump(target[index])
+          animate(value, target[index]!, motionTokens.spring.snappy)
+        else value.jump(target[index]!)
       })
     })
     observer.observe(group)
@@ -496,7 +496,7 @@ export function ButtonGroup({
               : -1
     if (target < 0) return
     event.preventDefault()
-    list[target].focus()
+    list[target]!.focus()
   }
 
   const pointerFocus = usePointerFocus()

@@ -177,7 +177,7 @@ export default function DiffTable({
                     <span className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate">{row.email}</span>
                       {row.removed && settled && (
-                        <IncludedMark included={edits[row.key]} tone="red" />
+                        <IncludedMark included={edits[row.key]!} tone="red" />
                       )}
                     </span>
                   </td>
@@ -236,7 +236,7 @@ export default function DiffTable({
                       >
                         <span className="flex items-center justify-between gap-2">
                           <span className="min-w-0 truncate">{ADDED.email}</span>
-                          <IncludedMark included={edits[ADDED.key]} tone="green" />
+                          <IncludedMark included={edits[ADDED.key]!} tone="green" />
                         </span>
                       </span>
                     </div>

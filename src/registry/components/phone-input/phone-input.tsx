@@ -167,10 +167,7 @@ function applyPattern(digits: string, pattern: string) {
 }
 
 function patternFor(entry: PhoneCountry, length: number) {
-  return (
-    entry.patterns.find((pattern) => capacity(pattern) >= length) ??
-    entry.patterns[entry.patterns.length - 1]
-  )
+  return entry.patterns.find((pattern) => capacity(pattern) >= length) ?? entry.patterns.at(-1)
 }
 
 /**
@@ -180,10 +177,10 @@ function patternFor(entry: PhoneCountry, length: number) {
 export function formatNational(entry: PhoneCountry, digits: string) {
   const [trunk, rest] = splitTrunk(entry, digits)
   const pattern = patternFor(entry, rest.length)
-  const body = applyPattern(rest, pattern)
+  const body = applyPattern(rest, pattern!)
   if (!trunk) return body
   if (!rest) return trunk
-  return trunk + (pattern.startsWith('#') ? '' : ' ') + body
+  return trunk + (pattern!.startsWith('#') ? '' : ' ') + body
 }
 
 export type PhoneStatus = 'empty' | 'incomplete' | 'valid' | 'too-long'
@@ -226,12 +223,12 @@ export function parsePhoneNumber(
       matches[0]
     // "+44 (0)7911…" carries a trunk zero it should not; drop it when the rest is still a full number without it.
     if (
-      entry.trunk &&
-      rest.startsWith(entry.trunk) &&
-      rest.length - entry.trunk.length >= Math.min(...lengthsOf(entry))
+      entry!.trunk &&
+      rest.startsWith(entry!.trunk) &&
+      rest.length - entry!.trunk.length >= Math.min(...lengthsOf(entry!))
     )
-      rest = rest.slice(entry.trunk.length)
-    return { country: entry, national: capDigits(entry, rest) }
+      rest = rest.slice(entry!.trunk.length)
+    return { country: entry!, national: capDigits(entry!, rest) }
   }
   return null
 }
@@ -359,7 +356,7 @@ function caretAfterDigits(text: string, count: number) {
   }
   let seen = 0
   for (let index = 0; index < text.length; index++)
-    if (/\d/.test(text[index]) && ++seen === count) return index + 1
+    if (/\d/.test(text[index]!) && ++seen === count) return index + 1
   return text.length
 }
 
@@ -488,12 +485,12 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     const parsed = parsePhoneNumber(value ?? defaultValue ?? '', pool)
     return parsed
       ? { iso: parsed.country.iso, digits: parsed.national }
-      : { iso: fallback.iso, digits: '' }
+      : { iso: fallback!.iso, digits: '' }
   })
   const iso = countryProp ?? state.iso
   const current = BY_ISO.get(iso) ?? fallback
   const digits = state.digits
-  const e164 = toE164(current, digits)
+  const e164 = toE164(current!, digits)
 
   // A controlled value that differs from what the field last produced is read back in.
   const [seenValue, setSeenValue] = useState(value)
@@ -505,25 +502,25 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     }
   }
 
-  const formatted = formatNational(current, digits)
-  const status = statusOf(current, digits)
+  const formatted = formatNational(current!, digits)
+  const status = statusOf(current!, digits)
   const [touched, setTouched] = useState(false)
-  const lengths = lengthsOf(current)
+  const lengths = lengthsOf(current!)
   const lengthCopy =
     lengths.length === 1
       ? `${lengths[0]}`
-      : `${lengths.slice(0, -1).join(', ')} or ${lengths[lengths.length - 1]}`
+      : `${lengths.slice(0, -1).join(', ')} or ${lengths.at(-1)}`
   const builtIn =
     validate && touched && (status === 'incomplete' || status === 'too-long')
-      ? `Numbers in ${current.name} have ${lengthCopy} digits`
+      ? `Numbers in ${current!.name} have ${lengthCopy} digits`
       : undefined
   const message = error ?? builtIn
 
   /* The guide: the rest of the example number, in the shape this country expects, drawn faintly after what was typed. */
   const guide = useMemo(() => {
-    const [trunk, rest] = splitTrunk(current, digits)
-    if (rest.length >= current.example.length) return ''
-    const full = formatNational(current, trunk + rest + current.example.slice(rest.length))
+    const [trunk, rest] = splitTrunk(current!, digits)
+    if (rest.length >= current!.example.length) return ''
+    const full = formatNational(current!, trunk + rest + current!.example.slice(rest.length))
     return full.startsWith(formatted) ? full.slice(formatted.length) : ''
   }, [current, digits, formatted])
 
@@ -546,16 +543,16 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   )
 
   const setNumber = (nextDigits: string, caretDigits: number | null, entry = current) => {
-    const capped = capDigits(entry, nextDigits)
+    const capped = capDigits(entry!, nextDigits)
     pendingCaret.current = caretDigits === null ? null : Math.min(caretDigits, capped.length)
-    if (entry.iso !== current.iso) onCountryChange?.(entry.iso)
+    if (entry!.iso !== current!.iso) onCountryChange?.(entry!.iso)
     // Nothing changed (a refused digit): React restores the old text after this handler, so the caret is placed on the next render.
-    if (capped === digits && entry.iso === current.iso) {
+    if (capped === digits && entry!.iso === current!.iso) {
       rerender()
       return
     }
-    setState({ iso: entry.iso, digits: capped })
-    emit(entry, capped)
+    setState({ iso: entry!.iso, digits: capped })
+    emit(entry!, capped)
   }
 
   function placeCaret() {
@@ -578,7 +575,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     if (raw.includes('+') || (/^\s*00/.test(raw) && onlyDigits(raw).length > 6)) {
       const parsed = parsePhoneNumber(raw.slice(Math.max(0, raw.indexOf('+'))), pool)
       if (parsed?.national) {
-        if (parsed.country.iso !== current.iso)
+        if (parsed.country.iso !== current!.iso)
           setAnnouncement(`Country set to ${parsed.country.name}`)
         setNumber(parsed.national, parsed.national.length, parsed.country)
         return
@@ -599,12 +596,12 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       end = input.selectionEnd ?? 0
     if (start !== end || event.metaKey || event.ctrlKey || event.altKey) return
     // Deleting a separator deletes the digit beside it instead of doing nothing.
-    if (event.key === 'Backspace' && start > 0 && !/\d/.test(input.value[start - 1])) {
+    if (event.key === 'Backspace' && start > 0 && !/\d/.test(input.value[start - 1]!)) {
       event.preventDefault()
       const index = onlyDigits(input.value.slice(0, start)).length
       if (index > 0) setNumber(digits.slice(0, index - 1) + digits.slice(index), index - 1)
     }
-    if (event.key === 'Delete' && start < input.value.length && !/\d/.test(input.value[start])) {
+    if (event.key === 'Delete' && start < input.value.length && !/\d/.test(input.value[start]!)) {
       event.preventDefault()
       const index = onlyDigits(input.value.slice(0, start)).length
       setNumber(digits.slice(0, index) + digits.slice(index + 1), index)
@@ -618,17 +615,17 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     const input = event.currentTarget
     const parsed = /^\s*(\+|00)/.test(text) ? parsePhoneNumber(text, pool) : null
     if (parsed) {
-      if (parsed.country.iso !== current.iso)
+      if (parsed.country.iso !== current!.iso)
         setAnnouncement(`Country set to ${parsed.country.name}`)
       setNumber(parsed.national, parsed.national.length, parsed.country)
       return
     }
     let pasted = onlyDigits(text)
     // "1 415 555 0132" pasted into a US field: the leading calling code is dropped when the number would not fit otherwise.
-    if (pasted.startsWith(current.dial) && pasted.length > capDigits(current, pasted).length)
-      pasted = pasted.slice(current.dial.length)
+    if (pasted.startsWith(current!.dial) && pasted.length > capDigits(current!, pasted).length)
+      pasted = pasted.slice(current!.dial.length)
     // A whole number replaces what was there; a fragment goes in at the caret.
-    if (pasted.length >= Math.min(...lengthsOf(current))) {
+    if (pasted.length >= Math.min(...lengthsOf(current!))) {
       setNumber(pasted, pasted.length)
       return
     }
@@ -830,7 +827,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       ? null
       : (sections
           .flatMap((section) => section.rows)
-          .find((row) => row.entry.iso === current.iso && !row.key.startsWith('p-')) ?? null)
+          .find((row) => row.entry.iso === current!.iso && !row.key.startsWith('p-')) ?? null)
     setActive(selectedRow?.key ?? null)
     scrollIntent.current = true
     pendingFocus.current = 'search'
@@ -847,8 +844,8 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
 
   function pick(entry: PhoneCountry | undefined) {
     if (!entry) return
-    if (entry.iso !== current.iso) {
-      setRoll(Math.sign((orderOf.get(entry.iso) ?? 0) - (orderOf.get(current.iso) ?? 0)) || 1)
+    if (entry.iso !== current!.iso) {
+      setRoll(Math.sign((orderOf.get(entry.iso) ?? 0) - (orderOf.get(current!.iso) ?? 0)) || 1)
       const nextDigits = capDigits(entry, digits)
       if (countryProp === undefined) setState({ iso: entry.iso, digits: nextDigits })
       else setState((last) => ({ ...last, digits: nextDigits }))
@@ -892,7 +889,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       case 'End':
         if (query) return
         event.preventDefault()
-        move(rows[rows.length - 1]?.key)
+        move(rows.at(-1)?.key)
         return
       case 'Enter':
         event.preventDefault()
@@ -1009,7 +1006,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             className="pointer-events-none invisible box-border flex h-[calc(var(--pi-h)_-_2px)] w-max items-center pr-9 pl-3 text-sm/[inherit] font-medium whitespace-nowrap"
             aria-hidden="true"
           >
-            {face(current)}
+            {face(current!)}
           </span>
 
           {/* One material for both states. Open, it steps out over the shell's own border so the two edges never double up. */}
@@ -1028,7 +1025,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 aria-controls={listId}
-                aria-label={`Country, ${current.name} +${current.dial}`}
+                aria-label={`Country, ${current!.name} +${current!.dial}`}
                 onClick={() => (open ? close('trigger') : openList())}
                 onKeyDown={onTriggerKeyDown}
               >
@@ -1038,7 +1035,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                 >
                   <AnimatePresence initial={false} custom={roll}>
                     <motion.span
-                      key={current.iso}
+                      key={current!.iso}
                       className="absolute inset-0 flex items-center gap-1.5"
                       custom={roll}
                       variants={reduced ? layerFade : layerVariants}
@@ -1055,7 +1052,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                             }
                       }
                     >
-                      {face(current)}
+                      {face(current!)}
                     </motion.span>
                   </AnimatePresence>
                 </span>
@@ -1184,7 +1181,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                   />
                   {sections.map((section) => {
                     const body = section.rows.map((row) => {
-                      const selected = row.entry.iso === current.iso
+                      const selected = row.entry.iso === current!.iso
                       return (
                         // oxlint-disable-next-line jsx-a11y/interactive-supports-focus, jsx-a11y/click-events-have-key-events -- options are reached through aria-activedescendant; the search field handles the keys, and <option> only works inside <select>
                         <div
@@ -1319,7 +1316,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       </AnimatePresence>
       {name && <input type="hidden" name={name} value={e164} />}
       <output className="sr-only" aria-live="polite">
-        {announcement || (showCheck ? `Valid ${current.name} number` : '')}
+        {announcement || (showCheck ? `Valid ${current!.name} number` : '')}
       </output>
     </div>
   )

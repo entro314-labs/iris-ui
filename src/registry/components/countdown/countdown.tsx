@@ -114,9 +114,9 @@ export function toEpoch(target: Date | number | string, timeZone?: string) {
   )
   if (!wall) return Date.parse(target)
   const utc = Date.UTC(
-    +wall[1],
-    +wall[2] - 1,
-    +wall[3],
+    +wall[1]!,
+    +wall[2]! - 1,
+    +wall[3]!,
     +(wall[4] ?? 0),
     +(wall[5] ?? 0),
     +(wall[6] ?? 0),
@@ -471,7 +471,7 @@ export function Countdown({
                               <Wheel
                                 key={`${part.unit}${text.length - index}`}
                                 digit={Number(char)}
-                                base={bases[index]}
+                                base={bases[index]!}
                                 delay={Math.min((group * 2 + index) * stagger.item, 0.3)}
                                 reduced={reduced}
                               />

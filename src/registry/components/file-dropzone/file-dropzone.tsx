@@ -863,7 +863,7 @@ export function FileDropzone({
     setError(
       rejected
         ? list.length - matching.length === 1 && list.length === 1
-          ? `${list[0].name} is not an accepted file type.`
+          ? `${list[0]!.name} is not an accepted file type.`
           : 'Some files were not added because their type is not accepted.'
         : overflow
           ? `You can add up to ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}.`

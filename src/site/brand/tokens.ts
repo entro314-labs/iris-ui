@@ -60,7 +60,7 @@ interface Rgba {
 function parseColor(value: string): Rgba {
   const hex = /^#([0-9a-f]{6})$/i.exec(value)
   if (hex) {
-    const n = Number.parseInt(hex[1], 16)
+    const n = Number.parseInt(hex[1]!, 16)
     return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255, a: 1 }
   }
   const ok = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/.exec(value)
@@ -114,7 +114,7 @@ export function motion() {
   const css = fs.readFileSync(path.join(process.cwd(), 'src', 'styles', 'extras.css'), 'utf8')
   const easings = [...css.matchAll(/--ease-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => ({
     name: `ease-${name}`,
-    value: value.replace(/\s+/g, ' ').trim(),
+    value: value!.replace(/\s+/g, ' ').trim(),
   }))
   const durations = [...css.matchAll(/--duration-([\w-]+):\s*(\d+)ms/g)].map(([, name, ms]) => ({
     name: `duration-${name}`,

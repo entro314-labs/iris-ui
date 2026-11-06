@@ -128,7 +128,7 @@ function allocate(data: WaffleCategory[], total: number, cells: number): number[
   const order = exact
     .map((value, index) => ({ index, rest: value - Math.floor(value) }))
     .toSorted((a, b) => b.rest - a.rest)
-  for (let k = 0; left > 0 && k < order.length; k++, left--) counts[order[k].index]++
+  for (let k = 0; left > 0 && k < order.length; k++, left--) counts[order[k]!.index]!++
   return counts
 }
 
@@ -153,7 +153,7 @@ function reassign(previous: Cell[], data: WaffleCategory[], counts: number[]): C
   let slot = 0
   data.forEach((item, index) => {
     const own = kept.get(item.key) ?? []
-    while (own.length < counts[index] && pool.length) own.push(pool.shift()!)
+    while (own.length < counts[index]! && pool.length) own.push(pool.shift()!)
     own
       .toSorted((a, b) => a.slot - b.slot)
       .forEach((cell) => next.push({ id: cell.id, key: item.key, slot: slot++ }))
@@ -237,7 +237,7 @@ export function WaffleChart({
       cells: next,
       moved: new Set(
         next
-          .filter((cell) => base[cell.id].slot !== cell.slot || base[cell.id].key !== cell.key)
+          .filter((cell) => base[cell.id]!.slot !== cell.slot || base[cell.id]!.key !== cell.key)
           .map((cell) => cell.id),
       ),
       version: layout.version + 1,
@@ -380,9 +380,9 @@ export function WaffleChart({
       ArrowDown: () => col * rows + Math.max(0, row - 1),
       ArrowRight: () => Math.min(columns - 1, col + 1) * rows + row,
       ArrowLeft: () => Math.max(0, col - 1) * rows + row,
-      PageDown: () => blocks[Math.min(blocks.length - 1, block + 1)].start,
+      PageDown: () => blocks[Math.min(blocks.length - 1, block + 1)]!.start,
       PageUp: () =>
-        at > blocks[block].start ? blocks[block].start : blocks[Math.max(0, block - 1)].start,
+        at > blocks[block]!.start ? blocks[block]!.start : blocks[Math.max(0, block - 1)]!.start,
       Home: () => 0,
       End: () => filled - 1,
     }
@@ -464,7 +464,7 @@ export function WaffleChart({
                     key={cell.id}
                     className={cn(
                       'absolute top-0 left-0 rounded-[22%] bg-(--cell) shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
-                      cellShape[shapeOf(cell.key)],
+                      cellShape[shapeOf(cell.key)!],
                       active &&
                         !on &&
                         'opacity-26! [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-standard)_var(--ease-standard)]',
@@ -530,7 +530,7 @@ export function WaffleChart({
                 <span
                   className={cn(
                     'size-[10px] flex-none rounded-[3px] bg-(--cell) transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
-                    swatchShape[shapeOf(reading?.key ?? null)],
+                    swatchShape[shapeOf(reading?.key ?? null)!],
                   )}
                   data-shape={shapeOf(reading?.key ?? null)}
                   style={{ '--cell': colorOf(reading?.key ?? null) } as CSSProperties}
@@ -583,7 +583,7 @@ export function WaffleChart({
                   <span
                     className={cn(
                       'size-[10px] rounded-[3px] bg-(--cell)',
-                      swatchShape[shapeOf(item.key)],
+                      swatchShape[shapeOf(item.key)!],
                     )}
                     data-shape={shapeOf(item.key)}
                     style={{ '--cell': colorOf(item.key) } as CSSProperties}

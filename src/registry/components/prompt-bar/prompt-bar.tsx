@@ -168,8 +168,8 @@ function parseToken(draft: string): { kind: 'at' | 'slash'; query: string; start
   if (!match) return null
   return {
     kind: match[2] === '@' ? 'at' : 'slash',
-    query: match[3].toLowerCase(),
-    start: match.index + match[1].length,
+    query: match[3]!.toLowerCase(),
+    start: match.index + match[1]!.length,
   }
 }
 
@@ -252,7 +252,7 @@ export default function PromptBar({
 
   /* same gliding highlight in the model menu — floats to the hovered
    * row, falling back to the currently-selected model */
-  const modelIndex = MODELS.findIndex((m) => m.key === model.key)
+  const modelIndex = MODELS.findIndex((m) => m.key === model!.key)
   useLayoutEffect(() => {
     if (!modelOpen) return
     const target = modelRowRefs.current[modelHovered ?? modelIndex]
@@ -269,7 +269,7 @@ export default function PromptBar({
       Math.max(0, Math.min(triggerRect.left - anchorRect.left, anchorRect.width - 176)),
     )
     setModelMenuBottom(anchorRect.bottom - triggerRect.top + 8)
-  }, [modelOpen, wide, model.name])
+  }, [modelOpen, wide, model!.name])
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- closing the model menu clears its hover
@@ -343,7 +343,7 @@ export default function PromptBar({
   /* autoplay: apply the current step, then advance after its hold */
   useEffect(() => {
     if (!auto) return
-    const step = AUTO_STEPS[autoStep % AUTO_STEPS.length]
+    const step = AUTO_STEPS[autoStep % AUTO_STEPS.length]!
     // oxlint-disable-next-line react/set-state-in-effect -- the autoplay demo applies one scripted step per tick
     setDraft(step.draft)
     if (step.active !== undefined) setActive(step.active)
@@ -413,7 +413,7 @@ export default function PromptBar({
   const pick = (row: { key: string; name: string }) => {
     const source = SOURCES.find((s) => s.key === row.key)
     if (source?.attach) {
-      setAttachments((current) => [...current, FILES[current.length % FILES.length]])
+      setAttachments((current) => [...current, FILES[current.length % FILES.length]!])
       if (token) setDraft(draft.slice(0, token.start))
     } else if (menu === 'at') {
       setDraft(`${token ? draft.slice(0, token.start) : draft}@${row.name} `)
@@ -557,7 +557,7 @@ export default function PromptBar({
                   {m.name}
                 </span>
                 <span className="shrink-0 text-[11px] text-ink-3">{m.tag}</span>
-                <span className={`shrink-0 text-ink ${m.key === model.key ? '' : 'invisible'}`}>
+                <span className={`shrink-0 text-ink ${m.key === model!.key ? '' : 'invisible'}`}>
                   <Icon size={13} strokeWidth={2.5}>
                     <path d="M20 6L9 17l-5-5" />
                   </Icon>
@@ -675,7 +675,7 @@ export default function PromptBar({
                   }
                   if ((event.key === 'Enter' && !event.shiftKey) || event.key === 'Tab') {
                     event.preventDefault()
-                    pick(rows[active])
+                    pick(rows[active]!)
                     return
                   }
                 }
@@ -708,7 +708,7 @@ export default function PromptBar({
               }}
               className={`flex h-7 shrink-0 items-center gap-1 rounded-button px-1.5 text-[12px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${wide ? 'col-start-2 row-start-2 justify-self-start' : 'col-start-3 row-start-1'}`}
             >
-              {model.name}
+              {model!.name}
               <span className="text-ink-3">
                 <Icon size={11} strokeWidth={2.4}>
                   <path d="M6 9l6 6 6-6" />

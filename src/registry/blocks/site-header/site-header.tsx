@@ -528,7 +528,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     event.preventDefault()
     const nextIndex =
       (index + (event.key === 'ArrowRight' ? 1 : -1) + triggers.length) % triggers.length
-    triggers[nextIndex].focus()
+    triggers[nextIndex]!.focus()
     if (open) {
       const item = items[nextIndex]
       openPanel(item && hasPanels && item.links?.length ? item.value : null)

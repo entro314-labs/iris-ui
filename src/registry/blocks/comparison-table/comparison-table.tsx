@@ -182,7 +182,7 @@ export function ComparisonTable({
   const others = columns.filter((column) => column !== own)
   const [compareWith, setCompareWith] = useControllable(
     compareProp,
-    others[0]?.id ?? own.id,
+    others[0]?.id ?? own!.id,
     onCompareWithChange,
   )
   const [ctaDone, setCtaDone] = useState(false)
@@ -299,7 +299,7 @@ export function ComparisonTable({
           <div
             className="-mx-4 flex [scrollbar-width:none] gap-0.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
             role="group"
-            aria-label={`Compare ${own.name} with`}
+            aria-label={`Compare ${own!.name} with`}
           >
             <LayoutGroup id={`${uid}-picker`}>
               {others.map((column) => (

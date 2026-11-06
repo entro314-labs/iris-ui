@@ -230,7 +230,7 @@ export function MultiSelect({
     if (disabled) return
     if (event.key === 'Enter' && open && activeIndex >= 0) {
       event.preventDefault()
-      toggle(options[activeIndex])
+      toggle(options[activeIndex]!)
       return
     }
     if (event.key === 'Enter' || event.key === ' ') {
@@ -254,7 +254,7 @@ export function MultiSelect({
           : event.key === 'ArrowDown'
             ? (current + 1) % enabled.length
             : (current - 1 + enabled.length) % enabled.length
-      setActiveIndex(enabled[next])
+      setActiveIndex(enabled[next]!)
     }
   }
   const reduce = useReducedMotion()

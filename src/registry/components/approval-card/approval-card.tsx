@@ -241,7 +241,7 @@ export default function ApprovalCard({
   }
 
   const toggle = (index: number) => {
-    const type = questions[qi].type
+    const type = questions[qi]!.type
     setAnswers((current) => {
       const picked = current[qi] ?? []
       const next =

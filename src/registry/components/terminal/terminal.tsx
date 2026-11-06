@@ -175,6 +175,8 @@ export function Terminal({
     const body = bodyRef.current
     if (!body || body.scrollHeight <= body.clientHeight) return
     const visible = body.querySelectorAll<HTMLElement>('[data-shown]')
+    // A NodeList has no .at().
+    // oxlint-disable-next-line unicorn/prefer-at
     const last = visible[visible.length - 1]
     const bottom = done ? body.scrollHeight : last ? last.offsetTop + last.offsetHeight + 16 : 0
     body.scrollTop = Math.max(0, bottom - body.clientHeight)

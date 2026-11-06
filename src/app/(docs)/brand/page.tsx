@@ -52,7 +52,7 @@ function sections() {
     parts: rest.map((chunk, i) => {
       const [heading = '', ...body] = chunk.split('\n')
       return {
-        ...BRAND_SECTIONS[i],
+        ...BRAND_SECTIONS[i]!,
         heading,
         html: marked.parse(body.join('\n'), { async: false }),
       }

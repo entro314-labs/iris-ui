@@ -90,7 +90,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 function velocityOf(samples: Drag['samples'], now: number) {
   const recent = samples.filter((sample) => now - sample.t <= 80)
   const first = recent[0],
-    last = recent[recent.length - 1]
+    last = recent.at(-1)
   // A pause before letting go drops the momentum, so a slow, deliberate release settles where it is.
   if (!first || !last || last === first || now - last.t > 60) return 0
   return (last.y - first.y) / ((last.t - first.t) / 1000)
@@ -185,7 +185,7 @@ function Sheet({
   const offset = useCallback(
     (stop: Stop) => {
       const full = height.get()
-      return stop === 'closed' ? full + CLOSED_GAP : full * (1 - stops[stop] / stops[top])
+      return stop === 'closed' ? full + CLOSED_GAP : full * (1 - stops[stop]! / stops[top]!)
     },
     [height, stops, top],
   )
@@ -195,7 +195,7 @@ function Sheet({
     [y, height, presence],
     ([offsetY = 0, full = 0, shown = 0]: number[]) => {
       if (!full) return 0
-      const low = full * (1 - stops[0] / stops[top]),
+      const low = full * (1 - stops[0]! / stops[top]!),
         closed = full + CLOSED_GAP
       const dim =
         offsetY <= low
@@ -241,7 +241,7 @@ function Sheet({
             ? 'Sheet expanded'
             : stop === 0
               ? 'Sheet collapsed'
-              : `Sheet at ${Math.round(stops[stop] * 100)} percent height`,
+              : `Sheet at ${Math.round(stops[stop]! * 100)} percent height`,
         )
       }
       // Collapsing takes the content back to its start, so the peek always shows the top of it.

@@ -130,7 +130,7 @@ export default function RecommendationCard({
   const [open, setOpen] = useState(false)
   const [accepted, setAccepted] = useState(false)
 
-  const active = options[selected]
+  const active = options[selected]!
   const others = options.map((o, i) => ({ o, i })).filter(({ i }) => i !== selected)
 
   return (

@@ -66,7 +66,7 @@ export function useTypeaheadSearch<T>(
       const currentIndex = getCurrentIndex()
 
       // For single character search (or repeated), cycle through matches starting from current position
-      const shouldCycle = normalizedSearch.length === 1
+      const shouldCycle = normalizedSearch!.length === 1
 
       let matchIndex = -1
 
@@ -74,8 +74,8 @@ export function useTypeaheadSearch<T>(
         // Search from after current position first, then wrap around
         for (let i = 1; i <= options.length; i++) {
           const index = (currentIndex + i) % options.length
-          const text = getTextValue(options[index])
-          if (text.toLowerCase().startsWith(normalizedSearch)) {
+          const text = getTextValue(options[index]!)
+          if (text.toLowerCase().startsWith(normalizedSearch!)) {
             matchIndex = index
             break
           }
@@ -84,7 +84,7 @@ export function useTypeaheadSearch<T>(
         // Multi-character search: find first match from beginning
         matchIndex = options.findIndex((option) => {
           const text = getTextValue(option)
-          return text.toLowerCase().startsWith(normalizedSearch)
+          return text.toLowerCase().startsWith(normalizedSearch!)
         })
       }
 

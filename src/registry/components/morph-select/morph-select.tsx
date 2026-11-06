@@ -163,7 +163,7 @@ function normalize(items: MorphSelectItem[]): Section[] {
       out.push({ key: `group-${index}`, label: item.label, options: item.options })
       return
     }
-    const last = out[out.length - 1]
+    const last = out.at(-1)
     if (last && !last.label) last.options.push(item)
     else out.push({ key: `loose-${index}`, options: [item] })
   })
@@ -470,7 +470,7 @@ export function MorphSelect({
     const at = pool.findIndex((option) => option.value === from)
     const offset = repeated || buffer.length === 1 ? 1 : 0
     const ordered = [...pool.slice(at + offset), ...pool.slice(0, at + offset)]
-    return ordered.find((option) => option.label.toLowerCase().startsWith(search))
+    return ordered.find((option) => option.label.toLowerCase().startsWith(search!))
   }
 
   const move = (to: string | null | undefined) => {
@@ -496,7 +496,7 @@ export function MorphSelect({
       if (key === 'Home' || key === 'End') {
         event.preventDefault()
         const pool = all.filter((option) => !option.disabled)
-        openList((key === 'Home' ? pool[0] : pool[pool.length - 1])?.value ?? null)
+        openList((key === 'Home' ? pool[0] : pool.at(-1))?.value ?? null)
         return
       }
       if (printable) {
@@ -541,7 +541,7 @@ export function MorphSelect({
       case 'End':
         if (caretKeys) return
         event.preventDefault()
-        move(enabled[enabled.length - 1]?.value)
+        move(enabled.at(-1)?.value)
         return
       case 'Enter':
         event.preventDefault()

@@ -16,7 +16,7 @@ const barrel = new Map(
       .readFileSync(path.join(process.cwd(), 'src', 'index.tsx'), 'utf8')
       .matchAll(/^export \{ ([^}]+) \} from "\.\/([^"]+)";$/gm),
   ].flatMap(([, names, module]) =>
-    names.split(',').map((spec) => {
+    names!.split(',').map((spec) => {
       const [local, alias] = spec.trim().split(' as ')
       return [alias ?? local, { file: `src/${module}`, isDefault: local === 'default' }] as const
     }),

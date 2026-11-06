@@ -73,7 +73,7 @@ const polar = (c: Pt, r: number, deg: number): Pt => [
 const chain = (points: Pt[], closed = false) => {
   const segs: Seg[] = []
   for (let i = 0; i < (closed ? points.length : points.length - 1); i++)
-    segs.push(seg(points[i], points[(i + 1) % points.length]))
+    segs.push(seg(points[i]!, points[(i + 1) % points.length]!))
   return segs
 }
 
@@ -91,28 +91,30 @@ function curve(points: Pt[]): Seg {
         t3 = t2 * t
       const axis = (k: 0 | 1) =>
         0.5 *
-        (2 * p1[k] +
-          (p2[k] - p0[k]) * t +
-          (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
-          (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t3)
+        (2 * p1![k] +
+          (p2![k] - p0![k]) * t +
+          (2 * p0![k] - 5 * p1![k] + 4 * p2![k] - p3![k]) * t2 +
+          (3 * p1![k] - p0![k] - 3 * p2![k] + p3![k]) * t3)
       dense.push([axis(0), axis(1)])
     }
   }
-  dense.push(points[points.length - 1])
+  dense.push(points.at(-1)!)
   const cum = [0]
   for (let i = 1; i < dense.length; i++)
-    cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]))
-  const len = cum[cum.length - 1]
+    cum.push(
+      cum[i - 1]! + Math.hypot(dense[i]![0] - dense[i - 1]![0], dense[i]![1] - dense[i - 1]![1]),
+    )
+  const len = cum.at(-1)!
   return {
     len,
     at: (t) => {
       const goal = t * len
       let i = 1
-      while (i < cum.length - 1 && cum[i] < goal) i++
+      while (i < cum.length - 1 && cum[i]! < goal) i++
       const a = dense[i - 1],
         b = dense[i],
-        u = (goal - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)
-      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+        u = (goal - cum[i - 1]!) / (cum[i]! - cum[i - 1]! || 1)
+      return [a![0] + (b![0] - a![0]) * u, a![1] + (b![1] - a![1]) * u]
     },
   }
 }
@@ -125,21 +127,22 @@ function allot(lens: number[], n: number) {
   const total = lens.reduce((sum, len) => sum + len, 0)
   if (total < 1e-6) return lens.map((_, i) => (i === 0 ? n : 0))
   const exact = lens.map((len) => (len / total) * n)
-  const counts = exact.map((value, i) => (lens[i] > 1e-6 ? Math.max(1, Math.floor(value)) : 0))
+  const counts = exact.map((value, i) => (lens[i]! > 1e-6 ? Math.max(1, Math.floor(value)) : 0))
   let sum = counts.reduce((a, b) => a + b, 0)
   while (sum < n) {
     let best = -1
     for (let i = 0; i < counts.length; i++)
-      if (lens[i] > 1e-6 && (best < 0 || exact[i] - counts[i] > exact[best] - counts[best]))
+      if (lens[i]! > 1e-6 && (best < 0 || exact[i]! - counts[i]! > exact[best]! - counts[best]!))
         best = i
-    counts[best]++
+    counts[best]!++
     sum++
   }
   while (sum > n) {
     let best = -1
     for (let i = 0; i < counts.length; i++)
-      if (counts[i] > 1 && (best < 0 || counts[i] - exact[i] > counts[best] - exact[best])) best = i
-    counts[best]--
+      if (counts[i]! > 1 && (best < 0 || counts[i]! - exact[i]! > counts[best]! - exact[best]!))
+        best = i
+    counts[best]!--
     sum--
   }
   return counts
@@ -152,13 +155,13 @@ function sample(segs: Seg[], n: number, open: boolean) {
   )
   const out: number[] = []
   segs.forEach((s, i) => {
-    for (let j = 0; j < counts[i]; j++) {
-      const [x, y] = s.at(j / counts[i])
+    for (let j = 0; j < counts[i]!; j++) {
+      const [x, y] = s.at(j / counts[i]!)
       out.push(x, y)
     }
   })
   if (open) {
-    const [x, y] = segs[segs.length - 1].at(1)
+    const [x, y] = segs.at(-1)!.at(1)
     out.push(x, y)
   }
   return out
@@ -202,17 +205,17 @@ function cloud(lobes: Array<{ c: Pt; r: number }>, base: number): Seg[] {
     return p[1] < q[1] ? p : q
   }
   const angle = (c: Pt, p: Pt) => Math.atan2(p[1] - c[1], p[0] - c[0])
-  const joins = lobes.slice(1).map((lobe, i) => meet(lobes[i], lobe))
+  const joins = lobes.slice(1).map((lobe, i) => meet(lobes[i]!, lobe))
   const first = lobes[0],
-    last = lobes[lobes.length - 1]
-  const segs = [arc(first.c, first.r, -Math.PI / 2, angle(first.c, joins[0]))]
+    last = lobes.at(-1)
+  const segs = [arc(first!.c, first!.r, -Math.PI / 2, angle(first!.c, joins[0]!))]
   for (let i = 1; i < lobes.length - 1; i++) {
-    const lobe = lobes[i]
-    segs.push(arc(lobe.c, lobe.r, angle(lobe.c, joins[i - 1]), angle(lobe.c, joins[i])))
+    const lobe = lobes[i]!
+    segs.push(arc(lobe.c, lobe.r, angle(lobe.c, joins[i - 1]!), angle(lobe.c, joins[i]!)))
   }
-  segs.push(arc(last.c, last.r, angle(last.c, joins[joins.length - 1]), Math.PI / 2))
-  segs.push(seg([last.c[0], base], [first.c[0], base]))
-  segs.push(arc(first.c, first.r, Math.PI / 2, Math.PI * 1.5))
+  segs.push(arc(last!.c, last!.r, angle(last!.c, joins.at(-1)!), Math.PI / 2))
+  segs.push(seg([last!.c[0], base], [first!.c[0], base]))
+  segs.push(arc(first!.c, first!.r, Math.PI / 2, Math.PI * 1.5))
   return segs
 }
 
@@ -482,12 +485,12 @@ function move(frame: Frame, dx: number, dy: number): Frame {
     prims: frame.prims.map((p) => {
       const geo = [...p.geo]
       if (p.kind === 'tile') {
-        geo[0] += dx
-        geo[1] += dy
+        geo[0]! += dx
+        geo[1]! += dy
       } else
         for (let i = 0; i < geo.length - (p.kind === 'body' ? 1 : 3); i += 2) {
-          geo[i] += dx
-          geo[i + 1] += dy
+          geo[i]! += dx
+          geo[i + 1]! += dy
         }
       return { ...p, geo }
     }),
@@ -515,7 +518,7 @@ function center(frame: Frame) {
     }
     if (p.kind !== 'body' && p.fx[1] < 0.01) continue
     for (let i = 0; i < p.geo.length - (p.kind === 'body' ? 1 : 3); i += 2)
-      add(p.geo[i], p.geo[i + 1])
+      add(p.geo[i]!, p.geo[i + 1]!)
   }
   return [VIEW.width / 2 - (x0 + x1) / 2, VIEW.height / 2 - (y0 + y1) / 2] as const
 }
@@ -542,15 +545,15 @@ export const FRAMES = Object.fromEntries(
 const fmt = (v: number) => String(Math.round(v * 100) / 100)
 
 function tilePath(g: ArrayLike<number>, ox: number, oy: number) {
-  const w = Math.max(0, g[2]),
-    h = Math.max(0, g[3])
+  const w = Math.max(0, g[2]!),
+    h = Math.max(0, g[3]!)
   if (w < 0.05 || h < 0.05) return ''
-  const r = Math.min(Math.max(0, g[4]), w / 2, h / 2),
-    tan = Math.tan(g[6] * RAD),
-    cos = Math.cos(g[5] * RAD),
-    sin = Math.sin(g[5] * RAD)
-  const px = g[0] + ox * g[7],
-    py = g[1] + oy * g[7],
+  const r = Math.min(Math.max(0, g[4]!), w / 2, h / 2),
+    tan = Math.tan(g[6]! * RAD),
+    cos = Math.cos(g[5]! * RAD),
+    sin = Math.sin(g[5]! * RAD)
+  const px = g[0]! + ox * g[7]!,
+    py = g[1]! + oy * g[7]!,
     hw = w / 2,
     hh = h / 2
   const corners: Array<[number, number, number]> = [
@@ -574,7 +577,7 @@ function tilePath(g: ArrayLike<number>, ox: number, oy: number) {
 function span(g: ArrayLike<number>, from: number, count: number) {
   let len = 0
   for (let i = from + 1; i < from + count; i++)
-    len += Math.hypot(g[2 * i] - g[2 * i - 2], g[2 * i + 1] - g[2 * i - 1])
+    len += Math.hypot(g[2 * i]! - g[2 * i - 2]!, g[2 * i + 1]! - g[2 * i - 1]!)
   return len
 }
 
@@ -596,7 +599,7 @@ function trace(
   if (budget <= 0.05) return ''
   const at = (i: number): Pt => {
     const z = z0 + (z1 - z0) * (total > 1 ? (from + i) / (total - 1) : 0)
-    return [g[2 * (from + i)] + ox * z, g[2 * (from + i) + 1] + oy * z]
+    return [g[2 * (from + i)]! + ox * z, g[2 * (from + i) + 1]! + oy * z]
   }
   let [px, py] = at(0),
     left = budget,
@@ -627,18 +630,22 @@ export function shapePath(
   if (kind === 'tile') return { d: tilePath(g, ox, oy), dash: 'none' }
   if (kind === 'body') {
     const z = g[2 * N],
-      dx = ox * z,
-      dy = oy * z
+      dx = ox * z!,
+      dy = oy * z!
     let d = ''
     for (let i = 0; i < N; i++)
-      d += `${i ? 'L' : 'M'}${fmt(g[2 * i] + dx)} ${fmt(g[2 * i + 1] + dy)}`
+      d += `${i ? 'L' : 'M'}${fmt(g[2 * i]! + dx)} ${fmt(g[2 * i + 1]! + dy)}`
     return { d: `${d}Z`, dash: 'none' }
   }
   const draw = Math.min(1, Math.max(0, drawn)),
     count = (g.length - 3) / 2,
-    gap = g[g.length - 3],
-    z0 = g[g.length - 2],
-    z1 = g[g.length - 1]
+    // An ArrayLike has no .at(), so the last three entries are read by index.
+    // oxlint-disable-next-line unicorn/prefer-at
+    gap = g[g.length - 3]!,
+    // oxlint-disable-next-line unicorn/prefer-at
+    z0 = g[g.length - 2]!,
+    // oxlint-disable-next-line unicorn/prefer-at
+    z1 = g[g.length - 1]!
   const dash = gap > 0.2 ? `3 ${fmt(gap)}` : 'none'
   if (kind === 'stroke')
     return { d: trace(g, 0, count, draw * span(g, 0, count), ox, oy, z0, z1, count), dash }

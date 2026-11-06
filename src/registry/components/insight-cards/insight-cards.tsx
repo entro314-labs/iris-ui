@@ -33,10 +33,10 @@ function smooth(values: number[], perSegment = 9): number[] {
   const out: number[] = []
   const n = values.length
   for (let i = 0; i < n - 1; i += 1) {
-    const p0 = values[Math.max(0, i - 1)]
-    const p1 = values[i]
-    const p2 = values[i + 1]
-    const p3 = values[Math.min(n - 1, i + 2)]
+    const p0 = values[Math.max(0, i - 1)]!
+    const p1 = values[i]!
+    const p2 = values[i + 1]!
+    const p3 = values[Math.min(n - 1, i + 2)]!
     for (let s = 0; s < perSegment; s += 1) {
       const t = s / perSegment
       const t2 = t * t
@@ -50,7 +50,7 @@ function smooth(values: number[], perSegment = 9): number[] {
       )
     }
   }
-  out.push(values[n - 1])
+  out.push(values[n - 1]!)
   return out
 }
 
@@ -156,8 +156,8 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
       series.map((s, i) => ({
         id: s.name,
         label: '',
-        data: points[i],
-        value: points[i].at(-1)?.value ?? s.values.at(-1) ?? 0,
+        data: points[i]!,
+        value: points[i]!.at(-1)?.value ?? s.values.at(-1) ?? 0,
         color: s.color,
       })),
     [series, points],
@@ -175,7 +175,7 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
             <span
               className={`block text-[17px] font-semibold tracking-[-0.01em] tabular-nums ${s.tone === 'red' ? 'text-red' : 'text-green'}`}
             >
-              {formatPercent(points[i].at(-1)?.value ?? s.values.at(-1) ?? 0)}
+              {formatPercent(points[i]!.at(-1)?.value ?? s.values.at(-1) ?? 0)}
             </span>
             <Mono tone={s.tone}>{s.sub}</Mono>
           </div>
@@ -226,7 +226,7 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
                 <ChartTooltip
                   rows={series.map((s, i) => ({
                     label: s.name,
-                    value: formatPercent(points[i][hoverIndex].value),
+                    value: formatPercent(points[i]![hoverIndex]!.value),
                     color: s.tooltipColor,
                   }))}
                 />
@@ -291,7 +291,7 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
       <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
         <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
           <span className="text-[11px] text-ink-3 tabular-nums">
-            {hoverIndex !== null ? format(data[hoverIndex].value) : `Alert at ${threshold}`}
+            {hoverIndex !== null ? format(data[hoverIndex]!.value) : `Alert at ${threshold}`}
           </span>
           <span className="flex rounded-button bg-field p-0.5">
             {(['spend', 'usage'] as const).map((item) => (
@@ -350,7 +350,7 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
                   rows={[
                     {
                       label: metric === 'spend' ? 'Pageviews' : 'Events',
-                      value: format(data[hoverIndex].value),
+                      value: format(data[hoverIndex]!.value),
                       color: 'var(--red)',
                     },
                   ]}
@@ -410,7 +410,7 @@ const ALLOCATION_SEGMENTS: AllocationSegment[] = [
 
 /* 3 — allocation: hero number + segmented bar + legend (visitors by device) */
 function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: AllocationSegment[] }) {
-  const [selected, setSelected] = useState(segments[0].name)
+  const [selected, setSelected] = useState(segments[0]!.name)
   const active = segments.find((segment) => segment.name === selected) ?? segments[0]
 
   return (
@@ -422,7 +422,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
         Desktop share
       </span>
       <span className="mt-1 block text-[20px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
-        {active.amount}
+        {active!.amount}
       </span>
       <div
         className="mt-3 flex h-9 gap-0.5 overflow-hidden rounded-button bg-field p-0.5"
@@ -472,7 +472,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
         ))}
       </div>
       <div className="mt-3 min-h-16 rounded-control bg-inset px-2.5 py-2 shadow-hairline">
-        <span className={`block text-[11.5px] font-medium ${active.tone}`}>{active.label}</span>
+        <span className={`block text-[11.5px] font-medium ${active!.tone}`}>{active!.label}</span>
         <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">
           Share of this week’s 18,240 visitors. Selecting a segment changes the inspected group
           without moving the card.
@@ -550,7 +550,7 @@ export default function InsightCards({
     setPage((current) => (current + direction + pages.length) % pages.length)
   }
 
-  const { prose, Card, pill } = pages[page]
+  const { prose, Card, pill } = pages[page]!
 
   return (
     <div className="min-h-[408px] w-full max-w-86">
