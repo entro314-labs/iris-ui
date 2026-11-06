@@ -1322,6 +1322,22 @@
       "dir": "src/registry/components/divider"
     },
     {
+      "name": "view",
+      "type": "registry:ui",
+      "title": "View",
+      "description": "A flex stack on the spacing scale: direction, gap, alignment, padding and wrapping, with dividers drawn between children on request.",
+      "categories": ["layout"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Layout",
+        "export": "View",
+        "tags": ["layout", "stack", "flex"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/view"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",

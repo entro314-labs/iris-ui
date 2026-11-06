@@ -1,0 +1,104 @@
+<!-- @dsCard group="Layout" height=270 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>View — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 10px;
+      }
+      .ax-name {
+        font: 500 13.5px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-meta {
+        font: 400 12.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-num {
+        font: 600 20px/1.2 var(--font-body);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+
+      function row(name, meta, state) {
+        return h(
+          A.View,
+          { as: "li", key: name, direction: "row", align: "center", justify: "between", gap: 3, paddingY: 3 },
+          h(A.View, { gap: 1 }, h("span", { className: "ax-name" }, name), h("span", { className: "ax-meta" }, meta)),
+          h(A.StatusPill, { tone: state === "Healthy" ? "green" : "orange" }, state),
+        );
+      }
+      function stat(value, label) {
+        return h(
+          A.View,
+          { key: label, gap: 1 },
+          h("span", { className: "ax-num" }, value),
+          h("span", { className: "ax-meta" }, label),
+        );
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Column, divided, as a list"),
+            h(
+              A.View,
+              { as: "ul", divided: true },
+              row("capy-eu-1", "EU North · 3 nodes", "Healthy"),
+              row("capy-eu-2", "EU North · 3 nodes", "Healthy"),
+              row("capy-eu-3", "EU West · 2 nodes", "Degraded"),
+            ),
+          ),
+          h(
+            "div",
+            null,
+            h("div", { className: "ax-label" }, "Row, divided, gap 5"),
+            h(
+              A.View,
+              { direction: "row", gap: 5, divided: true },
+              stat("1,284", "Sessions"),
+              stat("91%", "Approval rate"),
+              stat("6 min", "Median decision"),
+            ),
+            h("div", { className: "ax-label", style: { marginTop: 24 } }, "Row that wraps, gap 2"),
+            h(
+              A.View,
+              { direction: "row", gap: 2, wrap: true },
+              ["Pangrati", "Exarchia", "Kypseli", "Koukaki", "Thessaloniki"].map(function (city) {
+                return h(A.Badge, { key: city }, city);
+              }),
+            ),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>
