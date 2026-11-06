@@ -15,10 +15,23 @@
         gap: 16px;
         align-items: flex-start;
       }
+      .ax-cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 28px;
+        width: 100%;
+      }
       .ax-list {
         display: grid;
         gap: 4px;
         justify-items: start;
+        align-content: start;
+      }
+      .ax-sizes {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 8px;
       }
     </style>
   </head>
@@ -31,14 +44,36 @@
 
       function Demo() {
         var a = useState(true),
-          b = useState(false);
+          b = useState(false),
+          c = useState(true);
         return h(
           "div",
-          { className: "ax-list" },
-          h(A.Switch, { label: "Pause the project when idle", checked: a[0], onCheckedChange: a[1] }),
-          h(A.Switch, { label: "Confirm before destructive work", checked: b[0], onCheckedChange: b[1] }),
-          h(A.Switch, { label: "Verified TLS (always on)", defaultChecked: true, disabled: true }),
-          h(A.Switch, { label: "Postgres 19 beta", disabled: true }),
+          { className: "ax-cols" },
+          h(
+            "div",
+            { className: "ax-list" },
+            h(A.Switch, { label: "Pause the project when idle", checked: a[0], onCheckedChange: a[1] }),
+            h(A.Switch, { label: "Confirm before destructive work", checked: b[0], onCheckedChange: b[1] }),
+            h(A.Switch, { label: "Verified TLS (always on)", defaultChecked: true, disabled: true }),
+            h(A.Switch, { label: "Postgres 19 beta", disabled: true }),
+          ),
+          h(
+            "div",
+            { className: "ax-list" },
+            h(A.Switch, {
+              label: "Nightly backups",
+              description: "Snapshots every cell at 02:00 EU North time and keeps 14 days.",
+              checked: c[0],
+              onCheckedChange: c[1],
+            }),
+            h(
+              "div",
+              { className: "ax-sizes" },
+              h(A.Switch, { size: "sm", label: "Small", defaultChecked: true }),
+              h(A.Switch, { size: "md", label: "Medium", defaultChecked: true }),
+              h(A.Switch, { size: "lg", label: "Large", defaultChecked: true }),
+            ),
+          ),
         );
       }
 

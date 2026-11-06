@@ -496,7 +496,9 @@
         "kind": "component",
         "group": "Inputs",
         "export": "Switch",
-        "tags": ["toggle", "settings"]
+        "tags": ["toggle", "settings"],
+        "status": "updated",
+        "changes": "Takes size (sm, md, lg), a ReactNode label and a description line under it."
       },
       "dir": "src/registry/components/switch"
     },

@@ -1,28 +1,39 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState } from "react";
-import type { ComponentPropsWithoutRef, ElementRef } from "react";
+import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
 
+export type SwitchSize = "sm" | "md" | "lg";
+
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
-  label?: string;
+  label?: ReactNode;
+  /** A quieter line under the label that says what the setting does. */
+  description?: ReactNode;
+  size?: SwitchSize;
 }
 
-/** Track inner width (42 - 6 padding) minus the 18px thumb; keep in sync with the track and thumb classes below. */
-const size = 18;
-const travel = 18;
-/** How far the thumb widens toward the other side while pressed. */
-const stretch = 5;
+/**
+ * Per size: the thumb, its travel (track inner width minus the thumb, with 3px padding each side), how far it widens
+ * toward the other side while pressed, and the matching track and thumb classes.
+ */
+const sizes: Record<SwitchSize, { thumb: number; travel: number; stretch: number; track: string; knob: string }> = {
+  sm: { thumb: 14, travel: 14, stretch: 4, track: "h-5 w-[34px]", knob: "size-[14px]" },
+  md: { thumb: 18, travel: 18, stretch: 5, track: "h-6 w-[42px]", knob: "size-[18px]" },
+  lg: { thumb: 22, travel: 22, stretch: 6, track: "h-7 w-[50px]", knob: "size-[22px]" },
+};
 /** Critically damped: the thumb lands on its end without overshooting the state it reports. */
 const glide: Transition = { type: "spring", visualDuration: 0.3, bounce: 0 };
 
 export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(function Switch(
   {
     label,
+    description,
+    size = "md",
     className,
     checked,
     defaultChecked,
@@ -39,6 +50,9 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
   ref,
 ) {
   const reduceMotion = useReducedMotion();
+  const { thumb, travel, stretch, track, knob } = sizes[size];
+  const labelId = useId();
+  const descriptionId = useId();
   const [internal, setInternal] = useState(defaultChecked ?? false);
   const [pressed, setPressed] = useState(false);
   const on = checked ?? internal;
@@ -101,23 +115,54 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
         setPressed(false);
       }}
       className={cn(
-        "group/switch inline-flex min-h-control-md cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+        "group/switch inline-flex min-h-control-md cursor-pointer gap-3 border-0 bg-transparent p-0 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+        // With a description the track lines up with the label's first line instead of the middle of both.
+        description ? "items-start py-1.5" : "items-center",
         className,
       )}
-      aria-label={props["aria-label"] ?? label}
+      // The label and description are named by id, so the description describes the switch instead of joining its name.
+      aria-label={props["aria-label"]}
+      aria-labelledby={props["aria-labelledby"] ?? (label && !props["aria-label"] ? labelId : undefined)}
+      aria-describedby={props["aria-describedby"] ?? (description ? descriptionId : undefined)}
     >
       {/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills. */}
-      <span className="relative isolate box-border flex h-6 w-[42px] flex-none items-center rounded-full bg-control-track p-[3px] transition-[background-color] duration-fast ease-standard group-hover/switch:group-enabled/switch:group-data-[state=unchecked]/switch:bg-control-track-hover motion-reduce:transition-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-[state=checked]/switch:before:opacity-100 motion-reduce:before:transition-none">
+      <span
+        className={cn(
+          "relative isolate box-border flex flex-none items-center rounded-full bg-control-track p-[3px] transition-[background-color] duration-fast ease-standard group-hover/switch:group-enabled/switch:group-data-[state=unchecked]/switch:bg-control-track-hover motion-reduce:transition-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-[state=checked]/switch:before:opacity-100 motion-reduce:before:transition-none",
+          track,
+        )}
+      >
         {/* The thumb stretches like a held finger and keeps its far edge anchored, then travels on a spring. */}
         <motion.span
-          className="size-[18px] flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-[state=checked]/switch:bg-control-thumb-on motion-reduce:transition-none"
+          className={cn(
+            "flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-[state=checked]/switch:bg-control-thumb-on motion-reduce:transition-none",
+            knob,
+          )}
           style={{ scaleX }}
           initial={false}
-          animate={{ x: on ? travel - extra : 0, width: size + extra }}
+          animate={{ x: on ? travel - extra : 0, width: thumb + extra }}
           transition={reduceMotion ? { duration: 0 } : { x: glide, width: motionTokens.spring.snappy }}
         />
       </span>
-      {label ? <span className="leading-body">{label}</span> : null}
+      {label || description ? (
+        <span
+          className={cn(
+            "grid gap-0.5 text-left",
+            description && (size === "lg" ? "pt-1" : size === "md" ? "pt-px" : null),
+          )}
+        >
+          {label ? (
+            <span id={labelId} className="leading-body">
+              {label}
+            </span>
+          ) : null}
+          {description ? (
+            <span id={descriptionId} className="text-xs leading-body text-ink-2">
+              {description}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
     </SwitchPrimitive.Root>
   );
 });

@@ -22,7 +22,9 @@ function PauseWhenIdle() {
 
 | Prop                       | Type                         | Default     | Description                                                                                               |
 | -------------------------- | ---------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
-| `label`                    | `string`                     | –           | Text after the track, inside the button; also used as `aria-label` when none is given.                    |
+| `label`                    | `ReactNode`                  | –           | Text after the track, inside the button, and the switch's accessible name.                                |
+| `description`              | `ReactNode`                  | –           | A quieter line under the label, linked with `aria-describedby`; the track then lines up with the label.   |
+| `size`                     | `"sm" \| "md" \| "lg"`       | `"md"`      | Track of 34 x 20, 42 x 24 or 50 x 28px.                                                                   |
 | `checked / defaultChecked` | `boolean`                    | – / `false` | Controlled or initial state.                                                                              |
 | `onCheckedChange`          | `(checked: boolean) => void` | –           | Called on toggle.                                                                                         |
 | `disabled`                 | `boolean`                    | –           | Dims to 50% and blocks input.                                                                             |
@@ -32,4 +34,4 @@ function PauseWhenIdle() {
 
 - `role="switch"` from Radix; Space and Enter toggle. The thumb stretches on pointer down or Space and does not stretch a second time on release.
 - The travel is critically damped (no overshoot); reduced motion removes the stretch and the travel animation.
-- Fixed 42 x 24px track, so nothing around the switch shifts. Reads `--control-track`, `--control-track-hover`, `--control-on`, `--control-thumb`, `--control-thumb-on` and the thumb shadow.
+- Fixed track per size, so nothing around the switch shifts. Reads `--control-track`, `--control-track-hover`, `--control-on`, `--control-thumb`, `--control-thumb-on` and the thumb shadow.
