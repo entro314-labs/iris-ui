@@ -253,6 +253,22 @@
       "dir": "src/registry/components/floating-button-group"
     },
     {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of any controls that is one tab stop: arrow keys move between them, with groups, separators and compact tool buttons that can toggle.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "Toolbar",
+        "tags": ["toolbar", "keyboard", "actions"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/toolbar"
+    },
+    {
       "name": "expanding-button-group",
       "type": "registry:ui",
       "title": "Expanding button group",

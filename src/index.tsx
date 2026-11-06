@@ -3,6 +3,7 @@ export { ActionButton } from "./registry/components/action-button/action-button"
 export { SplitButton } from "./registry/components/split-button/split-button";
 export { ButtonGroup } from "./registry/components/button-group/button-group";
 export { FloatingButtonGroup } from "./registry/components/floating-button-group/floating-button-group";
+export { Toolbar, ToolbarGroup, ToolbarSeparator, ToolbarButton } from "./registry/components/toolbar/toolbar";
 export { ExpandingButtonGroup } from "./registry/components/expanding-button-group/expanding-button-group";
 export { DropdownMenu } from "./registry/components/dropdown-menu/dropdown-menu";
 export { contextMenuExampleItems } from "./registry/components/context-menu/context-menu";
