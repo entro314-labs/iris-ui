@@ -83,6 +83,7 @@ export { SignalLine } from "./registry/components/signal-line/signal-line";
 export { WaveDivider } from "./registry/components/wave-divider/wave-divider";
 export { Divider } from "./registry/components/divider/divider";
 export { View } from "./registry/components/view/view";
+export { Surface } from "./registry/components/surface/surface";
 export { HoldToConfirm } from "./registry/components/hold-to-confirm/hold-to-confirm";
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
 export { Reactions } from "./registry/components/reactions/reactions";

@@ -1,0 +1,86 @@
+<!-- @dsCard group="Layout" height=290 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Surface — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 20px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+      .ax-name {
+        font: 500 13.5px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-meta {
+        font: 400 12.5px/1.5 var(--font-body);
+        color: var(--ink-2);
+        margin-top: 4px;
+      }
+      .ax-code {
+        font: 400 12px/1.5 var(--font-code);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+
+      function tile(variant, name, meta) {
+        return h(
+          "div",
+          { key: variant },
+          h("div", { className: "ax-label" }, variant),
+          h(
+            A.Surface,
+            { variant: variant, padding: 4 },
+            h("div", { className: "ax-name" }, name),
+            h("div", { className: "ax-meta" }, meta),
+          ),
+        );
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          tile("card", "Bright double room in Pangrati", "€420/month · 14 m²"),
+          tile("flat", "Studio in Exarchia", "€560/month · 28 m²"),
+          tile("raised", "Room with balcony in Kypseli", "€390/month · 13 m²"),
+          tile("overlay", "Viewing on Thursday", "18:30 · confirmed by the owner"),
+          tile("canvas", "Drafts", "Nothing saved in this canvas yet."),
+          h(
+            "div",
+            { key: "inset" },
+            h("div", { className: "ax-label" }, "inset, inside a card"),
+            h(
+              A.Surface,
+              { padding: 3 },
+              h(
+                A.Surface,
+                { variant: "inset", radius: "control", padding: 3 },
+                h("div", { className: "ax-code" }, "region: eu-north-1"),
+              ),
+            ),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>
