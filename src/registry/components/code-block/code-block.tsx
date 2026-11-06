@@ -41,6 +41,10 @@ export interface CodeBlockProps {
   language?: string;
   /** Collapse longer sources to this many lines, with a toggle that expands the rest in place. */
   maxLines?: number;
+  /** Numbers each line of the source in a gutter. Diffs always number their lines. */
+  lineNumbers?: boolean;
+  /** Lines to mark with an accent bar and tint, 1-based; `[from, to]` marks a range. */
+  highlightLines?: (number | [number, number])[];
   /** Text on the copy action. */
   labels?: Partial<CodeBlockLabels>;
   /** Called with the copied text after a successful copy. */
@@ -97,30 +101,94 @@ function tokenKind(value: string, source: string, index: number, language: strin
   return undefined;
 }
 
-function highlight(code: string, language: string): ReactNode[] {
-  const parts: ReactNode[] = [];
-  let cursor = 0;
+type Token = { text: string; kind?: TokenKind };
 
+/** The source as coloured runs: each match of the token pattern with its role, and the text between them plain. */
+function tokenize(code: string, language: string): Token[] {
+  const tokens: Token[] = [];
+  let cursor = 0;
   for (const match of code.matchAll(tokenPattern)) {
     const value = match[0];
     const index = match.index ?? 0;
-    if (cursor < index) parts.push(code.slice(cursor, index));
-
-    const kind = tokenKind(value, code, index, language);
-    parts.push(
-      kind ? (
-        <span className={tokenClasses[kind]} key={`${index}-${value}`}>
-          {value}
-        </span>
-      ) : (
-        <Fragment key={`${index}-${value}`}>{value}</Fragment>
-      ),
-    );
+    if (cursor < index) tokens.push({ text: code.slice(cursor, index) });
+    tokens.push({ text: value, kind: tokenKind(value, code, index, language) });
     cursor = index + value.length;
   }
+  if (cursor < code.length) tokens.push({ text: code.slice(cursor) });
+  return tokens;
+}
 
-  if (cursor < code.length) parts.push(code.slice(cursor));
-  return parts;
+function renderTokens(tokens: Token[]): ReactNode[] {
+  return tokens.map((token, index) =>
+    token.kind ? (
+      <span className={tokenClasses[token.kind]} key={index}>
+        {token.text}
+      </span>
+    ) : (
+      <Fragment key={index}>{token.text}</Fragment>
+    ),
+  );
+}
+
+function highlight(code: string, language: string): ReactNode[] {
+  return renderTokens(tokenize(code, language));
+}
+
+/** The coloured runs split into lines. Tokenising the whole source first keeps a block comment or template string coloured across its lines. */
+function tokenLines(code: string, language: string): Token[][] {
+  let line: Token[] = [];
+  const lines = [line];
+  for (const token of tokenize(code, language)) {
+    token.text.split("\n").forEach((text, index) => {
+      if (index > 0) lines.push((line = []));
+      if (text) line.push({ text, kind: token.kind });
+    });
+  }
+  return lines;
+}
+
+/** Lines as rows, for line numbers and marked lines: a gutter of numbers and an accent bar and tint on the marked ones. */
+function SourceRows({
+  source,
+  language,
+  numbers,
+  marked,
+}: {
+  source: string;
+  language: string;
+  numbers: boolean;
+  marked: Set<number>;
+}) {
+  return (
+    <span className="block w-max min-w-full">
+      {tokenLines(source, language).map((line, index) => {
+        const on = marked.has(index + 1);
+        return (
+          <span
+            key={index}
+            className={cn(
+              "relative grid pr-5",
+              numbers ? "grid-cols-[3rem_minmax(0,1fr)]" : "pl-5 max-[420px]:pl-4",
+              on && "bg-accent-tint",
+            )}
+            data-marked={on || undefined}
+          >
+            {on ? <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" /> : null}
+            {numbers ? (
+              <span
+                className={cn("pr-4 text-right select-none", on ? "text-accent-ink" : "text-ink-3")}
+                aria-hidden="true"
+              >
+                {index + 1}
+              </span>
+            ) : null}
+            {/* An empty line keeps its height with a zero-width space. */}
+            <span>{line.length ? renderTokens(line) : "\u200b"}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 /** The new side of a diff as plain text: context and added rows, in order. */
@@ -262,7 +330,18 @@ function FileName({ name, reduced }: { name: string; reduced: boolean }) {
   );
 }
 
-export function CodeBlock({ code, lines, diff, filename, language = "tsx", maxLines, labels, onCopy }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  lines,
+  diff,
+  filename,
+  language = "tsx",
+  maxLines,
+  lineNumbers = false,
+  highlightLines,
+  labels,
+  onCopy,
+}: CodeBlockProps) {
   const displayLanguage = normaliseLanguage(language);
   const reduced = useReducedMotion() ?? false;
   const preId = useId();
@@ -279,6 +358,14 @@ export function CodeBlock({ code, lines, diff, filename, language = "tsx", maxLi
   const settleRef = useRef<(instant: boolean) => void>(() => {});
   const added = diff?.filter((row) => row.type === "add").length ?? 0;
   const removed = diff?.filter((row) => row.type === "del").length ?? 0;
+  const marked = new Set(
+    (highlightLines ?? []).flatMap((entry) =>
+      typeof entry === "number"
+        ? [entry]
+        : Array.from({ length: Math.max(0, entry[1] - entry[0] + 1) }, (_, index) => entry[0] + index),
+    ),
+  );
+  const rows = !diff && (lineNumbers || marked.size > 0);
 
   // The source area follows its content on a spring: expanding, collapsing, and new code all resize smoothly.
   useLayoutEffect(() => {
@@ -315,7 +402,7 @@ export function CodeBlock({ code, lines, diff, filename, language = "tsx", maxLi
     settleRef.current(false);
   }, [open, reduced]);
   const expandLabels = [`Show all ${lineCount} lines`, "Show fewer lines"] as const;
-  const contentKey = diff ? JSON.stringify(diff) : source;
+  const contentKey = diff ? JSON.stringify(diff) : `${source}\u0000${lineNumbers}\u0000${[...marked].join()}`;
 
   return (
     <section
@@ -370,7 +457,7 @@ export function CodeBlock({ code, lines, diff, filename, language = "tsx", maxLi
           id={preId}
           className={cn(
             "relative m-0 overflow-auto p-5 text-sm/[1.7] whitespace-pre text-ink [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] [font-variant-ligatures:none] [tab-size:2] max-[420px]:p-4 max-[420px]:text-xs/[1.7]",
-            diff && "px-0 max-[420px]:px-0",
+            (diff || rows) && "px-0 max-[420px]:px-0",
           )}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it
           tabIndex={0}
@@ -386,7 +473,13 @@ export function CodeBlock({ code, lines, diff, filename, language = "tsx", maxLi
               exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }}
               transition={reduced ? { duration: 0 } : textEnter}
             >
-              {diff ? <DiffRows rows={diff} language={displayLanguage} /> : highlight(source, displayLanguage)}
+              {diff ? (
+                <DiffRows rows={diff} language={displayLanguage} />
+              ) : rows ? (
+                <SourceRows source={source} language={displayLanguage} numbers={lineNumbers} marked={marked} />
+              ) : (
+                highlight(source, displayLanguage)
+              )}
             </motion.code>
           </AnimatePresence>
         </pre>

@@ -79,6 +79,7 @@
 - `DialogContent` takes `size`: `sm`, `md` (the default), `lg` or `xl` for 360, 440, 560 or 720px, keeping its margin from the screen edges.
 - `RadioGroup` works uncontrolled with `defaultValue` (`value` and `onValueChange` are now optional) and takes `disabled` on the group or on single options.
 - `Combobox` takes `onCreate`: when the typed text matches no option's label, a Create row follows the matches, reachable with the arrow keys like them, and the value it returns is selected. `createLabel` words the row.
+- `CodeBlock` takes `lineNumbers` to number the source in a gutter and `highlightLines` (single lines or `[from, to]` ranges) to mark lines with an accent bar and tint, in the same row layout as its diffs; block comments and template strings stay coloured across the lines they span.
 
 ### Changed
 

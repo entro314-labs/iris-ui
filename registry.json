@@ -3113,7 +3113,7 @@
         "group": "AI interface",
         "export": "CodeBlock",
         "status": "updated",
-        "changes": "Exports diffPieceClass, the word highlight DiffViewer shares."
+        "changes": "Takes lineNumbers and highlightLines to number the source and mark lines with an accent bar, and exports diffPieceClass, the word highlight DiffViewer shares."
       },
       "dir": "src/registry/components/code-block"
     },
