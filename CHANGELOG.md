@@ -65,6 +65,7 @@
 - `MiniCalendar`: a strip of consecutive days for picking one, with up to three dots for the items on each day, arrows and Page Up/Down that page by the strip's length, arrow keys that cross into the next page, and a selection that glides from day to day.
 - `View`: a flex stack on the spacing scale with direction, gap, alignment, padding and wrapping, and `divided` to draw a `Divider` between children (kept valid inside lists).
 - `Surface`: a plain container on one of the theme grounds (`card`, `flat`, `raised`, `overlay`, `canvas`, `inset` or `transparent`) with its matching edge, a radius token and padding from the spacing scale.
+- `Spinner`: an indicator for work of unknown length in three forms (a turning ring, a ring of fading bars, three rising dots), four sizes and three tones, announced as a status with its own label or hidden when nearby text says the same. Under reduced motion the ring and dots breathe instead of moving.
 
 ### Changed
 

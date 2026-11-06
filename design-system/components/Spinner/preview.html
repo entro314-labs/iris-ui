@@ -1,0 +1,98 @@
+<!-- @dsCard group="Feedback" height=180 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Spinner — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 28px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 14px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-height: 28px;
+      }
+      .ax-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+
+      function sizes(variant) {
+        return h(
+          "div",
+          { className: "ax-row" },
+          ["xs", "sm", "md", "lg"].map(function (size) {
+            return h(A.Spinner, { key: size, variant: variant, size: size, tone: "muted" });
+          }),
+        );
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "ring · bars · dots, xs to lg"),
+            sizes("ring"),
+            sizes("bars"),
+            sizes("dots"),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "In context"),
+            h(
+              "div",
+              { className: "ax-line" },
+              h(A.Spinner, { size: "sm", tone: "accent", label: "Loading viewings" }),
+              "Loading viewings for Pangrati",
+            ),
+            h(
+              "div",
+              { className: "ax-line" },
+              h(A.Spinner, { variant: "bars", size: "sm", label: "Restoring backup" }),
+              "Restoring capy-eu-2 from 09:41",
+            ),
+            h(
+              "div",
+              { className: "ax-line" },
+              h(A.Spinner, { variant: "dots", size: "md", tone: "muted", label: false }),
+              "ErmisAI is drafting the brief",
+            ),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

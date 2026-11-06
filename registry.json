@@ -940,6 +940,22 @@
       "dir": "src/registry/components/progress"
     },
     {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "An indicator for work of unknown length: a turning ring for controls, a ring of fading bars for panels, or three dots for a reply being written.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "Spinner",
+        "tags": ["loading", "progress", "status"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/spinner"
+    },
+    {
       "name": "route-progress",
       "type": "registry:ui",
       "title": "Route progress",
