@@ -482,7 +482,9 @@
         "kind": "component",
         "group": "Inputs",
         "export": "Combobox",
-        "tags": ["field", "search"]
+        "tags": ["field", "search"],
+        "status": "updated",
+        "changes": "Takes onCreate: a Create row for text that matches no option, which can select the new value."
       },
       "dir": "src/registry/components/combobox"
     },

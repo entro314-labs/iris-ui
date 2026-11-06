@@ -78,6 +78,7 @@
 - `Calendar` and `DatePicker` take `weekStartsOn` (`0` Sunday, `1` Monday), as `DateRangePicker` already did; Home and End move to the ends of that week.
 - `DialogContent` takes `size`: `sm`, `md` (the default), `lg` or `xl` for 360, 440, 560 or 720px, keeping its margin from the screen edges.
 - `RadioGroup` works uncontrolled with `defaultValue` (`value` and `onValueChange` are now optional) and takes `disabled` on the group or on single options.
+- `Combobox` takes `onCreate`: when the typed text matches no option's label, a Create row follows the matches, reachable with the arrow keys like them, and the value it returns is selected. `createLabel` words the row.
 
 ### Changed
 

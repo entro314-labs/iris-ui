@@ -56,6 +56,11 @@
         var r = useState("pg17"),
           version = r[0],
           setVersion = r[1];
+        var t = useState([
+          { value: "billing", label: "billing" },
+          { value: "search", label: "search" },
+          { value: "onboarding", label: "onboarding" },
+        ]);
         useEffect(function () {
           var t = setTimeout(function () {
             if (ref.current) ref.current.focus();
@@ -88,6 +93,21 @@
               options: people,
               defaultValue: "stelios",
               description: "Owners can rotate credentials and restore backups.",
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-cell" },
+            h("span", { className: "ax-label" }, "Creates what it cannot find"),
+            h(A.Combobox, {
+              label: "Spec area",
+              options: t[0],
+              placeholder: "Search or create an area",
+              onCreate: function (text) {
+                var value = text.toLowerCase().replace(/\s+/g, "-");
+                t[1](t[0].concat([{ value: value, label: text }]));
+                return value;
+              },
             }),
           ),
           h(

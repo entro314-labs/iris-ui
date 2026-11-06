@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
 import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { InputHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { motionTokens } from "@/lib/motion-tokens";
@@ -26,6 +26,13 @@ export interface ComboboxProps extends Omit<
   description?: string;
   placeholder?: string;
   emptyMessage?: string;
+  /**
+   * Offers a "Create" row when the typed text matches no option's label. It receives the trimmed text; return the new
+   * option's value to select it (after adding it to `options`), or nothing to leave the selection as it is.
+   */
+  onCreate?: (query: string) => string | void;
+  /** The create row's text. */
+  createLabel?: (query: string) => string;
   className?: string;
 }
 
@@ -66,6 +73,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     description,
     placeholder = "Search or select…",
     emptyMessage = "No matches found",
+    onCreate,
+    createLabel = (text: string) => `Create “${text}”`,
     id,
     className,
     disabled,
@@ -81,6 +90,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const createRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -121,15 +131,27 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     );
   }, [options, query]);
 
+  // The create row sits after the matches, at index filteredOptions.length, and moves with the arrow keys like them.
+  const typed = query.trim();
+  const canCreate =
+    Boolean(onCreate) &&
+    typed !== "" &&
+    !options.some((option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase());
+  const createIndex = canCreate ? filteredOptions.length : -1;
   const enabledIndices = filteredOptions.reduce<number[]>((indices, option, index) => {
     if (!option.disabled) indices.push(index);
     return indices;
   }, []);
+  if (canCreate) enabledIndices.push(createIndex);
 
   useEffect(() => {
     if (!open) return;
     const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
-    const option = activeOption ? optionRefs.current[activeOption.value] : null;
+    const option = activeOption
+      ? optionRefs.current[activeOption.value]
+      : activeIndex === createIndex
+        ? createRef.current
+        : null;
     const listbox = option?.parentElement;
     if (option && listbox) {
       const top = option.offsetTop;
@@ -137,7 +159,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       if (top < listbox.scrollTop) listbox.scrollTop = top;
       else if (bottom > listbox.scrollTop + listbox.clientHeight) listbox.scrollTop = bottom - listbox.clientHeight;
     }
-  }, [activeIndex, filteredOptions, open]);
+  }, [activeIndex, filteredOptions, open, createIndex]);
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -154,6 +176,18 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     if (option.disabled) return;
     setUncontrolledValue(option.value);
     onValueChange?.(option.value);
+    setQuery("");
+    setOpen(false);
+    inputRef.current?.focus();
+  };
+
+  const create = () => {
+    if (!onCreate || !typed) return;
+    const created = onCreate(typed);
+    if (typeof created === "string") {
+      setUncontrolledValue(created);
+      onValueChange?.(created);
+    }
     setQuery("");
     setOpen(false);
     inputRef.current?.focus();
@@ -194,6 +228,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
     if (event.key === "Enter" && open && activeIndex >= 0) {
       event.preventDefault();
+      if (activeIndex === createIndex) return create();
       const option = filteredOptions[activeIndex];
       if (option) choose(option);
       return;
@@ -208,6 +243,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
 
   const inputValue = open ? query : (selectedOption?.label ?? "");
   const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
+  const activeId = activeOption
+    ? `${controlId}-option-${activeOption.value}`
+    : activeIndex === createIndex && canCreate
+      ? `${controlId}-create`
+      : undefined;
 
   return (
     <div ref={rootRef} className="relative grid min-w-0 gap-2">
@@ -240,7 +280,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           aria-expanded={open}
           aria-controls={open ? listboxId : undefined}
           aria-autocomplete="list"
-          aria-activedescendant={open && activeOption ? `${controlId}-option-${activeOption.value}` : undefined}
+          aria-activedescendant={open ? activeId : undefined}
           onFocus={(event) => {
             onFocus?.(event);
             openMenu();
@@ -333,32 +373,49 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                 role="listbox"
                 aria-label={`${label} options`}
               >
-                {filteredOptions.length ? (
-                  filteredOptions.map((option, index) => (
-                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the input handles the keys
-                    <div
-                      key={option.value}
-                      ref={(element) => {
-                        optionRefs.current[option.value] = element;
-                      }}
-                      id={`${controlId}-option-${option.value}`}
-                      className={optionClass}
-                      data-active={index === activeIndex ? "true" : undefined}
-                      data-disabled={option.disabled ? "true" : undefined}
-                      role="option"
-                      aria-selected={option.value === selectedValue}
-                      aria-disabled={option.disabled || undefined}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onMouseEnter={() => !option.disabled && setActiveIndex(index)}
-                      onClick={() => choose(option)}
-                    >
-                      <span>{option.label}</span>
-                      {option.value === selectedValue && (
-                        <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />
-                      )}
-                    </div>
-                  ))
-                ) : (
+                {filteredOptions.length || canCreate
+                  ? filteredOptions.map((option, index) => (
+                      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- options are reached through aria-activedescendant; the input handles the keys
+                      <div
+                        key={option.value}
+                        ref={(element) => {
+                          optionRefs.current[option.value] = element;
+                        }}
+                        id={`${controlId}-option-${option.value}`}
+                        className={optionClass}
+                        data-active={index === activeIndex ? "true" : undefined}
+                        data-disabled={option.disabled ? "true" : undefined}
+                        role="option"
+                        aria-selected={option.value === selectedValue}
+                        aria-disabled={option.disabled || undefined}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+                        onClick={() => choose(option)}
+                      >
+                        <span>{option.label}</span>
+                        {option.value === selectedValue && (
+                          <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />
+                        )}
+                      </div>
+                    ))
+                  : null}
+                {canCreate ? (
+                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- reached through aria-activedescendant like the options; the input handles the keys
+                  <div
+                    ref={createRef}
+                    id={`${controlId}-create`}
+                    className={cn(optionClass, "justify-start text-ink-2 data-[active=true]:text-ink")}
+                    data-active={activeIndex === createIndex ? "true" : undefined}
+                    role="option"
+                    aria-selected={false}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(createIndex)}
+                    onClick={create}
+                  >
+                    <Plus className="flex-[0_0_auto] text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{createLabel(typed)}</span>
+                  </div>
+                ) : filteredOptions.length ? null : (
                   <motion.div
                     className="p-3 text-(length:--text-sm) text-ink-3"
                     role="status"
