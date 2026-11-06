@@ -115,7 +115,8 @@ export function Text({
       wrap === "balance" && "text-balance",
       wrap === "pretty" && "text-pretty",
       numeric && "tabular-nums",
-      clamp === 1 && "truncate",
+      // Clamping needs a block box; an inline span ignores overflow.
+      clamp === 1 && "block truncate",
       clamp !== undefined && clamp > 1 && "line-clamp-(--text-lines)",
       className,
     ),

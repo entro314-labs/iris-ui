@@ -1,4 +1,4 @@
-<!-- @dsCard group="Text & motion" height=400 -->
+<!-- @dsCard group="Text & motion" height=440 -->
 <!doctype html>
 <html>
   <head>
@@ -94,6 +94,16 @@
                 A.Text,
                 { maxLines: 2, tone: "muted" },
                 "Shared flat with two students from Aristotle University. The kitchen and balcony are shared, the room has its own desk and a wardrobe.",
+              ),
+            ),
+            h("div", { className: "ax-label" }, "maxLines: 1, on a label"),
+            h(
+              "div",
+              { className: "ax-box" },
+              h(
+                A.Text,
+                { variant: "label", maxLines: 1 },
+                "Room in a 3-bed flat near Aristotle University, Thessaloniki",
               ),
             ),
             h("div", { className: "ax-label" }, "Tabular figures"),
