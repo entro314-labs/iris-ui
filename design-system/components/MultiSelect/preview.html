@@ -38,60 +38,70 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       var checks = [
-        { value: "email", label: "Email" },
-        { value: "phone", label: "Phone" },
-        { value: "identity", label: "Identity" },
-        { value: "face", label: "Face match" },
-        { value: "sanctions", label: "Sanctions and PEP" },
-        { value: "property", label: "Property link (rentals only)", disabled: true },
-      ];
+        { value: 'email', label: 'Email' },
+        { value: 'phone', label: 'Phone' },
+        { value: 'identity', label: 'Identity' },
+        { value: 'face', label: 'Face match' },
+        { value: 'sanctions', label: 'Sanctions and PEP' },
+        { value: 'property', label: 'Property link (rentals only)', disabled: true },
+      ]
       function Demo() {
-        var wrap = useRef(null);
-        var s = useState(["email", "phone", "identity"]),
+        var wrap = useRef(null)
+        var s = useState(['email', 'phone', 'identity']),
           value = s[0],
-          setValue = s[1];
+          setValue = s[1]
         useEffect(function () {
           var t = setTimeout(function () {
-            var b = wrap.current && wrap.current.querySelector('[aria-haspopup="listbox"]');
-            if (b) b.click();
-          }, 60);
+            var b = wrap.current && wrap.current.querySelector('[aria-haspopup="listbox"]')
+            if (b) b.click()
+          }, 60)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
+            clearTimeout(t)
+          }
+        }, [])
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell", ref: wrap },
-            h("span", { className: "ax-label" }, "Open, with overflow count"),
-            h(A.MultiSelect, { label: "Session checks", options: checks, value: value, onValueChange: setValue }),
-          ),
-          h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Placeholder, with description"),
+            'div',
+            { className: 'ax-cell', ref: wrap },
+            h('span', { className: 'ax-label' }, 'Open, with overflow count'),
             h(A.MultiSelect, {
-              label: "Checks to repeat",
+              label: 'Session checks',
               options: checks,
-              placeholder: "Select checks",
-              description: "Email and phone checks stay valid for 1 year.",
+              value: value,
+              onValueChange: setValue,
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Disabled"),
-            h(A.MultiSelect, { label: "Policy checks", options: checks, defaultValue: ["sanctions"], disabled: true }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Placeholder, with description'),
+            h(A.MultiSelect, {
+              label: 'Checks to repeat',
+              options: checks,
+              placeholder: 'Select checks',
+              description: 'Email and phone checks stay valid for 1 year.',
+            }),
           ),
-        );
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
+            h(A.MultiSelect, {
+              label: 'Policy checks',
+              options: checks,
+              defaultValue: ['sanctions'],
+              disabled: true,
+            }),
+          ),
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes } from 'react'
 export default function Link({
   href,
   prefetch,
@@ -6,10 +6,10 @@ export default function Link({
   scroll,
   ...rest
 }: AnchorHTMLAttributes<HTMLAnchorElement> & {
-  href: string | { pathname?: string };
-  prefetch?: boolean;
-  replace?: boolean;
-  scroll?: boolean;
+  href: string | { pathname?: string }
+  prefetch?: boolean
+  replace?: boolean
+  scroll?: boolean
 }) {
-  return <a href={typeof href === "string" ? href : href.pathname} {...rest} />;
+  return <a href={typeof href === 'string' ? href : href.pathname} {...rest} />
 }

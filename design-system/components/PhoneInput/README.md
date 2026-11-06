@@ -11,17 +11,17 @@ A phone number field with a searchable country picker, formatting as you type, a
 ## Usage
 
 ```js
-const { PhoneInput } = window.Iris;
+const { PhoneInput } = window.Iris
 
-const [phone, setPhone] = useState("");
+const [phone, setPhone] = useState('')
 h(PhoneInput, {
-  label: "Phone number",
-  name: "phone",
+  label: 'Phone number',
+  name: 'phone',
   value: phone,
   onValueChange: (value, details) => setPhone(value), // details: { country, formatted, status, valid }
-  defaultCountry: "GR",
-  preferredCountries: ["GR", "PL", "DE"],
-});
+  defaultCountry: 'GR',
+  preferredCountries: ['GR', 'PL', 'DE'],
+})
 ```
 
 ## Props

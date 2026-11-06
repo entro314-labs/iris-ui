@@ -11,12 +11,12 @@ A designed full-screen minimal hero: very large type over a slowly drifting, gra
 ## Usage
 
 ```js
-const { HeroCadence } = window.Iris;
+const { HeroCadence } = window.Iris
 
 h(HeroCadence, {
-  primaryAction: { label: "Download for Mac", href: "/download" },
-  secondaryAction: { label: "Windows and Linux", href: "/download#other" },
-});
+  primaryAction: { label: 'Download for Mac', href: '/download' },
+  secondaryAction: { label: 'Windows and Linux', href: '/download#other' },
+})
 ```
 
 ## Props

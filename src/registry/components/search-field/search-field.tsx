@@ -1,32 +1,33 @@
-"use client";
-import { forwardRef, useId, useRef } from "react";
-import type { InputHTMLAttributes } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Search, X as Xmark } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
-export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
-  label: string;
-  value: string;
-  onValueChange: (value: string) => void;
+'use client'
+import { Search, X as Xmark } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { forwardRef, useId, useRef } from 'react'
+import type { InputHTMLAttributes } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+  label: string
+  value: string
+  onValueChange: (value: string) => void
 }
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   { label, value, onValueChange, id, className, ...props },
   ref,
 ) {
-  const generated = useId();
-  const controlId = id ?? generated;
-  const reduced = useReducedMotion();
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const generated = useId()
+  const controlId = id ?? generated
+  const reduced = useReducedMotion()
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const setRefs = (node: HTMLInputElement | null) => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+    inputRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+  }
   // Clearing returns focus to the field, since the clear button unmounts under the pointer.
   function clear() {
-    onValueChange("");
-    inputRef.current?.focus();
+    onValueChange('')
+    inputRef.current?.focus()
   }
   return (
     <div className="grid min-w-0 gap-2">
@@ -36,7 +37,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
       {/* Focus darkens the border; the shell never changes size. */}
       <div
         className="group/shell flex min-h-control-md items-center gap-2 rounded-control border border-line-strong bg-surface px-3 transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:border-ink motion-reduce:transition-none"
-        data-filled={value ? "true" : undefined}
+        data-filled={value ? 'true' : undefined}
       >
         {/* The glass wakes up with the field: muted at rest, full contrast while searching. */}
         <Search
@@ -53,7 +54,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           className={cn(
-            "w-full min-w-0 border-0 bg-transparent text-(length:--text-sm) tracking-body text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden",
+            'w-full min-w-0 border-0 bg-transparent text-(length:--text-sm) tracking-body text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden',
             className,
           )}
         />
@@ -69,9 +70,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
                 onClick={clear}
                 aria-label="Clear search"
                 initial={
-                  reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8, filter: `blur(${motionTokens.blur.subtle}px)` }
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.8, filter: `blur(${motionTokens.blur.subtle}px)` }
                 }
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                 exit={
                   reduced
                     ? { opacity: 0, transition: { duration: 0 } }
@@ -79,7 +82,10 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
                         opacity: 0,
                         scale: 0.8,
                         filter: `blur(${motionTokens.blur.subtle}px)`,
-                        transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                        transition: {
+                          duration: motionTokens.duration.instant,
+                          ease: [...motionTokens.ease.standard],
+                        },
                       }
                 }
                 whileTap={
@@ -87,7 +93,10 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
                     ? undefined
                     : {
                         scale: 0.96,
-                        transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                        transition: {
+                          duration: motionTokens.duration.instant,
+                          ease: [...motionTokens.ease.standard],
+                        },
                       }
                 }
                 transition={
@@ -107,5 +116,5 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         </span>
       </div>
     </div>
-  );
-});
+  )
+})

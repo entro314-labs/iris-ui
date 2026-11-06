@@ -1,7 +1,8 @@
-"use client";
+'use client'
 
-import { useRef, useState } from "react";
-import GlideMenu from "@/registry/components/glide-menu/glide-menu";
+import { useRef, useState } from 'react'
+
+import GlideMenu from '@/registry/components/glide-menu/glide-menu'
 
 /* ─────────────────────────────────────────────────────────
  * FINE-TUNE CARD — compact interactive inspector.
@@ -16,28 +17,27 @@ function ScrubField({
   min,
   max,
   step = 1,
-  suffix = "",
+  suffix = '',
   active,
 }: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  min: number;
-  max: number;
-  step?: number;
-  suffix?: string;
-  active?: boolean;
+  label: string
+  value: number
+  onChange: (v: number) => void
+  min: number
+  max: number
+  step?: number
+  suffix?: string
+  active?: boolean
 }) {
-  const drag = useRef<{ x: number; v: number } | null>(null);
-  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v)));
+  const drag = useRef<{ x: number; v: number } | null>(null)
+  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v)))
 
   return (
     <label
-      className="flex h-6.5 min-w-0 items-center gap-1 rounded-chip py-1 pr-1 pl-0.5
-        transition-[background-color,box-shadow] duration-200"
+      className="flex h-6.5 min-w-0 items-center gap-1 rounded-chip py-1 pr-1 pl-0.5 transition-[background-color,box-shadow] duration-200"
       style={{
-        background: active ? "var(--accent-tint)" : "var(--field)",
-        boxShadow: active ? "0 0 0 1px var(--accent)" : "none",
+        background: active ? 'var(--accent-tint)' : 'var(--field)',
+        boxShadow: active ? '0 0 0 1px var(--accent)' : 'none',
       }}
     >
       {/* scrub handle */}
@@ -49,27 +49,25 @@ function ScrubField({
         aria-valuemax={max}
         tabIndex={0}
         onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { x: e.clientX, v: value };
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag.current = { x: e.clientX, v: value }
         }}
         onPointerMove={(e) => {
-          if (!drag.current) return;
-          onChange(clamp(drag.current.v + ((e.clientX - drag.current.x) / 2) * step));
+          if (!drag.current) return
+          onChange(clamp(drag.current.v + ((e.clientX - drag.current.x) / 2) * step))
         }}
         onPointerUp={() => (drag.current = null)}
         onKeyDown={(e) => {
-          const mult = e.shiftKey ? 10 : 1;
-          if (e.key === "ArrowUp" || e.key === "ArrowRight") {
-            e.preventDefault();
-            onChange(clamp(value + step * mult));
-          } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
-            e.preventDefault();
-            onChange(clamp(value - step * mult));
+          const mult = e.shiftKey ? 10 : 1
+          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+            e.preventDefault()
+            onChange(clamp(value + step * mult))
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+            e.preventDefault()
+            onChange(clamp(value - step * mult))
           }
         }}
-        className="flex h-full shrink-0 cursor-ew-resize touch-none items-center rounded-[4px]
-          px-0.5 text-[12px] text-ink-3 select-none hover:text-ink-2 focus-visible:text-accent-ink
-          focus-visible:outline-none"
+        className="flex h-full shrink-0 cursor-ew-resize touch-none items-center rounded-[4px] px-0.5 text-[12px] text-ink-3 select-none hover:text-ink-2 focus-visible:text-accent-ink focus-visible:outline-none"
       >
         {label}
       </span>
@@ -77,137 +75,142 @@ function ScrubField({
         inputMode="numeric"
         value={value}
         onChange={(e) => {
-          const n = Number(e.target.value.replace(/[^\d-]/g, ""));
-          if (!Number.isNaN(n)) onChange(clamp(n));
+          const n = Number(e.target.value.replace(/[^\d-]/g, ''))
+          if (!Number.isNaN(n)) onChange(clamp(n))
         }}
         aria-label={`${label} value`}
         className="min-w-0 flex-1 bg-transparent text-[12px] text-ink tabular-nums outline-none"
       />
       {suffix && <span className="shrink-0 pr-0.5 text-[11.5px] text-ink-3">{suffix}</span>}
     </label>
-  );
+  )
 }
 
-const SEGMENTS = ["row", "col", "grid"] as const;
+const SEGMENTS = ['row', 'col', 'grid'] as const
 
 function SegmentIcon({ kind }: { kind: string }) {
-  const dot = "size-1.5 rounded-[2px] border-[1.2px] border-current";
-  if (kind === "row")
+  const dot = 'size-1.5 rounded-[2px] border-[1.2px] border-current'
+  if (kind === 'row')
     return (
       <span className="flex gap-0.5">
         {[0, 1, 2].map((i) => (
           <span key={i} className={dot} />
         ))}
       </span>
-    );
-  if (kind === "col")
+    )
+  if (kind === 'col')
     return (
       <span className="flex flex-col gap-0.5">
         {[0, 1].map((i) => (
           <span key={i} className={dot} />
         ))}
       </span>
-    );
+    )
   return (
     <span className="grid grid-cols-2 gap-0.5">
       {[0, 1, 2, 3].map((i) => (
         <span key={i} className={dot} />
       ))}
     </span>
-  );
+  )
 }
 
 /* A single scrub-able number property. `value` is the initial/default value. */
-export type FineTuneField = {
-  key: string;
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  suffix?: string;
-};
+export interface FineTuneField {
+  key: string
+  label: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  suffix?: string
+}
 /* Prominent copy strings on the card. */
-export type FineTuneCardLabels = {
-  title: string;
-  layout: string;
-  type: string;
-  placeholder: string;
-  adjust: string;
-  edited: string;
-};
+export interface FineTuneCardLabels {
+  title: string
+  layout: string
+  type: string
+  placeholder: string
+  adjust: string
+  edited: string
+}
 /* The editable state emitted by `onChange`. */
-export type FineTuneState = {
-  segment: number;
-  values: Record<string, number>;
-  type: string;
-};
-
-const FIELDS: FineTuneField[] = [
-  { key: "width", label: "W", value: 324, min: 40, max: 999 },
-  { key: "height", label: "H", value: 96, min: 24, max: 999 },
-  { key: "radius", label: "Radius", value: 28, min: 0, max: 64 },
-  { key: "opacity", label: "Opacity", value: 100, min: 0, max: 100, suffix: "%" },
-];
-
-const OPTIONS = ["Room", "Studio", "Apartment"];
-
-const DEFAULT_LABELS: FineTuneCardLabels = {
-  title: "Listing card",
-  layout: "Layout",
-  type: "Type",
-  placeholder: "Select type",
-  adjust: "Adjust",
-  edited: "Edited",
-};
-
-function chunk<T>(items: T[], size: number): T[][] {
-  const rows: T[][] = [];
-  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
-  return rows;
+export interface FineTuneState {
+  segment: number
+  values: Record<string, number>
+  type: string
 }
 
-export type FineTuneCardProps = {
-  /** Accepted for gallery/registry parity; not used by this card. */
-  variant?: string;
-  /** The scrub-able properties shown in the layout grid (rendered in pairs). */
-  fields?: FineTuneField[];
-  /** Options offered in the Type menu. */
-  options?: string[];
-  /** Prominent copy strings. */
-  labels?: Partial<FineTuneCardLabels>;
-  /** Called with the full editable state whenever the user edits it. */
-  onChange?: (state: FineTuneState) => void;
-};
+const FIELDS: FineTuneField[] = [
+  { key: 'width', label: 'W', value: 324, min: 40, max: 999 },
+  { key: 'height', label: 'H', value: 96, min: 24, max: 999 },
+  { key: 'radius', label: 'Radius', value: 28, min: 0, max: 64 },
+  { key: 'opacity', label: 'Opacity', value: 100, min: 0, max: 100, suffix: '%' },
+]
 
-export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, labels, onChange }: FineTuneCardProps) {
-  const text = { ...DEFAULT_LABELS, ...labels };
-  const [seg, setSeg] = useState(0);
+const OPTIONS = ['Room', 'Studio', 'Apartment']
+
+const DEFAULT_LABELS: FineTuneCardLabels = {
+  title: 'Listing card',
+  layout: 'Layout',
+  type: 'Type',
+  placeholder: 'Select type',
+  adjust: 'Adjust',
+  edited: 'Edited',
+}
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const rows: T[][] = []
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size))
+  return rows
+}
+
+export interface FineTuneCardProps {
+  /** Accepted for gallery/registry parity; not used by this card. */
+  variant?: string
+  /** The scrub-able properties shown in the layout grid (rendered in pairs). */
+  fields?: FineTuneField[]
+  /** Options offered in the Type menu. */
+  options?: string[]
+  /** Prominent copy strings. */
+  labels?: Partial<FineTuneCardLabels>
+  /** Called with the full editable state whenever the user edits it. */
+  onChange?: (state: FineTuneState) => void
+}
+
+export default function FineTuneCard({
+  fields = FIELDS,
+  options = OPTIONS,
+  labels,
+  onChange,
+}: FineTuneCardProps) {
+  const text = { ...DEFAULT_LABELS, ...labels }
+  const [seg, setSeg] = useState(0)
   const [values, setValues] = useState<Record<string, number>>(() =>
     Object.fromEntries(fields.map((f) => [f.key, f.value])),
-  );
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [typeValue, setTypeValue] = useState(text.placeholder);
+  )
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [typeValue, setTypeValue] = useState(text.placeholder)
 
   const selectSeg = (i: number) => {
-    setSeg(i);
-    onChange?.({ segment: i, values, type: typeValue });
-  };
+    setSeg(i)
+    onChange?.({ segment: i, values, type: typeValue })
+  }
   const setValue = (key: string, v: number) => {
     setValues((current) => {
-      const next = { ...current, [key]: v };
-      onChange?.({ segment: seg, values: next, type: typeValue });
-      return next;
-    });
-  };
+      const next = { ...current, [key]: v }
+      onChange?.({ segment: seg, values: next, type: typeValue })
+      return next
+    })
+  }
   const selectType = (value: string) => {
-    setTypeValue(value);
-    setMenuOpen(false);
-    onChange?.({ segment: seg, values, type: value });
-  };
+    setTypeValue(value)
+    setMenuOpen(false)
+    onChange?.({ segment: seg, values, type: value })
+  }
 
-  const changed = fields.some((f) => values[f.key] !== f.value);
-  const done = seg !== 0 || changed || typeValue !== text.placeholder;
+  const changed = fields.some((f) => values[f.key] !== f.value)
+  const done = seg !== 0 || changed || typeValue !== text.placeholder
 
   return (
     <div className="relative w-full max-w-60 rounded-card bg-surface shadow-raised">
@@ -217,7 +220,7 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
         {done ? (
           <span
             className="flex items-center gap-1.5 text-[12px] font-medium text-green"
-            style={{ animation: "pop-in 250ms cubic-bezier(0.23,1,0.32,1) both" }}
+            style={{ animation: 'pop-in 250ms cubic-bezier(0.23,1,0.32,1) both' }}
           >
             <svg
               width="10"
@@ -243,9 +246,10 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
             <span
               className="bg-clip-text text-[12px] font-medium text-transparent"
               style={{
-                backgroundImage: "linear-gradient(90deg, var(--accent) 35%, var(--accent-ink) 50%, var(--accent) 65%)",
-                backgroundSize: "200% 100%",
-                animation: "shimmer-text 1.4s linear infinite",
+                backgroundImage:
+                  'linear-gradient(90deg, var(--accent) 35%, var(--accent-ink) 50%, var(--accent) 65%)',
+                backgroundSize: '200% 100%',
+                animation: 'shimmer-text 1.4s linear infinite',
               }}
             >
               {text.adjust}
@@ -263,10 +267,10 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
             aria-hidden
             className="absolute inset-y-0.5 rounded-button bg-surface shadow-btn transition-transform duration-300"
             style={{
-              width: "calc((100% - 4px) / 3)",
+              width: 'calc((100% - 4px) / 3)',
               left: 2,
               transform: `translateX(${seg * 100}%)`,
-              transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+              transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
             }}
           />
           {SEGMENTS.map((s, i) => (
@@ -276,8 +280,7 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
               aria-label={`${s} layout`}
               aria-pressed={i === seg}
               onClick={() => selectSeg(i)}
-              className={`relative z-10 flex h-6 items-center justify-center rounded-button transition-colors duration-200
-                ${i === seg ? "text-accent" : "text-ink-3"}`}
+              className={`relative z-10 flex h-6 items-center justify-center rounded-button transition-colors duration-200 ${i === seg ? 'text-accent' : 'text-ink-3'}`}
             >
               <SegmentIcon kind={s} />
             </button>
@@ -310,11 +313,12 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
             type="button"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((current) => !current)}
-            className="flex h-6.5 w-full items-center justify-between rounded-chip bg-inset py-1 pr-1 pl-2
-              shadow-hairline transition-shadow duration-200 focus-visible:outline-none"
-            style={{ boxShadow: menuOpen ? "0 0 0 1px var(--accent)" : undefined }}
+            className="flex h-6.5 w-full items-center justify-between rounded-chip bg-inset py-1 pr-1 pl-2 shadow-hairline transition-shadow duration-200 focus-visible:outline-none"
+            style={{ boxShadow: menuOpen ? '0 0 0 1px var(--accent)' : undefined }}
           >
-            <span className={`text-[12px] ${typeValue !== text.placeholder ? "text-ink" : "text-ink-3"}`}>
+            <span
+              className={`text-[12px] ${typeValue !== text.placeholder ? 'text-ink' : 'text-ink-3'}`}
+            >
               {typeValue}
             </span>
             <svg
@@ -327,7 +331,7 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
               strokeLinecap="round"
               strokeLinejoin="round"
               className="transition-transform duration-200"
-              style={{ transform: menuOpen ? "rotate(180deg)" : "rotate(0)" }}
+              style={{ transform: menuOpen ? 'rotate(180deg)' : 'rotate(0)' }}
             >
               <path d="M6 9l6 6 6-6" />
             </svg>
@@ -337,11 +341,14 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
             <div
               className="absolute right-0 bottom-8 z-10 w-30 rounded-[10px] bg-surface p-1 shadow-raised"
               style={{
-                animation: "pop-in 200ms cubic-bezier(0.23,1,0.32,1) both",
-                transformOrigin: "bottom right",
+                animation: 'pop-in 200ms cubic-bezier(0.23,1,0.32,1) both',
+                transformOrigin: 'bottom right',
               }}
             >
-              <GlideMenu className="flex flex-col gap-px" highlightClassName="inset-x-0 rounded-[6px] bg-field">
+              <GlideMenu
+                className="flex flex-col gap-px"
+                highlightClassName="inset-x-0 rounded-[6px] bg-field"
+              >
                 {options.map((item) => (
                   <button
                     key={item}
@@ -349,7 +356,7 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
                     type="button"
                     onClick={() => selectType(item)}
                     className={`relative z-10 flex h-6.5 w-full items-center rounded-[6px] px-2 text-left text-[12.5px] text-ink ${
-                      item === typeValue ? "bg-field group-hover/glide-menu:bg-transparent" : ""
+                      item === typeValue ? 'bg-field group-hover/glide-menu:bg-transparent' : ''
                     }`}
                   >
                     {item}
@@ -361,5 +368,5 @@ export default function FineTuneCard({ fields = FIELDS, options = OPTIONS, label
         </div>
       </div>
     </div>
-  );
+  )
 }

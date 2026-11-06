@@ -11,40 +11,40 @@ An agent suggestion card with a three-bar confidence meter, an Alternatives draw
 ## Usage
 
 ```js
-const { RecommendationCard, EntityChip, ValuePill } = window.Iris;
+const { RecommendationCard, EntityChip, ValuePill } = window.Iris
 
 h(RecommendationCard, {
-  labels: { title: "Want me to move this organization to Team?" },
+  labels: { title: 'Want me to move this organization to Team?' },
   options: [
     {
-      key: "team",
+      key: 'team',
       body: h(
         React.Fragment,
         null,
-        "Add ",
-        h(EntityChip, { name: "Nefeli Kontou", monogram: "NK" }),
-        " as a fourth seat on Team for ",
-        h(ValuePill, { tone: "green" }, "€39/month"),
+        'Add ',
+        h(EntityChip, { name: 'Nefeli Kontou', monogram: 'NK' }),
+        ' as a fourth seat on Team for ',
+        h(ValuePill, { tone: 'green' }, '€39/month'),
       ),
-      short: "Team plan · €39/month",
+      short: 'Team plan · €39/month',
       signal: 3,
-      tone: "var(--green)",
-      label: "High confidence",
-      cta: "Accept",
-      ctaVariant: "accent",
+      tone: 'var(--green)',
+      label: 'High confidence',
+      cta: 'Accept',
+      ctaVariant: 'accent',
     },
     {
-      key: "later",
-      body: "Keep three seats and revisit next month.",
-      short: "Revisit next month",
+      key: 'later',
+      body: 'Keep three seats and revisit next month.',
+      short: 'Revisit next month',
       signal: 0,
-      tone: "var(--ink-3)",
-      label: "No signal",
-      cta: "Keep Solo",
-      ctaVariant: "primary",
+      tone: 'var(--ink-3)',
+      label: 'No signal',
+      cta: 'Keep Solo',
+      ctaVariant: 'primary',
     },
   ],
-});
+})
 ```
 
 ## Props

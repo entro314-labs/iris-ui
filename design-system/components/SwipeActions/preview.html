@@ -61,56 +61,61 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function ic(ds, s) {
-        s = s || 18;
+        s = s || 18
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
       var MAILOPEN = [
-        "M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z",
-        "m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10",
-      ];
-      var CLOCK = ["M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0", "M12 7v5l3 2"];
+        'M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z',
+        'm22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10',
+      ]
+      var CLOCK = ['M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0', 'M12 7v5l3 2']
       var ARCHIVE = [
-        "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z",
-        "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8",
-        "M10 12h4",
-      ];
+        'M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z',
+        'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8',
+        'M10 12h4',
+      ]
       var SEED = [
-        { id: 1, from: "Nefeli Kontou", time: "09:41", subject: "Revised floor plans for the Kypseli flat" },
-        { id: 2, from: "Accounts", time: "08:56", subject: "Invoice 2041 - settled in full" },
-        { id: 3, from: "Myrto Lekka", time: "Yesterday", subject: "Proofs for the Sunday edition" },
-      ];
+        {
+          id: 1,
+          from: 'Nefeli Kontou',
+          time: '09:41',
+          subject: 'Revised floor plans for the Kypseli flat',
+        },
+        { id: 2, from: 'Accounts', time: '08:56', subject: 'Invoice 2041 - settled in full' },
+        { id: 3, from: 'Myrto Lekka', time: 'Yesterday', subject: 'Proofs for the Sunday edition' },
+      ]
       function wait(ms) {
         return new Promise(function (r) {
-          setTimeout(r, ms);
-        });
+          setTimeout(r, ms)
+        })
       }
       /* Drags the second row part way to the left once, so the trailing actions show at rest. */
       async function demoSwipe(root) {
-        var row = root.querySelectorAll("li")[1];
-        var el = row && row.querySelector("[data-swipe-more]");
-        el = el && el.parentElement;
-        if (!el) return;
+        var row = root.querySelectorAll('li')[1]
+        var el = row && row.querySelector('[data-swipe-more]')
+        el = el && el.parentElement
+        if (!el) return
         var r = el.getBoundingClientRect(),
           x = r.left + r.width * 0.6,
-          y = r.top + r.height / 2;
+          y = r.top + r.height / 2
         function fire(type, cx) {
           el.dispatchEvent(
             new PointerEvent(type, {
@@ -118,57 +123,57 @@
               cancelable: true,
               pointerId: 1,
               isPrimary: true,
-              pointerType: "mouse",
+              pointerType: 'mouse',
               button: 0,
-              buttons: type === "pointerup" ? 0 : 1,
+              buttons: type === 'pointerup' ? 0 : 1,
               clientX: cx,
               clientY: y,
             }),
-          );
+          )
         }
-        fire("pointerdown", x);
+        fire('pointerdown', x)
         for (var i = 1; i <= 8; i++) {
-          await wait(16);
-          fire("pointermove", x - i * 20);
+          await wait(16)
+          fire('pointermove', x - i * 20)
         }
-        await wait(160);
-        fire("pointermove", x - 160);
-        await wait(160);
-        fire("pointerup", x - 160);
+        await wait(160)
+        fire('pointermove', x - 160)
+        await wait(160)
+        fire('pointerup', x - 160)
       }
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         var s = useState(SEED),
           items = s[0],
-          setItems = s[1];
+          setItems = s[1]
         var u = useState({}),
           unread = u[0],
-          setUnread = u[1];
+          setUnread = u[1]
         useEffect(function () {
           var t = setTimeout(function () {
-            if (ref.current) demoSwipe(ref.current).catch(function () {});
-          }, 300);
+            if (ref.current) demoSwipe(ref.current).catch(function () {})
+          }, 300)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
+            clearTimeout(t)
+          }
+        }, [])
         function remove(id) {
           setItems(function (list) {
             return list.filter(function (m) {
-              return m.id !== id;
-            });
-          });
+              return m.id !== id
+            })
+          })
         }
         return h(
           React.Fragment,
           null,
-          h("div", { className: "ax-hint" }, "Swipe a row, or use its More actions button"),
+          h('div', { className: 'ax-hint' }, 'Swipe a row, or use its More actions button'),
           h(
-            "div",
-            { className: "ax-list", ref: ref },
+            'div',
+            { className: 'ax-list', ref: ref },
             h(
               A.SwipeActions,
-              { label: "Inbox" },
+              { label: 'Inbox' },
               items.map(function (m) {
                 return h(
                   A.SwipeActionsRow,
@@ -177,54 +182,54 @@
                     label: m.subject,
                     leading: [
                       {
-                        label: unread[m.id] ? "Read" : "Unread",
+                        label: unread[m.id] ? 'Read' : 'Unread',
                         icon: ic(MAILOPEN),
-                        tone: "accent",
+                        tone: 'accent',
                         keepRow: true,
                         onSelect: function () {
-                          var n = Object.assign({}, unread);
-                          n[m.id] = !unread[m.id];
-                          setUnread(n);
+                          var n = Object.assign({}, unread)
+                          n[m.id] = !unread[m.id]
+                          setUnread(n)
                         },
                       },
                     ],
                     trailing: [
                       {
-                        label: "Snooze",
+                        label: 'Snooze',
                         icon: ic(CLOCK),
-                        tone: "neutral",
+                        tone: 'neutral',
                         onSelect: function () {
-                          remove(m.id);
+                          remove(m.id)
                         },
                       },
                       {
-                        label: "Archive",
+                        label: 'Archive',
                         icon: ic(ARCHIVE),
-                        tone: "danger",
+                        tone: 'danger',
                         onSelect: function () {
-                          remove(m.id);
+                          remove(m.id)
                         },
                       },
                     ],
                   },
                   h(
-                    "div",
-                    { className: "ax-msg" },
+                    'div',
+                    { className: 'ax-msg' },
                     h(
-                      "div",
-                      { className: "ax-top" },
-                      h("span", { className: "ax-from" }, m.from),
-                      h("span", { className: "ax-time" }, m.time),
+                      'div',
+                      { className: 'ax-top' },
+                      h('span', { className: 'ax-from' }, m.from),
+                      h('span', { className: 'ax-time' }, m.time),
                     ),
-                    h("div", { className: "ax-subj" }, m.subject),
+                    h('div', { className: 'ax-subj' }, m.subject),
                   ),
-                );
+                )
               }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

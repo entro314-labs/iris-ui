@@ -11,15 +11,15 @@ A controlled search input with a leading search icon and a clear button that fad
 ## Usage
 
 ```js
-const { SearchField } = window.Iris;
+const { SearchField } = window.Iris
 function FileSearch() {
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState('')
   return h(SearchField, {
-    label: "Search files",
-    placeholder: "Search names and contents",
+    label: 'Search files',
+    placeholder: 'Search names and contents',
     value: query,
     onValueChange: setQuery,
-  });
+  })
 }
 ```
 

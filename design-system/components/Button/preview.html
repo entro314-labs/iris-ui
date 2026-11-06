@@ -37,91 +37,91 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function ic(ds, s) {
-        s = s || 16;
+        s = s || 16
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var PLUS = ["M5 12h14", "M12 5v14"];
-      var SEND = ["M22 2 11 13", "M22 2 15 22 11 13 2 9 22 2"];
-      var CHECK = ["M20 6 9 17l-5-5"];
-      var SPARK = ["M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"];
+      var PLUS = ['M5 12h14', 'M12 5v14']
+      var SEND = ['M22 2 11 13', 'M22 2 15 22 11 13 2 9 22 2']
+      var CHECK = ['M20 6 9 17l-5-5']
+      var SPARK = ['M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z']
       var COPY = [
-        "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z",
-        "M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2",
-      ];
+        'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z',
+        'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2',
+      ]
       function group(label, kids) {
         return h(
-          "div",
-          { className: "ax-group" },
-          h("span", { className: "ax-label" }, label),
-          h("div", { className: "ax-row" }, kids),
-        );
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-row' }, kids),
+        )
       }
       function Demo() {
-        var s = useState("idle"),
+        var s = useState('idle'),
           phase = s[0],
-          setPhase = s[1];
+          setPhase = s[1]
         function restore() {
-          setPhase("busy");
+          setPhase('busy')
           setTimeout(function () {
-            setPhase("done");
-          }, 1600);
+            setPhase('done')
+          }, 1600)
           setTimeout(function () {
-            setPhase("idle");
-          }, 3400);
+            setPhase('idle')
+          }, 3400)
         }
         return h(
           React.Fragment,
           null,
-          group("Variants", [
-            h(A.Button, { key: "p" }, "Create project"),
-            h(A.Button, { key: "s", variant: "secondary" }, "Preview"),
-            h(A.Button, { key: "g", variant: "ghost" }, "Cancel"),
-            h(A.Button, { key: "q", variant: "quiet" }, "Dismiss"),
-            h(A.Button, { key: "a", variant: "accent" }, ic(SPARK), "Draft with Polaris"),
-            h(A.Button, { key: "ok", variant: "success" }, ic(CHECK), "Approve"),
-            h(A.Button, { key: "d", variant: "danger" }, "Delete project"),
+          group('Variants', [
+            h(A.Button, { key: 'p' }, 'Create project'),
+            h(A.Button, { key: 's', variant: 'secondary' }, 'Preview'),
+            h(A.Button, { key: 'g', variant: 'ghost' }, 'Cancel'),
+            h(A.Button, { key: 'q', variant: 'quiet' }, 'Dismiss'),
+            h(A.Button, { key: 'a', variant: 'accent' }, ic(SPARK), 'Draft with Polaris'),
+            h(A.Button, { key: 'ok', variant: 'success' }, ic(CHECK), 'Approve'),
+            h(A.Button, { key: 'd', variant: 'danger' }, 'Delete project'),
           ]),
-          group("Sizes and icons — xs, sm, md, lg", [
-            h(A.Button, { key: "xs", size: "xs", variant: "quiet" }, ic(COPY, 12), "Copy"),
-            h(A.Button, { key: "sm", size: "sm", variant: "secondary" }, ic(PLUS), "New project"),
-            h(A.Button, { key: "md", size: "md" }, "Send invite", ic(SEND)),
-            h(A.Button, { key: "lg", size: "lg" }, "Start your free month"),
-            h(A.Button, { key: "ic", variant: "secondary", "aria-label": "Add project" }, ic(PLUS)),
+          group('Sizes and icons — xs, sm, md, lg', [
+            h(A.Button, { key: 'xs', size: 'xs', variant: 'quiet' }, ic(COPY, 12), 'Copy'),
+            h(A.Button, { key: 'sm', size: 'sm', variant: 'secondary' }, ic(PLUS), 'New project'),
+            h(A.Button, { key: 'md', size: 'md' }, 'Send invite', ic(SEND)),
+            h(A.Button, { key: 'lg', size: 'lg' }, 'Start your free month'),
+            h(A.Button, { key: 'ic', variant: 'secondary', 'aria-label': 'Add project' }, ic(PLUS)),
           ]),
-          group("Loading and label morph — press Restore", [
-            h(A.Button, { key: "l", loading: true }, "Backing up"),
+          group('Loading and label morph — press Restore', [
+            h(A.Button, { key: 'l', loading: true }, 'Backing up'),
             h(
               A.Button,
-              { key: "c", variant: "secondary", loading: phase === "busy", onClick: restore },
-              phase === "done" ? "Restored" : "Restore",
+              { key: 'c', variant: 'secondary', loading: phase === 'busy', onClick: restore },
+              phase === 'done' ? 'Restored' : 'Restore',
             ),
           ]),
-          group("Disabled", [
-            h(A.Button, { key: "x", disabled: true }, "Create project"),
-            h(A.Button, { key: "y", variant: "secondary", disabled: true }, "Preview"),
-            h(A.Button, { key: "z", variant: "danger", disabled: true }, "Delete project"),
+          group('Disabled', [
+            h(A.Button, { key: 'x', disabled: true }, 'Create project'),
+            h(A.Button, { key: 'y', variant: 'secondary', disabled: true }, 'Preview'),
+            h(A.Button, { key: 'z', variant: 'danger', disabled: true }, 'Delete project'),
           ]),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

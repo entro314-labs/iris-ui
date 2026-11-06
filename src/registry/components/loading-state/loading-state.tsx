@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
 /* ─────────────────────────────────────────────────────────
  * LOADING STATE — pixel-grid loader for long-running work
@@ -20,29 +20,37 @@ import { useEffect, useState } from "react";
 
 const chevron = Array.from({ length: 9 }, (_, i) => {
   const r = Math.floor(i / 3),
-    c = i % 3;
-  return (c + Math.abs(r - 1)) * 90;
-});
+    c = i % 3
+  return (c + Math.abs(r - 1)) * 90
+})
 
-const ORBIT_ORDER = [0, 1, 2, 5, 8, 7, 6, 3];
+const ORBIT_ORDER = [0, 1, 2, 5, 8, 7, 6, 3]
 const orbit = Array.from({ length: 9 }, (_, i) => {
-  const k = ORBIT_ORDER.indexOf(i);
-  return k === -1 ? null : k * 110;
-});
+  const k = ORBIT_ORDER.indexOf(i)
+  return k === -1 ? null : k * 110
+})
 
-const PATTERNS: Record<string, { delays: (number | null)[]; dur: number; round: boolean }> = {
+const PATTERNS: Record<string, { delays: Array<number | null>; dur: number; round: boolean }> = {
   Drive: { delays: chevron, dur: 650, round: false },
   Dots: { delays: chevron, dur: 650, round: true },
   Orbit: { delays: orbit, dur: 950, round: false },
-};
+}
 
-function LoaderGrid({ delays, dur, round }: { delays: (number | null)[]; dur: number; round: boolean }) {
+function LoaderGrid({
+  delays,
+  dur,
+  round,
+}: {
+  delays: Array<number | null>
+  dur: number
+  round: boolean
+}) {
   return (
     <span aria-hidden className="grid shrink-0 grid-cols-[repeat(3,4px)] gap-[1.5px]">
       {delays.map((delay, index) => (
         <span
           key={index}
-          className={`size-[4px] bg-ink ${round ? "rounded-full" : "rounded-[1px]"} ${delay === null ? "" : "animate-loading-state-pixel-on"}`}
+          className={`size-[4px] bg-ink ${round ? 'rounded-full' : 'rounded-[1px]'} ${delay === null ? '' : 'animate-loading-state-pixel-on'}`}
           style={
             delay === null
               ? { opacity: 0.07 }
@@ -51,50 +59,53 @@ function LoaderGrid({ delays, dur, round }: { delays: (number | null)[]; dur: nu
         />
       ))}
     </span>
-  );
+  )
 }
 
 function useElapsed() {
-  const [ds, setDs] = useState(0);
+  const [ds, setDs] = useState(0)
   useEffect(() => {
-    const t = setInterval(() => setDs((d) => d + 1), 100);
-    return () => clearInterval(t);
-  }, []);
-  const total = ds / 10;
-  if (total < 60) return `${total.toFixed(1)}s`;
-  return `${Math.floor(total / 60)}m ${(total % 60).toFixed(1)}s`;
+    const t = setInterval(() => setDs((d) => d + 1), 100)
+    return () => clearInterval(t)
+  }, [])
+  const total = ds / 10
+  if (total < 60) return `${total.toFixed(1)}s`
+  return `${Math.floor(total / 60)}m ${(total % 60).toFixed(1)}s`
 }
 
 export default function LoadingState({
   label,
-  variant = "Drive",
-  /** the video for the Surfer variant's card; without one (or if it fails to
-   *  load) the card shows the loader and "Video unavailable" */
+  variant = 'Drive',
+  /**
+   * The video for the Surfer variant's card; without one (or if it fails to load) the card shows
+   * the loader and "Video unavailable"
+   */
   videoSrc,
 }: {
-  label?: string;
-  variant?: string;
-  videoSrc?: string;
+  label?: string
+  variant?: string
+  videoSrc?: string
 }) {
-  const elapsed = useElapsed();
-  const surfer = variant === "Surfer";
-  const resolvedLabel = label ?? (surfer ? "Transcribing the recording" : "Clustering stories");
-  const [videoOk, setVideoOk] = useState(true);
-  const { delays, dur, round } = PATTERNS[variant] ?? PATTERNS.Drive;
+  const elapsed = useElapsed()
+  const surfer = variant === 'Surfer'
+  const resolvedLabel = label ?? (surfer ? 'Transcribing the recording' : 'Clustering stories')
+  const [videoOk, setVideoOk] = useState(true)
+  const { delays, dur, round } = PATTERNS[variant] ?? PATTERNS.Drive
 
   const labelEl = (
     <span
       className="bg-clip-text text-[13px] font-medium text-transparent"
       style={{
-        backgroundImage: "linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)",
-        backgroundSize: "200% 100%",
-        animation: "shimmer-text 1.4s linear infinite",
+        backgroundImage:
+          'linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)',
+        backgroundSize: '200% 100%',
+        animation: 'shimmer-text 1.4s linear infinite',
       }}
     >
       {resolvedLabel}
     </span>
-  );
-  const elapsedEl = <span className="font-mono text-[12px] text-ink-3 tabular-nums">{elapsed}</span>;
+  )
+  const elapsedEl = <span className="font-mono text-[12px] text-ink-3 tabular-nums">{elapsed}</span>
 
   if (surfer) {
     return (
@@ -108,9 +119,12 @@ export default function LoadingState({
         {/* the context card follows the status text it is illustrating */}
         <div
           className="mt-2 w-56 overflow-hidden rounded-[10px] shadow-overlay"
-          style={{ animation: "pop-in 200ms cubic-bezier(0.16,1,0.3,1) both", transformOrigin: "top left" }}
+          style={{
+            animation: 'pop-in 200ms cubic-bezier(0.16,1,0.3,1) both',
+            transformOrigin: 'top left',
+          }}
         >
-          <div className="relative aspect-video w-full" style={{ background: "var(--tooltip-bg)" }}>
+          <div className="relative aspect-video w-full" style={{ background: 'var(--tooltip-bg)' }}>
             {videoSrc && videoOk ? (
               <video
                 src={videoSrc}
@@ -124,7 +138,10 @@ export default function LoadingState({
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
                 <LoaderGrid {...PATTERNS.Drive} />
-                <span className="px-3 text-center font-mono text-[10px]" style={{ color: "var(--tooltip-muted)" }}>
+                <span
+                  className="px-3 text-center font-mono text-[10px]"
+                  style={{ color: 'var(--tooltip-muted)' }}
+                >
                   Video unavailable
                 </span>
               </div>
@@ -132,7 +149,7 @@ export default function LoadingState({
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -141,5 +158,5 @@ export default function LoadingState({
       {labelEl}
       {elapsedEl}
     </output>
-  );
+  )
 }

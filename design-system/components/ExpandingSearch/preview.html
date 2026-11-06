@@ -60,67 +60,77 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       var ITEMS = [
-        { id: "t1", title: "Add login", group: "Tasks", meta: "Doing · p1 · Katerina Vlachou" },
-        { id: "t2", title: "Move pricing page to EUR", group: "Tasks", meta: "Review · p2 · Nefeli Kontou" },
-        { id: "t3", title: "Connect an agent", group: "Tasks", meta: "Todo", keywords: ["mcp"] },
-        { id: "d1", title: "Seat-based pricing", group: "Documents", meta: "Decision · accepted" },
-        { id: "d2", title: "Changelog launch", group: "Documents", meta: "Launch · ready" },
-        { id: "d3", title: "Roadmap", group: "Documents", meta: "Page", keywords: ["plan"] },
-      ];
-      var RECENT = [ITEMS[0], ITEMS[3]];
+        { id: 't1', title: 'Add login', group: 'Tasks', meta: 'Doing · p1 · Katerina Vlachou' },
+        {
+          id: 't2',
+          title: 'Move pricing page to EUR',
+          group: 'Tasks',
+          meta: 'Review · p2 · Nefeli Kontou',
+        },
+        { id: 't3', title: 'Connect an agent', group: 'Tasks', meta: 'Todo', keywords: ['mcp'] },
+        { id: 'd1', title: 'Seat-based pricing', group: 'Documents', meta: 'Decision · accepted' },
+        { id: 'd2', title: 'Changelog launch', group: 'Documents', meta: 'Launch · ready' },
+        { id: 'd3', title: 'Roadmap', group: 'Documents', meta: 'Page', keywords: ['plan'] },
+      ]
+      var RECENT = [ITEMS[0], ITEMS[3]]
       function typeInto(input, text) {
-        var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-        setter.call(input, text);
-        input.dispatchEvent(new Event("input", { bubbles: true }));
+        var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+        setter.call(input, text)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
       }
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
-          var root = ref.current;
+          var root = ref.current
           var t1 = setTimeout(function () {
-            var b = root.querySelector("button[aria-label]");
-            if (b) b.click();
-          }, 120);
+            var b = root.querySelector('button[aria-label]')
+            if (b) b.click()
+          }, 120)
           var t2 = setTimeout(function () {
-            var i = root.querySelector('input[role="combobox"]');
-            if (i) typeInto(i, "pri");
-          }, 520);
+            var i = root.querySelector('input[role="combobox"]')
+            if (i) typeInto(i, 'pri')
+          }, 520)
           return function () {
-            clearTimeout(t1);
-            clearTimeout(t2);
-          };
-        }, []);
+            clearTimeout(t1)
+            clearTimeout(t2)
+          }
+        }, [])
         return h(
-          "div",
-          { className: "ax-bar", ref: ref },
+          'div',
+          { className: 'ax-bar', ref: ref },
           h(
-            "div",
-            { className: "ax-left" },
-            h("span", { className: "ax-brand" }, "notdocs"),
-            h("nav", { className: "ax-nav" }, h("span", null, "Board"), h("span", null, "Documents")),
+            'div',
+            { className: 'ax-left' },
+            h('span', { className: 'ax-brand' }, 'notdocs'),
+            h(
+              'nav',
+              { className: 'ax-nav' },
+              h('span', null, 'Board'),
+              h('span', null, 'Documents'),
+            ),
           ),
           h(
-            "div",
-            { className: "ax-search" },
+            'div',
+            { className: 'ax-search' },
             h(A.ExpandingSearch, {
-              label: "Search tasks and documents",
+              label: 'Search tasks and documents',
               items: ITEMS,
               suggestions: RECENT,
               expandedWidth: 360,
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(
+      ReactDOM.createRoot(document.getElementById('root')).render(
         h(
           React.Fragment,
           null,
-          h("span", { className: "ax-label" }, "Expanded with a query, grouped results"),
+          h('span', { className: 'ax-label' }, 'Expanded with a query, grouped results'),
           h(Demo),
         ),
-      );
+      )
     </script>
   </body>
 </html>

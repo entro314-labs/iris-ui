@@ -12,30 +12,30 @@ A row of removable filter chips with "Clear all" and an optional "Add filter" bu
 ## Usage
 
 ```js
-const { FilterToolbar } = window.Iris;
+const { FilterToolbar } = window.Iris
 
-const [filters, setFilters] = useState([{ id: "status", label: "Status", value: "Available" }]);
+const [filters, setFilters] = useState([{ id: 'status', label: 'Status', value: 'Available' }])
 h(FilterToolbar, {
-  label: "Listing filters",
+  label: 'Listing filters',
   filters,
   onRemove: (id) => setFilters((f) => f.filter((x) => x.id !== id)),
   onClearAll: () => setFilters([]),
   addFilter: {
     fields: [
       {
-        id: "status",
-        label: "Status",
+        id: 'status',
+        label: 'Status',
         options: [
-          { value: "Available", hint: 214 },
-          { value: "Occupied", hint: 42 },
+          { value: 'Available', hint: 214 },
+          { value: 'Occupied', hint: 42 },
         ],
       },
-      { id: "city", label: "City", options: ["Athens", "Thessaloniki", "Berlin", "Munich"] },
+      { id: 'city', label: 'City', options: ['Athens', 'Thessaloniki', 'Berlin', 'Munich'] },
     ],
     // chip.id is the field id, so a second pick for a field replaces the first
     onAdd: (chip) => setFilters((f) => [...f.filter((x) => x.id !== chip.id), chip]),
   },
-});
+})
 ```
 
 ## Props

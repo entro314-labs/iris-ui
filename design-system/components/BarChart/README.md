@@ -11,21 +11,21 @@ A single-measure column chart for a run of days, weeks or months, with an averag
 ## Usage
 
 ```js
-const { BarChart } = window.Iris;
+const { BarChart } = window.Iris
 
 const days = [
-  { key: "2026-10-15", label: "Thu 15 Oct", axisLabel: "T", value: 58 },
-  { key: "2026-10-16", label: "Fri 16 Oct", axisLabel: "F", value: 47 },
-  { key: "2026-10-17", label: "Sat 17 Oct", axisLabel: "S", value: 12 },
-];
+  { key: '2026-10-15', label: 'Thu 15 Oct', axisLabel: 'T', value: 58 },
+  { key: '2026-10-16', label: 'Fri 16 Oct', axisLabel: 'F', value: 47 },
+  { key: '2026-10-17', label: 'Sat 17 Oct', axisLabel: 'S', value: 12 },
+]
 
 h(BarChart, {
   data: days,
-  label: "Attention asked",
-  period: "15–17 Oct 2026",
-  unit: "min",
-  averageLabel: "Daily attention asked",
-});
+  label: 'Attention asked',
+  period: '15–17 Oct 2026',
+  unit: 'min',
+  averageLabel: 'Daily attention asked',
+})
 ```
 
 ## Props

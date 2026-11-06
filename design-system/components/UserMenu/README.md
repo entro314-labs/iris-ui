@@ -11,21 +11,21 @@ The account menu behind a person's avatar in an app's top bar: identity header, 
 ## Usage
 
 ```jsx
-const { UserMenu } = window.Iris;
+const { UserMenu } = window.Iris
 
-<UserMenu
-  user={{ name: "Katerina Vlachou", email: "katerina@studio.example", plan: "Team" }}
+;<UserMenu
+  user={{ name: 'Katerina Vlachou', email: 'katerina@studio.example', plan: 'Team' }}
   showName
   status={status}
   onStatusChange={setStatus}
   theme={theme}
   onThemeChange={setTheme}
   items={[
-    { label: "Profile", icon: <UserIcon size={15} />, onSelect: openProfile },
-    { label: "Settings", icon: <SettingsIcon size={15} />, keys: ["⌘", ","], onSelect: openSettings },
+    { label: 'Profile', icon: <UserIcon size={15} />, onSelect: openProfile },
+    { label: 'Settings', icon: <SettingsIcon size={15} />, keys: ['⌘', ','], onSelect: openSettings },
   ]}
   onSignOut={() => auth.signOut()}
-/>;
+/>
 ```
 
 ## Props

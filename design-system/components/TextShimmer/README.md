@@ -11,11 +11,11 @@ A calm light sweep across a short status line, such as "Thinking" or "Generating
 ## Usage
 
 ```jsx
-const { TextShimmer } = window.Iris;
+const { TextShimmer } = window.Iris
 
-<TextShimmer active={!done} className="status-line">
-  {done ? "Draft ready" : step}
-</TextShimmer>;
+;<TextShimmer active={!done} className="status-line">
+  {done ? 'Draft ready' : step}
+</TextShimmer>
 ```
 
 ## Props

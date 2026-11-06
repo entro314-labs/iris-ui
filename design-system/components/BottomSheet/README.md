@@ -11,19 +11,19 @@ A sheet that rises from the bottom edge, rests at one or more heights (detents),
 ## Usage
 
 ```js
-const { BottomSheet, BottomSheetClose, Button } = window.Iris;
+const { BottomSheet, BottomSheetClose, Button } = window.Iris
 
 h(
   BottomSheet,
   {
-    trigger: h(Button, { variant: "secondary" }, "View backups"),
-    title: "Backups for notdocs",
-    description: "6 restore points.",
+    trigger: h(Button, { variant: 'secondary' }, 'View backups'),
+    title: 'Backups for notdocs',
+    description: '6 restore points.',
     detents: [0.45, 0.92],
   },
   backupList,
-  h(BottomSheetClose, { asChild: true }, h(Button, null, "Done")),
-);
+  h(BottomSheetClose, { asChild: true }, h(Button, null, 'Done')),
+)
 ```
 
 ## Props

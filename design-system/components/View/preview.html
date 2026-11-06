@@ -40,23 +40,36 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function row(name, meta, state) {
         return h(
           A.View,
-          { as: "li", key: name, direction: "row", align: "center", justify: "between", gap: 3, paddingY: 3 },
-          h(A.View, { gap: 1 }, h("span", { className: "ax-name" }, name), h("span", { className: "ax-meta" }, meta)),
-          h(A.StatusPill, { tone: state === "Healthy" ? "green" : "orange" }, state),
-        );
+          {
+            as: 'li',
+            key: name,
+            direction: 'row',
+            align: 'center',
+            justify: 'between',
+            gap: 3,
+            paddingY: 3,
+          },
+          h(
+            A.View,
+            { gap: 1 },
+            h('span', { className: 'ax-name' }, name),
+            h('span', { className: 'ax-meta' }, meta),
+          ),
+          h(A.StatusPill, { tone: state === 'Healthy' ? 'green' : 'orange' }, state),
+        )
       }
       function stat(value, label) {
         return h(
           A.View,
           { key: label, gap: 1 },
-          h("span", { className: "ax-num" }, value),
-          h("span", { className: "ax-meta" }, label),
-        );
+          h('span', { className: 'ax-num' }, value),
+          h('span', { className: 'ax-meta' }, label),
+        )
       }
 
       function Demo() {
@@ -64,41 +77,41 @@
           React.Fragment,
           null,
           h(
-            "div",
+            'div',
             null,
-            h("div", { className: "ax-label" }, "Column, divided, as a list"),
+            h('div', { className: 'ax-label' }, 'Column, divided, as a list'),
             h(
               A.View,
-              { as: "ul", divided: true },
-              row("capy-eu-1", "EU North · 3 nodes", "Healthy"),
-              row("capy-eu-2", "EU North · 3 nodes", "Healthy"),
-              row("capy-eu-3", "EU West · 2 nodes", "Degraded"),
+              { as: 'ul', divided: true },
+              row('capy-eu-1', 'EU North · 3 nodes', 'Healthy'),
+              row('capy-eu-2', 'EU North · 3 nodes', 'Healthy'),
+              row('capy-eu-3', 'EU West · 2 nodes', 'Degraded'),
             ),
           ),
           h(
-            "div",
+            'div',
             null,
-            h("div", { className: "ax-label" }, "Row, divided, gap 5"),
+            h('div', { className: 'ax-label' }, 'Row, divided, gap 5'),
             h(
               A.View,
-              { direction: "row", gap: 5, divided: true },
-              stat("1,284", "Sessions"),
-              stat("91%", "Approval rate"),
-              stat("6 min", "Median decision"),
+              { direction: 'row', gap: 5, divided: true },
+              stat('1,284', 'Sessions'),
+              stat('91%', 'Approval rate'),
+              stat('6 min', 'Median decision'),
             ),
-            h("div", { className: "ax-label", style: { marginTop: 24 } }, "Row that wraps, gap 2"),
+            h('div', { className: 'ax-label', style: { marginTop: 24 } }, 'Row that wraps, gap 2'),
             h(
               A.View,
-              { direction: "row", gap: 2, wrap: true },
-              ["Pangrati", "Exarchia", "Kypseli", "Koukaki", "Thessaloniki"].map(function (city) {
-                return h(A.Badge, { key: city }, city);
+              { direction: 'row', gap: 2, wrap: true },
+              ['Pangrati', 'Exarchia', 'Kypseli', 'Koukaki', 'Thessaloniki'].map(function (city) {
+                return h(A.Badge, { key: city }, city)
               }),
             ),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

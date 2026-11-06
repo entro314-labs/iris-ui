@@ -32,79 +32,79 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var tree = {
-        "My Vault": ["Daily", "Projects"],
-        Daily: ["2026", "Templates"],
-        Projects: ["Reading list", "Zettelkasten"],
+        'My Vault': ['Daily', 'Projects'],
+        Daily: ['2026', 'Templates'],
+        Projects: ['Reading list', 'Zettelkasten'],
         2026: [],
         Templates: [],
-        "Reading list": [],
+        'Reading list': [],
         Zettelkasten: [],
-      };
+      }
       function Drill() {
-        var s = useState(["My Vault", "Daily"]),
+        var s = useState(['My Vault', 'Daily']),
           path = s[0],
-          setPath = s[1];
+          setPath = s[1]
         var items = path.map(function (label, i) {
           return {
             label: label,
             onClick: function () {
-              setPath(path.slice(0, i + 1));
+              setPath(path.slice(0, i + 1))
             },
-          };
-        });
-        var children = tree[path[path.length - 1]] || [];
+          }
+        })
+        var children = tree[path[path.length - 1]] || []
         return h(
-          "div",
+          'div',
           null,
-          h(A.Breadcrumb, { items: items, ariaLabel: "Folder path" }),
+          h(A.Breadcrumb, { items: items, ariaLabel: 'Folder path' }),
           h(
-            "div",
-            { className: "ax-folders" },
+            'div',
+            { className: 'ax-folders' },
             children.map(function (c) {
               return h(
                 A.Button,
                 {
                   key: c,
-                  size: "sm",
-                  variant: "secondary",
+                  size: 'sm',
+                  variant: 'secondary',
                   onClick: function () {
-                    setPath(path.concat(c));
+                    setPath(path.concat(c))
                   },
                 },
-                "Open " + c,
-              );
+                'Open ' + c,
+              )
             }),
           ),
-        );
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
+            'div',
             null,
-            h("div", { className: "ax-label" }, "Links"),
+            h('div', { className: 'ax-label' }, 'Links'),
             h(A.Breadcrumb, {
               items: [
-                { label: "Projects", href: "#" },
-                { label: "notdocs", href: "#" },
-                { label: "Decisions", href: "#" },
-                { label: "Seat-based pricing" },
+                { label: 'Projects', href: '#' },
+                { label: 'notdocs', href: '#' },
+                { label: 'Decisions', href: '#' },
+                { label: 'Seat-based pricing' },
               ],
             }),
           ),
           h(
-            "div",
+            'div',
             null,
-            h("div", { className: "ax-label" }, "Local state · crumbs slide in as you drill down"),
+            h('div', { className: 'ax-label' }, 'Local state · crumbs slide in as you drill down'),
             h(Drill),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

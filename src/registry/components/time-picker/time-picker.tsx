@@ -1,42 +1,46 @@
-"use client";
+'use client'
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { Variants } from "motion/react";
-import { ChevronDown, Clock3 } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { ChevronDown, Clock3 } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { Variants } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface TimePickerProps {
-  label: string;
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  description?: string;
-  placeholder?: string;
-  minuteStep?: 1 | 5 | 10 | 15 | 30;
-  format?: "12h" | "24h";
-  disabled?: boolean;
-  className?: string;
+  label: string
+  value?: string
+  defaultValue?: string
+  onChange?: (value: string) => void
+  description?: string
+  placeholder?: string
+  minuteStep?: 1 | 5 | 10 | 15 | 30
+  format?: '12h' | '24h'
+  disabled?: boolean
+  className?: string
 }
 
 /* The trigger anchors the menu, so press feedback stays in colour; it never scales. */
 const triggerClass =
-  "relative flex min-h-control-md w-full items-center gap-[9px] rounded-control border border-line bg-surface px-3 text-left text-(length:--text-sm) text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] enabled:hover:border-line-strong enabled:hover:bg-hover enabled:active:border-line-strong enabled:active:bg-hover aria-expanded:border-line-strong aria-expanded:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&>svg:first-child]:flex-[0_0_auto] [&>svg:first-child]:text-ink-3 motion-reduce:transition-none";
+  'relative flex min-h-control-md w-full items-center gap-[9px] rounded-control border border-line bg-surface px-3 text-left text-(length:--text-sm) text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] enabled:hover:border-line-strong enabled:hover:bg-hover enabled:active:border-line-strong enabled:active:bg-hover aria-expanded:border-line-strong aria-expanded:bg-hover disabled:cursor-not-allowed disabled:opacity-50 [&>svg:first-child]:flex-[0_0_auto] [&>svg:first-child]:text-ink-3 motion-reduce:transition-none'
 const menuClass =
-  "absolute top-[calc(100%+6px)] right-0 left-0 z-80 max-h-[250px] origin-top overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-[5px] shadow-floating will-change-[transform,opacity]";
+  'absolute top-[calc(100%+6px)] right-0 left-0 z-80 max-h-[250px] origin-top overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-[5px] shadow-floating will-change-[transform,opacity]'
 /* Arrow keys move the highlight often, so it changes almost instantly. The dot marks the chosen time, so only one row is ever highlighted. */
 const optionClass =
-  "flex min-h-9 w-full items-center justify-between rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-3 text-left text-(length:--text-sm) text-ink tabular-nums transition-[background-color] duration-[80ms] ease-standard data-active:bg-hover motion-reduce:transition-none";
+  'flex min-h-9 w-full items-center justify-between rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-3 text-left text-(length:--text-sm) text-ink tabular-nums transition-[background-color] duration-[80ms] ease-standard data-active:bg-hover motion-reduce:transition-none'
 
-const pad = (value: number) => String(value).padStart(2, "0");
+const pad = (value: number) => String(value).padStart(2, '0')
 const toMinutes = (value: string) => {
-  const [h = NaN, m = NaN] = value.split(":").map(Number);
-  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 0;
-};
-const enter = motionTokens.ease.enter;
-const standard = motionTokens.ease.standard;
-/** The shown time rolls like a clock face: a later time rises from below, an earlier one drops from above. */
+  const [h = Number.NaN, m = Number.NaN] = value.split(':').map(Number)
+  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 0
+}
+const enter = motionTokens.ease.enter
+const standard = motionTokens.ease.standard
+/**
+ * The shown time rolls like a clock face: a later time rises from below, an earlier one drops from
+ * above.
+ */
 const valueRoll: Variants = {
   enter: (direction: number) => ({
     opacity: 0,
@@ -46,7 +50,7 @@ const valueRoll: Variants = {
   center: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
     transition: { duration: motionTokens.duration.standard, ease: enter },
   },
   exit: (direction: number) => ({
@@ -55,113 +59,124 @@ const valueRoll: Variants = {
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: motionTokens.duration.fast, ease: standard },
   }),
-};
-/** Reduced motion keeps a short crossfade; the resting state matches valueRoll so server and client markup agree. */
+}
+/**
+ * Reduced motion keeps a short crossfade; the resting state matches valueRoll so server and client
+ * markup agree.
+ */
 const valueFade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
+  center: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
   exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
-};
+}
 
 export function TimePicker({
   label,
   value,
-  defaultValue = "09:00",
+  defaultValue = '09:00',
   onChange,
   description,
-  placeholder = "Select a time",
+  placeholder = 'Select a time',
   minuteStep = 15,
-  format = "12h",
+  format = '12h',
   disabled = false,
   className,
 }: TimePickerProps) {
-  const id = useId();
-  const labelId = `${id}-label`;
-  const valueId = `${id}-value`;
-  const rootRef = useRef<HTMLDivElement>(null);
-  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const centerOnOpen = useRef(false);
-  const [internal, setInternal] = useState(defaultValue);
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const selected = value ?? internal;
-  const reduce = useReducedMotion();
-  const [previous, setPrevious] = useState(selected);
-  const [direction, setDirection] = useState(1);
+  const id = useId()
+  const labelId = `${id}-label`
+  const valueId = `${id}-value`
+  const rootRef = useRef<HTMLDivElement>(null)
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const centerOnOpen = useRef(false)
+  const [internal, setInternal] = useState(defaultValue)
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const selected = value ?? internal
+  const reduce = useReducedMotion()
+  const [previous, setPrevious] = useState(selected)
+  const [direction, setDirection] = useState(1)
   if (previous !== selected) {
-    setPrevious(selected);
-    setDirection(toMinutes(selected) >= toMinutes(previous) ? 1 : -1);
+    setPrevious(selected)
+    setDirection(toMinutes(selected) >= toMinutes(previous) ? 1 : -1)
   }
   const options = Array.from({ length: Math.ceil(1440 / minuteStep) }, (_, index) => {
-    const minutes = index * minuteStep;
-    const hour = Math.floor(minutes / 60);
-    const minute = minutes % 60;
-    return `${pad(hour)}:${pad(minute)}`;
-  });
+    const minutes = index * minuteStep
+    const hour = Math.floor(minutes / 60)
+    const minute = minutes % 60
+    return `${pad(hour)}:${pad(minute)}`
+  })
   const display = (raw: string) => {
-    const minutes = toMinutes(raw);
-    const hour = Math.floor(minutes / 60);
-    const minute = minutes % 60;
-    return format === "24h"
+    const minutes = toMinutes(raw)
+    const hour = Math.floor(minutes / 60)
+    const minute = minutes % 60
+    return format === '24h'
       ? `${pad(hour)}:${pad(minute)}`
-      : `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`;
-  };
+      : `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? 'AM' : 'PM'}`
+  }
   useEffect(() => {
     const close = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, []);
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [])
   // Runs before paint so the menu's first frame is already centered on the selected time.
   useLayoutEffect(() => {
-    if (!open || activeIndex < 0) return;
+    if (!open || activeIndex < 0) return
     // Scroll only the menu, never the page: the selected time opens centered, arrow keys then keep the highlight in view.
-    const option = optionRefs.current[activeIndex];
-    const menu = option?.parentElement;
-    if (!option || !menu) return;
-    const top = option.offsetTop;
-    const bottom = top + option.offsetHeight;
+    const option = optionRefs.current[activeIndex]
+    const menu = option?.parentElement
+    if (!option || !menu) return
+    const top = option.offsetTop
+    const bottom = top + option.offsetHeight
     if (centerOnOpen.current) {
-      centerOnOpen.current = false;
-      menu.scrollTop = top - (menu.clientHeight - option.offsetHeight) / 2;
-    } else if (top < menu.scrollTop) menu.scrollTop = top;
-    else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
-  }, [activeIndex, open]);
+      centerOnOpen.current = false
+      menu.scrollTop = top - (menu.clientHeight - option.offsetHeight) / 2
+    } else if (top < menu.scrollTop) menu.scrollTop = top
+    else if (bottom > menu.scrollTop + menu.clientHeight)
+      menu.scrollTop = bottom - menu.clientHeight
+  }, [activeIndex, open])
   const choose = (next: string) => {
-    if (value === undefined) setInternal(next);
-    onChange?.(next);
-    setOpen(false);
-  };
+    if (value === undefined) setInternal(next)
+    onChange?.(next)
+    setOpen(false)
+  }
   const openMenu = () => {
-    const selectedIndex = options.indexOf(selected);
-    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
-    centerOnOpen.current = true;
-    setOpen(true);
-  };
+    const selectedIndex = options.indexOf(selected)
+    setActiveIndex(selectedIndex !== -1 ? selectedIndex : 0)
+    centerOnOpen.current = true
+    setOpen(true)
+  }
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setOpen(false);
-      return;
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpen(false)
+      return
     }
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      if (open && activeIndex >= 0) choose(options[activeIndex]);
-      else openMenu();
-      return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      if (open && activeIndex >= 0) choose(options[activeIndex])
+      else openMenu()
+      return
     }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
       if (!open) {
-        openMenu();
-        return;
+        openMenu()
+        return
       }
-      setActiveIndex((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+      setActiveIndex(
+        (index) => (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length,
+      )
     }
-  };
+  }
   return (
-    <div ref={rootRef} className={cn("grid min-w-0 gap-2", className)}>
+    <div ref={rootRef} className={cn('grid min-w-0 gap-2', className)}>
       <span id={labelId} className="text-sm leading-body font-medium">
         {label}
       </span>
@@ -187,8 +202,8 @@ export function TimePicker({
           >
             <AnimatePresence initial={false} custom={direction}>
               <motion.span
-                key={selected || "placeholder"}
-                className={selected ? "tabular-nums" : "text-ink-3"}
+                key={selected || 'placeholder'}
+                className={selected ? 'tabular-nums' : 'text-ink-3'}
                 custom={direction}
                 variants={reduce ? valueFade : valueRoll}
                 initial="enter"
@@ -201,8 +216,8 @@ export function TimePicker({
           </span>
           <ChevronDown
             className={cn(
-              "flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none",
-              open && "rotate-180",
+              'flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none',
+              open && 'rotate-180',
             )}
             size={16}
             aria-hidden="true"
@@ -222,7 +237,10 @@ export function TimePicker({
                 scale: 1,
                 transition: reduce
                   ? { duration: motionTokens.duration.instant }
-                  : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } },
+                  : {
+                      ...motionTokens.spring.snappy,
+                      opacity: { duration: motionTokens.duration.fast, ease: enter },
+                    },
               }}
               exit={{
                 opacity: 0,
@@ -233,7 +251,7 @@ export function TimePicker({
               {options.map((option, index) => (
                 <button
                   ref={(node) => {
-                    optionRefs.current[index] = node;
+                    optionRefs.current[index] = node
                   }}
                   id={`${id}-option-${index}`}
                   type="button"
@@ -243,12 +261,14 @@ export function TimePicker({
                   className={optionClass}
                   key={option}
                   onPointerMove={() => {
-                    if (activeIndex !== index) setActiveIndex(index);
+                    if (activeIndex !== index) setActiveIndex(index)
                   }}
                   onClick={() => choose(option)}
                 >
                   {display(option)}
-                  {option === selected && <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />}
+                  {option === selected && (
+                    <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />
+                  )}
                 </button>
               ))}
             </motion.div>
@@ -257,5 +277,5 @@ export function TimePicker({
       </div>
       {description && <span className="text-(length:--text-xs) text-ink-3">{description}</span>}
     </div>
-  );
+  )
 }

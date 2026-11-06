@@ -11,23 +11,23 @@ A collapsible app sidebar with a workspace switcher, primary navigation, searcha
 ## Usage
 
 ```js
-const { SidebarNav } = window.Iris;
+const { SidebarNav } = window.Iris
 
 h(
-  "div",
-  { style: { height: "100vh", display: "flex" } },
+  'div',
+  { style: { height: '100vh', display: 'flex' } },
   h(SidebarNav, {
     fill: true,
     recents: [
-      { id: "workload", label: "Desk workload summary" },
-      { id: "ferry", label: "Ferry strike quick brief", prompt: "Draft a quick brief on the ferry strike" },
+      { id: 'workload', label: 'Desk workload summary' },
+      { id: 'ferry', label: 'Ferry strike quick brief', prompt: 'Draft a quick brief on the ferry strike' },
     ],
-    activeTitle: "Desk workload summary",
+    activeTitle: 'Desk workload summary',
     onPick: (id, label, prompt) => openChat(id),
     onNewChat: () => startChat(),
-    footerLabel: "Upgrade",
+    footerLabel: 'Upgrade',
   }),
-);
+)
 ```
 
 ## Props

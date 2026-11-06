@@ -37,126 +37,138 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function ic(ds, s) {
-        s = s || 16;
+        s = s || 16
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var MSG = ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"];
-      var SHARE = ["M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "M16 6l-4-4-4 4", "M12 2v13"];
-      var PLAY = ["M6 3l14 9-14 9V3z"];
-      var UNDO = ["M3 7v6h6", "M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"];
-      var REDO = ["M21 7v6h-6", "M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"];
-      var BOLD = ["M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"];
-      var ITALIC = ["M19 4h-9", "M14 20H5", "M15 4 9 20"];
+      var MSG = ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z']
+      var SHARE = ['M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8', 'M16 6l-4-4-4 4', 'M12 2v13']
+      var PLAY = ['M6 3l14 9-14 9V3z']
+      var UNDO = ['M3 7v6h6', 'M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13']
+      var REDO = ['M21 7v6h-6', 'M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7']
+      var BOLD = ['M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8']
+      var ITALIC = ['M19 4h-9', 'M14 20H5', 'M15 4 9 20']
       var LINK = [
-        "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
-        "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
-      ];
-      var SPARK = ["M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"];
-      var PLUS = ["M5 12h14", "M12 5v14"];
-      var HAND = ["M5 9l-3 3 3 3", "M9 5l3-3 3 3", "M15 19l-3 3-3-3", "M19 9l3 3-3 3", "M2 12h20", "M12 2v20"];
-      var TEXT = ["M4 7V4h16v3", "M9 20h6", "M12 4v16"];
+        'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71',
+        'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+      ]
+      var SPARK = ['M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z']
+      var PLUS = ['M5 12h14', 'M12 5v14']
+      var HAND = [
+        'M5 9l-3 3 3 3',
+        'M9 5l3-3 3 3',
+        'M15 19l-3 3-3-3',
+        'M19 9l3 3-3 3',
+        'M2 12h20',
+        'M12 2v20',
+      ]
+      var TEXT = ['M4 7V4h16v3', 'M9 20h6', 'M12 4v16']
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       function Demo() {
         var p = useState(true),
           presenting = p[0],
-          setPresenting = p[1];
+          setPresenting = p[1]
         var s = useState(false),
           shared = s[0],
-          setShared = s[1];
+          setShared = s[1]
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
+            'div',
+            { className: 'ax-col' },
             group(
-              "Muted, with a pressed mode",
+              'Muted, with a pressed mode',
               h(A.FloatingButtonGroup, {
-                label: "Board actions",
+                label: 'Board actions',
                 items: [
-                  { id: "comment", label: "Comment", icon: ic(MSG) },
+                  { id: 'comment', label: 'Comment', icon: ic(MSG) },
                   {
-                    id: "share",
-                    label: shared ? "Copied" : "Share",
-                    reserveLabels: ["Copied"],
+                    id: 'share',
+                    label: shared ? 'Copied' : 'Share',
+                    reserveLabels: ['Copied'],
                     icon: ic(SHARE),
                     onSelect: function () {
-                      setShared(true);
+                      setShared(true)
                       setTimeout(function () {
-                        setShared(false);
-                      }, 1600);
+                        setShared(false)
+                      }, 1600)
                     },
                   },
-                  { type: "separator" },
+                  { type: 'separator' },
                   {
-                    id: "present",
-                    label: "Present",
+                    id: 'present',
+                    label: 'Present',
                     icon: ic(PLAY),
                     pressed: presenting,
                     onSelect: function () {
-                      setPresenting(!presenting);
+                      setPresenting(!presenting)
                     },
                   },
                 ],
               }),
             ),
             group(
-              "Floating selection toolbar, icon only",
+              'Floating selection toolbar, icon only',
               h(A.FloatingButtonGroup, {
-                label: "Text formatting",
-                variant: "floating",
+                label: 'Text formatting',
+                variant: 'floating',
                 iconOnly: true,
-                size: "sm",
+                size: 'sm',
                 items: [
-                  { id: "bold", label: "Bold", icon: ic(BOLD), shortcut: "⌘B", pressed: true },
-                  { id: "italic", label: "Italic", icon: ic(ITALIC), shortcut: "⌘I" },
-                  { id: "link", label: "Add link", icon: ic(LINK), shortcut: "⌘K" },
-                  { type: "separator" },
-                  { id: "ask", label: "Ask Lyra", icon: ic(SPARK) },
-                  { id: "undo", label: "Undo", icon: ic(UNDO), shortcut: "⌘Z" },
-                  { id: "redo", label: "Redo", icon: ic(REDO), disabled: true },
+                  { id: 'bold', label: 'Bold', icon: ic(BOLD), shortcut: '⌘B', pressed: true },
+                  { id: 'italic', label: 'Italic', icon: ic(ITALIC), shortcut: '⌘I' },
+                  { id: 'link', label: 'Add link', icon: ic(LINK), shortcut: '⌘K' },
+                  { type: 'separator' },
+                  { id: 'ask', label: 'Ask Lyra', icon: ic(SPARK) },
+                  { id: 'undo', label: 'Undo', icon: ic(UNDO), shortcut: '⌘Z' },
+                  { id: 'redo', label: 'Redo', icon: ic(REDO), disabled: true },
                 ],
               }),
             ),
           ),
           group(
-            "Vertical tool rail",
+            'Vertical tool rail',
             h(A.FloatingButtonGroup, {
-              label: "Canvas tools",
-              orientation: "vertical",
+              label: 'Canvas tools',
+              orientation: 'vertical',
               iconOnly: true,
-              size: "sm",
+              size: 'sm',
               items: [
-                { id: "move", label: "Move", icon: ic(HAND), pressed: true },
-                { id: "text", label: "Text", icon: ic(TEXT) },
-                { id: "add", label: "Add shape", icon: ic(PLUS) },
-                { id: "comment", label: "Comment", icon: ic(MSG) },
+                { id: 'move', label: 'Move', icon: ic(HAND), pressed: true },
+                { id: 'text', label: 'Text', icon: ic(TEXT) },
+                { id: 'add', label: 'Add shape', icon: ic(PLUS) },
+                { id: 'comment', label: 'Comment', icon: ic(MSG) },
               ],
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

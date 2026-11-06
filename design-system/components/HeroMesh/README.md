@@ -11,19 +11,19 @@ A decorative, slowly drifting mesh gradient with film grain, drawn with WebGL be
 ## Usage
 
 ```js
-const { HeroMesh } = window.Iris;
+const { HeroMesh } = window.Iris
 
 // The parent must be positioned; the mesh fills it (position: absolute; inset: 0).
 h(
-  "section",
+  'section',
   {
     style: {
-      position: "relative",
-      isolation: "isolate",
+      position: 'relative',
+      isolation: 'isolate',
       minHeight: 480,
-      "--mesh-base": "var(--page)",
-      "--mesh-1": "color-mix(in oklab, var(--accent) 34%, var(--page))",
-      "--mesh-2": "color-mix(in oklab, var(--accent-tint) 70%, var(--page))",
+      '--mesh-base': 'var(--page)',
+      '--mesh-1': 'color-mix(in oklab, var(--accent) 34%, var(--page))',
+      '--mesh-2': 'color-mix(in oklab, var(--accent-tint) 70%, var(--page))',
     },
   },
   h(HeroMesh, {
@@ -34,8 +34,8 @@ h(
     grain: 0.45,
     speed: 0.5,
   }),
-  h("div", { style: { position: "relative" } }, "An inbox that follows your energy"),
-);
+  h('div', { style: { position: 'relative' } }, 'An inbox that follows your energy'),
+)
 ```
 
 ## Props

@@ -11,9 +11,9 @@ A row of bars rising in height, the first few of them lit, that reads a level on
 ## Usage
 
 ```js
-const { LevelBars } = window.Iris;
+const { LevelBars } = window.Iris
 
-h(LevelBars, { value: 3, label: "Best fit", valueText: "Medium", size: "sm", tone: "green" });
+h(LevelBars, { value: 3, label: 'Best fit', valueText: 'Medium', size: 'sm', tone: 'green' })
 ```
 
 ## Props

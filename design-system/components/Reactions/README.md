@@ -11,25 +11,25 @@ A reaction bar for comments, posts and release notes: one tap acknowledges, coun
 ## Usage
 
 ```jsx
-const { Reactions } = window.Iris;
-import { ThumbsUp, Heart, Eye, Check } from "lucide-react";
+const { Reactions } = window.Iris
+import { ThumbsUp, Heart, Eye, Check } from 'lucide-react'
 
 const options = [
-  { id: "thumbs", label: "Thumbs up", icon: ThumbsUp },
-  { id: "heart", label: "Love", icon: Heart },
-  { id: "eyes", label: "Looking", icon: Eye },
-  { id: "done", label: "Done", icon: Check },
-];
+  { id: 'thumbs', label: 'Thumbs up', icon: ThumbsUp },
+  { id: 'heart', label: 'Love', icon: Heart },
+  { id: 'eyes', label: 'Looking', icon: Eye },
+  { id: 'done', label: 'Done', icon: Check },
+]
 
-<Reactions
+;<Reactions
   options={options}
   value={reactions}
   onValueChange={(next, change) => {
-    setReactions(next);
-    api.react(postId, change);
+    setReactions(next)
+    api.react(postId, change)
   }}
   label="Reactions to this comment"
-/>;
+/>
 ```
 
 ## Props

@@ -83,73 +83,77 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
-          "div",
-          { className: "ax-frame" },
+          'div',
+          { className: 'ax-frame' },
           h(
             A.ResizablePanels,
-            { label: "Inbox layout" },
+            { label: 'Inbox layout' },
             h(
               A.ResizablePanel,
-              { id: "folders", label: "Folders", defaultSize: 20, minSize: 140, collapsible: true },
+              { id: 'folders', label: 'Folders', defaultSize: 20, minSize: 140, collapsible: true },
               h(
-                "div",
-                { className: "ax-pane ax-muted" },
-                h("h4", null, "Folders"),
-                h("div", { className: "ax-row ax-on" }, "Inbox"),
-                h("div", { className: "ax-row" }, "Reply later"),
-                h("div", { className: "ax-row" }, "Paper Trail"),
-                h("div", { className: "ax-row" }, "Archive"),
+                'div',
+                { className: 'ax-pane ax-muted' },
+                h('h4', null, 'Folders'),
+                h('div', { className: 'ax-row ax-on' }, 'Inbox'),
+                h('div', { className: 'ax-row' }, 'Reply later'),
+                h('div', { className: 'ax-row' }, 'Paper Trail'),
+                h('div', { className: 'ax-row' }, 'Archive'),
               ),
             ),
             h(
               A.ResizablePanel,
-              { id: "threads", label: "Threads", defaultSize: 32, minSize: 220 },
+              { id: 'threads', label: 'Threads', defaultSize: 32, minSize: 220 },
               h(
-                "div",
-                { className: "ax-pane" },
-                h("h4", null, "Threads"),
+                'div',
+                { className: 'ax-pane' },
+                h('h4', null, 'Threads'),
                 h(
-                  "div",
-                  { className: "ax-msg ax-on" },
-                  h("b", null, "Revised floor plans for the Kypseli flat"),
-                  "Nefeli Kontou · 4 min ago",
+                  'div',
+                  { className: 'ax-msg ax-on' },
+                  h('b', null, 'Revised floor plans for the Kypseli flat'),
+                  'Nefeli Kontou · 4 min ago',
                 ),
                 h(
-                  "div",
-                  { className: "ax-msg" },
-                  h("b", null, "Invoice #8841 - payment due Friday"),
-                  "Nord Hosting · 1 h ago",
+                  'div',
+                  { className: 'ax-msg' },
+                  h('b', null, 'Invoice #8841 - payment due Friday'),
+                  'Nord Hosting · 1 h ago',
                 ),
                 h(
-                  "div",
-                  { className: "ax-msg" },
-                  h("b", null, "Type pairing for the reading pane"),
-                  "Tomasz Wrona · 3 h ago",
+                  'div',
+                  { className: 'ax-msg' },
+                  h('b', null, 'Type pairing for the reading pane'),
+                  'Tomasz Wrona · 3 h ago',
                 ),
               ),
             ),
             h(
               A.ResizablePanel,
-              { id: "reader", label: "Message", defaultSize: 48, minSize: 280 },
+              { id: 'reader', label: 'Message', defaultSize: 48, minSize: 280 },
               h(
-                "div",
-                { className: "ax-pane ax-read" },
-                h("h3", null, "Revised floor plans for the Kypseli flat"),
+                'div',
+                { className: 'ax-pane ax-read' },
+                h('h3', null, 'Revised floor plans for the Kypseli flat'),
                 h(
-                  "p",
+                  'p',
                   null,
-                  "The second bedroom is now 13 m² and the balcony door moved to the living room. Can you check the plans before the viewing on Thursday at 18:30?",
+                  'The second bedroom is now 13 m² and the balcony door moved to the living room. Can you check the plans before the viewing on Thursday at 18:30?',
                 ),
-                h("p", null, "Drag a divider to trade space between panes, or focus it and use the arrow keys."),
+                h(
+                  'p',
+                  null,
+                  'Drag a divider to trade space between panes, or focus it and use the arrow keys.',
+                ),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

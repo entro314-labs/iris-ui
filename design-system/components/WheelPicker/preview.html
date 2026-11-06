@@ -43,32 +43,34 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function range(n, pad) {
         return Array.from({ length: n }, function (_, i) {
-          var v = String(i).padStart(pad, "0");
-          return { value: v, label: v };
-        });
+          var v = String(i).padStart(pad, '0')
+          return { value: v, label: v }
+        })
       }
-      var hours = range(24, 2);
+      var hours = range(24, 2)
       var minutes = range(12, 2).map(function (o, i) {
-        var v = String(i * 5).padStart(2, "0");
-        return { value: v, label: v };
-      });
-      var regions = ["EU North", "EU Central", "EU West", "US East", "US West", "Asia Pacific"].map(function (r) {
-        return { value: r, label: r };
-      });
+        var v = String(i * 5).padStart(2, '0')
+        return { value: v, label: v }
+      })
+      var regions = ['EU North', 'EU Central', 'EU West', 'US East', 'US West', 'Asia Pacific'].map(
+        function (r) {
+          return { value: r, label: r }
+        },
+      )
       function Demo() {
-        var hour = useState("02"),
-          minute = useState("00"),
-          region = useState("EU North");
+        var hour = useState('02'),
+          minute = useState('00'),
+          region = useState('EU North')
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Two wheels, looping"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Two wheels, looping'),
             h(
               A.WheelPickerWrapper,
               null,
@@ -77,22 +79,22 @@
                 value: hour[0],
                 onValueChange: hour[1],
                 infinite: true,
-                "aria-label": "Hour",
+                'aria-label': 'Hour',
               }),
               h(A.WheelPicker, {
                 options: minutes,
                 value: minute[0],
                 onValueChange: minute[1],
                 infinite: true,
-                "aria-label": "Minute",
+                'aria-label': 'Minute',
               }),
             ),
-            h("span", { className: "ax-read" }, "Nightly backup at " + hour[0] + ":" + minute[0]),
+            h('span', { className: 'ax-read' }, 'Nightly backup at ' + hour[0] + ':' + minute[0]),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "One wheel"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'One wheel'),
             h(
               A.WheelPickerWrapper,
               null,
@@ -100,14 +102,14 @@
                 options: regions,
                 value: region[0],
                 onValueChange: region[1],
-                "aria-label": "Region",
+                'aria-label': 'Region',
               }),
             ),
-            h("span", { className: "ax-read" }, "New cell in " + region[0]),
+            h('span', { className: 'ax-read' }, 'New cell in ' + region[0]),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

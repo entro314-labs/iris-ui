@@ -1,2 +1,2 @@
-const R = window.React;
-module.exports = R;
+const R = window.React
+module.exports = R

@@ -1,85 +1,100 @@
-"use client";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
+'use client'
+import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react'
+import type { AnimationPlaybackControls } from 'motion/react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
 
 /**
- * Morphs one short label into the next in place. Letters both strings share glide to their new positions, new letters sharpen in, removed letters blur away,
- * and the width follows on a spring so the surrounding layout glides instead of jumping. Use it for status words that change a few letters at a time,
- * such as Publish, Publishing, and Published, or Follow and Following. It stays on one line, and assistive technology reads the plain text.
+ * Morphs one short label into the next in place. Letters both strings share glide to their new
+ * positions, new letters sharpen in, removed letters blur away, and the width follows on a spring
+ * so the surrounding layout glides instead of jumping. Use it for status words that change a few
+ * letters at a time, such as Publish, Publishing, and Published, or Follow and Following. It stays
+ * on one line, and assistive technology reads the plain text.
  */
 export interface TextMorphProps {
-  children: string;
-  as?: "span" | "div" | "p" | "strong" | "h1" | "h2" | "h3";
-  className?: string;
-  id?: string;
+  children: string
+  as?: 'span' | 'div' | 'p' | 'strong' | 'h1' | 'h2' | 'h3'
+  className?: string
+  id?: string
 }
 
-const enter = [...motionTokens.ease.enter] as [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
-const blurred = `blur(${motionTokens.blur.soft}px)`;
+const enter = [...motionTokens.ease.enter] as [number, number, number, number]
+const standard = [...motionTokens.ease.standard] as [number, number, number, number]
+const blurred = `blur(${motionTokens.blur.soft}px)`
 /** Lets leaving letters start to clear before the first new letter sharpens in their place. */
-const HANDOFF = 0.05;
-/** Letters match by character and occurrence, so the second "i" in one string pairs with the second "i" in the next. */
+const HANDOFF = 0.05
+/**
+ * Letters match by character and occurrence, so the second "i" in one string pairs with the second
+ * "i" in the next.
+ */
 function toGlyphs(text: string) {
-  const seen = new Map<string, number>();
+  const seen = new Map<string, number>()
   return Array.from(text).map((char) => {
-    const count = seen.get(char) ?? 0;
-    seen.set(char, count + 1);
-    return { char, key: `${char}-${count}` };
-  });
+    const count = seen.get(char) ?? 0
+    seen.set(char, count + 1)
+    return { char, key: `${char}-${count}` }
+  })
 }
-/** The frame carries the animated width. Its mask reveals new letters through a soft trailing edge as it grows and fades leaving ones as it shrinks.
- *  Padding with matching negative margins gives the mask room for blur and descenders without changing layout; the edge sits entirely in that room, so resting text is never dimmed.
- *  The track always starts at the frame's leading edge, even in centered text: otherwise it would recenter inside the old width and leaving letters would jump. */
+/**
+ * The frame carries the animated width. Its mask reveals new letters through a soft trailing edge
+ * as it grows and fades leaving ones as it shrinks. Padding with matching negative margins gives
+ * the mask room for blur and descenders without changing layout; the edge sits entirely in that
+ * room, so resting text is never dimmed. The track always starts at the frame's leading edge, even
+ * in centered text: otherwise it would recenter inside the old width and leaving letters would
+ * jump.
+ */
 const frameClass =
-  "relative inline-block box-content -mt-[.5em] -mr-[.5em] -mb-[.5em] -ml-[.2em] pt-[.5em] pr-[.5em] pb-[.5em] pl-[.2em] text-start whitespace-nowrap [mask-image:linear-gradient(90deg,#000_calc(100%_-_.5em),transparent)]";
-const measure = (element: HTMLElement) => parseFloat(getComputedStyle(element).width);
+  'relative inline-block box-content -mt-[.5em] -mr-[.5em] -mb-[.5em] -ml-[.2em] pt-[.5em] pr-[.5em] pb-[.5em] pl-[.2em] text-start whitespace-nowrap [mask-image:linear-gradient(90deg,#000_calc(100%_-_.5em),transparent)]'
+const measure = (element: HTMLElement) => Number.parseFloat(getComputedStyle(element).width)
 
-export function TextMorph({ children, as = "span", className, id }: TextMorphProps) {
-  const Tag = as;
-  const reduced = useReducedMotion();
-  const frame = useRef<HTMLSpanElement>(null);
-  const track = useRef<HTMLSpanElement>(null);
-  const width = useRef(0);
-  const sizing = useRef<AnimationPlaybackControls | null>(null);
-  const glyphs = useMemo(() => toGlyphs(children), [children]);
+export function TextMorph({ children, as = 'span', className, id }: TextMorphProps) {
+  const Tag = as
+  const reduced = useReducedMotion()
+  const frame = useRef<HTMLSpanElement>(null)
+  const track = useRef<HTMLSpanElement>(null)
+  const width = useRef(0)
+  const sizing = useRef<AnimationPlaybackControls | null>(null)
+  const glyphs = useMemo(() => toGlyphs(children), [children])
   // The previous label tells which letters are new, so only they stagger, in reading order, however far along the word they sit.
-  const [labels, setLabels] = useState({ current: children, previous: children });
-  if (labels.current !== children) setLabels({ current: children, previous: labels.current });
-  const kept = useMemo(() => new Set(toGlyphs(labels.previous).map((glyph) => glyph.key)), [labels.previous]);
-  let entering = 0;
+  const [labels, setLabels] = useState({ current: children, previous: children })
+  if (labels.current !== children) setLabels({ current: children, previous: labels.current })
+  const kept = useMemo(
+    () => new Set(toGlyphs(labels.previous).map((glyph) => glyph.key)),
+    [labels.previous],
+  )
+  let entering = 0
 
   // The frame holds an explicit width so a new label never snaps it; the spring then follows the track, which already has the new letters in place.
   useLayoutEffect(() => {
     const frameElement = frame.current,
-      trackElement = track.current;
-    if (!frameElement || !trackElement) return;
-    const next = measure(trackElement);
-    if (!Number.isFinite(next)) return;
+      trackElement = track.current
+    if (!frameElement || !trackElement) return
+    const next = measure(trackElement)
+    if (!Number.isFinite(next)) return
     if (width.current && Math.abs(next - width.current) > 0.5 && !reduced)
-      sizing.current = animate(frameElement, { width: next }, motionTokens.spring.morph);
+      sizing.current = animate(frameElement, { width: next }, motionTokens.spring.morph)
     else {
-      sizing.current?.stop();
-      frameElement.style.width = `${next}px`;
+      sizing.current?.stop()
+      frameElement.style.width = `${next}px`
     }
-    width.current = next;
-  }, [children, reduced]);
+    width.current = next
+  }, [children, reduced])
   // Font loading or a responsive font size changes the width without a new label: follow it immediately.
   useEffect(() => {
     const frameElement = frame.current,
-      trackElement = track.current;
-    if (!frameElement || !trackElement || typeof ResizeObserver === "undefined") return;
+      trackElement = track.current
+    if (!frameElement || !trackElement || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => {
-      const next = measure(trackElement);
-      if (!Number.isFinite(next) || Math.abs(next - width.current) < 0.5) return;
-      sizing.current?.stop();
-      frameElement.style.width = `${next}px`;
-      width.current = next;
-    });
-    observer.observe(trackElement);
-    return () => observer.disconnect();
-  }, []);
+      const next = measure(trackElement)
+      if (!Number.isFinite(next) || Math.abs(next - width.current) < 0.5) return
+      sizing.current?.stop()
+      frameElement.style.width = `${next}px`
+      width.current = next
+    })
+    observer.observe(trackElement)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <Tag id={id} className={className}>
@@ -88,21 +103,23 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
         <span ref={track} className="relative inline-block whitespace-nowrap">
           <AnimatePresence mode="popLayout" initial={false}>
             {glyphs.map(({ char, key }) => {
-              const order = kept.has(key) ? 0 : entering++;
+              const order = kept.has(key) ? 0 : entering++
               return (
                 <motion.span
                   key={key}
                   layout="position"
                   className="inline-block origin-[50%_60%] whitespace-pre"
-                  initial={reduced ? false : { opacity: 0, scale: 0.8, y: "0.14em", filter: blurred }}
-                  animate={{ opacity: 1, scale: 1, y: "0em", filter: "blur(0px)" }}
+                  initial={
+                    reduced ? false : { opacity: 0, scale: 0.8, y: '0.14em', filter: blurred }
+                  }
+                  animate={{ opacity: 1, scale: 1, y: '0em', filter: 'blur(0px)' }}
                   exit={
                     reduced
                       ? { opacity: 0, transition: { duration: 0 } }
                       : {
                           opacity: 0,
                           scale: 0.86,
-                          y: "-0.1em",
+                          y: '-0.1em',
                           filter: blurred,
                           transition: { duration: motionTokens.duration.exit, ease: standard },
                         }
@@ -120,15 +137,15 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
                         }
                   }
                 >
-                  {char === " " ? "\u00a0" : char}
+                  {char === ' ' ? '\u00A0' : char}
                 </motion.span>
-              );
+              )
             })}
           </AnimatePresence>
         </span>
       </span>
     </Tag>
-  );
+  )
 }
 
-export default TextMorph;
+export default TextMorph

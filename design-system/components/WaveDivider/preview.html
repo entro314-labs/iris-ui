@@ -47,30 +47,30 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function block(eyebrow, title, text) {
         return h(
-          "div",
-          { className: "ax-block" },
-          h("span", { className: "ax-eyebrow" }, eyebrow),
-          h("h3", { className: "ax-title" }, title),
-          h("p", { className: "ax-text" }, text),
-        );
+          'div',
+          { className: 'ax-block' },
+          h('span', { className: 'ax-eyebrow' }, eyebrow),
+          h('h3', { className: 'ax-title' }, title),
+          h('p', { className: 'ax-text' }, text),
+        )
       }
       function Demo() {
         return h(
-          "div",
-          { className: "ax-panel" },
-          block("Today", "The one thing", "Find the number today; that is the whole task."),
+          'div',
+          { className: 'ax-panel' },
+          block('Today', 'The one thing', 'Find the number today; that is the whole task.'),
           h(A.WaveDivider, { height: 80 }),
           block(
-            "Recovery",
-            "What helps",
-            "Five minutes of breathing, a cup of tea, slowly, or sounds from outside. Pick one, or none.",
+            'Recovery',
+            'What helps',
+            'Five minutes of breathing, a cup of tea, slowly, or sounds from outside. Pick one, or none.',
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -10,14 +10,14 @@ A background grid of dots that fills its parent, the dots near the pointer growi
 ## Usage
 
 ```js
-const { DotGridSpotlight } = window.Iris;
+const { DotGridSpotlight } = window.Iris
 
 h(
-  "section",
-  { style: { position: "relative", overflow: "hidden", height: 320 } },
+  'section',
+  { style: { position: 'relative', overflow: 'hidden', height: 320 } },
   h(DotGridSpotlight, { spacing: 12 }),
-  h("h2", { style: { position: "relative" } }, "Branch your database like code"),
-);
+  h('h2', { style: { position: 'relative' } }, 'Branch your database like code'),
+)
 ```
 
 ## Props

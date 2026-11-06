@@ -11,15 +11,15 @@ Two images stacked in one frame with a draggable divider, so people can wipe bet
 ## Usage
 
 ```js
-const { ImageCompare } = window.Iris;
+const { ImageCompare } = window.Iris
 
 h(ImageCompare, {
-  before: h("img", { src: "/plans/kypseli-current.svg", alt: "Current floor plan" }),
-  after: h("img", { src: "/plans/kypseli-revised.svg", alt: "Revised floor plan" }),
-  labels: ["Current", "Revised"],
-  label: "Reveal the revised floor plan",
-  aspectRatio: "16 / 9",
-});
+  before: h('img', { src: '/plans/kypseli-current.svg', alt: 'Current floor plan' }),
+  after: h('img', { src: '/plans/kypseli-revised.svg', alt: 'Revised floor plan' }),
+  labels: ['Current', 'Revised'],
+  label: 'Reveal the revised floor plan',
+  aspectRatio: '16 / 9',
+})
 ```
 
 ## Props

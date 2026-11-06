@@ -11,19 +11,19 @@ Several related checkboxes under one legend, holding the checked values as one l
 ## Usage
 
 ```js
-const { CheckboxGroup } = window.Iris;
+const { CheckboxGroup } = window.Iris
 function EmailPrefs() {
-  const [value, setValue] = React.useState(["matches"]);
+  const [value, setValue] = React.useState(['matches'])
   return h(CheckboxGroup, {
-    label: "Email me about",
-    selectAll: "All MyRoomie emails",
+    label: 'Email me about',
+    selectAll: 'All MyRoomie emails',
     value,
     onValueChange: setValue,
     options: [
-      { value: "matches", label: "New matches", description: "When a match passes 80% compatibility." },
-      { value: "viewings", label: "Viewing requests" },
+      { value: 'matches', label: 'New matches', description: 'When a match passes 80% compatibility.' },
+      { value: 'viewings', label: 'Viewing requests' },
     ],
-  });
+  })
 }
 ```
 

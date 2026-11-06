@@ -38,66 +38,66 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
-        var n = useState("Bright double room in Pangrati"),
+        var n = useState('Bright double room in Pangrati'),
           name = n[0],
-          setName = n[1];
-        var e = useState("thanos@kypseli"),
+          setName = n[1]
+        var e = useState('thanos@kypseli'),
           email = e[0],
-          setEmail = e[1];
+          setEmail = e[1]
         var emailError =
           email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
-            ? "Enter a full address, like name@example.com"
-            : undefined;
+            ? 'Enter a full address, like name@example.com'
+            : undefined
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "With description"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'With description'),
             h(A.Input, {
-              label: "Listing title",
+              label: 'Listing title',
               value: name,
               maxLength: 60,
               onChange: function (ev) {
-                setName(ev.target.value);
+                setName(ev.target.value)
               },
-              description: name.length + " of 60 characters",
+              description: name.length + ' of 60 characters',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Error"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Error'),
             h(A.Input, {
-              label: "Contact email",
-              type: "email",
+              label: 'Contact email',
+              type: 'email',
               value: email,
               onChange: function (ev) {
-                setEmail(ev.target.value);
+                setEmail(ev.target.value)
               },
               error: emailError,
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Placeholder"),
-            h(A.Input, { label: "Monthly rent", placeholder: "e.g. €420" }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Placeholder'),
+            h(A.Input, { label: 'Monthly rent', placeholder: 'e.g. €420' }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Disabled"),
-            h(A.Input, { label: "Listing ID", defaultValue: "lst_7Hq2kV9x", disabled: true }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
+            h(A.Input, { label: 'Listing ID', defaultValue: 'lst_7Hq2kV9x', disabled: true }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

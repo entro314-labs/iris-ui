@@ -12,31 +12,31 @@ An "us versus them" feature table with a sticky header, a highlighted column for
 ## Usage
 
 ```js
-const { ComparisonTable } = window.Iris;
+const { ComparisonTable } = window.Iris
 
 h(ComparisonTable, {
-  title: "How notdocs compares",
+  title: 'How notdocs compares',
   columns: [
-    { id: "notdocs", name: "notdocs", caption: "€12/month on Solo", highlight: true },
-    { id: "wiki", name: "Wiki app", caption: "Pages in its database" },
+    { id: 'notdocs', name: 'notdocs', caption: '€12/month on Solo', highlight: true },
+    { id: 'wiki', name: 'Wiki app', caption: 'Pages in its database' },
   ],
   sections: [
     {
-      id: "documents",
-      title: "Documents",
+      id: 'documents',
+      title: 'Documents',
       rows: [
-        { id: "files", feature: "Markdown files in your repo", values: { notdocs: true, wiki: false } },
+        { id: 'files', feature: 'Markdown files in your repo', values: { notdocs: true, wiki: false } },
         {
-          id: "views",
-          feature: "Board, table and calendar views",
-          hint: "Query blocks inside any page",
-          values: { notdocs: true, wiki: { value: "partial", note: "Tables only" } },
+          id: 'views',
+          feature: 'Board, table and calendar views',
+          hint: 'Query blocks inside any page',
+          values: { notdocs: true, wiki: { value: 'partial', note: 'Tables only' } },
         },
       ],
     },
   ],
-  cta: { label: "Start for free", href: "/sign-up" },
-});
+  cta: { label: 'Start for free', href: '/sign-up' },
+})
 ```
 
 ## Props

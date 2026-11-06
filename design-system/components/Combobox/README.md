@@ -11,18 +11,18 @@ A searchable single-choice field: type to filter a list and pick one option with
 ## Usage
 
 ```js
-const { Combobox } = window.Iris;
+const { Combobox } = window.Iris
 h(Combobox, {
-  label: "Project owner",
+  label: 'Project owner',
   options: [
-    { value: "stelios", label: "Stelios Antoniou" },
-    { value: "katerina", label: "Katerina Vlachou", keywords: ["kv"] },
-    { value: "tomasz", label: "Tomasz Wrona" },
+    { value: 'stelios', label: 'Stelios Antoniou' },
+    { value: 'katerina', label: 'Katerina Vlachou', keywords: ['kv'] },
+    { value: 'tomasz', label: 'Tomasz Wrona' },
   ],
-  defaultValue: "stelios",
-  description: "Owners can rotate credentials and restore backups.",
+  defaultValue: 'stelios',
+  description: 'Owners can rotate credentials and restore backups.',
   onValueChange: (value) => console.log(value),
-});
+})
 ```
 
 ## Props

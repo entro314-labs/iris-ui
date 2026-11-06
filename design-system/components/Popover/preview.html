@@ -42,36 +42,44 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           A.Popover,
           { defaultOpen: true },
-          h(A.PopoverTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Share page")),
+          h(
+            A.PopoverTrigger,
+            { asChild: true },
+            h(A.Button, { variant: 'secondary' }, 'Share page'),
+          ),
           h(
             A.PopoverContent,
             null,
             h(
-              "div",
-              { className: "ax-pop" },
+              'div',
+              { className: 'ax-pop' },
               h(
-                "div",
+                'div',
                 null,
-                h("h4", null, "Share “Roadmap”"),
-                h("p", null, "People in your organization with the link can view."),
+                h('h4', null, 'Share “Roadmap”'),
+                h('p', null, 'People in your organization with the link can view.'),
               ),
-              h(A.Input, { label: "Invite by email", placeholder: "name@studio.example" }),
+              h(A.Input, { label: 'Invite by email', placeholder: 'name@studio.example' }),
               h(
-                "div",
-                { className: "ax-actions" },
-                h(A.PopoverClose, { asChild: true }, h(A.Button, { variant: "ghost", size: "sm" }, "Cancel")),
-                h(A.Button, { variant: "primary", size: "sm" }, "Send invite"),
+                'div',
+                { className: 'ax-actions' },
+                h(
+                  A.PopoverClose,
+                  { asChild: true },
+                  h(A.Button, { variant: 'ghost', size: 'sm' }, 'Cancel'),
+                ),
+                h(A.Button, { variant: 'primary', size: 'sm' }, 'Send invite'),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

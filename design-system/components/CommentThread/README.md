@@ -11,24 +11,24 @@ A threaded discussion with nested replies, reactions, @mentions, inline edit and
 ## Usage
 
 ```js
-const { CommentThread } = window.Iris;
+const { CommentThread } = window.Iris
 
-const me = { id: "myrto", name: "Myrto Lekka" };
+const me = { id: 'myrto', name: 'Myrto Lekka' }
 h(CommentThread, {
-  title: "Greek bond yields story",
+  title: 'Greek bond yields story',
   currentUser: me,
   people: [me, nefeli, stelios],
   defaultComments: [
     {
-      id: "c1",
+      id: 'c1',
       author: nefeli,
-      createdAt: "2h",
-      body: "Draft is on the desk with 2 conflicts on the yield figure.",
-      replies: [{ id: "c2", author: stelios, createdAt: "1h", body: "@Myrto Lekka which figure do we run?" }],
+      createdAt: '2h',
+      body: 'Draft is on the desk with 2 conflicts on the yield figure.',
+      replies: [{ id: 'c2', author: stelios, createdAt: '1h', body: '@Myrto Lekka which figure do we run?' }],
     },
   ],
   onCommentsChange: (next, event) => api.sync(event),
-});
+})
 ```
 
 ## Props

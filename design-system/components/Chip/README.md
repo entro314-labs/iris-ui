@@ -11,17 +11,17 @@ A small monospace token for code values such as field names, IDs and flags, set 
 ## Usage
 
 ```js
-const { Chip } = window.Iris;
+const { Chip } = window.Iris
 
 h(
-  "p",
+  'p',
   null,
-  "Grouped connections by ",
-  h(Chip, { tone: "accent" }, "project_id"),
-  " and sorted by ",
-  h(Chip, null, "updated_at"),
-  ".",
-);
+  'Grouped connections by ',
+  h(Chip, { tone: 'accent' }, 'project_id'),
+  ' and sorted by ',
+  h(Chip, null, 'updated_at'),
+  '.',
+)
 ```
 
 ## Props

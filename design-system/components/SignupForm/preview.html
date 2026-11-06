@@ -32,32 +32,34 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Default · empty form"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Default · empty form'),
             h(A.SignupForm, {
               onSubmit: function () {
                 return new Promise(function (r) {
-                  setTimeout(r, 400);
-                });
+                  setTimeout(r, 400)
+                })
               },
             }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "serverError from your API"),
-            h(A.SignupForm, { serverError: "An account with this email already exists. Sign in instead." }),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'serverError from your API'),
+            h(A.SignupForm, {
+              serverError: 'An account with this email already exists. Sign in instead.',
+            }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

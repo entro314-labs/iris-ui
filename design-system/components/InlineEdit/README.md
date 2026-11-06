@@ -12,15 +12,15 @@ Rename in place: resting text turns into a field without moving, then saves, val
 ## Usage
 
 ```js
-const { InlineEdit } = window.Iris;
+const { InlineEdit } = window.Iris
 
 h(InlineEdit, {
-  as: "h1",
-  label: "Document title",
+  as: 'h1',
+  label: 'Document title',
   value: doc.title, // "Changelog launch"
-  validate: (next) => (next.trim() ? null : "Title can’t be empty"),
+  validate: (next) => (next.trim() ? null : 'Title can’t be empty'),
   onSave: (next) => renameDocument(doc.id, next), // return a promise to show saving; reject to roll back
-});
+})
 ```
 
 ## Props

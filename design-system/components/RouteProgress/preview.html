@@ -70,7 +70,7 @@
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
-      .ax-link[aria-current="page"] {
+      .ax-link[aria-current='page'] {
         background: var(--hover);
         color: var(--ink);
         font-weight: 500;
@@ -113,116 +113,116 @@
         h = React.createElement,
         useState = React.useState,
         useRef = React.useRef,
-        useEffect = React.useEffect;
+        useEffect = React.useEffect
       var pages = {
-        roadmap: ["Roadmap", "page", "docs/roadmap.md", "What ships this quarter, and what waits."],
+        roadmap: ['Roadmap', 'page', 'docs/roadmap.md', 'What ships this quarter, and what waits.'],
         search: [
-          "Search",
-          "spec · draft",
-          "docs/specs/search.md",
-          "Full-text search across every document on the branch.",
+          'Search',
+          'spec · draft',
+          'docs/specs/search.md',
+          'Full-text search across every document on the branch.',
         ],
         pricing: [
-          "Seat-based pricing",
-          "decision · accepted",
-          "docs/decisions/seat-based-pricing.md",
-          "Plans are priced per seat, not per project.",
+          'Seat-based pricing',
+          'decision · accepted',
+          'docs/decisions/seat-based-pricing.md',
+          'Plans are priced per seat, not per project.',
         ],
         outage: [
-          "API outage",
-          "postmortem · draft",
-          "docs/postmortems/api-outage.md",
-          "What went wrong on 16 Sep 2026, and what changed after.",
+          'API outage',
+          'postmortem · draft',
+          'docs/postmortems/api-outage.md',
+          'What went wrong on 16 Sep 2026, and what changed after.',
         ],
-      };
+      }
       function Page(props) {
-        var p = pages[props.at];
+        var p = pages[props.at]
         return h(
-          "div",
-          { className: "ax-frame" },
-          h(A.RouteProgress, { pending: props.pending, position: "absolute" }),
+          'div',
+          { className: 'ax-frame' },
+          h(A.RouteProgress, { pending: props.pending, position: 'absolute' }),
           h(
-            "div",
-            { className: "ax-bar" },
-            "notdocs.dev/launch-desk/" + p[2].replace(/^docs\//, "").replace(/\.md$/, ""),
+            'div',
+            { className: 'ax-bar' },
+            'notdocs.dev/launch-desk/' + p[2].replace(/^docs\//, '').replace(/\.md$/, ''),
           ),
           h(
-            "div",
-            { className: "ax-body" },
+            'div',
+            { className: 'ax-body' },
             h(
-              "nav",
-              { className: "ax-nav", "aria-label": "Documents" },
+              'nav',
+              { className: 'ax-nav', 'aria-label': 'Documents' },
               Object.keys(pages).map(function (key) {
                 return h(
-                  "button",
+                  'button',
                   {
                     key: key,
-                    type: "button",
-                    className: "ax-link",
-                    "aria-current": key === props.at ? "page" : undefined,
+                    type: 'button',
+                    className: 'ax-link',
+                    'aria-current': key === props.at ? 'page' : undefined,
                     onClick: function () {
-                      if (props.go) props.go(key);
+                      if (props.go) props.go(key)
                     },
                   },
                   pages[key][0],
-                );
+                )
               }),
             ),
             h(
-              "div",
-              { className: "ax-page" + (props.pending ? " ax-pending" : "") },
-              h("h3", null, p[0]),
-              h("small", null, p[1]),
-              h("p", null, p[3]),
+              'div',
+              { className: 'ax-page' + (props.pending ? ' ax-pending' : '') },
+              h('h3', null, p[0]),
+              h('small', null, p[1]),
+              h('p', null, p[3]),
             ),
           ),
-        );
+        )
       }
       function Live() {
-        var a = useState("search"),
+        var a = useState('search'),
           at = a[0],
-          setAt = a[1];
+          setAt = a[1]
         var b = useState(false),
           pending = b[0],
-          setPending = b[1];
-        var timer = useRef(0);
+          setPending = b[1]
+        var timer = useRef(0)
         useEffect(function () {
           return function () {
-            clearTimeout(timer.current);
-          };
-        }, []);
+            clearTimeout(timer.current)
+          }
+        }, [])
         // A link press waits 1.6s for the "next page", the way a slow route would.
         function go(key) {
-          if (key === at) return;
-          clearTimeout(timer.current);
-          setPending(true);
+          if (key === at) return
+          clearTimeout(timer.current)
+          setPending(true)
           timer.current = setTimeout(function () {
-            setAt(key);
-            setPending(false);
-          }, 1600);
+            setAt(key)
+            setPending(false)
+          }, 1600)
         }
         return h(
-          "div",
-          { className: "ax-col" },
-          h("span", { className: "ax-label" }, "Pick a document, or hold the bar"),
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'Pick a document, or hold the bar'),
           h(Page, { at: at, pending: pending, go: go }),
           h(
-            "div",
-            { className: "ax-actions" },
+            'div',
+            { className: 'ax-actions' },
             h(
               A.Button,
               {
-                size: "xs",
-                variant: "secondary",
+                size: 'xs',
+                variant: 'secondary',
                 onClick: function () {
-                  clearTimeout(timer.current);
-                  setPending(!pending);
+                  clearTimeout(timer.current)
+                  setPending(!pending)
                 },
               },
-              pending ? "Finish loading" : "Start loading",
+              pending ? 'Finish loading' : 'Start loading',
             ),
           ),
-        );
+        )
       }
       function Demo() {
         return h(
@@ -230,14 +230,14 @@
           null,
           h(Live),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Pending · resting"),
-            h(Page, { at: "pricing", pending: true }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Pending · resting'),
+            h(Page, { at: 'pricing', pending: true }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

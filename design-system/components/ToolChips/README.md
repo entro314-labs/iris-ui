@@ -11,36 +11,36 @@ An agent run summarised as compact rows: tool calls with inline chips (thinking,
 ## Usage
 
 ```js
-const { ToolChips } = window.Iris;
+const { ToolChips } = window.Iris
 
 h(ToolChips, {
-  labels: { header: "3 tool calls, 1 message", more: "+1 more" },
+  labels: { header: '3 tool calls, 1 message', more: '+1 more' },
   steps: [
     {
-      icon: "write",
-      label: "Write 48 lines",
-      chip: "rotateKey.ts",
+      icon: 'write',
+      label: 'Write 48 lines',
+      chip: 'rotateKey.ts',
       mono: true,
       detailMono: true,
-      detail: [{ text: '+ await keys.revoke(key.id, { after: "24h" })', tone: "add" }],
+      detail: [{ text: '+ await keys.revoke(key.id, { after: "24h" })', tone: 'add' }],
     },
     {
-      icon: "run",
-      label: "Run tests",
-      chip: "npm test",
+      icon: 'run',
+      label: 'Run tests',
+      chip: 'npm test',
       mono: true,
       detailMono: true,
-      detail: [{ text: "34 checks passed" }],
+      detail: [{ text: '34 checks passed' }],
     },
   ],
-  diffs: [{ file: "rotateKey.ts", add: 2, del: 1 }],
+  diffs: [{ file: 'rotateKey.ts', add: 2, del: 1 }],
   diffLines: {
-    "rotateKey.ts": [
-      { text: 'after: "1h"', tone: "del" },
-      { text: 'after: "24h"', tone: "add" },
+    'rotateKey.ts': [
+      { text: 'after: "1h"', tone: 'del' },
+      { text: 'after: "24h"', tone: 'add' },
     ],
   },
-});
+})
 ```
 
 ## Props

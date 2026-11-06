@@ -1,26 +1,32 @@
-"use client";
+'use client'
 
-import { useState, type CSSProperties } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
-import { Avatar } from "@/registry/components/avatar/avatar";
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { Variants } from 'motion/react'
+import { useState } from 'react'
+import type { CSSProperties } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+import { Avatar } from '@/registry/components/avatar/avatar'
 
 export interface AvatarGroupMember {
-  name: string;
-  src?: string;
-  status?: "online" | "offline";
+  name: string
+  src?: string
+  status?: 'online' | 'offline'
   /** An agent rather than a person: shown square, and named "· agent" in its label and tip. */
-  agent?: boolean;
+  agent?: boolean
 }
 export interface AvatarGroupProps {
-  members: AvatarGroupMember[];
-  max?: number;
-  size?: "sm" | "md" | "lg";
-  label?: string;
+  members: AvatarGroupMember[]
+  max?: number
+  size?: 'sm' | 'md' | 'lg'
+  label?: string
 }
 
-/** The overflow count rolls the way it moved: more people rise in from below, fewer drop in from above. */
+/**
+ * The overflow count rolls the way it moved: more people rise in from below, fewer drop in from
+ * above.
+ */
 const rise: Variants = {
   hidden: (direction: number) => ({
     opacity: 0,
@@ -30,7 +36,7 @@ const rise: Variants = {
   shown: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
     transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
   },
   gone: (direction: number) => ({
@@ -39,48 +45,76 @@ const rise: Variants = {
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
   }),
-};
+}
 // Same keys as `rise` so the settled style is identical whichever branch renders on the server.
 const fade: Variants = {
-  hidden: { opacity: 0, y: 0, filter: "blur(0px)" },
-  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
-  gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
-};
+  hidden: { opacity: 0, y: 0, filter: 'blur(0px)' },
+  shown: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
+  gone: {
+    opacity: 0,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
+}
 // A person joining or leaving opens or closes their slot, so the rest of the stack slides instead of jumping.
 const slot = {
   initial: { width: 0, opacity: 0, scale: 0.9 },
-  animate: { width: "auto", opacity: 1, scale: 1 },
+  animate: { width: 'auto', opacity: 1, scale: 1 },
   exit: { width: 0, opacity: 0, scale: 0.9 },
-};
+}
 
-const stackSizes = { sm: "[--avatar-size:28px]", md: "[--avatar-size:36px]", lg: "[--avatar-size:48px]" } as const;
-const chipSizes = { sm: "size-7 text-[10px]/[inherit]", md: "size-9", lg: "size-12 text-sm/[inherit]" } as const;
+const stackSizes = {
+  sm: '[--avatar-size:28px]',
+  md: '[--avatar-size:36px]',
+  lg: '[--avatar-size:48px]',
+} as const
+const chipSizes = {
+  sm: 'size-7 text-[10px]/[inherit]',
+  md: 'size-9',
+  lg: 'size-12 text-sm/[inherit]',
+} as const
 /* One wrapper per person carries every hover move as a single translate, so the stack never changes size. Pointing at the stack loosens
    its overlap from the center; the person under the pointer lifts with a crisp ring and names themselves, and their neighbors ease aside.
    Reduced motion keeps the stack still; the ring and name still answer the pointer. */
 const lift =
-  "relative -ml-1.5 inline-flex rounded-full [--aside:0px] [--fan:0px] [--rise:0px] [transform:translate(calc(var(--fan)_+_var(--aside)),var(--rise))] group-hover/stack:[--fan:calc((var(--index)_-_(var(--count)_-_1)_/_2)_*_4px)] group-hover/slot:[--rise:-2px] [@media(hover:hover)]:[[data-slot]:hover~[data-slot]_&]:[--aside:3px] [@media(hover:hover)]:[[data-slot]:has(~[data-slot]:hover)_&]:[--aside:-3px] motion-reduce:transform-none! motion-reduce:transition-none";
+  'relative -ml-1.5 inline-flex rounded-full [--aside:0px] [--fan:0px] [--rise:0px] [transform:translate(calc(var(--fan)_+_var(--aside)),var(--rise))] group-hover/stack:[--fan:calc((var(--index)_-_(var(--count)_-_1)_/_2)_*_4px)] group-hover/slot:[--rise:-2px] [@media(hover:hover)]:[[data-slot]:hover~[data-slot]_&]:[--aside:3px] [@media(hover:hover)]:[[data-slot]:has(~[data-slot]:hover)_&]:[--aside:-3px] motion-reduce:transform-none! motion-reduce:transition-none'
 const ring =
-  "border-2 border-surface shadow-[0_0_0_1px_var(--line)] transition-shadow duration-fast ease-standard group-hover/slot:shadow-[0_0_0_1px_var(--line-strong)]";
+  'border-2 border-surface shadow-[0_0_0_1px_var(--line)] transition-shadow duration-fast ease-standard group-hover/slot:shadow-[0_0_0_1px_var(--line-strong)]'
 /* The name floats above the stack, outside the layout, so showing it never moves anything. */
 const tip =
-  "pointer-events-none absolute bottom-[calc(100%_+_8px)] left-1/2 z-2 rounded-full bg-ink px-2 py-1 text-xs leading-body font-medium whitespace-nowrap text-page opacity-0 [transform:translate(-50%,3px)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/slot:[transform:translate(-50%,0)] group-hover/slot:opacity-100 group-hover/slot:delay-60 motion-reduce:[transform:translate(-50%,0)] motion-reduce:transition-none";
+  'pointer-events-none absolute bottom-[calc(100%_+_8px)] left-1/2 z-2 rounded-full bg-ink px-2 py-1 text-xs leading-body font-medium whitespace-nowrap text-page opacity-0 [transform:translate(-50%,3px)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/slot:[transform:translate(-50%,0)] group-hover/slot:opacity-100 group-hover/slot:delay-60 motion-reduce:[transform:translate(-50%,0)] motion-reduce:transition-none'
 /* Each slot is the avatar's visible width, so a slot that opens or closes moves the rest of the stack smoothly. */
-const slotClass = "group/slot relative inline-flex h-(--avatar-size) flex-none items-center hover:z-1";
+const slotClass =
+  'group/slot relative inline-flex h-(--avatar-size) flex-none items-center hover:z-1'
 
-export function AvatarGroup({ members, max = 4, size = "md", label = "Team members" }: AvatarGroupProps) {
-  const reduceMotion = !!useReducedMotion();
-  const visible = members.slice(0, Math.max(0, max));
-  const overflow = Math.max(0, members.length - visible.length);
-  const transition = reduceMotion ? { duration: 0 } : motionTokens.spring.morph;
-  const [count, setCount] = useState({ overflow, direction: 1 });
-  if (count.overflow !== overflow) setCount({ overflow, direction: overflow < count.overflow ? -1 : 1 });
+export function AvatarGroup({
+  members,
+  max = 4,
+  size = 'md',
+  label = 'Team members',
+}: AvatarGroupProps) {
+  const reduceMotion = !!useReducedMotion()
+  const visible = members.slice(0, Math.max(0, max))
+  const overflow = Math.max(0, members.length - visible.length)
+  const transition = reduceMotion ? { duration: 0 } : motionTokens.spring.morph
+  const [count, setCount] = useState({ overflow, direction: 1 })
+  if (count.overflow !== overflow)
+    setCount({ overflow, direction: overflow < count.overflow ? -1 : 1 })
   return (
     <div
-      className={cn("group/stack inline-flex h-(--avatar-size) items-center pl-1.5", stackSizes[size])}
+      className={cn(
+        'group/stack inline-flex h-(--avatar-size) items-center pl-1.5',
+        stackSizes[size],
+      )}
       role="group"
       aria-label={label}
-      style={{ "--count": visible.length + (overflow > 0 ? 1 : 0) } as CSSProperties}
+      style={{ '--count': visible.length + (overflow > 0 ? 1 : 0) } as CSSProperties}
     >
       <AnimatePresence initial={false}>
         {visible.map((member, index) => (
@@ -88,14 +122,14 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
             key={member.name}
             data-slot=""
             className={slotClass}
-            style={{ "--index": index } as CSSProperties}
+            style={{ '--index': index } as CSSProperties}
             {...slot}
             transition={transition}
           >
             <span
               className={cn(
                 lift,
-                "[transition:transform_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)]",
+                '[transition:transform_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)]',
               )}
             >
               <Avatar
@@ -117,7 +151,7 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
             key="overflow"
             data-slot=""
             className={slotClass}
-            style={{ "--index": visible.length } as CSSProperties}
+            style={{ '--index': visible.length } as CSSProperties}
             {...slot}
             transition={transition}
           >
@@ -125,7 +159,7 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
               className={cn(
                 lift,
                 ring,
-                "relative inline-grid place-items-center overflow-hidden bg-hover text-xs/[inherit] font-medium text-ink-2 tabular-nums",
+                'relative inline-grid place-items-center overflow-hidden bg-hover text-xs/[inherit] font-medium text-ink-2 tabular-nums',
                 chipSizes[size],
               )}
               role="img"
@@ -150,7 +184,7 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
         ) : null}
       </AnimatePresence>
     </div>
-  );
+  )
 }
 
-export default AvatarGroup;
+export default AvatarGroup

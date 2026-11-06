@@ -11,19 +11,19 @@ A deck of cards reviewed one at a time: throw the top card left or right, or use
 ## Usage
 
 ```js
-const { CardStack, Button } = window.Iris;
+const { CardStack, Button } = window.Iris
 
 h(CardStack, {
   items: firms,
   getKey: (firm) => firm.id,
   getLabel: (firm) => firm.name,
   renderCard: (firm) => h(FirmFace, { firm }),
-  label: "Firms for the seed raise",
-  labels: { left: "Pass", right: "Shortlist" },
-  outcomes: { left: "passed", right: "shortlisted" },
+  label: 'Firms for the seed raise',
+  labels: { left: 'Pass', right: 'Shortlist' },
+  outcomes: { left: 'passed', right: 'shortlisted' },
   onDecide: (firm, side) => save(firm.id, side),
-  renderEmpty: (reset) => h(Button, { onClick: reset }, "Start over"),
-});
+  renderEmpty: (reset) => h(Button, { onClick: reset }, 'Start over'),
+})
 ```
 
 ## Props

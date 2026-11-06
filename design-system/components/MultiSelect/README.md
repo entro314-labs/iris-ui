@@ -11,20 +11,20 @@ A dropdown that picks several values and shows them as chips with a rolling "+N"
 ## Usage
 
 ```js
-const { MultiSelect } = window.Iris;
+const { MultiSelect } = window.Iris
 function SessionChecks() {
-  const [value, setValue] = React.useState(["email", "phone"]);
+  const [value, setValue] = React.useState(['email', 'phone'])
   return h(MultiSelect, {
-    label: "Session checks",
+    label: 'Session checks',
     options: [
-      { value: "email", label: "Email" },
-      { value: "phone", label: "Phone" },
-      { value: "identity", label: "Identity" },
-      { value: "property", label: "Property link (rentals only)", disabled: true },
+      { value: 'email', label: 'Email' },
+      { value: 'phone', label: 'Phone' },
+      { value: 'identity', label: 'Identity' },
+      { value: 'property', label: 'Property link (rentals only)', disabled: true },
     ],
     value,
     onValueChange: setValue,
-  });
+  })
 }
 ```
 

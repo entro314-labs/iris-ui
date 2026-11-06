@@ -11,10 +11,10 @@ A time field that opens a scrolling list of times at a fixed minute step, in 12-
 ## Usage
 
 ```js
-const { TimePicker } = window.Iris;
+const { TimePicker } = window.Iris
 function LaterToday() {
-  const [time, setTime] = React.useState("18:00");
-  return h(TimePicker, { label: "Later today at", value: time, onChange: setTime, minuteStep: 15 });
+  const [time, setTime] = React.useState('18:00')
+  return h(TimePicker, { label: 'Later today at', value: time, onChange: setTime, minuteStep: 15 })
 }
 ```
 

@@ -42,46 +42,46 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Tones — neutral, green, orange, red, accent"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Tones — neutral, green, orange, red, accent'),
             h(
-              "div",
-              { className: "ax-row" },
-              h(A.ValuePill, null, "22 Oct"),
-              h(A.ValuePill, { tone: "green" }, "7-day restore"),
-              h(A.ValuePill, { tone: "orange" }, "18 h left"),
-              h(A.ValuePill, { tone: "red" }, "$15.99 overdue"),
-              h(A.ValuePill, { tone: "accent" }, "Ship plan"),
+              'div',
+              { className: 'ax-row' },
+              h(A.ValuePill, null, '22 Oct'),
+              h(A.ValuePill, { tone: 'green' }, '7-day restore'),
+              h(A.ValuePill, { tone: 'orange' }, '18 h left'),
+              h(A.ValuePill, { tone: 'red' }, '$15.99 overdue'),
+              h(A.ValuePill, { tone: 'accent' }, 'Ship plan'),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Inline in running text"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Inline in running text'),
             h(
-              "p",
-              { className: "ax-prose" },
-              "Renewal is due on ",
-              h(A.ValuePill, null, "3 Nov"),
-              " for the ",
-              h(A.ValuePill, { tone: "accent" }, "Ship plan"),
-              ". Storage is at ",
-              h(A.ValuePill, { tone: "green" }, "4.2 GiB"),
-              " of 10 GiB, with ",
-              h(A.ValuePill, { tone: "red" }, "$15.99"),
-              " still unpaid.",
+              'p',
+              { className: 'ax-prose' },
+              'Renewal is due on ',
+              h(A.ValuePill, null, '3 Nov'),
+              ' for the ',
+              h(A.ValuePill, { tone: 'accent' }, 'Ship plan'),
+              '. Storage is at ',
+              h(A.ValuePill, { tone: 'green' }, '4.2 GiB'),
+              ' of 10 GiB, with ',
+              h(A.ValuePill, { tone: 'red' }, '$15.99'),
+              ' still unpaid.',
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

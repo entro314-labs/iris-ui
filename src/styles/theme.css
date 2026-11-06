@@ -123,7 +123,7 @@
 }
 
 /* component keyframes, one section per component */
-@import "./animations.css";
+@import './animations.css';
 
 /* ── base ─────────────────────────────────────────────── */
 
@@ -150,7 +150,7 @@ body {
   background-color: var(--page);
   color: var(--ink);
   font-family: var(--font-body);
-  font-feature-settings: "cv11", "ss01";
+  font-feature-settings: 'cv11', 'ss01';
   font-size: 14px;
   letter-spacing: -0.01em;
   line-height: 1.5;
@@ -192,7 +192,7 @@ a {
 /* Tailwind v4 resets buttons to cursor:default — anything
  * clickable must invite the click */
 button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]),
+[role='button']:not([aria-disabled='true']),
 label:has(input),
 a {
   cursor: pointer;

@@ -12,17 +12,17 @@ A hairline between two pieces of content, horizontal or vertical, in three tones
 ## Usage
 
 ```js
-const { Divider } = window.Iris;
+const { Divider } = window.Iris
 
-h(Divider, { label: "or" });
-h(Divider, { label: "Today", align: "start", tone: "soft" });
+h(Divider, { label: 'or' })
+h(Divider, { label: 'Today', align: 'start', tone: 'soft' })
 h(
-  "div",
-  { style: { display: "flex", gap: 12 } },
-  h("span", null, "CapyDB"),
+  'div',
+  { style: { display: 'flex', gap: 12 } },
+  h('span', null, 'CapyDB'),
   h(Divider, { vertical: true }),
-  h("span", null, "EU North"),
-);
+  h('span', null, 'EU North'),
+)
 ```
 
 ## Props

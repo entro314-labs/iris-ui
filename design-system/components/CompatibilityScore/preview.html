@@ -29,56 +29,80 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var factors = [
-        { id: "lifestyle", label: "Lifestyle", weight: 25, score: 88, detail: "Both early risers, both cook at home" },
-        { id: "personality", label: "Personality", weight: 25, score: 76, detail: "INFJ and ENFP" },
-        { id: "budget", label: "Budget", weight: 20, score: 90, detail: "€400–500/month and €420–550/month" },
-        { id: "location", label: "Location", weight: 15, score: 80, detail: "Both look in Pangrati and Koukaki" },
-        { id: "preferences", label: "Preferences", weight: 15, score: 87, detail: "Non-smokers, no pets" },
-      ];
+        {
+          id: 'lifestyle',
+          label: 'Lifestyle',
+          weight: 25,
+          score: 88,
+          detail: 'Both early risers, both cook at home',
+        },
+        { id: 'personality', label: 'Personality', weight: 25, score: 76, detail: 'INFJ and ENFP' },
+        {
+          id: 'budget',
+          label: 'Budget',
+          weight: 20,
+          score: 90,
+          detail: '€400–500/month and €420–550/month',
+        },
+        {
+          id: 'location',
+          label: 'Location',
+          weight: 15,
+          score: 80,
+          detail: 'Both look in Pangrati and Koukaki',
+        },
+        {
+          id: 'preferences',
+          label: 'Preferences',
+          weight: 15,
+          score: 87,
+          detail: 'Non-smokers, no pets',
+        },
+      ]
       var profiles = [
         {
-          name: "Dafni Rokka",
-          detail: "Student, Patras",
-          traits: ["INFJ", "Early riser", "Quiet after 22:00", "Non-smoker", "Cooks at home"],
+          name: 'Dafni Rokka',
+          detail: 'Student, Patras',
+          traits: ['INFJ', 'Early riser', 'Quiet after 22:00', 'Non-smoker', 'Cooks at home'],
         },
         {
-          name: "Ana Ferreira",
-          detail: "Relocating engineer, Lisbon",
-          traits: ["ENFP", "Early riser", "Works from home", "Non-smoker", "Cooks at home"],
+          name: 'Ana Ferreira',
+          detail: 'Relocating engineer, Lisbon',
+          traits: ['ENFP', 'Early riser', 'Works from home', 'Non-smoker', 'Cooks at home'],
         },
-      ];
+      ]
       var pending = [
-        { id: "lifestyle", label: "Lifestyle", weight: 25, score: 70 },
-        { id: "personality", label: "Personality", weight: 25, score: 64 },
-        { id: "budget", label: "Budget", weight: 20, score: 85 },
-        { id: "location", label: "Location", weight: 15, score: 60 },
-        { id: "preferences", label: "Preferences", weight: 15, score: 82 },
-      ];
+        { id: 'lifestyle', label: 'Lifestyle', weight: 25, score: 70 },
+        { id: 'personality', label: 'Personality', weight: 25, score: 64 },
+        { id: 'budget', label: 'Budget', weight: 20, score: 85 },
+        { id: 'location', label: 'Location', weight: 15, score: 60 },
+        { id: 'preferences', label: 'Preferences', weight: 15, score: 82 },
+      ]
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col", style: { width: 560, maxWidth: "100%" } },
-            h("span", { className: "ax-label" }, "Two profiles · High"),
+            'div',
+            { className: 'ax-col', style: { width: 560, maxWidth: '100%' } },
+            h('span', { className: 'ax-label' }, 'Two profiles · High'),
             h(A.CompatibilityScore, {
               factors: factors,
               profiles: profiles,
-              label: "Match for Bright double room in Pangrati",
+              label: 'Match for Bright double room in Pangrati',
             }),
           ),
           h(
-            "div",
-            { className: "ax-col", style: { width: 300, maxWidth: "100%" } },
-            h("span", { className: "ax-label" }, "Narrow · Good"),
+            'div',
+            { className: 'ax-col', style: { width: 300, maxWidth: '100%' } },
+            h('span', { className: 'ax-label' }, 'Narrow · Good'),
             h(A.CompatibilityScore, { factors: pending }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

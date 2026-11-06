@@ -1,5 +1,7 @@
-"use client";
+'use client'
 
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { Transition } from 'motion/react'
 import {
   forwardRef,
   useCallback,
@@ -9,63 +11,74 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-} from "react";
-import type { CSSProperties, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
-import { cn } from "@/lib/utils";
-import { motionTokens } from "@/lib/motion-tokens";
+} from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactNode,
+} from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface RadioCardOption {
-  value: string;
-  label: ReactNode;
+  value: string
+  label: ReactNode
   /** One or two short lines under the label. */
-  description?: ReactNode;
-  /** A price, estimate, or other value. Sits at the end of a list row, or under the text in a grid card. */
-  meta?: ReactNode;
+  description?: ReactNode
+  /**
+   * A price, estimate, or other value. Sits at the end of a list row, or under the text in a grid
+   * card.
+   */
+  meta?: ReactNode
   /** Plain decorative icon beside the label. */
-  icon?: ReactNode;
-  disabled?: boolean;
+  icon?: ReactNode
+  disabled?: boolean
   /** Short reason shown in place of the description when the option is disabled. */
-  disabledReason?: ReactNode;
+  disabledReason?: ReactNode
 }
 
 /**
- * Selectable option cards for choices that need more than a label: plans, shipping speeds, regions. One selection ring
- * glides from card to card on a spring, so the eye follows the change. Behaves as a native radio group: one tab stop,
- * arrow keys move and select, and a hidden input carries the value in forms.
+ * Selectable option cards for choices that need more than a label: plans, shipping speeds, regions.
+ * One selection ring glides from card to card on a spring, so the eye follows the change. Behaves
+ * as a native radio group: one tab stop, arrow keys move and select, and a hidden input carries the
+ * value in forms.
  */
-export interface RadioCardsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
-  options: RadioCardOption[];
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (value: string) => void;
+export interface RadioCardsProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'onChange' | 'defaultValue'
+> {
+  options: RadioCardOption[]
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (value: string) => void
   /** "grid" places cards in responsive columns; "list" stacks full width rows. */
-  layout?: "grid" | "list";
+  layout?: 'grid' | 'list'
   /** Narrowest a grid column may get before the grid drops a column, in px. */
-  minColumnWidth?: number;
+  minColumnWidth?: number
   /** Form field name. Renders a hidden input with the selected value. */
-  name?: string;
-  required?: boolean;
-  disabled?: boolean;
+  name?: string
+  required?: boolean
+  disabled?: boolean
 }
 
-type Bezier = [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as Bezier;
+type Bezier = [number, number, number, number]
+const standard = [...motionTokens.ease.standard] as Bezier
 const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
-};
-const GLIDE = physical(0.42, 0);
+  const root = (2 * Math.PI) / (visualDuration * 1.2)
+  return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
+}
+const GLIDE = physical(0.42, 0)
 
-const subscribe = () => () => {};
+const subscribe = () => () => {}
 function useReducedFlag() {
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
-  );
-  return !!useReducedMotion() && hydrated;
+  )
+  return !!useReducedMotion() && hydrated
 }
 
 export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function RadioCards(
@@ -74,7 +87,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
     value,
     defaultValue = null,
     onValueChange,
-    layout = "grid",
+    layout = 'grid',
     minColumnWidth = 180,
     name,
     required,
@@ -85,114 +98,120 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
   },
   forwardedRef,
 ) {
-  const reduced = useReducedFlag();
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const rootRef = useRef<HTMLDivElement>(null);
-  useImperativeHandle(forwardedRef, () => rootRef.current as HTMLDivElement);
-  const [internal, setInternal] = useState<string | null>(defaultValue);
-  const selected = value !== undefined ? value : internal;
-  const selectedIndex = options.findIndex((option) => option.value === selected);
-  const usable = (option: RadioCardOption) => !disabled && !option.disabled;
-  const tabStop = selectedIndex >= 0 && usable(options[selectedIndex]) ? selectedIndex : options.findIndex(usable);
+  const reduced = useReducedFlag()
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const rootRef = useRef<HTMLDivElement>(null)
+  useImperativeHandle(forwardedRef, () => rootRef.current!)
+  const [internal, setInternal] = useState<string | null>(defaultValue)
+  const selected = value !== undefined ? value : internal
+  const selectedIndex = options.findIndex((option) => option.value === selected)
+  const usable = (option: RadioCardOption) => !disabled && !option.disabled
+  const tabStop =
+    selectedIndex !== -1 && usable(options[selectedIndex])
+      ? selectedIndex
+      : options.findIndex(usable)
 
   const select = (next: string) => {
-    if (next === selected) return;
-    if (value === undefined) setInternal(next);
-    onValueChange?.(next);
-  };
+    if (next === selected) return
+    if (value === undefined) setInternal(next)
+    onValueChange?.(next)
+  }
 
   /* The ring: one element that springs to the selected card's box. At rest it follows layout changes exactly. */
   const x = useMotionValue(0),
     y = useMotionValue(0),
     w = useMotionValue(0),
     h = useMotionValue(0),
-    o = useMotionValue(0);
-  const placed = useRef(false);
+    o = useMotionValue(0)
+  const placed = useRef(false)
   const place = useCallback(
     (spring: boolean) => {
       const node =
-        selectedIndex < 0 ? null : rootRef.current?.querySelector<HTMLElement>(`[data-card="${selectedIndex}"]`);
+        selectedIndex === -1
+          ? null
+          : rootRef.current?.querySelector<HTMLElement>(`[data-card="${selectedIndex}"]`)
       if (!node) {
-        o.set(0);
-        placed.current = false;
-        return;
+        o.set(0)
+        placed.current = false
+        return
       }
       const box: [number, number, number, number] = [
         node.offsetLeft,
         node.offsetTop,
         node.offsetWidth,
         node.offsetHeight,
-      ];
+      ]
       if (!spring || !placed.current || reduced) {
-        x.jump(box[0]);
-        y.jump(box[1]);
-        w.jump(box[2]);
-        h.jump(box[3]);
+        x.jump(box[0])
+        y.jump(box[1])
+        w.jump(box[2])
+        h.jump(box[3])
         if (!placed.current && !reduced && spring) {
-          o.jump(0);
-          animate(o, 1, { duration: motionTokens.duration.fast, ease: standard });
-        } else o.jump(1);
-        placed.current = true;
-        return;
+          o.jump(0)
+          animate(o, 1, { duration: motionTokens.duration.fast, ease: standard })
+        } else o.jump(1)
+        placed.current = true
+        return
       }
-      animate(x, box[0], GLIDE);
-      animate(y, box[1], GLIDE);
-      animate(w, box[2], GLIDE);
-      animate(h, box[3], GLIDE);
-      o.set(1);
+      animate(x, box[0], GLIDE)
+      animate(y, box[1], GLIDE)
+      animate(w, box[2], GLIDE)
+      animate(h, box[3], GLIDE)
+      o.set(1)
     },
     [h, o, reduced, selectedIndex, w, x, y],
-  );
+  )
 
-  const placeRef = useRef(place);
+  const placeRef = useRef(place)
   useLayoutEffect(() => {
-    placeRef.current = place;
-    place(true);
-  }, [place]);
+    placeRef.current = place
+    place(true)
+  }, [place])
   // A resize only snaps the ring to the new layout; it never replays the glide.
   useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => placeRef.current(false));
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, []);
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => placeRef.current(false))
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
 
-  const cards = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-card]") ?? []);
+  const cards = () =>
+    Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? [])
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>, index: number) => {
     const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
         ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
           ? -1
-          : 0;
-    if (event.key === " " || event.key === "Enter") {
-      event.preventDefault();
-      if (usable(options[index])) select(options[index].value);
-      return;
+          : 0
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault()
+      if (usable(options[index])) select(options[index].value)
+      return
     }
-    if (!step && event.key !== "Home" && event.key !== "End") return;
-    event.preventDefault();
-    const count = options.length;
+    if (!step && event.key !== 'Home' && event.key !== 'End') return
+    event.preventDefault()
+    const count = options.length
     const rtl =
       step &&
-      (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
-      getComputedStyle(event.currentTarget).direction === "rtl"
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+      getComputedStyle(event.currentTarget).direction === 'rtl'
         ? -1
-        : 1;
-    let at = event.key === "Home" ? -1 : event.key === "End" ? count : index;
-    const dir = event.key === "Home" ? 1 : event.key === "End" ? -1 : step * rtl;
+        : 1
+    let at = event.key === 'Home' ? -1 : event.key === 'End' ? count : index
+    const dir = event.key === 'Home' ? 1 : event.key === 'End' ? -1 : step * rtl
     for (let tries = 0; tries < count; tries++) {
-      at = (at + dir + count) % count;
+      at = (at + dir + count) % count
       if (usable(options[at])) {
-        cards()[at]?.focus();
-        select(options[at].value);
-        return;
+        cards()[at]?.focus()
+        select(options[at].value)
+        return
       }
     }
-  };
+  }
 
-  const grid = layout === "grid";
+  const grid = layout === 'grid'
   return (
     <div
       ref={rootRef}
@@ -200,14 +219,14 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
       aria-disabled={disabled || undefined}
       aria-required={required || undefined}
       className={cn(
-        "relative grid gap-[10px] font-body text-sm leading-body tracking-body text-ink [&_*]:box-border",
+        'relative grid gap-[10px] font-body text-sm leading-body tracking-body text-ink [&_*]:box-border',
         grid
-          ? "grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-column,180px)),1fr))]"
-          : "grid-cols-[minmax(0,1fr)] gap-2",
+          ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-column,180px)),1fr))]'
+          : 'grid-cols-[minmax(0,1fr)] gap-2',
         className,
       )}
       data-layout={layout}
-      style={{ "--min-column": `${minColumnWidth}px`, ...style } as CSSProperties}
+      style={{ '--min-column': `${minColumnWidth}px`, ...style } as CSSProperties}
       {...rest}
     >
       {/* The one moving part: a ring that springs from card to card. It sits over the card border so the card itself never changes size. */}
@@ -218,10 +237,11 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
       />
       {options.map((option, index) => {
         const checked = index === selectedIndex,
-          off = !usable(option);
+          off = !usable(option)
         const labelId = `${uid}-${index}-label`,
-          descriptionId = `${uid}-${index}-description`;
-        const description = off && option.disabledReason ? option.disabledReason : option.description;
+          descriptionId = `${uid}-${index}-description`
+        const description =
+          off && option.disabledReason ? option.disabledReason : option.description
         // A card holds a label, description, price and icon, which a native radio input cannot contain; the role and keys follow the radio pattern.
         return (
           <div
@@ -229,15 +249,15 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
             role="radio"
             data-card={index}
             className={cn(
-              "relative grid min-w-0 cursor-pointer items-start gap-x-3 gap-y-1 rounded-[20px] border border-line bg-surface px-4 py-[14px] select-none [-webkit-tap-highlight-color:transparent] transition-[background-color,border-color] duration-fast ease-standard motion-reduce:transition-none",
+              'relative grid min-w-0 cursor-pointer items-start gap-x-3 gap-y-1 rounded-[20px] border border-line bg-surface px-4 py-[14px] transition-[background-color,border-color] duration-fast ease-standard select-none [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
               // The body row takes any spare height, so prices sit on one baseline across a row even when a description wraps.
               grid
                 ? "grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] [grid-template-areas:'body_indicator'_'meta_meta']"
                 : "grid-cols-[auto_minmax(0,1fr)_auto] items-center py-[13px] pr-4 pl-[14px] [grid-template-areas:'indicator_body_meta']",
-              checked && "bg-[color-mix(in_oklab,var(--control-on)_4%,var(--surface))]",
-              !checked && !off && "hover:border-line-strong active:bg-hover",
-              !checked && "focus-visible:border-line-strong focus-visible:bg-hover",
-              off && "cursor-not-allowed bg-hover",
+              checked && 'bg-[color-mix(in_oklab,var(--control-on)_4%,var(--surface))]',
+              !checked && !off && 'hover:border-line-strong active:bg-hover',
+              !checked && 'focus-visible:border-line-strong focus-visible:bg-hover',
+              off && 'cursor-not-allowed bg-hover',
             )}
             aria-checked={checked}
             aria-disabled={off || undefined}
@@ -246,16 +266,16 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
             tabIndex={index === tabStop ? 0 : -1}
             data-checked={checked || undefined}
             onClick={() => {
-              if (!off) select(option.value);
+              if (!off) select(option.value)
             }}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
             <span
               className={cn(
-                "grid size-[18px] flex-none place-items-center rounded-full border-[1.5px] border-line-strong transition-[border-color,background-color] duration-fast ease-standard [grid-area:indicator] motion-reduce:transition-none",
-                grid && "mt-px",
-                checked && "border-control-on bg-control-on",
-                off && "border-line",
+                'grid size-[18px] flex-none place-items-center rounded-full border-[1.5px] border-line-strong transition-[border-color,background-color] duration-fast ease-standard [grid-area:indicator] motion-reduce:transition-none',
+                grid && 'mt-px',
+                checked && 'border-control-on bg-control-on',
+                off && 'border-line',
               )}
               aria-hidden="true"
             >
@@ -267,12 +287,15 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
               />
             </span>
             <span className="grid min-w-0 gap-0.5 [grid-area:body]">
-              <span id={labelId} className={cn("flex min-w-0 items-center gap-2 font-medium", off && "text-ink-3")}>
+              <span
+                id={labelId}
+                className={cn('flex min-w-0 items-center gap-2 font-medium', off && 'text-ink-3')}
+              >
                 {option.icon && (
                   <span
                     className={cn(
-                      "grid size-[18px] flex-none place-items-center text-ink-2 [&>svg]:size-[18px]",
-                      checked && "text-ink",
+                      'grid size-[18px] flex-none place-items-center text-ink-2 [&>svg]:size-[18px]',
+                      checked && 'text-ink',
                     )}
                   >
                     {option.icon}
@@ -289,20 +312,20 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
             {option.meta && (
               <span
                 className={cn(
-                  "text-ink tabular-nums whitespace-nowrap [grid-area:meta]",
-                  grid ? "mt-[10px] text-lg leading-body" : "font-medium",
-                  off && "text-ink-3",
+                  'whitespace-nowrap text-ink tabular-nums [grid-area:meta]',
+                  grid ? 'mt-[10px] text-lg leading-body' : 'font-medium',
+                  off && 'text-ink-3',
                 )}
               >
                 {option.meta}
               </span>
             )}
           </div>
-        );
+        )
       })}
-      {name && <input type="hidden" name={name} value={selected ?? ""} required={required} />}
+      {name && <input type="hidden" name={name} value={selected ?? ''} required={required} />}
     </div>
-  );
-});
+  )
+})
 
-export default RadioCards;
+export default RadioCards

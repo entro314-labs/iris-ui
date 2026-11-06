@@ -12,14 +12,14 @@ A framed capture of an agent's live screen that opens into a full-page viewer wh
 ## Usage
 
 ```js
-const { AgentScreen } = window.Iris;
+const { AgentScreen } = window.Iris
 
 h(AgentScreen, {
-  agentName: "docs-bot",
-  streamSrc: "/streams/docs-bot.webp", // image or video URL
-});
+  agentName: 'docs-bot',
+  streamSrc: '/streams/docs-bot.webp', // image or video URL
+})
 
-h(AgentScreen, { agentName: "docs-bot", variant: "Loading" });
+h(AgentScreen, { agentName: 'docs-bot', variant: 'Loading' })
 ```
 
 ## Props

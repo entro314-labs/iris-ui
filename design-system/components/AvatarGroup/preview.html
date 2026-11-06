@@ -30,53 +30,53 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var team = [
-        { name: "Katerina Vlachou", status: "online" },
-        { name: "Stelios Antoniou" },
-        { name: "Nefeli Kontou", status: "online" },
-        { name: "Tomasz Wrona" },
-        { name: "Clara Weiss" },
-        { name: "Noor Haddad" },
-        { name: "Henrik Aas" },
-      ];
+        { name: 'Katerina Vlachou', status: 'online' },
+        { name: 'Stelios Antoniou' },
+        { name: 'Nefeli Kontou', status: 'online' },
+        { name: 'Tomasz Wrona' },
+        { name: 'Clara Weiss' },
+        { name: 'Noor Haddad' },
+        { name: 'Henrik Aas' },
+      ]
       var editors = [
-        { name: "Stelios Antoniou", status: "online" },
-        { name: "claude-code@agent", agent: true },
-        { name: "Tomasz Wrona" },
-        { name: "docs-bot@agent", agent: true },
-      ];
+        { name: 'Stelios Antoniou', status: 'online' },
+        { name: 'claude-code@agent', agent: true },
+        { name: 'Tomasz Wrona' },
+        { name: 'docs-bot@agent', agent: true },
+      ]
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Default — 4 visible, rest folded"),
-            h(A.AvatarGroup, { members: team, label: "North ridge team" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Default — 4 visible, rest folded'),
+            h(A.AvatarGroup, { members: team, label: 'North ridge team' }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Small, max 3"),
-            h(A.AvatarGroup, { members: team, max: 3, size: "sm", label: "Watchers" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Small, max 3'),
+            h(A.AvatarGroup, { members: team, max: 3, size: 'sm', label: 'Watchers' }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Large, all shown"),
-            h(A.AvatarGroup, { members: team.slice(0, 3), size: "lg", label: "Expedition leads" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Large, all shown'),
+            h(A.AvatarGroup, { members: team.slice(0, 3), size: 'lg', label: 'Expedition leads' }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "With agents — square, named as agents"),
-            h(A.AvatarGroup, { members: editors, label: "Editing Search spec" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'With agents — square, named as agents'),
+            h(A.AvatarGroup, { members: editors, label: 'Editing Search spec' }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

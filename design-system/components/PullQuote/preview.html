@@ -43,25 +43,26 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         return h(
-          "div",
-          { className: "ax-col" },
-          h("span", { className: "ax-label" }, "With a source link"),
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'With a source link'),
           h(
-            "div",
-            { className: "ax-panel ax-wide" },
+            'div',
+            { className: 'ax-panel ax-wide' },
             h(A.PullQuote, {
-              quote: "Our specs live next to the code they describe now, and the agents read the same files we do.",
-              authorName: "Katerina Vlachou",
-              authorTagline: "Product lead, notdocs",
-              url: "#",
+              quote:
+                'Our specs live next to the code they describe now, and the agents read the same files we do.',
+              authorName: 'Katerina Vlachou',
+              authorTagline: 'Product lead, notdocs',
+              url: '#',
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

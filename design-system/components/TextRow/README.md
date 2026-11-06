@@ -11,14 +11,14 @@ A label-left, value-right row with an optional quiet meta value, the basic build
 ## Usage
 
 ```js
-const { TextRow, StatusPill } = window.Iris;
+const { TextRow, StatusPill } = window.Iris
 
 h(
-  "div",
+  'div',
   null,
-  h(TextRow, { label: "Created in", value: "10.2 s", meta: "256 MB" }),
-  h(TextRow, { label: "Status", value: h(StatusPill, { tone: "green" }, "Ready") }),
-);
+  h(TextRow, { label: 'Created in', value: '10.2 s', meta: '256 MB' }),
+  h(TextRow, { label: 'Status', value: h(StatusPill, { tone: 'green' }, 'Ready') }),
+)
 ```
 
 ## Props

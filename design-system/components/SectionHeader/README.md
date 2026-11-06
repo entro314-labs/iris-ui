@@ -12,22 +12,22 @@ A heading unit: a small arc mark, an optional index and a sentence-case eyebrow 
 ## Usage
 
 ```js
-const { SectionHeader, StatusPill, Button } = window.Iris;
+const { SectionHeader, StatusPill, Button } = window.Iris
 
 h(SectionHeader, {
-  index: "01",
-  eyebrow: "Pricing",
-  title: "Plans from $3.99/mo, first month free",
-  description: "Vibe for a side project, Ship for production with 7-day point-in-time restore.",
-});
+  index: '01',
+  eyebrow: 'Pricing',
+  title: 'Plans from $3.99/mo, first month free',
+  description: 'Vibe for a side project, Ship for production with 7-day point-in-time restore.',
+})
 
 h(SectionHeader, {
-  level: "page",
-  eyebrow: "notdocs",
-  marker: h(StatusPill, { tone: "green" }, "Version 1.5.0"),
-  title: "Keep your docs where your code is",
-  actions: h(Button, { variant: "primary" }, "Start for free"),
-});
+  level: 'page',
+  eyebrow: 'notdocs',
+  marker: h(StatusPill, { tone: 'green' }, 'Version 1.5.0'),
+  title: 'Keep your docs where your code is',
+  actions: h(Button, { variant: 'primary' }, 'Start for free'),
+})
 ```
 
 ## Props

@@ -11,17 +11,17 @@ A soft inline pill that sets off a plain value (a date, amount, name or count) i
 ## Usage
 
 ```js
-const { ValuePill } = window.Iris;
+const { ValuePill } = window.Iris
 
 h(
-  "p",
+  'p',
   null,
-  "Renewal is due on ",
-  h(ValuePill, null, "3 Nov"),
-  ", with ",
-  h(ValuePill, { tone: "red" }, "$15.99"),
-  " still unpaid.",
-);
+  'Renewal is due on ',
+  h(ValuePill, null, '3 Nov'),
+  ', with ',
+  h(ValuePill, { tone: 'red' }, '$15.99'),
+  ' still unpaid.',
+)
 ```
 
 ## Props

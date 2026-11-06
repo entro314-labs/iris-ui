@@ -11,15 +11,15 @@ A Radix checkbox with an optional label and description, whose check morphs into
 ## Usage
 
 ```js
-const { Checkbox } = window.Iris;
+const { Checkbox } = window.Iris
 function Notify() {
-  const [on, setOn] = React.useState(true);
+  const [on, setOn] = React.useState(true)
   return h(Checkbox, {
-    label: "Email me when a backup fails",
-    description: "Sent to the owners of the organization.",
+    label: 'Email me when a backup fails',
+    description: 'Sent to the owners of the organization.',
     checked: on,
     onCheckedChange: setOn,
-  });
+  })
 }
 ```
 

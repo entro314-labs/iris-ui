@@ -11,18 +11,18 @@ A labelled multiline text field for notes, prompts and descriptions, with helper
 ## Usage
 
 ```js
-const { Textarea } = window.Iris;
-const MAX = 280;
+const { Textarea } = window.Iris
+const MAX = 280
 function PromptField() {
-  const [text, setText] = React.useState("");
+  const [text, setText] = React.useState('')
   return h(Textarea, {
-    label: "Brief",
+    label: 'Brief',
     rows: 4,
     maxLength: MAX,
     value: text,
     onChange: (e) => setText(e.target.value),
     description: `${MAX - text.length} characters left`,
-  });
+  })
 }
 ```
 

@@ -1,319 +1,339 @@
-"use client";
+'use client'
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type FocusEvent,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
-import Image, { type StaticImageData } from "next/image";
-import { AnimatePresence, motion, useAnimate, useReducedMotion, type Transition, type Variants } from "motion/react";
-import { ArrowRight, Bell, Check, ChevronDown } from "lucide-react";
-import { CopyButton } from "@/registry/components/copy-button/copy-button";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { ArrowRight, Bell, Check, ChevronDown } from 'lucide-react'
+import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react'
+import type { Transition, Variants } from 'motion/react'
+import Image from 'next/image'
+import type { StaticImageData } from 'next/image'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { FocusEvent, FormEvent, KeyboardEvent } from 'react'
 
-export type ChangelogKind = "new" | "improved" | "fixed";
-type Kind = ChangelogKind;
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+import { CopyButton } from '@/registry/components/copy-button/copy-button'
+
+export type ChangelogKind = 'new' | 'improved' | 'fixed'
+type Kind = ChangelogKind
 export type ChangelogMedia =
   | {
-      type: "photo";
-      src: StaticImageData | string;
-      alt: string;
-      caption: string;
-      /** Pixel size, needed when `src` is a URL rather than an imported image. */ width?: number;
-      height?: number;
+      type: 'photo'
+      src: StaticImageData | string
+      alt: string
+      caption: string
+      /** Pixel size, needed when `src` is a URL rather than an imported image. */ width?: number
+      height?: number
     }
-  | { type: "code"; file: string; code: string };
-type Media = ChangelogMedia;
-export type ChangelogEntry = {
-  id: string;
-  month: string;
-  date: string;
-  iso: string;
-  version: string;
-  kind: Kind;
-  title: string;
-  summary: string;
-  details: string[];
-  media?: Media;
-};
-export type ChangelogMonth = { key: string; label: string; short: string };
-type Entry = ChangelogEntry;
-type Month = ChangelogMonth;
+  | { type: 'code'; file: string; code: string }
+type Media = ChangelogMedia
+export interface ChangelogEntry {
+  id: string
+  month: string
+  date: string
+  iso: string
+  version: string
+  kind: Kind
+  title: string
+  summary: string
+  details: string[]
+  media?: Media
+}
+export interface ChangelogMonth {
+  key: string
+  label: string
+  short: string
+}
+type Entry = ChangelogEntry
+type Month = ChangelogMonth
 
-const kinds: { id: Kind; label: string }[] = [
-  { id: "new", label: "New" },
-  { id: "improved", label: "Improved" },
-  { id: "fixed", label: "Fixed" },
-];
+const kinds: Array<{ id: Kind; label: string }> = [
+  { id: 'new', label: 'New' },
+  { id: 'improved', label: 'Improved' },
+  { id: 'fixed', label: 'Fixed' },
+]
 
-/** Sample pictures are one flat inline SVG of panels in muted blue-grey, so the block installs without image files. */
+/**
+ * Sample pictures are one flat inline SVG of panels in muted blue-grey, so the block installs
+ * without image files.
+ */
 const art = {
   src: "data:image/svg+xml,%3Csvg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 750'%3E%3Crect width='1200' height='750' fill='%23e3e8f0'/%3E%3Crect x='80' y='80' width='300' height='590' rx='18' fill='%23cdd5e1'/%3E%3Crect x='420' y='80' width='700' height='270' rx='18' fill='%23d6dde8'/%3E%3Crect x='420' y='390' width='330' height='280' rx='18' fill='%23bcc7d6'/%3E%3Crect x='790' y='390' width='330' height='280' rx='18' fill='%23c6cfdc'/%3E%3C/svg%3E",
   width: 1200,
   height: 750,
-};
+}
 
 const exampleMonths: Month[] = [
-  { key: "2026-09", label: "September 2026", short: "Sep" },
-  { key: "2026-08", label: "August 2026", short: "Aug" },
-  { key: "2026-07", label: "July 2026", short: "Jul" },
-  { key: "2026-06", label: "June 2026", short: "Jun" },
-];
+  { key: '2026-09', label: 'September 2026', short: 'Sep' },
+  { key: '2026-08', label: 'August 2026', short: 'Aug' },
+  { key: '2026-07', label: 'July 2026', short: 'Jul' },
+  { key: '2026-06', label: 'June 2026', short: 'Jun' },
+]
 
 const envSnippet = `# Pooled, for the app
 DATABASE_URL="postgres://app:****@shop.capydb.example:6432/shop?sslmode=verify-full"
 
 # Direct, for migrations
-DIRECT_URL="postgres://app:****@shop.capydb.example:5432/shop?sslmode=verify-full"`;
+DIRECT_URL="postgres://app:****@shop.capydb.example:5432/shop?sslmode=verify-full"`
 
 const indexSnippet = `create index concurrently orders_customer_id_idx
-  on orders (customer_id);`;
+  on orders (customer_id);`
 
 const exampleEntries: Entry[] = [
   {
-    id: "postgres-18",
-    month: "2026-09",
-    date: "18 Sep",
-    iso: "2026-09-18",
-    version: "1.4.0",
-    kind: "new",
-    title: "Postgres 18, first class",
-    summary: "New projects can run Postgres 18 next to 16 and 17, which stays the default.",
+    id: 'postgres-18',
+    month: '2026-09',
+    date: '18 Sep',
+    iso: '2026-09-18',
+    version: '1.4.0',
+    kind: 'new',
+    title: 'Postgres 18, first class',
+    summary: 'New projects can run Postgres 18 next to 16 and 17, which stays the default.',
     details: [
-      "Pick 16, 17 or 18 when you create a project.",
-      "Postgres 19 is available in beta.",
-      "A preview database runs the same version as its project.",
+      'Pick 16, 17 or 18 when you create a project.',
+      'Postgres 19 is available in beta.',
+      'A preview database runs the same version as its project.',
     ],
     media: {
-      type: "photo",
+      type: 'photo',
       ...art,
-      alt: "Project settings with a Postgres version picker",
-      caption: "Choosing the Postgres version for a new project",
+      alt: 'Project settings with a Postgres version picker',
+      caption: 'Choosing the Postgres version for a new project',
     },
   },
   {
-    id: "pause-when-idle",
-    month: "2026-09",
-    date: "18 Sep",
-    iso: "2026-09-18",
-    version: "1.4.0",
-    kind: "improved",
-    title: "Pause when idle, and confirmation before destructive work",
-    summary: "A project pauses after 5 min without connections, and delete and restore ask before they start.",
+    id: 'pause-when-idle',
+    month: '2026-09',
+    date: '18 Sep',
+    iso: '2026-09-18',
+    version: '1.4.0',
+    kind: 'improved',
+    title: 'Pause when idle, and confirmation before destructive work',
+    summary:
+      'A project pauses after 5 min without connections, and delete and restore ask before they start.',
     details: [
-      "A paused project wakes on the next connection, in 308 ms at p50.",
-      "Delete and restore show what they will change and wait for your confirmation.",
+      'A paused project wakes on the next connection, in 308 ms at p50.',
+      'Delete and restore show what they will change and wait for your confirmation.',
     ],
   },
   {
-    id: "restore-labels",
-    month: "2026-09",
-    date: "9 Sep",
-    iso: "2026-09-09",
-    version: "1.3.2",
-    kind: "fixed",
-    title: "Restore points keep their label",
-    summary: "A restore point taken before a migration no longer loses its name once it is verified.",
+    id: 'restore-labels',
+    month: '2026-09',
+    date: '9 Sep',
+    iso: '2026-09-09',
+    version: '1.3.2',
+    kind: 'fixed',
+    title: 'Restore points keep their label',
+    summary:
+      'A restore point taken before a migration no longer loses its name once it is verified.',
     details: [
-      "Labels such as Restore point before migration 0042 now stay as written.",
-      "Affected restore points were renamed back on 9 Sep.",
+      'Labels such as Restore point before migration 0042 now stay as written.',
+      'Affected restore points were renamed back on 9 Sep.',
     ],
   },
   {
-    id: "rotate-credentials",
-    month: "2026-09",
-    date: "2 Sep",
-    iso: "2026-09-02",
-    version: "1.3.0",
-    kind: "new",
-    title: "Rotate credentials from the project page",
-    summary: "Issue a new password for a project and get fresh direct and pooled connection strings.",
+    id: 'rotate-credentials',
+    month: '2026-09',
+    date: '2 Sep',
+    iso: '2026-09-02',
+    version: '1.3.0',
+    kind: 'new',
+    title: 'Rotate credentials from the project page',
+    summary:
+      'Issue a new password for a project and get fresh direct and pooled connection strings.',
     details: [
-      "The project shows Rotating credentials until the new password is live.",
-      "Both connection strings verify the server certificate.",
+      'The project shows Rotating credentials until the new password is live.',
+      'Both connection strings verify the server certificate.',
     ],
-    media: { type: "code", file: ".env", code: envSnippet },
+    media: { type: 'code', file: '.env', code: envSnippet },
   },
   {
-    id: "verified-tls",
-    month: "2026-08",
-    date: "26 Aug",
-    iso: "2026-08-26",
-    version: "1.2.0",
-    kind: "new",
-    title: "Verified TLS, warm previews, and published benchmarks",
-    summary: "Connections verify the server certificate, previews start warm, and our benchmark numbers are public.",
-    details: ["Wake time is 308 ms at p50 and 358 ms at worst.", "2,301 transactions per second at 32 clients."],
+    id: 'verified-tls',
+    month: '2026-08',
+    date: '26 Aug',
+    iso: '2026-08-26',
+    version: '1.2.0',
+    kind: 'new',
+    title: 'Verified TLS, warm previews, and published benchmarks',
+    summary:
+      'Connections verify the server certificate, previews start warm, and our benchmark numbers are public.',
+    details: [
+      'Wake time is 308 ms at p50 and 358 ms at worst.',
+      '2,301 transactions per second at 32 clients.',
+    ],
     media: {
-      type: "photo",
+      type: 'photo',
       ...art,
-      alt: "Benchmark page with wake time and throughput panels",
-      caption: "The published benchmarks, measured in EU North",
+      alt: 'Benchmark page with wake time and throughput panels',
+      caption: 'The published benchmarks, measured in EU North',
     },
   },
   {
-    id: "warm-previews",
-    month: "2026-08",
-    date: "26 Aug",
-    iso: "2026-08-26",
-    version: "1.2.0",
-    kind: "improved",
-    title: "Previews are ready in seconds",
-    summary: "A 256 MB preview database is ready in 10.2 s, a 1 GB one in 15.6 s.",
+    id: 'warm-previews',
+    month: '2026-08',
+    date: '26 Aug',
+    iso: '2026-08-26',
+    version: '1.2.0',
+    kind: 'improved',
+    title: 'Previews are ready in seconds',
+    summary: 'A 256 MB preview database is ready in 10.2 s, a 1 GB one in 15.6 s.',
     details: [
-      "Pick Empty or Clone when you create a preview.",
-      "Each preview shows when it expires, such as Ready, expires in 18 h.",
+      'Pick Empty or Clone when you create a preview.',
+      'Each preview shows when it expires, such as Ready, expires in 18 h.',
     ],
   },
   {
-    id: "resume-first-query",
-    month: "2026-08",
-    date: "14 Aug",
-    iso: "2026-08-14",
-    version: "1.1.3",
-    kind: "fixed",
-    title: "Paused projects resume on the first query",
-    summary: "A query to a paused project no longer failed while its cell was resuming.",
+    id: 'resume-first-query',
+    month: '2026-08',
+    date: '14 Aug',
+    iso: '2026-08-14',
+    version: '1.1.3',
+    kind: 'fixed',
+    title: 'Paused projects resume on the first query',
+    summary: 'A query to a paused project no longer failed while its cell was resuming.',
     details: [
-      "The project shows Resuming until it accepts connections.",
-      "The first query waits for the wake instead of failing.",
+      'The project shows Resuming until it accepts connections.',
+      'The first query waits for the wake instead of failing.',
     ],
   },
   {
-    id: "verified-backups",
-    month: "2026-08",
-    date: "5 Aug",
-    iso: "2026-08-05",
-    version: "1.1.0",
-    kind: "improved",
-    title: "Every backup shows its verification",
-    summary: "The backups list says whether each nightly backup was verified.",
+    id: 'verified-backups',
+    month: '2026-08',
+    date: '5 Aug',
+    iso: '2026-08-05',
+    version: '1.1.0',
+    kind: 'improved',
+    title: 'Every backup shows its verification',
+    summary: 'The backups list says whether each nightly backup was verified.',
     details: [
-      "Backups read Verified, Verification pending, Verification failed or Not verified.",
-      "For example: Nightly, 02:00, 3.1 GiB, Completed, Verified.",
+      'Backups read Verified, Verification pending, Verification failed or Not verified.',
+      'For example: Nightly, 02:00, 3.1 GiB, Completed, Verified.',
     ],
   },
   {
-    id: "ephemeral",
-    month: "2026-07",
-    date: "22 Jul",
-    iso: "2026-07-22",
-    version: "1.0.0",
-    kind: "new",
-    title: "Ephemeral databases for coding agents",
-    summary: "An agent can create a database after one approval. Claim it within 72 h to keep it.",
-    details: ["Ephemeral databases run Postgres 18.", "An unclaimed database is deleted after 72 h."],
+    id: 'ephemeral',
+    month: '2026-07',
+    date: '22 Jul',
+    iso: '2026-07-22',
+    version: '1.0.0',
+    kind: 'new',
+    title: 'Ephemeral databases for coding agents',
+    summary: 'An agent can create a database after one approval. Claim it within 72 h to keep it.',
+    details: [
+      'Ephemeral databases run Postgres 18.',
+      'An unclaimed database is deleted after 72 h.',
+    ],
     media: {
-      type: "photo",
+      type: 'photo',
       ...art,
-      alt: "An ephemeral database card with a claim button",
-      caption: "ephemeral-7f3a91c2, with 72 h left to claim",
+      alt: 'An ephemeral database card with a claim button',
+      caption: 'ephemeral-7f3a91c2, with 72 h left to claim',
     },
   },
   {
-    id: "preview-storage",
-    month: "2026-07",
-    date: "10 Jul",
-    iso: "2026-07-10",
-    version: "0.9.1",
-    kind: "fixed",
-    title: "Previews no longer count against project storage",
+    id: 'preview-storage',
+    month: '2026-07',
+    date: '10 Jul',
+    iso: '2026-07-10',
+    version: '0.9.1',
+    kind: 'fixed',
+    title: 'Previews no longer count against project storage',
     summary: "A clone preview was added to its project's storage meter. Now it has its own.",
     details: [
-      "shop shows 4.2 GiB of 10 GiB, and pr-142 shows its 1.0 GiB separately.",
-      "Projects that showed as full were corrected on 10 Jul.",
+      'shop shows 4.2 GiB of 10 GiB, and pr-142 shows its 1.0 GiB separately.',
+      'Projects that showed as full were corrected on 10 Jul.',
     ],
   },
   {
-    id: "index-advisor",
-    month: "2026-07",
-    date: "3 Jul",
-    iso: "2026-07-03",
-    version: "0.9.0",
-    kind: "improved",
-    title: "Index advisor",
-    summary: "The project page suggests indexes your queries are missing.",
-    details: ["Each suggestion comes with the statement to run.", "Run it yourself, or copy it into a migration."],
-    media: { type: "code", file: "Suggested index", code: indexSnippet },
-  },
-  {
-    id: "one-postgres-per-cell",
-    month: "2026-06",
-    date: "24 Jun",
-    iso: "2026-06-24",
-    version: "0.8.0",
-    kind: "new",
-    title: "One Postgres per cell",
-    summary: "Every project now runs in its own isolated database cell.",
+    id: 'index-advisor',
+    month: '2026-07',
+    date: '3 Jul',
+    iso: '2026-07-03',
+    version: '0.9.0',
+    kind: 'improved',
+    title: 'Index advisor',
+    summary: 'The project page suggests indexes your queries are missing.',
     details: [
-      "Each cell has its own direct and pooled connection strings.",
-      "Backups and restore points belong to one project.",
+      'Each suggestion comes with the statement to run.',
+      'Run it yourself, or copy it into a migration.',
+    ],
+    media: { type: 'code', file: 'Suggested index', code: indexSnippet },
+  },
+  {
+    id: 'one-postgres-per-cell',
+    month: '2026-06',
+    date: '24 Jun',
+    iso: '2026-06-24',
+    version: '0.8.0',
+    kind: 'new',
+    title: 'One Postgres per cell',
+    summary: 'Every project now runs in its own isolated database cell.',
+    details: [
+      'Each cell has its own direct and pooled connection strings.',
+      'Backups and restore points belong to one project.',
     ],
     media: {
-      type: "photo",
+      type: 'photo',
       ...art,
-      alt: "A grid of database cells with one highlighted",
-      caption: "Each project in its own cell on the grid",
+      alt: 'A grid of database cells with one highlighted',
+      caption: 'Each project in its own cell on the grid',
     },
   },
   {
-    id: "import-encoding",
-    month: "2026-06",
-    date: "12 Jun",
-    iso: "2026-06-12",
-    version: "0.7.2",
-    kind: "fixed",
-    title: "Imports keep accented names",
-    summary: "Importing a dump no longer replaced letters such as é and ø in text columns.",
-    details: ["The project shows Importing until every table is loaded.", "Re-run any import made since 0.7.0."],
+    id: 'import-encoding',
+    month: '2026-06',
+    date: '12 Jun',
+    iso: '2026-06-12',
+    version: '0.7.2',
+    kind: 'fixed',
+    title: 'Imports keep accented names',
+    summary: 'Importing a dump no longer replaced letters such as é and ø in text columns.',
+    details: [
+      'The project shows Importing until every table is loaded.',
+      'Re-run any import made since 0.7.0.',
+    ],
   },
   {
-    id: "eight-languages",
-    month: "2026-06",
-    date: "3 Jun",
-    iso: "2026-06-03",
-    version: "0.7.0",
-    kind: "improved",
-    title: "The dashboard in eight languages",
-    summary: "Pick one of 8 languages for the dashboard. English stays the default.",
-    details: ["Change the language from your account menu.", "New accounts start in English."],
+    id: 'eight-languages',
+    month: '2026-06',
+    date: '3 Jun',
+    iso: '2026-06-03',
+    version: '0.7.0',
+    kind: 'improved',
+    title: 'The dashboard in eight languages',
+    summary: 'Pick one of 8 languages for the dashboard. English stays the default.',
+    details: ['Change the language from your account menu.', 'New accounts start in English.'],
     media: {
-      type: "photo",
+      type: 'photo',
       ...art,
-      alt: "The account menu with a language list",
-      caption: "Choosing a language in the account menu",
+      alt: 'The account menu with a language list',
+      caption: 'Choosing a language in the account menu',
     },
   },
-];
+]
 
 /* Layout steps follow the viewport: below 640 px the header stacks and each row puts its date above the text; below 480 px the month bar drops its counts. */
-const mono = "font-[ui-monospace,SFMono-Regular,Menlo,monospace] tracking-[0]";
-/** Each kind sets the colour of its dot (`--kind`), of its filled filter mark (`--mark`) and of the tick on that mark (`--tick`). */
+const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] tracking-[0]'
+/**
+ * Each kind sets the colour of its dot (`--kind`), of its filled filter mark (`--mark`) and of the
+ * tick on that mark (`--tick`).
+ */
 const kindColors: Record<Kind, string> = {
-  new: "[--kind:var(--accent)] [--mark:var(--accent)] [--tick:var(--on-accent)]",
-  improved: "[--kind:var(--ink-3)] [--mark:var(--page)] [--tick:var(--ink)]",
-  fixed: "[--kind:var(--green)] [--mark:var(--green)] [--tick:var(--page)]",
-};
+  new: '[--kind:var(--accent)] [--mark:var(--accent)] [--tick:var(--on-accent)]',
+  improved: '[--kind:var(--ink-3)] [--mark:var(--page)] [--tick:var(--ink)]',
+  fixed: '[--kind:var(--green)] [--mark:var(--green)] [--tick:var(--page)]',
+}
 
-const blurSoft = `blur(${motionTokens.blur.soft}px)`;
-const blurSubtle = `blur(${motionTokens.blur.subtle}px)`;
-const none = "blur(0px)";
-const instant: Transition = { duration: 0 };
-const exitSpring: Transition = { type: "spring", visualDuration: 0.28, bounce: 0 };
+const blurSoft = `blur(${motionTokens.blur.soft}px)`
+const blurSubtle = `blur(${motionTokens.blur.subtle}px)`
+const none = 'blur(0px)'
+const instant: Transition = { duration: 0 }
+const exitSpring: Transition = { type: 'spring', visualDuration: 0.28, bounce: 0 }
 
 /** Values rise when they grow and fall when they shrink; the outgoing value leaves the opposite way. */
 const roll: Variants = {
   enter: (direction: number) => ({ opacity: 0, y: `${direction * 55}%`, filter: blurSubtle }),
-  center: { opacity: 1, y: "0%", filter: none },
+  center: { opacity: 1, y: '0%', filter: none },
   exit: (direction: number) => ({ opacity: 0, y: `${direction * -55}%`, filter: blurSubtle }),
-};
+}
 const rise: Variants = {
   enter: (direction: number) => ({ opacity: 0, y: direction * 14, filter: blurSoft }),
   center: { opacity: 1, y: 0, filter: none },
@@ -323,11 +343,11 @@ const rise: Variants = {
     filter: blurSoft,
     transition: { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] },
   }),
-};
+}
 
 function RollingNumber({ value, reduce }: { value: number; reduce: boolean }) {
-  const [state, setState] = useState({ value, direction: 1 });
-  if (state.value !== value) setState({ value, direction: value > state.value ? 1 : -1 });
+  const [state, setState] = useState({ value, direction: 1 })
+  if (state.value !== value) setState({ value, direction: value > state.value ? 1 : -1 })
   return (
     <span className="relative inline-flex overflow-hidden tabular-nums [&>span]:inline-block">
       <AnimatePresence mode="popLayout" initial={false} custom={state.direction}>
@@ -344,76 +364,80 @@ function RollingNumber({ value, reduce }: { value: number; reduce: boolean }) {
         </motion.span>
       </AnimatePresence>
     </span>
-  );
+  )
 }
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-type SubscribeState = "idle" | "editing" | "done";
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+type SubscribeState = 'idle' | 'editing' | 'done'
 
-/** One pill that becomes a field, then a confirmation. The shell morphs its width; the content swaps a beat later inside it. */
+/**
+ * One pill that becomes a field, then a confirmation. The shell morphs its width; the content swaps
+ * a beat later inside it.
+ */
 function SubscribeControl({ reduce }: { reduce: boolean }) {
-  const inputId = useId();
-  const [state, setState] = useState<SubscribeState>("idle");
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState(false);
-  const [width, setWidth] = useState<number | null>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const idleRef = useRef<HTMLButtonElement>(null);
-  const undoRef = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef(false);
-  const [shakeScope, animate] = useAnimate<HTMLDivElement>();
+  const inputId = useId()
+  const [state, setState] = useState<SubscribeState>('idle')
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState(false)
+  const [width, setWidth] = useState<number | null>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const idleRef = useRef<HTMLButtonElement>(null)
+  const undoRef = useRef<HTMLButtonElement>(null)
+  const focusNext = useRef(false)
+  const [shakeScope, animate] = useAnimate<HTMLDivElement>()
 
   useEffect(() => {
-    const element = innerRef.current;
-    if (!element) return;
-    const observer = new ResizeObserver(() => setWidth(element.offsetWidth));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+    const element = innerRef.current
+    if (!element) return
+    const observer = new ResizeObserver(() => setWidth(element.offsetWidth))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
-    if (!focusNext.current) return;
-    focusNext.current = false;
-    const target = state === "editing" ? inputRef.current : state === "done" ? undoRef.current : idleRef.current;
-    target?.focus({ preventScroll: true });
-  }, [state]);
+    if (!focusNext.current) return
+    focusNext.current = false
+    const target =
+      state === 'editing' ? inputRef.current : state === 'done' ? undoRef.current : idleRef.current
+    target?.focus({ preventScroll: true })
+  }, [state])
 
   function go(next: SubscribeState, focus = true) {
-    focusNext.current = focus;
-    setState(next);
+    focusNext.current = focus
+    setState(next)
   }
   function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault()
     if (!emailPattern.test(email.trim())) {
-      setError(true);
+      setError(true)
       if (!reduce && shakeScope.current)
         animate(
           shakeScope.current,
           { x: [0, -6, 5, -3, 2, 0] },
           { duration: motionTokens.duration.considered, ease: [...motionTokens.ease.standard] },
-        );
-      inputRef.current?.focus();
-      return;
+        )
+      inputRef.current?.focus()
+      return
     }
-    setError(false);
-    go("done");
+    setError(false)
+    go('done')
   }
   function onKeyDown(event: KeyboardEvent<HTMLFormElement>) {
-    if (event.key === "Escape") {
-      setError(false);
-      go("idle");
+    if (event.key === 'Escape') {
+      setError(false)
+      go('idle')
     }
   }
   function onBlur(event: FocusEvent<HTMLFormElement>) {
     if (!event.currentTarget.contains(event.relatedTarget) && !email.trim()) {
-      setError(false);
-      go("idle", false);
+      setError(false)
+      go('idle', false)
     }
   }
   function undo() {
-    setEmail("");
-    go("idle");
+    setEmail('')
+    go('idle')
   }
 
   const swap: Transition = reduce
@@ -422,43 +446,43 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
         opacity: { duration: motionTokens.duration.fast, delay: 0.05 },
         filter: { duration: motionTokens.duration.fast, delay: 0.05 },
         scale: { ...motionTokens.spring.morph, delay: 0.03 },
-      };
+      }
   const leave = {
     opacity: 0,
     scale: 0.96,
     filter: blurSubtle,
     transition: { duration: motionTokens.duration.instant },
-  };
-  const note = error ? "Enter a valid email address" : state === "done" ? "Subscribed." : "";
+  }
+  const note = error ? 'Enter a valid email address' : state === 'done' ? 'Subscribed.' : ''
 
   return (
     <div className="relative flex-none pt-0.5">
       <div ref={shakeScope}>
         <motion.div
           className={cn(
-            "h-[38px] overflow-hidden rounded-full border [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard)]",
-            state === "idle"
-              ? "border-ink bg-ink text-page"
-              : state === "editing"
-                ? "border-line-strong bg-surface text-ink"
-                : "border-line bg-hover text-ink",
-            error && "border-red",
+            'h-[38px] overflow-hidden rounded-full border [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard)]',
+            state === 'idle'
+              ? 'border-ink bg-ink text-page'
+              : state === 'editing'
+                ? 'border-line-strong bg-surface text-ink'
+                : 'border-line bg-hover text-ink',
+            error && 'border-red',
           )}
           data-state={state}
           data-error={error || undefined}
           initial={false}
-          animate={{ width: width ?? "auto" }}
+          animate={{ width: width ?? 'auto' }}
           transition={reduce ? instant : motionTokens.spring.morph}
         >
           <div ref={innerRef} className="relative flex h-full w-max">
             <AnimatePresence mode="popLayout" initial={false}>
-              {state === "idle" && (
+              {state === 'idle' && (
                 <motion.button
                   key="idle"
                   ref={idleRef}
                   type="button"
                   className="inline-flex h-full cursor-pointer items-center gap-[7px] pr-[17px] pl-[15px] font-body text-sm/[1] font-medium whitespace-nowrap outline-none"
-                  onClick={() => go("editing")}
+                  onClick={() => go('editing')}
                   initial={{ opacity: 0, scale: 0.96, filter: blurSubtle }}
                   animate={{ opacity: 1, scale: 1, filter: none }}
                   exit={leave}
@@ -468,7 +492,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   Subscribe
                 </motion.button>
               )}
-              {state === "editing" && (
+              {state === 'editing' && (
                 <motion.form
                   key="form"
                   className="flex h-full items-center gap-1.5 pr-1 pl-[15px]"
@@ -495,20 +519,20 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                     value={email}
                     aria-invalid={error || undefined}
                     onChange={(event) => {
-                      setEmail(event.target.value);
-                      if (error) setError(false);
+                      setEmail(event.target.value)
+                      if (error) setError(false)
                     }}
                   />
                   <button
                     type="submit"
-                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-ink p-0 text-page outline-none transition-transform duration-instant ease-standard motion-safe:active:[transform:scale(.94)]"
+                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-ink p-0 text-page transition-transform duration-instant ease-standard outline-none motion-safe:active:[transform:scale(.94)]"
                     aria-label="Subscribe to release notes"
                   >
                     <ArrowRight size={14} />
                   </button>
                 </motion.form>
               )}
-              {state === "done" && (
+              {state === 'done' && (
                 <motion.div
                   key="done"
                   className="inline-flex h-full items-center gap-[7px] pr-[5px] pl-[13px] text-sm/[inherit] font-medium whitespace-nowrap"
@@ -534,7 +558,9 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                       initial={{ pathLength: 0 }}
                       animate={{ pathLength: 1 }}
                       transition={
-                        reduce ? instant : { duration: 0.42, ease: [...motionTokens.ease.standard], delay: 0.12 }
+                        reduce
+                          ? instant
+                          : { duration: 0.42, ease: [...motionTokens.ease.standard], delay: 0.12 }
                       }
                     />
                   </svg>
@@ -556,8 +582,8 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
       </div>
       <output
         className={cn(
-          "absolute top-[calc(100%+7px)] right-1.5 m-0 text-xs/[16px] whitespace-nowrap text-ink-3 max-[640px]:right-auto max-[640px]:left-1.5 [&_span]:inline-block",
-          error && "text-red",
+          'absolute top-[calc(100%+7px)] right-1.5 m-0 text-xs/[16px] whitespace-nowrap text-ink-3 max-[640px]:right-auto max-[640px]:left-1.5 [&_span]:inline-block',
+          error && 'text-red',
         )}
         data-error={error || undefined}
         aria-live="polite"
@@ -570,7 +596,9 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
               animate={{ opacity: 1, y: 0, filter: none }}
               exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
               transition={
-                reduce ? instant : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
+                reduce
+                  ? instant
+                  : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
               }
             >
               {note}
@@ -579,17 +607,17 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
         </AnimatePresence>
       </output>
     </div>
-  );
+  )
 }
 
-const photoImage = "block size-full object-cover";
+const photoImage = 'block size-full object-cover'
 
 function EntryMedia({ media }: { media: Media }) {
-  if (media.type === "photo") {
+  if (media.type === 'photo') {
     return (
       <figure className="mt-[18px] max-w-[560px]">
         <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
-          {typeof media.src === "string" ? (
+          {typeof media.src === 'string' ? (
             <Image
               className={photoImage}
               src={media.src}
@@ -610,7 +638,7 @@ function EntryMedia({ media }: { media: Media }) {
         </div>
         <figcaption className="mt-2 text-xs leading-body text-ink-3">{media.caption}</figcaption>
       </figure>
-    );
+    )
   }
   return (
     <div className="mt-[18px] max-w-[560px] overflow-hidden rounded-[16px] border border-line bg-hover">
@@ -621,13 +649,13 @@ function EntryMedia({ media }: { media: Media }) {
       <pre
         className={cn(
           mono,
-          "m-0 overflow-x-auto px-4 pt-3.5 pb-4 text-xs/[1.7] text-ink [tab-size:2] [scrollbar-width:thin]",
+          'm-0 [scrollbar-width:thin] overflow-x-auto px-4 pt-3.5 pb-4 text-xs/[1.7] [tab-size:2] text-ink',
         )}
       >
         <code>{media.code}</code>
       </pre>
     </div>
-  );
+  )
 }
 
 function EntryRow({
@@ -636,14 +664,14 @@ function EntryRow({
   onToggle,
   reduce,
 }: {
-  entry: Entry;
-  open: boolean;
-  onToggle: () => void;
-  reduce: boolean;
+  entry: Entry
+  open: boolean
+  onToggle: () => void
+  reduce: boolean
 }) {
-  const panelId = useId();
-  const kind = kinds.find((item) => item.id === entry.kind)!;
-  const layout: Transition = reduce ? instant : motionTokens.spring.smooth;
+  const panelId = useId()
+  const kind = kinds.find((item) => item.id === entry.kind)!
+  const layout: Transition = reduce ? instant : motionTokens.spring.smooth
   return (
     <motion.li
       layout="position"
@@ -658,7 +686,10 @@ function EntryRow({
               opacity: 0,
               scale: 0.98,
               filter: blurSubtle,
-              transition: { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] },
+              transition: {
+                duration: motionTokens.duration.exit,
+                ease: [...motionTokens.ease.standard],
+              },
             }
       }
       transition={
@@ -685,7 +716,7 @@ function EntryRow({
           <span
             className={cn(
               mono,
-              "rounded-[7px] border border-line px-[7px] py-px text-xs/[18px] font-medium whitespace-nowrap text-ink-2 tabular-nums",
+              'rounded-[7px] border border-line px-[7px] py-px text-xs/[18px] font-medium whitespace-nowrap text-ink-2 tabular-nums',
             )}
           >
             v{entry.version}
@@ -694,7 +725,7 @@ function EntryRow({
         <span className="grid min-w-0 gap-1.5 max-[640px]:col-span-2 max-[640px]:row-start-2">
           <span
             className={cn(
-              "inline-flex items-center gap-[7px] text-xs/[20px] font-medium text-ink-2",
+              'inline-flex items-center gap-[7px] text-xs/[20px] font-medium text-ink-2',
               kindColors[entry.kind],
             )}
             data-kind={entry.kind}
@@ -707,8 +738,8 @@ function EntryRow({
         </span>
         <motion.span
           className={cn(
-            "mt-px grid size-5 place-items-center text-ink-3 transition-[color] duration-standard ease-standard group-hover/row:text-ink max-[640px]:col-start-2 max-[640px]:row-start-1 max-[640px]:mt-0",
-            open && "text-ink",
+            'mt-px grid size-5 place-items-center text-ink-3 transition-[color] duration-standard ease-standard group-hover/row:text-ink max-[640px]:col-start-2 max-[640px]:row-start-1 max-[640px]:mt-0',
+            open && 'text-ink',
           )}
           aria-hidden="true"
           initial={false}
@@ -725,7 +756,7 @@ function EntryRow({
             id={panelId}
             className="overflow-hidden"
             initial={{ height: 0 }}
-            animate={{ height: "auto" }}
+            animate={{ height: 'auto' }}
             exit={{ height: 0, transition: reduce ? instant : exitSpring }}
             transition={reduce ? instant : motionTokens.spring.smooth}
           >
@@ -760,129 +791,151 @@ function EntryRow({
         )}
       </AnimatePresence>
     </motion.li>
-  );
+  )
 }
 
 export interface ChangelogFeedProps {
   /** Release notes, newest first. Each entry belongs to one of `months` by key. */
-  entries?: ChangelogEntry[];
+  entries?: ChangelogEntry[]
   /** Months shown in the month bar, newest first. */
-  months?: ChangelogMonth[];
-  title?: string;
+  months?: ChangelogMonth[]
+  title?: string
   /** One line under the title, such as the latest release. */
-  subtitle?: string;
+  subtitle?: string
   /** Closing line at the end of the list. */
-  endNote?: string;
+  endNote?: string
   /** Entry ids open on first render. Defaults to the newest entry. */
-  defaultOpen?: string[];
-  className?: string;
+  defaultOpen?: string[]
+  className?: string
 }
 
 export function ChangelogFeed({
   entries = exampleEntries,
   months = exampleMonths,
-  title = "Changelog",
-  subtitle = "CapyDB 1.4 shipped on 18 Sep 2026",
-  endNote = "That is everything since CapyDB 0.7 in June.",
+  title = 'Changelog',
+  subtitle = 'CapyDB 1.4 shipped on 18 Sep 2026',
+  endNote = 'That is everything since CapyDB 0.7 in June.',
   defaultOpen,
   className,
 }: ChangelogFeedProps = {}) {
-  const uid = useId();
-  const totalCount = entries.length;
+  const uid = useId()
+  const totalCount = entries.length
   const kindCounts = useMemo(
     () =>
       kinds.reduce<Record<Kind, number>>(
-        (counts, kind) => ({ ...counts, [kind.id]: entries.filter((entry) => entry.kind === kind.id).length }),
+        (counts, kind) => ({
+          ...counts,
+          [kind.id]: entries.filter((entry) => entry.kind === kind.id).length,
+        }),
         { new: 0, improved: 0, fixed: 0 },
       ),
     [entries],
-  );
-  const monthOrder = useCallback((key: string) => months.findIndex((month) => month.key === key), [months]);
-  const reduce = useReducedMotion() ?? false;
-  const [filters, setFilters] = useState<Kind[]>([]);
-  const [open, setOpen] = useState<string[]>(() => defaultOpen ?? (entries[0] ? [entries[0].id] : []));
-  const [active, setActive] = useState({ key: months[0]?.key ?? "", direction: 1 });
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const groupRefs = useRef(new Map<string, HTMLElement>());
-  const frame = useRef(0);
+  )
+  const monthOrder = useCallback(
+    (key: string) => months.findIndex((month) => month.key === key),
+    [months],
+  )
+  const reduce = useReducedMotion() ?? false
+  const [filters, setFilters] = useState<Kind[]>([])
+  const [open, setOpen] = useState<string[]>(
+    () => defaultOpen ?? (entries[0] ? [entries[0].id] : []),
+  )
+  const [active, setActive] = useState({ key: months[0]?.key ?? '', direction: 1 })
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const groupRefs = useRef(new Map<string, HTMLElement>())
+  const frame = useRef(0)
 
   const visible = useMemo(
     () => entries.filter((entry) => filters.length === 0 || filters.includes(entry.kind)),
     [entries, filters],
-  );
+  )
   const groups = useMemo(
     () =>
       months
         .map((month) => ({ ...month, items: visible.filter((entry) => entry.month === month.key) }))
         .filter((group) => group.items.length > 0),
     [months, visible],
-  );
-  const current = groups.find((group) => group.key === active.key) ?? groups[0];
+  )
+  const current = groups.find((group) => group.key === active.key) ?? groups[0]
 
   const sync = useCallback(() => {
-    const scroller = scrollRef.current;
-    if (!scroller || groups.length === 0) return;
-    const line = scroller.getBoundingClientRect().top + 28;
-    let key = groups[0].key;
+    const scroller = scrollRef.current
+    if (!scroller || groups.length === 0) return
+    const line = scroller.getBoundingClientRect().top + 28
+    let key = groups[0].key
     for (const group of groups) {
-      const element = groupRefs.current.get(group.key);
-      if (element && element.getBoundingClientRect().top <= line) key = group.key;
+      const element = groupRefs.current.get(group.key)
+      if (element && element.getBoundingClientRect().top <= line) key = group.key
     }
-    if (scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2)
-      key = groups[groups.length - 1].key;
+    if (
+      scroller.scrollTop > 0 &&
+      scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2
+    )
+      key = groups[groups.length - 1].key
     setActive((previous) =>
-      previous.key === key ? previous : { key, direction: monthOrder(key) > monthOrder(previous.key) ? 1 : -1 },
-    );
-  }, [groups, monthOrder]);
+      previous.key === key
+        ? previous
+        : { key, direction: monthOrder(key) > monthOrder(previous.key) ? 1 : -1 },
+    )
+  }, [groups, monthOrder])
 
   const onScroll = useCallback(() => {
-    if (frame.current) return;
+    if (frame.current) return
     frame.current = requestAnimationFrame(() => {
-      frame.current = 0;
-      sync();
-    });
-  }, [sync]);
+      frame.current = 0
+      sync()
+    })
+  }, [sync])
 
   useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const observer = new ResizeObserver(() => onScroll());
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [onScroll]);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+    const list = listRef.current
+    if (!list) return
+    const observer = new ResizeObserver(() => onScroll())
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [onScroll])
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
   function toggleFilter(kind: Kind) {
     setFilters((previous) =>
       previous.includes(kind) ? previous.filter((item) => item !== kind) : [...previous, kind],
-    );
+    )
   }
   function toggleEntry(id: string) {
-    setOpen((previous) => (previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]));
+    setOpen((previous) =>
+      previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+    )
   }
   function jumpTo(key: string) {
-    const scroller = scrollRef.current;
-    const element = groupRefs.current.get(key);
-    if (!scroller || !element) return;
-    const top = scroller.scrollTop + element.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollTo({ top: Math.max(0, top - 1), behavior: reduce ? "auto" : "smooth" });
+    const scroller = scrollRef.current
+    const element = groupRefs.current.get(key)
+    if (!scroller || !element) return
+    const top =
+      scroller.scrollTop +
+      element.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top
+    scroller.scrollTo({ top: Math.max(0, top - 1), behavior: reduce ? 'auto' : 'smooth' })
   }
 
-  const shownLabel = filters.length === 0 ? `${totalCount} updates` : `${visible.length} of ${totalCount} updates`;
-  const layout: Transition = reduce ? instant : motionTokens.spring.smooth;
+  const shownLabel =
+    filters.length === 0 ? `${totalCount} updates` : `${visible.length} of ${totalCount} updates`
+  const layout: Transition = reduce ? instant : motionTokens.spring.smooth
 
   return (
     <section
       className={cn(
-        "mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:[&_*]:[transition-duration:0ms]!",
+        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:[&_*]:[transition-duration:0ms]!',
         className,
       )}
       aria-labelledby={`${uid}-title`}
     >
       <header className="flex items-start justify-between gap-x-6 gap-y-4 px-7 pt-8 pb-5 max-[640px]:flex-col max-[640px]:gap-[18px] max-[640px]:px-5 max-[640px]:pt-[26px] max-[640px]:pb-[26px]">
         <div className="min-w-0">
-          <h2 id={`${uid}-title`} className="m-0 font-display text-3xl leading-display font-normal tracking-display">
+          <h2
+            id={`${uid}-title`}
+            className="m-0 font-display text-3xl leading-display font-normal tracking-display"
+          >
             {title}
           </h2>
           {subtitle && <p className="mt-2 mb-0 text-sm leading-body text-ink-2">{subtitle}</p>}
@@ -893,13 +946,13 @@ export function ChangelogFeed({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-7 pt-1.5 pb-5 max-[640px]:px-5 max-[640px]:pt-1 max-[640px]:pb-[18px]">
         <fieldset className="flex min-w-0 flex-wrap items-center gap-2" aria-label="Filter by type">
           {kinds.map((kind) => {
-            const on = filters.includes(kind.id);
+            const on = filters.includes(kind.id)
             return (
               <button
                 key={kind.id}
                 type="button"
                 className={cn(
-                  "group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink motion-safe:active:[transform:scale(.97)] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page",
+                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:[transform:scale(.97)]',
                   kindColors[kind.id],
                 )}
                 data-kind={kind.id}
@@ -917,7 +970,9 @@ export function ChangelogFeed({
                     className="grid place-items-center text-(--tick)"
                     initial={false}
                     animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 0.4 }}
-                    transition={reduce ? instant : { ...motionTokens.spring.snappy, delay: on ? 0.05 : 0 }}
+                    transition={
+                      reduce ? instant : { ...motionTokens.spring.snappy, delay: on ? 0.05 : 0 }
+                    }
                   >
                     <Check size={11} strokeWidth={2.6} />
                   </motion.span>
@@ -927,7 +982,7 @@ export function ChangelogFeed({
                   {kindCounts[kind.id]}
                 </span>
               </button>
-            );
+            )
           })}
           <AnimatePresence initial={false}>
             {filters.length > 0 && (
@@ -960,13 +1015,13 @@ export function ChangelogFeed({
           </motion.span>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
-              key={filters.length === 0 ? "all" : "some"}
+              key={filters.length === 0 ? 'all' : 'some'}
               initial={{ opacity: 0, filter: blurSubtle }}
               animate={{ opacity: 1, filter: none }}
               exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
               transition={reduce ? instant : { duration: motionTokens.duration.standard }}
             >
-              {filters.length === 0 ? "updates" : `of ${totalCount} updates`}
+              {filters.length === 0 ? 'updates' : `of ${totalCount} updates`}
             </motion.span>
           </AnimatePresence>
         </p>
@@ -978,7 +1033,7 @@ export function ChangelogFeed({
           <span className="relative inline-flex font-body text-lg leading-body font-medium tracking-body whitespace-nowrap max-[480px]:text-base [&>span]:inline-block">
             <AnimatePresence mode="popLayout" initial={false} custom={active.direction}>
               <motion.span
-                key={current?.key ?? "none"}
+                key={current?.key ?? 'none'}
                 custom={active.direction}
                 variants={rise}
                 initial="enter"
@@ -988,11 +1043,14 @@ export function ChangelogFeed({
               >
                 {current ? (
                   <>
-                    {current.label.split(" ")[0]}
-                    <span className="inline max-[480px]:hidden"> {current.label.split(" ")[1]}</span>
+                    {current.label.split(' ')[0]}
+                    <span className="inline max-[480px]:hidden">
+                      {' '}
+                      {current.label.split(' ')[1]}
+                    </span>
                   </>
                 ) : (
-                  "No updates"
+                  'No updates'
                 )}
               </motion.span>
             </AnimatePresence>
@@ -1003,18 +1061,21 @@ export function ChangelogFeed({
             transition={layout}
           >
             <RollingNumber value={current?.items.length ?? 0} reduce={reduce} />
-            {current?.items.length === 1 ? "update" : "updates"}
+            {current?.items.length === 1 ? 'update' : 'updates'}
           </motion.span>
         </div>
-        <nav className="flex flex-none gap-0.5 rounded-button bg-hover p-[3px]" aria-label="Jump to month">
+        <nav
+          className="flex flex-none gap-0.5 rounded-button bg-hover p-[3px]"
+          aria-label="Jump to month"
+        >
           {groups.map((group) => {
-            const selected = group.key === current?.key;
+            const selected = group.key === current?.key
             return (
               <button
                 key={group.key}
                 type="button"
                 aria-label={`Jump to ${group.label}`}
-                aria-current={selected ? "true" : undefined}
+                aria-current={selected ? 'true' : undefined}
                 className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-[current=true]:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
                 onClick={() => jumpTo(group.key)}
               >
@@ -1027,7 +1088,7 @@ export function ChangelogFeed({
                 )}
                 <span className="relative z-1">{group.short}</span>
               </button>
-            );
+            )
           })}
         </nav>
       </div>
@@ -1035,7 +1096,7 @@ export function ChangelogFeed({
       <motion.div
         layoutScroll
         ref={scrollRef}
-        className="relative h-[560px] overflow-y-auto overscroll-contain outline-none [scrollbar-width:thin] [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%_-_36px),transparent)] [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_36px),transparent)] max-[640px]:h-[520px]"
+        className="relative h-[560px] [scrollbar-width:thin] overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_36px),transparent)] outline-none [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%_-_36px),transparent)] max-[640px]:h-[520px]"
         onScroll={onScroll}
         tabIndex={0}
         aria-label="Release notes"
@@ -1049,23 +1110,27 @@ export function ChangelogFeed({
                 className="relative"
                 aria-labelledby={`${uid}-${group.key}`}
                 ref={(element: HTMLElement | null) => {
-                  if (element) groupRefs.current.set(group.key, element);
-                  else groupRefs.current.delete(group.key);
+                  if (element) groupRefs.current.set(group.key, element)
+                  else groupRefs.current.delete(group.key)
                 }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: motionTokens.duration.exit } }}
                 transition={{
                   layout,
-                  opacity: { duration: reduce ? motionTokens.duration.instant : motionTokens.duration.standard },
+                  opacity: {
+                    duration: reduce
+                      ? motionTokens.duration.instant
+                      : motionTokens.duration.standard,
+                  },
                 }}
               >
                 <h3
                   id={`${uid}-${group.key}`}
                   className={
                     index === 0
-                      ? "sr-only"
-                      : "m-0 border-b border-line-soft px-7 pt-[30px] pb-2.5 text-sm/[inherit] font-medium text-ink-3 max-[640px]:px-5"
+                      ? 'sr-only'
+                      : 'm-0 border-b border-line-soft px-7 pt-[30px] pb-2.5 text-sm/[inherit] font-medium text-ink-3 max-[640px]:px-5'
                   }
                 >
                   {group.label}
@@ -1096,7 +1161,7 @@ export function ChangelogFeed({
         </div>
       </motion.div>
     </section>
-  );
+  )
 }
 
-export default ChangelogFeed;
+export default ChangelogFeed

@@ -29,85 +29,85 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       var PEOPLE = [
-        { id: "u1", name: "Myrto Lekka", role: "Desk editor" },
-        { id: "u2", name: "Katerina Vlachou", role: "Managing editor" },
-        { id: "u3", name: "Nefeli Kontou", role: "Reporter" },
-        { id: "u4", name: "Stelios Antoniou", role: "Producer" },
-        { id: "u5", name: "Giulia Ferri", role: "Analyst" },
-      ];
+        { id: 'u1', name: 'Myrto Lekka', role: 'Desk editor' },
+        { id: 'u2', name: 'Katerina Vlachou', role: 'Managing editor' },
+        { id: 'u3', name: 'Nefeli Kontou', role: 'Reporter' },
+        { id: 'u4', name: 'Stelios Antoniou', role: 'Producer' },
+        { id: 'u5', name: 'Giulia Ferri', role: 'Analyst' },
+      ]
       var CHANNELS = [
-        { id: "c1", name: "evening-desk", description: "Aegean evening desk", members: 9 },
-        { id: "c2", name: "review-queue", description: "Stories in review", members: 7 },
-        { id: "c3", name: "wire", description: "Wire sources", members: 15 },
-      ];
+        { id: 'c1', name: 'evening-desk', description: 'Aegean evening desk', members: 9 },
+        { id: 'c2', name: 'review-queue', description: 'Stories in review', members: 7 },
+        { id: 'c3', name: 'wire', description: 'Wire sources', members: 15 },
+      ]
       /* Builds a value whose mention offsets line up with the text. */
       function compose(parts) {
-        var text = "",
-          mentions = [];
+        var text = '',
+          mentions = []
         parts.forEach(function (p) {
-          if (typeof p === "string") {
-            text += p;
-            return;
+          if (typeof p === 'string') {
+            text += p
+            return
           }
-          var token = (p.kind === "person" ? "@" : "#") + p.label,
-            start = text.length;
-          text += token;
-          mentions.push({ kind: p.kind, id: p.id, label: p.label, start: start, end: text.length });
-        });
-        return { text: text, mentions: mentions };
+          var token = (p.kind === 'person' ? '@' : '#') + p.label,
+            start = text.length
+          text += token
+          mentions.push({ kind: p.kind, id: p.id, label: p.label, start: start, end: text.length })
+        })
+        return { text: text, mentions: mentions }
       }
       var START = compose([
-        "The yield story has 2 conflicts. ",
-        { kind: "person", id: "u1", label: "Myrto Lekka" },
-        " can you hold it for ",
-        { kind: "channel", id: "c1", label: "evening-desk" },
-        "? Also looping in",
-      ]);
+        'The yield story has 2 conflicts. ',
+        { kind: 'person', id: 'u1', label: 'Myrto Lekka' },
+        ' can you hold it for ',
+        { kind: 'channel', id: 'c1', label: 'evening-desk' },
+        '? Also looping in',
+      ])
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         var s = useState(START),
           value = s[0],
-          setValue = s[1];
+          setValue = s[1]
         useEffect(function () {
           var id = setTimeout(function () {
             if (ref.current) {
-              ref.current.focus();
-              var ta = ref.current.textarea;
-              if (ta) ta.setSelectionRange(ta.value.length, ta.value.length);
-              ref.current.openSuggestions("person");
+              ref.current.focus()
+              var ta = ref.current.textarea
+              if (ta) ta.setSelectionRange(ta.value.length, ta.value.length)
+              ref.current.openSuggestions('person')
             }
-          }, 150);
+          }, 150)
           return function () {
-            clearTimeout(id);
-          };
-        }, []);
+            clearTimeout(id)
+          }
+        }, [])
         return h(A.MentionInput, {
           ref: ref,
-          "aria-label": "Review note",
-          placeholder: "Write a review note, @ to mention",
+          'aria-label': 'Review note',
+          placeholder: 'Write a review note, @ to mention',
           people: PEOPLE,
           channels: CHANNELS,
           value: value,
           onChange: setValue,
           submitOnEnter: true,
           onSubmit: function () {
-            setValue({ text: "", mentions: [] });
+            setValue({ text: '', mentions: [] })
           },
           minRows: 2,
-          placement: "bottom",
+          placement: 'bottom',
           maxSuggestions: 4,
-        });
+        })
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(
+      ReactDOM.createRoot(document.getElementById('root')).render(
         h(
           React.Fragment,
           null,
-          h("span", { className: "ax-label" }, "Person and channel mentions, suggestions open"),
+          h('span', { className: 'ax-label' }, 'Person and channel mentions, suggestions open'),
           h(Demo),
         ),
-      );
+      )
     </script>
   </body>
 </html>

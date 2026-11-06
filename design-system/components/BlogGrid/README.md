@@ -12,29 +12,29 @@ A blog index with a featured post, a category filter, a grid of post cards, pagi
 ## Usage
 
 ```js
-const { BlogGrid } = window.Iris;
+const { BlogGrid } = window.Iris
 
 h(BlogGrid, {
-  title: "The notdocs blog",
-  description: "Release notes, design decisions and engineering write-ups.",
-  categories: ["Product", "Design", "Engineering", "Company"],
+  title: 'The notdocs blog',
+  description: 'Release notes, design decisions and engineering write-ups.',
+  categories: ['Product', 'Design', 'Engineering', 'Company'],
   posts: [
     {
-      id: "files-in-your-repo",
+      id: 'files-in-your-repo',
       featured: true,
-      category: "Product",
-      date: "2026-10-06",
+      category: 'Product',
+      date: '2026-10-06',
       readTime: 7,
-      author: { name: "Katerina Vlachou", role: "Product lead", avatar: "/people/katerina.jpg" },
-      title: "Your workspace is a folder in your repo",
-      excerpt: "Pages, tasks and decisions are markdown files, and nothing syncs.",
-      image: { src: "/covers/files-in-your-repo.jpg", alt: "A document tree beside its markdown file" },
-      body: ["First paragraph.", "Second paragraph."],
+      author: { name: 'Katerina Vlachou', role: 'Product lead', avatar: '/people/katerina.jpg' },
+      title: 'Your workspace is a folder in your repo',
+      excerpt: 'Pages, tasks and decisions are markdown files, and nothing syncs.',
+      image: { src: '/covers/files-in-your-repo.jpg', alt: 'A document tree beside its markdown file' },
+      body: ['First paragraph.', 'Second paragraph.'],
     },
   ],
   pageSize: 6,
   getHref: undefined, // pass (post) => `/blog/${post.id}` to link out instead of the reader
-});
+})
 ```
 
 ## Props

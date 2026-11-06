@@ -11,14 +11,14 @@ A vertical list people reorder by dragging a handle or with the arrow keys, with
 ## Usage
 
 ```js
-const { ReorderableList } = window.Iris;
+const { ReorderableList } = window.Iris
 
 const [items, setItems] = useState([
-  { id: "legal", title: "Legal pages", detail: "Reached" },
-  { id: "pricing", title: "Pricing page", detail: "In progress, due 4 Nov 2026" },
-  { id: "notes", title: "Launch notes" },
-]);
-h(ReorderableList, { items, onReorder: setItems, label: "Public launch milestones" });
+  { id: 'legal', title: 'Legal pages', detail: 'Reached' },
+  { id: 'pricing', title: 'Pricing page', detail: 'In progress, due 4 Nov 2026' },
+  { id: 'notes', title: 'Launch notes' },
+])
+h(ReorderableList, { items, onReorder: setItems, label: 'Public launch milestones' })
 ```
 
 ## Props

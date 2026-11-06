@@ -11,22 +11,22 @@ A compact, fixed-height chat panel with context tabs, a user prompt, labelled ag
 ## Usage
 
 ```js
-const { ChatPanel } = window.Iris;
+const { ChatPanel } = window.Iris
 
 h(ChatPanel, {
-  suggestions: ["Websites", "Funnels"],
-  labels: { initialPrompt: "Compare capydb.dev traffic to last month", placeholder: "Ask or tag a website with @" },
+  suggestions: ['Websites', 'Funnels'],
+  labels: { initialPrompt: 'Compare capydb.dev traffic to last month', placeholder: 'Ask or tag a website with @' },
   messages: [
-    { label: "Pageviews", sub: "capydb.dev", time: "4s", body: "Pulled 30 days of pageviews for /pricing and /docs." },
+    { label: 'Pageviews', sub: 'capydb.dev', time: '4s', body: 'Pulled 30 days of pageviews for /pricing and /docs.' },
     {
-      label: "Comparison",
-      sub: "Trend detection",
-      time: "2s",
-      body: "/pricing is up 12 % with stronger weekday peaks.",
+      label: 'Comparison',
+      sub: 'Trend detection',
+      time: '2s',
+      body: '/pricing is up 12 % with stronger weekday peaks.',
     },
   ],
   onSend: (text) => ask(text),
-});
+})
 ```
 
 ## Props

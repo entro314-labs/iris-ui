@@ -40,15 +40,15 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function Cell(label, child) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' }, child),
+        )
       }
 
       // The "Surfer" variant needs a video for its card, so it is left out of this preview.
@@ -56,12 +56,12 @@
         return h(
           React.Fragment,
           null,
-          Cell("Drive", h(A.LoadingState, { variant: "Drive", label: "Scanning ~/Documents" })),
-          Cell("Dots", h(A.LoadingState, { variant: "Dots", label: "Composing the draft" })),
-          Cell("Orbit", h(A.LoadingState, { variant: "Orbit", label: "Clustering stories" })),
-        );
+          Cell('Drive', h(A.LoadingState, { variant: 'Drive', label: 'Scanning ~/Documents' })),
+          Cell('Dots', h(A.LoadingState, { variant: 'Dots', label: 'Composing the draft' })),
+          Cell('Orbit', h(A.LoadingState, { variant: 'Orbit', label: 'Clustering stories' })),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -11,19 +11,19 @@ A centered modal surface for decisions and short forms that need full attention 
 ## Usage
 
 ```js
-const { Dialog, DialogTrigger, DialogContent, DialogClose, Button } = window.Iris;
+const { Dialog, DialogTrigger, DialogContent, DialogClose, Button } = window.Iris
 
 h(
   Dialog,
   null,
-  h(DialogTrigger, { asChild: true }, h(Button, { variant: "secondary" }, "Delete project")),
+  h(DialogTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Delete project')),
   h(
     DialogContent,
-    { title: "Delete project “blog”?", description: "Deleting removes the project and its database cell." },
-    h(DialogClose, { asChild: true }, h(Button, { variant: "ghost" }, "Cancel")),
-    h(Button, { variant: "danger" }, "Delete project"),
+    { title: 'Delete project “blog”?', description: 'Deleting removes the project and its database cell.' },
+    h(DialogClose, { asChild: true }, h(Button, { variant: 'ghost' }, 'Cancel')),
+    h(Button, { variant: 'danger' }, 'Delete project'),
   ),
-);
+)
 ```
 
 ## Props

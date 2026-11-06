@@ -45,31 +45,31 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // A changelog post on the notdocs site, shared from the row above its title.
       function Demo() {
         return h(
-          "article",
-          { className: "ax-post" },
+          'article',
+          { className: 'ax-post' },
           h(
-            "div",
-            { className: "ax-meta" },
-            h("span", null, "notdocs changelog · 28 October"),
+            'div',
+            { className: 'ax-meta' },
+            h('span', null, 'notdocs changelog · 28 October'),
             h(A.ShareMenu, {
-              title: "Comments live in the repository",
-              url: "/changelog/comments-in-the-repository",
-              label: "Share this post",
+              title: 'Comments live in the repository',
+              url: '/changelog/comments-in-the-repository',
+              label: 'Share this post',
             }),
           ),
-          h("h2", null, "Comments live in the repository"),
+          h('h2', null, 'Comments live in the repository'),
           h(
-            "p",
+            'p',
             null,
-            "Threads are files in .notdocs/comments/, committed like everything else, and agents reply to them over MCP.",
+            'Threads are files in .notdocs/comments/, committed like everything else, and agents reply to them over MCP.',
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

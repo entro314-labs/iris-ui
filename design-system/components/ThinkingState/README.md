@@ -11,19 +11,19 @@ An expandable agent trace — steps, reasoning, a web search or tool calls — t
 ## Usage
 
 ```js
-const { ThinkingState } = window.Iris;
+const { ThinkingState } = window.Iris
 
-h(ThinkingState, { variant: "Steps", onSettled: () => showAnswer() });
+h(ThinkingState, { variant: 'Steps', onSettled: () => showAnswer() })
 
 h(ThinkingState, {
-  variant: "Search",
-  active: "Searching the docs",
-  done: "Searched the docs",
+  variant: 'Search',
+  active: 'Searching the docs',
+  done: 'Searched the docs',
   rows: [
-    { primary: "Restore points and backups", secondary: "docs.capydb.example", href: "/docs/backups" },
-    { primary: "Preview databases", secondary: "docs.capydb.example", href: "/docs/previews" },
+    { primary: 'Restore points and backups', secondary: 'docs.capydb.example', href: '/docs/backups' },
+    { primary: 'Preview databases', secondary: 'docs.capydb.example', href: '/docs/previews' },
   ],
-});
+})
 ```
 
 ## Props

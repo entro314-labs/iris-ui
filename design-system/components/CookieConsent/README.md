@@ -11,18 +11,18 @@ A consent bar that morphs into a preferences panel and, once a choice is saved, 
 ## Usage
 
 ```js
-const { CookieConsent } = window.Iris;
+const { CookieConsent } = window.Iris
 
 h(CookieConsent, {
-  storageKey: "notdocs-consent",
-  version: "2",
-  policy: { label: "Cookie policy", href: "/legal/cookies" },
+  storageKey: 'notdocs-consent',
+  version: '2',
+  policy: { label: 'Cookie policy', href: '/legal/cookies' },
   labels: {
-    message: "notdocs.dev uses essential cookies to keep you signed in. With your OK, we would also use optional ones.",
+    message: 'notdocs.dev uses essential cookies to keep you signed in. With your OK, we would also use optional ones.',
   },
-  position: "bottom",
+  position: 'bottom',
   onChange: (value, { action }) => applyConsent(value),
-});
+})
 ```
 
 ## Props

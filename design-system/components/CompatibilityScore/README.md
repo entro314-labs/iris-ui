@@ -11,22 +11,22 @@ A match score between two people: a ring with the overall percentage and its ban
 ## Usage
 
 ```js
-const { CompatibilityScore } = window.Iris;
+const { CompatibilityScore } = window.Iris
 
 h(CompatibilityScore, {
-  label: "Match for Bright double room in Pangrati",
+  label: 'Match for Bright double room in Pangrati',
   factors: [
-    { id: "lifestyle", label: "Lifestyle", weight: 25, score: 88, detail: "Both early risers" },
-    { id: "personality", label: "Personality", weight: 25, score: 76, detail: "INFJ and ENFP" },
-    { id: "budget", label: "Budget", weight: 20, score: 90 },
-    { id: "location", label: "Location", weight: 15, score: 80 },
-    { id: "preferences", label: "Preferences", weight: 15, score: 87 },
+    { id: 'lifestyle', label: 'Lifestyle', weight: 25, score: 88, detail: 'Both early risers' },
+    { id: 'personality', label: 'Personality', weight: 25, score: 76, detail: 'INFJ and ENFP' },
+    { id: 'budget', label: 'Budget', weight: 20, score: 90 },
+    { id: 'location', label: 'Location', weight: 15, score: 80 },
+    { id: 'preferences', label: 'Preferences', weight: 15, score: 87 },
   ],
   profiles: [
-    { name: "Dafni Rokka", detail: "Student, Patras", traits: ["INFJ", "Early riser", "Non-smoker"] },
-    { name: "Ana Ferreira", detail: "Relocating engineer, Lisbon", traits: ["ENFP", "Early riser", "Non-smoker"] },
+    { name: 'Dafni Rokka', detail: 'Student, Patras', traits: ['INFJ', 'Early riser', 'Non-smoker'] },
+    { name: 'Ana Ferreira', detail: 'Relocating engineer, Lisbon', traits: ['ENFP', 'Early riser', 'Non-smoker'] },
   ],
-});
+})
 ```
 
 ## Props

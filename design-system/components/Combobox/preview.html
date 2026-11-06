@@ -38,88 +38,93 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       var versions = [
-        { value: "pg17", label: "Postgres 17 (default)", keywords: ["17"] },
-        { value: "pg18", label: "Postgres 18", keywords: ["18"] },
-        { value: "pg16", label: "Postgres 16", keywords: ["16"] },
-        { value: "pg19", label: "Postgres 19 (beta)", disabled: true },
-      ];
+        { value: 'pg17', label: 'Postgres 17 (default)', keywords: ['17'] },
+        { value: 'pg18', label: 'Postgres 18', keywords: ['18'] },
+        { value: 'pg16', label: 'Postgres 16', keywords: ['16'] },
+        { value: 'pg19', label: 'Postgres 19 (beta)', disabled: true },
+      ]
       var people = [
-        { value: "stelios", label: "Stelios Antoniou" },
-        { value: "katerina", label: "Katerina Vlachou" },
-        { value: "tomasz", label: "Tomasz Wrona" },
-      ];
+        { value: 'stelios', label: 'Stelios Antoniou' },
+        { value: 'katerina', label: 'Katerina Vlachou' },
+        { value: 'tomasz', label: 'Tomasz Wrona' },
+      ]
       function Demo() {
-        var ref = useRef(null);
-        var r = useState("pg17"),
+        var ref = useRef(null)
+        var r = useState('pg17'),
           version = r[0],
-          setVersion = r[1];
+          setVersion = r[1]
         var t = useState([
-          { value: "billing", label: "billing" },
-          { value: "search", label: "search" },
-          { value: "onboarding", label: "onboarding" },
-        ]);
+          { value: 'billing', label: 'billing' },
+          { value: 'search', label: 'search' },
+          { value: 'onboarding', label: 'onboarding' },
+        ])
         useEffect(function () {
           var t = setTimeout(function () {
-            if (ref.current) ref.current.focus();
-          }, 60);
+            if (ref.current) ref.current.focus()
+          }, 60)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
+            clearTimeout(t)
+          }
+        }, [])
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Open"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Open'),
             h(A.Combobox, {
               ref: ref,
-              label: "Postgres version",
+              label: 'Postgres version',
               options: versions,
               value: version,
               onValueChange: setVersion,
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Selected, with description"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Selected, with description'),
             h(A.Combobox, {
-              label: "Project owner",
+              label: 'Project owner',
               options: people,
-              defaultValue: "stelios",
-              description: "Owners can rotate credentials and restore backups.",
+              defaultValue: 'stelios',
+              description: 'Owners can rotate credentials and restore backups.',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Creates what it cannot find"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Creates what it cannot find'),
             h(A.Combobox, {
-              label: "Spec area",
+              label: 'Spec area',
               options: t[0],
-              placeholder: "Search or create an area",
+              placeholder: 'Search or create an area',
               onCreate: function (text) {
-                var value = text.toLowerCase().replace(/\s+/g, "-");
-                t[1](t[0].concat([{ value: value, label: text }]));
-                return value;
+                var value = text.toLowerCase().replace(/\s+/g, '-')
+                t[1](t[0].concat([{ value: value, label: text }]))
+                return value
               },
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Disabled"),
-            h(A.Combobox, { label: "Reviewer", options: people, placeholder: "Search teammates", disabled: true }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
+            h(A.Combobox, {
+              label: 'Reviewer',
+              options: people,
+              placeholder: 'Search teammates',
+              disabled: true,
+            }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

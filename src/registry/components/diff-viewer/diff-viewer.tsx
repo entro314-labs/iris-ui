@@ -1,270 +1,317 @@
-"use client";
+'use client'
 
-import { useMemo, useState } from "react";
-import { Check, FileText } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
-import { diffPieceClass, type CodePiece } from "../code-block/code-block";
+import { Check, FileText } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useMemo, useState } from 'react'
 
-/** One line of a unified diff: unchanged (`ctx`), added or removed, with its line number on each side. */
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+
+import { diffPieceClass } from '../code-block/code-block'
+import type { CodePiece } from '../code-block/code-block'
+
+/**
+ * One line of a unified diff: unchanged (`ctx`), added or removed, with its line number on each
+ * side.
+ */
 export interface DiffLine {
-  type: "ctx" | "add" | "del";
-  text: string;
+  type: 'ctx' | 'add' | 'del'
+  text: string
   /** Line number in the old text, from 1; null for an added line. */
-  old: number | null;
+  old: number | null
   /** Line number in the new text, from 1; null for a removed line. */
-  cur: number | null;
+  cur: number | null
 }
 
 /**
- * A run of changed lines, self-describing so it can be applied to the old text on its own: where it starts in the old
- * text, which lines it removes and which it adds. `start` and `end` index the diff lines it covers.
+ * A run of changed lines, self-describing so it can be applied to the old text on its own: where it
+ * starts in the old text, which lines it removes and which it adds. `start` and `end` index the
+ * diff lines it covers.
  */
 export interface DiffHunk {
-  index: number;
-  start: number;
-  end: number;
-  /** Zero-based line in the old text where the removed lines begin, or after which the added lines go in. */
-  oldStart: number;
-  removed: string[];
-  added: string[];
+  index: number
+  start: number
+  end: number
+  /**
+   * Zero-based line in the old text where the removed lines begin, or after which the added lines
+   * go in.
+   */
+  oldStart: number
+  removed: string[]
+  added: string[]
 }
 
 /** Lines added and removed by a diff. */
 export interface DiffStat {
-  added: number;
-  removed: number;
+  added: number
+  removed: number
 }
 
-/** An empty text has no lines, so a new document diffs as all additions rather than as one emptied line. */
-const splitLines = (text: string) => (text === "" ? [] : text.split("\n"));
+/**
+ * An empty text has no lines, so a new document diffs as all additions rather than as one emptied
+ * line.
+ */
+const splitLines = (text: string) => (text === '' ? [] : text.split('\n'))
 
 /**
- * A line-level diff of two texts by longest common subsequence. Removals come before additions within a change.
- * Memory grows with the product of the two line counts: fine for a document, not for a log file.
+ * A line-level diff of two texts by longest common subsequence. Removals come before additions
+ * within a change. Memory grows with the product of the two line counts: fine for a document, not
+ * for a log file.
  */
 export function lineDiff(before: string, after: string): DiffLine[] {
-  const a = splitLines(before);
-  const b = splitLines(after);
-  const n = a.length;
-  const m = b.length;
+  const a = splitLines(before)
+  const b = splitLines(after)
+  const n = a.length
+  const m = b.length
   // lcs[i][j] is the length of the longest common subsequence of a[i..] and b[j..].
-  const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1))
   for (let i = n - 1; i >= 0; i -= 1) {
     for (let j = m - 1; j >= 0; j -= 1) {
-      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
     }
   }
-  const out: DiffLine[] = [];
-  let i = 0;
-  let j = 0;
+  const out: DiffLine[] = []
+  let i = 0
+  let j = 0
   while (i < n && j < m) {
     if (a[i] === b[j]) {
-      out.push({ type: "ctx", text: a[i], old: i + 1, cur: j + 1 });
-      i += 1;
-      j += 1;
+      out.push({ type: 'ctx', text: a[i], old: i + 1, cur: j + 1 })
+      i += 1
+      j += 1
     } else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
-      out.push({ type: "del", text: a[i], old: i + 1, cur: null });
-      i += 1;
+      out.push({ type: 'del', text: a[i], old: i + 1, cur: null })
+      i += 1
     } else {
-      out.push({ type: "add", text: b[j], old: null, cur: j + 1 });
-      j += 1;
+      out.push({ type: 'add', text: b[j], old: null, cur: j + 1 })
+      j += 1
     }
   }
-  for (; i < n; i += 1) out.push({ type: "del", text: a[i], old: i + 1, cur: null });
-  for (; j < m; j += 1) out.push({ type: "add", text: b[j], old: null, cur: j + 1 });
-  return out;
+  for (; i < n; i += 1) out.push({ type: 'del', text: a[i], old: i + 1, cur: null })
+  for (; j < m; j += 1) out.push({ type: 'add', text: b[j], old: null, cur: j + 1 })
+  return out
 }
 
 /** Counts the added and removed lines of a diff. */
 export function diffStat(lines: readonly DiffLine[]): DiffStat {
-  let added = 0;
-  let removed = 0;
+  let added = 0
+  let removed = 0
   for (const line of lines) {
-    if (line.type === "add") added += 1;
-    else if (line.type === "del") removed += 1;
+    if (line.type === 'add') added += 1
+    else if (line.type === 'del') removed += 1
   }
-  return { added, removed };
+  return { added, removed }
 }
 
 /**
- * The changed runs of a diff, in order. Each hunk's place in the old text comes from the line numbers, so this also
- * works on precomputed lines that start partway through a file.
+ * The changed runs of a diff, in order. Each hunk's place in the old text comes from the line
+ * numbers, so this also works on precomputed lines that start partway through a file.
  */
 export function diffHunks(lines: readonly DiffLine[]): DiffHunk[] {
-  const hunks: DiffHunk[] = [];
-  let at = 0;
+  const hunks: DiffHunk[] = []
+  let at = 0
   while (at < lines.length) {
-    if (lines[at].type === "ctx") {
-      at += 1;
-      continue;
+    if (lines[at].type === 'ctx') {
+      at += 1
+      continue
     }
-    const start = at;
-    while (at < lines.length && lines[at].type !== "ctx") at += 1;
-    const run = lines.slice(start, at);
-    const firstRemoved = run.find((line) => line.type === "del");
-    let oldStart = 0;
-    if (firstRemoved?.old != null) oldStart = firstRemoved.old - 1;
+    const start = at
+    while (at < lines.length && lines[at].type !== 'ctx') at += 1
+    const run = lines.slice(start, at)
+    const firstRemoved = run.find((line) => line.type === 'del')
+    let oldStart = 0
+    if (firstRemoved?.old != null) oldStart = firstRemoved.old - 1
     else {
       // A pure insertion goes in after the old line before it, or before the old line after it.
-      const previous = lines.slice(0, start).findLast((line) => line.old != null);
-      const next = lines.slice(at).find((line) => line.old != null);
-      if (previous?.old != null) oldStart = previous.old;
-      else if (next?.old != null) oldStart = next.old - 1;
+      const previous = lines.slice(0, start).findLast((line) => line.old != null)
+      const next = lines.slice(at).find((line) => line.old != null)
+      if (previous?.old != null) oldStart = previous.old
+      else if (next?.old != null) oldStart = next.old - 1
     }
     hunks.push({
       index: hunks.length,
       start,
       end: at,
       oldStart,
-      removed: run.filter((line) => line.type === "del").map((line) => line.text),
-      added: run.filter((line) => line.type === "add").map((line) => line.text),
-    });
+      removed: run.filter((line) => line.type === 'del').map((line) => line.text),
+      added: run.filter((line) => line.type === 'add').map((line) => line.text),
+    })
   }
-  return hunks;
+  return hunks
 }
 
 /**
- * Rebuilds a text from the old one with only the kept hunks applied: a kept hunk swaps its removed lines for its added
- * ones, a left-out hunk keeps the old lines. With every hunk kept this is the new text; with none, the old.
- * The hunks must come from a diff of this same `before`.
+ * Rebuilds a text from the old one with only the kept hunks applied: a kept hunk swaps its removed
+ * lines for its added ones, a left-out hunk keeps the old lines. With every hunk kept this is the
+ * new text; with none, the old. The hunks must come from a diff of this same `before`.
  */
-export function applyHunks(before: string, hunks: readonly DiffHunk[], kept: Iterable<number>): string {
-  const lines = splitLines(before);
-  const keep = new Set(kept);
-  const out: string[] = [];
-  let at = 0;
+export function applyHunks(
+  before: string,
+  hunks: readonly DiffHunk[],
+  kept: Iterable<number>,
+): string {
+  const lines = splitLines(before)
+  const keep = new Set(kept)
+  const out: string[] = []
+  let at = 0
   for (const hunk of hunks.toSorted((x, y) => x.oldStart - y.oldStart)) {
-    if (!keep.has(hunk.index)) continue;
-    out.push(...lines.slice(at, hunk.oldStart), ...hunk.added);
-    at = hunk.oldStart + hunk.removed.length;
+    if (!keep.has(hunk.index)) continue
+    out.push(...lines.slice(at, hunk.oldStart), ...hunk.added)
+    at = hunk.oldStart + hunk.removed.length
   }
-  out.push(...lines.slice(at));
-  return out.join("\n");
+  out.push(...lines.slice(at))
+  return out.join('\n')
 }
 
 /** Words, runs of spaces and single punctuation marks: the units a changed line is compared in. */
-const tokens = (line: string) => line.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu) ?? [];
+const tokens = (line: string) => line.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu) ?? []
 
 /** How many of a line's tokens are words rather than spaces. */
-const wordCount = (list: readonly string[]) => list.filter((token) => token.trim()).length;
+const wordCount = (list: readonly string[]) => list.filter((token) => token.trim()).length
 
-/** Spaces between two changed words belong to the change, so the highlight does not break at every gap. */
-const bridge = (list: readonly CodePiece[], change: "add" | "del"): CodePiece[] =>
+/**
+ * Spaces between two changed words belong to the change, so the highlight does not break at every
+ * gap.
+ */
+const bridge = (list: readonly CodePiece[], change: 'add' | 'del'): CodePiece[] =>
   list.map((part, k) =>
-    !part.change && !part.text.trim() && list[k - 1]?.change === change && list[k + 1]?.change === change
+    !part.change &&
+    !part.text.trim() &&
+    list[k - 1]?.change === change &&
+    list[k + 1]?.change === change
       ? { ...part, change }
       : part,
-  );
+  )
 
-/** Joins tokens into pieces, merging neighbours that share a change, so a highlight spans a phrase rather than each word. */
+/**
+ * Joins tokens into pieces, merging neighbours that share a change, so a highlight spans a phrase
+ * rather than each word.
+ */
 function piecesOf(parts: readonly CodePiece[]): CodePiece[] {
-  const out: CodePiece[] = [];
+  const out: CodePiece[] = []
   for (const part of parts) {
-    const last = out.at(-1);
-    if (last && last.change === part.change) last.text += part.text;
-    else out.push({ ...part });
+    const last = out.at(-1)
+    if (last && last.change === part.change) last.text += part.text
+    else out.push({ ...part })
   }
-  return out;
+  return out
 }
 
 /**
- * A word-level diff of one removed line against the added line that replaced it: both lines split into pieces, with the
- * words only one side has marked `del` or `add`. Returns null when the lines share less than a third of their words,
- * because highlighting nearly everything says less than the line tints already do.
+ * A word-level diff of one removed line against the added line that replaced it: both lines split
+ * into pieces, with the words only one side has marked `del` or `add`. Returns null when the lines
+ * share less than a third of their words, because highlighting nearly everything says less than the
+ * line tints already do.
  */
-export function wordDiff(before: string, after: string): { removed: CodePiece[]; added: CodePiece[] } | null {
-  const a = tokens(before);
-  const b = tokens(after);
-  const lcs = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
+export function wordDiff(
+  before: string,
+  after: string,
+): { removed: CodePiece[]; added: CodePiece[] } | null {
+  const a = tokens(before)
+  const b = tokens(after)
+  const lcs = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1))
   for (let i = a.length - 1; i >= 0; i -= 1) {
     for (let j = b.length - 1; j >= 0; j -= 1) {
-      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
     }
   }
-  const shared: string[] = [];
-  const removed: CodePiece[] = [];
-  const added: CodePiece[] = [];
-  let i = 0;
-  let j = 0;
+  const shared: string[] = []
+  const removed: CodePiece[] = []
+  const added: CodePiece[] = []
+  let i = 0
+  let j = 0
   while (i < a.length || j < b.length) {
     if (i < a.length && j < b.length && a[i] === b[j]) {
-      shared.push(a[i]);
-      removed.push({ text: a[i] });
-      added.push({ text: b[j] });
-      i += 1;
-      j += 1;
+      shared.push(a[i])
+      removed.push({ text: a[i] })
+      added.push({ text: b[j] })
+      i += 1
+      j += 1
     } else if (j >= b.length || (i < a.length && lcs[i + 1][j] >= lcs[i][j + 1])) {
-      removed.push({ text: a[i], change: "del" });
-      i += 1;
+      removed.push({ text: a[i], change: 'del' })
+      i += 1
     } else {
-      added.push({ text: b[j], change: "add" });
-      j += 1;
+      added.push({ text: b[j], change: 'add' })
+      j += 1
     }
   }
-  if (wordCount(shared) * 3 < Math.max(wordCount(a), wordCount(b))) return null;
-  return { removed: piecesOf(bridge(removed, "del")), added: piecesOf(bridge(added, "add")) };
+  if (wordCount(shared) * 3 < Math.max(wordCount(a), wordCount(b))) return null
+  return { removed: piecesOf(bridge(removed, 'del')), added: piecesOf(bridge(added, 'add')) }
 }
 
 /**
- * Word-level pieces for the changed lines of each hunk, by line index: the n-th removed line of a hunk is compared with
- * its n-th added line. Lines without a close partner keep their plain text.
+ * Word-level pieces for the changed lines of each hunk, by line index: the n-th removed line of a
+ * hunk is compared with its n-th added line. Lines without a close partner keep their plain text.
  */
-function wordPieces(lines: readonly DiffLine[], hunks: readonly DiffHunk[]): Map<number, CodePiece[]> {
-  const out = new Map<number, CodePiece[]>();
+function wordPieces(
+  lines: readonly DiffLine[],
+  hunks: readonly DiffHunk[],
+): Map<number, CodePiece[]> {
+  const out = new Map<number, CodePiece[]>()
   for (const hunk of hunks) {
-    const dels: number[] = [];
-    const adds: number[] = [];
-    for (let k = hunk.start; k < hunk.end; k += 1) (lines[k].type === "del" ? dels : adds).push(k);
+    const dels: number[] = []
+    const adds: number[] = []
+    for (let k = hunk.start; k < hunk.end; k += 1) (lines[k].type === 'del' ? dels : adds).push(k)
     for (let n = 0; n < Math.min(dels.length, adds.length); n += 1) {
-      const pair = wordDiff(lines[dels[n]].text, lines[adds[n]].text);
-      if (!pair) continue;
-      out.set(dels[n], pair.removed);
-      out.set(adds[n], pair.added);
+      const pair = wordDiff(lines[dels[n]].text, lines[adds[n]].text)
+      if (!pair) continue
+      out.set(dels[n], pair.removed)
+      out.set(adds[n], pair.added)
     }
   }
-  return out;
+  return out
 }
 
 type Segment =
-  | { kind: "line"; at: number }
-  | { kind: "hunk"; hunk: DiffHunk }
-  | { kind: "fold"; from: number; to: number };
+  | { kind: 'line'; at: number }
+  | { kind: 'hunk'; hunk: DiffHunk }
+  | { kind: 'fold'; from: number; to: number }
 
-/** Splits a diff into what is shown: changed runs, the unchanged lines within `context` of one, and folds for the rest. */
-function segmentsOf(lines: readonly DiffLine[], hunks: readonly DiffHunk[], context: number): Segment[] {
-  const near = new Uint8Array(lines.length);
+/**
+ * Splits a diff into what is shown: changed runs, the unchanged lines within `context` of one, and
+ * folds for the rest.
+ */
+function segmentsOf(
+  lines: readonly DiffLine[],
+  hunks: readonly DiffHunk[],
+  context: number,
+): Segment[] {
+  const near = new Uint8Array(lines.length)
   for (const hunk of hunks) {
-    for (let k = Math.max(0, hunk.start - context); k < Math.min(lines.length, hunk.end + context); k += 1) near[k] = 1;
+    for (
+      let k = Math.max(0, hunk.start - context);
+      k < Math.min(lines.length, hunk.end + context);
+      k += 1
+    )
+      near[k] = 1
   }
-  const starts = new Map(hunks.map((hunk) => [hunk.start, hunk]));
-  const out: Segment[] = [];
-  let at = 0;
+  const starts = new Map(hunks.map((hunk) => [hunk.start, hunk]))
+  const out: Segment[] = []
+  let at = 0
   while (at < lines.length) {
-    const hunk = starts.get(at);
+    const hunk = starts.get(at)
     if (hunk) {
-      out.push({ kind: "hunk", hunk });
-      at = hunk.end;
+      out.push({ kind: 'hunk', hunk })
+      at = hunk.end
     } else if (near[at]) {
-      out.push({ kind: "line", at });
-      at += 1;
+      out.push({ kind: 'line', at })
+      at += 1
     } else {
-      let to = at;
-      while (to < lines.length && !near[to] && lines[to].type === "ctx") to += 1;
+      let to = at
+      while (to < lines.length && !near[to] && lines[to].type === 'ctx') to += 1
       // A fold that hides a single line saves nothing, so that line just shows.
-      if (to - at < 2) for (let k = at; k < to; k += 1) out.push({ kind: "line", at: k });
-      else out.push({ kind: "fold", from: at, to });
-      at = to;
+      if (to - at < 2) for (let k = at; k < to; k += 1) out.push({ kind: 'line', at: k })
+      else out.push({ kind: 'fold', from: at, to })
+      at = to
     }
   }
-  return out;
+  return out
 }
 
 /* The same row look as CodeBlock's diff: tinted rows, a green bar for additions and a hatched red bar for removals,
    so a change still reads without colour. */
-const hatch = "repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)";
-const mono = "[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]";
+const hatch =
+  'repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)'
+const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
 
 function Row({
   line,
@@ -272,45 +319,45 @@ function Row({
   toggle,
   pieces,
 }: {
-  line: DiffLine;
-  kept: boolean;
-  toggle: boolean;
-  pieces?: readonly CodePiece[];
+  line: DiffLine
+  kept: boolean
+  toggle: boolean
+  pieces?: readonly CodePiece[]
 }) {
-  const add = line.type === "add";
-  const del = line.type === "del";
-  const tinted = kept && (add || del);
+  const add = line.type === 'add'
+  const del = line.type === 'del'
+  const tinted = kept && (add || del)
   return (
     <span
       className={cn(
-        "relative grid grid-cols-[3rem_minmax(0,1fr)]",
-        toggle ? "pr-11" : "pr-4",
-        tinted && (add ? "bg-green-tint" : "bg-red-tint"),
+        'relative grid grid-cols-[3rem_minmax(0,1fr)]',
+        toggle ? 'pr-11' : 'pr-4',
+        tinted && (add ? 'bg-green-tint' : 'bg-red-tint'),
       )}
     >
       {tinted ? (
         <span
           className="absolute inset-y-0 left-0 w-[3px]"
-          style={{ background: add ? "var(--green)" : hatch }}
+          style={{ background: add ? 'var(--green)' : hatch }}
           aria-hidden="true"
         />
       ) : null}
       <span
         className={cn(
-          "pr-4 text-right tabular-nums select-none",
-          tinted ? (add ? "text-green" : "text-red") : "text-ink-3",
+          'pr-4 text-right tabular-nums select-none',
+          tinted ? (add ? 'text-green' : 'text-red') : 'text-ink-3',
         )}
         aria-hidden="true"
       >
-        {(del ? line.old : line.cur) ?? ""}
+        {(del ? line.old : line.cur) ?? ''}
       </span>
       <span
         className={cn(
-          "min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap",
-          !kept && add && "line-through decoration-ink-3",
+          'min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap',
+          !kept && add && 'line-through decoration-ink-3',
         )}
       >
-        {add || del ? <span className="sr-only">{add ? "Added: " : "Removed: "}</span> : null}
+        {add || del ? <span className="sr-only">{add ? 'Added: ' : 'Removed: '}</span> : null}
         {pieces && kept
           ? pieces.map((piece, at) =>
               piece.change ? (
@@ -321,28 +368,28 @@ function Row({
                 piece.text
               ),
             )
-          : line.text || " "}
+          : line.text || ' '}
       </span>
     </span>
-  );
+  )
 }
 
 /** Text the viewer shows. `unchanged` and `hide` receive the line count. */
 export interface DiffViewerLabels {
-  hint: string;
-  unchanged: (count: number) => string;
-  hide: (count: number) => string;
-  change: (index: number, total: number) => string;
-  empty: string;
+  hint: string
+  unchanged: (count: number) => string
+  hide: (count: number) => string
+  change: (index: number, total: number) => string
+  empty: string
 }
 
 const DEFAULT_LABELS: DiffViewerLabels = {
-  hint: "Press a change to leave it out",
-  unchanged: (count) => `${count} unchanged ${count === 1 ? "line" : "lines"}`,
-  hide: (count) => `Hide ${count} unchanged ${count === 1 ? "line" : "lines"}`,
+  hint: 'Press a change to leave it out',
+  unchanged: (count) => `${count} unchanged ${count === 1 ? 'line' : 'lines'}`,
+  hide: (count) => `Hide ${count} unchanged ${count === 1 ? 'line' : 'lines'}`,
   change: (index, total) => `Change ${index} of ${total}.`,
-  empty: "No changes",
-};
+  empty: 'No changes',
+}
 
 /* The notdocs "Search" spec, before and after an agent's edit. */
 const BEFORE = `# Search
@@ -359,7 +406,7 @@ Find any page, task or decision from the command palette.
 
 ## Out of scope
 - Semantic search
-- Search inside attachments`;
+- Search inside attachments`
 
 const AFTER = `# Search
 
@@ -375,36 +422,37 @@ Find any page, task or decision from the command palette.
 - Results in under 150 ms for 10,000 documents
 
 ## Out of scope
-- Search inside attachments`;
+- Search inside attachments`
 
 export interface DiffViewerProps {
   /** The old text. Diffed against `after` unless `lines` is given. */
-  before?: string;
+  before?: string
   /** The new text. */
-  after?: string;
+  after?: string
   /** A precomputed unified diff, used instead of `before` and `after`. */
-  lines?: DiffLine[];
+  lines?: DiffLine[]
   /** A file name or title shown in the header, before the `+N −M` count. */
-  title?: string;
+  title?: string
   /** Unchanged lines kept around each change; longer unchanged runs fold away. */
-  context?: number;
+  context?: number
   /** Each change becomes a toggle that keeps it or leaves it out. */
-  selectable?: boolean;
+  selectable?: boolean
   /** Indices of the kept hunks, to control the selection. Uncontrolled, every hunk starts kept. */
-  kept?: number[];
+  kept?: number[]
   /** Called with the indices of the kept hunks after each toggle. */
-  onSelectionChange?: (kept: number[]) => void;
+  onSelectionChange?: (kept: number[]) => void
   /** Height at which the lines scroll. */
-  maxHeight?: number | string;
-  labels?: Partial<DiffViewerLabels>;
-  className?: string;
+  maxHeight?: number | string
+  labels?: Partial<DiffViewerLabels>
+  className?: string
 }
 
 /**
- * A unified diff of two texts, or of precomputed lines: one gutter of line numbers, tinted rows with a solid bar for
- * additions and a hatched bar for removals, and unchanged runs folded into a hairline that opens on a press.
- * With `selectable`, each changed run is a toggle button: a left-out change dims, loses its tick, and its added lines
- * are struck through. `applyHunks` rebuilds the text from the kept changes.
+ * A unified diff of two texts, or of precomputed lines: one gutter of line numbers, tinted rows
+ * with a solid bar for additions and a hatched bar for removals, and unchanged runs folded into a
+ * hairline that opens on a press. With `selectable`, each changed run is a toggle button: a
+ * left-out change dims, loses its tick, and its added lines are struck through. `applyHunks`
+ * rebuilds the text from the kept changes.
  */
 export function DiffViewer({
   before = BEFORE,
@@ -419,47 +467,59 @@ export function DiffViewer({
   labels,
   className,
 }: DiffViewerProps) {
-  const t = { ...DEFAULT_LABELS, ...labels };
-  const reduced = useReducedMotion() ?? false;
-  const lines = useMemo(() => given ?? lineDiff(before, after), [given, before, after]);
-  const hunks = useMemo(() => diffHunks(lines), [lines]);
-  const segments = useMemo(() => segmentsOf(lines, hunks, context), [lines, hunks, context]);
-  const words = useMemo(() => wordPieces(lines, hunks), [lines, hunks]);
-  const { added, removed } = useMemo(() => diffStat(lines), [lines]);
-  const [leftOut, setLeftOut] = useState<ReadonlySet<number>>(() => new Set());
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
-  const keptSet = useMemo(() => (kept ? new Set(kept) : null), [kept]);
-  const isKept = (index: number) => (keptSet ? keptSet.has(index) : !leftOut.has(index));
+  const t = { ...DEFAULT_LABELS, ...labels }
+  const reduced = useReducedMotion() ?? false
+  const lines = useMemo(() => given ?? lineDiff(before, after), [given, before, after])
+  const hunks = useMemo(() => diffHunks(lines), [lines])
+  const segments = useMemo(() => segmentsOf(lines, hunks, context), [lines, hunks, context])
+  const words = useMemo(() => wordPieces(lines, hunks), [lines, hunks])
+  const { added, removed } = useMemo(() => diffStat(lines), [lines])
+  const [leftOut, setLeftOut] = useState<ReadonlySet<number>>(() => new Set())
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set())
+  const keptSet = useMemo(() => (kept ? new Set(kept) : null), [kept])
+  const isKept = (index: number) => (keptSet ? keptSet.has(index) : !leftOut.has(index))
 
   const toggle = (index: number) => {
-    const next = hunks.map((hunk) => hunk.index).filter((i) => (i === index ? !isKept(i) : isKept(i)));
-    if (!kept) setLeftOut(new Set(hunks.map((hunk) => hunk.index).filter((i) => !next.includes(i))));
-    onSelectionChange?.(next);
-  };
+    const next = hunks
+      .map((hunk) => hunk.index)
+      .filter((i) => (i === index ? !isKept(i) : isKept(i)))
+    if (!kept) setLeftOut(new Set(hunks.map((hunk) => hunk.index).filter((i) => !next.includes(i))))
+    onSelectionChange?.(next)
+  }
   const toggleFold = (from: number) =>
     setOpen((current) => {
-      const next = new Set(current);
-      if (next.has(from)) next.delete(from);
-      else next.add(from);
-      return next;
-    });
+      const next = new Set(current)
+      if (next.has(from)) next.delete(from)
+      else next.add(from)
+      return next
+    })
   const reveal = reduced
     ? { duration: 0 }
-    : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } };
+    : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }
 
   return (
     <section
-      className={cn("w-full max-w-full min-w-0 overflow-hidden rounded-panel border border-line bg-surface", className)}
-      aria-label={title ? `Changes to ${title}` : "Changes"}
+      className={cn(
+        'w-full max-w-full min-w-0 overflow-hidden rounded-panel border border-line bg-surface',
+        className,
+      )}
+      aria-label={title ? `Changes to ${title}` : 'Changes'}
     >
       <header className="flex min-h-11 items-center gap-3 border-b border-line-soft py-2 pr-4 pl-4">
-        <FileText size={16} strokeWidth={1.75} className="flex-none text-ink-3" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate text-sm leading-body font-medium text-ink-2">{title}</span>
+        <FileText
+          size={16}
+          strokeWidth={1.75}
+          className="flex-none text-ink-3"
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1 truncate text-sm leading-body font-medium text-ink-2">
+          {title}
+        </span>
         {selectable && hunks.length > 0 ? (
           <span className="hidden flex-none text-xs text-ink-3 sm:inline">{t.hint}</span>
         ) : null}
         <span
-          className={cn(mono, "inline-flex flex-none items-center gap-2 text-xs tabular-nums")}
+          className={cn(mono, 'inline-flex flex-none items-center gap-2 text-xs tabular-nums')}
           aria-label={`${added} added, ${removed} removed`}
         >
           <span className="text-green" aria-hidden="true">
@@ -472,19 +532,25 @@ export function DiffViewer({
       </header>
       {/* Long diffs scroll inside the frame; keyboard users focus the area to scroll it. */}
       <div
-        className={cn(mono, "py-1.5 text-[13px]/[1.65] text-ink", maxHeight != null && "overflow-auto")}
+        className={cn(
+          mono,
+          'py-1.5 text-[13px]/[1.65] text-ink',
+          maxHeight != null && 'overflow-auto',
+        )}
         style={maxHeight != null ? { maxHeight } : undefined}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a capped diff scrolls, so keyboard users focus it to scroll
         tabIndex={maxHeight != null ? 0 : undefined}
       >
-        {lines.length === 0 ? <p className="m-0 px-4 py-1 font-body text-sm text-ink-3">{t.empty}</p> : null}
+        {lines.length === 0 ? (
+          <p className="m-0 px-4 py-1 font-body text-sm text-ink-3">{t.empty}</p>
+        ) : null}
         {segments.map((segment) => {
-          if (segment.kind === "line") {
-            return <Row key={segment.at} line={lines[segment.at]} kept toggle={false} />;
+          if (segment.kind === 'line') {
+            return <Row key={segment.at} line={lines[segment.at]} kept toggle={false} />
           }
-          if (segment.kind === "fold") {
-            const count = segment.to - segment.from;
-            const expanded = open.has(segment.from);
+          if (segment.kind === 'fold') {
+            const count = segment.to - segment.from
+            const expanded = open.has(segment.from)
             return (
               <div key={`fold-${segment.from}`}>
                 <button
@@ -502,7 +568,7 @@ export function DiffViewer({
                     <motion.div
                       className="overflow-hidden"
                       initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
+                      animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={reveal}
                     >
@@ -513,21 +579,27 @@ export function DiffViewer({
                   ) : null}
                 </AnimatePresence>
               </div>
-            );
+            )
           }
-          const { hunk } = segment;
-          const on = isKept(hunk.index);
+          const { hunk } = segment
+          const on = isKept(hunk.index)
           const rows = lines
             .slice(hunk.start, hunk.end)
             .map((line, k) => (
-              <Row key={hunk.start + k} line={line} kept={on} toggle={selectable} pieces={words.get(hunk.start + k)} />
-            ));
+              <Row
+                key={hunk.start + k}
+                line={line}
+                kept={on}
+                toggle={selectable}
+                pieces={words.get(hunk.start + k)}
+              />
+            ))
           if (!selectable) {
             return (
-              <div key={`hunk-${hunk.start}`} className={cn(!on && "opacity-55")}>
+              <div key={`hunk-${hunk.start}`} className={cn(!on && 'opacity-55')}>
                 {rows}
               </div>
-            );
+            )
           }
           return (
             <button
@@ -535,21 +607,21 @@ export function DiffViewer({
               type="button"
               aria-pressed={on}
               onClick={() => toggle(hunk.index)}
-              className="relative block w-full cursor-pointer border-0 bg-transparent p-0 text-left [font:inherit] text-inherit hover:brightness-[0.97] focus-visible:[--focus-outline-offset:-2px] dark:hover:brightness-110"
+              className="relative block w-full cursor-pointer border-0 bg-transparent p-0 text-left text-inherit [font:inherit] hover:brightness-[0.97] focus-visible:[--focus-outline-offset:-2px] dark:hover:brightness-110"
             >
               <span className="sr-only">{t.change(hunk.index + 1, hunks.length)} </span>
               <span
                 className={cn(
-                  "block transition-opacity duration-fast ease-standard motion-reduce:transition-none",
-                  !on && "opacity-55",
+                  'block transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+                  !on && 'opacity-55',
                 )}
               >
                 {rows}
               </span>
               <span
                 className={cn(
-                  "absolute top-[3px] right-4 grid size-4 place-items-center rounded-[5px] transition-colors duration-fast ease-standard motion-reduce:transition-none",
-                  on ? "bg-accent text-on-accent" : "bg-inset text-ink-3 shadow-hairline",
+                  'absolute top-[3px] right-4 grid size-4 place-items-center rounded-[5px] transition-colors duration-fast ease-standard motion-reduce:transition-none',
+                  on ? 'bg-accent text-on-accent' : 'bg-inset text-ink-3 shadow-hairline',
                 )}
                 aria-hidden="true"
               >
@@ -559,7 +631,11 @@ export function DiffViewer({
                       className="grid place-items-center"
                       initial={reduced ? false : { scale: 0.6, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { scale: 0.6, opacity: 0 }}
+                      exit={
+                        reduced
+                          ? { opacity: 0, transition: { duration: 0 } }
+                          : { scale: 0.6, opacity: 0 }
+                      }
                       transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
                     >
                       <Check size={11} strokeWidth={3} />
@@ -568,11 +644,11 @@ export function DiffViewer({
                 </AnimatePresence>
               </span>
             </button>
-          );
+          )
         })}
       </div>
     </section>
-  );
+  )
 }
 
-export default DiffViewer;
+export default DiffViewer

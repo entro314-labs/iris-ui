@@ -32,7 +32,7 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // Flat floor plans of one flat as inline SVG images: the current layout, and a revision that splits the living room into a second bedroom.
       function rect(x, y, w, hh, fill) {
         return (
@@ -47,7 +47,7 @@
           "' fill='" +
           fill +
           "' stroke='#8592a6' stroke-width='4'/>"
-        );
+        )
       }
       function bed(x, y) {
         return (
@@ -60,59 +60,62 @@
           "' y='" +
           (y + 6) +
           "' width='40' height='14' rx='3' fill='#eef2f7'/>"
-        );
+        )
       }
       function image(inner) {
         return (
-          "data:image/svg+xml," +
+          'data:image/svg+xml,' +
           encodeURIComponent(
             "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 315'><rect width='560' height='315' fill='#e4e8ee'/>" +
               inner +
-              "</svg>",
+              '</svg>',
           )
-        );
+        )
       }
       var current = image(
-        rect(40, 30, 180, 255, "#f3f5f8") +
-          rect(220, 30, 300, 150, "#f3f5f8") +
-          rect(220, 180, 160, 105, "#f3f5f8") +
-          rect(380, 180, 140, 105, "#f3f5f8") +
+        rect(40, 30, 180, 255, '#f3f5f8') +
+          rect(220, 30, 300, 150, '#f3f5f8') +
+          rect(220, 180, 160, 105, '#f3f5f8') +
+          rect(380, 180, 140, 105, '#f3f5f8') +
           bed(80, 70) +
           "<rect x='300' y='80' width='120' height='44' rx='6' fill='#c9d1de'/>",
-      );
+      )
       var revised = image(
-        rect(40, 30, 180, 255, "#f3f5f8") +
-          rect(220, 30, 150, 150, "#d5e0f0") +
-          rect(370, 30, 150, 150, "#f3f5f8") +
-          rect(220, 180, 160, 105, "#f3f5f8") +
-          rect(380, 180, 140, 105, "#f3f5f8") +
+        rect(40, 30, 180, 255, '#f3f5f8') +
+          rect(220, 30, 150, 150, '#d5e0f0') +
+          rect(370, 30, 150, 150, '#f3f5f8') +
+          rect(220, 180, 160, 105, '#f3f5f8') +
+          rect(380, 180, 140, 105, '#f3f5f8') +
           bed(80, 70) +
           bed(270, 70) +
           "<rect x='405' y='80' width='80' height='44' rx='6' fill='#c9d1de'/>",
-      );
+      )
       function Demo() {
         return h(
-          "div",
-          { className: "ax-col" },
+          'div',
+          { className: 'ax-col' },
           h(
-            "span",
-            { className: "ax-label" },
-            "Kypseli flat, current and revised floor plan. Drag the divider, or focus it and use the arrow keys",
+            'span',
+            { className: 'ax-label' },
+            'Kypseli flat, current and revised floor plan. Drag the divider, or focus it and use the arrow keys',
           ),
           h(A.ImageCompare, {
-            before: h("img", { src: current, alt: "Current floor plan with one bedroom and a large living room" }),
-            after: h("img", {
-              src: revised,
-              alt: "Revised floor plan with the living room split into a second bedroom",
+            before: h('img', {
+              src: current,
+              alt: 'Current floor plan with one bedroom and a large living room',
             }),
-            labels: ["Current", "Revised"],
-            label: "Reveal the revised floor plan",
+            after: h('img', {
+              src: revised,
+              alt: 'Revised floor plan with the living room split into a second bedroom',
+            }),
+            labels: ['Current', 'Revised'],
+            label: 'Reveal the revised floor plan',
             defaultPosition: 42,
-            aspectRatio: "16 / 9",
+            aspectRatio: '16 / 9',
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

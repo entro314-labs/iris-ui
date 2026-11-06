@@ -1,25 +1,32 @@
-"use client";
+'use client'
 
-import { forwardRef, useId, useRef, useState } from "react";
-import type { ComponentPropsWithoutRef } from "react";
-import * as SelectPrimitive from "@radix-ui/react-select";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { Variants } from "motion/react";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
-import { cn, focusFromPointer } from "@/lib/utils";
-import { usePointerFocus } from "@/lib/use-pointer-focus";
-import { motionTokens } from "@/lib/motion-tokens";
+import * as SelectPrimitive from '@radix-ui/react-select'
+import { Check, ChevronDown, ChevronUp } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { Variants } from 'motion/react'
+import { forwardRef, useId, useRef, useState } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 
-export interface SelectProps extends Omit<ComponentPropsWithoutRef<typeof SelectPrimitive.Root>, "children"> {
-  label: string;
-  description?: string;
-  placeholder?: string;
-  id?: string;
-  className?: string;
-  options: { value: string; label: string; disabled?: boolean }[];
+import { motionTokens } from '@/lib/motion-tokens'
+import { usePointerFocus } from '@/lib/use-pointer-focus'
+import { cn, focusFromPointer } from '@/lib/utils'
+
+export interface SelectProps extends Omit<
+  ComponentPropsWithoutRef<typeof SelectPrimitive.Root>,
+  'children'
+> {
+  label: string
+  description?: string
+  placeholder?: string
+  id?: string
+  className?: string
+  options: Array<{ value: string; label: string; disabled?: boolean }>
 }
 
-/** The shown value rolls in the direction of the list: a later option rises from below, an earlier one drops from above. */
+/**
+ * The shown value rolls in the direction of the list: a later option rises from below, an earlier
+ * one drops from above.
+ */
 const valueRoll: Variants = {
   enter: (direction: number) => ({
     opacity: 0,
@@ -29,7 +36,7 @@ const valueRoll: Variants = {
   center: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
     transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
   },
   exit: (direction: number) => ({
@@ -38,19 +45,27 @@ const valueRoll: Variants = {
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
   }),
-};
-/** Reduced motion keeps a short crossfade; the resting state matches valueRoll so server and client markup agree. */
+}
+/**
+ * Reduced motion keeps a short crossfade; the resting state matches valueRoll so server and client
+ * markup agree.
+ */
 const valueFade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
+  center: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
   exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
-};
+}
 
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
   {
     label,
     description,
-    placeholder = "Select an option",
+    placeholder = 'Select an option',
     options,
     id,
     className,
@@ -60,21 +75,21 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   },
   ref,
 ) {
-  const generatedId = useId();
-  const trigger = useRef<HTMLButtonElement | null>(null);
-  const pointerFocus = usePointerFocus(trigger);
-  const controlId = id ?? generatedId;
-  const hintId = description ? `${controlId}-description` : undefined;
-  const reduceMotion = useReducedMotion();
-  const [uncontrolledValue, setUncontrolledValue] = useState(rootProps.defaultValue ?? "");
-  const currentValue = rootProps.value ?? uncontrolledValue;
-  const index = options.findIndex((option) => option.value === currentValue);
-  const shown = currentValue ? (options[index]?.label ?? "") : placeholder;
-  const [previousIndex, setPreviousIndex] = useState(index);
-  const [direction, setDirection] = useState(1);
+  const generatedId = useId()
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const pointerFocus = usePointerFocus(trigger)
+  const controlId = id ?? generatedId
+  const hintId = description ? `${controlId}-description` : undefined
+  const reduceMotion = useReducedMotion()
+  const [uncontrolledValue, setUncontrolledValue] = useState(rootProps.defaultValue ?? '')
+  const currentValue = rootProps.value ?? uncontrolledValue
+  const index = options.findIndex((option) => option.value === currentValue)
+  const shown = currentValue ? (options[index]?.label ?? '') : placeholder
+  const [previousIndex, setPreviousIndex] = useState(index)
+  const [direction, setDirection] = useState(1)
   if (previousIndex !== index) {
-    setPreviousIndex(index);
-    setDirection(index > previousIndex ? 1 : -1);
+    setPreviousIndex(index)
+    setDirection(index > previousIndex ? 1 : -1)
   }
 
   return (
@@ -86,23 +101,23 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         {...rootProps}
         disabled={disabled}
         onValueChange={(next) => {
-          setUncontrolledValue(next);
-          onValueChange?.(next);
+          setUncontrolledValue(next)
+          onValueChange?.(next)
         }}
       >
         <SelectPrimitive.Trigger
           ref={(node) => {
-            trigger.current = node;
-            if (typeof ref === "function") ref(node);
-            else if (ref) ref.current = node;
+            trigger.current = node
+            if (typeof ref === 'function') ref(node)
+            else if (ref) ref.current = node
           }}
           id={controlId}
           aria-describedby={hintId}
           onPointerDown={focusFromPointer}
           // The trigger anchors the floating menu. Radix opens on pointerdown and measures this box, so it never scales: press feedback is color only.
           className={cn(
-            "group/select relative box-border flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-line bg-surface px-3 text-left text-sm/[inherit] text-ink transition-[border-color,background-color,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
-            "hover:not-data-disabled:border-line-strong hover:not-data-disabled:bg-hover focus-visible:border-line-strong active:not-data-disabled:border-line-strong active:not-data-disabled:bg-hover data-[state=open]:border-line-strong data-[state=open]:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-50",
+            'group/select relative box-border flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-line bg-surface px-3 text-left text-sm/[inherit] text-ink transition-[border-color,background-color,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
+            'hover:not-data-disabled:border-line-strong hover:not-data-disabled:bg-hover focus-visible:border-line-strong active:not-data-disabled:border-line-strong active:not-data-disabled:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 data-[state=open]:border-line-strong data-[state=open]:bg-hover',
             className,
           )}
         >
@@ -116,8 +131,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           >
             <AnimatePresence initial={false} custom={direction}>
               <motion.span
-                key={currentValue ? `value-${currentValue}` : "placeholder"}
-                data-placeholder={currentValue ? undefined : ""}
+                key={currentValue ? `value-${currentValue}` : 'placeholder'}
+                data-placeholder={currentValue ? undefined : ''}
                 custom={direction}
                 variants={reduceMotion ? valueFade : valueRoll}
                 initial="enter"
@@ -150,7 +165,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="relative flex min-h-9 cursor-default items-center rounded-[calc(var(--radius-control)_-_4px)] pr-[34px] pl-[11px] text-sm/[inherit] text-ink outline-none select-none transition-[background-color,color] duration-instant ease-standard data-disabled:opacity-45 data-highlighted:bg-hover motion-reduce:transition-none"
+                  className="relative flex min-h-9 cursor-default items-center rounded-[calc(var(--radius-control)_-_4px)] pr-[34px] pl-[11px] text-sm/[inherit] text-ink transition-[background-color,color] duration-instant ease-standard outline-none select-none data-disabled:opacity-45 data-highlighted:bg-hover motion-reduce:transition-none"
                 >
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className="absolute right-2.5 inline-flex animate-select-indicator-in items-center text-ink motion-reduce:animate-none">
@@ -171,5 +186,5 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         </span>
       )}
     </div>
-  );
-});
+  )
+})

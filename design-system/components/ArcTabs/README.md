@@ -11,20 +11,20 @@ Tabs whose selected tab flares into its panel through concave corners, so the ta
 ## Usage
 
 ```js
-const { ArcTabs, ArcTabsList, ArcTabsTrigger, ArcTabsContent } = window.Iris;
+const { ArcTabs, ArcTabsList, ArcTabsTrigger, ArcTabsContent } = window.Iris
 
 h(
   ArcTabs,
-  { defaultValue: "profile" },
+  { defaultValue: 'profile' },
   h(
     ArcTabsList,
-    { "aria-label": "Account" },
-    h(ArcTabsTrigger, { value: "profile" }, "Profile"),
-    h(ArcTabsTrigger, { value: "settings" }, "Settings"),
+    { 'aria-label': 'Account' },
+    h(ArcTabsTrigger, { value: 'profile' }, 'Profile'),
+    h(ArcTabsTrigger, { value: 'settings' }, 'Settings'),
   ),
-  h(ArcTabsContent, { value: "profile" }, "13 posts, 37 followers, 18 following."),
-  h(ArcTabsContent, { value: "settings" }, "Email, password and notifications."),
-);
+  h(ArcTabsContent, { value: 'profile' }, '13 posts, 37 followers, 18 following.'),
+  h(ArcTabsContent, { value: 'settings' }, 'Email, password and notifications.'),
+)
 ```
 
 ## Props

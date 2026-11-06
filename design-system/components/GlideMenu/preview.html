@@ -92,58 +92,65 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Row(label, kbd, danger) {
         return h(
-          "button",
-          { type: "button", "data-menu-row": true, className: "ax-row" + (danger ? " ax-row-danger" : "") },
-          h("span", null, label),
-          kbd ? h("span", { className: "ax-kbd" }, kbd) : null,
-        );
+          'button',
+          {
+            type: 'button',
+            'data-menu-row': true,
+            className: 'ax-row' + (danger ? ' ax-row-danger' : ''),
+          },
+          h('span', null, label),
+          kbd ? h('span', { className: 'ax-kbd' }, kbd) : null,
+        )
       }
 
       // Simulates a pointer resting on one row so the gliding highlight is visible in a still frame.
       function Menu(props) {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
-          var rows = ref.current ? ref.current.querySelectorAll("[data-menu-row]") : [];
-          var row = rows[props.hover];
-          if (row) row.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-        }, []);
+          var rows = ref.current ? ref.current.querySelectorAll('[data-menu-row]') : []
+          var row = rows[props.hover]
+          if (row) row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+        }, [])
         return h(
-          "div",
-          { ref: ref, className: "ax-menu" },
+          'div',
+          { ref: ref, className: 'ax-menu' },
           h(
             A.GlideMenu,
-            { className: "ax-menu-list", highlightClassName: props.highlightClassName },
-            Row("Rename document", "R"),
-            Row("Move to project", "M"),
-            Row("Share", "S"),
-            Row("Print or save as PDF"),
-            Row("Delete", null, true),
+            { className: 'ax-menu-list', highlightClassName: props.highlightClassName },
+            Row('Rename document', 'R'),
+            Row('Move to project', 'M'),
+            Row('Share', 'S'),
+            Row('Print or save as PDF'),
+            Row('Delete', null, true),
           ),
-        );
+        )
       }
 
       function Cell(label, child) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' }, child),
+        )
       }
 
       function Demo() {
         return h(
           React.Fragment,
           null,
-          Cell("Default highlight — one layer glides between rows", h(Menu, { hover: 1 })),
-          Cell("Custom highlightClassName", h(Menu, { hover: 2, highlightClassName: "ax-glide-accent" })),
-        );
+          Cell('Default highlight — one layer glides between rows', h(Menu, { hover: 1 })),
+          Cell(
+            'Custom highlightClassName',
+            h(Menu, { hover: 2, highlightClassName: 'ax-glide-accent' }),
+          ),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

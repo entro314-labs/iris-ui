@@ -1,6 +1,5 @@
-"use client";
+'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowUp,
   ChatBubbleQuestion,
@@ -12,11 +11,14 @@ import {
   Spark,
   TextBox,
   Xmark,
-} from "iconoir-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/registry/components/button/button";
-import { Shimmer } from "@/registry/components/shimmer/shimmer";
-import { StreamText } from "@/registry/components/stream-text/stream-text";
+} from 'iconoir-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+
+import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+import { Shimmer } from '@/registry/components/shimmer/shimmer'
+import { StreamText } from '@/registry/components/stream-text/stream-text'
 
 /* ─────────────────────────────────────────────────────────
  * SELECTION ACTIONS
@@ -27,59 +29,61 @@ import { StreamText } from "@/registry/components/stream-text/stream-text";
  * ───────────────────────────────────────────────────────── */
 
 /* an Anasa daily note */
-const LEAD = "Morning pages go in the daily note. ";
-const PICKED = "Write three pages before checking anything else, so that the day starts with your own thoughts first.";
-const REWRITE = "Write three pages before checking anything, so the day starts with your own thoughts.";
+const LEAD = 'Morning pages go in the daily note. '
+const PICKED =
+  'Write three pages before checking anything else, so that the day starts with your own thoughts first.'
+const REWRITE =
+  'Write three pages before checking anything, so the day starts with your own thoughts.'
 
 /* The passage: lead-in text, the selected `original`, and the streamed `rewrite`. */
-export type SelectionText = {
-  lead: string;
-  original: string;
-  rewrite: string;
-};
+export interface SelectionText {
+  lead: string
+  original: string
+  rewrite: string
+}
 
 /* A single AI action offered in the bar. Omit `action` for a no-op button
  * (e.g. Explain); `busyLabel` is the gerund shown while it runs. */
-export type SelectionAction = {
-  id: string;
-  icon: ReactNode;
-  action?: string;
-  busyLabel?: string;
-};
+export interface SelectionAction {
+  id: string
+  icon: ReactNode
+  action?: string
+  busyLabel?: string
+}
 
 /* The action set: `primary` are always visible; `more` reveal on expand. */
-export type SelectionActionSet = {
-  primary: SelectionAction[];
-  more: SelectionAction[];
-};
+export interface SelectionActionSet {
+  primary: SelectionAction[]
+  more: SelectionAction[]
+}
 
 /* Prominent copy strings. */
-export type SelectionActionsLabels = {
-  keep: string;
-  discard: string;
-  placeholder: string;
-};
+export interface SelectionActionsLabels {
+  keep: string
+  discard: string
+  placeholder: string
+}
 
 const DEFAULT_TEXT: SelectionText = {
   lead: LEAD,
   original: PICKED,
   rewrite: REWRITE,
-};
+}
 
 const DEFAULT_LABELS: SelectionActionsLabels = {
-  keep: "Keep",
-  discard: "Discard",
-  placeholder: "Describe edits",
-};
+  keep: 'Keep',
+  discard: 'Discard',
+  placeholder: 'Describe edits',
+}
 
-type Mode = "idle" | "thinking" | "streaming" | "result";
+type Mode = 'idle' | 'thinking' | 'streaming' | 'result'
 
 const iconProps = {
   width: 14,
   height: 14,
   strokeWidth: 1.8,
-  "aria-hidden": true,
-} as const;
+  'aria-hidden': true,
+} as const
 
 const icons = {
   explain: <ChatBubbleQuestion {...iconProps} />,
@@ -92,37 +96,37 @@ const icons = {
   check: <Check {...iconProps} />,
   close: <Xmark {...iconProps} />,
   retry: <Refresh {...iconProps} />,
-};
+}
 
 /* the single "keep" affirm — solid ink with a hairline (not the atom's filled
  * highlight) shadow, so it stays a local one-off rather than a Button variant */
 const primary =
-  "inline-flex h-7 shrink-0 items-center gap-1 rounded-button bg-ink px-2.5 text-[12.5px] font-normal text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]";
+  'inline-flex h-7 shrink-0 items-center gap-1 rounded-button bg-ink px-2.5 text-[12.5px] font-normal text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]'
 
 const DEFAULT_ACTIONS: SelectionActionSet = {
   primary: [
-    { id: "Explain", icon: icons.explain },
-    { id: "Improve", icon: icons.improve, action: "Improve", busyLabel: "Improving" },
+    { id: 'Explain', icon: icons.explain },
+    { id: 'Improve', icon: icons.improve, action: 'Improve', busyLabel: 'Improving' },
   ],
   more: [
-    { id: "Shorten", icon: icons.shorten, action: "Shorten", busyLabel: "Shortening" },
-    { id: "Tone", icon: icons.tone, action: "Change tone", busyLabel: "Changing tone" },
-    { id: "Grammar", icon: icons.grammar, action: "Fix grammar" },
+    { id: 'Shorten', icon: icons.shorten, action: 'Shorten', busyLabel: 'Shortening' },
+    { id: 'Tone', icon: icons.tone, action: 'Change tone', busyLabel: 'Changing tone' },
+    { id: 'Grammar', icon: icons.grammar, action: 'Fix grammar' },
   ],
-};
+}
 
-export type SelectionActionsProps = {
+export interface SelectionActionsProps {
   /** Accepted for gallery/registry parity; not used by this bar. */
-  variant?: string;
+  variant?: string
   /** The passage shown above the bar. */
-  text?: Partial<SelectionText>;
+  text?: Partial<SelectionText>
   /** The AI actions offered in the bar. */
-  actions?: SelectionActionSet;
+  actions?: SelectionActionSet
   /** Prominent copy strings. */
-  labels?: Partial<SelectionActionsLabels>;
+  labels?: Partial<SelectionActionsLabels>
   /** Called with the action name whenever an edit is run. */
-  onAction?: (action: string) => void;
-};
+  onAction?: (action: string) => void
+}
 
 export default function SelectionActions({
   text: textProp,
@@ -130,161 +134,168 @@ export default function SelectionActions({
   labels,
   onAction,
 }: SelectionActionsProps = {}) {
-  const passage = { ...DEFAULT_TEXT, ...textProp };
-  const copy = { ...DEFAULT_LABELS, ...labels };
-  const [shown, setShown] = useState(false);
-  const [mode, setMode] = useState<Mode>("idle");
-  const [action, setAction] = useState("Improve");
-  const [prompt, setPrompt] = useState("");
-  const [typingWidth, setTypingWidth] = useState<number | null>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [anchor, setAnchor] = useState({ x: 0, y: 0 });
-  const [positioned, setPositioned] = useState(false);
+  const passage = { ...DEFAULT_TEXT, ...textProp }
+  const copy = { ...DEFAULT_LABELS, ...labels }
+  const [shown, setShown] = useState(false)
+  const [mode, setMode] = useState<Mode>('idle')
+  const [action, setAction] = useState('Improve')
+  const [prompt, setPrompt] = useState('')
+  const [typingWidth, setTypingWidth] = useState<number | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [anchor, setAnchor] = useState({ x: 0, y: 0 })
+  const [positioned, setPositioned] = useState(false)
 
-  const hostRef = useRef<HTMLDivElement>(null);
-  const selectionRef = useRef<HTMLSpanElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<number | null>(null);
-  const previousModeRef = useRef<Mode>("idle");
-  const lastWidthRef = useRef(0);
-  const widthAnimationRef = useRef<Animation | null>(null);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setShown(true), 280);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const hostRef = useRef<HTMLDivElement>(null)
+  const selectionRef = useRef<HTMLSpanElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<number | null>(null)
+  const previousModeRef = useRef<Mode>('idle')
+  const lastWidthRef = useRef(0)
+  const widthAnimationRef = useRef<Animation | null>(null)
 
   useEffect(() => {
-    if (mode !== "thinking") return;
-    const timer = window.setTimeout(() => setMode("streaming"), 700);
-    return () => window.clearTimeout(timer);
-  }, [mode]);
+    const timer = window.setTimeout(() => setShown(true), 280)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (mode !== 'thinking') return
+    const timer = window.setTimeout(() => setMode('streaming'), 700)
+    return () => window.clearTimeout(timer)
+  }, [mode])
 
   /* Attach beneath the final selected line, while centering the bar
    * against the complete selection bounds. requestAnimationFrame batches
    * streaming reflow measurements and avoids visible intermediate positions. */
   const place = useCallback(() => {
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     frameRef.current = requestAnimationFrame(() => {
-      const host = hostRef.current;
-      const selection = selectionRef.current;
-      if (!host || !selection) return;
+      const host = hostRef.current
+      const selection = selectionRef.current
+      if (!host || !selection) return
 
-      const bounds = selection.getBoundingClientRect();
-      const lines = Array.from(selection.getClientRects());
-      const lastLine = lines.at(-1);
-      if (!lastLine) return;
+      const bounds = selection.getBoundingClientRect()
+      const lines = Array.from(selection.getClientRects())
+      const lastLine = lines.at(-1)
+      if (!lastLine) return
 
-      const hostBounds = host.getBoundingClientRect();
+      const hostBounds = host.getBoundingClientRect()
       const next = {
         x: Math.round(bounds.left - hostBounds.left + bounds.width / 2),
         y: Math.round(lastLine.bottom - hostBounds.top + 8),
-      };
+      }
 
-      setAnchor((current) => (current.x === next.x && current.y === next.y ? current : next));
-      setPositioned(true);
-    });
-  }, []);
+      setAnchor((current) => (current.x === next.x && current.y === next.y ? current : next))
+      setPositioned(true)
+    })
+  }, [])
 
   useLayoutEffect(() => {
-    place();
-  }, [mode, place]);
+    place()
+  }, [mode, place])
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const observer = new ResizeObserver(place);
-    observer.observe(host);
-    window.addEventListener("resize", place);
+    const host = hostRef.current
+    if (!host) return
+    const observer = new ResizeObserver(place)
+    observer.observe(host)
+    window.addEventListener('resize', place)
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", place);
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    };
-  }, [place]);
+      observer.disconnect()
+      window.removeEventListener('resize', place)
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+    }
+  }, [place])
 
   /* Intrinsic width handles the preset expansion. When the entire content
    * changes between idle, loading and confirmation, animate from the last
    * rendered width to the new intrinsic width before the browser paints. */
   useLayoutEffect(() => {
-    const bar = barRef.current;
-    const content = contentRef.current;
-    if (!bar || !content) return;
+    const bar = barRef.current
+    const content = contentRef.current
+    if (!bar || !content) return
 
-    const nextWidth = Math.ceil(content.getBoundingClientRect().width) + 8;
-    const previousWidth = lastWidthRef.current || Math.ceil(bar.getBoundingClientRect().width);
+    const nextWidth = Math.ceil(content.getBoundingClientRect().width) + 8
+    const previousWidth = lastWidthRef.current || Math.ceil(bar.getBoundingClientRect().width)
 
     if (previousModeRef.current !== mode && Math.abs(nextWidth - previousWidth) > 1) {
-      widthAnimationRef.current?.cancel();
-      const animation = bar.animate([{ width: `${previousWidth}px` }, { width: `${nextWidth}px` }], {
-        duration: 320,
-        easing: "cubic-bezier(0.23,1,0.32,1)",
-      });
-      widthAnimationRef.current = animation;
+      widthAnimationRef.current?.cancel()
+      const animation = bar.animate(
+        [{ width: `${previousWidth}px` }, { width: `${nextWidth}px` }],
+        {
+          duration: 320,
+          easing: 'cubic-bezier(0.23,1,0.32,1)',
+        },
+      )
+      widthAnimationRef.current = animation
       animation.onfinish = () => {
-        lastWidthRef.current = nextWidth;
-        widthAnimationRef.current = null;
-      };
+        lastWidthRef.current = nextWidth
+        widthAnimationRef.current = null
+      }
     } else {
-      lastWidthRef.current = nextWidth;
+      lastWidthRef.current = nextWidth
     }
 
-    previousModeRef.current = mode;
-  }, [mode]);
+    previousModeRef.current = mode
+  }, [mode])
 
   useEffect(() => {
-    const content = contentRef.current;
-    if (!content) return;
+    const content = contentRef.current
+    if (!content) return
 
     const observer = new ResizeObserver(() => {
-      if (widthAnimationRef.current?.playState === "running") return;
-      lastWidthRef.current = Math.ceil(content.getBoundingClientRect().width) + 8;
-    });
-    observer.observe(content);
+      if (widthAnimationRef.current?.playState === 'running') return
+      lastWidthRef.current = Math.ceil(content.getBoundingClientRect().width) + 8
+    })
+    observer.observe(content)
     return () => {
-      observer.disconnect();
-      widthAnimationRef.current?.cancel();
-    };
-  }, []);
+      observer.disconnect()
+      widthAnimationRef.current?.cancel()
+    }
+  }, [])
 
   const run = (nextAction: string) => {
-    setAction(nextAction);
-    setExpanded(false);
-    setMode("thinking");
-    onAction?.(nextAction);
-  };
+    setAction(nextAction)
+    setExpanded(false)
+    setMode('thinking')
+    onAction?.(nextAction)
+  }
 
   const reset = () => {
-    setExpanded(false);
-    setPrompt("");
-    setTypingWidth(null);
-    setAction("Improve");
-    setMode("idle");
-  };
-
-  const busy = mode === "thinking" || mode === "streaming";
-  const visible = shown && positioned;
-  const hasPrompt = prompt.trim().length > 0;
-  const busyLabelMap: Record<string, string> = {};
-  for (const item of [...actions.primary, ...actions.more]) {
-    if (item.action && item.busyLabel) busyLabelMap[item.action] = item.busyLabel;
+    setExpanded(false)
+    setPrompt('')
+    setTypingWidth(null)
+    setAction('Improve')
+    setMode('idle')
   }
-  const busyLabel = busyLabelMap[action] ?? "Editing";
+
+  const busy = mode === 'thinking' || mode === 'streaming'
+  const visible = shown && positioned
+  const hasPrompt = prompt.trim().length > 0
+  const busyLabelMap: Record<string, string> = {}
+  for (const item of [...actions.primary, ...actions.more]) {
+    if (item.action && item.busyLabel) busyLabelMap[item.action] = item.busyLabel
+  }
+  const busyLabel = busyLabelMap[action] ?? 'Editing'
 
   return (
     <div className="w-full max-w-[460px]">
-      <div ref={hostRef} className="relative select-none pb-12">
+      <div ref={hostRef} className="relative pb-12 select-none">
         <p className="text-[13px] leading-relaxed text-ink">
           {passage.lead}
           <span
             ref={selectionRef}
-            className="box-decoration-clone rounded-[3px] bg-[color-mix(in_srgb,var(--accent)_14%,var(--surface))] text-ink dark:bg-accent-tint"
+            className="rounded-[3px] bg-[color-mix(in_srgb,var(--accent)_14%,var(--surface))] box-decoration-clone text-ink dark:bg-accent-tint"
           >
-            {mode === "idle" || mode === "thinking" ? (
+            {mode === 'idle' || mode === 'thinking' ? (
               passage.original
-            ) : mode === "streaming" ? (
-              <StreamText text={passage.rewrite} onProgress={place} onDone={() => setMode("result")} />
+            ) : mode === 'streaming' ? (
+              <StreamText
+                text={passage.rewrite}
+                onProgress={place}
+                onDone={() => setMode('result')}
+              />
             ) : (
               passage.rewrite
             )}
@@ -295,10 +306,10 @@ export default function SelectionActions({
           className="absolute top-0 left-0 z-10"
           style={{
             transform: `translate3d(${anchor.x}px, ${anchor.y}px, 0) translateX(-50%)`,
-            transition: "transform 320ms cubic-bezier(0.77,0,0.175,1), opacity 180ms ease-out",
+            transition: 'transform 320ms cubic-bezier(0.77,0,0.175,1), opacity 180ms ease-out',
             opacity: visible ? 1 : 0,
-            pointerEvents: visible ? "auto" : "none",
-            willChange: "transform",
+            pointerEvents: visible ? 'auto' : 'none',
+            willChange: 'transform',
           }}
         >
           {/* A 36px pill wraps 28px controls at a 4px inset. The controls
@@ -306,24 +317,24 @@ export default function SelectionActions({
           <div
             ref={barRef}
             className={cn(
-              "flex h-9 w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 overflow-hidden rounded-button bg-surface p-1 font-sans font-normal text-ink shadow-overlay",
-              visible && "animate-selection-actions-bar-in",
+              'flex h-9 w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 overflow-hidden rounded-button bg-surface p-1 font-sans font-normal text-ink shadow-overlay',
+              visible && 'animate-selection-actions-bar-in',
             )}
             style={{
-              width: mode === "idle" && hasPrompt && typingWidth ? typingWidth : undefined,
+              width: mode === 'idle' && hasPrompt && typingWidth ? typingWidth : undefined,
             }}
           >
             <div
               ref={contentRef}
               className="flex w-fit shrink-0 items-center justify-center gap-0.5"
               style={{
-                width: mode === "idle" && hasPrompt && typingWidth ? typingWidth - 8 : undefined,
+                width: mode === 'idle' && hasPrompt && typingWidth ? typingWidth - 8 : undefined,
               }}
             >
               {busy && (
-                <span className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap px-2.5 text-[12.5px] font-normal text-ink-2">
+                <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-[12.5px] font-normal whitespace-nowrap text-ink-2">
                   <span className="size-3 shrink-0 animate-selection-actions-spin rounded-full border-[1.5px] border-line-strong border-t-ink-2" />
-                  {mode === "thinking" ? (
+                  {mode === 'thinking' ? (
                     <Shimmer className="text-[12.5px] font-normal">{busyLabel}…</Shimmer>
                   ) : (
                     <span>{busyLabel}…</span>
@@ -331,13 +342,19 @@ export default function SelectionActions({
                 </span>
               )}
 
-              {mode === "result" && (
+              {mode === 'result' && (
                 <>
                   <button type="button" onClick={reset} className={primary}>
                     {icons.check}
                     {copy.keep}
                   </button>
-                  <Button type="button" variant="quiet" size="xs" className="shrink-0" onClick={reset}>
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    size="xs"
+                    className="shrink-0"
+                    onClick={reset}
+                  >
                     {icons.close}
                     {copy.discard}
                   </Button>
@@ -353,38 +370,40 @@ export default function SelectionActions({
                 </>
               )}
 
-              {mode === "idle" && (
+              {mode === 'idle' && (
                 <>
                   <div
                     className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-400"
                     style={{
                       maxWidth: expanded ? 0 : hasPrompt && typingWidth ? typingWidth - 40 : 145,
                       opacity: expanded ? 0 : 1,
-                      transform: expanded ? "translateX(-8px)" : "translateX(0)",
-                      transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+                      transform: expanded ? 'translateX(-8px)' : 'translateX(0)',
+                      transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                     }}
                   >
                     <form
                       className="flex h-7 shrink-0 items-center transition-[width] duration-400"
                       style={{
                         width: hasPrompt && typingWidth ? typingWidth - 40 : 145,
-                        transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+                        transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                       }}
                       onSubmit={(event) => {
-                        event.preventDefault();
-                        run(prompt.trim() || "Improve");
+                        event.preventDefault()
+                        run(prompt.trim() || 'Improve')
                       }}
                     >
                       <input
                         value={prompt}
                         onChange={(event) => {
-                          const next = event.target.value;
+                          const next = event.target.value
                           if (!prompt.trim() && next.trim()) {
-                            setTypingWidth(Math.ceil(barRef.current?.getBoundingClientRect().width ?? 0));
+                            setTypingWidth(
+                              Math.ceil(barRef.current?.getBoundingClientRect().width ?? 0),
+                            )
                           } else if (!next.trim()) {
-                            setTypingWidth(null);
+                            setTypingWidth(null)
                           }
-                          setPrompt(next);
+                          setPrompt(next)
                         }}
                         aria-label={copy.placeholder}
                         placeholder={copy.placeholder}
@@ -398,8 +417,8 @@ export default function SelectionActions({
                     style={{
                       maxWidth: hasPrompt ? 0 : expanded ? 462 : 224,
                       opacity: hasPrompt ? 0 : 1,
-                      transform: hasPrompt ? "translateX(-8px)" : "translateX(0)",
-                      transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+                      transform: hasPrompt ? 'translateX(-8px)' : 'translateX(0)',
+                      transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                     }}
                   >
                     {!expanded && <span className="mx-1 h-4 w-px shrink-0 bg-line-strong" />}
@@ -423,7 +442,7 @@ export default function SelectionActions({
                         maxWidth: expanded ? 262 : 0,
                         opacity: expanded ? 1 : 0,
                         marginLeft: expanded ? 2 : 0,
-                        transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+                        transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                       }}
                     >
                       {actions.more.map((item) => (
@@ -444,7 +463,7 @@ export default function SelectionActions({
                     <span className="mx-0.5 h-4 w-px shrink-0 bg-line" />
                     <button
                       type="button"
-                      aria-label={expanded ? "Show fewer actions" : "Show more actions"}
+                      aria-label={expanded ? 'Show fewer actions' : 'Show more actions'}
                       aria-expanded={expanded}
                       onClick={() => setExpanded((value) => !value)}
                       className="flex size-7 shrink-0 items-center justify-center rounded-button text-ink transition-[background-color,transform] duration-200 hover:bg-hover active:scale-[0.96]"
@@ -452,8 +471,8 @@ export default function SelectionActions({
                       <span
                         className="flex transition-transform duration-400"
                         style={{
-                          transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
-                          transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+                          transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                         }}
                       >
                         {icons.chevron}
@@ -466,8 +485,8 @@ export default function SelectionActions({
                     style={{
                       maxWidth: hasPrompt ? 30 : 0,
                       opacity: hasPrompt ? 1 : 0,
-                      transform: hasPrompt ? "scale(1)" : "scale(0.88)",
-                      transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+                      transform: hasPrompt ? 'scale(1)' : 'scale(0.88)',
+                      transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                     }}
                   >
                     <button
@@ -486,5 +505,5 @@ export default function SelectionActions({
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -50,7 +50,7 @@
         cursor: pointer;
         box-shadow: var(--shadow-xs);
       }
-      .ax-pill[aria-pressed="true"] {
+      .ax-pill[aria-pressed='true'] {
         background: var(--ink);
         color: var(--canvas);
         border-color: var(--ink);
@@ -63,55 +63,63 @@
       var A = window.Iris,
         h = React.createElement,
         useState = React.useState,
-        useEffect = React.useEffect;
-      var STEPS = ["Publish", "Publishing", "Published"];
+        useEffect = React.useEffect
+      var STEPS = ['Publish', 'Publishing', 'Published']
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       function Demo() {
         var s = useState(0),
           step = s[0],
-          setStep = s[1];
+          setStep = s[1]
         var f = useState(false),
           following = f[0],
-          setFollowing = f[1];
+          setFollowing = f[1]
         useEffect(function () {
           var id = setInterval(function () {
             setStep(function (i) {
-              return (i + 1) % STEPS.length;
-            });
-          }, 1800);
+              return (i + 1) % STEPS.length
+            })
+          }, 1800)
           return function () {
-            clearInterval(id);
-          };
-        }, []);
+            clearInterval(id)
+          }
+        }, [])
         return h(
           React.Fragment,
           null,
-          group("Status word, cycling", h(A.TextMorph, { as: "div", className: "ax-big" }, STEPS[step])),
           group(
-            "Inside a toggle — click it",
+            'Status word, cycling',
+            h(A.TextMorph, { as: 'div', className: 'ax-big' }, STEPS[step]),
+          ),
+          group(
+            'Inside a toggle — click it',
             h(
-              "div",
-              { className: "ax-row" },
+              'div',
+              { className: 'ax-row' },
               h(
-                "button",
+                'button',
                 {
-                  type: "button",
-                  className: "ax-pill",
-                  "aria-pressed": following,
+                  type: 'button',
+                  className: 'ax-pill',
+                  'aria-pressed': following,
                   onClick: function () {
-                    setFollowing(!following);
+                    setFollowing(!following)
                   },
                 },
-                h(A.TextMorph, null, following ? "Following" : "Follow"),
+                h(A.TextMorph, null, following ? 'Following' : 'Follow'),
               ),
-              h("span", null, "CapyDB changelog"),
+              h('span', null, 'CapyDB changelog'),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -42,44 +42,44 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Tones — neutral, accent, orange"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Tones — neutral, accent, orange'),
             h(
-              "div",
-              { className: "ax-row" },
-              h(A.Chip, null, "updated_at"),
-              h(A.Chip, { tone: "accent" }, "project_id"),
-              h(A.Chip, { tone: "orange" }, "deleted_at"),
+              'div',
+              { className: 'ax-row' },
+              h(A.Chip, null, 'updated_at'),
+              h(A.Chip, { tone: 'accent' }, 'project_id'),
+              h(A.Chip, { tone: 'orange' }, 'deleted_at'),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Inline in running text"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Inline in running text'),
             h(
-              "p",
-              { className: "ax-prose" },
-              "I grouped connections by ",
-              h(A.Chip, { tone: "accent" }, "project_id"),
-              " and dropped 14 rows where ",
-              h(A.Chip, { tone: "orange" }, "deleted_at"),
-              " was set. Sorting now uses ",
-              h(A.Chip, null, "updated_at"),
-              " instead of ",
-              h(A.Chip, null, "created_at"),
-              ".",
+              'p',
+              { className: 'ax-prose' },
+              'I grouped connections by ',
+              h(A.Chip, { tone: 'accent' }, 'project_id'),
+              ' and dropped 14 rows where ',
+              h(A.Chip, { tone: 'orange' }, 'deleted_at'),
+              ' was set. Sorting now uses ',
+              h(A.Chip, null, 'updated_at'),
+              ' instead of ',
+              h(A.Chip, null, 'created_at'),
+              '.',
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -12,14 +12,14 @@ A unified diff of two texts, with unchanged lines folded away, a `+N −M` count
 ## Usage
 
 ```js
-const { DiffViewer, lineDiff, diffHunks, applyHunks } = window.Iris;
+const { DiffViewer, lineDiff, diffHunks, applyHunks } = window.Iris
 
-h(DiffViewer, { title: "docs/specs/search.md", before: onDisk, after: proposed });
+h(DiffViewer, { title: 'docs/specs/search.md', before: onDisk, after: proposed })
 
 // Pick changes, then rebuild the text from the kept ones.
-const hunks = diffHunks(lineDiff(onDisk, proposed));
-h(DiffViewer, { before: onDisk, after: proposed, selectable: true, kept, onSelectionChange: setKept });
-const body = applyHunks(onDisk, hunks, kept);
+const hunks = diffHunks(lineDiff(onDisk, proposed))
+h(DiffViewer, { before: onDisk, after: proposed, selectable: true, kept, onSelectionChange: setKept })
+const body = applyHunks(onDisk, hunks, kept)
 ```
 
 ## Props

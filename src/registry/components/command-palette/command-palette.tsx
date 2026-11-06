@@ -1,193 +1,208 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import type { Transition, ValueAnimationTransition, Variants } from "motion/react";
-import { Command as CommandIcon, Search, X } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { Command as CommandIcon, Search, X } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { Transition, ValueAnimationTransition, Variants } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface CommandItem {
-  id: string;
-  label: string;
-  description?: string;
-  group?: string;
-  keywords?: string[];
-  icon?: ReactNode;
-  shortcut?: string;
+  id: string
+  label: string
+  description?: string
+  group?: string
+  keywords?: string[]
+  icon?: ReactNode
+  shortcut?: string
 }
 export interface CommandPaletteProps {
-  items: CommandItem[];
-  placeholder?: string;
-  onSelect?: (item: CommandItem) => void;
-  onClose?: () => void;
-  label?: string;
-  /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean;
+  items: CommandItem[]
+  placeholder?: string
+  onSelect?: (item: CommandItem) => void
+  onClose?: () => void
+  label?: string
+  /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean
 }
 
-const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-const leave: Transition = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
-const GLIDE_ROWS = 6;
-/** Rows fade out while the rest glide into their place; when the list snaps they leave at once so nothing overlaps the new rows. */
+const enter: Transition = {
+  duration: motionTokens.duration.standard,
+  ease: [...motionTokens.ease.enter],
+}
+const leave: Transition = {
+  duration: motionTokens.duration.instant,
+  ease: [...motionTokens.ease.standard],
+}
+const GLIDE_ROWS = 6
+/**
+ * Rows fade out while the rest glide into their place; when the list snaps they leave at once so
+ * nothing overlaps the new rows.
+ */
 /** Keyboard hints: the ⌘ K badge and per-result shortcuts. They hide on narrow screens. */
 const key =
-  "inline-flex flex-none items-center justify-center border [font-family:inherit] text-xs leading-none font-medium text-ink-3 tabular-nums max-[480px]:hidden";
+  'inline-flex flex-none items-center justify-center border [font-family:inherit] text-xs leading-none font-medium text-ink-3 tabular-nums max-[480px]:hidden'
 /** Small square buttons in the search row that light up under the pointer. */
 const rowButton =
-  "flex-none cursor-pointer place-items-center rounded-button text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-surface hover:text-ink active:bg-surface active:text-ink motion-reduce:transition-none";
-const rowExit: Variants = { exit: (glide: boolean) => ({ opacity: 0, transition: glide ? leave : { duration: 0 } }) };
+  'flex-none cursor-pointer place-items-center rounded-button text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-surface hover:text-ink active:bg-surface active:text-ink motion-reduce:transition-none'
+const rowExit: Variants = {
+  exit: (glide: boolean) => ({ opacity: 0, transition: glide ? leave : { duration: 0 } }),
+}
 
 export function CommandPalette({
   items,
-  placeholder = "Search commands",
+  placeholder = 'Search commands',
   onSelect,
   onClose,
-  label = "Command palette",
+  label = 'Command palette',
   autoFocus = false,
 }: CommandPaletteProps) {
-  const inputId = useId();
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [listHeight, setListHeight] = useState<number | "auto">("auto");
-  const reduced = useReducedMotion();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const pointer = useRef(false);
-  const lastPointer = useRef({ x: -1, y: -1 });
-  const highlightShown = useRef(false);
-  const highlightY = useMotionValue(0);
-  const highlightHeight = useMotionValue(0);
-  const highlightOpacity = useMotionValue(0);
+  const inputId = useId()
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const [listHeight, setListHeight] = useState<number | 'auto'>('auto')
+  const reduced = useReducedMotion()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const pointer = useRef(false)
+  const lastPointer = useRef({ x: -1, y: -1 })
+  const highlightShown = useRef(false)
+  const highlightY = useMotionValue(0)
+  const highlightHeight = useMotionValue(0)
+  const highlightOpacity = useMotionValue(0)
   const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return items;
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return items
     return items.filter((item) =>
       [item.label, item.description, item.group, ...(item.keywords ?? [])]
         .filter(Boolean)
-        .join(" ")
+        .join(' ')
         .toLowerCase()
         .includes(normalized),
-    );
-  }, [items, query]);
+    )
+  }, [items, query])
   const groupedItems = useMemo(() => {
-    const grouped = new Map<string, Array<{ item: CommandItem; index: number }>>();
+    const grouped = new Map<string, Array<{ item: CommandItem; index: number }>>()
     filtered.forEach((item, index) => {
-      const group = item.group ?? "Actions";
-      const entries = grouped.get(group) ?? [];
-      entries.push({ item, index });
-      grouped.set(group, entries);
-    });
-    return [...grouped.entries()];
-  }, [filtered]);
+      const group = item.group ?? 'Actions'
+      const entries = grouped.get(group) ?? []
+      entries.push({ item, index })
+      grouped.set(group, entries)
+    })
+    return [...grouped.entries()]
+  }, [filtered])
   // When every remaining row moves within about a viewport, the list closes its gaps with a glide. A long jump (the first letters typed into a long list) snaps like a search result list instead of streaking rows through the frame; only the frame height morphs.
-  const [shift, setShift] = useState({ list: filtered, glide: true });
+  const [shift, setShift] = useState({ list: filtered, glide: true })
   if (shift.list !== filtered) {
-    const before = new Map(shift.list.map((item, index) => [item.id, index]));
+    const before = new Map(shift.list.map((item, index) => [item.id, index]))
     setShift({
       list: filtered,
-      glide: filtered.every((item, index) => Math.abs((before.get(item.id) ?? index) - index) <= GLIDE_ROWS),
-    });
+      glide: filtered.every(
+        (item, index) => Math.abs((before.get(item.id) ?? index) - index) <= GLIDE_ROWS,
+      ),
+    })
   }
-  const glide = shift.glide && !reduced;
-  const safeActiveIndex = activeIndex === null ? -1 : Math.min(activeIndex, Math.max(filtered.length - 1, 0));
-  const activeId = filtered[safeActiveIndex]?.id;
+  const glide = shift.glide && !reduced
+  const safeActiveIndex =
+    activeIndex === null ? -1 : Math.min(activeIndex, Math.max(filtered.length - 1, 0))
+  const activeId = filtered[safeActiveIndex]?.id
 
   useEffect(() => {
-    if (autoFocus) inputRef.current?.focus({ preventScroll: true });
-  }, [autoFocus]);
+    if (autoFocus) inputRef.current?.focus({ preventScroll: true })
+  }, [autoFocus])
 
   useEffect(() => {
     const focusShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        inputRef.current?.focus();
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        inputRef.current?.focus()
       }
-    };
-    document.addEventListener("keydown", focusShortcut);
-    return () => document.removeEventListener("keydown", focusShortcut);
-  }, []);
+    }
+    document.addEventListener('keydown', focusShortcut)
+    return () => document.removeEventListener('keydown', focusShortcut)
+  }, [])
 
   // The results frame follows the list height, so filtering closes or opens the gap instead of snapping.
   useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
+    const list = listRef.current
+    if (!list) return
     const observer = new ResizeObserver(([entry]) =>
       setListHeight(Math.round(entry?.borderBoxSize?.[0]?.blockSize ?? list.offsetHeight)),
-    );
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, []);
+    )
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [])
 
   // One highlight follows the active result: a spring for the pointer, a 70ms slide for arrow keys, a fade when it first appears.
   useLayoutEffect(() => {
-    const node = activeId ? document.getElementById(`${inputId}-${activeId}`) : null;
+    const node = activeId ? document.getElementById(`${inputId}-${activeId}`) : null
     if (!node) {
-      highlightShown.current = false;
-      animate(highlightOpacity, 0, { duration: reduced ? 0 : 0.1 });
-      return;
+      highlightShown.current = false
+      animate(highlightOpacity, 0, { duration: reduced ? 0 : 0.1 })
+      return
     }
     const move: ValueAnimationTransition<number> =
       !highlightShown.current || reduced
         ? { duration: 0 }
         : pointer.current
           ? motionTokens.spring.snappy
-          : { duration: 0.07, ease: [...motionTokens.ease.enter] };
+          : { duration: 0.07, ease: [...motionTokens.ease.enter] }
     // Rows sit inside positioned groups, so their offset is summed up to the list (layout transforms stay out of it).
-    let top = 0;
+    let top = 0
     for (
       let element: HTMLElement | null = node;
       element && element !== listRef.current;
       element = element.offsetParent as HTMLElement | null
     )
-      top += element.offsetTop + (element === node ? 0 : element.clientTop);
-    animate(highlightY, top, move);
-    animate(highlightHeight, node.offsetHeight, move);
-    animate(highlightOpacity, 1, { duration: reduced ? 0 : 0.08 });
-    highlightShown.current = true;
-  }, [activeId, inputId, reduced, highlightY, highlightHeight, highlightOpacity]);
+      top += element.offsetTop + (element === node ? 0 : element.clientTop)
+    animate(highlightY, top, move)
+    animate(highlightHeight, node.offsetHeight, move)
+    animate(highlightOpacity, 1, { duration: reduced ? 0 : 0.08 })
+    highlightShown.current = true
+  }, [activeId, inputId, reduced, highlightY, highlightHeight, highlightOpacity])
 
   useEffect(() => {
-    if (!activeId) return;
-    document.getElementById(`${inputId}-${activeId}`)?.scrollIntoView({ block: "nearest" });
-  }, [activeId, inputId]);
+    if (!activeId) return
+    document.getElementById(`${inputId}-${activeId}`)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId, inputId])
 
   function choose(item: CommandItem) {
-    onSelect?.(item);
-    setQuery("");
-    setActiveIndex(null);
-    inputRef.current?.focus();
+    onSelect?.(item)
+    setQuery('')
+    setActiveIndex(null)
+    inputRef.current?.focus()
   }
   function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
-    pointer.current = false;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActiveIndex((index) => Math.min((index ?? -1) + 1, Math.max(filtered.length - 1, 0)));
+    pointer.current = false
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((index) => Math.min((index ?? -1) + 1, Math.max(filtered.length - 1, 0)))
     }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActiveIndex((index) => Math.max((index ?? filtered.length) - 1, 0));
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((index) => Math.max((index ?? filtered.length) - 1, 0))
     }
-    if (event.key === "Home") {
-      event.preventDefault();
-      setActiveIndex(0);
+    if (event.key === 'Home') {
+      event.preventDefault()
+      setActiveIndex(0)
     }
-    if (event.key === "End") {
-      event.preventDefault();
-      setActiveIndex(Math.max(filtered.length - 1, 0));
+    if (event.key === 'End') {
+      event.preventDefault()
+      setActiveIndex(Math.max(filtered.length - 1, 0))
     }
     // Enter runs the highlighted result; after typing, with nothing highlighted yet, it runs the top match.
-    const target = filtered[safeActiveIndex] ?? (query ? filtered[0] : undefined);
-    if (event.key === "Enter" && target) {
-      event.preventDefault();
-      choose(target);
+    const target = filtered[safeActiveIndex] ?? (query ? filtered[0] : undefined)
+    if (event.key === 'Enter' && target) {
+      event.preventDefault()
+      choose(target)
     }
-    if (event.key === "Escape") {
-      event.preventDefault();
+    if (event.key === 'Escape') {
+      event.preventDefault()
       if (query) {
-        setQuery("");
-        setActiveIndex(null);
-      } else onClose?.();
+        setQuery('')
+        setActiveIndex(null)
+      } else onClose?.()
     }
   }
 
@@ -205,7 +220,7 @@ export function CommandPalette({
             }
       }
     >
-      <div className="relative flex min-h-[54px] items-center gap-2.5 border-b border-line-soft px-3.5 py-2 transition-[background] duration-fast ease-standard focus-within:bg-hover max-[480px]:gap-2 max-[480px]:px-[11px] motion-reduce:transition-none">
+      <div className="relative flex min-h-[54px] items-center gap-2.5 border-b border-line-soft px-3.5 py-2 transition-[background] duration-fast ease-standard focus-within:bg-hover motion-reduce:transition-none max-[480px]:gap-2 max-[480px]:px-[11px]">
         <span className="grid size-[22px] flex-none place-items-center text-ink-3">
           <Search width={18} height={18} strokeWidth={1.75} aria-hidden="true" />
         </span>
@@ -222,8 +237,8 @@ export function CommandPalette({
           aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined}
           value={query}
           onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(null);
+            setQuery(event.target.value)
+            setActiveIndex(null)
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
@@ -234,25 +249,37 @@ export function CommandPalette({
           {query ? (
             <motion.button
               key="clear"
-              className={cn(rowButton, "grid size-6 border-0 bg-transparent")}
+              className={cn(rowButton, 'grid size-6 border-0 bg-transparent')}
               type="button"
               aria-label="Clear search"
               onClick={() => {
-                setQuery("");
-                setActiveIndex(null);
-                inputRef.current?.focus();
+                setQuery('')
+                setActiveIndex(null)
+                inputRef.current?.focus()
               }}
-              initial={reduced ? false : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              initial={
+                reduced
+                  ? false
+                  : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }
+              }
+              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               exit={
                 reduced
                   ? { opacity: 0, transition: { duration: 0 } }
-                  : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)`, transition: leave }
+                  : {
+                      opacity: 0,
+                      scale: 0.6,
+                      filter: `blur(${motionTokens.blur.subtle}px)`,
+                      transition: leave,
+                    }
               }
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }
+                  : {
+                      default: motionTokens.spring.snappy,
+                      opacity: { duration: motionTokens.duration.instant },
+                    }
               }
             >
               <X width={15} height={15} aria-hidden="true" />
@@ -264,7 +291,7 @@ export function CommandPalette({
             className={cn(
               rowButton,
               // Drawn as a key cap beside the ⌘ K hint, so it keeps the key shape rather than the pill.
-              "grid h-6 min-w-[27px] rounded-chip border border-line-soft bg-transparent px-1.5 text-xs leading-none font-medium",
+              'grid h-6 min-w-[27px] rounded-chip border border-line-soft bg-transparent px-1.5 text-xs leading-none font-medium',
             )}
             type="button"
             aria-label="Close command palette"
@@ -273,7 +300,11 @@ export function CommandPalette({
             Esc
           </button>
         ) : null}
-        <kbd className={cn(key, "h-6 min-w-[38px] gap-0.5 rounded-chip border-line bg-hover px-1.5")}>⌘ K</kbd>
+        <kbd
+          className={cn(key, 'h-6 min-w-[38px] gap-0.5 rounded-chip border-line bg-hover px-1.5')}
+        >
+          ⌘ K
+        </kbd>
       </div>
       {/* The frame animates to the list height; the list keeps its own scroll. */}
       <motion.div
@@ -302,14 +333,18 @@ export function CommandPalette({
                 key="results"
                 initial={reduced ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }}
+                exit={
+                  reduced
+                    ? { opacity: 0, transition: { duration: 0 } }
+                    : { opacity: 0, transition: leave }
+                }
                 transition={enter}
               >
                 {/* Filtered-out rows pop out of the flow as they fade, so the rest glide up and the frame starts closing on the same keystroke. */}
                 <AnimatePresence mode="popLayout" initial={false} custom={glide}>
                   {groupedItems.map(([group, entries]) => (
                     <motion.div
-                      layout={glide ? "position" : false}
+                      layout={glide ? 'position' : false}
                       className="relative [&+&]:mt-1.5"
                       role="group"
                       aria-label={group}
@@ -318,7 +353,11 @@ export function CommandPalette({
                       initial={reduced ? false : { opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit="exit"
-                      transition={reduced ? { duration: 0 } : { default: enter, layout: motionTokens.spring.smooth }}
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : { default: enter, layout: motionTokens.spring.smooth }
+                      }
                     >
                       <span
                         className="block px-2 pt-1.5 pb-[3px] text-xs leading-body font-medium text-ink-3"
@@ -329,7 +368,7 @@ export function CommandPalette({
                       <AnimatePresence mode="popLayout" initial={false} custom={glide}>
                         {entries.map(({ item, index }) => (
                           <motion.button
-                            layout={glide ? "position" : false}
+                            layout={glide ? 'position' : false}
                             key={item.id}
                             id={`${inputId}-${item.id}`}
                             className="relative flex min-h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-2 text-left text-ink max-[480px]:gap-2 max-[340px]:px-1.5"
@@ -339,12 +378,15 @@ export function CommandPalette({
                             onClick={() => choose(item)}
                             onPointerMove={(event) => {
                               // Ignore the synthetic moves browsers send while the list scrolls under a still pointer.
-                              if (event.clientX === lastPointer.current.x && event.clientY === lastPointer.current.y)
-                                return;
-                              lastPointer.current = { x: event.clientX, y: event.clientY };
+                              if (
+                                event.clientX === lastPointer.current.x &&
+                                event.clientY === lastPointer.current.y
+                              )
+                                return
+                              lastPointer.current = { x: event.clientX, y: event.clientY }
                               if (index !== safeActiveIndex) {
-                                pointer.current = true;
-                                setActiveIndex(index);
+                                pointer.current = true
+                                setActiveIndex(index)
                               }
                             }}
                             variants={rowExit}
@@ -352,7 +394,9 @@ export function CommandPalette({
                             animate={{ opacity: 1 }}
                             exit="exit"
                             transition={
-                              reduced ? { duration: 0 } : { default: enter, layout: motionTokens.spring.smooth }
+                              reduced
+                                ? { duration: 0 }
+                                : { default: enter, layout: motionTokens.spring.smooth }
                             }
                           >
                             <span
@@ -375,7 +419,7 @@ export function CommandPalette({
                               <kbd
                                 className={cn(
                                   key,
-                                  "h-[18px] min-w-[18px] rounded-[5px] border-transparent bg-hover px-1 text-[11px]",
+                                  'h-[18px] min-w-[18px] rounded-[5px] border-transparent bg-hover px-1 text-[11px]',
                                 )}
                               >
                                 {item.shortcut}
@@ -392,23 +436,33 @@ export function CommandPalette({
               <motion.div
                 key="empty"
                 className="grid justify-items-center gap-1 px-3 pt-[26px] pb-7 text-center"
-                initial={reduced ? false : { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.subtle}px)` }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, transition: leave }}
+                initial={
+                  reduced
+                    ? false
+                    : { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.subtle}px)` }
+                }
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={
+                  reduced
+                    ? { opacity: 0, transition: { duration: 0 } }
+                    : { opacity: 0, y: -4, transition: leave }
+                }
                 transition={enter}
               >
                 <span className="mb-[5px] grid size-8 place-items-center text-ink-3">
                   <Search width={20} height={20} aria-hidden="true" />
                 </span>
                 <strong className="text-(length:--text-sm) font-medium">No matching actions</strong>
-                <small className="text-(length:--text-xs) text-ink-3">Try a different word or clear the search.</small>
+                <small className="text-(length:--text-xs) text-ink-3">
+                  Try a different word or clear the search.
+                </small>
               </motion.div>
             )}
           </AnimatePresence>
         </motion.div>
       </motion.div>
     </motion.div>
-  );
+  )
 }
 
-export default CommandPalette;
+export default CommandPalette

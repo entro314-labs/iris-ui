@@ -41,21 +41,21 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function Demo() {
         return h(
-          "div",
-          { className: "ax-cell" },
+          'div',
+          { className: 'ax-cell' },
           h(
-            "div",
-            { className: "ax-label" },
-            "Proposed edits settle into a diff — click a changed row to include or exclude it",
+            'div',
+            { className: 'ax-label' },
+            'Proposed edits settle into a diff — click a changed row to include or exclude it',
           ),
-          h("div", { className: "ax-frame" }, h(A.DiffTable)),
-        );
+          h('div', { className: 'ax-frame' }, h(A.DiffTable)),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -40,63 +40,63 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       // Row keys matter: "index" is the row the timeline auto-expands.
       // docs-bot@agent working through a notdocs project.
       var rows = [
         {
-          key: "verify",
-          label: "Checked open tasks",
-          amount: "38 tasks",
-          status: "done",
+          key: 'verify',
+          label: 'Checked open tasks',
+          amount: '38 tasks',
+          status: 'done',
           details: [
-            { label: "Matched owners", meta: "38/38" },
-            { label: "Flagged blocked tasks", meta: "3" },
+            { label: 'Matched owners', meta: '38/38' },
+            { label: 'Flagged blocked tasks', meta: '3' },
           ],
         },
         {
-          key: "index",
-          label: "Index the project",
-          amount: "214 documents",
-          status: "running",
+          key: 'index',
+          label: 'Index the project',
+          amount: '214 documents',
+          status: 'running',
           step: 2,
           details: [
-            { label: "Reading markdown files", meta: "3 folders" },
-            { label: "Building semantic search", meta: "68%" },
+            { label: 'Reading markdown files', meta: '3 folders' },
+            { label: 'Building semantic search', meta: '68%' },
           ],
         },
         {
-          key: "draft",
-          label: "Draft meeting notes",
-          amount: "2 documents",
-          status: "sequence",
+          key: 'draft',
+          label: 'Draft meeting notes',
+          amount: '2 documents',
+          status: 'sequence',
           step: 3,
           details: [
-            { label: "Weekly sync, 16 Sep", meta: "draft" },
-            { label: "Changelog launch brief", meta: "draft" },
+            { label: 'Weekly sync, 16 Sep', meta: 'draft' },
+            { label: 'Changelog launch brief', meta: 'draft' },
           ],
         },
-      ];
+      ]
 
       function Cell(label, child) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' }, child),
+        )
       }
 
       function Demo() {
         return h(
           React.Fragment,
           null,
-          Cell("Capsules", h(A.TaskRows, { variant: "Capsules", rows: rows })),
-          Cell("List", h(A.TaskRows, { variant: "List", rows: rows })),
-        );
+          Cell('Capsules', h(A.TaskRows, { variant: 'Capsules', rows: rows })),
+          Cell('List', h(A.TaskRows, { variant: 'List', rows: rows })),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

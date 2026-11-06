@@ -13,24 +13,24 @@ A call to action as a centered closing section, a split layout beside a setup ca
 ## Usage
 
 ```js
-const { CtaSection } = window.Iris;
+const { CtaSection } = window.Iris
 
 h(CtaSection, {
-  variant: "centered",
-  title: "Keep your docs where your code is",
-  description: "Connect a repository, write the first spec, and let your agents edit the same files.",
-  primaryAction: { label: "Start for free", href: "/signup" },
-  secondaryAction: { label: "Compare plans", href: "/pricing" },
-  note: "Solo €12/month, Team €39/month",
+  variant: 'centered',
+  title: 'Keep your docs where your code is',
+  description: 'Connect a repository, write the first spec, and let your agents edit the same files.',
+  primaryAction: { label: 'Start for free', href: '/signup' },
+  secondaryAction: { label: 'Compare plans', href: '/pricing' },
+  note: 'Solo €12/month, Team €39/month',
   faces: [], // or up to 4 avatar URLs
-});
+})
 
 h(CtaSection, {
-  variant: "banner",
-  title: "The workspace fits a phone",
-  primaryAction: { label: "See the changelog", href: "/changelog" },
-  onDismiss: () => save("banner-dismissed"),
-});
+  variant: 'banner',
+  title: 'The workspace fits a phone',
+  primaryAction: { label: 'See the changelog', href: '/changelog' },
+  onDismiss: () => save('banner-dismissed'),
+})
 ```
 
 ## Props

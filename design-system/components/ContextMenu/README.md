@@ -11,19 +11,19 @@ Secondary actions kept close to the selected object: right-click (or Shift+F10) 
 ## Usage
 
 ```jsx
-const { ContextMenu } = window.Iris;
+const { ContextMenu } = window.Iris
 
-<ContextMenu
+;<ContextMenu
   label="File actions"
   items={[
-    { id: "rename", label: "Rename", icon: <PencilIcon size={15} />, onSelect: rename },
-    { id: "duplicate", label: "Duplicate", icon: <CopyIcon size={15} />, onSelect: duplicate },
-    { id: "pin", label: "Pin to sidebar", checked: pinned, onSelect: togglePin },
-    { id: "delete", label: "Delete document", icon: <TrashIcon size={15} />, destructive: true, onSelect: remove },
+    { id: 'rename', label: 'Rename', icon: <PencilIcon size={15} />, onSelect: rename },
+    { id: 'duplicate', label: 'Duplicate', icon: <CopyIcon size={15} />, onSelect: duplicate },
+    { id: 'pin', label: 'Pin to sidebar', checked: pinned, onSelect: togglePin },
+    { id: 'delete', label: 'Delete document', icon: <TrashIcon size={15} />, destructive: true, onSelect: remove },
   ]}
 >
   <DocumentCard document={doc} />
-</ContextMenu>;
+</ContextMenu>
 ```
 
 ## Props

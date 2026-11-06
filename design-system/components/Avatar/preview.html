@@ -48,58 +48,58 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Sizes — sm, md, lg, xl"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Sizes — sm, md, lg, xl'),
             h(
-              "div",
-              { className: "ax-row" },
-              h(A.Avatar, { name: "Katerina Vlachou", size: "sm" }),
-              h(A.Avatar, { name: "Katerina Vlachou", size: "md" }),
-              h(A.Avatar, { name: "Katerina Vlachou", size: "lg" }),
-              h(A.Avatar, { name: "Katerina Vlachou", size: "xl" }),
+              'div',
+              { className: 'ax-row' },
+              h(A.Avatar, { name: 'Katerina Vlachou', size: 'sm' }),
+              h(A.Avatar, { name: 'Katerina Vlachou', size: 'md' }),
+              h(A.Avatar, { name: 'Katerina Vlachou', size: 'lg' }),
+              h(A.Avatar, { name: 'Katerina Vlachou', size: 'xl' }),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Presence"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Presence'),
             h(
-              "div",
-              { className: "ax-row" },
+              'div',
+              { className: 'ax-row' },
               h(
-                "div",
-                { className: "ax-person" },
-                h(A.Avatar, { name: "Stelios Antoniou", status: "online" }),
+                'div',
+                { className: 'ax-person' },
+                h(A.Avatar, { name: 'Stelios Antoniou', status: 'online' }),
                 h(
-                  "div",
+                  'div',
                   null,
-                  h("div", { className: "ax-name" }, "Stelios Antoniou"),
-                  h("div", { className: "ax-sub" }, "Online"),
+                  h('div', { className: 'ax-name' }, 'Stelios Antoniou'),
+                  h('div', { className: 'ax-sub' }, 'Online'),
                 ),
               ),
               h(
-                "div",
-                { className: "ax-person" },
-                h(A.Avatar, { name: "Nefeli Kontou", status: "offline" }),
+                'div',
+                { className: 'ax-person' },
+                h(A.Avatar, { name: 'Nefeli Kontou', status: 'offline' }),
                 h(
-                  "div",
+                  'div',
                   null,
-                  h("div", { className: "ax-name" }, "Nefeli Kontou"),
-                  h("div", { className: "ax-sub" }, "Away since 16:10"),
+                  h('div', { className: 'ax-name' }, 'Nefeli Kontou'),
+                  h('div', { className: 'ax-sub' }, 'Away since 16:10'),
                 ),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

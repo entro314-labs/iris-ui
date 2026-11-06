@@ -1,81 +1,103 @@
-"use client";
+'use client'
 
-import { forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { CSSProperties } from "react";
-import { animate, useInView } from "motion/react";
-import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
-import { motionTokens } from "@/lib/motion-tokens";
-import { stats as exampleStats, type Stat, type StatVisual } from "./stats-band-data";
-import { WORLD, worldLand } from "./stats-band-world";
-import { cn } from "@/lib/utils";
+import { animate, useInView } from 'motion/react'
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import type { CSSProperties } from 'react'
 
-export type { Stat, StatVisual } from "./stats-band-data";
-export type StatsBandLayout = "plain" | "divided";
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
+
+import { stats as exampleStats } from './stats-band-data'
+import type { Stat, StatVisual } from './stats-band-data'
+import { WORLD, worldLand } from './stats-band-world'
+
+export type { Stat, StatVisual } from './stats-band-data'
+export type StatsBandLayout = 'plain' | 'divided'
 
 export interface StatsBandProps {
   /** Three or four stats read best. */
-  stats?: Stat[];
-  /** `plain` lets the stats float on whitespace; `divided` sets them in a hairline grid ruled above and below. */
-  layout?: StatsBandLayout;
-  title?: string;
-  description?: string;
+  stats?: Stat[]
+  /**
+   * `plain` lets the stats float on whitespace; `divided` sets them in a hairline grid ruled above
+   * and below.
+   */
+  layout?: StatsBandLayout
+  title?: string
+  description?: string
   /** Seconds each number takes to count up. Defaults to 1.6. */
-  duration?: number;
+  duration?: number
   /** Number formatting locale. Fixed by default so server and client agree. */
-  locale?: string;
-  className?: string;
+  locale?: string
+  className?: string
 }
 
-type Bezier = [number, number, number, number];
-const enter = [...motionTokens.ease.enter] as Bezier;
-const STAGGER = 0.09;
+type Bezier = [number, number, number, number]
+const enter = [...motionTokens.ease.enter] as Bezier
+const STAGGER = 0.09
 
-const REDUCE = "(prefers-reduced-motion: reduce)";
+const REDUCE = '(prefers-reduced-motion: reduce)'
 const subscribeReduced = (onChange: () => void) => {
-  const query = window.matchMedia(REDUCE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-/** Reduced motion, read after hydration so the server and first client render agree. CSS covers the first paint. */
+  const query = window.matchMedia(REDUCE)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+/**
+ * Reduced motion, read after hydration so the server and first client render agree. CSS covers the
+ * first paint.
+ */
 function useReducedMotionSafe() {
   return useSyncExternalStore(
     subscribeReduced,
     () => window.matchMedia(REDUCE).matches,
     () => false,
-  );
+  )
 }
 
 /**
- * Formats a stat's number, split from its compact unit so the unit can sit beside the digits like a suffix. A compact
- * stat counts inside its final unit (0.0M to 2.3M) instead of jumping from K to M halfway through.
+ * Formats a stat's number, split from its compact unit so the unit can sit beside the digits like a
+ * suffix. A compact stat counts inside its final unit (0.0M to 2.3M) instead of jumping from K to M
+ * halfway through.
  */
 function useFormat(stat: Stat, locale: string) {
   return useMemo(() => {
-    const decimals = stat.decimals ?? 0;
+    const decimals = stat.decimals ?? 0
     const digits = new Intl.NumberFormat(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
-      numberingSystem: "latn",
-    });
-    if (stat.notation !== "compact") return { unit: "", format: (value: number) => digits.format(value) };
-    const size = Math.abs(stat.value);
-    const scale = size >= 1e12 ? 1e12 : size >= 1e9 ? 1e9 : size >= 1e6 ? 1e6 : size >= 1e3 ? 1e3 : 1;
+      numberingSystem: 'latn',
+    })
+    if (stat.notation !== 'compact')
+      return { unit: '', format: (value: number) => digits.format(value) }
+    const size = Math.abs(stat.value)
+    const scale =
+      size >= 1e12 ? 1e12 : size >= 1e9 ? 1e9 : size >= 1e6 ? 1e6 : size >= 1e3 ? 1e3 : 1
     const unit =
       scale === 1
-        ? ""
-        : (new Intl.NumberFormat(locale, { notation: "compact" })
+        ? ''
+        : (new Intl.NumberFormat(locale, { notation: 'compact' })
             .formatToParts(scale)
-            .find((part) => part.type === "compact")?.value ?? "");
-    return { unit, format: (value: number) => digits.format(value / scale) };
-  }, [stat.decimals, stat.notation, stat.value, locale]);
+            .find((part) => part.type === 'compact')?.value ?? '')
+    return { unit, format: (value: number) => digits.format(value / scale) }
+  }, [stat.decimals, stat.notation, stat.value, locale])
 }
 
 /** Visually hidden but read by screen readers. */
-const srOnly = "absolute -m-px h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
+const srOnly = 'absolute -m-px h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 
 /**
- * One number that counts from zero to its value the first time the band is in view. The final value reserves the
- * width underneath, so the layout never moves while digits change. Screen readers only get the final value.
+ * One number that counts from zero to its value the first time the band is in view. The final value
+ * reserves the width underneath, so the layout never moves while digits change. Screen readers only
+ * get the final value.
  */
 function CountUp({
   stat,
@@ -85,47 +107,47 @@ function CountUp({
   reduced,
   locale,
 }: {
-  stat: Stat;
-  run: boolean;
-  delay: number;
-  duration: number;
-  reduced: boolean;
-  locale: string;
+  stat: Stat
+  run: boolean
+  delay: number
+  duration: number
+  reduced: boolean
+  locale: string
 }) {
-  const live = useRef<HTMLSpanElement>(null);
-  const done = useRef(false);
-  const { unit, format } = useFormat(stat, locale);
-  const final = format(stat.value);
-  const suffix = `${unit}${stat.suffix ?? ""}`;
+  const live = useRef<HTMLSpanElement>(null)
+  const done = useRef(false)
+  const { unit, format } = useFormat(stat, locale)
+  const final = format(stat.value)
+  const suffix = `${unit}${stat.suffix ?? ''}`
 
   useLayoutEffect(() => {
-    if (reduced || done.current || !live.current) return;
-    live.current.textContent = format(0);
-  }, [format, reduced]);
+    if (reduced || done.current || !live.current) return
+    live.current.textContent = format(0)
+  }, [format, reduced])
 
   useEffect(() => {
-    const node = live.current;
-    if (!node) return;
+    const node = live.current
+    if (!node) return
     if (reduced) {
-      node.textContent = final;
-      done.current = true;
-      return;
+      node.textContent = final
+      done.current = true
+      return
     }
-    if (!run || done.current) return;
+    if (!run || done.current) return
     const controls = animate(0, stat.value, {
       duration,
       delay,
       ease: enter,
       onUpdate: (latest) => {
-        node.textContent = format(latest);
+        node.textContent = format(latest)
       },
       onComplete: () => {
-        node.textContent = final;
-        done.current = true;
+        node.textContent = final
+        done.current = true
       },
-    });
-    return () => controls.stop();
-  }, [run, reduced, stat.value, delay, duration, format, final]);
+    })
+    return () => controls.stop()
+  }, [run, reduced, stat.value, delay, duration, format, final])
 
   /* The number: display type, tabular digits, the unit smaller and quieter on the same baseline. */
   return (
@@ -139,17 +161,21 @@ function CountUp({
         className="inline-flex items-baseline font-display text-[length:clamp(2.5rem,1.4rem_+_3cqi,var(--text-4xl))] leading-none font-medium tracking-display whitespace-nowrap tabular-nums"
         aria-hidden="true"
       >
-        {stat.prefix && <span className="mr-[.08em] text-[.5em] tracking-[-.01em] text-ink-3">{stat.prefix}</span>}
+        {stat.prefix && (
+          <span className="mr-[.08em] text-[.5em] tracking-[-.01em] text-ink-3">{stat.prefix}</span>
+        )}
         <span className="inline-grid justify-items-start">
           <span className="invisible [grid-area:1/1]">{final}</span>
           <span ref={live} className="[grid-area:1/1]">
             {final}
           </span>
         </span>
-        {suffix && <span className="ml-[.1em] text-[.5em] tracking-[-.01em] text-ink-3">{suffix}</span>}
+        {suffix && (
+          <span className="ml-[.1em] text-[.5em] tracking-[-.01em] text-ink-3">{suffix}</span>
+        )}
       </span>
     </>
-  );
+  )
 }
 
 /*
@@ -159,20 +185,25 @@ function CountUp({
  */
 const draw = (shown: boolean) =>
   cn(
-    "block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]",
-    !shown && "[clip-path:inset(0_100%_0_0)] motion-reduce:[clip-path:inset(0_-4px_0_0)]",
-  );
+    'block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
+    !shown && '[clip-path:inset(0_100%_0_0)] motion-reduce:[clip-path:inset(0_-4px_0_0)]',
+  )
 
 function Trend({ values, shown }: { values: number[]; shown: boolean }) {
   const min = Math.min(...values),
-    max = Math.max(...values);
-  const span = max - min || 1;
+    max = Math.max(...values)
+  const span = max - min || 1
   const points = values.map(
     (value, index) =>
-      [values.length > 1 ? (index / (values.length - 1)) * 100 : 100, 36 - ((value - min) / span) * 32] as const,
-  );
-  const line = points.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
-  const [endX, endY] = points[points.length - 1];
+      [
+        values.length > 1 ? (index / (values.length - 1)) * 100 : 100,
+        36 - ((value - min) / span) * 32,
+      ] as const,
+  )
+  const line = points
+    .map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`)
+    .join(' ')
+  const [endX, endY] = points[points.length - 1]
   return (
     <div className="relative mr-[3px] h-full">
       <svg className={draw(shown)} viewBox="0 0 100 40" preserveAspectRatio="none">
@@ -181,34 +212,37 @@ function Trend({ values, shown }: { values: number[]; shown: boolean }) {
           d={`${line} L100 40 L0 40 Z`}
         />
         <path
-          className="fill-none stroke-(--stat-ink) [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke] duration-standard ease-standard"
+          className="fill-none stroke-(--stat-ink) [stroke-width:1.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
           d={line}
           vectorEffect="non-scaling-stroke"
         />
       </svg>
       <span
         className={cn(
-          "absolute -mt-[3.5px] -ml-[3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]",
+          'absolute -mt-[3.5px] -ml-[3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
           shown
-            ? "[transition-delay:0ms,calc(var(--start)+1000ms),calc(var(--start)+1000ms)]"
-            : "opacity-0 [transform:scale(.3)] motion-reduce:opacity-100 motion-reduce:[transform:none]",
+            ? '[transition-delay:0ms,calc(var(--start)+1000ms),calc(var(--start)+1000ms)]'
+            : '[transform:scale(.3)] opacity-0 motion-reduce:[transform:none] motion-reduce:opacity-100',
         )}
         style={{ left: `${endX}%`, top: `${(endY / 40) * 100}%` }}
       />
     </div>
-  );
+  )
 }
 
-/** One bar of a strip. `--h` is its height as a share of the strip, `--j` its place along it (0 to 1) for the stagger. */
+/**
+ * One bar of a strip. `--h` is its height as a share of the strip, `--j` its place along it (0 to 1)
+ * for the stagger.
+ */
 const bar = (shown: boolean, inked: boolean, dense?: boolean) =>
   cn(
-    "h-full flex-[1_1_0] origin-bottom rounded-[1px] bg-(--stat-soft) [transform:scaleY(var(--h))] [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]",
-    inked && "bg-(--stat-ink)",
-    dense && "rounded-none [clip-path:inset(0_22%_0_22%)]",
+    'h-full flex-[1_1_0] origin-bottom [transform:scaleY(var(--h))] rounded-[1px] bg-(--stat-soft) [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
+    inked && 'bg-(--stat-ink)',
+    dense && 'rounded-none [clip-path:inset(0_22%_0_22%)]',
     shown
-      ? "[transition-delay:0ms,calc(var(--start)+var(--j)*420ms)]"
-      : "[transform:scaleY(0)] motion-reduce:[transform:scaleY(var(--h))]",
-  );
+      ? '[transition-delay:0ms,calc(var(--start)+var(--j)*420ms)]'
+      : '[transform:scaleY(0)] motion-reduce:[transform:scaleY(var(--h))]',
+  )
 
 function Uptime({ days, shown }: { days: number[]; shown: boolean }) {
   /* 90 days never fit 90 fixed gaps in a narrow column, so dense bars carve their gap out of their own slot. */
@@ -218,67 +252,97 @@ function Uptime({ days, shown }: { days: number[]; shown: boolean }) {
         <span
           key={index}
           className={bar(shown, uptime < 100, true)}
-          data-ink={uptime < 100 ? "" : undefined}
+          data-ink={uptime < 100 ? '' : undefined}
           style={
-            { "--j": index / days.length, "--h": Math.min(1, Math.max(0.3, 1 - (100 - uptime) * 0.7)) } as CSSProperties
+            {
+              '--j': index / days.length,
+              '--h': Math.min(1, Math.max(0.3, 1 - (100 - uptime) * 0.7)),
+            } as CSSProperties
           }
         />
       ))}
     </div>
-  );
+  )
 }
 
-function Distribution({ bins, max, marker, shown }: { bins: number[]; max: number; marker: number; shown: boolean }) {
-  const peak = Math.max(...bins) || 1;
-  const width = max / bins.length;
+function Distribution({
+  bins,
+  max,
+  marker,
+  shown,
+}: {
+  bins: number[]
+  max: number
+  marker: number
+  shown: boolean
+}) {
+  const peak = Math.max(...bins) || 1
+  const width = max / bins.length
   return (
     <div className="relative flex h-full items-end gap-[3px]">
       {bins.map((count, index) => (
         <span
           key={index}
           className={bar(shown, index * width < marker)}
-          data-ink={index * width < marker ? "" : undefined}
-          style={{ "--j": index / bins.length, "--h": Math.max(0.04, count / peak) } as CSSProperties}
+          data-ink={index * width < marker ? '' : undefined}
+          style={
+            { '--j': index / bins.length, '--h': Math.max(0.04, count / peak) } as CSSProperties
+          }
         />
       ))}
     </div>
-  );
+  )
 }
 
 const cellOf = (lon: number, lat: number) => {
-  const x = Math.floor((((((lon - WORLD.west) % 360) + 360) % 360) / (WORLD.east - WORLD.west)) * WORLD.columns);
-  const y = Math.floor(((WORLD.north - lat) / (WORLD.north - WORLD.south)) * WORLD.rows);
-  return [Math.min(WORLD.columns - 1, Math.max(0, x)), Math.min(WORLD.rows - 1, Math.max(0, y))] as const;
-};
+  const x = Math.floor(
+    (((((lon - WORLD.west) % 360) + 360) % 360) / (WORLD.east - WORLD.west)) * WORLD.columns,
+  )
+  const y = Math.floor(((WORLD.north - lat) / (WORLD.north - WORLD.south)) * WORLD.rows)
+  return [
+    Math.min(WORLD.columns - 1, Math.max(0, x)),
+    Math.min(WORLD.rows - 1, Math.max(0, y)),
+  ] as const
+}
 
 /** Snaps a point to the nearest land dot, so a coastal city never lights a dot in the sea. */
 function nearestLand(lon: number, lat: number) {
-  const [x, y] = cellOf(lon, lat);
+  const [x, y] = cellOf(lon, lat)
   let best = y * WORLD.columns + x,
-    distance = Infinity;
+    distance = Infinity
   for (let dy = -2; dy <= 2; dy++)
     for (let dx = -2; dx <= 2; dx++) {
       const cx = x + dx,
-        cy = y + dy;
-      if (cx < 0 || cy < 0 || cx >= WORLD.columns || cy >= WORLD.rows || !worldLand[cy * WORLD.columns + cx]) continue;
-      const d = dx * dx + dy * dy;
+        cy = y + dy
+      if (
+        cx < 0 ||
+        cy < 0 ||
+        cx >= WORLD.columns ||
+        cy >= WORLD.rows ||
+        !worldLand[cy * WORLD.columns + cx]
+      )
+        continue
+      const d = dx * dx + dy * dy
       if (d < distance) {
-        distance = d;
-        best = cy * WORLD.columns + cx;
+        distance = d
+        best = cy * WORLD.columns + cx
       }
     }
-  return best;
+  return best
 }
 
 /** The detail and the context share one grid cell and cross-fade. */
 const captionLine =
-  "min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:[transition-duration:0ms]";
+  'min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:[transition-duration:0ms]'
 
-function WorldMap({ points, shown }: { points: [number, number][]; shown: boolean }) {
-  const lit = useMemo(() => new Set(points.map(([lon, lat]) => nearestLand(lon, lat))), [points]);
+function WorldMap({ points, shown }: { points: Array<[number, number]>; shown: boolean }) {
+  const lit = useMemo(() => new Set(points.map(([lon, lat]) => nearestLand(lon, lat))), [points])
   return (
     <div className="relative flex h-full @max-[520px]/stats:justify-end">
-      <svg className={cn(draw(shown), "w-auto aspect-[80/30]")} viewBox={`0 0 ${WORLD.columns} ${WORLD.rows}`}>
+      <svg
+        className={cn(draw(shown), 'aspect-[80/30] w-auto')}
+        viewBox={`0 0 ${WORLD.columns} ${WORLD.rows}`}
+      >
         {worldLand.map(
           (land, index) =>
             land &&
@@ -303,56 +367,70 @@ function WorldMap({ points, shown }: { points: [number, number][]; shown: boolea
         ))}
       </svg>
     </div>
-  );
+  )
 }
 
 function Visual({ visual, shown }: { visual: StatVisual; shown: boolean }) {
   switch (visual.kind) {
-    case "trend":
-      return <Trend values={visual.values} shown={shown} />;
-    case "uptime":
-      return <Uptime days={visual.days} shown={shown} />;
-    case "distribution":
-      return <Distribution bins={visual.bins} max={visual.max} marker={visual.marker} shown={shown} />;
-    case "map":
-      return <WorldMap points={visual.points} shown={shown} />;
+    case 'trend':
+      return <Trend values={visual.values} shown={shown} />
+    case 'uptime':
+      return <Uptime days={visual.days} shown={shown} />
+    case 'distribution':
+      return (
+        <Distribution bins={visual.bins} max={visual.max} marker={visual.marker} shown={shown} />
+      )
+    case 'map':
+      return <WorldMap points={visual.points} shown={shown} />
   }
 }
 
 /**
- * A band of three or four headline numbers, each with an optional tiny visual that proves it: a trend, an uptime strip,
- * a latency histogram, or a dotted world. The numbers count up in a staggered sequence the first time the band is in
- * view, then the visuals draw in. Hovering or focusing a stat swaps its detail line for one line of context and gives
- * its visual the accent. Numbers use tabular figures and reserve their final width; screen readers get final values.
+ * A band of three or four headline numbers, each with an optional tiny visual that proves it: a
+ * trend, an uptime strip, a latency histogram, or a dotted world. The numbers count up in a
+ * staggered sequence the first time the band is in view, then the visuals draw in. Hovering or
+ * focusing a stat swaps its detail line for one line of context and gives its visual the accent.
+ * Numbers use tabular figures and reserve their final width; screen readers get final values.
  */
 export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsBand(
-  { stats = exampleStats, layout = "plain", title, description, duration = 1.6, locale = "en-US", className },
+  {
+    stats = exampleStats,
+    layout = 'plain',
+    title,
+    description,
+    duration = 1.6,
+    locale = 'en-US',
+    className,
+  },
   ref,
 ) {
-  const id = useId();
-  const list = useRef<HTMLDListElement>(null);
-  const inView = useInView(list, { once: true, amount: 0.4 });
-  const reduced = useReducedMotionSafe();
-  const withVisuals = stats.some((stat) => stat.visual);
-  const shown = inView || reduced;
-  const count = Math.min(stats.length, 4);
-  const divided = layout === "divided";
+  const id = useId()
+  const list = useRef<HTMLDListElement>(null)
+  const inView = useInView(list, { once: true, amount: 0.4 })
+  const reduced = useReducedMotionSafe()
+  const withVisuals = stats.some((stat) => stat.visual)
+  const shown = inView || reduced
+  const count = Math.min(stats.length, 4)
+  const divided = layout === 'divided'
   return (
     <section
       ref={ref}
-      className={cn("group/band @container/stats bg-page font-body tracking-body text-ink", className)}
+      className={cn(
+        'group/band @container/stats bg-page font-body tracking-body text-ink',
+        className,
+      )}
       data-layout={layout}
-      data-in-view={shown ? "" : undefined}
+      data-in-view={shown ? '' : undefined}
       aria-labelledby={title ? `${id}-title` : undefined}
-      aria-label={title ? undefined : "Key numbers"}
+      aria-label={title ? undefined : 'Key numbers'}
     >
       <div className="mx-auto max-w-[1120px] px-8 py-24 @max-[800px]/stats:py-20 @max-[520px]/stats:px-4 @max-[520px]/stats:py-16">
         {/* Header: the title on the left, the note on the right, sharing a last baseline. */}
         {(title || description) && (
           <header
             className={cn(
-              "mb-16 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] [align-items:last_baseline] gap-x-12 gap-y-4 @max-[800px]/stats:mb-12 @max-[800px]/stats:grid-cols-[minmax(0,1fr)] @max-[520px]/stats:mb-10",
-              !title && "grid-cols-[minmax(0,1fr)]",
+              'mb-16 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] [align-items:last_baseline] gap-x-12 gap-y-4 @max-[800px]/stats:mb-12 @max-[800px]/stats:grid-cols-[minmax(0,1fr)] @max-[520px]/stats:mb-10',
+              !title && 'grid-cols-[minmax(0,1fr)]',
             )}
           >
             {title && (
@@ -366,8 +444,8 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
             {description && (
               <p
                 className={cn(
-                  "m-0 max-w-[34ch] justify-self-end text-base/[1.5] text-ink-2 text-pretty @max-[800px]/stats:justify-self-start",
-                  !title && "justify-self-start",
+                  'm-0 max-w-[34ch] justify-self-end text-base/[1.5] text-pretty text-ink-2 @max-[800px]/stats:justify-self-start',
+                  !title && 'justify-self-start',
                 )}
               >
                 {description}
@@ -381,48 +459,52 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
         <dl
           ref={list}
           className={cn(
-            "relative m-0 grid grid-cols-[repeat(var(--count),minmax(0,1fr))] @max-[800px]/stats:grid-cols-[repeat(2,minmax(0,1fr))] @max-[520px]/stats:grid-cols-[minmax(0,1fr)]",
-            count === 3 && "@max-[800px]/stats:grid-cols-[minmax(0,1fr)]",
+            'relative m-0 grid grid-cols-[repeat(var(--count),minmax(0,1fr))] @max-[800px]/stats:grid-cols-[repeat(2,minmax(0,1fr))] @max-[520px]/stats:grid-cols-[minmax(0,1fr)]',
+            count === 3 && '@max-[800px]/stats:grid-cols-[minmax(0,1fr)]',
             divided
               ? cn(
-                  "gap-0 before:absolute before:inset-x-0 before:top-0 before:h-px before:origin-left before:bg-line before:[transform:scaleX(0)] before:[transition:transform_900ms_var(--ease-in-out)] before:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-line after:[transform:scaleX(0)] after:[transition:transform_900ms_var(--ease-in-out)_120ms] after:content-[''] motion-reduce:before:[transition-delay:0ms] motion-reduce:before:[transition-duration:0ms] motion-reduce:after:[transition-delay:0ms] motion-reduce:after:[transition-duration:0ms]",
-                  shown && "before:[transform:scaleX(1)] after:[transform:scaleX(1)]",
+                  "gap-0 before:absolute before:inset-x-0 before:top-0 before:h-px before:origin-left before:[transform:scaleX(0)] before:bg-line before:content-[''] before:[transition:transform_900ms_var(--ease-in-out)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:[transform:scaleX(0)] after:bg-line after:content-[''] after:[transition:transform_900ms_var(--ease-in-out)_120ms] motion-reduce:before:[transition-delay:0ms] motion-reduce:before:[transition-duration:0ms] motion-reduce:after:[transition-delay:0ms] motion-reduce:after:[transition-duration:0ms]",
+                  shown && 'before:[transform:scaleX(1)] after:[transform:scaleX(1)]',
                 )
-              : "gap-x-10 gap-y-16 @max-[800px]/stats:gap-x-8 @max-[800px]/stats:gap-y-12 @max-[520px]/stats:gap-y-10",
+              : 'gap-x-10 gap-y-16 @max-[800px]/stats:gap-x-8 @max-[800px]/stats:gap-y-12 @max-[520px]/stats:gap-y-10',
           )}
           data-count={count}
-          data-visuals={withVisuals ? "" : undefined}
-          style={{ "--count": count, "--draw": `${Math.round(duration * 420)}ms` } as CSSProperties}
+          data-visuals={withVisuals ? '' : undefined}
+          style={{ '--count': count, '--draw': `${Math.round(duration * 420)}ms` } as CSSProperties}
         >
           {stats.map((stat, index) => {
-            const hasContext = Boolean(stat.context && stat.detail);
+            const hasContext = Boolean(stat.context && stat.detail)
             const first = index === 0,
               last = index === stats.length - 1,
-              odd = index % 2 === 0;
+              odd = index % 2 === 0
             return (
               <div
                 key={`${stat.label}-${index}`}
                 className={cn(
                   /* Hover or focus: the context line fades in and the visual takes the accent. The other stats stay neutral. */
-                  "group/stat relative flex min-w-0 cursor-default flex-col [-webkit-tap-highlight-color:transparent] focus:outline-none [--start:calc(var(--i)*90ms+var(--draw))] [--stat-ink:var(--ink-2)] [--stat-soft:var(--line-strong)]",
-                  "hover:[--stat-ink:var(--accent)] hover:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] focus-visible:[--stat-ink:var(--accent)] focus-visible:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] [@media(hover:none)]:focus:[--stat-ink:var(--accent)] [@media(hover:none)]:focus:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))]",
+                  'group/stat relative flex min-w-0 cursor-default flex-col [--start:calc(var(--i)*90ms+var(--draw))] [--stat-ink:var(--ink-2)] [--stat-soft:var(--line-strong)] [-webkit-tap-highlight-color:transparent] focus:outline-none',
+                  'hover:[--stat-ink:var(--accent)] hover:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] focus-visible:[--stat-ink:var(--accent)] focus-visible:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] [@media(hover:none)]:focus:[--stat-ink:var(--accent)] [@media(hover:none)]:focus:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))]',
                   /* Entry: stats rise in sequence while the numbers count. */
-                  "[transform:translateY(8px)] opacity-0 [transition:opacity_480ms_var(--ease-enter),transform_640ms_var(--ease-enter)] [transition-delay:calc(var(--i)*90ms)] motion-reduce:[transform:none] motion-reduce:opacity-100 motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]",
-                  shown && "[transform:none] opacity-100",
+                  '[transform:translateY(8px)] opacity-0 [transition-delay:calc(var(--i)*90ms)] [transition:opacity_480ms_var(--ease-enter),transform_640ms_var(--ease-enter)] motion-reduce:[transform:none] motion-reduce:opacity-100 motion-reduce:[transition-delay:0ms] motion-reduce:[transition-duration:0ms]',
+                  shown && '[transform:none] opacity-100',
                   /* Phone: the visual sits beside the number so nothing is cramped. */
                   "@max-[520px]/stats:grid @max-[520px]/stats:grid-cols-[minmax(0,1fr)_minmax(0,40%)] @max-[520px]/stats:gap-x-6 @max-[520px]/stats:[grid-template-areas:'figure_visual'_'label_label'_'caption_caption']",
                   divided &&
                     cn(
-                      "pt-10 pb-8 @max-[800px]/stats:py-8 @max-[520px]/stats:px-0",
-                      first ? "pl-0" : "pl-8",
-                      last ? "pr-0" : "pr-8",
-                      count === 3 || first || odd ? "@max-[800px]/stats:pl-0" : "@max-[800px]/stats:pl-8",
-                      count === 3 || last || !odd ? "@max-[800px]/stats:pr-0" : "@max-[800px]/stats:pr-8",
+                      'pt-10 pb-8 @max-[800px]/stats:py-8 @max-[520px]/stats:px-0',
+                      first ? 'pl-0' : 'pl-8',
+                      last ? 'pr-0' : 'pr-8',
+                      count === 3 || first || odd
+                        ? '@max-[800px]/stats:pl-0'
+                        : '@max-[800px]/stats:pl-8',
+                      count === 3 || last || !odd
+                        ? '@max-[800px]/stats:pr-0'
+                        : '@max-[800px]/stats:pr-8',
                       !first &&
                         cn(
-                          "before:absolute before:inset-y-0 before:left-0 before:w-px before:origin-top before:bg-line before:[transform:scaleY(0)] before:[transition:transform_700ms_var(--ease-enter)] before:[transition-delay:calc(var(--i)*90ms+240ms)] before:content-[''] motion-reduce:before:[transition-delay:0ms] motion-reduce:before:[transition-duration:0ms] @max-[520px]/stats:before:hidden",
-                          shown && "before:[transform:scaleY(1)]",
-                          (count === 3 || odd) && "@max-[800px]/stats:before:hidden",
+                          "before:absolute before:inset-y-0 before:left-0 before:w-px before:origin-top before:[transform:scaleY(0)] before:bg-line before:[transition-delay:calc(var(--i)*90ms+240ms)] before:content-[''] before:[transition:transform_700ms_var(--ease-enter)] motion-reduce:before:[transition-delay:0ms] motion-reduce:before:[transition-duration:0ms] @max-[520px]/stats:before:hidden",
+                          shown && 'before:[transform:scaleY(1)]',
+                          (count === 3 || odd) && '@max-[800px]/stats:before:hidden',
                         ),
                       (count === 3 ? index >= 1 : index >= 2) &&
                         "@max-[800px]/stats:after:absolute @max-[800px]/stats:after:inset-x-0 @max-[800px]/stats:after:top-0 @max-[800px]/stats:after:h-px @max-[800px]/stats:after:bg-line @max-[800px]/stats:after:content-['']",
@@ -430,10 +512,10 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                         "@max-[520px]/stats:after:absolute @max-[520px]/stats:after:inset-x-0 @max-[520px]/stats:after:top-0 @max-[520px]/stats:after:h-px @max-[520px]/stats:after:bg-line @max-[520px]/stats:after:content-['']",
                     ),
                 )}
-                style={{ "--i": index } as CSSProperties}
+                style={{ '--i': index } as CSSProperties}
                 // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a stat with context is focusable so keyboard users can reveal its context line, as hover does
                 tabIndex={stat.context ? 0 : undefined}
-                data-context={hasContext ? "" : undefined}
+                data-context={hasContext ? '' : undefined}
               >
                 <dt className="text-sm leading-body font-medium text-pretty text-ink @max-[520px]/stats:[grid-area:label]">
                   {stat.label}
@@ -455,7 +537,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                         className={cn(
                           captionLine,
                           hasContext &&
-                            "group-hover/stat:[transform:translateY(-4px)] group-hover/stat:opacity-0 group-focus-visible/stat:[transform:translateY(-4px)] group-focus-visible/stat:opacity-0 [@media(hover:none)]:group-focus/stat:[transform:translateY(-4px)] [@media(hover:none)]:group-focus/stat:opacity-0",
+                            'group-hover/stat:[transform:translateY(-4px)] group-hover/stat:opacity-0 group-focus-visible/stat:[transform:translateY(-4px)] group-focus-visible/stat:opacity-0 [@media(hover:none)]:group-focus/stat:[transform:translateY(-4px)] [@media(hover:none)]:group-focus/stat:opacity-0',
                         )}
                       >
                         {stat.detail}
@@ -465,9 +547,9 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                       <span
                         className={cn(
                           captionLine,
-                          "text-ink-2",
+                          'text-ink-2',
                           hasContext &&
-                            "[transform:translateY(4px)] opacity-0 group-hover/stat:[transform:none] group-hover/stat:opacity-100 group-focus-visible/stat:[transform:none] group-focus-visible/stat:opacity-100 [@media(hover:none)]:group-focus/stat:[transform:none] [@media(hover:none)]:group-focus/stat:opacity-100",
+                            '[transform:translateY(4px)] opacity-0 group-hover/stat:[transform:none] group-hover/stat:opacity-100 group-focus-visible/stat:[transform:none] group-focus-visible/stat:opacity-100 [@media(hover:none)]:group-focus/stat:[transform:none] [@media(hover:none)]:group-focus/stat:opacity-100',
                         )}
                       >
                         {stat.context}
@@ -485,24 +567,24 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                   </dd>
                 )}
               </div>
-            );
+            )
           })}
         </dl>
       </div>
     </section>
-  );
-});
+  )
+})
 
-StatsBand.displayName = "StatsBand";
+StatsBand.displayName = 'StatsBand'
 
 const layoutOptions = [
-  { value: "divided", label: "Divided" },
-  { value: "plain", label: "Plain" },
-];
+  { value: 'divided', label: 'Divided' },
+  { value: 'plain', label: 'Plain' },
+]
 
 /** Preview: the band in either layout. Switching layouts plays the sequence again. */
 export function StatsBandBlock() {
-  const [layout, setLayout] = useState<StatsBandLayout>("divided");
+  const [layout, setLayout] = useState<StatsBandLayout>('divided')
   return (
     <div className="grid w-full justify-items-center gap-4">
       <SegmentedControl
@@ -520,7 +602,7 @@ export function StatsBandBlock() {
         />
       </div>
     </div>
-  );
+  )
 }
 
-export default StatsBandBlock;
+export default StatsBandBlock

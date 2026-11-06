@@ -1,7 +1,5 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode, Ref, RefObject } from "react";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -11,238 +9,295 @@ import {
   useMotionValue,
   useReducedMotion,
   useTransform,
-} from "motion/react";
+} from 'motion/react'
 import type {
   AnimationPlaybackControls,
   HTMLMotionProps,
   MotionValue,
   TargetAndTransition,
   Transition,
-} from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+} from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, ReactNode, Ref, RefObject } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface ChipOption {
-  value: string;
-  label: string;
+  value: string
+  label: string
 }
 
 /**
- * Selectable filter chips for narrowing a list by facets people toggle often, such as topics, statuses, or tags.
- * Selecting morphs the chip: a check grows in, the label slides over, and the chip's edge follows on a spring while its
- * neighbours glide to their new places, even across lines. Long sets fold behind a “+N more” chip that opens with a height morph.
- * Arrow keys move between chips, Space or Enter toggles, and each chip is a pressed or unpressed button.
+ * Selectable filter chips for narrowing a list by facets people toggle often, such as topics,
+ * statuses, or tags. Selecting morphs the chip: a check grows in, the label slides over, and the
+ * chip's edge follows on a spring while its neighbours glide to their new places, even across
+ * lines. Long sets fold behind a “+N more” chip that opens with a height morph. Arrow keys move
+ * between chips, Space or Enter toggles, and each chip is a pressed or unpressed button.
  */
 export interface ChipGroupProps {
-  options: ChipOption[];
-  value: string[];
-  onValueChange: (value: string[]) => void;
+  options: ChipOption[]
+  value: string[]
+  onValueChange: (value: string[]) => void
   /** Accessible name of the group, such as “Topics”. */
-  label: string;
+  label: string
   /** Allow several chips at once. In single mode the selected chip can still be cleared. */
-  multiple?: boolean;
-  /** Chips shown before the rest fold behind a “+N more” chip. Chips selected when it folds stay in view. */
-  maxVisible?: number;
-  className?: string;
+  multiple?: boolean
+  /**
+   * Chips shown before the rest fold behind a “+N more” chip. Chips selected when it folds stay in
+   * view.
+   */
+  maxVisible?: number
+  className?: string
 }
 
 /* The button is only the hit area and the layout box. What you see is the surface, which trails the box on a spring while the width morphs. */
 const chipClass =
-  "group/chip relative inline-flex max-w-full rounded-button p-0 text-sm leading-5 font-medium tracking-body text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-pressed:text-ink motion-reduce:transition-none";
+  'group/chip relative inline-flex max-w-full rounded-button p-0 text-sm leading-5 font-medium tracking-body text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-pressed:text-ink motion-reduce:transition-none'
 /* Press answers on the body with the individual scale property, so it never fights the layout transform on the button. */
 const bodyClass =
-  "relative isolate inline-flex h-control-sm min-w-0 items-center px-3.5 transition-[scale] duration-spring ease-spring group-active/chip:scale-[.97] group-active/chip:duration-instant group-active/chip:ease-standard motion-reduce:transition-none motion-reduce:group-active/chip:scale-none";
+  'relative isolate inline-flex h-control-sm min-w-0 items-center px-3.5 transition-[scale] duration-spring ease-spring group-active/chip:scale-[.97] group-active/chip:duration-instant group-active/chip:ease-standard motion-reduce:transition-none motion-reduce:group-active/chip:scale-none'
 const surfaceClass =
-  "absolute top-0 bottom-0 left-0 -z-1 rounded-button border border-line bg-surface [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard)] group-hover/chip:border-line-strong motion-reduce:transition-none";
+  'absolute top-0 bottom-0 left-0 -z-1 rounded-button border border-line bg-surface [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard)] group-hover/chip:border-line-strong motion-reduce:transition-none'
 /* Selected reads as a quiet tint of the accent (neutral by default) plus the check, never colour alone. */
 const surfaceSelected =
-  "border-[color-mix(in_oklab,var(--accent)_42%,var(--line))] bg-[color-mix(in_oklab,var(--accent)_11%,var(--surface))] group-hover/chip:border-[color-mix(in_oklab,var(--accent)_60%,var(--line))] group-hover/chip:bg-[color-mix(in_oklab,var(--accent)_16%,var(--surface))]";
+  'border-[color-mix(in_oklab,var(--accent)_42%,var(--line))] bg-[color-mix(in_oklab,var(--accent)_11%,var(--surface))] group-hover/chip:border-[color-mix(in_oklab,var(--accent)_60%,var(--line))] group-hover/chip:bg-[color-mix(in_oklab,var(--accent)_16%,var(--surface))]'
 
 /** Roving-focus key of the overflow chip; the NUL keeps it from colliding with any option value. */
-const MORE = "\u0000more";
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
-const enterEase = [...motionTokens.ease.enter] as [number, number, number, number];
-const fade: Transition = { duration: motionTokens.duration.fast, ease: standard };
-const reducedFade: Transition = { duration: 0.15, ease: standard };
-const exitFast: Transition = { duration: motionTokens.duration.fast, ease: standard };
-const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
-const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
+const MORE = '\u0000more'
+const standard = [...motionTokens.ease.standard] as [number, number, number, number]
+const enterEase = [...motionTokens.ease.enter] as [number, number, number, number]
+const fade: Transition = { duration: motionTokens.duration.fast, ease: standard }
+const reducedFade: Transition = { duration: 0.15, ease: standard }
+const exitFast: Transition = { duration: motionTokens.duration.fast, ease: standard }
+const shown: TargetAndTransition = { opacity: 1, y: '0em', scale: 1, filter: 'blur(0px)' }
+const textIn: TargetAndTransition = {
+  opacity: 0,
+  y: '0.3em',
+  filter: `blur(${motionTokens.blur.soft}px)`,
+}
 const textOut: TargetAndTransition = {
   opacity: 0,
-  y: "-0.3em",
+  y: '-0.3em',
   filter: `blur(${motionTokens.blur.subtle}px)`,
   transition: exitFast,
-};
-
-/**
- * A chip's layout width changes in one frame (so the row can re-flow once and neighbours can glide), but what you see must not.
- * `lag` is how far the visible edge trails the layout edge: it jumps by the change, then springs back to zero.
- * Passive resizes, like a late web font, only re-baseline it.
- */
-function useWidthLag(node: RefObject<HTMLElement | null>, key: string, reduce: boolean) {
-  const lag = useMotionValue(0);
-  const width = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const element = node.current;
-    if (!element) return;
-    const next = element.offsetWidth,
-      previous = width.current;
-    width.current = next;
-    if (previous === null || previous === next) return;
-    if (reduce) {
-      lag.jump(0);
-      return;
-    }
-    // Retarget from wherever the edge is now and keep its speed, so fast toggling never snaps.
-    const velocity = lag.getVelocity();
-    lag.jump(lag.get() + previous - next);
-    animate(lag, 0, { ...motionTokens.spring.morph, velocity });
-  }, [key, lag, node, reduce]);
-  useEffect(() => {
-    const element = node.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      width.current = element.offsetWidth;
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [node]);
-  return lag;
 }
 
-/** Follows the chips' height. After `morphKey` changes (a selection, opening the overflow) it springs from the old height to the new one, then returns to auto. It clips only while moving, so nothing is cut off at rest. */
-function HeightFrame({ morphKey, reduce, children }: { morphKey: string; reduce: boolean; children: ReactNode }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const height = useMotionValue<number | "auto">("auto");
-  const changedAt = useRef(0);
-  const last = useRef<number | undefined>(undefined);
-  const animating = useRef(false);
+/**
+ * A chip's layout width changes in one frame (so the row can re-flow once and neighbours can
+ * glide), but what you see must not. `lag` is how far the visible edge trails the layout edge: it
+ * jumps by the change, then springs back to zero. Passive resizes, like a late web font, only
+ * re-baseline it.
+ */
+function useWidthLag(node: RefObject<HTMLElement | null>, key: string, reduce: boolean) {
+  const lag = useMotionValue(0)
+  const width = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const element = node.current
+    if (!element) return
+    const next = element.offsetWidth,
+      previous = width.current
+    width.current = next
+    if (previous === null || previous === next) return
+    if (reduce) {
+      lag.jump(0)
+      return
+    }
+    // Retarget from wherever the edge is now and keep its speed, so fast toggling never snaps.
+    const velocity = lag.getVelocity()
+    lag.jump(lag.get() + previous - next)
+    animate(lag, 0, { ...motionTokens.spring.morph, velocity })
+  }, [key, lag, node, reduce])
+  useEffect(() => {
+    const element = node.current
+    if (!element || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      width.current = element.offsetWidth
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [node])
+  return lag
+}
+
+/**
+ * Follows the chips' height. After `morphKey` changes (a selection, opening the overflow) it
+ * springs from the old height to the new one, then returns to auto. It clips only while moving, so
+ * nothing is cut off at rest.
+ */
+function HeightFrame({
+  morphKey,
+  reduce,
+  children,
+}: {
+  morphKey: string
+  reduce: boolean
+  children: ReactNode
+}) {
+  const frame = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const height = useMotionValue<number | 'auto'>('auto')
+  const changedAt = useRef(0)
+  const last = useRef<number | undefined>(undefined)
+  const animating = useRef(false)
   /* Pin the old height in the same commit as the change, before Motion measures the chips' new layout. Otherwise the chips
      are measured against an unpinned frame, the centred demo shifts by half the growth for that measurement, and the first row
      sinks and floats back while the height springs. */
   useLayoutEffect(() => {
-    changedAt.current = performance.now();
-    const node = frame.current;
-    if (reduce || !node || last.current === undefined) return;
-    const current = height.get();
-    const from = typeof current === "number" ? current : last.current;
-    height.jump(from);
-    Object.assign(node.style, { overflow: "clip", height: `${from}px`, minHeight: `${from}px` });
+    changedAt.current = performance.now()
+    const node = frame.current
+    if (reduce || !node || last.current === undefined) return
+    const current = height.get()
+    const from = typeof current === 'number' ? current : last.current
+    height.jump(from)
+    Object.assign(node.style, { overflow: 'clip', height: `${from}px`, minHeight: `${from}px` })
     // If the change leaves the height alone, no resize follows, so release the pin after a frame.
-    let inner = 0;
+    let inner = 0
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {
-        if (animating.current) return;
-        height.jump("auto");
-        if (frame.current) Object.assign(frame.current.style, { overflow: "", height: "auto", minHeight: "" });
-      });
-    });
+        if (animating.current) return
+        height.jump('auto')
+        if (frame.current)
+          Object.assign(frame.current.style, { overflow: '', height: 'auto', minHeight: '' })
+      })
+    })
     return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(inner);
-    };
-  }, [morphKey, reduce, height]);
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [morphKey, reduce, height])
   useEffect(() => {
-    const node = content.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let controls: AnimationPlaybackControls | undefined;
+    const node = content.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    let controls: AnimationPlaybackControls | undefined
     const settle = () => {
-      animating.current = false;
-      height.jump("auto");
-      if (frame.current) Object.assign(frame.current.style, { overflow: "", height: "auto", minHeight: "" });
-    };
+      animating.current = false
+      height.jump('auto')
+      if (frame.current)
+        Object.assign(frame.current.style, { overflow: '', height: 'auto', minHeight: '' })
+    }
     // The minimum follows the moving height, so a flex parent short on room cannot squeeze the frame mid-morph and snap it when the morph ends.
-    const unfollow = height.on("change", (value) => {
-      if (frame.current) frame.current.style.minHeight = typeof value === "number" ? `${value}px` : "";
-    });
+    const unfollow = height.on('change', (value) => {
+      if (frame.current)
+        frame.current.style.minHeight = typeof value === 'number' ? `${value}px` : ''
+    })
     const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const next = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight;
-      const current = height.get();
-      const from = typeof current === "number" ? current : last.current;
-      last.current = next;
-      controls?.stop();
-      if (reduce || from === undefined || Math.abs(from - next) < 0.5 || performance.now() - changedAt.current > 160)
-        return settle();
+      if (!entry) return
+      const next = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight
+      const current = height.get()
+      const from = typeof current === 'number' ? current : last.current
+      last.current = next
+      controls?.stop()
+      if (
+        reduce ||
+        from === undefined ||
+        Math.abs(from - next) < 0.5 ||
+        performance.now() - changedAt.current > 160
+      ) {
+        settle()
+        return
+      }
       // Pin the old height before this frame paints, then spring to the new one.
       if (frame.current)
-        Object.assign(frame.current.style, { overflow: "clip", height: `${from}px`, minHeight: `${from}px` });
-      animating.current = true;
-      controls = animate(height, [from, next], { ...motionTokens.spring.smooth, onComplete: settle });
-    });
-    observer.observe(node);
+        Object.assign(frame.current.style, {
+          overflow: 'clip',
+          height: `${from}px`,
+          minHeight: `${from}px`,
+        })
+      animating.current = true
+      controls = animate(height, [from, next], {
+        ...motionTokens.spring.smooth,
+        onComplete: settle,
+      })
+    })
+    observer.observe(node)
     return () => {
-      observer.disconnect();
-      unfollow();
-      controls?.stop();
-    };
-  }, [height, reduce]);
+      observer.disconnect()
+      unfollow()
+      controls?.stop()
+    }
+  }, [height, reduce])
   return (
     <motion.div ref={frame} className="min-w-0" style={{ height }}>
       <div ref={content} className="relative">
         {children}
       </div>
     </motion.div>
-  );
+  )
 }
 
-/** Outgoing copies are hidden from assistive tech while they fade, so the button reads only its current text.
- *  `follow` is the centring offset of the current line; a leaving line holds the offset it had when it left, so the new line's centring never drags it sideways. */
-function Swap({ follow, style, ...props }: HTMLMotionProps<"span"> & { follow?: MotionValue<number> }) {
-  const present = useIsPresent();
-  const held = useMotionValue(0);
+/**
+ * Outgoing copies are hidden from assistive tech while they fade, so the button reads only its
+ * current text. `follow` is the centring offset of the current line; a leaving line holds the
+ * offset it had when it left, so the new line's centring never drags it sideways.
+ */
+function Swap({
+  follow,
+  style,
+  ...props
+}: HTMLMotionProps<'span'> & { follow?: MotionValue<number> }) {
+  const present = useIsPresent()
+  const held = useMotionValue(0)
   // Runs before the chip re-measures its width in the same commit, so this reads the offset from before the change.
   useLayoutEffect(() => {
-    if (!present && follow) held.jump(follow.get());
-  }, [present, follow, held]);
+    if (!present && follow) held.jump(follow.get())
+  }, [present, follow, held])
   return (
     <motion.span
       {...props}
       style={follow ? { ...style, x: present ? follow : held } : style}
-      aria-hidden={present ? props["aria-hidden"] : true}
+      aria-hidden={present ? props['aria-hidden'] : true}
     />
-  );
+  )
 }
 
 interface ChipProps {
-  option: ChipOption;
-  selected: boolean;
-  tabbable: boolean;
-  reduce: boolean;
-  delay: number;
-  onToggle: (value: string) => void;
-  onFocusChip: (value: string) => void;
-  ref?: Ref<HTMLButtonElement>;
+  option: ChipOption
+  selected: boolean
+  tabbable: boolean
+  reduce: boolean
+  delay: number
+  onToggle: (value: string) => void
+  onFocusChip: (value: string) => void
+  ref?: Ref<HTMLButtonElement>
 }
 
 /** The width the check takes from the label: a 14px glyph and the space after it. */
-const SLOT = 18;
+const SLOT = 18
 
-function Chip({ option, selected, tabbable, reduce, delay, onToggle, onFocusChip, ref }: ChipProps) {
-  const present = useIsPresent();
-  const body = useRef<HTMLSpanElement>(null);
-  const lag = useWidthLag(body, String(selected), reduce);
+function Chip({
+  option,
+  selected,
+  tabbable,
+  reduce,
+  delay,
+  onToggle,
+  onFocusChip,
+  ref,
+}: ChipProps) {
+  const present = useIsPresent()
+  const body = useRef<HTMLSpanElement>(null)
+  const lag = useWidthLag(body, String(selected), reduce)
   /* How far the check has grown: the slot it was given, less the width the label still lags behind. It follows both inputs
      explicitly, so a jump with no animation (reduced motion) still lands the check in its final state. */
-  const slot = useRef(selected ? SLOT : 0);
-  const grown = useMotionValue(selected ? 1 : 0);
-  const edge = useTransform(lag, (value) => -value);
+  const slot = useRef(selected ? SLOT : 0)
+  const grown = useMotionValue(selected ? 1 : 0)
+  const edge = useTransform(lag, (value) => -value)
   // The check grows from zero width in exactly the gap the label opens as it slides over, so the two never overlap, and deselecting runs it backwards.
-  const checkScale = useTransform(grown, (value) => Math.min(value, 1.1));
-  const checkOpacity = useTransform(grown, (value) => Math.min(1, value * 1.4));
+  const checkScale = useTransform(grown, (value) => Math.min(value, 1.1))
+  const checkOpacity = useTransform(grown, (value) => Math.min(1, value * 1.4))
   const checkBlur = useTransform(grown, (value) =>
-    value >= 1 ? "none" : `blur(${((1 - value) * motionTokens.blur.subtle).toFixed(2)}px)`,
-  );
+    value >= 1 ? 'none' : `blur(${((1 - value) * motionTokens.blur.subtle).toFixed(2)}px)`,
+  )
   /* The stroke draws in step with the growth, so the check writes itself as the label makes room. */
-  const checkDraw = useTransform(grown, (value) => Math.min(1, Math.max(0.001, value)));
+  const checkDraw = useTransform(grown, (value) => Math.min(1, Math.max(0.001, value)))
   // Declared after the transforms so they are already subscribed when a reduced-motion selection jumps straight to the end.
   useLayoutEffect(() => {
-    slot.current = selected ? SLOT : 0;
-    const update = () => grown.set(Math.max(0, (slot.current + lag.get()) / SLOT));
-    update();
-    return lag.on("change", update);
-  }, [selected, lag, grown]);
+    slot.current = selected ? SLOT : 0
+    const update = () => grown.set(Math.max(0, (slot.current + lag.get()) / SLOT))
+    update()
+    return lag.on('change', update)
+  }, [selected, lag, grown])
   // Revealed chips grow in with a short stagger; chips that fold away leave faster than they came.
   const enter: Transition = reduce
     ? { layout: { duration: 0 }, default: reducedFade }
@@ -250,12 +305,12 @@ function Chip({ option, selected, tabbable, reduce, delay, onToggle, onFocusChip
         layout: motionTokens.spring.morph,
         default: { ...motionTokens.spring.snappy, delay },
         opacity: { ...fade, delay },
-      };
+      }
   return (
     <motion.button
       ref={ref}
       type="button"
-      className={cn(chipClass, "z-1")}
+      className={cn(chipClass, 'z-1')}
       data-chip={option.value}
       aria-pressed={selected}
       aria-hidden={present ? undefined : true}
@@ -268,7 +323,11 @@ function Chip({ option, selected, tabbable, reduce, delay, onToggle, onFocusChip
       exit={
         reduce
           ? { opacity: 0, transition: reducedFade }
-          : { opacity: 0, scale: 0.9, transition: { duration: motionTokens.duration.instant, ease: standard } }
+          : {
+              opacity: 0,
+              scale: 0.9,
+              transition: { duration: motionTokens.duration.instant, ease: standard },
+            }
       }
       transition={enter}
     >
@@ -297,37 +356,45 @@ function Chip({ option, selected, tabbable, reduce, delay, onToggle, onFocusChip
             <motion.path d="M4 12.5 9.5 18 20 6.5" style={{ pathLength: checkDraw }} />
           </svg>
         </motion.span>
-        <span className={cn("w-0 flex-none", selected && "w-[18px]")} aria-hidden="true" />
+        <span className={cn('w-0 flex-none', selected && 'w-[18px]')} aria-hidden="true" />
         <motion.span className="truncate" style={{ x: lag }}>
           {option.label}
         </motion.span>
       </span>
     </motion.button>
-  );
+  )
 }
 
 interface MoreChipProps {
-  hidden: number;
-  expanded: boolean;
-  tabbable: boolean;
-  reduce: boolean;
-  onToggle: () => void;
-  onFocusChip: (value: string) => void;
-  ref?: Ref<HTMLButtonElement>;
+  hidden: number
+  expanded: boolean
+  tabbable: boolean
+  reduce: boolean
+  onToggle: () => void
+  onFocusChip: (value: string) => void
+  ref?: Ref<HTMLButtonElement>
 }
 
-function MoreChip({ hidden, expanded, tabbable, reduce, onToggle, onFocusChip, ref }: MoreChipProps) {
-  const body = useRef<HTMLSpanElement>(null);
-  const text = expanded ? "Show less" : `+${hidden} more`;
-  const lag = useWidthLag(body, text, reduce);
-  const edge = useTransform(lag, (value) => -value);
+function MoreChip({
+  hidden,
+  expanded,
+  tabbable,
+  reduce,
+  onToggle,
+  onFocusChip,
+  ref,
+}: MoreChipProps) {
+  const body = useRef<HTMLSpanElement>(null)
+  const text = expanded ? 'Show less' : `+${hidden} more`
+  const lag = useWidthLag(body, text, reduce)
+  const edge = useTransform(lag, (value) => -value)
   // The text stays centred on the visible surface while its edge catches up.
-  const centre = useTransform(lag, (value) => value / 2);
+  const centre = useTransform(lag, (value) => value / 2)
   return (
     <motion.button
       ref={ref}
       type="button"
-      className={cn(chipClass, "text-ink-3")}
+      className={cn(chipClass, 'text-ink-3')}
       data-more=""
       aria-expanded={expanded}
       tabIndex={tabbable ? 0 : -1}
@@ -338,7 +405,11 @@ function MoreChip({ hidden, expanded, tabbable, reduce, onToggle, onFocusChip, r
     >
       <span ref={body} className={bodyClass}>
         {/* The overflow chip travels under the chips it reveals, so they seem to come out of it. */}
-        <motion.span className={cn(surfaceClass, "bg-hover")} style={{ right: edge }} aria-hidden="true" />
+        <motion.span
+          className={cn(surfaceClass, 'bg-hover')}
+          style={{ right: edge }}
+          aria-hidden="true"
+        />
         <span className="relative inline-flex justify-center tabular-nums">
           <AnimatePresence mode="popLayout" initial={false}>
             <Swap
@@ -348,7 +419,9 @@ function MoreChip({ hidden, expanded, tabbable, reduce, onToggle, onFocusChip, r
               initial={reduce ? { opacity: 0 } : textIn}
               animate={shown}
               exit={reduce ? { opacity: 0, transition: reducedFade } : textOut}
-              transition={reduce ? reducedFade : { duration: motionTokens.duration.standard, ease: enterEase }}
+              transition={
+                reduce ? reducedFade : { duration: motionTokens.duration.standard, ease: enterEase }
+              }
             >
               {text}
             </Swap>
@@ -356,7 +429,7 @@ function MoreChip({ hidden, expanded, tabbable, reduce, onToggle, onFocusChip, r
         </span>
       </span>
     </motion.button>
-  );
+  )
 }
 
 export function ChipGroup({
@@ -368,41 +441,45 @@ export function ChipGroup({
   maxVisible = Infinity,
   className,
 }: ChipGroupProps) {
-  const id = useId();
-  const reduce = !!useReducedMotion();
-  const [expanded, setExpanded] = useState(false);
+  const id = useId()
+  const reduce = !!useReducedMotion()
+  const [expanded, setExpanded] = useState(false)
   // Chips selected when the overflow folds stay in view, so a selection is never hidden and deselecting never makes a chip vanish.
-  const [pinned, setPinned] = useState<string[]>(value);
-  const [active, setActive] = useState<string | null>(null);
-  const foldable = options.length > maxVisible;
+  const [pinned, setPinned] = useState<string[]>(value)
+  const [active, setActive] = useState<string | null>(null)
+  const foldable = options.length > maxVisible
   const visible =
     !foldable || expanded
       ? options
       : options.filter(
-          (option, index) => index < maxVisible || pinned.includes(option.value) || value.includes(option.value),
-        );
-  const hidden = options.length - visible.length;
-  const showMore = foldable && (expanded || hidden > 0);
-  const keys = [...visible.map((option) => option.value), ...(showMore ? [MORE] : [])];
+          (option, index) =>
+            index < maxVisible || pinned.includes(option.value) || value.includes(option.value),
+        )
+  const hidden = options.length - visible.length
+  const showMore = foldable && (expanded || hidden > 0)
+  const keys = [...visible.map((option) => option.value), ...(showMore ? [MORE] : [])]
   // One chip holds the tab stop: the last one focused, else the first selected, else the first.
   const tabStop =
     active !== null && keys.includes(active)
       ? active
-      : (visible.find((option) => value.includes(option.value))?.value ?? keys[0]);
+      : (visible.find((option) => value.includes(option.value))?.value ?? keys[0])
 
   function toggle(next: string) {
-    const on = value.includes(next);
-    if (!multiple) return onValueChange(on ? [] : [next]);
+    const on = value.includes(next)
+    if (!multiple) {
+      onValueChange(on ? [] : [next])
+      return
+    }
     onValueChange(
       options
         .filter((option) => (option.value === next ? !on : value.includes(option.value)))
         .map((option) => option.value),
-    );
+    )
   }
 
   function toggleMore() {
-    if (expanded) setPinned(value);
-    setExpanded(!expanded);
+    if (expanded) setPinned(value)
+    setExpanded(!expanded)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -410,10 +487,10 @@ export function ChipGroup({
       event.currentTarget.querySelectorAll<HTMLButtonElement>(
         ":is(button[data-chip], button[data-more]):not([aria-hidden='true'])",
       ),
-    );
-    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (index < 0) return;
-    const last = buttons.length - 1;
+    )
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    if (index === -1) return
+    const last = buttons.length - 1
     const moves: Record<string, number> = {
       ArrowRight: index === last ? 0 : index + 1,
       ArrowDown: index === last ? 0 : index + 1,
@@ -421,18 +498,18 @@ export function ChipGroup({
       ArrowUp: index === 0 ? last : index - 1,
       Home: 0,
       End: last,
-    };
-    if (!(event.key in moves)) return;
-    event.preventDefault();
-    buttons[moves[event.key]].focus();
+    }
+    if (!(event.key in moves)) return
+    event.preventDefault()
+    buttons[moves[event.key]].focus()
   }
 
   return (
     <LayoutGroup id={id}>
-      <HeightFrame morphKey={`${expanded}|${value.join(",")}`} reduce={reduce}>
+      <HeightFrame morphKey={`${expanded}|${value.join(',')}`} reduce={reduce}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the labelled group owns roving arrow-key focus between its chip buttons; a fieldset would change the flex layout */}
         <div
-          className={cn("relative isolate flex flex-wrap gap-2", className)}
+          className={cn('relative isolate flex flex-wrap gap-2', className)}
           role="group"
           aria-label={label}
           onKeyDown={onKeyDown}
@@ -446,7 +523,11 @@ export function ChipGroup({
                 selected={value.includes(option.value)}
                 tabbable={tabStop === option.value}
                 reduce={reduce}
-                delay={expanded ? Math.min(Math.max(0, index - maxVisible) * motionTokens.stagger.item, 0.3) : 0}
+                delay={
+                  expanded
+                    ? Math.min(Math.max(0, index - maxVisible) * motionTokens.stagger.item, 0.3)
+                    : 0
+                }
                 onToggle={toggle}
                 onFocusChip={setActive}
               />
@@ -466,7 +547,7 @@ export function ChipGroup({
         </div>
       </HeightFrame>
     </LayoutGroup>
-  );
+  )
 }
 
-export default ChipGroup;
+export default ChipGroup

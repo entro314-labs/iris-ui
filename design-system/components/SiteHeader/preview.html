@@ -38,38 +38,41 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       // No mark is passed, so the brand renders as a plain-type wordmark.
-      var brand = { name: "Iris UI" };
+      var brand = { name: 'Iris UI' }
       var items = [
         {
-          value: "library",
-          label: "Library",
+          value: 'library',
+          label: 'Library',
           links: [
-            { label: "Components", description: "Inputs, overlays, charts and data display" },
-            { label: "Blocks", description: "Headers, heroes, pricing and footers" },
-            { label: "AI interface", description: "Composers, sources and agent runs" },
-            { label: "Tokens", description: "Colour, radius, type and motion" },
+            { label: 'Components', description: 'Inputs, overlays, charts and data display' },
+            { label: 'Blocks', description: 'Headers, heroes, pricing and footers' },
+            { label: 'AI interface', description: 'Composers, sources and agent runs' },
+            { label: 'Tokens', description: 'Colour, radius, type and motion' },
           ],
-          feature: { title: "Brand book", description: "Principles, writing rules, colour and motion." },
+          feature: {
+            title: 'Brand book',
+            description: 'Principles, writing rules, colour and motion.',
+          },
         },
         {
-          value: "guides",
-          label: "Guides",
+          value: 'guides',
+          label: 'Guides',
           links: [
-            { label: "Install", description: "Add any item with the shadcn CLI" },
-            { label: "Writing rules", description: "Sentence case, short and literal" },
-            { label: "Card guidelines", description: "When to use each piece, with its props" },
+            { label: 'Install', description: 'Add any item with the shadcn CLI' },
+            { label: 'Writing rules', description: 'Sentence case, short and literal' },
+            { label: 'Card guidelines', description: 'When to use each piece, with its props' },
           ],
         },
-        { value: "registry", label: "Registry" },
-        { value: "changelog", label: "Changelog" },
-        { value: "brand", label: "Brand book" },
-      ];
+        { value: 'registry', label: 'Registry' },
+        { value: 'changelog', label: 'Changelog' },
+        { value: 'brand', label: 'Brand book' },
+      ]
       function Header(props) {
-        var s = useState("library"),
+        var s = useState('library'),
           current = s[0],
-          setCurrent = s[1];
+          setCurrent = s[1]
         return h(
           A.SiteHeader,
           Object.assign(
@@ -79,40 +82,40 @@
               current: current,
               onCurrentChange: setCurrent,
               sticky: false,
-              secondaryAction: { label: "Install" },
-              primaryAction: { label: "Browse components" },
+              secondaryAction: { label: 'Install' },
+              primaryAction: { label: 'Browse components' },
             },
             props,
           ),
-        );
+        )
       }
       function MegaOpen() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         // Open the Library panel once so the mega menu is visible in the preview.
         useEffect(function () {
           var t = setTimeout(function () {
-            var trigger = ref.current && ref.current.querySelector("button[aria-expanded]");
-            if (trigger) trigger.click();
-          }, 400);
+            var trigger = ref.current && ref.current.querySelector('button[aria-expanded]')
+            if (trigger) trigger.click()
+          }, 400)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
-        return h("div", { className: "ax-frame ax-tall", ref: ref }, h(Header, { variant: "mega" }));
+            clearTimeout(t)
+          }
+        }, [])
+        return h('div', { className: 'ax-frame ax-tall', ref: ref }, h(Header, { variant: 'mega' }))
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
-          h("div", { className: "ax-label" }, 'variant="mega" · Library panel open'),
+          h('div', { className: 'ax-label' }, 'variant="mega" · Library panel open'),
           h(MegaOpen),
-          h("div", { className: "ax-label" }, 'variant="simple"'),
-          h("div", { className: "ax-frame" }, h(Header, { variant: "simple" })),
-          h("div", { className: "ax-label" }, 'variant="centered"'),
-          h("div", { className: "ax-frame" }, h(Header, { variant: "centered" })),
-        );
+          h('div', { className: 'ax-label' }, 'variant="simple"'),
+          h('div', { className: 'ax-frame' }, h(Header, { variant: 'simple' })),
+          h('div', { className: 'ax-label' }, 'variant="centered"'),
+          h('div', { className: 'ax-frame' }, h(Header, { variant: 'centered' })),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -63,55 +63,58 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // 30 daily points for the CapyDB project "shop", ending 21 Oct 2026.
       function dayLabels(n) {
         var out = [],
-          end = Date.UTC(2026, 9, 21);
+          end = Date.UTC(2026, 9, 21)
         for (var i = n - 1; i >= 0; i--) {
-          var d = new Date(end - i * 864e5);
+          var d = new Date(end - i * 864e5)
           out.push(
             d.getUTCDate() +
-              " " +
-              ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()],
-          );
+              ' ' +
+              ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][
+                d.getUTCMonth()
+              ],
+          )
         }
-        return out;
+        return out
       }
-      var labels = dayLabels(30);
+      var labels = dayLabels(30)
       var storage = [
-        3.54, 3.57, 3.56, 3.6, 3.64, 3.63, 3.68, 3.71, 3.7, 3.75, 3.78, 3.79, 3.78, 3.84, 3.89, 3.88, 3.91, 3.95, 3.99,
-        3.97, 4.02, 4.04, 4.07, 4.05, 4.09, 4.13, 4.15, 4.16, 4.19, 4.21,
-      ];
+        3.54, 3.57, 3.56, 3.6, 3.64, 3.63, 3.68, 3.71, 3.7, 3.75, 3.78, 3.79, 3.78, 3.84, 3.89,
+        3.88, 3.91, 3.95, 3.99, 3.97, 4.02, 4.04, 4.07, 4.05, 4.09, 4.13, 4.15, 4.16, 4.19, 4.21,
+      ]
       var p95 = [
-        20.6, 21.2, 20.9, 20.8, 21.6, 22.0, 21.5, 21.1, 22.3, 22.7, 22.2, 22.6, 23.1, 23.8, 23.4, 23.0, 23.7, 24.2,
-        24.0, 23.5, 24.5, 24.9, 24.4, 25.2, 24.8, 25.5, 25.1, 25.9, 25.6, 24.2,
-      ];
+        20.6, 21.2, 20.9, 20.8, 21.6, 22.0, 21.5, 21.1, 22.3, 22.7, 22.2, 22.6, 23.1, 23.8, 23.4,
+        23.0, 23.7, 24.2, 24.0, 23.5, 24.5, 24.9, 24.4, 25.2, 24.8, 25.5, 25.1, 25.9, 25.6, 24.2,
+      ]
       var failed = [
-        6, 4, 5, 7, 5, 6, 8, 7, 6, 9, 8, 7, 9, 10, 8, 11, 9, 10, 12, 11, 10, 13, 12, 11, 14, 12, 13, 15, 13, 14,
-      ];
+        6, 4, 5, 7, 5, 6, 8, 7, 6, 9, 8, 7, 9, 10, 8, 11, 9, 10, 12, 11, 10, 13, 12, 11, 14, 12, 13,
+        15, 13, 14,
+      ]
       var throughput = [
-        1130, 1240, 800, 690, 1310, 1420, 1390, 1460, 1530, 950, 840, 1500, 1610, 1680, 1640, 1750, 1100, 990, 1790,
-        1900, 1860, 1970, 2040, 1240, 1130, 2010, 2150, 2230, 2190, 2301,
-      ];
+        1130, 1240, 800, 690, 1310, 1420, 1390, 1460, 1530, 950, 840, 1500, 1610, 1680, 1640, 1750,
+        1100, 990, 1790, 1900, 1860, 1970, 2040, 1240, 1130, 2010, 2150, 2230, 2190, 2301,
+      ]
       var gib = function (v) {
-        return v.toFixed(1) + " GiB";
-      };
+        return v.toFixed(1) + ' GiB'
+      }
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, 'tone="accent" (default)'),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'tone="accent" (default)'),
             h(
-              "div",
-              { className: "ax-panel" },
+              'div',
+              { className: 'ax-panel' },
               h(A.Sparkline, {
-                label: "Storage",
-                value: "4.2 GiB",
-                change: "+0.7 GiB",
+                label: 'Storage',
+                value: '4.2 GiB',
+                change: '+0.7 GiB',
                 data: storage,
                 labels: labels,
                 formatValue: gib,
@@ -119,59 +122,59 @@
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, 'tone="warning"'),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'tone="warning"'),
             h(
-              "div",
-              { className: "ax-panel" },
+              'div',
+              { className: 'ax-panel' },
               h(A.Sparkline, {
-                label: "Pooled p95",
-                value: "24.2 ms",
-                change: "+3.6 ms",
-                tone: "warning",
+                label: 'Pooled p95',
+                value: '24.2 ms',
+                change: '+3.6 ms',
+                tone: 'warning',
                 data: p95,
                 labels: labels,
                 formatValue: function (v) {
-                  return v.toFixed(1) + " ms";
+                  return v.toFixed(1) + ' ms'
                 },
               }),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, 'tone="danger"'),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'tone="danger"'),
             h(
-              "div",
-              { className: "ax-panel" },
+              'div',
+              { className: 'ax-panel' },
               h(A.Sparkline, {
-                label: "Failed jobs",
-                value: "14",
-                change: "+8",
-                tone: "danger",
+                label: 'Failed jobs',
+                value: '14',
+                change: '+8',
+                tone: 'danger',
                 data: failed,
                 labels: labels,
               }),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Compact list · no area, not interactive"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Compact list · no area, not interactive'),
             h(
-              "div",
-              { className: "ax-list" },
+              'div',
+              { className: 'ax-list' },
               [
-                ["Transactions per second", "2,301", "+104%", throughput, "accent"],
+                ['Transactions per second', '2,301', '+104%', throughput, 'accent'],
                 [
-                  "Connections",
-                  "18",
-                  "+3",
+                  'Connections',
+                  '18',
+                  '+3',
                   storage.map(function (v, i) {
-                    return Math.round(v * 4.3 - (i % 7 > 4 ? 3 : 0));
+                    return Math.round(v * 4.3 - (i % 7 > 4 ? 3 : 0))
                   }),
-                  "success",
+                  'success',
                 ],
               ].map(function (r) {
                 return h(A.Sparkline, {
@@ -185,13 +188,13 @@
                   interactive: false,
                   width: 320,
                   height: 36,
-                });
+                })
               }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

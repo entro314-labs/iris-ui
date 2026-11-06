@@ -62,32 +62,51 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var rows = [
-        ["Keep the extension · end 4", "notdocs-search-spec-review-with-katerina-final.pdf", { end: 4 }, false],
-        ["Split evenly", "postgres://shop:****@cell-7f3a.eu-north-1.capydb.dev:5432/shop", {}, true],
-        ["Keep both ends of a hash · minEnd 6", "8f4c2e91d7a35b06c1e9a42f7d830b5e61c2a9f4", { minEnd: 6 }, true],
-      ];
+        [
+          'Keep the extension · end 4',
+          'notdocs-search-spec-review-with-katerina-final.pdf',
+          { end: 4 },
+          false,
+        ],
+        [
+          'Split evenly',
+          'postgres://shop:****@cell-7f3a.eu-north-1.capydb.dev:5432/shop',
+          {},
+          true,
+        ],
+        [
+          'Keep both ends of a hash · minEnd 6',
+          '8f4c2e91d7a35b06c1e9a42f7d830b5e61c2a9f4',
+          { minEnd: 6 },
+          true,
+        ],
+      ]
       function Demo() {
         return h(
-          "div",
-          { className: "ax-col" },
-          h("span", { className: "ax-label" }, "In a 300px column"),
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'In a 300px column'),
           h(
-            "div",
-            { className: "ax-panel ax-list" },
+            'div',
+            { className: 'ax-panel ax-list' },
             rows.map(function (r) {
               return h(
-                "div",
-                { key: r[0], className: "ax-row" },
-                h("span", { className: "ax-meta" }, r[0]),
-                h(A.MiddleTruncation, Object.assign({ className: r[3] ? "ax-mono" : undefined }, r[2]), r[1]),
-              );
+                'div',
+                { key: r[0], className: 'ax-row' },
+                h('span', { className: 'ax-meta' }, r[0]),
+                h(
+                  A.MiddleTruncation,
+                  Object.assign({ className: r[3] ? 'ax-mono' : undefined }, r[2]),
+                  r[1],
+                ),
+              )
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

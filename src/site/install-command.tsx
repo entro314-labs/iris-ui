@@ -1,58 +1,64 @@
-"use client";
+'use client'
 
-import { useSyncExternalStore } from "react";
-import { cn } from "@/lib/utils";
-import { CopyButton } from "@/registry/components/copy-button/copy-button";
-import { ui } from "./ui";
+import { useSyncExternalStore } from 'react'
+
+import { cn } from '@/lib/utils'
+import { CopyButton } from '@/registry/components/copy-button/copy-button'
+
+import { ui } from './ui'
 
 const MANAGERS = [
-  { id: "pnpm", run: "pnpm dlx" },
-  { id: "npm", run: "npx" },
-  { id: "yarn", run: "yarn dlx" },
-  { id: "bun", run: "bunx --bun" },
-] as const;
-type Manager = (typeof MANAGERS)[number]["id"];
+  { id: 'pnpm', run: 'pnpm dlx' },
+  { id: 'npm', run: 'npx' },
+  { id: 'yarn', run: 'yarn dlx' },
+  { id: 'bun', run: 'bunx --bun' },
+] as const
+type Manager = (typeof MANAGERS)[number]['id']
 
-const KEY = "iris-package-manager";
-const EVENT = "iris-package-manager";
-const isManager = (value: unknown): value is Manager => MANAGERS.some((manager) => manager.id === value);
+const KEY = 'iris-package-manager'
+const EVENT = 'iris-package-manager'
+const isManager = (value: unknown): value is Manager =>
+  MANAGERS.some((manager) => manager.id === value)
 
-/** The chosen package manager, shared by every install command on the site and remembered in this browser. */
+/**
+ * The chosen package manager, shared by every install command on the site and remembered in this
+ * browser.
+ */
 const subscribe = (notify: () => void) => {
-  window.addEventListener(EVENT, notify);
-  window.addEventListener("storage", notify);
+  window.addEventListener(EVENT, notify)
+  window.addEventListener('storage', notify)
   return () => {
-    window.removeEventListener(EVENT, notify);
-    window.removeEventListener("storage", notify);
-  };
-};
+    window.removeEventListener(EVENT, notify)
+    window.removeEventListener('storage', notify)
+  }
+}
 const read = (): Manager => {
   try {
-    const stored = localStorage.getItem(KEY);
-    return isManager(stored) ? stored : "npm";
+    const stored = localStorage.getItem(KEY)
+    return isManager(stored) ? stored : 'npm'
   } catch {
-    return "npm"; // Storage blocked (private mode, site data off): npm is the default anyway.
+    return 'npm' // Storage blocked (private mode, site data off): npm is the default anyway.
   }
-};
+}
 const choose = (manager: Manager) => {
   try {
-    localStorage.setItem(KEY, manager);
+    localStorage.setItem(KEY, manager)
   } catch {
     // Not remembered when storage is blocked; the choice still applies on this page.
   }
-  window.dispatchEvent(new Event(EVENT));
-};
+  window.dispatchEvent(new Event(EVENT))
+}
 
 /**
- * A shadcn install command with a pnpm, npm, yarn and bun switch. The choice changes every install command on the
- * page and is remembered in this browser; the server renders npm.
+ * A shadcn install command with a pnpm, npm, yarn and bun switch. The choice changes every install
+ * command on the page and is remembered in this browser; the server renders npm.
  */
 export function InstallCommand({ url, className }: { url: string; className?: string }) {
-  const manager = useSyncExternalStore(subscribe, read, () => "npm");
-  const run = MANAGERS.find((entry) => entry.id === manager)?.run ?? "npx";
-  const command = `${run} shadcn@latest add ${url}`;
+  const manager = useSyncExternalStore(subscribe, read, () => 'npm')
+  const run = MANAGERS.find((entry) => entry.id === manager)?.run ?? 'npx'
+  const command = `${run} shadcn@latest add ${url}`
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn('grid gap-1.5', className)}>
       <div role="group" aria-label="Package manager" className="flex gap-1">
         {MANAGERS.map((entry) => (
           <button
@@ -71,5 +77,5 @@ export function InstallCommand({ url, className }: { url: string; className?: st
         <CopyButton value={command} iconOnly label="Copy command" />
       </div>
     </div>
-  );
+  )
 }

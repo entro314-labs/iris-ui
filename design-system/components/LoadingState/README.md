@@ -11,10 +11,10 @@ An inline loader for long-running agent work: a 3×3 pixel-grid animation, a shi
 ## Usage
 
 ```js
-const { LoadingState } = window.Iris;
+const { LoadingState } = window.Iris
 
-h(LoadingState, { variant: "Drive", label: "Scanning ~/Documents" });
-h(LoadingState, { variant: "Orbit", label: "Clustering stories" });
+h(LoadingState, { variant: 'Drive', label: 'Scanning ~/Documents' })
+h(LoadingState, { variant: 'Orbit', label: 'Clustering stories' })
 ```
 
 ## Props

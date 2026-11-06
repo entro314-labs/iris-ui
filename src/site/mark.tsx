@@ -1,19 +1,21 @@
-"use client";
+'use client'
 
-import { ContextMenu } from "@/registry/components/context-menu/context-menu";
-import { MARK_SVG } from "./mark-svg";
+import { ContextMenu } from '@/registry/components/context-menu/context-menu'
+
+import { MARK_SVG } from './mark-svg'
 
 /** Saves a blob under a file name through a temporary link. */
 function save(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const url = URL.createObjectURL(blob)
+  const link = Object.assign(document.createElement('a'), { href: url, download: name })
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 /**
- * The header mark with a right-click (or long-press) menu for the brand assets: copy the mark as SVG, download it as
- * SVG or as the 180 px PNG app icon, or open the brand book. A plain click still follows the brand link.
+ * The header mark with a right-click (or long-press) menu for the brand assets: copy the mark as
+ * SVG, download it as SVG or as the 180 px PNG app icon, or open the brand book. A plain click
+ * still follows the brand link.
  */
 export function MarkMenu({ size }: { size?: number }) {
   return (
@@ -21,41 +23,52 @@ export function MarkMenu({ size }: { size?: number }) {
       label="Iris UI mark"
       items={[
         {
-          id: "copy-svg",
-          label: "Copy mark as SVG",
-          onSelect: () =>
+          id: 'copy-svg',
+          label: 'Copy mark as SVG',
+          onSelect: () => {
             void navigator.clipboard
               .writeText(MARK_SVG)
-              .catch(() => save(new Blob([MARK_SVG], { type: "image/svg+xml" }), "iris-ui-mark.svg")),
+              .catch(() =>
+                save(new Blob([MARK_SVG], { type: 'image/svg+xml' }), 'iris-ui-mark.svg'),
+              )
+          },
         },
         {
-          id: "download-svg",
-          label: "Download mark as SVG",
-          onSelect: () => save(new Blob([MARK_SVG], { type: "image/svg+xml" }), "iris-ui-mark.svg"),
+          id: 'download-svg',
+          label: 'Download mark as SVG',
+          onSelect: () => save(new Blob([MARK_SVG], { type: 'image/svg+xml' }), 'iris-ui-mark.svg'),
         },
         {
-          id: "download-png",
-          label: "Download app icon as PNG",
-          onSelect: () =>
-            void fetch("/apple-icon.png")
-              .then((response) => {
-                if (!response.ok) throw new Error(`Icon request failed with ${response.status}`);
-                return response.blob();
+          id: 'download-png',
+          label: 'Download app icon as PNG',
+          onSelect: () => {
+            void fetch('/apple-icon.png')
+              .then(async (response) => {
+                if (!response.ok) throw new Error(`Icon request failed with ${response.status}`)
+                return response.blob()
               })
-              .then((blob) => save(blob, "iris-ui-icon-180.png"))
-              .catch((error: unknown) => console.error("Iris UI: could not download the app icon", error)),
+              .then((blob) => save(blob, 'iris-ui-icon-180.png'))
+              .catch((err: unknown) =>
+                console.error('Iris UI: could not download the app icon', err),
+              )
+          },
         },
-        { id: "brand", label: "Open the brand book", onSelect: () => window.location.assign("/brand") },
+        {
+          id: 'brand',
+          label: 'Open the brand book',
+          onSelect: () => window.location.assign('/brand'),
+        },
       ]}
     >
       <IrisMark size={size} />
     </ContextMenu>
-  );
+  )
 }
 
 /**
- * The Iris UI mark, Bloom, drawn inline beside the name in the header and footer. Same geometry as src/app/icon.svg, the
- * favicon; change both together. Decorative: the name next to it is the link's text.
+ * The Iris UI mark, Bloom, drawn inline beside the name in the header and footer. Same geometry as
+ * src/app/icon.svg, the favicon; change both together. Decorative: the name next to it is the
+ * link's text.
  */
 export function IrisMark({ size = 22 }: { size?: number }) {
   return (
@@ -74,5 +87,5 @@ export function IrisMark({ size = 22 }: { size?: number }) {
         <ellipse cx="32" cy="21" rx="8.5" ry="13.5" transform="rotate(240 32 32)" />
       </g>
     </svg>
-  );
+  )
 }

@@ -12,30 +12,30 @@ A frequently asked questions section as a centered accordion, a topic rail besid
 ## Usage
 
 ```js
-const { FaqSection } = window.Iris;
+const { FaqSection } = window.Iris
 
 h(FaqSection, {
-  variant: "accordion",
-  title: "Questions, answered",
-  description: "What marketing teams ask before they connect their first brand.",
+  variant: 'accordion',
+  title: 'Questions, answered',
+  description: 'What marketing teams ask before they connect their first brand.',
   items: [
     {
-      question: "Where can Polaris publish?",
-      answer: "WordPress, LinkedIn, X and Facebook. A failed publish is tried up to 3 times.",
-      category: "Publishing",
+      question: 'Where can Polaris publish?',
+      answer: 'WordPress, LinkedIn, X and Facebook. A failed publish is tried up to 3 times.',
+      category: 'Publishing',
     },
     {
-      question: "Is there a free plan?",
-      answer: "Yes. Free includes 50 generations every 30 days, 2 seats and 1 connected account.",
-      category: "Plans",
+      question: 'Is there a free plan?',
+      answer: 'Yes. Free includes 50 generations every 30 days, 2 seats and 1 connected account.',
+      category: 'Plans',
     },
   ],
   contact: {
-    label: "Still have a question?",
-    description: "Write to us and a person on the team replies.",
-    href: "/contact",
+    label: 'Still have a question?',
+    description: 'Write to us and a person on the team replies.',
+    href: '/contact',
   },
-});
+})
 ```
 
 ## Props

@@ -12,15 +12,15 @@ A month grid with a gliding selection disc, sliding month strip, keyboard naviga
 ## Usage
 
 ```js
-const { Calendar } = window.Iris;
+const { Calendar } = window.Iris
 function ViewingDay() {
-  const [date, setDate] = React.useState(new Date(2026, 9, 14));
+  const [date, setDate] = React.useState(new Date(2026, 9, 14))
   return h(Calendar, {
     value: date,
     onChange: setDate,
     showToday: true,
     disabledDates: (d) => d.getDay() === 0 || d.getDay() === 6,
-  });
+  })
 }
 ```
 

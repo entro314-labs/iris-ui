@@ -11,18 +11,18 @@ A segmented meter that shows what fills a fixed allowance, how much is free, and
 ## Usage
 
 ```js
-const { UsageMeter } = window.Iris;
+const { UsageMeter } = window.Iris
 
 h(UsageMeter, {
-  label: "Anasa Cloud storage",
-  unit: "GB",
+  label: 'Anasa Cloud storage',
+  unit: 'GB',
   limit: 5,
   segments: [
-    { id: "notes", label: "Notes", value: 0.6 },
-    { id: "daily", label: "Daily notes", value: 0.4 },
-    { id: "boards", label: "Boards", value: 0.2 },
+    { id: 'notes', label: 'Notes', value: 0.6 },
+    { id: 'daily', label: 'Daily notes', value: 0.4 },
+    { id: 'boards', label: 'Boards', value: 0.2 },
   ],
-});
+})
 ```
 
 ## Props

@@ -11,16 +11,16 @@ A compact task table with status chips (All, To do, In progress, Completed) that
 ## Usage
 
 ```js
-const { FilterTable } = window.Iris;
+const { FilterTable } = window.Iris
 
 h(FilterTable, {
   rows: [
-    { task: "Write the first spec", date: "18 Sep", status: "todo", owner: "Katerina Vlachou" },
-    { task: "Add login", date: "22 Sep", status: "progress", owner: "Katerina Vlachou" },
-    { task: "Ship the changelog", date: "22 Sep", status: "done", owner: "Tomasz Wrona" },
+    { task: 'Write the first spec', date: '18 Sep', status: 'todo', owner: 'Katerina Vlachou' },
+    { task: 'Add login', date: '22 Sep', status: 'progress', owner: 'Katerina Vlachou' },
+    { task: 'Ship the changelog', date: '22 Sep', status: 'done', owner: 'Tomasz Wrona' },
   ],
-  labels: { columns: { task: "Task name", date: "Date", status: "Status", owner: "Owner" } },
-});
+  labels: { columns: { task: 'Task name', date: 'Date', status: 'Status', owner: 'Owner' } },
+})
 ```
 
 ## Props

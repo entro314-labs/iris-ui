@@ -1,37 +1,41 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent, MouseEvent } from "react";
-import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
-import { X as Xmark } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { X as Xmark } from 'lucide-react'
+import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface TagInputProps {
-  label: string;
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
-  placeholder?: string;
-  description?: string;
-  id?: string;
+  label: string
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+  placeholder?: string
+  description?: string
+  id?: string
 }
 
-const srOnly = "absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
+const srOnly = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 /* The shell animates its height to the content box, which carries the wrapping rows. The ring contracts onto the border on focus. */
 const controlClass =
-  "box-content overflow-hidden rounded-control border border-line bg-surface shadow-[0_0_0_6px_transparent] [transition:border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)] focus-within:border-ink focus-within:shadow-[0_0_0_3px_var(--focus-ring)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong motion-reduce:transition-none";
+  'box-content overflow-hidden rounded-control border border-line bg-surface shadow-[0_0_0_6px_transparent] [transition:border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)] focus-within:border-ink focus-within:shadow-[0_0_0_3px_var(--focus-ring)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong motion-reduce:transition-none'
 const tagClass =
-  "relative box-border inline-flex min-h-7 cursor-default items-center gap-[3px] rounded-full border border-line bg-hover py-0 pr-1 pl-[9px] text-(length:--text-sm) whitespace-nowrap text-ink";
+  'relative box-border inline-flex min-h-7 cursor-default items-center gap-[3px] rounded-full border border-line bg-hover py-0 pr-1 pl-[9px] text-(length:--text-sm) whitespace-nowrap text-ink'
 /* A resting tag is not a stacking context (its filter ends at none), so its label and button sit above the ring while its fill
    stays below. Quick press, spring release. */
 const removeClass =
-  "relative z-2 grid size-[22px] place-items-center rounded-button border-0 bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_1.5px_var(--focus-ring)] focus-visible:outline-none active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:[transform:none]";
+  'relative z-2 grid size-[22px] place-items-center rounded-button border-0 bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_1.5px_var(--focus-ring)] focus-visible:outline-none active:[transform:scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:[transform:none]'
 
-/** Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain copy. */
+/**
+ * Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain
+ * copy.
+ */
 function MotionText({ text }: { text: string }) {
-  const reduced = useReducedMotion();
-  const words = text.split(" ");
+  const reduced = useReducedMotion()
+  const words = text.split(' ')
   return (
     <>
       <span className={srOnly}>{text}</span>
@@ -43,17 +47,22 @@ function MotionText({ text }: { text: string }) {
               key={`${index}:${word}`}
               className="inline-block whitespace-pre"
               initial={
-                reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }
               }
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={
                 reduced
                   ? { opacity: 0, transition: { duration: 0 } }
                   : {
                       opacity: 0,
-                      y: "-0.35em",
+                      y: '-0.35em',
                       filter: `blur(${motionTokens.blur.subtle}px)`,
-                      transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                      transition: {
+                        duration: motionTokens.duration.instant,
+                        ease: [...motionTokens.ease.standard],
+                      },
                     }
               }
               transition={
@@ -68,7 +77,7 @@ function MotionText({ text }: { text: string }) {
         </AnimatePresence>
       </span>
     </>
-  );
+  )
 }
 
 /** Helper copy: the row opens its height on a spring, then the words settle in. */
@@ -77,23 +86,26 @@ function FieldMessage({ id, text, className }: { id?: string; text?: string; cla
     <AnimatePresence initial={false}>
       {text ? <MessageRow key="message" id={id} text={text} className={className} /> : null}
     </AnimatePresence>
-  );
+  )
 }
 
-/** The row tracks the measured copy, so a longer message that wraps opens its next line instead of snapping. */
+/**
+ * The row tracks the measured copy, so a longer message that wraps opens its next line instead of
+ * snapping.
+ */
 function MessageRow({ id, text, className }: { id?: string; text: string; className?: string }) {
-  const reduced = useReducedMotion();
-  const copyRef = useRef<HTMLSpanElement>(null);
-  const [height, setHeight] = useState<number | "auto">("auto");
+  const reduced = useReducedMotion()
+  const copyRef = useRef<HTMLSpanElement>(null)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
   useEffect(() => {
-    const node = copyRef.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
+    const node = copyRef.current
+    if (!node || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(([entry]) =>
       setHeight(entry?.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight),
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   // Reduced motion mounts the row at full height: a zero-duration open would still paint one collapsed frame.
   return (
     <motion.span
@@ -105,120 +117,143 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
         opacity: 0,
         transition: reduced
           ? { duration: 0 }
-          : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } },
+          : {
+              height: motionTokens.spring.smooth,
+              opacity: { duration: motionTokens.duration.instant },
+            },
       }}
       transition={
         reduced
           ? { duration: 0 }
-          : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }
+          : {
+              height: motionTokens.spring.smooth,
+              opacity: { duration: motionTokens.duration.fast },
+            }
       }
     >
       <motion.span
         ref={copyRef}
         id={id}
         className={className}
-        initial={reduced ? false : { y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }}
-        animate={{ y: 0, filter: "blur(0px)" }}
-        transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
+        initial={reduced ? false : { y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }}
+        animate={{ y: 0, filter: 'blur(0px)' }}
+        transition={{
+          duration: reduced ? 0 : motionTokens.duration.standard,
+          ease: [...motionTokens.ease.enter],
+        }}
       >
         <MotionText text={text} />
       </motion.span>
     </motion.span>
-  );
+  )
 }
 
+const DEFAULT_DEFAULT_VALUE: NonNullable<TagInputProps['defaultValue']> = []
+
 /**
- * Tags keep the field still: a new tag blurs in where its text was typed while the caret glides aside, a removed tag
- * leaves its slot and the rest glide in, and the shell follows wrapped rows on a spring. Backspace or the arrow keys
- * pick a tag first, a ring glides to it, and the next Backspace removes it.
+ * Tags keep the field still: a new tag blurs in where its text was typed while the caret glides
+ * aside, a removed tag leaves its slot and the rest glide in, and the shell follows wrapped rows on
+ * a spring. Backspace or the arrow keys pick a tag first, a ring glides to it, and the next
+ * Backspace removes it.
  */
 export function TagInput({
   label,
   value,
-  defaultValue = [],
+  defaultValue = DEFAULT_DEFAULT_VALUE,
   onValueChange,
-  placeholder = "Add a tag",
+  placeholder = 'Add a tag',
   description,
   id,
 }: TagInputProps) {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const hintId = description ? `${inputId}-description` : undefined;
-  const [internal, setInternal] = useState(defaultValue);
-  const [draft, setDraft] = useState("");
-  const [picked, setPicked] = useState<string | null>(null);
-  const [notice, setNotice] = useState("");
-  const reduced = useReducedMotion();
-  const [scope, animate] = useAnimate<HTMLDivElement>();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const ringRef = useRef<HTMLSpanElement>(null);
-  const ringAt = useRef("");
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const hintId = description ? `${inputId}-description` : undefined
+  const [internal, setInternal] = useState(defaultValue)
+  const [draft, setDraft] = useState('')
+  const [picked, setPicked] = useState<string | null>(null)
+  const [notice, setNotice] = useState('')
+  const reduced = useReducedMotion()
+  const [scope, animate] = useAnimate<HTMLDivElement>()
+  const contentRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const ringRef = useRef<HTMLSpanElement>(null)
+  const ringAt = useRef('')
   // The shell follows its wrapped rows on a spring instead of jumping when a tag starts or leaves a line.
-  const [height, setHeight] = useState<number | "auto">("auto");
-  const tags = value ?? internal;
-  const active = picked !== null && tags.includes(picked) ? picked : null;
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  const tags = value ?? internal
+  const active = picked !== null && tags.includes(picked) ? picked : null
   useEffect(() => {
-    const node = contentRef.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setHeight(node.offsetHeight));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    const node = contentRef.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setHeight(node.offsetHeight))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   // The ring measures the picked tag's resting box, glides between picks, and fades in place when the pick clears.
   useLayoutEffect(() => {
-    const ring = ringRef.current;
+    const ring = ringRef.current
     const node =
-      active === null ? null : contentRef.current?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(active)}"]`);
-    if (!ring) return;
+      active === null
+        ? null
+        : contentRef.current?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(active)}"]`)
+    if (!ring) return
     // It leaves on the same curve as a removed tag, so a picked tag and its ring fade out as one piece.
     if (!node) {
       if (ringAt.current)
         animate(ring, reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }, {
           duration: reduced ? 0 : motionTokens.duration.instant,
           ease: [...motionTokens.ease.standard],
-        });
-      ringAt.current = "";
-      return;
+        })
+      ringAt.current = ''
+      return
     }
-    const box = { x: node.offsetLeft, y: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight };
-    const at = Object.values(box).join(" ");
-    if (at === ringAt.current) return;
+    const box = {
+      x: node.offsetLeft,
+      y: node.offsetTop,
+      width: node.offsetWidth,
+      height: node.offsetHeight,
+    }
+    const at = Object.values(box).join(' ')
+    if (at === ringAt.current) return
     // A ring that is still fading from the last pick glides on to the next one, so quick Backspaces read as one motion.
     if (!reduced && (ringAt.current || Number(getComputedStyle(ring).opacity) > 0.02))
       animate(
         ring,
         { ...box, opacity: 1, scale: 1 },
         { ...motionTokens.spring.morph, opacity: { duration: motionTokens.duration.fast } },
-      );
+      )
     else
       animate(
         ring,
         { ...box, opacity: [0, 1], scale: [reduced ? 1 : 0.9, 1] },
         reduced
           ? { duration: 0, opacity: { duration: motionTokens.duration.instant } }
-          : { duration: 0, opacity: { duration: motionTokens.duration.fast }, scale: motionTokens.spring.snappy },
-      );
-    ringAt.current = at;
-  });
+          : {
+              duration: 0,
+              opacity: { duration: motionTokens.duration.fast },
+              scale: motionTokens.spring.snappy,
+            },
+      )
+    ringAt.current = at
+  })
   function say(message: string) {
-    setNotice((previous) => (previous === message ? `${message}\u00a0` : message));
+    setNotice((previous) => (previous === message ? `${message}\u00A0` : message))
   }
   function update(next: string[]) {
-    if (value === undefined) setInternal(next);
-    onValueChange?.(next);
+    if (value === undefined) setInternal(next)
+    onValueChange?.(next)
   }
   function pick(tag: string | null) {
-    setPicked(tag);
-    if (tag !== null) say(`${tag} selected. Press Backspace to remove it.`);
+    setPicked(tag)
+    if (tag !== null) say(`${tag} selected. Press Backspace to remove it.`)
   }
   function add() {
-    const tag = draft.trim();
-    if (!tag) return;
-    const existing = tags.find((item) => item.toLowerCase() === tag.toLowerCase());
+    const tag = draft.trim()
+    if (!tag) return
+    const existing = tags.find((item) => item.toLowerCase() === tag.toLowerCase())
     // A duplicate pulses the tag that already exists, so the ignored Enter still gets an answer.
     if (existing) {
-      const node = scope.current?.querySelector(`[data-tag="${CSS.escape(existing)}"]`);
+      const node = scope.current?.querySelector(`[data-tag="${CSS.escape(existing)}"]`)
       if (node && !reduced)
         animate(
           node,
@@ -227,53 +262,59 @@ export function TagInput({
             duration: motionTokens.duration.standard + motionTokens.duration.instant,
             ease: [...motionTokens.ease.inOut],
           },
-        );
-      say(`${existing} is already added`);
-      return;
+        )
+      say(`${existing} is already added`)
+      return
     }
-    update([...tags, tag]);
-    setDraft("");
-    setPicked(null);
-    say(`Added ${tag}`);
+    update([...tags, tag])
+    setDraft('')
+    setPicked(null)
+    say(`Added ${tag}`)
   }
   function remove(tag: string) {
-    update(tags.filter((item) => item !== tag));
-    setPicked(null);
-    say(`Removed ${tag}`);
-    inputRef.current?.focus();
+    update(tags.filter((item) => item !== tag))
+    setPicked(null)
+    say(`Removed ${tag}`)
+    inputRef.current?.focus()
   }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    const { key, currentTarget: input } = event;
-    const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
-    const index = active === null ? tags.length : tags.indexOf(active);
-    let handled = true;
-    if (key === "Enter" || key === ",") add();
-    else if ((key === "Backspace" || key === "Delete") && active !== null) remove(active);
-    else if (key === "Backspace" && atStart && tags.length) pick(tags[tags.length - 1]);
-    else if (key === "ArrowLeft" && (atStart || active !== null) && index > 0) pick(tags[index - 1]);
-    else if (key === "ArrowRight" && active !== null) pick(tags[index + 1] ?? null);
-    else if (key === "Escape" && active !== null) pick(null);
-    else handled = false;
-    if (handled) event.preventDefault();
+    const { key, currentTarget: input } = event
+    const atStart = input.selectionStart === 0 && input.selectionEnd === 0
+    const index = active === null ? tags.length : tags.indexOf(active)
+    let handled = true
+    if (key === 'Enter' || key === ',') add()
+    else if ((key === 'Backspace' || key === 'Delete') && active !== null) remove(active)
+    else if (key === 'Backspace' && atStart && tags.length) pick(tags[tags.length - 1])
+    else if (key === 'ArrowLeft' && (atStart || active !== null) && index > 0) pick(tags[index - 1])
+    else if (key === 'ArrowRight' && active !== null) pick(tags[index + 1] ?? null)
+    else if (key === 'Escape' && active !== null) pick(null)
+    else handled = false
+    if (handled) event.preventDefault()
   }
   // A click on a tag picks it without taking focus from the field. The remove button keeps its own press.
   function onTagPointer(event: MouseEvent<HTMLElement>, tag?: string) {
-    if ((event.target as HTMLElement).closest("button")) return;
+    if ((event.target as HTMLElement).closest('button')) return
     if (!tag) {
-      event.preventDefault();
-      return;
+      event.preventDefault()
+      return
     }
-    pick(active === tag ? null : tag);
-    inputRef.current?.focus();
+    pick(active === tag ? null : tag)
+    inputRef.current?.focus()
   }
-  const move = reduced ? { duration: 0 } : motionTokens.spring.morph;
-  const glide = reduced ? { duration: 0 } : motionTokens.spring.smooth;
+  const move = reduced ? { duration: 0 } : motionTokens.spring.morph
+  const glide = reduced ? { duration: 0 } : motionTokens.spring.smooth
   return (
     <div className="grid w-full min-w-0">
       <label htmlFor={inputId} className="mb-2 text-(length:--text-sm) font-medium">
         {label}
       </label>
-      <motion.div ref={scope} className={controlClass} initial={false} animate={{ height }} transition={glide}>
+      <motion.div
+        ref={scope}
+        className={controlClass}
+        initial={false}
+        animate={{ height }}
+        transition={glide}
+      >
         {/* Equal 7px padding makes one row fill the minimum height exactly, so existing tags hold their line when a second row opens.
           A click on the empty area is a pointer shortcut to the input, which is itself the keyboard target. */}
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only shortcut; keyboard users are already in the input */}
@@ -281,7 +322,7 @@ export function TagInput({
           ref={contentRef}
           className="relative box-border flex min-h-[calc(var(--control-height-md)-2px)] cursor-text flex-wrap content-start items-center gap-1.5 p-[7px]"
           onClick={(event) => {
-            if (event.target === event.currentTarget) inputRef.current?.focus();
+            if (event.target === event.currentTarget) inputRef.current?.focus()
           }}
         >
           <span
@@ -296,14 +337,19 @@ export function TagInput({
                 className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-3 text-(length:--text-sm) whitespace-nowrap text-ink-3"
                 aria-hidden="true"
                 initial={
-                  reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: '0.3em', filter: `blur(${motionTokens.blur.soft}px)` }
                 }
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={
                   reduced
                     ? { duration: motionTokens.duration.instant }
-                    : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
+                    : {
+                        duration: motionTokens.duration.standard,
+                        ease: [...motionTokens.ease.enter],
+                      }
                 }
               >
                 {placeholder}
@@ -313,7 +359,7 @@ export function TagInput({
           <AnimatePresence initial={false} mode="popLayout">
             {tags.map((tag) => (
               <motion.span
-                layout={reduced ? false : "position"}
+                layout={reduced ? false : 'position'}
                 className={tagClass}
                 key={tag}
                 data-tag={tag}
@@ -321,9 +367,16 @@ export function TagInput({
                 onMouseDown={(event) => onTagPointer(event)}
                 onClick={(event) => onTagPointer(event, tag)}
                 initial={
-                  reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, filter: `blur(${motionTokens.blur.soft}px)` }
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.9, filter: `blur(${motionTokens.blur.soft}px)` }
                 }
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  filter: 'blur(0px)',
+                  transitionEnd: { filter: 'none' },
+                }}
                 exit={
                   reduced
                     ? { opacity: 0, transition: { duration: 0 } }
@@ -331,7 +384,10 @@ export function TagInput({
                         opacity: 0,
                         scale: 0.9,
                         filter: `blur(${motionTokens.blur.subtle}px)`,
-                        transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                        transition: {
+                          duration: motionTokens.duration.instant,
+                          ease: [...motionTokens.ease.standard],
+                        },
                       }
                 }
                 transition={
@@ -340,15 +396,21 @@ export function TagInput({
                     : {
                         ...motionTokens.spring.morph,
                         layout: move,
-                        opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
-                        filter: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
+                        opacity: {
+                          duration: motionTokens.duration.fast,
+                          ease: [...motionTokens.ease.enter],
+                        },
+                        filter: {
+                          duration: motionTokens.duration.standard,
+                          ease: [...motionTokens.ease.enter],
+                        },
                       }
                 }
               >
                 <span className="relative z-2">{tag}</span>
                 <button
                   type="button"
-                  className={cn(removeClass, tag === active && "text-ink")}
+                  className={cn(removeClass, tag === active && 'text-ink')}
                   onClick={() => remove(tag)}
                   aria-label={`Remove ${tag}`}
                 >
@@ -359,21 +421,21 @@ export function TagInput({
           </AnimatePresence>
           <motion.input
             className="box-border min-h-7 min-w-20 flex-[1_1_100px] border-0 bg-transparent px-[5px] py-0 text-(length:--text-sm) text-ink outline-none placeholder:text-transparent"
-            layout={reduced ? false : "position"}
+            layout={reduced ? false : 'position'}
             transition={{ layout: move }}
             ref={inputRef}
             id={inputId}
             value={draft}
             onChange={(event) => {
-              setDraft(event.currentTarget.value);
-              setPicked(null);
+              setDraft(event.currentTarget.value)
+              setPicked(null)
             }}
             onKeyDown={onKeyDown}
             onBlur={() => {
-              add();
-              setPicked(null);
+              add()
+              setPicked(null)
             }}
-            placeholder={tags.length ? "" : placeholder}
+            placeholder={tags.length ? '' : placeholder}
             aria-describedby={hintId}
           />
         </div>
@@ -381,7 +443,11 @@ export function TagInput({
       <span className={srOnly} aria-live="polite">
         {notice}
       </span>
-      <FieldMessage id={hintId} text={description} className="block pt-2 text-xs leading-body text-ink-3" />
+      <FieldMessage
+        id={hintId}
+        text={description}
+        className="block pt-2 text-xs leading-body text-ink-3"
+      />
     </div>
-  );
+  )
 }

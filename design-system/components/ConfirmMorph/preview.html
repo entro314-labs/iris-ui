@@ -37,106 +37,115 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function ic(ds, s) {
-        s = s || 16;
+        s = s || 16
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var TRASH = ["M3 6h18", "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"];
+      var TRASH = [
+        'M3 6h18',
+        'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6',
+        'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',
+      ]
       var KEY = [
-        "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z",
-        "M17 7.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0",
-      ];
+        'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
+        'M17 7.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0',
+      ]
       function wait(ms) {
         return new Promise(function (r) {
-          setTimeout(r, ms);
-        });
+          setTimeout(r, ms)
+        })
       }
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
           group(
-            "At rest — press to ask in place",
+            'At rest — press to ask in place',
             h(
-              "div",
-              { className: "ax-row" },
+              'div',
+              { className: 'ax-row' },
               h(A.ConfirmMorph, {
-                label: "Delete project",
+                label: 'Delete project',
                 icon: ic(TRASH),
-                prompt: "Delete project blog?",
+                prompt: 'Delete project blog?',
                 onConfirm: function () {
-                  return wait(1100);
+                  return wait(1100)
                 },
                 onUndo: function () {
-                  return wait(700);
+                  return wait(700)
                 },
               }),
               h(A.ConfirmMorph, {
-                label: "Rotate credentials",
+                label: 'Rotate credentials',
                 icon: ic(KEY),
-                tone: "neutral",
-                confirmLabel: "Rotate",
-                pendingLabel: "Rotating",
-                doneLabel: "Credentials rotated",
-                confirmMode: "countdown",
+                tone: 'neutral',
+                confirmLabel: 'Rotate',
+                pendingLabel: 'Rotating',
+                doneLabel: 'Credentials rotated',
+                confirmMode: 'countdown',
                 countdown: 3,
                 onConfirm: function () {
-                  return wait(700);
+                  return wait(700)
                 },
               }),
             ),
           ),
           group(
-            "Confirming",
+            'Confirming',
             h(A.ConfirmMorph, {
-              label: "Discard draft",
-              prompt: "Discard 3 unsaved edits?",
-              confirmLabel: "Discard",
-              pendingLabel: "Discarding",
-              doneLabel: "Discarded",
-              defaultState: "confirming",
+              label: 'Discard draft',
+              prompt: 'Discard 3 unsaved edits?',
+              confirmLabel: 'Discard',
+              pendingLabel: 'Discarding',
+              doneLabel: 'Discarded',
+              defaultState: 'confirming',
               confirmTimeout: 0,
               cancelOnOutsidePress: false,
               onConfirm: function () {
-                return wait(900);
+                return wait(900)
               },
             }),
           ),
           group(
-            "Done, with undo",
+            'Done, with undo',
             h(A.ConfirmMorph, {
-              label: "Archive 12 tasks",
-              defaultState: "done",
-              doneLabel: "Archived 12 tasks",
+              label: 'Archive 12 tasks',
+              defaultState: 'done',
+              doneLabel: 'Archived 12 tasks',
               resultTimeout: 0,
               onUndo: function () {
-                return wait(700);
+                return wait(700)
               },
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

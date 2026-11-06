@@ -47,87 +47,96 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Panel(props) {
         return h(
           A.ArcTabsContent,
           { value: props.value },
-          h("div", { className: "ax-panel" }, h("h4", null, props.title), h("p", null, props.children)),
-        );
+          h(
+            'div',
+            { className: 'ax-panel' },
+            h('h4', null, props.title),
+            h('p', null, props.children),
+          ),
+        )
       }
       function Account() {
-        var s = useState("profile"),
+        var s = useState('profile'),
           tab = s[0],
-          setTab = s[1];
+          setTab = s[1]
         return h(
-          "div",
-          { className: "ax-wrap" },
-          h("span", { className: "ax-label" }, "Filled"),
+          'div',
+          { className: 'ax-wrap' },
+          h('span', { className: 'ax-label' }, 'Filled'),
           h(
             A.ArcTabs,
             { value: tab, onValueChange: setTab },
             h(
               A.ArcTabsList,
-              { "aria-label": "Account" },
-              h(A.ArcTabsTrigger, { value: "profile" }, "Profile"),
-              h(A.ArcTabsTrigger, { value: "activity" }, "Activity"),
-              h(A.ArcTabsTrigger, { value: "settings" }, "Settings"),
+              { 'aria-label': 'Account' },
+              h(A.ArcTabsTrigger, { value: 'profile' }, 'Profile'),
+              h(A.ArcTabsTrigger, { value: 'activity' }, 'Activity'),
+              h(A.ArcTabsTrigger, { value: 'settings' }, 'Settings'),
             ),
             h(
               Panel,
-              { value: "profile", title: "Maya Lindqvist" },
-              "Product designer at Anasa. 13 posts, 37 followers, 18 following.",
+              { value: 'profile', title: 'Maya Lindqvist' },
+              'Product designer at Anasa. 13 posts, 37 followers, 18 following.',
             ),
             h(
               Panel,
-              { value: "activity", title: "This week" },
-              "Published two notes, commented on the onboarding review and archived the old roadmap.",
+              { value: 'activity', title: 'This week' },
+              'Published two notes, commented on the onboarding review and archived the old roadmap.',
             ),
             h(
               Panel,
-              { value: "settings", title: "Account settings" },
-              "Email, password, notifications and the data export live here.",
+              { value: 'settings', title: 'Account settings' },
+              'Email, password, notifications and the data export live here.',
             ),
           ),
-        );
+        )
       }
       function Documents() {
-        var s = useState("brief"),
+        var s = useState('brief'),
           tab = s[0],
-          setTab = s[1];
+          setTab = s[1]
         return h(
-          "div",
-          { className: "ax-wrap" },
-          h("span", { className: "ax-label" }, "Flat"),
+          'div',
+          { className: 'ax-wrap' },
+          h('span', { className: 'ax-label' }, 'Flat'),
           h(
             A.ArcTabs,
-            { appearance: "flat", value: tab, onValueChange: setTab },
+            { appearance: 'flat', value: tab, onValueChange: setTab },
             h(
               A.ArcTabsList,
-              { "aria-label": "Open documents" },
-              h(A.ArcTabsTrigger, { value: "brief" }, "Brief.md"),
-              h(A.ArcTabsTrigger, { value: "spec" }, "Spec.md"),
-              h(A.ArcTabsTrigger, { value: "notes", disabled: true }, "Notes.md"),
-              h(A.ArcTabsTrigger, { value: "changelog" }, "CHANGELOG.md"),
+              { 'aria-label': 'Open documents' },
+              h(A.ArcTabsTrigger, { value: 'brief' }, 'Brief.md'),
+              h(A.ArcTabsTrigger, { value: 'spec' }, 'Spec.md'),
+              h(A.ArcTabsTrigger, { value: 'notes', disabled: true }, 'Notes.md'),
+              h(A.ArcTabsTrigger, { value: 'changelog' }, 'CHANGELOG.md'),
             ),
             h(
               Panel,
-              { value: "brief", title: "Brief" },
-              "One page on who the product is for and what it must do first.",
+              { value: 'brief', title: 'Brief' },
+              'One page on who the product is for and what it must do first.',
             ),
             h(
               Panel,
-              { value: "spec", title: "Spec" },
-              "Screens, states and the copy for each, with open questions marked.",
+              { value: 'spec', title: 'Spec' },
+              'Screens, states and the copy for each, with open questions marked.',
             ),
-            h(Panel, { value: "changelog", title: "Changelog" }, "Unreleased: the share menu and the status button."),
+            h(
+              Panel,
+              { value: 'changelog', title: 'Changelog' },
+              'Unreleased: the share menu and the status button.',
+            ),
           ),
-        );
+        )
       }
       function Demo() {
-        return h(React.Fragment, null, h(Account), h(Documents));
+        return h(React.Fragment, null, h(Account), h(Documents))
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

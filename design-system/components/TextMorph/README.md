@@ -11,11 +11,11 @@ Morphs one short label into the next in place: shared letters glide to their new
 ## Usage
 
 ```jsx
-const { TextMorph } = window.Iris;
+const { TextMorph } = window.Iris
 
-<button type="button" aria-pressed={following} onClick={() => setFollowing(!following)}>
-  <TextMorph>{following ? "Following" : "Follow"}</TextMorph>
-</button>;
+;<button type="button" aria-pressed={following} onClick={() => setFollowing(!following)}>
+  <TextMorph>{following ? 'Following' : 'Follow'}</TextMorph>
+</button>
 ```
 
 ## Props

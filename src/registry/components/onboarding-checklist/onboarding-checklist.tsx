@@ -1,89 +1,113 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
-import type { Transition, Variants } from "motion/react";
-import { ArrowRight, ChevronUp } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { ArrowRight, ChevronUp } from 'lucide-react'
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react'
+import type { Transition, Variants } from 'motion/react'
+import { useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface OnboardingStep {
-  id: string;
-  title: string;
-  description?: string;
+  id: string
+  title: string
+  description?: string
   /** Label of the button that does the step. Without it, the step is checked off by hand. */
-  actionLabel?: string;
-  /** Runs the step. Resolve to check it off; throw an Error to keep it open and show the error's message. */
-  onAction?: () => void | Promise<void>;
+  actionLabel?: string
+  /**
+   * Runs the step. Resolve to check it off; throw an Error to keep it open and show the error's
+   * message.
+   */
+  onAction?: () => void | Promise<void>
 }
 
 /**
- * A getting started checklist for a new account or workspace. The ring and count follow every check, finished steps
- * strike through and fold into a completed row that opens again, and the next step opens and takes focus.
- * Use it for a short, one time setup of three to eight steps; use a step form when the order is strict.
+ * A getting started checklist for a new account or workspace. The ring and count follow every
+ * check, finished steps strike through and fold into a completed row that opens again, and the next
+ * step opens and takes focus. Use it for a short, one time setup of three to eight steps; use a
+ * step form when the order is strict.
  */
 export interface OnboardingChecklistProps {
-  title: string;
+  title: string
   /** Title once every step is done. */
-  doneTitle?: string;
-  steps: OnboardingStep[];
-  defaultCompleted?: string[];
-  onCompletedChange?: (completed: string[]) => void;
-  defaultHidden?: boolean;
-  onHiddenChange?: (hidden: boolean) => void;
-  className?: string;
+  doneTitle?: string
+  steps: OnboardingStep[]
+  defaultCompleted?: string[]
+  onCompletedChange?: (completed: string[]) => void
+  defaultHidden?: boolean
+  onHiddenChange?: (hidden: boolean) => void
+  className?: string
 }
 
-type State = {
-  done: string[];
-  settled: string[];
-  expanded: string | null;
-  pending: string[];
-  errors: Record<string, string>;
-  groupOpen: boolean;
-  hidden: boolean;
-  message: string;
-};
+interface State {
+  done: string[]
+  settled: string[]
+  expanded: string | null
+  pending: string[]
+  errors: Record<string, string>
+  groupOpen: boolean
+  hidden: boolean
+  message: string
+}
 type Action =
-  | { type: "check" | "uncheck" | "settle" | "expand" | "start"; id: string; steps: OnboardingStep[] }
-  | { type: "fail"; id: string; message: string }
-  | { type: "group" | "hide" };
+  | {
+      type: 'check' | 'uncheck' | 'settle' | 'expand' | 'start'
+      id: string
+      steps: OnboardingStep[]
+    }
+  | { type: 'fail'; id: string; message: string }
+  | { type: 'group' | 'hide' }
 
 /** How long a checked step stays in place, struck through, before it folds into the completed row. */
-const SETTLE_MS = 720;
-const enter = [...motionTokens.ease.enter] as [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
-const subscribe = () => () => {};
-/** False on the server and during hydration, so reduced motion never changes the first client render. */
+const SETTLE_MS = 720
+const enter = [...motionTokens.ease.enter] as [number, number, number, number]
+const standard = [...motionTokens.ease.standard] as [number, number, number, number]
+const subscribe = () => () => {}
+/**
+ * False on the server and during hydration, so reduced motion never changes the first client
+ * render.
+ */
 const useHydrated = () =>
   useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
-  );
+  )
 
 const ordered = (ids: string[], steps: OnboardingStep[]) =>
-  steps.map((step) => step.id).filter((id) => ids.includes(id));
-const without = (ids: string[], id: string) => ids.filter((item) => item !== id);
+  steps.map((step) => step.id).filter((id) => ids.includes(id))
+const without = (ids: string[], id: string) => ids.filter((item) => item !== id)
 const omit = (errors: Record<string, string>, id: string) =>
-  Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id));
-const titleOf = (steps: OnboardingStep[], id: string) => steps.find((step) => step.id === id)?.title ?? "Step";
-const srOnly = "absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
+  Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id))
+const titleOf = (steps: OnboardingStep[], id: string) =>
+  steps.find((step) => step.id === id)?.title ?? 'Step'
+const srOnly = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 const stepRow =
-  "grid grid-cols-[40px_minmax(0,1fr)] gap-x-3 rounded-panel px-3 py-1 transition-[background-color] duration-standard ease-standard motion-reduce:transition-none";
-const softHover = "hover:bg-[color-mix(in_oklab,var(--hover)_60%,transparent)]";
-/** The strike is a one pixel line of the text color that draws across, line by line when a title wraps; unchecking wipes it back quickly. */
+  'grid grid-cols-[40px_minmax(0,1fr)] gap-x-3 rounded-panel px-3 py-1 transition-[background-color] duration-standard ease-standard motion-reduce:transition-none'
+const softHover = 'hover:bg-[color-mix(in_oklab,var(--hover)_60%,transparent)]'
+/**
+ * The strike is a one pixel line of the text color that draws across, line by line when a title
+ * wraps; unchecking wipes it back quickly.
+ */
 const titleText = (done: boolean) =>
   cn(
-    "bg-[linear-gradient(currentColor,currentColor)] bg-[position:0_60%] bg-no-repeat transition-[background-size,color] motion-reduce:transition-none",
+    'bg-[linear-gradient(currentColor,currentColor)] bg-[position:0_60%] bg-no-repeat transition-[background-size,color] motion-reduce:transition-none',
     done
-      ? "bg-[size:100%_1px] text-ink-3 delay-[80ms,0s] duration-[var(--duration-considered),var(--duration-standard)] ease-[var(--ease-enter),var(--ease-standard)]"
-      : "bg-[size:0%_1px] duration-[var(--duration-fast),var(--duration-standard)] ease-standard",
-  );
+      ? 'bg-[size:100%_1px] text-ink-3 delay-[80ms,0s] duration-[var(--duration-considered),var(--duration-standard)] ease-[var(--ease-enter),var(--ease-standard)]'
+      : 'bg-[size:0%_1px] duration-[var(--duration-fast),var(--duration-standard)] ease-standard',
+  )
 
-function init({ steps, completed, hidden }: { steps: OnboardingStep[]; completed: string[]; hidden: boolean }): State {
-  const done = ordered(completed, steps);
+function init({
+  steps,
+  completed,
+  hidden,
+}: {
+  steps: OnboardingStep[]
+  completed: string[]
+  hidden: boolean
+}): State {
+  const done = ordered(completed, steps)
   return {
     done,
     settled: done,
@@ -92,16 +116,16 @@ function init({ steps, completed, hidden }: { steps: OnboardingStep[]; completed
     errors: {},
     groupOpen: false,
     hidden,
-    message: "",
-  };
+    message: '',
+  }
 }
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "check": {
-      if (state.done.includes(action.id)) return state;
-      const done = ordered([...state.done, action.id], action.steps);
-      const total = action.steps.length;
+    case 'check': {
+      if (state.done.includes(action.id)) return state
+      const done = ordered([...state.done, action.id], action.steps)
+      const total = action.steps.length
       return {
         ...state,
         done,
@@ -111,59 +135,63 @@ function reducer(state: State, action: Action): State {
           done.length === total
             ? `All ${total} steps done.`
             : `${titleOf(action.steps, action.id)} done. ${done.length} of ${total} complete.`,
-      };
+      }
     }
-    case "uncheck": {
-      if (!state.done.includes(action.id)) return state;
-      const done = without(state.done, action.id);
+    case 'uncheck': {
+      if (!state.done.includes(action.id)) return state
+      const done = without(state.done, action.id)
       return {
         ...state,
         done,
         settled: without(state.settled, action.id),
         expanded: state.expanded ?? action.id,
         message: `${titleOf(action.steps, action.id)} marked as not done. ${done.length} of ${action.steps.length} complete.`,
-      };
+      }
     }
-    case "settle": {
-      if (!state.done.includes(action.id) || state.settled.includes(action.id)) return state;
-      let expanded = state.expanded;
+    case 'settle': {
+      if (!state.done.includes(action.id) || state.settled.includes(action.id)) return state
+      let expanded = state.expanded
       // The step that just finished hands the open panel to the next unfinished step, wrapping to the top.
       if (expanded === action.id) {
         const order = action.steps.map((step) => step.id),
-          start = order.indexOf(action.id);
+          start = order.indexOf(action.id)
         expanded =
-          order.map((_, offset) => order[(start + offset + 1) % order.length]).find((id) => !state.done.includes(id)) ??
-          null;
+          order
+            .map((_, offset) => order[(start + offset + 1) % order.length])
+            .find((id) => !state.done.includes(id)) ?? null
       }
-      return { ...state, settled: ordered([...state.settled, action.id], action.steps), expanded };
+      return { ...state, settled: ordered([...state.settled, action.id], action.steps), expanded }
     }
-    case "expand":
-      return { ...state, expanded: state.expanded === action.id ? null : action.id };
-    case "start":
+    case 'expand':
+      return { ...state, expanded: state.expanded === action.id ? null : action.id }
+    case 'start':
       return {
         ...state,
         pending: [...without(state.pending, action.id), action.id],
         errors: omit(state.errors, action.id),
-      };
-    case "fail":
+      }
+    case 'fail':
       return {
         ...state,
         pending: without(state.pending, action.id),
         errors: { ...state.errors, [action.id]: action.message },
         message: action.message,
-      };
-    case "group":
-      return { ...state, groupOpen: !state.groupOpen };
-    case "hide":
-      return { ...state, hidden: !state.hidden };
+      }
+    case 'group':
+      return { ...state, groupOpen: !state.groupOpen }
+    case 'hide':
+      return { ...state, hidden: !state.hidden }
   }
 }
 
-/** Rows open and close their height on a spring that never overshoots; closing is a little quicker than opening. */
+/**
+ * Rows open and close their height on a spring that never overshoots; closing is a little quicker
+ * than opening.
+ */
 const collapse = (reduced: boolean) => ({
   initial: { height: 0, opacity: 0 },
   animate: {
-    height: "auto",
+    height: 'auto',
     opacity: 1,
     transition: reduced
       ? { height: { duration: 0 }, opacity: { duration: 0.15 } }
@@ -182,26 +210,31 @@ const collapse = (reduced: boolean) => ({
           opacity: { duration: motionTokens.duration.fast, ease: standard },
         },
   },
-});
+})
 const rise: Variants = {
   enter: (direction: number) => ({
     opacity: 0,
     y: `${0.3 * direction}em`,
     filter: `blur(${motionTokens.blur.soft}px)`,
   }),
-  center: { opacity: 1, y: "0em", filter: "blur(0px)", transition: { duration: 0.22, ease: enter } },
+  center: {
+    opacity: 1,
+    y: '0em',
+    filter: 'blur(0px)',
+    transition: { duration: 0.22, ease: enter },
+  },
   exit: (direction: number) => ({
     opacity: 0,
     y: `${-0.3 * direction}em`,
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: 0.15, ease: standard },
   }),
-};
+}
 const fade: Variants = {
   enter: { opacity: 0 },
   center: { opacity: 1, transition: { duration: 0.15 } },
   exit: { opacity: 0, transition: { duration: 0.1 } },
-};
+}
 const roll: Variants = {
   enter: (direction: number) => ({
     opacity: 0,
@@ -210,8 +243,8 @@ const roll: Variants = {
   }),
   center: {
     opacity: 1,
-    y: "0em",
-    filter: "blur(0px)",
+    y: '0em',
+    filter: 'blur(0px)',
     transition: {
       y: motionTokens.spring.snappy,
       opacity: { duration: motionTokens.duration.fast },
@@ -224,7 +257,7 @@ const roll: Variants = {
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: 0.14, ease: standard },
   }),
-};
+}
 const iconSwap = (reduced: boolean) =>
   reduced
     ? {
@@ -237,7 +270,7 @@ const iconSwap = (reduced: boolean) =>
         animate: {
           opacity: 1,
           scale: 1,
-          filter: "blur(0px)",
+          filter: 'blur(0px)',
           transition: {
             scale: motionTokens.spring.snappy,
             opacity: { duration: motionTokens.duration.fast, ease: enter },
@@ -250,10 +283,18 @@ const iconSwap = (reduced: boolean) =>
           filter: `blur(${motionTokens.blur.subtle}px)`,
           transition: { duration: 0.12, ease: standard },
         },
-      };
+      }
 
 /** Every label the slot can show sits invisibly underneath, so a swap never changes the slot's size. */
-function SwapText({ text, options, reduced }: { text: string; options: string[]; reduced: boolean }) {
+function SwapText({
+  text,
+  options,
+  reduced,
+}: {
+  text: string
+  options: string[]
+  reduced: boolean
+}) {
   return (
     <span className="relative inline-grid max-w-full align-top" aria-hidden="true">
       {options.map((option) => (
@@ -275,14 +316,14 @@ function SwapText({ text, options, reduced }: { text: string; options: string[];
         </motion.span>
       </AnimatePresence>
     </span>
-  );
+  )
 }
 
 /** Digits turn in the direction the count moved, one column per place value. */
 function RollingNumber({ value, reduced }: { value: number; reduced: boolean }) {
-  const [track, setTrack] = useState({ value, direction: 1 });
-  if (track.value !== value) setTrack({ value, direction: value > track.value ? 1 : -1 });
-  const digits = String(value).split("");
+  const [track, setTrack] = useState({ value, direction: 1 })
+  if (track.value !== value) setTrack({ value, direction: value > track.value ? 1 : -1 })
+  const digits = String(value).split('')
   return (
     <span className="inline-flex tabular-nums" aria-hidden="true">
       <AnimatePresence initial={false} custom={track.direction}>
@@ -291,12 +332,15 @@ function RollingNumber({ value, reduced }: { value: number; reduced: boolean }) 
             key={digits.length - 1 - index}
             className="relative inline-block overflow-x-clip"
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: "auto", opacity: 1 }}
+            animate={{ width: 'auto', opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={
               reduced
                 ? { duration: 0 }
-                : { width: motionTokens.spring.morph, opacity: { duration: motionTokens.duration.fast } }
+                : {
+                    width: motionTokens.spring.morph,
+                    opacity: { duration: motionTokens.duration.fast },
+                  }
             }
           >
             <AnimatePresence mode="popLayout" initial={false} custom={track.direction}>
@@ -316,13 +360,16 @@ function RollingNumber({ value, reduced }: { value: number; reduced: boolean }) 
         ))}
       </AnimatePresence>
     </span>
-  );
+  )
 }
 
-/** The arc fills on a spring as steps are checked; once every step is done a tick draws in its center. */
+/**
+ * The arc fills on a spring as steps are checked; once every step is done a tick draws in its
+ * center.
+ */
 function ProgressRing({ done, total, reduced }: { done: number; total: number; reduced: boolean }) {
-  const ratio = total ? done / total : 0;
-  const complete = total > 0 && done === total;
+  const ratio = total ? done / total : 0
+  const complete = total > 0 && done === total
   return (
     <span
       className="relative grid size-10 text-accent"
@@ -348,7 +395,10 @@ function ProgressRing({ done, total, reduced }: { done: number; total: number; r
             transition={
               reduced
                 ? { duration: 0 }
-                : { pathLength: motionTokens.spring.morph, opacity: { duration: motionTokens.duration.instant } }
+                : {
+                    pathLength: motionTokens.spring.morph,
+                    opacity: { duration: motionTokens.duration.instant },
+                  }
             }
           />
         </g>
@@ -377,22 +427,25 @@ function ProgressRing({ done, total, reduced }: { done: number; total: number; r
         ) : null}
       </AnimatePresence>
     </span>
-  );
+  )
 }
 
-/** The fill grows from the center while the tick draws from its short stroke; unchecking retracts both quickly. */
+/**
+ * The fill grows from the center while the tick draws from its short stroke; unchecking retracts
+ * both quickly.
+ */
 function CheckButton({
   checked,
   labelledBy,
   onToggle,
   reduced,
 }: {
-  checked: boolean;
-  labelledBy: string;
-  onToggle: () => void;
-  reduced: boolean;
+  checked: boolean
+  labelledBy: string
+  onToggle: () => void
+  reduced: boolean
 }) {
-  const quick: Transition = { duration: motionTokens.duration.fast, ease: standard };
+  const quick: Transition = { duration: motionTokens.duration.fast, ease: standard }
   return (
     <button
       type="button"
@@ -405,8 +458,8 @@ function CheckButton({
     >
       <span
         className={cn(
-          "relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),110ms] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100",
-          checked ? "border-accent" : "border-line-strong group-hover/check:border-ink-3",
+          'relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),110ms] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100',
+          checked ? 'border-accent' : 'border-line-strong group-hover/check:border-ink-3',
         )}
         aria-hidden="true"
       >
@@ -419,7 +472,9 @@ function CheckButton({
               ? { duration: 0 }
               : {
                   scale: motionTokens.spring.snappy,
-                  opacity: { duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast },
+                  opacity: {
+                    duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast,
+                  },
                 }
           }
         />
@@ -437,7 +492,11 @@ function CheckButton({
                 ? { duration: 0 }
                 : checked
                   ? {
-                      pathLength: { duration: motionTokens.duration.standard, ease: enter, delay: 0.05 },
+                      pathLength: {
+                        duration: motionTokens.duration.standard,
+                        ease: enter,
+                        delay: 0.05,
+                      },
                       opacity: { duration: 0.05, delay: 0.05 },
                     }
                   : { pathLength: quick, opacity: quick }
@@ -446,14 +505,14 @@ function CheckButton({
         </svg>
       </span>
     </button>
-  );
+  )
 }
 
-function ActionIcon({ state, reduced }: { state: "idle" | "pending" | "done"; reduced: boolean }) {
+function ActionIcon({ state, reduced }: { state: 'idle' | 'pending' | 'done'; reduced: boolean }) {
   const icon: ReactNode =
-    state === "pending" ? (
+    state === 'pending' ? (
       <span className="size-3.5 animate-onboarding-checklist-spin rounded-full border-[1.5px] border-current border-r-transparent motion-reduce:animate-none" />
-    ) : state === "done" ? (
+    ) : state === 'done' ? (
       <svg
         width={16}
         height={16}
@@ -473,36 +532,51 @@ function ActionIcon({ state, reduced }: { state: "idle" | "pending" | "done"; re
       </svg>
     ) : (
       <ArrowRight size={16} strokeWidth={1.75} />
-    );
+    )
   return (
     <span className="grid size-4 place-items-center" aria-hidden="true">
       <AnimatePresence initial={false}>
-        <motion.span key={state} className="grid size-4 place-items-center [grid-area:1/1]" {...iconSwap(reduced)}>
+        <motion.span
+          key={state}
+          className="grid size-4 place-items-center [grid-area:1/1]"
+          {...iconSwap(reduced)}
+        >
           {icon}
         </motion.span>
       </AnimatePresence>
     </span>
-  );
+  )
 }
 
 interface StepItemProps {
-  step: OnboardingStep;
-  baseId: string;
-  done: boolean;
-  expanded: boolean;
-  pending: boolean;
-  error?: string;
-  reduced: boolean;
-  onToggle: () => void;
-  onExpand: () => void;
-  onRun: () => void;
+  step: OnboardingStep
+  baseId: string
+  done: boolean
+  expanded: boolean
+  pending: boolean
+  error?: string
+  reduced: boolean
+  onToggle: () => void
+  onExpand: () => void
+  onRun: () => void
 }
 
-function StepItem({ step, baseId, done, expanded, pending, error, reduced, onToggle, onExpand, onRun }: StepItemProps) {
-  const present = useIsPresent();
+function StepItem({
+  step,
+  baseId,
+  done,
+  expanded,
+  pending,
+  error,
+  reduced,
+  onToggle,
+  onExpand,
+  onRun,
+}: StepItemProps) {
+  const present = useIsPresent()
   const titleId = `${baseId}-${step.id}-title`,
-    panelId = `${baseId}-${step.id}-panel`;
-  const actionState = done ? "done" : pending ? "pending" : "idle";
+    panelId = `${baseId}-${step.id}-panel`
+  const actionState = done ? 'done' : pending ? 'pending' : 'idle'
   // A leaving step is inert, so neither Tab nor the arrow keys land on it while it folds away.
   return (
     <motion.li
@@ -510,11 +584,11 @@ function StepItem({ step, baseId, done, expanded, pending, error, reduced, onTog
       data-step={step.id}
       data-done={done || undefined}
       data-current={expanded || undefined}
-      data-leaving={present ? undefined : ""}
+      data-leaving={present ? undefined : ''}
       inert={!present}
       {...collapse(reduced)}
     >
-      <div className={cn(stepRow, expanded ? "bg-hover" : softHover)}>
+      <div className={cn(stepRow, expanded ? 'bg-hover' : softHover)}>
         <CheckButton checked={done} labelledBy={titleId} onToggle={onToggle} reduced={reduced} />
         <div className="grid min-w-0">
           <button
@@ -547,7 +621,10 @@ function StepItem({ step, baseId, done, expanded, pending, error, reduced, onTog
                   <AnimatePresence initial={false}>
                     {error ? (
                       <motion.div key="error" className="overflow-hidden" {...collapse(reduced)}>
-                        <p className="m-0 pt-2 text-(length:--text-sm) leading-body text-red" role="alert">
+                        <p
+                          className="m-0 pt-2 text-(length:--text-sm) leading-body text-red"
+                          role="alert"
+                        >
                           {error}
                         </p>
                       </motion.div>
@@ -556,10 +633,10 @@ function StepItem({ step, baseId, done, expanded, pending, error, reduced, onTog
                   {step.actionLabel ? (
                     <button
                       type="button"
-                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-button border-0 bg-ink py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-page [-webkit-tap-highlight-color:transparent] transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
+                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-button border-0 bg-ink py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-page transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] [-webkit-tap-highlight-color:transparent] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
                       data-primary=""
                       data-state={actionState}
-                      aria-disabled={actionState !== "idle" || undefined}
+                      aria-disabled={actionState !== 'idle' || undefined}
                       aria-busy={pending || undefined}
                       onClick={onRun}
                     >
@@ -574,7 +651,7 @@ function StepItem({ step, baseId, done, expanded, pending, error, reduced, onTog
         </div>
       </div>
     </motion.li>
-  );
+  )
 }
 
 function CompletedItem({
@@ -583,13 +660,13 @@ function CompletedItem({
   reduced,
   onToggle,
 }: {
-  step: OnboardingStep;
-  baseId: string;
-  reduced: boolean;
-  onToggle: () => void;
+  step: OnboardingStep
+  baseId: string
+  reduced: boolean
+  onToggle: () => void
 }) {
-  const present = useIsPresent();
-  const titleId = `${baseId}-${step.id}-done`;
+  const present = useIsPresent()
+  const titleId = `${baseId}-${step.id}-done`
   return (
     <motion.li
       className="overflow-hidden"
@@ -607,126 +684,141 @@ function CompletedItem({
         </span>
       </div>
     </motion.li>
-  );
+  )
 }
+
+const DEFAULT_DEFAULT_COMPLETED: NonNullable<OnboardingChecklistProps['defaultCompleted']> = []
 
 export function OnboardingChecklist({
   title,
-  doneTitle = "You’re all set",
+  doneTitle = 'You’re all set',
   steps,
-  defaultCompleted = [],
+  defaultCompleted = DEFAULT_DEFAULT_COMPLETED,
   onCompletedChange,
   defaultHidden = false,
   onHiddenChange,
   className,
 }: OnboardingChecklistProps) {
-  const baseId = useId();
-  const hydrated = useHydrated();
-  const prefersReduced = useReducedMotion();
-  const reduced = hydrated && !!prefersReduced;
-  const [state, dispatch] = useReducer(reducer, { steps, completed: defaultCompleted, hidden: defaultHidden }, init);
-  const root = useRef<HTMLElement>(null);
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  const focusRequest = useRef<"next" | { id: string } | null>(null);
-  const reportCompleted = useRef(onCompletedChange);
-  const reported = useRef(state.done);
+  const baseId = useId()
+  const hydrated = useHydrated()
+  const prefersReduced = useReducedMotion()
+  const reduced = hydrated && !!prefersReduced
+  const [state, dispatch] = useReducer(
+    reducer,
+    { steps, completed: defaultCompleted, hidden: defaultHidden },
+    init,
+  )
+  const root = useRef<HTMLElement>(null)
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+  const focusRequest = useRef<'next' | { id: string } | null>(null)
+  const reportCompleted = useRef(onCompletedChange)
+  const reported = useRef(state.done)
 
   useEffect(() => {
-    reportCompleted.current = onCompletedChange;
-  });
+    reportCompleted.current = onCompletedChange
+  })
   useEffect(() => {
-    if (reported.current === state.done) return;
-    reported.current = state.done;
-    reportCompleted.current?.(state.done);
-  }, [state.done]);
+    if (reported.current === state.done) return
+    reported.current = state.done
+    reportCompleted.current?.(state.done)
+  }, [state.done])
   useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
+    const pending = timers.current
+    return () => pending.forEach(clearTimeout)
+  }, [])
   // Focus moves after the commit that mounts its target: the next step's action, or the step reopened from the completed row.
   useEffect(() => {
     const request = focusRequest.current,
-      node = root.current;
-    if (!request || !node) return;
-    focusRequest.current = null;
-    let target: HTMLElement | null = null;
-    if (request === "next") {
+      node = root.current
+    if (!request || !node) return
+    focusRequest.current = null
+    let target: HTMLElement | null = null
+    if (request === 'next') {
       const next = state.expanded
         ? node.querySelector<HTMLElement>(`[data-step="${state.expanded}"]:not([data-leaving])`)
-        : null;
+        : null
       target =
-        next?.querySelector<HTMLElement>("[data-primary]") ??
-        next?.querySelector<HTMLElement>("[data-title]") ??
-        node.querySelector<HTMLElement>("[data-group-toggle]");
-    } else target = node.querySelector<HTMLElement>(`[data-step="${request.id}"]:not([data-leaving]) [data-check]`);
-    target?.focus({ preventScroll: true });
-  });
+        next?.querySelector<HTMLElement>('[data-primary]') ??
+        next?.querySelector<HTMLElement>('[data-title]') ??
+        node.querySelector<HTMLElement>('[data-group-toggle]')
+    } else
+      target = node.querySelector<HTMLElement>(
+        `[data-step="${request.id}"]:not([data-leaving]) [data-check]`,
+      )
+    target?.focus({ preventScroll: true })
+  })
 
   function check(id: string) {
-    dispatch({ type: "check", id, steps });
-    if (timers.current.has(id)) return;
+    dispatch({ type: 'check', id, steps })
+    if (timers.current.has(id)) return
     timers.current.set(
       id,
       setTimeout(() => {
-        timers.current.delete(id);
+        timers.current.delete(id)
         if (root.current?.querySelector(`[data-step="${id}"]`)?.contains(document.activeElement))
-          focusRequest.current = "next";
-        dispatch({ type: "settle", id, steps });
+          focusRequest.current = 'next'
+        dispatch({ type: 'settle', id, steps })
       }, SETTLE_MS),
-    );
+    )
   }
 
   function uncheck(id: string, fromGroup: boolean) {
-    clearTimeout(timers.current.get(id));
-    timers.current.delete(id);
-    if (fromGroup) focusRequest.current = { id };
-    dispatch({ type: "uncheck", id, steps });
+    clearTimeout(timers.current.get(id))
+    timers.current.delete(id)
+    if (fromGroup) focusRequest.current = { id }
+    dispatch({ type: 'uncheck', id, steps })
   }
 
   async function run(step: OnboardingStep) {
-    if (!step.onAction || state.pending.includes(step.id) || state.done.includes(step.id)) return;
-    dispatch({ type: "start", id: step.id, steps });
+    if (!step.onAction || state.pending.includes(step.id) || state.done.includes(step.id)) return
+    dispatch({ type: 'start', id: step.id, steps })
     try {
-      await step.onAction();
-      check(step.id);
-    } catch (error) {
+      await step.onAction()
+      check(step.id)
+    } catch (err) {
       dispatch({
-        type: "fail",
+        type: 'fail',
         id: step.id,
-        message: error instanceof Error && error.message ? error.message : "That didn’t work. Try again.",
-      });
+        message: err instanceof Error && err.message ? err.message : 'That didn’t work. Try again.',
+      })
     }
   }
 
   function toggleHidden() {
-    dispatch({ type: "hide" });
-    onHiddenChange?.(!state.hidden);
+    dispatch({ type: 'hide' })
+    onHiddenChange?.(!state.hidden)
   }
 
   /** Up and Down walk the step titles, Home and End jump to the first and last. */
   function navigate(event: KeyboardEvent<HTMLUListElement>) {
-    const target = event.target as HTMLElement;
-    if (!target.matches("[data-title]") || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const titles = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("li:not([data-leaving]) [data-title]"));
-    const index = titles.indexOf(target);
+    const target = event.target as HTMLElement
+    if (
+      !target.matches('[data-title]') ||
+      !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)
+    )
+      return
+    const titles = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>('li:not([data-leaving]) [data-title]'),
+    )
+    const index = titles.indexOf(target)
     const next =
-      event.key === "Home"
+      event.key === 'Home'
         ? 0
-        : event.key === "End"
+        : event.key === 'End'
           ? titles.length - 1
-          : (index + (event.key === "ArrowDown" ? 1 : -1) + titles.length) % titles.length;
-    event.preventDefault();
-    titles[next]?.focus();
+          : (index + (event.key === 'ArrowDown' ? 1 : -1) + titles.length) % titles.length
+    event.preventDefault()
+    titles[next]?.focus()
   }
 
   const total = steps.length,
     doneCount = state.done.length,
-    allDone = total > 0 && doneCount === total;
-  const open = steps.filter((step) => !state.settled.includes(step.id));
-  const completed = steps.filter((step) => state.settled.includes(step.id));
+    allDone = total > 0 && doneCount === total
+  const open = steps.filter((step) => !state.settled.includes(step.id))
+  const completed = steps.filter((step) => state.settled.includes(step.id))
   const titleId = `${baseId}-title`,
     bodyId = `${baseId}-body`,
-    groupId = `${baseId}-completed`;
+    groupId = `${baseId}-completed`
   const bodyTransition: Transition = reduced
     ? { duration: 0 }
     : state.hidden
@@ -737,12 +829,15 @@ export function OnboardingChecklist({
       : {
           height: motionTokens.spring.smooth,
           opacity: { duration: motionTokens.duration.standard, ease: enter, delay: 0.05 },
-        };
+        }
 
   return (
     <section
       ref={root}
-      className={cn("@container w-full min-w-0 rounded-surface border border-line bg-surface text-ink", className)}
+      className={cn(
+        '@container w-full min-w-0 rounded-surface border border-line bg-surface text-ink',
+        className,
+      )}
       aria-labelledby={titleId}
       data-complete={allDone || undefined}
       data-hidden={state.hidden || undefined}
@@ -755,7 +850,11 @@ export function OnboardingChecklist({
             className="m-0 font-body text-(length:--text-base) leading-body font-medium tracking-body text-ink"
           >
             <span className={srOnly}>{allDone ? doneTitle : title}</span>
-            <SwapText text={allDone ? doneTitle : title} options={[title, doneTitle]} reduced={reduced} />
+            <SwapText
+              text={allDone ? doneTitle : title}
+              options={[title, doneTitle]}
+              reduced={reduced}
+            />
           </h3>
           <p className="m-0 text-(length:--text-sm) leading-body text-ink-3">
             <span className={srOnly}>
@@ -769,15 +868,19 @@ export function OnboardingChecklist({
         </div>
         <button
           type="button"
-          className="inline-flex min-h-control-sm cursor-pointer items-center justify-center gap-1 rounded-button border-0 bg-transparent py-0 pr-2.5 pl-3.5 text-(length:--text-sm) font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none @max-[380px]:w-control-sm @max-[380px]:p-0"
+          className="inline-flex min-h-control-sm cursor-pointer items-center justify-center gap-1 rounded-button border-0 bg-transparent py-0 pr-2.5 pl-3.5 text-(length:--text-sm) font-medium text-ink-2 transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none @max-[380px]:w-control-sm @max-[380px]:p-0"
           aria-expanded={!state.hidden}
           aria-controls={bodyId}
           onClick={toggleHidden}
         >
           <span className="@max-[380px]:hidden">
-            <SwapText text={state.hidden ? "Show" : "Hide"} options={["Hide", "Show"]} reduced={reduced} />
+            <SwapText
+              text={state.hidden ? 'Show' : 'Hide'}
+              options={['Hide', 'Show']}
+              reduced={reduced}
+            />
           </span>
-          <span className={srOnly}>{state.hidden ? "Show" : "Hide"} checklist</span>
+          <span className={srOnly}>{state.hidden ? 'Show' : 'Hide'} checklist</span>
           <motion.span
             className="grid place-items-center"
             aria-hidden="true"
@@ -793,7 +896,7 @@ export function OnboardingChecklist({
         id={bodyId}
         className="overflow-hidden"
         initial={false}
-        animate={state.hidden ? { height: 0, opacity: 0 } : { height: "auto", opacity: 1 }}
+        animate={state.hidden ? { height: 0, opacity: 0 } : { height: 'auto', opacity: 1 }}
         transition={bodyTransition}
         inert={state.hidden}
       >
@@ -816,9 +919,11 @@ export function OnboardingChecklist({
                   pending={state.pending.includes(step.id)}
                   error={state.errors[step.id]}
                   reduced={reduced}
-                  onToggle={() => (state.done.includes(step.id) ? uncheck(step.id, false) : check(step.id))}
-                  onExpand={() => dispatch({ type: "expand", id: step.id, steps })}
-                  onRun={() => run(step)}
+                  onToggle={() =>
+                    state.done.includes(step.id) ? uncheck(step.id, false) : check(step.id)
+                  }
+                  onExpand={() => dispatch({ type: 'expand', id: step.id, steps })}
+                  onRun={async () => run(step)}
                 />
               ))}
             </AnimatePresence>
@@ -828,11 +933,11 @@ export function OnboardingChecklist({
               <motion.div key="completed" className="overflow-hidden" {...collapse(reduced)}>
                 <button
                   type="button"
-                  className="mt-0.5 grid min-h-11 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-panel border-0 bg-transparent py-0 pr-3 pl-16 text-left text-(length:--text-sm) font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--hover)_60%,transparent)] hover:text-ink motion-reduce:transition-none"
+                  className="mt-0.5 grid min-h-11 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-panel border-0 bg-transparent py-0 pr-3 pl-16 text-left text-(length:--text-sm) font-medium text-ink-2 transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--hover)_60%,transparent)] hover:text-ink motion-reduce:transition-none"
                   data-group-toggle=""
                   aria-expanded={state.groupOpen}
                   aria-controls={groupId}
-                  onClick={() => dispatch({ type: "group" })}
+                  onClick={() => dispatch({ type: 'group' })}
                 >
                   <span className={srOnly}>{completed.length} completed</span>
                   <span className="inline-flex items-baseline" aria-hidden="true">
@@ -851,7 +956,12 @@ export function OnboardingChecklist({
                 </button>
                 <AnimatePresence initial={false}>
                   {state.groupOpen ? (
-                    <motion.div key="list" id={groupId} className="overflow-hidden" {...collapse(reduced)}>
+                    <motion.div
+                      key="list"
+                      id={groupId}
+                      className="overflow-hidden"
+                      {...collapse(reduced)}
+                    >
                       <ul className="m-0 list-none p-0" aria-label="Completed steps">
                         <AnimatePresence initial={false}>
                           {completed.map((step) => (
@@ -875,7 +985,7 @@ export function OnboardingChecklist({
       </motion.div>
       <output className={srOnly}>{state.message}</output>
     </section>
-  );
+  )
 }
 
-export default OnboardingChecklist;
+export default OnboardingChecklist

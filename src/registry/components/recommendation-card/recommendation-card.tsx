@@ -1,10 +1,12 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { Button, type ButtonVariant } from "@/registry/components/button/button";
-import { EntityChip } from "@/registry/components/entity-chip/entity-chip";
-import { ValuePill } from "@/registry/components/value-pill/value-pill";
+import { useState } from 'react'
+
+import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+import type { ButtonVariant } from '@/registry/components/button/button'
+import { EntityChip } from '@/registry/components/entity-chip/entity-chip'
+import { ValuePill } from '@/registry/components/value-pill/value-pill'
 
 /* ─────────────────────────────────────────────────────────
  * RECOMMENDATION CARD
@@ -14,76 +16,78 @@ import { ValuePill } from "@/registry/components/value-pill/value-pill";
  * hands the chosen option to onAccept.
  * ───────────────────────────────────────────────────────── */
 
-export type RecommendationOption = {
-  key: string;
-  body: React.ReactNode;
-  short: string;
-  signal: number;
-  tone: string;
-  label: string;
-  cta: string;
-  ctaVariant: ButtonVariant;
-};
+export interface RecommendationOption {
+  key: string
+  body: React.ReactNode
+  short: string
+  signal: number
+  tone: string
+  label: string
+  cta: string
+  ctaVariant: ButtonVariant
+}
 
-export type RecommendationLabels = {
-  title: string;
-  alternatives: string;
-  otherOptions: string;
-  accepted: string;
-};
+export interface RecommendationLabels {
+  title: string
+  alternatives: string
+  otherOptions: string
+  accepted: string
+}
 
 const DEFAULT_LABELS: RecommendationLabels = {
-  title: "Want me to move this project to Ship?",
-  alternatives: "Alternatives",
-  otherOptions: "Other options",
-  accepted: "Accepted",
-};
+  title: 'Want me to move this project to Ship?',
+  alternatives: 'Alternatives',
+  otherOptions: 'Other options',
+  accepted: 'Accepted',
+}
 
 /* a CapyDB project outgrowing its plan */
 const OPTIONS: RecommendationOption[] = [
   {
-    key: "high",
+    key: 'high',
     body: (
       <>
-        Move <EntityChip name="shop" /> to Ship with <ValuePill tone="green">7-day restore</ValuePill>
+        Move <EntityChip name="shop" /> to Ship with{' '}
+        <ValuePill tone="green">7-day restore</ValuePill>
       </>
     ),
-    short: "Move shop to Ship · 7-day restore",
+    short: 'Move shop to Ship · 7-day restore',
     signal: 3,
-    tone: "var(--green)",
-    label: "High confidence",
-    cta: "Accept",
-    ctaVariant: "accent",
+    tone: 'var(--green)',
+    label: 'High confidence',
+    cta: 'Accept',
+    ctaVariant: 'accent',
   },
   {
-    key: "review",
+    key: 'review',
     body: (
       <>
         Test migration 0042 on a <ValuePill>preview database</ValuePill> first.
       </>
     ),
-    short: "Test on a preview database first",
+    short: 'Test on a preview database first',
     signal: 2,
-    tone: "var(--orange)",
-    label: "Needs review",
-    cta: "Configure",
-    ctaVariant: "primary",
+    tone: 'var(--orange)',
+    label: 'Needs review',
+    cta: 'Configure',
+    ctaVariant: 'primary',
   },
   {
-    key: "none",
+    key: 'none',
     body: (
       <>
-        Stay on <span className="font-medium text-ink">Vibe</span> and revisit when storage passes 2 GiB.
+        Stay on <span className="font-medium text-ink">Vibe</span> and revisit when storage passes 2
+        GiB.
       </>
     ),
-    short: "Stay on Vibe until 2 GiB",
+    short: 'Stay on Vibe until 2 GiB',
     signal: 0,
-    tone: "var(--ink-3)",
-    label: "No signal",
-    cta: "Stay on Vibe",
-    ctaVariant: "primary",
+    tone: 'var(--ink-3)',
+    label: 'No signal',
+    cta: 'Stay on Vibe',
+    ctaVariant: 'primary',
   },
-];
+]
 
 function Meter({ signal, tone }: { signal: number; tone: string }) {
   return (
@@ -92,11 +96,11 @@ function Meter({ signal, tone }: { signal: number; tone: string }) {
         <span
           key={bar}
           className="w-1 rounded-full transition-colors duration-300"
-          style={{ height: 10, background: bar < signal ? tone : "var(--line-strong)" }}
+          style={{ height: 10, background: bar < signal ? tone : 'var(--line-strong)' }}
         />
       ))}
     </span>
-  );
+  )
 }
 
 export default function RecommendationCard({
@@ -106,25 +110,36 @@ export default function RecommendationCard({
   busy = false,
   className,
 }: {
-  options?: RecommendationOption[];
-  labels?: Partial<RecommendationLabels>;
-  variant?: string;
-  /** Called with the option whose action was pressed: the recommendation, or an alternative promoted in its place. */
-  onAccept?: (option: RecommendationOption) => void;
-  /** The accepted option is being carried out: the actions are disabled and the primary one shows its spinner. */
-  busy?: boolean;
-  className?: string;
+  options?: RecommendationOption[]
+  labels?: Partial<RecommendationLabels>
+  variant?: string
+  /**
+   * Called with the option whose action was pressed: the recommendation, or an alternative promoted
+   * in its place.
+   */
+  onAccept?: (option: RecommendationOption) => void
+  /**
+   * The accepted option is being carried out: the actions are disabled and the primary one shows
+   * its spinner.
+   */
+  busy?: boolean
+  className?: string
 } = {}) {
-  const t = { ...DEFAULT_LABELS, ...labels };
-  const [selected, setSelected] = useState(0);
-  const [open, setOpen] = useState(false);
-  const [accepted, setAccepted] = useState(false);
+  const t = { ...DEFAULT_LABELS, ...labels }
+  const [selected, setSelected] = useState(0)
+  const [open, setOpen] = useState(false)
+  const [accepted, setAccepted] = useState(false)
 
-  const active = options[selected];
-  const others = options.map((o, i) => ({ o, i })).filter(({ i }) => i !== selected);
+  const active = options[selected]
+  const others = options.map((o, i) => ({ o, i })).filter(({ i }) => i !== selected)
 
   return (
-    <div className={cn("w-full max-w-95 overflow-hidden rounded-card bg-surface shadow-card", className)}>
+    <div
+      className={cn(
+        'w-full max-w-95 overflow-hidden rounded-card bg-surface shadow-card',
+        className,
+      )}
+    >
       <div className="p-3">
         <span className="text-[14px] font-medium text-ink">{t.title}</span>
         <p
@@ -139,9 +154,9 @@ export default function RecommendationCard({
       <div
         className="grid transition-[grid-template-rows,opacity] duration-300"
         style={{
-          gridTemplateRows: open ? "1fr" : "0fr",
+          gridTemplateRows: open ? '1fr' : '0fr',
           opacity: open ? 1 : 0,
-          transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <div className="overflow-hidden">
@@ -152,11 +167,10 @@ export default function RecommendationCard({
                 key={o.key}
                 type="button"
                 onClick={() => {
-                  setSelected(i);
-                  setAccepted(false);
+                  setSelected(i)
+                  setAccepted(false)
                 }}
-                className="flex w-full items-center gap-2.5 rounded-control px-1.5 py-1.5
-                  text-left transition-colors duration-100 hover:bg-hover"
+                className="flex w-full items-center gap-2.5 rounded-control px-1.5 py-1.5 text-left transition-colors duration-100 hover:bg-hover"
               >
                 <Meter signal={o.signal} tone={o.tone} />
                 <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink">{o.short}</span>
@@ -167,7 +181,7 @@ export default function RecommendationCard({
         </div>
       </div>
 
-      <div className="flex p-2.5 items-center justify-between gap-3 bg-surface">
+      <div className="flex items-center justify-between gap-3 bg-surface p-2.5">
         <span className="flex items-center gap-2">
           <Meter signal={active.signal} tone={active.tone} />
           <span className="text-[12.5px] font-medium text-ink-2">{active.label}</span>
@@ -185,13 +199,13 @@ export default function RecommendationCard({
             {t.alternatives}
           </Button>
           <Button
-            variant={accepted && !busy ? "success" : active.ctaVariant}
+            variant={accepted && !busy ? 'success' : active.ctaVariant}
             size="sm"
             disabled={busy}
             loading={busy}
             onClick={() => {
-              setAccepted(true);
-              onAccept?.(active);
+              setAccepted(true)
+              onAccept?.(active)
             }}
             className="text-[12.5px]"
           >
@@ -200,5 +214,5 @@ export default function RecommendationCard({
         </span>
       </div>
     </div>
-  );
+  )
 }

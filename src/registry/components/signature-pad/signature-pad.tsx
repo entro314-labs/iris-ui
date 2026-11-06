@@ -1,100 +1,112 @@
-"use client";
+'use client'
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
-import { Check, Download, Eraser, Play, Redo2, Square, Undo2, X } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { Check, Download, Eraser, Play, Redo2, Square, Undo2, X } from 'lucide-react'
+import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react'
+import type { Transition } from 'motion/react'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from 'react'
 
-/** A sampled point: position in pad units, pen pressure between 0 and 1 (or -1 when the device has none), and ms since the stroke began. */
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+
+/**
+ * A sampled point: position in pad units, pen pressure between 0 and 1 (or -1 when the device has
+ * none), and ms since the stroke began.
+ */
 export interface InkPoint {
-  x: number;
-  y: number;
-  p: number;
-  t: number;
+  x: number
+  y: number
+  p: number
+  t: number
 }
-export type InkColor = "black" | "blue" | "violet";
-export type InkWidth = "fine" | "medium" | "bold";
+export type InkColor = 'black' | 'blue' | 'violet'
+export type InkWidth = 'fine' | 'medium' | 'bold'
 export interface InkStroke {
-  id: string;
-  points: InkPoint[];
-  color: InkColor;
-  width: InkWidth;
+  id: string
+  points: InkPoint[]
+  color: InkColor
+  width: InkWidth
   /** When the stroke began, in ms. Replay keeps the real rhythm between strokes. */
-  at: number;
+  at: number
 }
 
 export interface OutlineOptions {
   /** Diameter of the stroke at half pressure, in pad units. */
-  size: number;
+  size: number
   /** How much pressure changes the width, from 0 to 1. */
-  thinning?: number;
+  thinning?: number
   /** How far each point trails the pointer, from 0 to 1. Higher is smoother but lags more. */
-  streamline?: number;
+  streamline?: number
   /** Derive pressure from speed when the device reports none: fast is thin, slow is full. */
-  simulatePressure?: boolean;
+  simulatePressure?: boolean
   /** Length over which the start and the end taper, in pad units. */
-  taperStart?: number;
-  taperEnd?: number;
+  taperStart?: number
+  taperEnd?: number
   /** False while the stroke is still being drawn, so the end does not taper yet. */
-  last?: boolean;
+  last?: boolean
 }
 
 /** Pad coordinates. Strokes are stored in this space and scale with the pad. */
 export const PAD_WIDTH = 600,
-  PAD_HEIGHT = 260;
+  PAD_HEIGHT = 260
 
 const INK: Record<InkColor, { label: string; export: string }> = {
-  black: { label: "Black ink", export: "#17171a" },
-  blue: { label: "Blue ink", export: "#1d3fae" },
-  violet: { label: "Violet ink", export: "#5b35c8" },
-};
+  black: { label: 'Black ink', export: '#17171a' },
+  blue: { label: 'Blue ink', export: '#1d3fae' },
+  violet: { label: 'Violet ink', export: '#5b35c8' },
+}
 const WIDTHS: Record<InkWidth, { label: string; size: number }> = {
-  fine: { label: "Fine", size: 3.4 },
-  medium: { label: "Medium", size: 5.6 },
-  bold: { label: "Bold", size: 8.4 },
-};
+  fine: { label: 'Fine', size: 3.4 },
+  medium: { label: 'Medium', size: 5.6 },
+  bold: { label: 'Bold', size: 8.4 },
+}
 /** Screen ink per colour, read from the variables the root sets for each theme. */
 const INK_FILL: Record<InkColor, string> = {
-  black: "fill-(--ink-black)",
-  blue: "fill-(--ink-blue)",
-  violet: "fill-(--ink-violet)",
-};
+  black: 'fill-(--ink-black)',
+  blue: 'fill-(--ink-blue)',
+  violet: 'fill-(--ink-violet)',
+}
 const INK_SWATCH: Record<InkColor, string> = {
-  black: "bg-(--ink-black)",
-  blue: "bg-(--ink-blue)",
-  violet: "bg-(--ink-violet)",
-};
-const COLORS = Object.keys(INK) as InkColor[];
-const SIZES = Object.keys(WIDTHS) as InkWidth[];
+  black: 'bg-(--ink-black)',
+  blue: 'bg-(--ink-blue)',
+  violet: 'bg-(--ink-violet)',
+}
+const COLORS = Object.keys(INK) as InkColor[]
+const SIZES = Object.keys(WIDTHS) as InkWidth[]
 
-type Vec = [number, number];
-const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]];
-const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]];
-const mul = (a: Vec, n: number): Vec => [a[0] * n, a[1] * n];
-const lerp = (a: Vec, b: Vec, t: number): Vec => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const dist = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+type Vec = [number, number]
+const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]]
+const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]]
+const mul = (a: Vec, n: number): Vec => [a[0] * n, a[1] * n]
+const lerp = (a: Vec, b: Vec, t: number): Vec => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+]
+const dist = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const norm = (a: Vec): Vec => {
-  const l = Math.hypot(a[0], a[1]);
-  return l ? [a[0] / l, a[1] / l] : [0, 0];
-};
-const perp = (a: Vec): Vec => [a[1], -a[0]];
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1];
+  const l = Math.hypot(a[0], a[1])
+  return l ? [a[0] / l, a[1] / l] : [0, 0]
+}
+const perp = (a: Vec): Vec => [a[1], -a[0]]
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1]
 const rotAround = (p: Vec, c: Vec, r: number): Vec => {
   const s = Math.sin(r),
     co = Math.cos(r),
     px = p[0] - c[0],
-    py = p[1] - c[1];
-  return [px * co - py * s + c[0], px * s + py * co + c[1]];
-};
-const easeOut = (t: number) => t * (2 - t);
+    py = p[1] - c[1]
+  return [px * co - py * s + c[0], px * s + py * co + c[1]]
+}
+const easeOut = (t: number) => t * (2 - t)
 
 /**
- * Turns sampled points into the outline of a variable width stroke, in the spirit of perfect-freehand. Points are streamlined
- * toward the pointer, width follows pen pressure or, for a mouse or finger, speed, the ends taper, sharp turns get round joins,
- * and both ends get round caps. Returns the outline polygon; pass it to `outlineToPath` for SVG.
+ * Turns sampled points into the outline of a variable width stroke, in the spirit of
+ * perfect-freehand. Points are streamlined toward the pointer, width follows pen pressure or, for a
+ * mouse or finger, speed, the ends taper, sharp turns get round joins, and both ends get round
+ * caps. Returns the outline polygon; pass it to `outlineToPath` for SVG.
  */
 export function getStrokeOutline(input: InkPoint[], options: OutlineOptions): Vec[] {
   const {
@@ -105,121 +117,130 @@ export function getStrokeOutline(input: InkPoint[], options: OutlineOptions): Ve
     taperStart = 0,
     taperEnd = 0,
     last = true,
-  } = options;
-  const [head] = input;
-  if (!head) return [];
-  const usePen = !simulatePressure && input.some((point) => point.p > 0);
+  } = options
+  const [head] = input
+  if (!head) return []
+  const usePen = !simulatePressure && input.some((point) => point.p > 0)
 
   // Streamline: each point eases toward the raw input, which removes jitter without a smoothing pass.
-  const pts: { at: Vec; pressure: number; length: number; vector: Vec }[] = [];
+  const pts: Array<{ at: Vec; pressure: number; length: number; vector: Vec }> = []
   let prev: Vec = [head.x, head.y],
-    length = 0;
-  const start = { at: prev, pressure: usePen ? head.p : 0.5, length: 0, vector: [1, 0] as Vec };
-  pts.push(start);
+    length = 0
+  const start = { at: prev, pressure: usePen ? head.p : 0.5, length: 0, vector: [1, 0] as Vec }
+  pts.push(start)
   for (let i = 1; i < input.length; i++) {
-    const sample = input[i];
-    const raw: Vec = [sample.x, sample.y];
-    const at = i === input.length - 1 && last ? raw : lerp(prev, raw, 1 - streamline);
-    const d = dist(at, prev);
-    if (d < 0.4) continue;
-    length += d;
-    pts.push({ at, pressure: usePen ? sample.p : 0.5, length, vector: norm(sub(prev, at)) });
-    prev = at;
+    const sample = input[i]
+    const raw: Vec = [sample.x, sample.y]
+    const at = i === input.length - 1 && last ? raw : lerp(prev, raw, 1 - streamline)
+    const d = dist(at, prev)
+    if (d < 0.4) continue
+    length += d
+    pts.push({ at, pressure: usePen ? sample.p : 0.5, length, vector: norm(sub(prev, at)) })
+    prev = at
   }
-  const second = pts[1];
-  if (second) start.vector = second.vector;
-  const total = length;
+  const second = pts[1]
+  if (second) start.vector = second.vector
+  const total = length
 
   // A dot: a round mark sized by the first pressure.
   if (pts.length === 1) {
-    const r = Math.max(0.6, size * (0.5 - thinning * (0.5 - start.pressure)) * 0.9);
+    const r = Math.max(0.6, size * (0.5 - thinning * (0.5 - start.pressure)) * 0.9)
     return Array.from({ length: 18 }, (_, i) =>
       add(start.at, mul([Math.cos((i / 18) * Math.PI * 2), Math.sin((i / 18) * Math.PI * 2)], r)),
-    );
+    )
   }
 
   const left: Vec[] = [],
-    right: Vec[] = [];
+    right: Vec[] = []
   let pressure = start.pressure,
-    prevVector = start.vector;
-  const radii: number[] = [];
+    prevVector = start.vector
+  const radii: number[] = []
   for (let i = 0; i < pts.length; i++) {
-    const point = pts[i];
+    const point = pts[i]
     if (!usePen) {
       // Speed thins the line: a long step between samples reads as a fast stroke.
-      const step = i === 0 ? 0 : dist(point.at, pts[i - 1].at);
-      const speed = Math.min(1, step / size);
-      const target = Math.min(1, 1 - speed);
-      pressure = Math.min(1, pressure + (target - pressure) * speed * 0.3);
+      const step = i === 0 ? 0 : dist(point.at, pts[i - 1].at)
+      const speed = Math.min(1, step / size)
+      const target = Math.min(1, 1 - speed)
+      pressure = Math.min(1, pressure + (target - pressure) * speed * 0.3)
     } else {
-      pressure = point.pressure;
+      pressure = point.pressure
     }
-    let radius = Math.max(0.25, size * (0.5 - thinning * (0.5 - pressure)));
-    const ts = taperStart ? easeOut(Math.min(1, point.length / taperStart)) : 1;
-    const te = taperEnd && last ? easeOut(Math.min(1, (total - point.length) / taperEnd)) : 1;
-    radius = Math.max(0.12 * size, radius * Math.min(ts, te));
-    radii.push(radius);
+    let radius = Math.max(0.25, size * (0.5 - thinning * (0.5 - pressure)))
+    const ts = taperStart ? easeOut(Math.min(1, point.length / taperStart)) : 1
+    const te = taperEnd && last ? easeOut(Math.min(1, (total - point.length) / taperEnd)) : 1
+    radius = Math.max(0.12 * size, radius * Math.min(ts, te))
+    radii.push(radius)
 
-    const next = pts[i + 1]?.vector ?? point.vector;
-    const offset = mul(perp(lerp(next, point.vector, 0.5)), radius);
+    const next = pts[i + 1]?.vector ?? point.vector
+    const offset = mul(perp(lerp(next, point.vector, 0.5)), radius)
     // A sharp turn: sweep round the corner so the outline does not pinch.
     if (i > 0 && i < pts.length - 1 && dot(point.vector, next) < -0.2) {
-      const corner = mul(perp(prevVector), radius);
+      const corner = mul(perp(prevVector), radius)
       for (let t = 0; t <= 1; t += 1 / 12) {
-        left.push(rotAround(sub(point.at, corner), point.at, Math.PI * t));
-        right.push(rotAround(add(point.at, corner), point.at, -Math.PI * t));
+        left.push(rotAround(sub(point.at, corner), point.at, Math.PI * t))
+        right.push(rotAround(add(point.at, corner), point.at, -Math.PI * t))
       }
     } else {
-      left.push(sub(point.at, offset));
-      right.push(add(point.at, offset));
+      left.push(sub(point.at, offset))
+      right.push(add(point.at, offset))
     }
-    prevVector = point.vector;
+    prevVector = point.vector
   }
 
   // Round caps: half circles swept around the first and last points, on the side facing away from the stroke.
   const cap = (center: Vec, from: Vec, to: Vec, away: Vec) => {
-    const out: Vec[] = [];
+    const out: Vec[] = []
     const r = dist(center, from),
-      start = Math.atan2(from[1] - center[1], from[0] - center[0]);
-    const mid = start + Math.PI / 2;
-    const sign = dot([Math.cos(mid), Math.sin(mid)], away) >= 0 ? 1 : -1;
+      start = Math.atan2(from[1] - center[1], from[0] - center[0])
+    const mid = start + Math.PI / 2
+    const sign = dot([Math.cos(mid), Math.sin(mid)], away) >= 0 ? 1 : -1
     for (let k = 1; k < 12; k++) {
-      const a = start + (sign * Math.PI * k) / 12;
-      out.push([center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r]);
+      const a = start + (sign * Math.PI * k) / 12
+      out.push([center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r])
     }
-    out.push(to);
-    return out;
-  };
-  const end = pts[pts.length - 1];
-  const endCap = cap(end.at, left[left.length - 1], right[right.length - 1], mul(end.vector, -1));
-  const startCap = cap(start.at, right[0], left[0], start.vector);
-  return [...left, ...endCap, ...right.toReversed(), ...startCap];
+    out.push(to)
+    return out
+  }
+  const end = pts[pts.length - 1]
+  const endCap = cap(end.at, left[left.length - 1], right[right.length - 1], mul(end.vector, -1))
+  const startCap = cap(start.at, right[0], left[0], start.vector)
+  return [...left, ...endCap, ...right.toReversed(), ...startCap]
 }
 
-const round = (value: number) => Math.round(value * 100) / 100;
-/** Draws an outline as one smooth closed path, with quadratic curves through the midpoints of its edges. */
+const round = (value: number) => Math.round(value * 100) / 100
+/**
+ * Draws an outline as one smooth closed path, with quadratic curves through the midpoints of its
+ * edges.
+ */
 export function outlineToPath(points: Vec[]) {
-  if (points.length < 3) return "";
-  let d = `M${round(points[0][0])} ${round(points[0][1])} Q`;
+  if (points.length < 3) return ''
+  let d = `M${round(points[0][0])} ${round(points[0][1])} Q`
   for (let i = 0; i < points.length; i++) {
     const [x0, y0] = points[i],
-      [x1, y1] = points[(i + 1) % points.length];
-    d += `${round(x0)} ${round(y0)} ${round((x0 + x1) / 2)} ${round((y0 + y1) / 2)} `;
+      [x1, y1] = points[(i + 1) % points.length]
+    d += `${round(x0)} ${round(y0)} ${round((x0 + x1) / 2)} ${round((y0 + y1) / 2)} `
   }
-  return `${d}Z`;
+  return `${d}Z`
 }
 
-function strokeOptions(stroke: Pick<InkStroke, "width" | "points">, last: boolean): OutlineOptions {
-  const size = WIDTHS[stroke.width].size;
-  const pen = stroke.points.some((point) => point.p > 0);
-  return { size, simulatePressure: !pen, taperStart: size * 1.5, taperEnd: pen ? 0 : size * 5, last };
+function strokeOptions(stroke: Pick<InkStroke, 'width' | 'points'>, last: boolean): OutlineOptions {
+  const size = WIDTHS[stroke.width].size
+  const pen = stroke.points.some((point) => point.p > 0)
+  return {
+    size,
+    simulatePressure: !pen,
+    taperStart: size * 1.5,
+    taperEnd: pen ? 0 : size * 5,
+    last,
+  }
 }
 /** The SVG path of a stroke, or of its first `upTo` ms while it is replayed. */
-export function strokePath(stroke: Pick<InkStroke, "width" | "points">, upTo = Infinity) {
-  const all = stroke.points;
-  const done = upTo >= all[all.length - 1].t;
-  const points = done ? all : all.filter((point) => point.t <= upTo);
-  return outlineToPath(getStrokeOutline(points, strokeOptions(stroke, done)));
+export function strokePath(stroke: Pick<InkStroke, 'width' | 'points'>, upTo = Infinity) {
+  const all = stroke.points
+  const done = upTo >= all[all.length - 1].t
+  const points = done ? all : all.filter((point) => point.t <= upTo)
+  return outlineToPath(getStrokeOutline(points, strokeOptions(stroke, done)))
 }
 
 /** Tight bounds of the ink, padded, for export. */
@@ -227,154 +248,173 @@ function inkBounds(strokes: InkStroke[]) {
   let minX = Infinity,
     minY = Infinity,
     maxX = -Infinity,
-    maxY = -Infinity;
+    maxY = -Infinity
   for (const stroke of strokes)
     for (const point of stroke.points) {
-      minX = Math.min(minX, point.x);
-      minY = Math.min(minY, point.y);
-      maxX = Math.max(maxX, point.x);
-      maxY = Math.max(maxY, point.y);
+      minX = Math.min(minX, point.x)
+      minY = Math.min(minY, point.y)
+      maxX = Math.max(maxX, point.x)
+      maxY = Math.max(maxY, point.y)
     }
-  const pad = 16;
+  const pad = 16
   return {
     x: Math.floor(minX - pad),
     y: Math.floor(minY - pad),
     width: Math.ceil(maxX - minX + pad * 2),
     height: Math.ceil(maxY - minY + pad * 2),
-  };
+  }
 }
 
 /** A standalone SVG of the signature, cropped to the ink, with print ink colors. */
 export function signatureToSvg(strokes: InkStroke[]) {
-  if (!strokes.length) return "";
-  const box = inkBounds(strokes);
+  if (!strokes.length) return ''
+  const box = inkBounds(strokes)
   const paths = strokes
     .map((stroke) => `<path d="${strokePath(stroke)}" fill="${INK[stroke.color].export}"/>`)
-    .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.width} ${box.height}" width="${box.width}" height="${box.height}">${paths}</svg>`;
+    .join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.width} ${box.height}" width="${box.width}" height="${box.height}">${paths}</svg>`
 }
 
 /** A transparent PNG of the signature, cropped to the ink, at `scale` times pad resolution. */
-export function signatureToPng(strokes: InkStroke[], scale = 3): Promise<Blob> {
+export async function signatureToPng(strokes: InkStroke[], scale = 3): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    if (!strokes.length) return reject(new Error("Nothing to export"));
-    const box = inkBounds(strokes);
-    const canvas = document.createElement("canvas");
-    canvas.width = box.width * scale;
-    canvas.height = box.height * scale;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return reject(new Error("Canvas is unavailable"));
-    ctx.scale(scale, scale);
-    ctx.translate(-box.x, -box.y);
-    for (const stroke of strokes) {
-      ctx.fillStyle = INK[stroke.color].export;
-      ctx.fill(new Path2D(strokePath(stroke)));
+    if (!strokes.length) {
+      reject(new Error('Nothing to export'))
+      return
     }
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Export failed"))), "image/png");
-  });
+    const box = inkBounds(strokes)
+    const canvas = document.createElement('canvas')
+    canvas.width = box.width * scale
+    canvas.height = box.height * scale
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      reject(new Error('Canvas is unavailable'))
+      return
+    }
+    ctx.scale(scale, scale)
+    ctx.translate(-box.x, -box.y)
+    for (const stroke of strokes) {
+      ctx.fillStyle = INK[stroke.color].export
+      // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- a canvas fill, not Array#fill
+      ctx.fill(new Path2D(strokePath(stroke)))
+    }
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Export failed'))),
+      'image/png',
+    )
+  })
 }
 
 function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 /**
- * A signature field with real ink. Width follows pen pressure, or speed for a mouse or finger, and the ends taper like a nib
- * lifting off. It keeps undo and redo, clears with a wipe across the pad, replays the signature in its original rhythm,
- * and exports a cropped PNG or SVG. A "Sign here" hint rests on the baseline until the first stroke.
- * Keyboard: Mod+Z undoes, Shift+Mod+Z or Mod+Y redoes, and Delete clears.
+ * A signature field with real ink. Width follows pen pressure, or speed for a mouse or finger, and
+ * the ends taper like a nib lifting off. It keeps undo and redo, clears with a wipe across the pad,
+ * replays the signature in its original rhythm, and exports a cropped PNG or SVG. A "Sign here"
+ * hint rests on the baseline until the first stroke. Keyboard: Mod+Z undoes, Shift+Mod+Z or Mod+Y
+ * redoes, and Delete clears.
  */
 export interface SignaturePadProps {
   /** Printed under the baseline, such as the signer's name. */
-  signer?: string;
+  signer?: string
   /** Resting hint on the baseline before the first stroke. */
-  hint?: string;
-  defaultColor?: InkColor;
-  defaultWidth?: InkWidth;
+  hint?: string
+  defaultColor?: InkColor
+  defaultWidth?: InkWidth
   /** Receives the strokes after every change. */
-  onChange?: (strokes: InkStroke[]) => void;
+  onChange?: (strokes: InkStroke[]) => void
   /** File name for exports, without extension. */
-  fileName?: string;
+  fileName?: string
   /** Accessible name of the drawing surface. */
-  label?: string;
-  className?: string;
+  label?: string
+  className?: string
 }
 
-/** `fresh` is the stroke just drawn: it is already on screen from the live path, so it appears without a fade. */
+/**
+ * `fresh` is the stroke just drawn: it is already on screen from the live path, so it appears
+ * without a fade.
+ */
 interface History {
-  past: InkStroke[][];
-  present: InkStroke[];
-  future: InkStroke[][];
-  fresh: string | null;
+  past: InkStroke[][]
+  present: InkStroke[]
+  future: InkStroke[][]
+  fresh: string | null
 }
-type Saved = null | "png" | "svg" | "failed";
+type Saved = null | 'png' | 'svg' | 'failed'
 
-const { spring, duration, ease, blur } = motionTokens;
-const subscribe = () => () => {};
+const { spring, duration, ease, blur } = motionTokens
+const subscribe = () => () => {}
 function useReducedFlag() {
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
-  );
-  return !!useReducedMotion() && hydrated;
+  )
+  return !!useReducedMotion() && hydrated
 }
 
 export function SignaturePad({
   signer,
-  hint = "Sign here",
-  defaultColor = "black",
-  defaultWidth = "medium",
+  hint = 'Sign here',
+  defaultColor = 'black',
+  defaultWidth = 'medium',
   onChange,
-  fileName = "signature",
-  label = "Signature pad",
+  fileName = 'signature',
+  label = 'Signature pad',
   className,
 }: SignaturePadProps) {
-  const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
-  const reduced = useReducedFlag();
-  const [history, setHistory] = useState<History>({ past: [], present: [], future: [], fresh: null });
-  const [color, setColor] = useState<InkColor>(defaultColor);
-  const [width, setWidth] = useState<InkWidth>(defaultWidth);
-  const [drawing, setDrawing] = useState(false);
-  const [wiping, setWiping] = useState(false);
-  const [replay, setReplay] = useState<{ at: number; offsets: number[] } | null>(null);
-  const [saved, setSaved] = useState<Saved>(null);
-  const [status, setStatus] = useState("");
+  const uid = useId().replace(/[^a-zA-Z0-9-]/g, '')
+  const reduced = useReducedFlag()
+  const [history, setHistory] = useState<History>({
+    past: [],
+    present: [],
+    future: [],
+    fresh: null,
+  })
+  const [color, setColor] = useState<InkColor>(defaultColor)
+  const [width, setWidth] = useState<InkWidth>(defaultWidth)
+  const [drawing, setDrawing] = useState(false)
+  const [wiping, setWiping] = useState(false)
+  const [replay, setReplay] = useState<{ at: number; offsets: number[] } | null>(null)
+  const [saved, setSaved] = useState<Saved>(null)
+  const [status, setStatus] = useState('')
 
-  const padRef = useRef<HTMLDivElement>(null);
-  const inkRef = useRef<HTMLDivElement>(null);
-  const liveRef = useRef<SVGPathElement>(null);
-  const live = useRef<{ id: number; stroke: InkStroke; stamp: number } | null>(null);
-  const replayFrame = useRef(0);
-  const savedTimer = useRef(0);
-  const wipeAnimation = useRef<{ stop: () => void; complete: () => void } | null>(null);
-  const counter = useRef(0);
-  const onChangeRef = useRef(onChange);
+  const padRef = useRef<HTMLDivElement>(null)
+  const inkRef = useRef<HTMLDivElement>(null)
+  const liveRef = useRef<SVGPathElement>(null)
+  const live = useRef<{ id: number; stroke: InkStroke; stamp: number } | null>(null)
+  const replayFrame = useRef(0)
+  const savedTimer = useRef(0)
+  const wipeAnimation = useRef<{ stop: () => void; complete: () => void } | null>(null)
+  const counter = useRef(0)
+  const onChangeRef = useRef(onChange)
   useEffect(() => {
-    onChangeRef.current = onChange;
-  });
+    onChangeRef.current = onChange
+  })
 
-  const strokes = history.present;
-  const empty = strokes.length === 0;
-  const replaying = replay !== null;
+  const strokes = history.present
+  const empty = strokes.length === 0
+  const replaying = replay !== null
 
   useEffect(() => {
-    onChangeRef.current?.(strokes);
-  }, [strokes]);
+    onChangeRef.current?.(strokes)
+  }, [strokes])
   useEffect(
     () => () => {
-      cancelAnimationFrame(replayFrame.current);
-      window.clearTimeout(savedTimer.current);
+      cancelAnimationFrame(replayFrame.current)
+      window.clearTimeout(savedTimer.current)
     },
     [],
-  );
+  )
 
   const commit = useCallback((next: InkStroke[], fresh: string | null = null) => {
     setHistory((current) => ({
@@ -382,37 +422,37 @@ export function SignaturePad({
       present: next,
       future: [],
       fresh,
-    }));
-  }, []);
+    }))
+  }, [])
 
   const stopReplay = useCallback(() => {
-    cancelAnimationFrame(replayFrame.current);
-    setReplay(null);
-  }, []);
+    cancelAnimationFrame(replayFrame.current)
+    setReplay(null)
+  }, [])
   /** A wipe in flight completes at once, so whatever comes next starts from a clear pad. */
   const settleWipe = useCallback(() => {
-    wipeAnimation.current?.complete();
-  }, []);
+    wipeAnimation.current?.complete()
+  }, [])
 
   function toPad(event: { clientX: number; clientY: number }) {
-    const box = padRef.current!.getBoundingClientRect();
+    const box = padRef.current!.getBoundingClientRect()
     return {
       x: ((event.clientX - box.left) / box.width) * PAD_WIDTH,
       y: ((event.clientY - box.top) / box.height) * PAD_HEIGHT,
-    };
+    }
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (live.current || (event.pointerType === "mouse" && event.button !== 0)) return;
-    event.preventDefault();
-    settleWipe();
-    if (replaying) stopReplay();
-    padRef.current?.focus({ preventScroll: true });
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const { x, y } = toPad(event);
-    const now = event.nativeEvent.timeStamp;
-    counter.current += 1;
-    const pen = event.pointerType === "pen" && event.pressure > 0;
+    if (live.current || (event.pointerType === 'mouse' && event.button !== 0)) return
+    event.preventDefault()
+    settleWipe()
+    if (replaying) stopReplay()
+    padRef.current?.focus({ preventScroll: true })
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const { x, y } = toPad(event)
+    const now = event.nativeEvent.timeStamp
+    counter.current += 1
+    const pen = event.pointerType === 'pen' && event.pressure > 0
     live.current = {
       id: event.pointerId,
       stamp: event.nativeEvent.timeStamp,
@@ -423,50 +463,55 @@ export function SignaturePad({
         at: now,
         points: [{ x, y, p: pen ? event.pressure : -1, t: 0 }],
       },
-    };
-    setDrawing(true);
-    paintLive();
+    }
+    setDrawing(true)
+    paintLive()
   }
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const current = live.current;
-    if (!current || current.id !== event.pointerId) return;
+    const current = live.current
+    if (!current || current.id !== event.pointerId) return
     const samples =
-      typeof event.nativeEvent.getCoalescedEvents === "function" ? event.nativeEvent.getCoalescedEvents() : [];
-    const list = samples.length ? samples : [event.nativeEvent];
+      typeof event.nativeEvent.getCoalescedEvents === 'function'
+        ? event.nativeEvent.getCoalescedEvents()
+        : []
+    const list = samples.length ? samples : [event.nativeEvent]
     for (const sample of list) {
-      const { x, y } = toPad(sample);
-      const pen = sample.pointerType === "pen" && sample.pressure > 0;
+      const { x, y } = toPad(sample)
+      const pen = sample.pointerType === 'pen' && sample.pressure > 0
       current.stroke.points.push({
         x,
         y,
         p: pen ? sample.pressure : -1,
-        t: Math.max(current.stroke.points[current.stroke.points.length - 1].t, sample.timeStamp - current.stamp),
-      });
+        t: Math.max(
+          current.stroke.points[current.stroke.points.length - 1].t,
+          sample.timeStamp - current.stamp,
+        ),
+      })
     }
-    paintLive();
+    paintLive()
   }
   function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
-    const current = live.current;
-    if (!current || current.id !== event.pointerId) return;
-    live.current = null;
-    commit([...strokes, current.stroke], current.stroke.id);
-    liveRef.current?.setAttribute("d", "");
-    setDrawing(false);
-    setStatus(`Stroke added. ${strokes.length + 1} in the signature.`);
+    const current = live.current
+    if (!current || current.id !== event.pointerId) return
+    live.current = null
+    commit([...strokes, current.stroke], current.stroke.id)
+    liveRef.current?.setAttribute('d', '')
+    setDrawing(false)
+    setStatus(`Stroke added. ${strokes.length + 1} in the signature.`)
   }
   function paintLive() {
-    const current = live.current;
-    if (!current || !liveRef.current) return;
+    const current = live.current
+    if (!current || !liveRef.current) return
     liveRef.current.setAttribute(
-      "d",
+      'd',
       outlineToPath(getStrokeOutline(current.stroke.points, strokeOptions(current.stroke, false))),
-    );
+    )
   }
 
   function undo() {
-    if (!history.past.length || live.current) return;
-    settleWipe();
-    stopReplay();
+    if (!history.past.length || live.current) return
+    settleWipe()
+    stopReplay()
     setHistory((current) =>
       current.past.length
         ? {
@@ -476,13 +521,13 @@ export function SignaturePad({
             fresh: null,
           }
         : current,
-    );
-    setStatus("Undone");
+    )
+    setStatus('Undone')
   }
   function redo() {
-    if (!history.future.length || live.current) return;
-    settleWipe();
-    stopReplay();
+    if (!history.future.length || live.current) return
+    settleWipe()
+    stopReplay()
     setHistory((current) =>
       current.future.length
         ? {
@@ -492,150 +537,158 @@ export function SignaturePad({
             fresh: null,
           }
         : current,
-    );
-    setStatus("Redone");
+    )
+    setStatus('Redone')
   }
 
   function clear() {
-    if (empty || wiping || live.current) return;
-    stopReplay();
-    const node = inkRef.current;
+    if (empty || wiping || live.current) return
+    stopReplay()
+    const node = inkRef.current
     const finish = () => {
-      wipeAnimation.current = null;
-      commit([]);
-      setWiping(false);
-      setStatus("Signature cleared. Undo brings it back.");
+      wipeAnimation.current = null
+      commit([])
+      setWiping(false)
+      setStatus('Signature cleared. Undo brings it back.')
       // Lift the clip only once the wiped strokes have left, so they never flash back for a frame.
       if (node)
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
-            node.style.clipPath = "";
+            node.style.clipPath = ''
           }),
-        );
-    };
-    if (!node || reduced) {
-      finish();
-      return;
+        )
     }
-    setWiping(true);
+    if (!node || reduced) {
+      finish()
+      return
+    }
+    setWiping(true)
     // The ink is cut away behind a squeegee edge that sweeps across the pad; the edge itself is drawn by the sweep element.
     const controls = animate(
       node,
-      { clipPath: ["inset(0% 0% 0% 0%)", "inset(0% 0% 0% 100%)"] },
+      { clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 100%)'] },
       { duration: 0.56, ease: [...ease.inOut] },
-    );
+    )
     wipeAnimation.current = {
       stop: () => controls.stop(),
       complete: () => {
-        controls.complete();
+        controls.complete()
       },
-    };
-    void controls.then(finish);
+    }
+    void controls.then(finish)
   }
 
   function toggleReplay() {
     if (replaying) {
-      stopReplay();
-      setStatus("Replay stopped");
-      return;
+      stopReplay()
+      setStatus('Replay stopped')
+      return
     }
-    if (empty || live.current) return;
-    settleWipe();
+    if (empty || live.current) return
+    settleWipe()
     // Build a timeline: each stroke keeps its own rhythm, and pauses between strokes are capped so the replay never stalls.
-    const offsets: number[] = [];
-    let cursor = 0;
+    const offsets: number[] = []
+    let cursor = 0
     strokes.forEach((stroke, index) => {
       if (index > 0) {
-        const previous = strokes[index - 1];
-        const gap = stroke.at - (previous.at + previous.points[previous.points.length - 1].t);
-        cursor += Math.min(260, Math.max(90, gap));
+        const previous = strokes[index - 1]
+        const gap = stroke.at - (previous.at + previous.points[previous.points.length - 1].t)
+        cursor += Math.min(260, Math.max(90, gap))
       }
-      offsets.push(cursor);
-      cursor += stroke.points[stroke.points.length - 1].t;
-    });
-    const speed = Math.max(1, cursor / 3200);
-    const total = cursor + 120;
-    const begin = performance.now();
+      offsets.push(cursor)
+      cursor += stroke.points[stroke.points.length - 1].t
+    })
+    const speed = Math.max(1, cursor / 3200)
+    const total = cursor + 120
+    const begin = performance.now()
     const tick = (now: number) => {
-      const at = (now - begin) * speed;
+      const at = (now - begin) * speed
       if (at >= total) {
-        setReplay(null);
-        setStatus("Replay finished");
-        return;
+        setReplay(null)
+        setStatus('Replay finished')
+        return
       }
-      setReplay({ at, offsets });
-      replayFrame.current = requestAnimationFrame(tick);
-    };
-    setReplay({ at: 0, offsets });
-    setStatus("Replaying signature");
-    replayFrame.current = requestAnimationFrame(tick);
+      setReplay({ at, offsets })
+      replayFrame.current = requestAnimationFrame(tick)
+    }
+    setReplay({ at: 0, offsets })
+    setStatus('Replaying signature')
+    replayFrame.current = requestAnimationFrame(tick)
   }
-  async function save(kind: "png" | "svg") {
-    if (empty) return;
-    window.clearTimeout(savedTimer.current);
+  async function save(kind: 'png' | 'svg') {
+    if (empty) return
+    window.clearTimeout(savedTimer.current)
     try {
       const blob =
-        kind === "svg" ? new Blob([signatureToSvg(strokes)], { type: "image/svg+xml" }) : await signatureToPng(strokes);
-      download(blob, `${fileName}.${kind}`);
-      setSaved(kind);
-      setStatus(`Saved ${fileName}.${kind}`);
+        kind === 'svg'
+          ? new Blob([signatureToSvg(strokes)], { type: 'image/svg+xml' })
+          : await signatureToPng(strokes)
+      download(blob, `${fileName}.${kind}`)
+      setSaved(kind)
+      setStatus(`Saved ${fileName}.${kind}`)
     } catch {
-      setSaved("failed");
-      setStatus("Export failed. Try again.");
+      setSaved('failed')
+      setStatus('Export failed. Try again.')
     }
-    savedTimer.current = window.setTimeout(() => setSaved(null), 1800);
+    savedTimer.current = window.setTimeout(() => setSaved(null), 1800)
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const mod = event.metaKey || event.ctrlKey;
-    const key = event.key.toLowerCase();
-    if (mod && key === "z") {
-      event.preventDefault();
-      if (event.shiftKey) redo();
-      else undo();
-    } else if (mod && key === "y") {
-      event.preventDefault();
-      redo();
-    } else if (!mod && (event.key === "Delete" || event.key === "Backspace") && event.currentTarget === event.target) {
-      event.preventDefault();
-      clear();
-    } else if (event.key === "Escape" && replaying) {
-      stopReplay();
+    const mod = event.metaKey || event.ctrlKey
+    const key = event.key.toLowerCase()
+    if (mod && key === 'z') {
+      event.preventDefault()
+      if (event.shiftKey) redo()
+      else undo()
+    } else if (mod && key === 'y') {
+      event.preventDefault()
+      redo()
+    } else if (
+      !mod &&
+      (event.key === 'Delete' || event.key === 'Backspace') &&
+      event.currentTarget === event.target
+    ) {
+      event.preventDefault()
+      clear()
+    } else if (event.key === 'Escape' && replaying) {
+      stopReplay()
     }
   }
 
   // During replay each stroke shows only the part drawn so far, and the nib rides its newest point.
   let nib: InkPoint | null = null,
-    nibColor: InkColor = color;
-  const visible: { stroke: InkStroke; d: string | null }[] = [];
+    nibColor: InkColor = color
+  const visible: Array<{ stroke: InkStroke; d: string | null }> = []
   for (let index = 0; index < strokes.length; index++) {
-    const stroke = strokes[index];
+    const stroke = strokes[index]
     if (replay === null) {
-      visible.push({ stroke, d: null });
-      continue;
+      visible.push({ stroke, d: null })
+      continue
     }
-    const local = replay.at - (replay.offsets[index] ?? 0);
-    const lastT = stroke.points[stroke.points.length - 1].t;
+    const local = replay.at - (replay.offsets[index] ?? 0)
+    const lastT = stroke.points[stroke.points.length - 1].t
     if (local < 0) {
-      visible.push({ stroke, d: "" });
-      continue;
+      visible.push({ stroke, d: '' })
+      continue
     }
     if (local >= lastT) {
-      visible.push({ stroke, d: null });
-      continue;
+      visible.push({ stroke, d: null })
+      continue
     }
-    nib = stroke.points.findLast((point) => point.t <= local) ?? stroke.points[0];
-    nibColor = stroke.color;
-    visible.push({ stroke, d: strokePath(stroke, local) });
+    nib = stroke.points.findLast((point) => point.t <= local) ?? stroke.points[0]
+    nibColor = stroke.color
+    visible.push({ stroke, d: strokePath(stroke, local) })
   }
-  const showHint = empty && !drawing && !wiping;
-  const hintHidden = reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97, filter: `blur(${blur.soft}px)` };
-  const t: Transition = reduced ? { duration: duration.instant } : spring.snappy;
+  const showHint = empty && !drawing && !wiping
+  const hintHidden = reduced
+    ? { opacity: 0 }
+    : { opacity: 0, y: 6, scale: 0.97, filter: `blur(${blur.soft}px)` }
+  const t: Transition = reduced ? { duration: duration.instant } : spring.snappy
 
   return (
     <div
       className={cn(
-        "grid w-full min-w-0 gap-2.5 font-body tracking-body [--ink-black:var(--ink)] [--ink-blue:oklch(46%_.17_262)] [--ink-violet:oklch(49%_.2_292)] dark:[--ink-blue:oklch(76%_.12_258)] dark:[--ink-violet:oklch(77%_.13_295)]",
+        'grid w-full min-w-0 gap-2.5 font-body tracking-body [--ink-black:var(--ink)] [--ink-blue:oklch(46%_.17_262)] [--ink-violet:oklch(49%_.2_292)] dark:[--ink-blue:oklch(76%_.12_258)] dark:[--ink-violet:oklch(77%_.13_295)]',
         className,
       )}
       data-ink={color}
@@ -645,16 +698,16 @@ export function SignaturePad({
       <div
         ref={padRef}
         className={cn(
-          "relative isolate aspect-[600/260] cursor-crosshair touch-none overflow-hidden rounded-panel border border-line bg-surface transition-[border-color] duration-fast ease-standard select-none",
-          drawing && "border-line-strong",
+          'relative isolate aspect-[600/260] cursor-crosshair touch-none overflow-hidden rounded-panel border border-line bg-surface transition-[border-color] duration-fast ease-standard select-none',
+          drawing && 'border-line-strong',
         )}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a drawing surface: it takes pointer and keyboard input and is announced as one graphic, the signature
         tabIndex={0}
         role="img"
         aria-roledescription="signature pad"
-        aria-label={`${label}. ${empty ? "Empty." : `${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}.`} Draw with a pointer, pen, or finger.`}
+        aria-label={`${label}. ${empty ? 'Empty.' : `${strokes.length} ${strokes.length === 1 ? 'stroke' : 'strokes'}.`} Draw with a pointer, pen, or finger.`}
         aria-describedby={`${uid}-keys`}
-        data-drawing={drawing ? "" : undefined}
+        data-drawing={drawing ? '' : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -669,7 +722,9 @@ export function SignaturePad({
           />
           <span className="absolute top-[72%] right-[7%] left-[7%] border-t-[1.5px] border-dashed border-line-strong" />
           {signer && (
-            <span className="absolute top-[calc(72%+8px)] left-[7%] text-xs leading-body text-ink-3">{signer}</span>
+            <span className="absolute top-[calc(72%+8px)] left-[7%] text-xs leading-body text-ink-3">
+              {signer}
+            </span>
           )}
           <AnimatePresence initial={false}>
             {showHint && (
@@ -677,10 +732,15 @@ export function SignaturePad({
                 key="hint"
                 className="absolute top-[72%] left-1/2 -translate-x-1/2 translate-y-[calc(-100%_-_8px)] text-lg leading-body whitespace-nowrap text-ink-3"
                 initial={hintHidden}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                exit={{ ...hintHidden, transition: { duration: duration.fast, ease: [...ease.standard] } }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={{
+                  ...hintHidden,
+                  transition: { duration: duration.fast, ease: [...ease.standard] },
+                }}
                 transition={
-                  reduced ? { duration: duration.instant } : { duration: duration.standard, ease: [...ease.enter] }
+                  reduced
+                    ? { duration: duration.instant }
+                    : { duration: duration.standard, ease: [...ease.enter] }
                 }
               >
                 {hint}
@@ -706,7 +766,10 @@ export function SignaturePad({
                   animate={{ opacity: 1 }}
                   exit={{
                     opacity: 0,
-                    transition: { duration: wiping ? 0 : duration.standard, ease: [...ease.standard] },
+                    transition: {
+                      duration: wiping ? 0 : duration.standard,
+                      ease: [...ease.standard],
+                    },
                   }}
                   transition={{ duration: duration.standard, ease: [...ease.standard] }}
                 />
@@ -715,7 +778,7 @@ export function SignaturePad({
             <path ref={liveRef} className={INK_FILL[color]} data-color={color} />
             {nib && (
               <circle
-                className={cn(INK_FILL[nibColor], "opacity-35")}
+                className={cn(INK_FILL[nibColor], 'opacity-35')}
                 data-color={nibColor}
                 cx={nib.x}
                 cy={nib.y}
@@ -729,8 +792,8 @@ export function SignaturePad({
           <motion.span
             className="pointer-events-none absolute inset-0 before:absolute before:top-[8%] before:bottom-[8%] before:-left-px before:w-0.5 before:rounded-[2px] before:bg-ink before:opacity-50 before:content-[''] after:absolute after:inset-y-0 after:-left-7 after:w-7 after:bg-[linear-gradient(to_right,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] after:content-['']"
             aria-hidden="true"
-            initial={{ x: "0%", opacity: 0 }}
-            animate={{ x: "100%", opacity: [0, 1, 1, 0] }}
+            initial={{ x: '0%', opacity: 0 }}
+            animate={{ x: '100%', opacity: [0, 1, 1, 0] }}
             transition={{
               duration: 0.56,
               ease: [...ease.inOut],
@@ -747,13 +810,16 @@ export function SignaturePad({
             options={COLORS}
             value={color}
             onChange={(next) => {
-              setColor(next);
-              setStatus(`${INK[next].label} selected`);
+              setColor(next)
+              setStatus(`${INK[next].label} selected`)
             }}
             layoutId={`${uid}-color`}
             reduced={reduced}
             render={(option) => (
-              <span className={cn("relative size-4 rounded-full", INK_SWATCH[option])} data-color={option} />
+              <span
+                className={cn('relative size-4 rounded-full', INK_SWATCH[option])}
+                data-color={option}
+              />
             )}
             name={(option) => INK[option].label}
           />
@@ -763,8 +829,8 @@ export function SignaturePad({
             options={SIZES}
             value={width}
             onChange={(next) => {
-              setWidth(next);
-              setStatus(`${WIDTHS[next].label} nib selected`);
+              setWidth(next)
+              setStatus(`${WIDTHS[next].label} nib selected`)
             }}
             layoutId={`${uid}-width`}
             reduced={reduced}
@@ -785,14 +851,14 @@ export function SignaturePad({
             <Redo2 size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
           <IconButton
-            label={replaying ? "Stop replay" : "Replay signature"}
+            label={replaying ? 'Stop replay' : 'Replay signature'}
             onClick={toggleReplay}
             disabled={empty || wiping}
             pressed={replaying}
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
-                key={replaying ? "stop" : "play"}
+                key={replaying ? 'stop' : 'play'}
                 className="grid place-items-center"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -815,24 +881,34 @@ export function SignaturePad({
 
       <div className="flex items-center justify-end gap-1.5">
         <span className="mr-1 text-xs/[inherit] text-ink-3">Save as</span>
-        {(["png", "svg"] as const).map((kind) => (
+        {(['png', 'svg'] as const).map((kind) => (
           <button
             key={kind}
             type="button"
             className="grid h-control-sm min-w-[76px] cursor-pointer rounded-button border border-line bg-surface px-3 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-97 disabled:cursor-default disabled:text-ink-3"
-            onClick={() => save(kind)}
+            onClick={async () => save(kind)}
             disabled={empty}
             aria-label={`Download ${kind.toUpperCase()}`}
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
-                key={saved === kind ? "done" : saved === "failed" ? "failed" : "idle"}
+                key={saved === kind ? 'done' : saved === 'failed' ? 'failed' : 'idle'}
                 className="inline-flex items-center justify-center gap-1.5 [grid-area:1/1]"
-                initial={{ opacity: 0, y: reduced ? 0 : 4, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: reduced ? 0 : -4, transition: { duration: duration.instant } }}
+                initial={{
+                  opacity: 0,
+                  y: reduced ? 0 : 4,
+                  filter: reduced ? 'blur(0px)' : `blur(${blur.subtle}px)`,
+                }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{
+                  opacity: 0,
+                  y: reduced ? 0 : -4,
+                  transition: { duration: duration.instant },
+                }}
                 transition={
-                  reduced ? { duration: duration.instant } : { duration: duration.fast, ease: [...ease.enter] }
+                  reduced
+                    ? { duration: duration.instant }
+                    : { duration: duration.fast, ease: [...ease.enter] }
                 }
               >
                 {saved === kind ? (
@@ -858,7 +934,7 @@ export function SignaturePad({
         {status}
       </output>
     </div>
-  );
+  )
 }
 
 function IconButton({
@@ -868,11 +944,11 @@ function IconButton({
   pressed,
   children,
 }: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  pressed?: boolean;
-  children: ReactNode;
+  label: string
+  onClick: () => void
+  disabled?: boolean
+  pressed?: boolean
+  children: ReactNode
 }) {
   return (
     <button
@@ -886,10 +962,13 @@ function IconButton({
     >
       {children}
     </button>
-  );
+  )
 }
 
-/** A compact radio group with a highlight that glides to the chosen option. Arrow keys move the choice. */
+/**
+ * A compact radio group with a highlight that glides to the chosen option. Arrow keys move the
+ * choice.
+ */
 function Choice<T extends string>({
   label,
   options,
@@ -900,37 +979,42 @@ function Choice<T extends string>({
   layoutId,
   reduced,
 }: {
-  label: string;
-  options: T[];
-  value: T;
-  onChange: (value: T) => void;
-  render: (option: T) => ReactNode;
-  name: (option: T) => string;
-  layoutId: string;
-  reduced: boolean;
+  label: string
+  options: T[]
+  value: T
+  onChange: (value: T) => void
+  render: (option: T) => ReactNode
+  name: (option: T) => string
+  layoutId: string
+  reduced: boolean
 }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const refs = useRef<Array<HTMLButtonElement | null>>([])
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
         ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
           ? -1
-          : 0;
-    if (!step) return;
-    event.preventDefault();
-    const index = (options.indexOf(value) + step + options.length) % options.length;
-    onChange(options[index]);
-    refs.current[index]?.focus();
+          : 0
+    if (!step) return
+    event.preventDefault()
+    const index = (options.indexOf(value) + step + options.length) % options.length
+    onChange(options[index])
+    refs.current[index]?.focus()
   }
   return (
     // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- a roving radio group: focus lands on the chosen option, never on the group
-    <div className="flex items-center gap-0.5" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    <div
+      className="flex items-center gap-0.5"
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+    >
       {options.map((option, index) => (
         <button
           key={option}
           ref={(node) => {
-            refs.current[index] = node;
+            refs.current[index] = node
           }}
           type="button"
           role="radio"
@@ -952,7 +1036,7 @@ function Choice<T extends string>({
         </button>
       ))}
     </div>
-  );
+  )
 }
 
-export default SignaturePad;
+export default SignaturePad

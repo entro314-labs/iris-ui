@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { GROUP_NOTES, GROUPS, changedItems, groupSlug, items } from "@/site/catalog";
-import { ItemTile } from "@/site/item-tile";
-import { InstallCommand } from "@/site/install-command";
-import { baseUrl } from "@/site/urls";
-import { ui } from "@/site/ui";
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+import { cn } from '@/lib/utils'
+import { GROUP_NOTES, GROUPS, changedItems, groupSlug, items } from '@/site/catalog'
+import { InstallCommand } from '@/site/install-command'
+import { ItemTile } from '@/site/item-tile'
+import { ui } from '@/site/ui'
+import { baseUrl } from '@/site/urls'
 
 export const metadata: Metadata = {
-  title: "Components",
-  description: "Every Iris UI component and block, with live previews and shadcn install commands.",
-};
+  title: 'Components',
+  description: 'Every Iris UI component and block, with live previews and shadcn install commands.',
+}
 
 /** A pill in the jump row: a section's name and how many items it holds. */
 function Jump({
@@ -19,42 +20,50 @@ function Jump({
   count,
   accent = false,
 }: {
-  href: string;
-  label: string;
-  count?: number;
-  accent?: boolean;
+  href: string
+  label: string
+  count?: number
+  accent?: boolean
 }) {
   return (
     <Link href={href} className={cn(ui.jump, accent && ui.jumpAccent)}>
       {label}
       {count !== undefined && <span className={ui.jumpCount}>{count}</span>}
     </Link>
-  );
+  )
 }
 
 export default function ComponentsIndex() {
-  const groups = GROUPS.map((group) => ({ group, list: items.filter((item) => item.meta.group === group) })).filter(
-    (g) => g.list.length,
-  );
-  const foundation = items.filter((item) => !item.meta.group);
-  const changed = changedItems();
-  const added = changed.filter((item) => item.meta.status === "new");
-  const updated = changed.filter((item) => item.meta.status === "updated");
+  const groups = GROUPS.map((group) => ({
+    group,
+    list: items.filter((item) => item.meta.group === group),
+  })).filter((g) => g.list.length)
+  const foundation = items.filter((item) => !item.meta.group)
+  const changed = changedItems()
+  const added = changed.filter((item) => item.meta.status === 'new')
+  const updated = changed.filter((item) => item.meta.status === 'updated')
   // Counted from the groups the page lists, so the lede and the section counts agree.
-  const blocks = groups.find(({ group }) => group === "Blocks")?.list.length ?? 0;
-  const components = groups.reduce((sum, { list }) => sum + list.length, 0) - blocks;
-  const registriesJson = JSON.stringify({ registries: { "@iris": `${baseUrl}/r/{name}.json` } }, null, 2);
+  const blocks = groups.find(({ group }) => group === 'Blocks')?.list.length ?? 0
+  const components = groups.reduce((sum, { list }) => sum + list.length, 0) - blocks
+  const registriesJson = JSON.stringify(
+    { registries: { '@iris': `${baseUrl}/r/{name}.json` } },
+    null,
+    2,
+  )
   return (
     <main className={ui.main}>
       <p className={ui.eyebrow}>Catalogue</p>
       <h1 className={ui.title}>Components and blocks</h1>
       <p className={ui.lede}>
-        {components} components and {blocks} blocks on one token set. Each page has a live preview in both themes, its
-        guidelines and the command that installs it. New here? <Link href="#install">Install in three steps</Link>.
+        {components} components and {blocks} blocks on one token set. Each page has a live preview
+        in both themes, its guidelines and the command that installs it. New here?{' '}
+        <Link href="#install">Install in three steps</Link>.
       </p>
 
       <nav aria-label="Catalogue sections" className={ui.jumps}>
-        {changed.length > 0 && <Jump href="#new" label="What's new" count={changed.length} accent />}
+        {changed.length > 0 && (
+          <Jump href="#new" label="What's new" count={changed.length} accent />
+        )}
         {groups.map(({ group, list }) => (
           <Jump key={group} href={`#${groupSlug(group)}`} label={group} count={list.length} />
         ))}
@@ -65,7 +74,8 @@ export default function ComponentsIndex() {
         <section id="new" className={ui.section}>
           <h2>What&apos;s new</h2>
           <p className={ui.sectionNote}>
-            {added.length} new {added.length === 1 ? "item" : "items"} and {updated.length} updated in this release.
+            {added.length} new {added.length === 1 ? 'item' : 'items'} and {updated.length} updated
+            in this release.
           </p>
           {added.length > 0 && (
             <>
@@ -108,7 +118,9 @@ export default function ComponentsIndex() {
         <h2>
           Foundation and variants <span className={ui.count}>{foundation.length}</span>
         </h2>
-        <p className={ui.sectionNote}>The tokens and theme every item needs, shared helpers, and layout variants.</p>
+        <p className={ui.sectionNote}>
+          The tokens and theme every item needs, shared helpers, and layout variants.
+        </p>
         <div className={ui.grid}>
           {foundation.map((item) => (
             <ItemTile key={item.name} item={item} />
@@ -121,15 +133,15 @@ export default function ComponentsIndex() {
         <ol className={ui.steps}>
           <li>
             <p>
-              In a project set up for shadcn (<code>npx shadcn@latest init</code>), add the foundation: tokens, fonts
-              and focus rules.
+              In a project set up for shadcn (<code>npx shadcn@latest init</code>), add the
+              foundation: tokens, fonts and focus rules.
             </p>
             <InstallCommand url={`${baseUrl}/r/foundation.json`} />
           </li>
           <li>
             <p>
-              Import it once from your global stylesheet, after Tailwind v4. It brings the tokens, the fonts and the
-              Tailwind theme every component is styled with.
+              Import it once from your global stylesheet, after Tailwind v4. It brings the tokens,
+              the fonts and the Tailwind theme every component is styled with.
             </p>
             <pre
               className={ui.code}
@@ -137,27 +149,27 @@ export default function ComponentsIndex() {
           </li>
           <li>
             <p>
-              Add any component by its URL, or register the namespace in <code>components.json</code> and use{" "}
-              <code>@iris/&lt;name&gt;</code>.
+              Add any component by its URL, or register the namespace in{' '}
+              <code>components.json</code> and use <code>@iris/&lt;name&gt;</code>.
             </p>
             <InstallCommand url={`${baseUrl}/r/split-button.json`} />
             <pre className={`${ui.code} mt-2`}>{registriesJson}</pre>
           </li>
           <li>
             <p>
-              Iris UI&apos;s <code>--accent</code> token shares its name with shadcn&apos;s default theme. If the
-              project keeps shadcn&apos;s theme, import <code>foundation.css</code> after it so Iris UI&apos;s value
-              wins, or remove shadcn&apos;s <code>--accent</code>.
+              Iris UI&apos;s <code>--accent</code> token shares its name with shadcn&apos;s default
+              theme. If the project keeps shadcn&apos;s theme, import <code>foundation.css</code>{' '}
+              after it so Iris UI&apos;s value wins, or remove shadcn&apos;s <code>--accent</code>.
             </p>
           </li>
           <li>
             <p>
-              Set <code>data-theme=&quot;dark&quot;</code> on <code>&lt;html&gt;</code> for dark mode; every token has a
-              tuned dark value.
+              Set <code>data-theme=&quot;dark&quot;</code> on <code>&lt;html&gt;</code> for dark
+              mode; every token has a tuned dark value.
             </p>
           </li>
         </ol>
       </section>
     </main>
-  );
+  )
 }

@@ -35,37 +35,51 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         var a = useState(6),
           page = a[0],
-          setPage = a[1];
+          setPage = a[1]
         var b = useState(1),
           small = b[0],
-          setSmall = b[1];
+          setSmall = b[1]
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "21 pages, a window of five that slides as you move"),
-            h(A.Pagination, { page: page, pageCount: 21, onPageChange: setPage, label: "Matching firms" }),
+            'div',
+            { className: 'ax-col' },
             h(
-              "span",
-              { className: "ax-meta" },
-              "Showing " + ((page - 1) * 20 + 1) + "–" + Math.min(page * 20, 412) + " of 412 firms",
+              'span',
+              { className: 'ax-label' },
+              '21 pages, a window of five that slides as you move',
+            ),
+            h(A.Pagination, {
+              page: page,
+              pageCount: 21,
+              onPageChange: setPage,
+              label: 'Matching firms',
+            }),
+            h(
+              'span',
+              { className: 'ax-meta' },
+              'Showing ' + ((page - 1) * 20 + 1) + '–' + Math.min(page * 20, 412) + ' of 412 firms',
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "First page, previous disabled"),
-            h(A.Pagination, { page: small, pageCount: 3, onPageChange: setSmall, label: "Search results" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'First page, previous disabled'),
+            h(A.Pagination, {
+              page: small,
+              pageCount: 3,
+              onPageChange: setSmall,
+              label: 'Search results',
+            }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

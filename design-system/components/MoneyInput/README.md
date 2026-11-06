@@ -11,20 +11,20 @@ A currency amount field with live digit grouping, a currency menu, quick-add chi
 ## Usage
 
 ```js
-const { MoneyInput } = window.Iris;
+const { MoneyInput } = window.Iris
 
-const [cents, setCents] = useState(42000);
+const [cents, setCents] = useState(42000)
 h(MoneyInput, {
-  label: "Monthly rent",
-  name: "rent",
+  label: 'Monthly rent',
+  name: 'rent',
   value: cents, // minor units; null is empty
   onValueChange: setCents,
-  defaultCurrency: "EUR",
-  currencies: ["EUR"], // one code hides the menu
+  defaultCurrency: 'EUR',
+  currencies: ['EUR'], // one code hides the menu
   min: 100,
   max: 100000,
   quickAdd: [5, 10, 20], // major units
-});
+})
 ```
 
 ## Props

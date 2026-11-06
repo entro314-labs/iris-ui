@@ -57,56 +57,72 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var steps = [
         "Find the practice's number",
-        "Check Thursday afternoon is free",
-        "Write the sentence you will say",
-        "Call, or use the online form",
-        "Put it in the calendar",
-        "Set a reminder for the day before",
-        "Check how you will get there",
-        "Put the card by the door",
-      ];
+        'Check Thursday afternoon is free',
+        'Write the sentence you will say',
+        'Call, or use the online form',
+        'Put it in the calendar',
+        'Set a reminder for the day before',
+        'Check how you will get there',
+        'Put the card by the door',
+      ]
       function plan(shown, note) {
         return h(
           React.Fragment,
           null,
-          h("p", { className: "ax-plan" }, "Book the dentist"),
+          h('p', { className: 'ax-plan' }, 'Book the dentist'),
           h(
-            "ol",
-            { className: "ax-steps" },
+            'ol',
+            { className: 'ax-steps' },
             steps.slice(0, shown).map(function (step) {
-              return h("li", { key: step }, step);
+              return h('li', { key: step }, step)
             }),
           ),
-          h("p", { className: "ax-note" }, note),
-        );
+          h('p', { className: 'ax-note' }, note),
+        )
       }
       var levels = [
-        { value: "rest", label: "Rest", description: plan(1, "One of 8 steps. The rest wait for a fuller day.") },
-        { value: "low", label: "Low", description: plan(3, "3 of 8 steps. The rest wait for a fuller day.") },
-        { value: "steady", label: "Steady", description: plan(4, "4 of 8 steps. The rest wait for a fuller day.") },
-        { value: "active", label: "Active", description: plan(6, "6 of 8 steps. The rest wait for a fuller day.") },
-        { value: "peak", label: "Peak", description: plan(8, "All 8 steps, about 22 min.") },
-      ];
+        {
+          value: 'rest',
+          label: 'Rest',
+          description: plan(1, 'One of 8 steps. The rest wait for a fuller day.'),
+        },
+        {
+          value: 'low',
+          label: 'Low',
+          description: plan(3, '3 of 8 steps. The rest wait for a fuller day.'),
+        },
+        {
+          value: 'steady',
+          label: 'Steady',
+          description: plan(4, '4 of 8 steps. The rest wait for a fuller day.'),
+        },
+        {
+          value: 'active',
+          label: 'Active',
+          description: plan(6, '6 of 8 steps. The rest wait for a fuller day.'),
+        },
+        { value: 'peak', label: 'Peak', description: plan(8, 'All 8 steps, about 22 min.') },
+      ]
       var plain = levels.map(function (level) {
-        return { value: level.value, label: level.label };
-      });
+        return { value: level.value, label: level.label }
+      })
       function Demo() {
-        var picked = useState("low");
+        var picked = useState('low')
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "With a plan that follows the level"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'With a plan that follows the level'),
             h(
-              "div",
-              { className: "ax-panel" },
+              'div',
+              { className: 'ax-panel' },
               h(A.LevelDial, {
-                label: "Your level today",
+                label: 'Your level today',
                 levels: levels,
                 value: picked[0],
                 onValueChange: picked[1],
@@ -114,18 +130,18 @@
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Dial only"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Dial only'),
             h(
-              "div",
-              { className: "ax-panel" },
-              h(A.LevelDial, { label: "Set your level", levels: plain, defaultValue: "active" }),
+              'div',
+              { className: 'ax-panel' },
+              h(A.LevelDial, { label: 'Set your level', levels: plain, defaultValue: 'active' }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

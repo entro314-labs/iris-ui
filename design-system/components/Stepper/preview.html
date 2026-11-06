@@ -40,77 +40,91 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var setup = [
-        { id: "details", label: "Listing", description: "Title, size and rent" },
-        { id: "verify", label: "Verification", description: "Name verified with eID" },
-        { id: "viewings", label: "Viewings", description: "Pick open slots" },
-        { id: "publish", label: "Publish", description: "Review and go live" },
-      ];
+        { id: 'details', label: 'Listing', description: 'Title, size and rent' },
+        { id: 'verify', label: 'Verification', description: 'Name verified with eID' },
+        { id: 'viewings', label: 'Viewings', description: 'Pick open slots' },
+        { id: 'publish', label: 'Publish', description: 'Review and go live' },
+      ]
       var deploy = [
-        { id: "backup", label: "Backup", description: "Completed in 42 s" },
-        { id: "verify", label: "Verification", error: "Restore point not verified. Run the backup again." },
-        { id: "migrate", label: "Migration", description: "Apply migration 0042" },
-      ];
+        { id: 'backup', label: 'Backup', description: 'Completed in 42 s' },
+        {
+          id: 'verify',
+          label: 'Verification',
+          error: 'Restore point not verified. Run the backup again.',
+        },
+        { id: 'migrate', label: 'Migration', description: 'Apply migration 0042' },
+      ]
       function Demo() {
         var s = useState(2),
           cur = s[0],
-          setCur = s[1];
+          setCur = s[1]
         return h(
           React.Fragment,
           null,
           h(
-            "div",
+            'div',
             null,
-            h("div", { className: "ax-label" }, "Horizontal · click a completed step to go back"),
-            h(A.Stepper, { steps: setup, current: cur, onStepSelect: setCur, label: "New listing" }),
+            h('div', { className: 'ax-label' }, 'Horizontal · click a completed step to go back'),
+            h(A.Stepper, {
+              steps: setup,
+              current: cur,
+              onStepSelect: setCur,
+              label: 'New listing',
+            }),
             h(
-              "div",
-              { className: "ax-nav" },
+              'div',
+              { className: 'ax-nav' },
               h(
                 A.Button,
                 {
-                  size: "sm",
-                  variant: "secondary",
+                  size: 'sm',
+                  variant: 'secondary',
                   disabled: cur === 0,
                   onClick: function () {
-                    setCur(Math.max(0, cur - 1));
+                    setCur(Math.max(0, cur - 1))
                   },
                 },
-                "Back",
+                'Back',
               ),
               h(
                 A.Button,
                 {
-                  size: "sm",
-                  variant: "primary",
+                  size: 'sm',
+                  variant: 'primary',
                   onClick: function () {
-                    setCur(cur >= setup.length ? 0 : cur + 1);
+                    setCur(cur >= setup.length ? 0 : cur + 1)
                   },
                 },
-                cur >= setup.length ? "Start over" : "Continue",
+                cur >= setup.length ? 'Start over' : 'Continue',
               ),
             ),
           ),
           h(
-            "div",
-            { className: "ax-row" },
+            'div',
+            { className: 'ax-row' },
             h(
-              "div",
+              'div',
               null,
-              h("div", { className: "ax-label" }, "Vertical · error state"),
-              h(A.Stepper, { steps: deploy, current: 1, orientation: "vertical", label: "Migration 0042" }),
+              h('div', { className: 'ax-label' }, 'Vertical · error state'),
+              h(A.Stepper, {
+                steps: deploy,
+                current: 1,
+                orientation: 'vertical',
+                label: 'Migration 0042',
+              }),
             ),
             h(
-              "div",
+              'div',
               null,
-              h("div", { className: "ax-label" }, "Compact"),
-              h(A.Stepper, { steps: setup, current: 1, compact: true, label: "New listing" }),
+              h('div', { className: 'ax-label' }, 'Compact'),
+              h(A.Stepper, { steps: setup, current: 1, compact: true, label: 'New listing' }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

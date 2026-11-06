@@ -45,46 +45,58 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
-        var p = useState("ship");
+        var p = useState('ship')
         return h(
-          "div",
-          { className: "ax-row" },
+          'div',
+          { className: 'ax-row' },
           h(
-            "div",
-            { className: "ax-cell ax-w1" },
-            h("span", { className: "ax-label" }, "With descriptions"),
+            'div',
+            { className: 'ax-cell ax-w1' },
+            h('span', { className: 'ax-label' }, 'With descriptions'),
             h(A.RadioGroup, {
-              label: "Plan",
+              label: 'Plan',
               value: p[0],
               onValueChange: p[1],
               options: [
-                { value: "vibe", label: "Vibe", description: "$3.99/mo, one project, 2 GiB of storage." },
-                { value: "ship", label: "Ship", description: "$15.99/mo, 3 projects, 7-day restore." },
-                { value: "business", label: "Business", description: "Contact us, unlimited projects." },
+                {
+                  value: 'vibe',
+                  label: 'Vibe',
+                  description: '$3.99/mo, one project, 2 GiB of storage.',
+                },
+                {
+                  value: 'ship',
+                  label: 'Ship',
+                  description: '$15.99/mo, 3 projects, 7-day restore.',
+                },
+                {
+                  value: 'business',
+                  label: 'Business',
+                  description: 'Contact us, unlimited projects.',
+                },
               ],
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell ax-w2" },
-            h("span", { className: "ax-label" }, "Uncontrolled, one option disabled"),
+            'div',
+            { className: 'ax-cell ax-w2' },
+            h('span', { className: 'ax-label' }, 'Uncontrolled, one option disabled'),
             h(A.RadioGroup, {
-              label: "Draft length",
-              defaultValue: "medium",
+              label: 'Draft length',
+              defaultValue: 'medium',
               options: [
-                { value: "short", label: "Short" },
-                { value: "medium", label: "Medium" },
-                { value: "long", label: "Long", disabled: true },
+                { value: 'short', label: 'Short' },
+                { value: 'medium', label: 'Medium' },
+                { value: 'long', label: 'Long', disabled: true },
               ],
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

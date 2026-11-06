@@ -11,12 +11,12 @@ A designed full-screen split hero: headline and actions on the left, and on the 
 ## Usage
 
 ```js
-const { HeroRelay } = window.Iris;
+const { HeroRelay } = window.Iris
 
 h(HeroRelay, {
-  primaryAction: { label: "Ask for a quote", href: "/contact" },
-  secondaryAction: { label: "Read the docs", href: "/docs" },
-});
+  primaryAction: { label: 'Ask for a quote', href: '/contact' },
+  secondaryAction: { label: 'Read the docs', href: '/docs' },
+})
 ```
 
 ## Props

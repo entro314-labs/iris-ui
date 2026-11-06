@@ -11,10 +11,10 @@ Text that fits its container by cutting from the middle, so both its start and i
 ## Usage
 
 ```js
-const { MiddleTruncation } = window.Iris;
+const { MiddleTruncation } = window.Iris
 
-h(MiddleTruncation, { end: 4 }, "notdocs-search-spec-review-with-katerina-final.pdf");
-h(MiddleTruncation, { minEnd: 6 }, "8f4c2e91d7a35b06c1e9a42f7d830b5e61c2a9f4");
+h(MiddleTruncation, { end: 4 }, 'notdocs-search-spec-review-with-katerina-final.pdf')
+h(MiddleTruncation, { minEnd: 6 }, '8f4c2e91d7a35b06c1e9a42f7d830b5e61c2a9f4')
 ```
 
 ## Props

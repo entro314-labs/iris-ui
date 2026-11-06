@@ -11,23 +11,23 @@ A bell button with an unread badge that opens a panel of updates with read state
 ## Usage
 
 ```js
-const { NotificationCenter } = window.Iris;
+const { NotificationCenter } = window.Iris
 
 h(NotificationCenter, {
   notifications: [
     {
-      id: "n1",
-      title: "Central bank story published",
-      description: "Myrto Lekka approved the quick brief from 5 sources.",
-      time: "2m",
-      tone: "success",
+      id: 'n1',
+      title: 'Central bank story published',
+      description: 'Myrto Lekka approved the quick brief from 5 sources.',
+      time: '2m',
+      tone: 'success',
     },
-    { id: "n2", title: "2 conflicts flagged on Greek bond yields story", time: "18m", tone: "warning" },
-    { id: "n3", title: "Feeds refreshed", time: "Yesterday", read: true },
+    { id: 'n2', title: '2 conflicts flagged on Greek bond yields story', time: '18m', tone: 'warning' },
+    { id: 'n3', title: 'Feeds refreshed', time: 'Yesterday', read: true },
   ],
   onReadChange: (item, read) => api.markRead(item.id, read),
   onDismiss: (item) => api.dismiss(item.id),
-});
+})
 ```
 
 ## Props

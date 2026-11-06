@@ -56,89 +56,102 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       function Demo() {
         var w = useState(240),
           width = w[0],
-          setWidth = w[1];
+          setWidth = w[1]
         var hh = useState(160),
           height = hh[0],
-          setHeight = hh[1];
+          setHeight = hh[1]
         var x = useState(32),
           px = x[0],
-          setX = x[1];
+          setX = x[1]
         var r = useState(15),
           rot = r[0],
-          setRot = r[1];
+          setRot = r[1]
         var o = useState(80),
           op = o[0],
-          setOp = o[1];
+          setOp = o[1]
         return h(
           React.Fragment,
           null,
           group(
-            "Layer inspector, small",
+            'Layer inspector, small',
             h(
-              "div",
-              { className: "ax-panel" },
-              h("div", { className: "ax-panel-title" }, "Frame"),
+              'div',
+              { className: 'ax-panel' },
+              h('div', { className: 'ax-panel-title' }, 'Frame'),
               h(A.ScrubInput, {
-                size: "sm",
-                label: "W",
+                size: 'sm',
+                label: 'W',
                 value: width,
                 onValueChange: setWidth,
                 min: 0,
-                units: ["px", "%"],
+                units: ['px', '%'],
                 resetValue: 240,
               }),
               h(A.ScrubInput, {
-                size: "sm",
-                label: "H",
+                size: 'sm',
+                label: 'H',
                 value: height,
                 onValueChange: setHeight,
                 min: 0,
-                units: ["px", "%"],
+                units: ['px', '%'],
               }),
-              h(A.ScrubInput, { size: "sm", label: "X", value: px, onValueChange: setX }),
+              h(A.ScrubInput, { size: 'sm', label: 'X', value: px, onValueChange: setX }),
               h(A.ScrubInput, {
-                size: "sm",
-                label: "R",
+                size: 'sm',
+                label: 'R',
                 value: rot,
                 onValueChange: setRot,
                 min: 0,
                 max: 360,
                 wrap: true,
-                unit: "°",
-                units: ["°"],
+                unit: '°',
+                units: ['°'],
                 fineStep: 0.1,
                 track: false,
               }),
             ),
           ),
           group(
-            "Bounded, with a track",
+            'Bounded, with a track',
             h(
-              "div",
-              { className: "ax-col" },
-              h(A.ScrubInput, { label: "Opacity", value: op, onValueChange: setOp, min: 0, max: 100, unit: "%" }),
+              'div',
+              { className: 'ax-col' },
               h(A.ScrubInput, {
-                label: "Storage",
+                label: 'Opacity',
+                value: op,
+                onValueChange: setOp,
+                min: 0,
+                max: 100,
+                unit: '%',
+              }),
+              h(A.ScrubInput, {
+                label: 'Storage',
                 defaultValue: 4.2,
                 min: 0,
                 max: 10,
                 step: 0.1,
                 precision: 2,
-                unit: "GiB",
+                unit: 'GiB',
               }),
-              h(A.ScrubInput, { label: "Connections", defaultValue: 18, min: 0, max: 30, disabled: true }),
+              h(A.ScrubInput, {
+                label: 'Connections',
+                defaultValue: 18,
+                min: 0,
+                max: 30,
+                disabled: true,
+              }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

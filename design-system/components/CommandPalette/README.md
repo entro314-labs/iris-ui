@@ -11,23 +11,23 @@ A keyboard-driven search surface for actions and pages, with grouped results, ic
 ## Usage
 
 ```js
-const { CommandPalette } = window.Iris;
+const { CommandPalette } = window.Iris
 
 h(CommandPalette, {
   items: [
-    { id: "new-page", label: "New page", group: "Actions", shortcut: "⌘ N" },
+    { id: 'new-page', label: 'New page', group: 'Actions', shortcut: '⌘ N' },
     {
-      id: "tokens",
-      label: "Project tokens",
-      description: "Create and rotate tokens",
-      group: "Navigate",
-      keywords: ["mcp", "cli"],
+      id: 'tokens',
+      label: 'Project tokens',
+      description: 'Create and rotate tokens',
+      group: 'Navigate',
+      keywords: ['mcp', 'cli'],
     },
   ],
-  placeholder: "Search documents and commands",
+  placeholder: 'Search documents and commands',
   onSelect: (item) => run(item.id),
   autoFocus: true,
-});
+})
 ```
 
 ## Props

@@ -1,16 +1,5 @@
-"use client";
+'use client'
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
 import {
   AnimatePresence,
   animate,
@@ -20,30 +9,36 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useTransform,
-  type Variants,
-} from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+} from 'motion/react'
+import type { Variants } from 'motion/react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface SparklineProps {
-  data: number[];
-  label: string;
-  value?: string;
-  change?: string;
-  tone?: "accent" | "success" | "warning" | "danger";
-  width?: number;
-  height?: number;
+  data: number[]
+  label: string
+  value?: string
+  change?: string
+  tone?: 'accent' | 'success' | 'warning' | 'danger'
+  width?: number
+  height?: number
   /** One label per point, such as a date. It replaces the change while that point is scrubbed. */
-  labels?: string[];
+  labels?: string[]
   /** Formats a scrubbed point for the headline. Defaults to a grouped number. */
-  formatValue?: (value: number, index: number) => string;
+  formatValue?: (value: number, index: number) => string
   /** A quiet neutral fill under the line. */
-  area?: boolean;
+  area?: boolean
   /** Pointer and keyboard scrubbing through the points. */
-  interactive?: boolean;
+  interactive?: boolean
 }
 
-/** Copy that holds a number enters from the side it moved toward: a larger value rises from below, a smaller one drops from above. */
+/**
+ * Copy that holds a number enters from the side it moved toward: a larger value rises from below, a
+ * smaller one drops from above.
+ */
 const rise: Variants = {
   hidden: (direction: number) => ({
     opacity: 0,
@@ -53,7 +48,7 @@ const rise: Variants = {
   shown: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
     transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
   },
   gone: (direction: number) => ({
@@ -62,53 +57,83 @@ const rise: Variants = {
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
   }),
-};
+}
 const fade: Variants = {
-  hidden: { opacity: 0, y: 0, filter: "blur(0px)" },
-  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
-  gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } },
-};
+  hidden: { opacity: 0, y: 0, filter: 'blur(0px)' },
+  shown: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
+  gone: {
+    opacity: 0,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
+}
 const amountIn = (text: string) =>
-  Number(
-    text
-      .replace(/,/g, "")
-      .replace(/−/g, "-")
-      .match(/-?\d+(?:\.\d+)?/)?.[0] ?? NaN,
-  );
-const grouped = new Intl.NumberFormat("en-US");
+  Number(/-?\d+(?:\.\d+)?/.exec(text.replace(/,/g, '').replace(/−/g, '-'))?.[0] ?? Number.NaN)
+const grouped = new Intl.NumberFormat('en-US')
 /** The first draw: one smooth stroke, slow at both ends like a pen. */
-const draw = { duration: motionTokens.duration.considered * 1.75, ease: [...motionTokens.ease.inOut] } as const;
-const quick = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } as const;
+const draw = {
+  duration: motionTokens.duration.considered * 1.75,
+  ease: [...motionTokens.ease.inOut],
+} as const
+const quick = {
+  duration: motionTokens.duration.fast,
+  ease: [...motionTokens.ease.standard],
+} as const
 
 /** Tone colours: `text` for copy and the area wash, `stroke` for the line and the end dot. */
 const toneText = {
-  accent: "text-accent-ink",
-  success: "text-green",
-  warning: "text-orange",
-  danger: "text-red",
-} as const;
+  accent: 'text-accent-ink',
+  success: 'text-green',
+  warning: 'text-orange',
+  danger: 'text-red',
+} as const
 const toneStroke = {
-  accent: "stroke-accent",
-  success: "stroke-green",
-  warning: "stroke-orange",
-  danger: "stroke-red",
-} as const;
+  accent: 'stroke-accent',
+  success: 'stroke-green',
+  warning: 'stroke-orange',
+  danger: 'stroke-red',
+} as const
 
 /** Splits text into user-perceived characters, so a digit or letter never splits into code points. */
-const graphemes = (text: string) => Array.from(new Intl.Segmenter().segment(text), (part) => part.segment);
+const graphemes = (text: string) =>
+  Array.from(new Intl.Segmenter().segment(text), (part) => part.segment)
 
-type Chunk = { slot: string; key: string; text: string };
-/** A number keeps its unchanged digits still, keyed by place from the right. Words key on everything up to them, so only the first changed word and what follows it roll. */
+interface Chunk {
+  slot: string
+  key: string
+  text: string
+}
+/**
+ * A number keeps its unchanged digits still, keyed by place from the right. Words key on everything
+ * up to them, so only the first changed word and what follows it roll.
+ */
 function chunksOf(text: string, whole: boolean): Chunk[] {
-  if (!text) return [];
-  if (whole) return [{ slot: "all", key: text, text }];
+  if (!text) return []
+  if (whole) return [{ slot: 'all', key: text, text }]
   if (!/\p{L}/u.test(text))
-    return graphemes(text).map((char, index, all) => ({ slot: `n${all.length - index}`, key: char, text: char }));
-  const words = text.split(/(?<=\s)/);
-  return words.map((word, index) => ({ slot: `w${index}`, key: words.slice(0, index + 1).join(""), text: word }));
+    return graphemes(text).map((char, index, all) => ({
+      slot: `n${all.length - index}`,
+      key: char,
+      text: char,
+    }))
+  const words = text.split(/(?<=\s)/)
+  return words.map((word, index) => ({
+    slot: `w${index}`,
+    key: words.slice(0, index + 1).join(''),
+    text: word,
+  }))
 }
 
-/** Text that changes rolls in place, like a numeric content transition; `morph` springs the wrapper to the new width so nothing beside it jumps. */
+/**
+ * Text that changes rolls in place, like a numeric content transition; `morph` springs the wrapper
+ * to the new width so nothing beside it jumps.
+ */
 function Roll({
   text,
   direction,
@@ -116,43 +141,44 @@ function Roll({
   morph = false,
   tone,
 }: {
-  text: string;
-  direction?: number;
-  whole?: boolean;
-  morph?: boolean;
-  tone?: string;
+  text: string
+  direction?: number
+  whole?: boolean
+  morph?: boolean
+  tone?: string
 }) {
-  const reduceMotion = !!useReducedMotion();
-  const sizer = useRef<HTMLSpanElement>(null);
-  const width = useMotionValue<number | "auto">("auto");
-  const [shown, setShown] = useState({ text, direction: 1 });
-  if (shown.text !== text) setShown({ text, direction: direction ?? (amountIn(text) < amountIn(shown.text) ? -1 : 1) });
+  const reduceMotion = !!useReducedMotion()
+  const sizer = useRef<HTMLSpanElement>(null)
+  const width = useMotionValue<number | 'auto'>('auto')
+  const [shown, setShown] = useState({ text, direction: 1 })
+  if (shown.text !== text)
+    setShown({ text, direction: direction ?? (amountIn(text) < amountIn(shown.text) ? -1 : 1) })
   useEffect(() => {
-    const node = sizer.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let measured: string | null = null;
+    const node = sizer.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    let measured: string | null = null
     // Layout size, not the transformed rect, so a scaling parent never leaves the text clipped. Only a new text springs; font loads jump.
     const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const next = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
+      if (!entry) return
+      const next = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth
       if (measured !== null && measured !== node.textContent && !reduceMotion)
-        animate(width, next, motionTokens.spring.morph);
-      else width.jump(next);
-      measured = node.textContent;
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [morph, reduceMotion, width]);
-  const numeric = !whole && !/\p{L}/u.test(text);
-  const variants = reduceMotion ? fade : rise;
-  const anchor = numeric ? "right" : "left";
+        animate(width, next, motionTokens.spring.morph)
+      else width.jump(next)
+      measured = node.textContent
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [morph, reduceMotion, width])
+  const numeric = !whole && !/\p{L}/u.test(text)
+  const variants = reduceMotion ? fade : rise
+  const anchor = numeric ? 'right' : 'left'
   const piece = cn(
-    "relative inline-block whitespace-pre",
-    whole && "max-w-full overflow-hidden text-ellipsis align-top",
-  );
+    'relative inline-block whitespace-pre',
+    whole && 'max-w-full overflow-hidden align-top text-ellipsis',
+  )
   return (
     <motion.span
-      className="relative inline-flex max-w-full overflow-x-clip whitespace-pre align-top data-end:justify-end"
+      className="relative inline-flex max-w-full overflow-x-clip align-top whitespace-pre data-end:justify-end"
       data-end={numeric || undefined}
       data-whole={whole || undefined}
       style={morph ? { width } : undefined}
@@ -179,9 +205,14 @@ function Roll({
               animate="shown"
               exit="gone"
             >
-              <AnimatePresence mode="popLayout" initial={false} custom={shown.direction} anchorX={anchor}>
+              <AnimatePresence
+                mode="popLayout"
+                initial={false}
+                custom={shown.direction}
+                anchorX={anchor}
+              >
                 <motion.span
-                  key={`${tone ?? ""}${chunk.key}`}
+                  key={`${tone ?? ''}${chunk.key}`}
                   className={cn(piece, tone)}
                   custom={shown.direction}
                   variants={variants}
@@ -197,23 +228,26 @@ function Roll({
         </AnimatePresence>
       </span>
     </motion.span>
-  );
+  )
 }
 
-type Point = [number, number];
+type Point = [number, number]
 /** Space kept above the highest and below the lowest point, and half the line width. */
 const inset = 5,
-  cap = 1.25;
-const grid = Array.from({ length: 161 }, (_, index) => index / 160);
+  cap = 1.25
+const grid = Array.from({ length: 161 }, (_, index) => index / 160)
 
-/** A smooth line through every point, sampled densely in unit space (x and y both 0 to 1, y up). Monotone cubic tangents keep it from swinging past the data. */
+/**
+ * A smooth line through every point, sampled densely in unit space (x and y both 0 to 1, y up).
+ * Monotone cubic tangents keep it from swinging past the data.
+ */
 function curveFor(data: number[]): Point[] {
   const min = Math.min(...data),
-    span = Math.max(...data) - min;
-  const ys = data.map((value) => (span ? (value - min) / span : 0.5));
+    span = Math.max(...data) - min
+  const ys = data.map((value) => (span ? (value - min) / span : 0.5))
   const last = ys.length - 1,
-    step = 1 / last;
-  const slopes = ys.slice(1).map((y, index) => (y - ys[index]) / step);
+    step = 1 / last
+  const slopes = ys.slice(1).map((y, index) => (y - ys[index]) / step)
   const tangents = ys.map((_, index) =>
     index === 0 || index === last
       ? slopes[0]
@@ -223,73 +257,81 @@ function curveFor(data: number[]): Point[] {
             Math.abs(slopes[index]),
             Math.abs(slopes[index - 1] + slopes[index]) / 4,
           ) || 0,
-  );
+  )
   if (last > 1) {
-    tangents[0] = (3 * slopes[0] - tangents[1]) / 2;
-    tangents[last] = (3 * slopes[last - 1] - tangents[last - 1]) / 2;
+    tangents[0] = (3 * slopes[0] - tangents[1]) / 2
+    tangents[last] = (3 * slopes[last - 1] - tangents[last - 1]) / 2
   }
-  const samples = Math.max(1, Math.min(16, Math.round(128 / last)));
-  const points: Point[] = [];
+  const samples = Math.max(1, Math.min(16, Math.round(128 / last)))
+  const points: Point[] = []
   for (let index = 0; index < last; index++)
     for (let sample = 0; sample < samples; sample++) {
       const t = sample / samples,
         t2 = t * t,
-        t3 = t2 * t;
+        t3 = t2 * t
       const y =
         (2 * t3 - 3 * t2 + 1) * ys[index] +
         (t3 - 2 * t2 + t) * step * tangents[index] +
         (3 * t2 - 2 * t3) * ys[index + 1] +
-        (t3 - t2) * step * tangents[index + 1];
-      points.push([(index + t) * step, Math.min(1, Math.max(0, y))]);
+        (t3 - t2) * step * tangents[index + 1]
+      points.push([(index + t) * step, Math.min(1, Math.max(0, y))])
     }
-  points.push([1, ys[last]]);
-  return points;
+  points.push([1, ys[last]])
+  return points
 }
 
 /** Height of the sampled line at x, straight between samples. */
 function heightAt(shape: Point[], x: number) {
   let low = 0,
-    high = shape.length - 1;
-  if (x <= shape[low][0]) return shape[low][1];
-  if (x >= shape[high][0]) return shape[high][1];
+    high = shape.length - 1
+  if (x <= shape[low][0]) return shape[low][1]
+  if (x >= shape[high][0]) return shape[high][1]
   while (high - low > 1) {
-    const middle = (low + high) >> 1;
-    if (shape[middle][0] < x) low = middle;
-    else high = middle;
+    const middle = (low + high) >> 1
+    if (shape[middle][0] < x) low = middle
+    else high = middle
   }
   const [x0, y0] = shape[low],
-    [x1, y1] = shape[high];
-  return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+    [x1, y1] = shape[high]
+  return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
 }
 
-/** Every drawn string for one frame, in the chart's own pixels so strokes and dots stay round at any width. */
+/**
+ * Every drawn string for one frame, in the chart's own pixels so strokes and dots stay round at any
+ * width.
+ */
 function geometryOf(shape: Point[], w: number, h: number, at: number) {
-  const toY = (y: number) => inset + (1 - y) * (h - inset * 2);
-  const points = shape.map(([x, y]): Point => [x * w, toY(y)]);
-  const pairs = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`);
+  const toY = (y: number) => inset + (1 - y) * (h - inset * 2)
+  const points = shape.map(([x, y]): Point => [x * w, toY(y)])
+  const pairs = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
   const cx = at * w,
-    cy = toY(heightAt(shape, at));
+    cy = toY(heightAt(shape, at))
   return {
     points,
-    line: pairs.join(" "),
-    trail: `M${pairs.join("L")}`,
-    fill: `M${pairs.join("L")}L${w},${h}L0,${h}Z`,
+    line: pairs.join(' '),
+    trail: `M${pairs.join('L')}`,
+    fill: `M${pairs.join('L')}L${w},${h}L0,${h}Z`,
     dot: `${cx},${cy} ${cx},${cy}`,
     cx,
-  };
+  }
 }
 
-/** Where the pen is along the line once `progress` of its length is drawn, so the fill follows the tip. */
+/**
+ * Where the pen is along the line once `progress` of its length is drawn, so the fill follows the
+ * tip.
+ */
 function tipAt(points: Point[], progress: number) {
-  const steps = points.slice(1).map(([x, y], index) => Math.hypot(x - points[index][0], y - points[index][1]));
-  let left = progress * steps.reduce((sum, step) => sum + step, 0);
+  const steps = points
+    .slice(1)
+    .map(([x, y], index) => Math.hypot(x - points[index][0], y - points[index][1]))
+  let left = progress * steps.reduce((sum, step) => sum + step, 0)
   for (let index = 0; index < steps.length; index++) {
     const step = steps[index],
-      from = points[index][0];
-    if (left <= step) return from + (points[index + 1][0] - from) * (step ? left / step : 1);
-    left -= step;
+      from = points[index][0]
+    if (left <= step) return from + (points[index + 1][0] - from) * (step ? left / step : 1)
+    left -= step
   }
-  return points[points.length - 1][0];
+  return points[points.length - 1][0]
 }
 
 export function Sparkline({
@@ -297,7 +339,7 @@ export function Sparkline({
   label,
   value,
   change,
-  tone = "accent",
+  tone = 'accent',
   width = 160,
   height = 52,
   labels,
@@ -305,145 +347,154 @@ export function Sparkline({
   area = true,
   interactive = true,
 }: SparklineProps) {
-  const safeData = data.length > 1 ? data : [data[0] ?? 0, data[0] ?? 0];
-  const last = safeData.length - 1;
-  const key = safeData.join(",");
-  const target = useMemo(() => curveFor(key.split(",").map(Number)), [key]);
-  const description = `${label}: ${value ?? safeData[last]}. ${change ?? ""}`.trim();
-  const uid = `sparkline${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const ref = useRef<HTMLElement>(null);
-  const plot = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-  const reduceMotion = !!useReducedMotion();
-  const [box, setBox] = useState({ w: width, h: height });
-  const [active, setActive] = useState<number | null>(null);
-  const [landed, setLanded] = useState(false);
-  const index = active === null ? null : Math.min(active, last);
-  const [moved, setMoved] = useState({ index, direction: 1 });
+  const safeData = data.length > 1 ? data : [data[0] ?? 0, data[0] ?? 0]
+  const last = safeData.length - 1
+  const key = safeData.join(',')
+  const target = useMemo(() => curveFor(key.split(',').map(Number)), [key])
+  const description = `${label}: ${value ?? safeData[last]}. ${change ?? ''}`.trim()
+  const uid = `sparkline${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const ref = useRef<HTMLElement>(null)
+  const plot = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const reduceMotion = !!useReducedMotion()
+  const [box, setBox] = useState({ w: width, h: height })
+  const [active, setActive] = useState<number | null>(null)
+  const [landed, setLanded] = useState(false)
+  const index = active === null ? null : Math.min(active, last)
+  const [moved, setMoved] = useState({ index, direction: 1 })
   if (moved.index !== index)
-    setMoved({ index, direction: index === null || moved.index === null ? 1 : Math.sign(index - moved.index) || 1 });
+    setMoved({
+      index,
+      direction: index === null || moved.index === null ? 1 : Math.sign(index - moved.index) || 1,
+    })
 
-  const [first] = useState(() => geometryOf(target, width, height, 1));
-  const shape = useRef(target);
-  const size = useRef(box);
+  const [first] = useState(() => geometryOf(target, width, height, 1))
+  const shape = useRef(target)
+  const size = useRef(box)
   const drawn = useMotionValue(0),
-    cursor = useMotionValue(1);
+    cursor = useMotionValue(1)
   const line = useMotionValue(first.line),
     trail = useMotionValue(first.trail),
     fill = useMotionValue(first.fill),
-    dot = useMotionValue(first.dot);
+    dot = useMotionValue(first.dot)
   const cursorX = useMotionValue(first.cx),
     lit = useMotionValue(first.cx + cap + 16),
     dim = useMotionValue(first.cx + cap),
-    reveal = useMotionValue(0);
-  const lineOpacity = useTransform(drawn, (progress) => (progress > 0.001 ? 1 : 0));
+    reveal = useMotionValue(0)
+  const lineOpacity = useTransform(drawn, (progress) => (progress > 0.001 ? 1 : 0))
 
   // One writer for every drawn attribute: the morphing shape, the cursor, the pen and the measured size all repaint through here.
   const paint = useCallback(() => {
     const { w, h } = size.current,
-      progress = drawn.get();
-    const next = geometryOf(shape.current, w, h, cursor.get());
-    line.set(next.line);
-    trail.set(next.trail);
-    fill.set(next.fill);
-    dot.set(next.dot);
-    cursorX.set(next.cx);
-    lit.set(next.cx + cap + 16);
-    dim.set(next.cx + cap);
-    reveal.set(progress >= 1 ? w + 32 : tipAt(next.points, progress) + 16);
-  }, [cursor, cursorX, dim, dot, drawn, fill, line, lit, reveal, trail]);
-  useMotionValueEvent(cursor, "change", paint);
-  useMotionValueEvent(drawn, "change", paint);
+      progress = drawn.get()
+    const next = geometryOf(shape.current, w, h, cursor.get())
+    line.set(next.line)
+    trail.set(next.trail)
+    fill.set(next.fill)
+    dot.set(next.dot)
+    cursorX.set(next.cx)
+    lit.set(next.cx + cap + 16)
+    dim.set(next.cx + cap)
+    reveal.set(progress >= 1 ? w + 32 : tipAt(next.points, progress) + 16)
+  }, [cursor, cursorX, dim, dot, drawn, fill, line, lit, reveal, trail])
+  useMotionValueEvent(cursor, 'change', paint)
+  useMotionValueEvent(drawn, 'change', paint)
 
   // The chart draws in its own pixels: measure the width, keep the height in proportion.
   useLayoutEffect(() => {
-    const node = plot.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
+    const node = plot.current
+    if (!node || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => {
-      const w = node.clientWidth;
-      if (w) setBox((current) => (Math.abs(current.w - w) < 0.5 ? current : { w, h: (w * height) / width }));
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [height, width]);
+      const w = node.clientWidth
+      if (w)
+        setBox((current) =>
+          Math.abs(current.w - w) < 0.5 ? current : { w, h: (w * height) / width },
+        )
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [height, width])
   useLayoutEffect(() => {
-    size.current = box;
-    paint();
-  }, [box, paint]);
+    size.current = box
+    paint()
+  }, [box, paint])
 
   // The line draws left to right once it is seen, the fill follows the pen, then the end dot lands.
   useEffect(() => {
     // Reduced motion shows the finished line at once; the dot lands a frame later, after hydration has matched the server.
     if (reduceMotion) {
-      drawn.jump(1);
-      const frame = requestAnimationFrame(() => setLanded(true));
-      return () => cancelAnimationFrame(frame);
+      drawn.jump(1)
+      const frame = requestAnimationFrame(() => setLanded(true))
+      return () => cancelAnimationFrame(frame)
     }
-    if (!inView) return;
-    const controls = animate(drawn, 1, { ...draw, onComplete: () => setLanded(true) });
-    return () => controls.stop();
-  }, [drawn, inView, reduceMotion]);
+    if (!inView) return
+    const controls = animate(drawn, 1, { ...draw, onComplete: () => setLanded(true) })
+    return () => controls.stop()
+  }, [drawn, inView, reduceMotion])
 
   // New data morphs the line from the shape on screen, sampled on shared x positions so a series that gains or loses points still flows.
   useEffect(() => {
-    const from = shape.current;
-    if (from === target) return;
+    const from = shape.current
+    if (from === target) return
     if (reduceMotion) {
-      shape.current = target;
-      paint();
-      return;
+      shape.current = target
+      paint()
+      return
     }
-    const xs = [...new Set([...grid, ...target.map(([x]) => x)])].toSorted((a, b) => a - b);
+    const xs = [...new Set([...grid, ...target.map(([x]) => x)])].toSorted((a, b) => a - b)
     const start = xs.map((x) => heightAt(from, x)),
-      goal = xs.map((x) => heightAt(target, x));
+      goal = xs.map((x) => heightAt(target, x))
     const controls = animate(0, 1, {
       ...motionTokens.spring.smooth,
       onUpdate: (progress) => {
-        shape.current = xs.map((x, at): Point => [x, start[at] + (goal[at] - start[at]) * progress]);
-        paint();
+        shape.current = xs.map((x, at): Point => [x, start[at] + (goal[at] - start[at]) * progress])
+        paint()
       },
       onComplete: () => {
-        shape.current = target;
-        paint();
+        shape.current = target
+        paint()
       },
-    });
-    return () => controls.stop();
-  }, [paint, reduceMotion, target]);
+    })
+    return () => controls.stop()
+  }, [paint, reduceMotion, target])
 
   // The cursor springs to the scrubbed point and rides the line between points; leaving sends it home to the latest value.
   useEffect(() => {
-    const to = index === null ? 1 : index / last;
+    const to = index === null ? 1 : index / last
     if (reduceMotion) {
-      cursor.jump(to);
-      return;
+      cursor.jump(to)
+      return
     }
-    const controls = animate(cursor, to, motionTokens.spring.snappy);
-    return () => controls.stop();
-  }, [cursor, index, last, reduceMotion]);
+    const controls = animate(cursor, to, motionTokens.spring.snappy)
+    return () => controls.stop()
+  }, [cursor, index, last, reduceMotion])
 
-  const scrubbing = index !== null;
-  const format = (at: number) => (formatValue ? formatValue(safeData[at], at) : grouped.format(safeData[at]));
+  const scrubbing = index !== null
+  const format = (at: number) =>
+    formatValue ? formatValue(safeData[at], at) : grouped.format(safeData[at])
   const point = format(index ?? last),
-    when = labels?.[index ?? last];
-  const headline = value === undefined ? undefined : scrubbing ? point : value;
+    when = labels?.[index ?? last]
+  const headline = value === undefined ? undefined : scrubbing ? point : value
   const aside =
     index === null
-      ? (change ?? "")
+      ? (change ?? '')
       : value === undefined
-        ? [point, when].filter(Boolean).join(" · ")
-        : (when ?? `${index + 1} of ${last + 1}`);
+        ? [point, when].filter(Boolean).join(' · ')
+        : (when ?? `${index + 1} of ${last + 1}`)
   const pointAt = (clientX: number) => {
-    const rect = plot.current?.getBoundingClientRect();
-    return rect?.width ? Math.max(0, Math.min(last, Math.round(((clientX - rect.left) / rect.width) * last))) : last;
-  };
+    const rect = plot.current?.getBoundingClientRect()
+    return rect?.width
+      ? Math.max(0, Math.min(last, Math.round(((clientX - rect.left) / rect.width) * last)))
+      : last
+  }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape" && scrubbing) {
-      event.preventDefault();
-      setActive(null);
-      return;
+    if (event.key === 'Escape' && scrubbing) {
+      event.preventDefault()
+      setActive(null)
+      return
     }
     const from = index ?? last,
-      page = Math.max(1, Math.round((last + 1) / 6));
+      page = Math.max(1, Math.round((last + 1) / 6))
     const next = (
       {
         ArrowLeft: from - 1,
@@ -455,33 +506,33 @@ export function Sparkline({
         Home: 0,
         End: last,
       } as Record<string, number>
-    )[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    setActive(Math.max(0, Math.min(last, next)));
-  };
+    )[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    setActive(Math.max(0, Math.min(last, next)))
+  }
   const scrub = interactive
     ? {
-        role: "slider",
+        role: 'slider',
         tabIndex: 0,
-        "aria-label": `${label}, explore values`,
-        "aria-valuemin": 1,
-        "aria-valuemax": last + 1,
-        "aria-valuenow": (index ?? last) + 1,
-        "aria-valuetext": `${when ?? (index === null ? "Latest" : `Point ${index + 1} of ${last + 1}`)}: ${point}`,
+        'aria-label': `${label}, explore values`,
+        'aria-valuemin': 1,
+        'aria-valuemax': last + 1,
+        'aria-valuenow': (index ?? last) + 1,
+        'aria-valuetext': `${when ?? (index === null ? 'Latest' : `Point ${index + 1} of ${last + 1}`)}: ${point}`,
         onPointerDown: (event: PointerEvent<HTMLDivElement>) => setActive(pointAt(event.clientX)),
         onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
-          if (event.pointerType === "mouse" || event.buttons) setActive(pointAt(event.clientX));
+          if (event.pointerType === 'mouse' || event.buttons) setActive(pointAt(event.clientX))
         },
         onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
-          if (event.pointerType !== "mouse") setActive(null);
+          if (event.pointerType !== 'mouse') setActive(null)
         },
         onPointerLeave: () => setActive(null),
         onPointerCancel: () => setActive(null),
         onBlur: () => setActive(null),
         onKeyDown,
       }
-    : {};
+    : {}
   return (
     <figure ref={ref} className="m-0 grid min-w-0 gap-3 text-ink" aria-label={description}>
       <figcaption className="flex min-w-0 items-baseline gap-2 text-(length:--text-sm) text-ink-2">
@@ -496,14 +547,14 @@ export function Sparkline({
         {/* The scrubbed date is context, not a change, so it stays neutral whatever the tone. */}
         <small
           className={cn(
-            "flex-none text-(length:--text-xs) font-medium tabular-nums transition-[color] duration-standard ease-standard motion-reduce:transition-none",
+            'flex-none text-(length:--text-xs) font-medium tabular-nums transition-[color] duration-standard ease-standard motion-reduce:transition-none',
             toneText[tone],
           )}
         >
           <Roll
             text={aside}
             direction={scrubbing ? moved.direction : undefined}
-            tone={scrubbing ? "text-ink-2" : undefined}
+            tone={scrubbing ? 'text-ink-2' : undefined}
             morph
           />
         </small>
@@ -535,12 +586,21 @@ export function Sparkline({
           {/* The area under the line carries a faint wash of the line tone. */}
           {area && (
             <motion.path
-              className={cn("fill-[color-mix(in_oklab,currentColor_9%,transparent)] stroke-none", toneText[tone])}
+              className={cn(
+                'fill-[color-mix(in_oklab,currentColor_9%,transparent)] stroke-none',
+                toneText[tone],
+              )}
               d={fill}
               clipPath={`url(#${uid}-fill)`}
             />
           )}
-          <line className="stroke-line [stroke-width:1]" x1="0" y1={box.h - 0.5} x2={box.w} y2={box.h - 0.5} />
+          <line
+            className="stroke-line [stroke-width:1]"
+            x1="0"
+            y1={box.h - 0.5}
+            x2={box.w}
+            y2={box.h - 0.5}
+          />
           {/* While scrubbing, the stretch after the cursor dims, as if the later points have not happened yet. */}
           <motion.path
             className="fill-none stroke-line-strong [stroke-width:2.5] [stroke-linecap:round] [stroke-linejoin:round]"
@@ -552,7 +612,7 @@ export function Sparkline({
           />
           <motion.polyline
             className={cn(
-              "fill-none [stroke-width:2.5] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke] duration-standard ease-standard motion-reduce:transition-none",
+              'fill-none [stroke-width:2.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
               toneStroke[tone],
             )}
             points={line}
@@ -572,20 +632,24 @@ export function Sparkline({
           {/* A zero-length round-capped stroke is a true circle, and it takes the line's colour. It rests on the latest point and becomes the scrub handle. */}
           <motion.polyline
             className={cn(
-              "transition-[stroke] duration-standard ease-standard motion-reduce:transition-none",
+              'transition-[stroke] duration-standard ease-standard motion-reduce:transition-none',
               toneStroke[tone],
             )}
             points={dot}
             initial={false}
             animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? (scrubbing ? 10 : 7) : 0 }}
-            transition={reduceMotion ? { duration: 0 } : { opacity: quick, strokeWidth: motionTokens.spring.snappy }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { opacity: quick, strokeWidth: motionTokens.spring.snappy }
+            }
             fill="none"
             strokeLinecap="round"
           />
         </svg>
       </div>
     </figure>
-  );
+  )
 }
 
-export default Sparkline;
+export default Sparkline

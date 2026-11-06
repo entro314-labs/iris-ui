@@ -1,56 +1,69 @@
-"use client";
+'use client'
 
-import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
-import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import type { InputHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
+import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import type {
+  InputHTMLAttributes,
+  KeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
+} from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface ComboboxOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  keywords?: string[];
+  value: string
+  label: string
+  disabled?: boolean
+  keywords?: string[]
 }
 
 export interface ComboboxProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
-  "value" | "defaultValue" | "onChange" | "placeholder"
+  'value' | 'defaultValue' | 'onChange' | 'placeholder'
 > {
-  label: string;
-  options: ComboboxOption[];
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  description?: string;
-  placeholder?: string;
-  emptyMessage?: string;
+  label: string
+  options: ComboboxOption[]
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  description?: string
+  placeholder?: string
+  emptyMessage?: string
   /**
-   * Offers a "Create" row when the typed text matches no option's label. It receives the trimmed text; return the new
-   * option's value to select it (after adding it to `options`), or nothing to leave the selection as it is.
+   * Offers a "Create" row when the typed text matches no option's label. It receives the trimmed
+   * text; return the new option's value to select it (after adding it to `options`), or nothing to
+   * leave the selection as it is.
    */
-  onCreate?: (query: string) => string | void;
+  onCreate?: (query: string) => string | void
   /** The create row's text. */
-  createLabel?: (query: string) => string;
-  className?: string;
+  createLabel?: (query: string) => string
+  className?: string
 }
 
 /* Arrow keys move the highlight often, so it changes almost instantly. */
 const optionClass =
-  "flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
+  'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate'
 
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */
-function AutoHeight({ children, reduceMotion }: { children: ReactNode; reduceMotion: boolean | null }) {
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | "auto">("auto");
+function AutoHeight({
+  children,
+  reduceMotion,
+}: {
+  children: ReactNode
+  reduceMotion: boolean | null
+}) {
+  const innerRef = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
   useEffect(() => {
-    const inner = innerRef.current;
-    if (!inner) return;
-    const observer = new ResizeObserver(() => setHeight(inner.offsetHeight));
-    observer.observe(inner);
-    return () => observer.disconnect();
-  }, []);
+    const inner = innerRef.current
+    if (!inner) return
+    const observer = new ResizeObserver(() => setHeight(inner.offsetHeight))
+    observer.observe(inner)
+    return () => observer.disconnect()
+  }, [])
   return (
     <motion.div
       className="overflow-hidden"
@@ -60,21 +73,24 @@ function AutoHeight({ children, reduceMotion }: { children: ReactNode; reduceMot
     >
       <div ref={innerRef}>{children}</div>
     </motion.div>
-  );
+  )
 }
+
+const DEFAULT_CREATE_LABEL: NonNullable<ComboboxProps['createLabel']> = (text: string) =>
+  `Create “${text}”`
 
 export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
   {
     label,
     options,
     value: controlledValue,
-    defaultValue = "",
+    defaultValue = '',
     onValueChange,
     description,
-    placeholder = "Search or select…",
-    emptyMessage = "No matches found",
+    placeholder = 'Search or select…',
+    emptyMessage = 'No matches found',
     onCreate,
-    createLabel = (text: string) => `Create “${text}”`,
+    createLabel = DEFAULT_CREATE_LABEL,
     id,
     className,
     disabled,
@@ -83,171 +99,181 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   },
   forwardedRef,
 ) {
-  const generatedId = useId();
-  const controlId = id ?? generatedId;
-  const listboxId = `${controlId}-listbox`;
-  const hintId = description ? `${controlId}-description` : undefined;
-  const rootRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const createRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const selectedValue = controlledValue ?? uncontrolledValue;
-  const selectedOption = options.find((option) => option.value === selectedValue);
+  const generatedId = useId()
+  const controlId = id ?? generatedId
+  const listboxId = `${controlId}-listbox`
+  const hintId = description ? `${controlId}-description` : undefined
+  const rootRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const optionRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const createRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const selectedValue = controlledValue ?? uncontrolledValue
+  const selectedOption = options.find((option) => option.value === selectedValue)
 
-  useImperativeHandle(forwardedRef, () => inputRef.current as HTMLInputElement);
+  useImperativeHandle(forwardedRef, () => inputRef.current!)
 
   // A chosen label settles into the field: it rises in from below with a soft blur. Clearing fades the
   // placeholder in instead of snapping from the old label.
-  const settledValue = useRef(selectedValue);
+  const settledValue = useRef(selectedValue)
   useEffect(() => {
-    if (settledValue.current === selectedValue) return;
-    settledValue.current = selectedValue;
-    const input = inputRef.current;
-    if (!input || reduceMotion || (selectedValue && open)) return;
+    if (settledValue.current === selectedValue) return
+    settledValue.current = selectedValue
+    const input = inputRef.current
+    if (!input || reduceMotion || (selectedValue && open)) return
     const controls = selectedValue
       ? animate(
           input,
-          { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] },
+          {
+            opacity: [0, 1],
+            y: ['0.35em', '0em'],
+            filter: [`blur(${motionTokens.blur.soft}px)`, 'blur(0px)'],
+          },
           { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
         )
       : animate(
           input,
           { opacity: [0, 1] },
           { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
-        );
-    return () => controls.complete();
-  }, [selectedValue, reduceMotion, open]);
+        )
+    return () => controls.complete()
+  }, [selectedValue, reduceMotion, open])
 
   const filteredOptions = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    if (!normalizedQuery) return options;
+    const normalizedQuery = query.trim().toLocaleLowerCase()
+    if (!normalizedQuery) return options
     return options.filter((option) =>
-      [option.label, ...(option.keywords ?? [])].some((term) => term.toLocaleLowerCase().includes(normalizedQuery)),
-    );
-  }, [options, query]);
+      [option.label, ...(option.keywords ?? [])].some((term) =>
+        term.toLocaleLowerCase().includes(normalizedQuery),
+      ),
+    )
+  }, [options, query])
 
   // The create row sits after the matches, at index filteredOptions.length, and moves with the arrow keys like them.
-  const typed = query.trim();
+  const typed = query.trim()
   const canCreate =
     Boolean(onCreate) &&
-    typed !== "" &&
-    !options.some((option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase());
-  const createIndex = canCreate ? filteredOptions.length : -1;
+    typed !== '' &&
+    !options.some((option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase())
+  const createIndex = canCreate ? filteredOptions.length : -1
   const enabledIndices = filteredOptions.reduce<number[]>((indices, option, index) => {
-    if (!option.disabled) indices.push(index);
-    return indices;
-  }, []);
-  if (canCreate) enabledIndices.push(createIndex);
+    if (!option.disabled) indices.push(index)
+    return indices
+  }, [])
+  if (canCreate) enabledIndices.push(createIndex)
 
   useEffect(() => {
-    if (!open) return;
-    const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
+    if (!open) return
+    const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined
     const option = activeOption
       ? optionRefs.current[activeOption.value]
       : activeIndex === createIndex
         ? createRef.current
-        : null;
-    const listbox = option?.parentElement;
+        : null
+    const listbox = option?.parentElement
     if (option && listbox) {
-      const top = option.offsetTop;
-      const bottom = top + option.offsetHeight;
-      if (top < listbox.scrollTop) listbox.scrollTop = top;
-      else if (bottom > listbox.scrollTop + listbox.clientHeight) listbox.scrollTop = bottom - listbox.clientHeight;
+      const top = option.offsetTop
+      const bottom = top + option.offsetHeight
+      if (top < listbox.scrollTop) listbox.scrollTop = top
+      else if (bottom > listbox.scrollTop + listbox.clientHeight)
+        listbox.scrollTop = bottom - listbox.clientHeight
     }
-  }, [activeIndex, filteredOptions, open, createIndex]);
+  }, [activeIndex, filteredOptions, open, createIndex])
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
+        setOpen(false)
+        setQuery('')
       }
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, []);
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [])
 
   const choose = (option: ComboboxOption) => {
-    if (option.disabled) return;
-    setUncontrolledValue(option.value);
-    onValueChange?.(option.value);
-    setQuery("");
-    setOpen(false);
-    inputRef.current?.focus();
-  };
+    if (option.disabled) return
+    setUncontrolledValue(option.value)
+    onValueChange?.(option.value)
+    setQuery('')
+    setOpen(false)
+    inputRef.current?.focus()
+  }
 
   const create = () => {
-    if (!onCreate || !typed) return;
-    const created = onCreate(typed);
-    if (typeof created === "string") {
-      setUncontrolledValue(created);
-      onValueChange?.(created);
+    if (!onCreate || !typed) return
+    const created = onCreate(typed)
+    if (typeof created === 'string') {
+      setUncontrolledValue(created)
+      onValueChange?.(created)
     }
-    setQuery("");
-    setOpen(false);
-    inputRef.current?.focus();
-  };
+    setQuery('')
+    setOpen(false)
+    inputRef.current?.focus()
+  }
 
   const clear = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    setUncontrolledValue("");
-    onValueChange?.("");
-    setQuery("");
-    setOpen(true);
-    inputRef.current?.focus();
-  };
+    event.preventDefault()
+    setUncontrolledValue('')
+    onValueChange?.('')
+    setQuery('')
+    setOpen(true)
+    inputRef.current?.focus()
+  }
 
   const openMenu = () => {
-    if (disabled) return;
-    setOpen(true);
-    setQuery("");
-    setActiveIndex(-1);
-  };
+    if (disabled) return
+    setOpen(true)
+    setQuery('')
+    setActiveIndex(-1)
+  }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
+    if (disabled) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
       if (!open) {
-        openMenu();
-        return;
+        openMenu()
+        return
       }
-      if (!enabledIndices.length) return;
-      const currentPosition = enabledIndices.indexOf(activeIndex);
+      if (!enabledIndices.length) return
+      const currentPosition = enabledIndices.indexOf(activeIndex)
       const nextPosition =
-        event.key === "ArrowDown"
+        event.key === 'ArrowDown'
           ? (currentPosition + 1) % enabledIndices.length
-          : (currentPosition - 1 + enabledIndices.length) % enabledIndices.length;
-      setActiveIndex(enabledIndices[nextPosition]);
-      return;
+          : (currentPosition - 1 + enabledIndices.length) % enabledIndices.length
+      setActiveIndex(enabledIndices[nextPosition])
+      return
     }
-    if (event.key === "Enter" && open && activeIndex >= 0) {
-      event.preventDefault();
-      if (activeIndex === createIndex) return create();
-      const option = filteredOptions[activeIndex];
-      if (option) choose(option);
-      return;
+    if (event.key === 'Enter' && open && activeIndex >= 0) {
+      event.preventDefault()
+      if (activeIndex === createIndex) {
+        create()
+        return
+      }
+      const option = filteredOptions[activeIndex]
+      if (option) choose(option)
+      return
     }
-    if (event.key === "Escape" && open) {
-      event.preventDefault();
-      setOpen(false);
-      setQuery("");
-      return;
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      setOpen(false)
+      setQuery('')
+      return
     }
-  };
+  }
 
-  const inputValue = open ? query : (selectedOption?.label ?? "");
-  const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
+  const inputValue = open ? query : (selectedOption?.label ?? '')
+  const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined
   const activeId = activeOption
     ? `${controlId}-option-${activeOption.value}`
     : activeIndex === createIndex && canCreate
       ? `${controlId}-create`
-      : undefined;
+      : undefined
 
   return (
     <div ref={rootRef} className="relative grid min-w-0 gap-2">
@@ -257,14 +283,19 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       {/* Open keeps the strong border and fill over the focus border, as long as the menu shows. */}
       <div
         className={cn(
-          "relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)] motion-reduce:transition-none",
-          open ? "border-line-strong bg-hover" : "focus-within:border-accent",
-          !disabled && "hover:border-line-strong hover:bg-hover",
-          disabled && "cursor-not-allowed opacity-50",
+          'relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)] motion-reduce:transition-none',
+          open ? 'border-line-strong bg-hover' : 'focus-within:border-accent',
+          !disabled && 'hover:border-line-strong hover:bg-hover',
+          disabled && 'cursor-not-allowed opacity-50',
           className,
         )}
       >
-        <Search className="flex-[0_0_auto] text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Search
+          className="flex-[0_0_auto] text-ink-3"
+          size={16}
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         <input
           {...inputProps}
           ref={inputRef}
@@ -282,14 +313,14 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           aria-autocomplete="list"
           aria-activedescendant={open ? activeId : undefined}
           onFocus={(event) => {
-            onFocus?.(event);
-            openMenu();
+            onFocus?.(event)
+            openMenu()
           }}
           onClick={openMenu}
           onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-            setActiveIndex(-1);
+            setQuery(event.target.value)
+            setOpen(true)
+            setActiveIndex(-1)
           }}
           onKeyDown={handleKeyDown}
         />
@@ -309,19 +340,30 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
               animate={{
                 opacity: 1,
                 scale: 1,
-                filter: "blur(0px)",
+                filter: 'blur(0px)',
                 transition: reduceMotion
                   ? { duration: motionTokens.duration.instant }
-                  : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } },
+                  : {
+                      ...motionTokens.spring.snappy,
+                      opacity: { duration: motionTokens.duration.fast },
+                    },
               }}
               exit={{
                 opacity: 0,
-                ...(reduceMotion ? {} : { scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }),
-                transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                ...(reduceMotion
+                  ? {}
+                  : { scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }),
+                transition: {
+                  duration: motionTokens.duration.instant,
+                  ease: [...motionTokens.ease.standard],
+                },
               }}
               whileTap={{
                 scale: reduceMotion ? 1 : 0.96,
-                transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                transition: {
+                  duration: motionTokens.duration.instant,
+                  ease: [...motionTokens.ease.standard],
+                },
               }}
             >
               <X size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -330,8 +372,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         </AnimatePresence>
         <ChevronDown
           className={cn(
-            "flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none",
-            open && "rotate-180",
+            'flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none',
+            open && 'rotate-180',
           )}
           size={16}
           strokeWidth={1.75}
@@ -356,13 +398,19 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                 ? { duration: motionTokens.duration.instant }
                 : {
                     ...motionTokens.spring.snappy,
-                    opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+                    opacity: {
+                      duration: motionTokens.duration.fast,
+                      ease: [...motionTokens.ease.enter],
+                    },
                   },
             }}
             exit={{
               opacity: 0,
               ...(reduceMotion ? {} : { y: -4, scale: 0.98 }),
-              transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+              transition: {
+                duration: motionTokens.duration.instant,
+                ease: [...motionTokens.ease.standard],
+              },
             }}
             role="presentation"
           >
@@ -379,12 +427,12 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                       <div
                         key={option.value}
                         ref={(element) => {
-                          optionRefs.current[option.value] = element;
+                          optionRefs.current[option.value] = element
                         }}
                         id={`${controlId}-option-${option.value}`}
                         className={optionClass}
-                        data-active={index === activeIndex ? "true" : undefined}
-                        data-disabled={option.disabled ? "true" : undefined}
+                        data-active={index === activeIndex ? 'true' : undefined}
+                        data-disabled={option.disabled ? 'true' : undefined}
                         role="option"
                         aria-selected={option.value === selectedValue}
                         aria-disabled={option.disabled || undefined}
@@ -394,7 +442,12 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                       >
                         <span>{option.label}</span>
                         {option.value === selectedValue && (
-                          <Check className="flex-[0_0_auto] text-ink" size={16} strokeWidth={1.75} aria-hidden="true" />
+                          <Check
+                            className="flex-[0_0_auto] text-ink"
+                            size={16}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
                         )}
                       </div>
                     ))
@@ -404,24 +457,39 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   <div
                     ref={createRef}
                     id={`${controlId}-create`}
-                    className={cn(optionClass, "justify-start text-ink-2 data-[active=true]:text-ink")}
-                    data-active={activeIndex === createIndex ? "true" : undefined}
+                    className={cn(
+                      optionClass,
+                      'justify-start text-ink-2 data-[active=true]:text-ink',
+                    )}
+                    data-active={activeIndex === createIndex ? 'true' : undefined}
                     role="option"
                     aria-selected={false}
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseEnter={() => setActiveIndex(createIndex)}
                     onClick={create}
                   >
-                    <Plus className="flex-[0_0_auto] text-ink-3" size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <Plus
+                      className="flex-[0_0_auto] text-ink-3"
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <span>{createLabel(typed)}</span>
                   </div>
                 ) : filteredOptions.length ? null : (
                   <motion.div
                     className="p-3 text-(length:--text-sm) text-ink-3"
                     role="status"
-                    initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
+                    initial={
+                      reduceMotion
+                        ? false
+                        : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }
+                    }
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    transition={{
+                      duration: motionTokens.duration.standard,
+                      ease: [...motionTokens.ease.enter],
+                    }}
                   >
                     {emptyMessage}
                   </motion.div>
@@ -432,7 +500,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         )}
       </AnimatePresence>
     </div>
-  );
-});
+  )
+})
 
-Combobox.displayName = "Combobox";
+Combobox.displayName = 'Combobox'

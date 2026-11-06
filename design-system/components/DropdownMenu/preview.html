@@ -46,86 +46,97 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function ic(ds, s) {
-        s = s || 16;
+        s = s || 16
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var SORT = ["M3 6h18", "M7 12h10", "M10 18h4"];
-      var CLOCK = ["M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0", "M12 7v5l3 2"];
-      var BARS = ["M3 3v18h18", "M8 17v-4", "M13 17V9", "M18 17V5"];
-      var USER = ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"];
+      var SORT = ['M3 6h18', 'M7 12h10', 'M10 18h4']
+      var CLOCK = ['M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0', 'M12 7v5l3 2']
+      var BARS = ['M3 3v18h18', 'M8 17v-4', 'M13 17V9', 'M18 17V5']
+      var USER = ['M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2', 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0']
       var ARCHIVE = [
-        "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z",
-        "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8",
-        "M10 12h4",
-      ];
-      var TRASH = ["M3 6h18", "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"];
+        'M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z',
+        'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8',
+        'M10 12h4',
+      ]
+      var TRASH = [
+        'M3 6h18',
+        'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6',
+        'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',
+      ]
       function Demo() {
-        var ref = useRef(null);
-        var s = useState("Newest first"),
+        var ref = useRef(null)
+        var s = useState('Newest first'),
           sort = s[0],
-          setSort = s[1];
+          setSort = s[1]
         useEffect(function () {
           /* Open by keyboard after mount, so the menu shows with its highlight on the first item. */
           var t = setTimeout(function () {
-            var trig = ref.current && ref.current.querySelector("button");
-            if (!trig) return;
-            trig.focus();
-            trig.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
-          }, 250);
+            var trig = ref.current && ref.current.querySelector('button')
+            if (!trig) return
+            trig.focus()
+            trig.dispatchEvent(
+              new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+            )
+          }, 250)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
+            clearTimeout(t)
+          }
+        }, [])
         function pick(label) {
           return function () {
-            setSort(label);
-          };
+            setSort(label)
+          }
         }
         return h(
-          "div",
-          { className: "ax-bar" },
+          'div',
+          { className: 'ax-bar' },
           h(
-            "div",
+            'div',
             null,
-            h("div", { className: "ax-title" }, "Projects"),
-            h("div", { className: "ax-sub" }, "9 projects in your organization"),
+            h('div', { className: 'ax-title' }, 'Projects'),
+            h('div', { className: 'ax-sub' }, '9 projects in your organization'),
           ),
           h(
-            "div",
+            'div',
             { ref: ref },
             h(A.DropdownMenu, {
               label: sort,
               icon: ic(SORT),
               items: [
-                { label: "Newest first", icon: ic(CLOCK), onSelect: pick("Newest first") },
-                { label: "Largest first", icon: ic(BARS), onSelect: pick("Largest first") },
-                { label: "Owned by me", icon: ic(USER), onSelect: pick("Owned by me") },
-                { label: "Show archived", icon: ic(ARCHIVE), separatorBefore: true, disabled: true },
-                { label: "Clear all filters", icon: ic(TRASH), destructive: true },
+                { label: 'Newest first', icon: ic(CLOCK), onSelect: pick('Newest first') },
+                { label: 'Largest first', icon: ic(BARS), onSelect: pick('Largest first') },
+                { label: 'Owned by me', icon: ic(USER), onSelect: pick('Owned by me') },
+                {
+                  label: 'Show archived',
+                  icon: ic(ARCHIVE),
+                  separatorBefore: true,
+                  disabled: true,
+                },
+                { label: 'Clear all filters', icon: ic(TRASH), destructive: true },
               ],
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

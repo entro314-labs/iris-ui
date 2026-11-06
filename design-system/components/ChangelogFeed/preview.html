@@ -20,10 +20,10 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // A flat placeholder picture: simple shapes in muted blue-grey, no photo.
       var art =
-        "data:image/svg+xml," +
+        'data:image/svg+xml,' +
         encodeURIComponent(
           "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 750'>" +
             "<rect width='1200' height='750' fill='#e3e8f0'/>" +
@@ -31,124 +31,130 @@
             "<rect x='420' y='80' width='700' height='270' rx='18' fill='#d6dde8'/>" +
             "<rect x='420' y='390' width='330' height='280' rx='18' fill='#bcc7d6'/>" +
             "<rect x='790' y='390' width='330' height='280' rx='18' fill='#c6cfdc'/></svg>",
-        );
+        )
       var months = [
-        { key: "2026-10", label: "October 2026", short: "Oct" },
-        { key: "2026-09", label: "September 2026", short: "Sep" },
-        { key: "2026-08", label: "August 2026", short: "Aug" },
-      ];
+        { key: '2026-10', label: 'October 2026', short: 'Oct' },
+        { key: '2026-09', label: 'September 2026', short: 'Sep' },
+        { key: '2026-08', label: 'August 2026', short: 'Aug' },
+      ]
       var entries = [
         {
-          id: "pitr",
-          month: "2026-10",
-          date: "14 Oct",
-          iso: "2026-10-14",
-          version: "1.6.0",
-          kind: "new",
-          title: "Point-in-time restore on Ship",
-          summary: "Restore a Ship project to any minute in the last 7 days.",
+          id: 'pitr',
+          month: '2026-10',
+          date: '14 Oct',
+          iso: '2026-10-14',
+          version: '1.6.0',
+          kind: 'new',
+          title: 'Point-in-time restore on Ship',
+          summary: 'Restore a Ship project to any minute in the last 7 days.',
           details: [
-            "Pick a minute and restore the project to it.",
-            "The project shows Restoring until it accepts connections again.",
-            "Vibe projects keep their nightly backups.",
+            'Pick a minute and restore the project to it.',
+            'The project shows Restoring until it accepts connections again.',
+            'Vibe projects keep their nightly backups.',
           ],
           media: {
-            type: "photo",
+            type: 'photo',
             src: art,
             width: 1200,
             height: 750,
-            alt: "Restore panel with a time picker",
-            caption: "Choosing a restore time for the shop project",
+            alt: 'Restore panel with a time picker',
+            caption: 'Choosing a restore time for the shop project',
           },
         },
         {
-          id: "pause",
-          month: "2026-10",
-          date: "9 Oct",
-          iso: "2026-10-09",
-          version: "1.5.2",
-          kind: "improved",
-          title: "Pause when idle, and confirmation before destructive work",
-          summary: "A project pauses after 5 min without connections, and delete and restore ask before they start.",
+          id: 'pause',
+          month: '2026-10',
+          date: '9 Oct',
+          iso: '2026-10-09',
+          version: '1.5.2',
+          kind: 'improved',
+          title: 'Pause when idle, and confirmation before destructive work',
+          summary:
+            'A project pauses after 5 min without connections, and delete and restore ask before they start.',
           details: [
-            "A paused project wakes on the next connection, in 308 ms at p50.",
-            "Delete and restore wait for your confirmation.",
+            'A paused project wakes on the next connection, in 308 ms at p50.',
+            'Delete and restore wait for your confirmation.',
           ],
         },
         {
-          id: "labels",
-          month: "2026-10",
-          date: "2 Oct",
-          iso: "2026-10-02",
-          version: "1.5.1",
-          kind: "fixed",
-          title: "Restore points keep their label",
-          summary: "A restore point taken before a migration no longer loses its name once verified.",
-          details: ["Affected restore points were renamed back on 2 Oct."],
+          id: 'labels',
+          month: '2026-10',
+          date: '2 Oct',
+          iso: '2026-10-02',
+          version: '1.5.1',
+          kind: 'fixed',
+          title: 'Restore points keep their label',
+          summary:
+            'A restore point taken before a migration no longer loses its name once verified.',
+          details: ['Affected restore points were renamed back on 2 Oct.'],
         },
         {
-          id: "tls",
-          month: "2026-09",
-          date: "22 Sep",
-          iso: "2026-09-22",
-          version: "1.5.0",
-          kind: "new",
-          title: "Verified TLS, warm previews, and published benchmarks",
-          summary: "Connections verify the server certificate, previews start warm, and the numbers are public.",
-          details: ["Both connection strings use sslmode=verify-full.", "A 1 GB preview is ready in 15.6 s."],
+          id: 'tls',
+          month: '2026-09',
+          date: '22 Sep',
+          iso: '2026-09-22',
+          version: '1.5.0',
+          kind: 'new',
+          title: 'Verified TLS, warm previews, and published benchmarks',
+          summary:
+            'Connections verify the server certificate, previews start warm, and the numbers are public.',
+          details: [
+            'Both connection strings use sslmode=verify-full.',
+            'A 1 GB preview is ready in 15.6 s.',
+          ],
           media: {
-            type: "code",
-            file: ".env",
+            type: 'code',
+            file: '.env',
             code: '# Pooled, for the app\nDATABASE_URL="postgres://app:****@shop.capydb.example:6432/shop?sslmode=verify-full"\n\n# Direct, for migrations\nDIRECT_URL="postgres://app:****@shop.capydb.example:5432/shop?sslmode=verify-full"',
           },
         },
         {
-          id: "pg18",
-          month: "2026-09",
-          date: "10 Sep",
-          iso: "2026-09-10",
-          version: "1.4.0",
-          kind: "improved",
-          title: "Postgres 18, first class",
-          summary: "New projects can run Postgres 18 next to 16 and 17, which stays the default.",
-          details: ["Postgres 19 is available in beta."],
+          id: 'pg18',
+          month: '2026-09',
+          date: '10 Sep',
+          iso: '2026-09-10',
+          version: '1.4.0',
+          kind: 'improved',
+          title: 'Postgres 18, first class',
+          summary: 'New projects can run Postgres 18 next to 16 and 17, which stays the default.',
+          details: ['Postgres 19 is available in beta.'],
         },
         {
-          id: "resume",
-          month: "2026-08",
-          date: "28 Aug",
-          iso: "2026-08-28",
-          version: "1.3.3",
-          kind: "fixed",
-          title: "Paused projects resume on the first query",
-          summary: "A query to a paused project no longer failed while its cell was resuming.",
-          details: ["The first query now waits for the wake instead of failing."],
+          id: 'resume',
+          month: '2026-08',
+          date: '28 Aug',
+          iso: '2026-08-28',
+          version: '1.3.3',
+          kind: 'fixed',
+          title: 'Paused projects resume on the first query',
+          summary: 'A query to a paused project no longer failed while its cell was resuming.',
+          details: ['The first query now waits for the wake instead of failing.'],
         },
         {
-          id: "cells",
-          month: "2026-08",
-          date: "12 Aug",
-          iso: "2026-08-12",
-          version: "1.3.0",
-          kind: "new",
-          title: "One Postgres per cell",
-          summary: "Every project now runs in its own isolated database cell.",
+          id: 'cells',
+          month: '2026-08',
+          date: '12 Aug',
+          iso: '2026-08-12',
+          version: '1.3.0',
+          kind: 'new',
+          title: 'One Postgres per cell',
+          summary: 'Every project now runs in its own isolated database cell.',
           details: [
-            "Each cell has its own direct and pooled connection strings.",
-            "Backups and restore points belong to one project.",
+            'Each cell has its own direct and pooled connection strings.',
+            'Backups and restore points belong to one project.',
           ],
         },
-      ];
+      ]
       function Demo() {
         return h(A.ChangelogFeed, {
           entries: entries,
           months: months,
-          title: "Changelog",
-          subtitle: "CapyDB 1.6 shipped on 14 Oct 2026",
-          endNote: "That is everything since CapyDB 1.3 in August.",
-        });
+          title: 'Changelog',
+          subtitle: 'CapyDB 1.6 shipped on 14 Oct 2026',
+          endNote: 'That is everything since CapyDB 1.3 in August.',
+        })
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

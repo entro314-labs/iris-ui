@@ -12,19 +12,19 @@ A landing page hero that renders your own headline, description, actions, comman
 ## Usage
 
 ```js
-const { HeroSection } = window.Iris;
+const { HeroSection } = window.Iris
 
 h(HeroSection, {
-  variant: "split",
-  title: "Deep search for your Mac",
-  description: "Moria reads file names, the text inside documents, PDFs, code and images into its own local index.",
-  announcement: { label: "Agents can search it too, over MCP", href: "/changelog" },
-  primaryAction: { label: "Download for Mac", href: "/download" },
-  secondaryAction: { label: "See the query operators", doneLabel: "Opening the docs" },
-  install: [{ label: "mcp", command: "moria mcp" }],
-  meta: ["Requires macOS 26", "0 bytes to the cloud"],
+  variant: 'split',
+  title: 'Deep search for your Mac',
+  description: 'Moria reads file names, the text inside documents, PDFs, code and images into its own local index.',
+  announcement: { label: 'Agents can search it too, over MCP', href: '/changelog' },
+  primaryAction: { label: 'Download for Mac', href: '/download' },
+  secondaryAction: { label: 'See the query operators', doneLabel: 'Opening the docs' },
+  install: [{ label: 'mcp', command: 'moria mcp' }],
+  meta: ['Requires macOS 26', '0 bytes to the cloud'],
   media: h(SearchPreview),
-});
+})
 ```
 
 ## Props

@@ -11,9 +11,9 @@ A showcase of four empty states (no results, offline, caught up, not found) in o
 ## Usage
 
 ```js
-const { EmptyStates } = window.Iris;
+const { EmptyStates } = window.Iris
 
-h(EmptyStates);
+h(EmptyStates)
 ```
 
 ## Props

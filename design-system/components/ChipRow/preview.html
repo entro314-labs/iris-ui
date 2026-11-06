@@ -54,41 +54,41 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var docs = [
-        ["Search", "spec", ["search", "hosted index", "CapyDB", "ranking", "embeddings"]],
-        ["Seat-based pricing", "decision", ["pricing", "billing", "Team plan"]],
-        ["Move pricing page to EUR", "task", ["pricing", "EUR", "landing page", "p2"]],
-        ["API outage", "postmortem", ["incident", "API", "sev2", "CapyDB", "follow-up", "on call"]],
-      ];
+        ['Search', 'spec', ['search', 'hosted index', 'CapyDB', 'ranking', 'embeddings']],
+        ['Seat-based pricing', 'decision', ['pricing', 'billing', 'Team plan']],
+        ['Move pricing page to EUR', 'task', ['pricing', 'EUR', 'landing page', 'p2']],
+        ['API outage', 'postmortem', ['incident', 'API', 'sev2', 'CapyDB', 'follow-up', 'on call']],
+      ]
       function Table(props) {
         return h(
-          "div",
-          { className: "ax-col" },
-          h("span", { className: "ax-label" }, props.label),
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, props.label),
           h(
-            "div",
-            { className: "ax-panel", style: { width: props.width } },
+            'div',
+            { className: 'ax-panel', style: { width: props.width } },
             docs.map(function (d) {
               return h(
-                "div",
-                { key: d[0], className: "ax-row" },
-                h("span", null, d[0], h("small", null, d[1])),
+                'div',
+                { key: d[0], className: 'ax-row' },
+                h('span', null, d[0], h('small', null, d[1])),
                 h(A.ChipRow, { items: d[2] }),
-              );
+              )
             }),
           ),
-        );
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
-          h(Table, { label: "Wide column · most tags fit", width: 500 }),
-          h(Table, { label: "Narrow column · the rest fold into +N", width: 380 }),
-        );
+          h(Table, { label: 'Wide column · most tags fit', width: 500 }),
+          h(Table, { label: 'Narrow column · the rest fold into +N', width: 380 }),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -11,18 +11,18 @@ A single-value slider that stretches like rubber past its ends, sways a value ta
 ## Usage
 
 ```js
-const { ElasticSlider } = window.Iris;
+const { ElasticSlider } = window.Iris
 function VoiceScore() {
-  const [score, setScore] = React.useState(70);
+  const [score, setScore] = React.useState(70)
   return h(ElasticSlider, {
-    label: "Minimum voice score",
+    label: 'Minimum voice score',
     value: score,
     onValueChange: setScore,
-    marks: [0, { value: 70, label: "70" }, 100],
+    marks: [0, { value: 70, label: '70' }, 100],
     format: (v) => `${v}/100`,
     startIcon: h(FlagIcon), // any 16px icon element
     endIcon: h(BadgeCheckIcon),
-  });
+  })
 }
 ```
 

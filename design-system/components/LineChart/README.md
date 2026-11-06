@@ -11,24 +11,24 @@ A multi-series line chart with a gliding crosshair, legend toggles and paths tha
 ## Usage
 
 ```js
-const { LineChart } = window.Iris;
+const { LineChart } = window.Iris
 
 const data = [
-  { key: "2026-10-19", label: "Mon 19 Oct", axisLabel: "19 Oct", values: { capydb: 3186, previous: 2702 } },
-  { key: "2026-10-20", label: "Tue 20 Oct", values: { capydb: 3241, previous: 2755 } },
-  { key: "2026-10-21", label: "Wed 21 Oct", axisLabel: "21 Oct", values: { capydb: 3305, previous: 2690 } },
-];
+  { key: '2026-10-19', label: 'Mon 19 Oct', axisLabel: '19 Oct', values: { capydb: 3186, previous: 2702 } },
+  { key: '2026-10-20', label: 'Tue 20 Oct', values: { capydb: 3241, previous: 2755 } },
+  { key: '2026-10-21', label: 'Wed 21 Oct', axisLabel: '21 Oct', values: { capydb: 3305, previous: 2690 } },
+]
 
 h(LineChart, {
-  label: "Daily visitors",
-  unit: "visitors",
+  label: 'Daily visitors',
+  unit: 'visitors',
   data,
   series: [
-    { key: "capydb", label: "capydb.dev" },
-    { key: "previous", label: "capydb.dev, previous 30 days", dashed: true },
+    { key: 'capydb', label: 'capydb.dev' },
+    { key: 'previous', label: 'capydb.dev, previous 30 days', dashed: true },
   ],
   onActiveChange: (index, datum) => setActive(datum),
-});
+})
 ```
 
 ## Props

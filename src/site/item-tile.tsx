@@ -1,14 +1,21 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import type { RegistryItem } from "./catalog";
-import { StatusBadge } from "./status-badge";
+import { ArrowUpRight } from 'lucide-react'
+import Link from 'next/link'
+
+import type { RegistryItem } from './catalog'
+import { StatusBadge } from './status-badge'
 
 /**
- * One item on the catalogue: its name with a New or Updated badge, then its description, or for an updated item what
- * changed. The arrow shows on hover and focus.
+ * One item on the catalogue: its name with a New or Updated badge, then its description, or for an
+ * updated item what changed. The arrow shows on hover and focus.
  */
-export function ItemTile({ item, showChanges = false }: { item: RegistryItem; showChanges?: boolean }) {
-  const text = showChanges && item.meta.changes ? item.meta.changes : item.description;
+export function ItemTile({
+  item,
+  showChanges = false,
+}: {
+  item: RegistryItem
+  showChanges?: boolean
+}) {
+  const text = showChanges && item.meta.changes ? item.meta.changes : item.description
   return (
     <Link
       href={`/components/${item.name}`}
@@ -20,7 +27,9 @@ export function ItemTile({ item, showChanges = false }: { item: RegistryItem; sh
         </b>
         <StatusBadge status={item.meta.status} />
       </span>
-      <span className="line-clamp-2 text-[12.5px] leading-[1.45] text-pretty text-ink-2">{text}</span>
+      <span className="line-clamp-2 text-[12.5px] leading-[1.45] text-pretty text-ink-2">
+        {text}
+      </span>
       <ArrowUpRight
         size={14}
         strokeWidth={1.75}
@@ -28,5 +37,5 @@ export function ItemTile({ item, showChanges = false }: { item: RegistryItem; sh
         className="absolute top-4 right-3.5 text-ink-3 opacity-0 transition-opacity duration-fast ease-standard group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100 motion-reduce:transition-none"
       />
     </Link>
-  );
+  )
 }

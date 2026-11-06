@@ -11,30 +11,30 @@ A squarified treemap of a hierarchy: click a tile to drill in and the children g
 ## Usage
 
 ```js
-const { Treemap } = window.Iris;
+const { Treemap } = window.Iris
 
 const data = {
-  id: "gr",
-  label: "Greece",
+  id: 'gr',
+  label: 'Greece',
   children: [
     {
-      id: "attica",
-      label: "Attica",
+      id: 'attica',
+      label: 'Attica',
       children: [
-        { id: "kypseli", label: "Kypseli", value: 241, color: 390 },
-        { id: "pangrati", label: "Pangrati", value: 212, color: 420 },
+        { id: 'kypseli', label: 'Kypseli', value: 241, color: 390 },
+        { id: 'pangrati', label: 'Pangrati', value: 212, color: 420 },
       ],
     },
-    { id: "crete", label: "Crete", children: [{ id: "heraklion", label: "Heraklion", value: 164, color: 360 }] },
+    { id: 'crete', label: 'Crete', children: [{ id: 'heraklion', label: 'Heraklion', value: 164, color: 360 }] },
   ],
-};
+}
 
 h(Treemap, {
   data,
-  label: "MyRoomie listings by area",
-  colorLabel: "Median rent",
-  formatColor: (v) => "€" + v + "/month",
-});
+  label: 'MyRoomie listings by area',
+  colorLabel: 'Median rent',
+  formatColor: (v) => '€' + v + '/month',
+})
 ```
 
 ## Props

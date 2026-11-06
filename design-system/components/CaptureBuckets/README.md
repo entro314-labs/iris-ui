@@ -11,21 +11,21 @@ A quick-capture field over columns of notes: type a note, pick its bucket and pr
 ## Usage
 
 ```js
-const { CaptureBuckets } = window.Iris;
+const { CaptureBuckets } = window.Iris
 const [notes, setNotes] = React.useState([
-  { id: "tax-return", text: "Sort out the tax return", bucket: "not-started" },
-  { id: "dentist", text: "Book the dentist", bucket: "in-motion" },
-]);
+  { id: 'tax-return', text: 'Sort out the tax return', bucket: 'not-started' },
+  { id: 'dentist', text: 'Book the dentist', bucket: 'in-motion' },
+])
 
 h(CaptureBuckets, {
   buckets: [
-    { id: "not-started", label: "Not started", description: "Caught here, so it can wait" },
-    { id: "in-motion", label: "In motion", description: "Started, at your own pace" },
-    { id: "done", label: "Done", description: "Finished and kept" },
+    { id: 'not-started', label: 'Not started', description: 'Caught here, so it can wait' },
+    { id: 'in-motion', label: 'In motion', description: 'Started, at your own pace' },
+    { id: 'done', label: 'Done', description: 'Finished and kept' },
   ],
   notes: notes,
   onNotesChange: setNotes,
-});
+})
 ```
 
 ## Props

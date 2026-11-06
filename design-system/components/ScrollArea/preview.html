@@ -72,81 +72,81 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var events = [
-        "Project created",
-        "Provisioning",
-        "Ready",
-        "Preview pr-142 created",
-        "Importing",
-        "Import completed",
-        "Backup started",
-        "Backup completed",
-        "Backup verified",
-        "Paused when idle",
-        "Resuming",
-        "Woke in 308 ms",
-      ];
+        'Project created',
+        'Provisioning',
+        'Ready',
+        'Preview pr-142 created',
+        'Importing',
+        'Import completed',
+        'Backup started',
+        'Backup completed',
+        'Backup verified',
+        'Paused when idle',
+        'Resuming',
+        'Woke in 308 ms',
+      ]
       var tags = [
-        "Recent documents",
-        "Downloads",
-        "Screenshots",
-        "PDFs",
-        "Images",
-        "Recent code",
-        "Large files",
-        "Duplicates",
-        "Saved Searches",
-        "Locations",
-      ];
+        'Recent documents',
+        'Downloads',
+        'Screenshots',
+        'PDFs',
+        'Images',
+        'Recent code',
+        'Large files',
+        'Duplicates',
+        'Saved Searches',
+        'Locations',
+      ]
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Vertical · maxHeight 240"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Vertical · maxHeight 240'),
             h(
-              "div",
-              { className: "ax-box" },
+              'div',
+              { className: 'ax-box' },
               h(
                 A.ScrollArea,
-                { maxHeight: 240, label: "Project log", scrollbars: "always" },
+                { maxHeight: 240, label: 'Project log', scrollbars: 'always' },
                 events.map(function (e, i) {
                   return h(
-                    "div",
-                    { className: "ax-item", key: e },
+                    'div',
+                    { className: 'ax-item', key: e },
                     e,
-                    h("span", null, "14:" + String(2 + i * 3).padStart(2, "0")),
-                  );
+                    h('span', null, '14:' + String(2 + i * 3).padStart(2, '0')),
+                  )
                 }),
               ),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Horizontal · edge fades show overflow"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Horizontal · edge fades show overflow'),
             h(
-              "div",
-              { className: "ax-box ax-wide" },
+              'div',
+              { className: 'ax-box ax-wide' },
               h(
                 A.ScrollArea,
-                { orientation: "horizontal", label: "Collections" },
+                { orientation: 'horizontal', label: 'Collections' },
                 h(
-                  "div",
-                  { className: "ax-chips" },
+                  'div',
+                  { className: 'ax-chips' },
                   tags.map(function (t) {
-                    return h("span", { className: "ax-chip", key: t }, t);
+                    return h('span', { className: 'ax-chip', key: t }, t)
                   }),
                 ),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

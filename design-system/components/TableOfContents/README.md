@@ -11,24 +11,24 @@ An article with its section headings listed beside it, the one being read marked
 ## Usage
 
 ```js
-const { TableOfContents, collectHeadings } = window.Iris;
+const { TableOfContents, collectHeadings } = window.Iris
 
 function Doc() {
-  const frame = React.useRef(null);
-  const [headings, setHeadings] = React.useState([]);
-  React.useLayoutEffect(() => setHeadings(collectHeadings(frame.current)), []);
+  const frame = React.useRef(null)
+  const [headings, setHeadings] = React.useState([])
+  React.useLayoutEffect(() => setHeadings(collectHeadings(frame.current)), [])
   return h(
     TableOfContents,
     { headings, scrollContainer: frame },
     h(
-      "div",
-      { ref: frame, style: { height: 480, overflowY: "auto" } },
-      h("h2", { id: "one-session" }, "One session per open document"),
-      h("p", null, "A document open in more than one browser is one shared session."),
-      h("h3", { id: "why-server-writes" }, "Why the server writes"),
-      h("p", null, "A browser can close mid-sentence."),
+      'div',
+      { ref: frame, style: { height: 480, overflowY: 'auto' } },
+      h('h2', { id: 'one-session' }, 'One session per open document'),
+      h('p', null, 'A document open in more than one browser is one shared session.'),
+      h('h3', { id: 'why-server-writes' }, 'Why the server writes'),
+      h('p', null, 'A browser can close mid-sentence.'),
     ),
-  );
+  )
 }
 ```
 

@@ -12,15 +12,15 @@ An account creation card with single sign-on buttons, inline field validation, a
 ## Usage
 
 ```js
-const { SignupForm } = window.Iris;
+const { SignupForm } = window.Iris
 
 h(SignupForm, {
   onSubmit: async ({ name, email, password, productUpdates }) => {
-    await api.createAccount({ name, email, password, productUpdates }); // throw to show an error
+    await api.createAccount({ name, email, password, productUpdates }) // throw to show an error
   },
   serverError: null,
   onProvider: (provider) => startOAuth(provider), // "Google" | "Apple" | "GitHub"
-});
+})
 ```
 
 ## Props

@@ -38,76 +38,76 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
-      var MB = 1024 * 1024;
+      var MB = 1024 * 1024
       function fakeUpload(item, opts) {
         return new Promise(function (resolve, reject) {
-          var p = 0;
+          var p = 0
           var id = setInterval(function () {
-            p += 12;
-            opts.onProgress(Math.min(100, p));
+            p += 12
+            opts.onProgress(Math.min(100, p))
             if (p >= 100) {
-              clearInterval(id);
-              resolve();
+              clearInterval(id)
+              resolve()
             }
-          }, 180);
-          opts.signal.addEventListener("abort", function () {
-            clearInterval(id);
-            reject(new Error("Upload cancelled"));
-          });
-        });
+          }, 180)
+          opts.signal.addEventListener('abort', function () {
+            clearInterval(id)
+            reject(new Error('Upload cancelled'))
+          })
+        })
       }
       var rows = [
-        { id: "r1", name: "ferry-eticket.pdf", size: 180 * 1024, status: "uploaded" },
-        { id: "r2", name: "Lease notes.md", size: 6 * 1024, status: "uploading", progress: 64 },
+        { id: 'r1', name: 'ferry-eticket.pdf', size: 180 * 1024, status: 'uploaded' },
+        { id: 'r2', name: 'Lease notes.md', size: 6 * 1024, status: 'uploading', progress: 64 },
         {
-          id: "r3",
-          name: "cabin-plan.png",
+          id: 'r3',
+          name: 'cabin-plan.png',
           size: 92 * 1024,
-          status: "failed",
-          error: "Connection lost. Try again.",
+          status: 'failed',
+          error: 'Connection lost. Try again.',
           retryable: true,
         },
-      ];
-      var inside = [{ id: "i1", name: "seat-based-pricing.md", size: 4 * 1024, status: "uploaded" }];
+      ]
+      var inside = [{ id: 'i1', name: 'seat-based-pricing.md', size: 4 * 1024, status: 'uploaded' }]
       function Demo() {
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Uploads with progress, list below"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Uploads with progress, list below'),
             h(A.FileDropzone, {
-              label: "Attach to the reply",
-              accept: ".pdf,.md,image/*",
+              label: 'Attach to the reply',
+              accept: '.pdf,.md,image/*',
               maxFiles: 5,
               maxSize: 10 * MB,
-              note: "PDF, Markdown or images, up to 10 MB each",
+              note: 'PDF, Markdown or images, up to 10 MB each',
               defaultItems: rows,
               onUpload: fakeUpload,
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Compact prompt, list inside"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Compact prompt, list inside'),
             h(A.FileDropzone, {
-              label: "Attach a decision",
+              label: 'Attach a decision',
               multiple: false,
               maxFiles: 1,
-              accept: ".md",
-              listPlacement: "inside",
+              accept: '.md',
+              listPlacement: 'inside',
               compactAt: 1,
               defaultItems: inside,
               onUpload: fakeUpload,
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

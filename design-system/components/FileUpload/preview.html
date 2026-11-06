@@ -28,60 +28,60 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function sized(name, type, bytes) {
-        return new File([new Uint8Array(bytes)], name, { type: type });
+        return new File([new Uint8Array(bytes)], name, { type: type })
       }
       /* Simulated uploads: the invoice finishes, the floor plan holds mid-way so the progress bar stays visible. */
       function fakeUpload(file, o) {
         return new Promise(function (resolve) {
-          var stop = file.name.indexOf(".png") > -1 ? 64 : 100,
-            pct = 0;
+          var stop = file.name.indexOf('.png') > -1 ? 64 : 100,
+            pct = 0
           var id = setInterval(function () {
-            pct = Math.min(stop, pct + 16);
-            o.onProgress(pct);
+            pct = Math.min(stop, pct + 16)
+            o.onProgress(pct)
             if (pct >= 100) {
-              clearInterval(id);
-              resolve();
+              clearInterval(id)
+              resolve()
             }
-          }, 120);
-          o.signal.addEventListener("abort", function () {
-            clearInterval(id);
-          });
-        });
+          }, 120)
+          o.signal.addEventListener('abort', function () {
+            clearInterval(id)
+          })
+        })
       }
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
-          var input = ref.current && ref.current.querySelector('input[type="file"]');
-          if (!input || typeof DataTransfer === "undefined") return;
-          var dt = new DataTransfer();
-          dt.items.add(sized("Invoice-2026-09.pdf", "application/pdf", 186368));
-          dt.items.add(sized("cabin-plan.png", "image/png", 94208));
-          dt.items.add(sized("Re: invoice #4417.emlx", "message/rfc822", 24576));
-          input.files = dt.files;
-          input.dispatchEvent(new Event("change", { bubbles: true }));
-        }, []);
+          var input = ref.current && ref.current.querySelector('input[type="file"]')
+          if (!input || typeof DataTransfer === 'undefined') return
+          var dt = new DataTransfer()
+          dt.items.add(sized('Invoice-2026-09.pdf', 'application/pdf', 186368))
+          dt.items.add(sized('cabin-plan.png', 'image/png', 94208))
+          dt.items.add(sized('Re: invoice #4417.emlx', 'message/rfc822', 24576))
+          input.files = dt.files
+          input.dispatchEvent(new Event('change', { bubbles: true }))
+        }, [])
         return h(
-          "div",
+          'div',
           { ref: ref },
           h(A.FileUpload, {
-            label: "Attach files",
-            description: "PDF, CSV or images, up to 10 MB each.",
-            accept: ".pdf,.csv,image/*",
+            label: 'Attach files',
+            description: 'PDF, CSV or images, up to 10 MB each.',
+            accept: '.pdf,.csv,image/*',
             maxSize: 10 * 1024 * 1024,
             onUpload: fakeUpload,
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(
+      ReactDOM.createRoot(document.getElementById('root')).render(
         h(
           React.Fragment,
           null,
-          h("span", { className: "ax-label" }, "Uploaded, uploading and rejected files"),
+          h('span', { className: 'ax-label' }, 'Uploaded, uploading and rejected files'),
           h(Demo),
         ),
-      );
+      )
     </script>
   </body>
 </html>

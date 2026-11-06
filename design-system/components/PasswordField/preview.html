@@ -38,47 +38,47 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
-        var wrap = useRef(null);
+        var wrap = useRef(null)
         useEffect(function () {
           var t = setTimeout(function () {
-            var b = wrap.current && wrap.current.querySelector("button[aria-pressed]");
-            if (b) b.click();
-          }, 60);
+            var b = wrap.current && wrap.current.querySelector('button[aria-pressed]')
+            if (b) b.click()
+          }, 60)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
+            clearTimeout(t)
+          }
+        }, [])
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Hidden"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Hidden'),
             h(A.PasswordField, {
-              label: "Current password",
-              defaultValue: "example-pass-1",
-              autoComplete: "current-password",
+              label: 'Current password',
+              defaultValue: 'example-pass-1',
+              autoComplete: 'current-password',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell", ref: wrap },
-            h("span", { className: "ax-label" }, "Revealed, with description"),
+            'div',
+            { className: 'ax-cell', ref: wrap },
+            h('span', { className: 'ax-label' }, 'Revealed, with description'),
             h(A.PasswordField, {
-              label: "New password",
-              defaultValue: "Example-value-2026",
-              autoComplete: "new-password",
-              description: "At least 12 characters, with a number or symbol.",
+              label: 'New password',
+              defaultValue: 'Example-value-2026',
+              autoComplete: 'new-password',
+              description: 'At least 12 characters, with a number or symbol.',
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

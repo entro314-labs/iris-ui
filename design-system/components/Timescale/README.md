@@ -22,12 +22,12 @@ const {
   TimescaleMarker,
   TimescaleDate,
   TimescaleContent,
-} = window.Iris;
+} = window.Iris
 
 h(
   Timescale,
-  { orientation: "horizontal" },
-  h(TimescaleHeader, null, h(TimescaleMarker, null, "Version"), h(TimescaleDate, null, "Released")),
+  { orientation: 'horizontal' },
+  h(TimescaleHeader, null, h(TimescaleMarker, null, 'Version'), h(TimescaleDate, null, 'Released')),
   h(
     TimescaleViewport,
     null,
@@ -39,13 +39,13 @@ h(
         TimescaleItem,
         null,
         h(TimescaleTick),
-        h(TimescaleMarker, null, "1.5.0"),
-        h(TimescaleDate, null, "30 Sep 2026"),
-        h(TimescaleContent, null, "Print preview"),
+        h(TimescaleMarker, null, '1.5.0'),
+        h(TimescaleDate, null, '30 Sep 2026'),
+        h(TimescaleContent, null, 'Print preview'),
       ),
     ),
   ),
-);
+)
 ```
 
 ## Parts

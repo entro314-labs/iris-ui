@@ -1,8 +1,9 @@
-"use client";
+'use client'
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
-import GlideMenu from "@/registry/components/glide-menu/glide-menu";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { cn } from '@/lib/utils'
+import GlideMenu from '@/registry/components/glide-menu/glide-menu'
 
 /* ─────────────────────────────────────────────────────────
  * RECORDS TABLE — an AI spreadsheet grid. Columns are
@@ -12,9 +13,9 @@ import GlideMenu from "@/registry/components/glide-menu/glide-menu";
  * resolve row-by-row while it calculates.
  * ───────────────────────────────────────────────────────── */
 
-type Strength = "strong" | "weak" | "veryweak" | "none";
-type SortKey = "name" | "last" | "strength";
-type ColumnKey = "company" | "categories" | "last" | "strength" | "links" | "ai";
+type Strength = 'strong' | 'weak' | 'veryweak' | 'none'
+type SortKey = 'name' | 'last' | 'strength'
+type ColumnKey = 'company' | 'categories' | 'last' | 'strength' | 'links' | 'ai'
 
 const DEFAULT_COLUMN_WIDTHS: Record<ColumnKey, number> = {
   company: 270,
@@ -23,297 +24,304 @@ const DEFAULT_COLUMN_WIDTHS: Record<ColumnKey, number> = {
   strength: 210,
   links: 175,
   ai: 240,
-};
+}
 
 const STRENGTH: Record<Strength, { label: string; color: string; rank: number }> = {
-  strong: { label: "Very strong", color: "var(--green)", rank: 3 },
-  weak: { label: "Weak", color: "var(--orange)", rank: 2 },
-  veryweak: { label: "Very weak", color: "var(--red)", rank: 1 },
-  none: { label: "No communication", color: "var(--ink-3)", rank: 0 },
-};
+  strong: { label: 'Very strong', color: 'var(--green)', rank: 3 },
+  weak: { label: 'Weak', color: 'var(--orange)', rank: 2 },
+  veryweak: { label: 'Very weak', color: 'var(--red)', rank: 1 },
+  none: { label: 'No communication', color: 'var(--ink-3)', rank: 0 },
+}
 
 // A single mid-lightness base hue per tag. Background, text, and border are
 // derived from this via color-mix() against the theme tokens in Tag,
 // so the chips adapt to light and dark automatically (same pattern as FilterTable).
-type TagColor = { base: string };
+interface TagColor {
+  base: string
+}
 
 const TAG_PALETTE: Record<string, TagColor> = {
-  amber: { base: "oklch(0.76 0.13 70)" },
-  lime: { base: "oklch(0.77 0.16 122)" },
-  yellow: { base: "oklch(0.80 0.15 101)" },
-  purple: { base: "oklch(0.62 0.18 293)" },
-  orange: { base: "oklch(0.71 0.16 48)" },
-  cyan: { base: "oklch(0.72 0.10 221)" },
-  red: { base: "oklch(0.64 0.19 27)" },
-  magenta: { base: "oklch(0.66 0.21 323)" },
-  green: { base: "oklch(0.70 0.13 162)" },
-  pink: { base: "oklch(0.67 0.19 3)" },
-};
+  amber: { base: 'oklch(0.76 0.13 70)' },
+  lime: { base: 'oklch(0.77 0.16 122)' },
+  yellow: { base: 'oklch(0.80 0.15 101)' },
+  purple: { base: 'oklch(0.62 0.18 293)' },
+  orange: { base: 'oklch(0.71 0.16 48)' },
+  cyan: { base: 'oklch(0.72 0.10 221)' },
+  red: { base: 'oklch(0.64 0.19 27)' },
+  magenta: { base: 'oklch(0.66 0.21 323)' },
+  green: { base: 'oklch(0.70 0.13 162)' },
+  pink: { base: 'oklch(0.67 0.19 3)' },
+}
 
 const TAG_COLORS: Record<string, TagColor> = {
-  "Pre-seed": TAG_PALETTE.amber,
+  'Pre-seed': TAG_PALETTE.amber,
   Seed: TAG_PALETTE.lime,
-  "Series A": TAG_PALETTE.purple,
-  "Series B+": TAG_PALETTE.magenta,
+  'Series A': TAG_PALETTE.purple,
+  'Series B+': TAG_PALETTE.magenta,
   Growth: TAG_PALETTE.orange,
   SaaS: TAG_PALETTE.cyan,
   B2B: TAG_PALETTE.yellow,
   Marketplaces: TAG_PALETTE.pink,
-  "Deep tech": TAG_PALETTE.red,
+  'Deep tech': TAG_PALETTE.red,
   Climate: TAG_PALETTE.green,
   Energy: TAG_PALETTE.yellow,
   Fintech: TAG_PALETTE.cyan,
-  "AI/ML": TAG_PALETTE.purple,
+  'AI/ML': TAG_PALETTE.purple,
   DevTools: TAG_PALETTE.red,
   Mobility: TAG_PALETTE.orange,
   Generalist: TAG_PALETTE.green,
-};
+}
 
-export type RecordRow = {
-  id: string;
-  name: string;
-  tags: string[];
-  last: string;
-  strength: Strength;
-  website?: string;
-};
+export interface RecordRow {
+  id: string
+  name: string
+  tags: string[]
+  last: string
+  strength: Strength
+  website?: string
+}
 
 /* a FundDaddy register: fictional investor firms with their stage and focus */
 const INITIAL_ROWS: RecordRow[] = [
   {
-    id: "halcyon-ridge",
-    name: "Halcyon Ridge Ventures — Berlin",
-    tags: ["Seed", "SaaS", "B2B"],
-    last: "2 days ago",
-    strength: "strong",
-    website: "halcyonridge.example",
+    id: 'halcyon-ridge',
+    name: 'Halcyon Ridge Ventures — Berlin',
+    tags: ['Seed', 'SaaS', 'B2B'],
+    last: '2 days ago',
+    strength: 'strong',
+    website: 'halcyonridge.example',
   },
   {
-    id: "aegean-seed",
-    name: "Aegean Seed Partners — Athens",
-    tags: ["Seed", "B2B", "Deep tech"],
-    last: "9 days ago",
-    strength: "strong",
-    website: "aegeanseed.example",
+    id: 'aegean-seed',
+    name: 'Aegean Seed Partners — Athens',
+    tags: ['Seed', 'B2B', 'Deep tech'],
+    last: '9 days ago',
+    strength: 'strong',
+    website: 'aegeanseed.example',
   },
   {
-    id: "northlight",
-    name: "Northlight Angels — Copenhagen",
-    tags: ["Pre-seed", "Climate", "Energy"],
-    last: "3 weeks ago",
-    strength: "weak",
-    website: "northlight.example",
+    id: 'northlight',
+    name: 'Northlight Angels — Copenhagen',
+    tags: ['Pre-seed', 'Climate', 'Energy'],
+    last: '3 weeks ago',
+    strength: 'weak',
+    website: 'northlight.example',
   },
   {
-    id: "ferrovia",
-    name: "Ferrovia Growth — Milan",
-    tags: ["Growth", "Fintech"],
-    last: "2 months ago",
-    strength: "veryweak",
-    website: "ferrovia.example",
+    id: 'ferrovia',
+    name: 'Ferrovia Growth — Milan',
+    tags: ['Growth', 'Fintech'],
+    last: '2 months ago',
+    strength: 'veryweak',
+    website: 'ferrovia.example',
   },
   {
-    id: "kiln-street",
-    name: "Kiln Street Labs — Amsterdam",
-    tags: ["Pre-seed", "Generalist"],
-    last: "15 days ago",
-    strength: "weak",
-    website: "kilnstreet.example",
+    id: 'kiln-street',
+    name: 'Kiln Street Labs — Amsterdam',
+    tags: ['Pre-seed', 'Generalist'],
+    last: '15 days ago',
+    strength: 'weak',
+    website: 'kilnstreet.example',
   },
   {
-    id: "morrow",
-    name: "Morrow Corporate Ventures — Paris",
-    tags: ["Series A", "Mobility"],
-    last: "No contact",
-    strength: "none",
+    id: 'morrow',
+    name: 'Morrow Corporate Ventures — Paris',
+    tags: ['Series A', 'Mobility'],
+    last: 'No contact',
+    strength: 'none',
   },
   {
-    id: "quayside",
-    name: "Quayside Fund — Dublin",
-    tags: ["Series A", "AI/ML", "DevTools"],
-    last: "4 days ago",
-    strength: "strong",
-    website: "quayside.example",
+    id: 'quayside',
+    name: 'Quayside Fund — Dublin',
+    tags: ['Series A', 'AI/ML', 'DevTools'],
+    last: '4 days ago',
+    strength: 'strong',
+    website: 'quayside.example',
   },
   {
-    id: "tidewater-row",
-    name: "Tidewater Row Capital — Rotterdam",
-    tags: ["Seed", "Marketplaces"],
-    last: "5 months ago",
-    strength: "veryweak",
-    website: "tidewaterrow.example",
+    id: 'tidewater-row',
+    name: 'Tidewater Row Capital — Rotterdam',
+    tags: ['Seed', 'Marketplaces'],
+    last: '5 months ago',
+    strength: 'veryweak',
+    website: 'tidewaterrow.example',
   },
   {
-    id: "saltmarsh",
-    name: "Saltmarsh Seed — Lisbon",
-    tags: ["Pre-seed", "Marketplaces"],
-    last: "about 1 month ago",
-    strength: "weak",
-    website: "saltmarsh.example",
+    id: 'saltmarsh',
+    name: 'Saltmarsh Seed — Lisbon',
+    tags: ['Pre-seed', 'Marketplaces'],
+    last: 'about 1 month ago',
+    strength: 'weak',
+    website: 'saltmarsh.example',
   },
   {
-    id: "orchard-lane",
-    name: "Orchard Lane Ventures — Vienna",
-    tags: ["Seed", "Fintech", "B2B"],
-    last: "6 days ago",
-    strength: "strong",
-    website: "orchardlane.example",
+    id: 'orchard-lane',
+    name: 'Orchard Lane Ventures — Vienna',
+    tags: ['Seed', 'Fintech', 'B2B'],
+    last: '6 days ago',
+    strength: 'strong',
+    website: 'orchardlane.example',
   },
   {
-    id: "juniper-quay",
-    name: "Juniper Quay Partners — Oslo",
-    tags: ["Series A", "Climate"],
-    last: "8 months ago",
-    strength: "veryweak",
+    id: 'juniper-quay',
+    name: 'Juniper Quay Partners — Oslo',
+    tags: ['Series A', 'Climate'],
+    last: '8 months ago',
+    strength: 'veryweak',
   },
   {
-    id: "granite-hollow",
-    name: "Granite Hollow Fund — Zürich",
-    tags: ["Series B+", "Deep tech"],
-    last: "over 1 year ago",
-    strength: "veryweak",
-    website: "granitehollow.example",
+    id: 'granite-hollow',
+    name: 'Granite Hollow Fund — Zürich',
+    tags: ['Series B+', 'Deep tech'],
+    last: 'over 1 year ago',
+    strength: 'veryweak',
+    website: 'granitehollow.example',
   },
   {
-    id: "lanternfield",
-    name: "Lanternfield Angels — Kraków",
-    tags: ["Pre-seed", "DevTools"],
-    last: "18 days ago",
-    strength: "weak",
-    website: "lanternfield.example",
+    id: 'lanternfield',
+    name: 'Lanternfield Angels — Kraków',
+    tags: ['Pre-seed', 'DevTools'],
+    last: '18 days ago',
+    strength: 'weak',
+    website: 'lanternfield.example',
   },
   {
-    id: "olive-terrace",
-    name: "Olive Terrace Seed — Thessaloniki",
-    tags: ["Seed", "B2B", "SaaS"],
-    last: "3 days ago",
-    strength: "strong",
-    website: "oliveterrace.example",
+    id: 'olive-terrace',
+    name: 'Olive Terrace Seed — Thessaloniki',
+    tags: ['Seed', 'B2B', 'SaaS'],
+    last: '3 days ago',
+    strength: 'strong',
+    website: 'oliveterrace.example',
   },
   {
-    id: "harbourline",
-    name: "Harbourline Capital — Gothenburg",
-    tags: ["Growth", "Energy"],
-    last: "No contact",
-    strength: "none",
-    website: "harbourline.example",
+    id: 'harbourline',
+    name: 'Harbourline Capital — Gothenburg',
+    tags: ['Growth', 'Energy'],
+    last: 'No contact',
+    strength: 'none',
+    website: 'harbourline.example',
   },
   {
-    id: "cobalt-meadow",
-    name: "Cobalt Meadow Ventures — Madrid",
-    tags: ["Seed", "SaaS"],
-    last: "2 months ago",
-    strength: "weak",
-    website: "cobaltmeadow.example",
+    id: 'cobalt-meadow',
+    name: 'Cobalt Meadow Ventures — Madrid',
+    tags: ['Seed', 'SaaS'],
+    last: '2 months ago',
+    strength: 'weak',
+    website: 'cobaltmeadow.example',
   },
   {
-    id: "ashgrove",
-    name: "Ashgrove Labs — Brussels",
-    tags: ["Pre-seed", "Generalist"],
-    last: "almost 2 years ago",
-    strength: "none",
+    id: 'ashgrove',
+    name: 'Ashgrove Labs — Brussels',
+    tags: ['Pre-seed', 'Generalist'],
+    last: 'almost 2 years ago',
+    strength: 'none',
   },
   {
-    id: "northpine",
-    name: "Northpine Seed — Helsinki",
-    tags: ["Seed", "AI/ML"],
-    last: "11 days ago",
-    strength: "strong",
-    website: "northpine.example",
+    id: 'northpine',
+    name: 'Northpine Seed — Helsinki',
+    tags: ['Seed', 'AI/ML'],
+    last: '11 days ago',
+    strength: 'strong',
+    website: 'northpine.example',
   },
   {
-    id: "sundial",
-    name: "Sundial Ventures — Barcelona",
-    tags: ["Series A", "Marketplaces", "Fintech"],
-    last: "5 weeks ago",
-    strength: "weak",
-    website: "sundial.example",
+    id: 'sundial',
+    name: 'Sundial Ventures — Barcelona',
+    tags: ['Series A', 'Marketplaces', 'Fintech'],
+    last: '5 weeks ago',
+    strength: 'weak',
+    website: 'sundial.example',
   },
   {
-    id: "pebble-coast",
-    name: "Pebble Coast Capital — Porto",
-    tags: ["Seed", "Fintech"],
-    last: "10 months ago",
-    strength: "veryweak",
-    website: "pebblecoast.example",
+    id: 'pebble-coast',
+    name: 'Pebble Coast Capital — Porto',
+    tags: ['Seed', 'Fintech'],
+    last: '10 months ago',
+    strength: 'veryweak',
+    website: 'pebblecoast.example',
   },
   {
-    id: "ironleaf",
-    name: "Ironleaf Partners — Munich",
-    tags: ["Series A", "Mobility", "B2B"],
-    last: "7 days ago",
-    strength: "strong",
-    website: "ironleaf.example",
+    id: 'ironleaf',
+    name: 'Ironleaf Partners — Munich',
+    tags: ['Series A', 'Mobility', 'B2B'],
+    last: '7 days ago',
+    strength: 'strong',
+    website: 'ironleaf.example',
   },
   {
-    id: "tallow-street",
-    name: "Tallow Street Angels — Warsaw",
-    tags: ["Pre-seed", "B2B"],
-    last: "about 1 month ago",
-    strength: "weak",
+    id: 'tallow-street',
+    name: 'Tallow Street Angels — Warsaw',
+    tags: ['Pre-seed', 'B2B'],
+    last: 'about 1 month ago',
+    strength: 'weak',
   },
   {
-    id: "kastro",
-    name: "Kastro Seed — Heraklion",
-    tags: ["Pre-seed", "Deep tech"],
-    last: "5 days ago",
-    strength: "strong",
-    website: "kastroseed.example",
+    id: 'kastro',
+    name: 'Kastro Seed — Heraklion',
+    tags: ['Pre-seed', 'Deep tech'],
+    last: '5 days ago',
+    strength: 'strong',
+    website: 'kastroseed.example',
   },
   {
-    id: "brickfield",
-    name: "Brickfield Growth — Prague",
-    tags: ["Growth", "SaaS", "B2B"],
-    last: "over 1 year ago",
-    strength: "veryweak",
-    website: "brickfield.example",
+    id: 'brickfield',
+    name: 'Brickfield Growth — Prague',
+    tags: ['Growth', 'SaaS', 'B2B'],
+    last: 'over 1 year ago',
+    strength: 'veryweak',
+    website: 'brickfield.example',
   },
-];
+]
 
 /* the AI column resolves to similar firms from the same register */
-const AI_LABEL = "Similar firms";
+const AI_LABEL = 'Similar firms'
 const SIMILAR_POOL = [
-  "Harbourline Capital",
-  "Ironleaf Partners",
-  "Olive Terrace Seed",
-  "Cobalt Meadow Ventures",
-  "Ashgrove Labs",
-  "Pebble Coast Capital",
-  "Sundial Ventures",
-  "Northpine Seed",
-];
-const similarFirmsFor = (index: number) => `${SIMILAR_POOL[index % 8]}, ${SIMILAR_POOL[(index + 3) % 8]}`;
+  'Harbourline Capital',
+  'Ironleaf Partners',
+  'Olive Terrace Seed',
+  'Cobalt Meadow Ventures',
+  'Ashgrove Labs',
+  'Pebble Coast Capital',
+  'Sundial Ventures',
+  'Northpine Seed',
+]
+const similarFirmsFor = (index: number) =>
+  `${SIMILAR_POOL[index % 8]}, ${SIMILAR_POOL[(index + 3) % 8]}`
 
 /* ── grid styling ─────────────────────────────────────────
  * One quiet surface, precise rules, colour reserved for meaning. The first column stays an anchor (sticky left) while
  * both axes scroll inside the table viewport; the header sticks to the top and the calculation row to the bottom.
  * Row hover and selection tint every cell of the row; the column whose property is being configured ("colsel")
  * carries its own accent tint, one step stronger on hover and selection. */
-const CELL = "h-[35px] overflow-hidden px-2 text-ellipsis whitespace-nowrap";
-const STICKY_CELL = "sticky left-0 z-2 bg-surface shadow-[5px_0_8px_-10px_oklch(0_0_0/0.4)]";
-const HEADER_CELL = "sticky top-0 z-5 h-[35px] bg-surface p-0 text-[12.5px] font-medium text-ink-2";
-const HEADER_COLSEL = "bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))] shadow-[inset_0_2px_0_var(--accent)]";
-const FOOTER_CELL = "sticky bottom-0 z-4 bg-inset text-[14px] leading-none font-medium text-ink-2";
-const FOOTER_VALUE = "inline-flex h-[35px] items-center align-middle";
-const STRENGTH_DOT = "inline-block size-2 flex-[0_0_8px] rounded-full";
+const CELL = 'h-[35px] overflow-hidden px-2 text-ellipsis whitespace-nowrap'
+const STICKY_CELL = 'sticky left-0 z-2 bg-surface shadow-[5px_0_8px_-10px_oklch(0_0_0/0.4)]'
+const HEADER_CELL = 'sticky top-0 z-5 h-[35px] bg-surface p-0 text-[12.5px] font-medium text-ink-2'
+const HEADER_COLSEL =
+  'bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))] shadow-[inset_0_2px_0_var(--accent)]'
+const FOOTER_CELL = 'sticky bottom-0 z-4 bg-inset text-[14px] leading-none font-medium text-ink-2'
+const FOOTER_VALUE = 'inline-flex h-[35px] items-center align-middle'
+const STRENGTH_DOT = 'inline-block size-2 flex-[0_0_8px] rounded-full'
 const RESIZE_HANDLE =
-  "absolute top-0 -right-1.5 z-12 h-full w-3 cursor-col-resize touch-none after:absolute after:top-[7px] after:bottom-[7px] after:left-[5px] after:w-0.5 after:scale-y-[0.65] after:rounded-full after:bg-accent after:opacity-0 after:content-[''] after:[transition:opacity_120ms_ease-out,scale_150ms_var(--ease-out-strong)] hover:after:scale-y-100 hover:after:opacity-100";
+  "absolute top-0 -right-1.5 z-12 h-full w-3 cursor-col-resize touch-none after:absolute after:top-[7px] after:bottom-[7px] after:left-[5px] after:w-0.5 after:scale-y-[0.65] after:rounded-full after:bg-accent after:opacity-0 after:content-[''] after:[transition:opacity_120ms_ease-out,scale_150ms_var(--ease-out-strong)] hover:after:scale-y-100 hover:after:opacity-100"
 
-/** Background tiers for a body cell: plain, row hovered, row selected, each tinted when its column is selected. */
+/**
+ * Background tiers for a body cell: plain, row hovered, row selected, each tinted when its column
+ * is selected.
+ */
 function rowCellClass(selectedRow: boolean, colsel: boolean, extra?: string) {
   return cn(
     CELL,
     extra,
-    "[transition:background-color_120ms_ease-out,color_120ms_ease-out]",
-    colsel && "bg-[color-mix(in_srgb,var(--accent)_4%,var(--surface))]",
+    '[transition:background-color_120ms_ease-out,color_120ms_ease-out]',
+    colsel && 'bg-[color-mix(in_srgb,var(--accent)_4%,var(--surface))]',
     selectedRow
       ? colsel
-        ? "bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))]"
-        : "bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]"
+        ? 'bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))]'
+        : 'bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]'
       : colsel
-        ? "group-hover/row:bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))]"
-        : "group-hover/row:bg-hover",
-  );
+        ? 'group-hover/row:bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))]'
+        : 'group-hover/row:bg-hover',
+  )
 }
 
 function Icon({
@@ -321,9 +329,9 @@ function Icon({
   size = 14,
   strokeWidth = 1.8,
 }: {
-  children: React.ReactNode;
-  size?: number;
-  strokeWidth?: number;
+  children: React.ReactNode
+  size?: number
+  strokeWidth?: number
 }) {
   return (
     <svg
@@ -339,7 +347,7 @@ function Icon({
     >
       {children}
     </svg>
-  );
+  )
 }
 
 /* glyph library for property types & tools */
@@ -357,13 +365,13 @@ const TYPE_GLYPHS: Record<string, React.ReactNode> = {
       <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
     </g>
   ),
-  "Single select": (
+  'Single select': (
     <g>
       <circle cx="12" cy="12" r="9" />
       <path d="m8.5 12 2.4 2.4 4.6-4.9" />
     </g>
   ),
-  "Multi select": (
+  'Multi select': (
     <g>
       <path d="M11 6h9M11 12h9M11 18h9" />
       <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />
@@ -382,7 +390,7 @@ const TYPE_GLYPHS: Record<string, React.ReactNode> = {
       <path d="M16 4c2 0 2 2 2 3s-.5 3 2 3c-2.5 0-2 2-2 3s0 3-2 3" />
     </g>
   ),
-  "File splitter": (
+  'File splitter': (
     <g>
       <rect x="8" y="8" width="12" height="12" rx="2" />
       <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
@@ -394,7 +402,7 @@ const TYPE_GLYPHS: Record<string, React.ReactNode> = {
       <path d="M8 3v4M16 3v4M3 10h18" />
     </g>
   ),
-};
+}
 
 const TOOL_GLYPHS: Record<string, React.ReactNode> = {
   model: (
@@ -412,59 +420,69 @@ const TOOL_GLYPHS: Record<string, React.ReactNode> = {
       <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
     </g>
   ),
-};
+}
 
 /* per-property configuration shown in the popover */
-type Prompt = { before: string; chip?: string; after?: string };
-type ToolKind = "model" | "web" | "user";
-type ColumnMeta = { type: string; tool: string; toolKind: ToolKind; inputs?: string; prompt?: Prompt };
+interface Prompt {
+  before: string
+  chip?: string
+  after?: string
+}
+type ToolKind = 'model' | 'web' | 'user'
+interface ColumnMeta {
+  type: string
+  tool: string
+  toolKind: ToolKind
+  inputs?: string
+  prompt?: Prompt
+}
 
 const COLUMN_META: Record<string, ColumnMeta> = {
-  Firm: { type: "Text", tool: "User input", toolKind: "user" },
+  Firm: { type: 'Text', tool: 'User input', toolKind: 'user' },
   Focus: {
-    type: "Multi select",
-    tool: "Large",
-    toolKind: "model",
-    inputs: "Firm",
-    prompt: { before: "Tag each ", chip: "Firm", after: " with its stages and focus." },
+    type: 'Multi select',
+    tool: 'Large',
+    toolKind: 'model',
+    inputs: 'Firm',
+    prompt: { before: 'Tag each ', chip: 'Firm', after: ' with its stages and focus.' },
   },
-  "Last interaction": { type: "Date", tool: "User input", toolKind: "user" },
-  "Connection strength": {
-    type: "Single select",
-    tool: "Large",
-    toolKind: "model",
-    inputs: "Last interaction",
-    prompt: { before: "Score the relationship from ", chip: "Last interaction", after: "." },
+  'Last interaction': { type: 'Date', tool: 'User input', toolKind: 'user' },
+  'Connection strength': {
+    type: 'Single select',
+    tool: 'Large',
+    toolKind: 'model',
+    inputs: 'Last interaction',
+    prompt: { before: 'Score the relationship from ', chip: 'Last interaction', after: '.' },
   },
   Links: {
-    type: "URL",
-    tool: "Web search",
-    toolKind: "web",
-    inputs: "Firm",
-    prompt: { before: "Find the website for ", chip: "Firm", after: "." },
+    type: 'URL',
+    tool: 'Web search',
+    toolKind: 'web',
+    inputs: 'Firm',
+    prompt: { before: 'Find the website for ', chip: 'Firm', after: '.' },
   },
   [AI_LABEL]: {
-    type: "Text",
-    tool: "Web search",
-    toolKind: "web",
-    inputs: "Firm",
-    prompt: { before: "Find firms similar to ", chip: "Firm" },
+    type: 'Text',
+    tool: 'Web search',
+    toolKind: 'web',
+    inputs: 'Firm',
+    prompt: { before: 'Find firms similar to ', chip: 'Firm' },
   },
-};
+}
 
 const NEW_PROPERTY_TYPES = [
-  "Text",
-  "File",
-  "Collection",
-  "Single select",
-  "Multi select",
-  "URL",
-  "Reference",
-  "JSON",
-  "File splitter",
-];
-const MODEL_OPTIONS = ["Large", "Standard", "Small"];
-const INPUT_OPTIONS = ["Firm", "Focus", "Last interaction", "Connection strength", "Links"];
+  'Text',
+  'File',
+  'Collection',
+  'Single select',
+  'Multi select',
+  'URL',
+  'Reference',
+  'JSON',
+  'File splitter',
+]
+const MODEL_OPTIONS = ['Large', 'Standard', 'Small']
+const INPUT_OPTIONS = ['Firm', 'Focus', 'Last interaction', 'Connection strength', 'Links']
 
 function Checkbox({
   checked,
@@ -473,17 +491,17 @@ function Checkbox({
   label,
   className,
 }: {
-  checked: boolean;
-  mixed?: boolean;
-  onChange: () => void;
-  label: string;
-  className?: string;
+  checked: boolean
+  mixed?: boolean
+  onChange: () => void
+  label: string
+  className?: string
 }) {
-  const active = checked || mixed;
+  const active = checked || mixed
   return (
     <label
       className={cn(
-        "group/check relative inline-flex size-6 flex-[0_0_24px] items-center justify-center rounded-chip",
+        'group/check relative inline-flex size-6 flex-[0_0_24px] items-center justify-center rounded-chip',
         className,
       )}
       title={label}
@@ -497,10 +515,10 @@ function Checkbox({
       />
       <span
         className={cn(
-          "inline-flex size-[18px] items-center justify-center rounded-[6px] border [transition:border-color_140ms_ease-out,background-color_140ms_ease-out,box-shadow_140ms_ease-out,scale_140ms_var(--ease-out-strong)] group-active/check:scale-[0.96] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
+          'inline-flex size-[18px] items-center justify-center rounded-[6px] border [transition:border-color_140ms_ease-out,background-color_140ms_ease-out,box-shadow_140ms_ease-out,scale_140ms_var(--ease-out-strong)] group-active/check:scale-[0.96] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent',
           active
-            ? "border-accent bg-accent text-white shadow-none"
-            : "border-[oklch(0.845_0.011_247.953)] bg-[oklch(1_0_0)] text-[oklch(0.446_0.018_251.343)] group-hover/check:border-[oklch(0.773_0.016_251.194)] group-hover/check:bg-[oklch(0.966_0.003_228.784)] dark:border-[oklch(0.45_0.017_254.711)] dark:bg-[oklch(0.346_0.015_252.294)] dark:text-[oklch(0.917_0.007_247.901)] dark:group-hover/check:border-[oklch(0.521_0.019_254)] dark:group-hover/check:bg-[oklch(0.391_0.016_251.761)]",
+            ? 'border-accent bg-accent text-white shadow-none'
+            : 'border-[oklch(0.845_0.011_247.953)] bg-[oklch(1_0_0)] text-[oklch(0.446_0.018_251.343)] group-hover/check:border-[oklch(0.773_0.016_251.194)] group-hover/check:bg-[oklch(0.966_0.003_228.784)] dark:border-[oklch(0.45_0.017_254.711)] dark:bg-[oklch(0.346_0.015_252.294)] dark:text-[oklch(0.917_0.007_247.901)] dark:group-hover/check:border-[oklch(0.521_0.019_254)] dark:group-hover/check:bg-[oklch(0.391_0.016_251.761)]',
         )}
       >
         {mixed ? (
@@ -512,70 +530,70 @@ function Checkbox({
         ) : null}
       </span>
     </label>
-  );
+  )
 }
 
 function Tag({ name }: { name: string }) {
-  const color = TAG_COLORS[name] ?? { base: "var(--ink-3)" };
+  const color = TAG_COLORS[name] ?? { base: 'var(--ink-3)' }
   return (
     <span
       className="inline-flex h-[23px] max-w-[115px] shrink-0 cursor-pointer items-center overflow-hidden rounded-control border border-[color-mix(in_srgb,var(--tag-base)_32%,var(--surface))] bg-[color-mix(in_srgb,var(--tag-base)_18%,var(--surface))] px-[7px] text-[13px] font-medium text-ellipsis whitespace-nowrap text-[color-mix(in_srgb,var(--tag-base)_92%,var(--ink))] dark:border-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:text-[color-mix(in_srgb,var(--tag-base)_86%,white)]"
-      style={{ "--tag-base": color.base } as React.CSSProperties}
+      style={{ '--tag-base': color.base } as React.CSSProperties}
     >
       {name}
     </span>
-  );
+  )
 }
 
 const MORE_TAG =
-  "inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-[11px] font-medium text-ink-3";
+  'inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-[11px] font-medium text-ink-3'
 
 function TagList({ tags }: { tags: string[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [visibleCount, setVisibleCount] = useState(tags.length);
+  const containerRef = useRef<HTMLDivElement>(null)
+  const measureRef = useRef<HTMLDivElement>(null)
+  const [visibleCount, setVisibleCount] = useState(tags.length)
 
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    const measure = measureRef.current;
-    if (!container || !measure) return;
+    const container = containerRef.current
+    const measure = measureRef.current
+    if (!container || !measure) return
 
     const update = () => {
-      const available = container.clientWidth;
+      const available = container.clientWidth
       const tagWidths = Array.from(
-        measure.querySelectorAll<HTMLElement>("[data-tag-measure]"),
+        measure.querySelectorAll<HTMLElement>('[data-tag-measure]'),
         (tag) => tag.offsetWidth,
-      );
-      const moreWidth = measure.querySelector<HTMLElement>("[data-more-measure]")?.offsetWidth ?? 0;
-      let used = 0;
-      let count = 0;
+      )
+      const moreWidth = measure.querySelector<HTMLElement>('[data-more-measure]')?.offsetWidth ?? 0
+      let used = 0
+      let count = 0
 
       for (let index = 0; index < tagWidths.length; index += 1) {
-        const nextUsed = used + (count > 0 ? 4 : 0) + tagWidths[index];
-        const hiddenAfter = tags.length - (index + 1);
-        const totalWithOverflow = nextUsed + (hiddenAfter > 0 ? 4 + moreWidth : 0);
-        if (totalWithOverflow > available) break;
-        used = nextUsed;
-        count += 1;
+        const nextUsed = used + (count > 0 ? 4 : 0) + tagWidths[index]
+        const hiddenAfter = tags.length - (index + 1)
+        const totalWithOverflow = nextUsed + (hiddenAfter > 0 ? 4 + moreWidth : 0)
+        if (totalWithOverflow > available) break
+        used = nextUsed
+        count += 1
       }
 
-      setVisibleCount(count);
-    };
+      setVisibleCount(count)
+    }
 
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [tags]);
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [tags])
 
-  const hiddenCount = tags.length - visibleCount;
+  const hiddenCount = tags.length - visibleCount
 
   return (
     <div
       ref={containerRef}
       className="relative flex w-full min-w-0 items-center gap-1 overflow-hidden"
-      title={tags.join(", ")}
-      aria-label={`Focus: ${tags.join(", ")}`}
+      title={tags.join(', ')}
+      aria-label={`Focus: ${tags.join(', ')}`}
     >
       <div
         ref={measureRef}
@@ -596,7 +614,7 @@ function TagList({ tags }: { tags: string[] }) {
       ))}
       {hiddenCount > 0 && <span className={MORE_TAG}>+{hiddenCount}</span>}
     </div>
-  );
+  )
 }
 
 function CalcCell() {
@@ -605,7 +623,7 @@ function CalcCell() {
       <span className="text-ink-3">Calculating…</span>
       <span className="size-2 flex-[0_0_8px] animate-records-table-pulse rounded-full bg-accent" />
     </span>
-  );
+  )
 }
 
 function MiniSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
@@ -617,25 +635,28 @@ function MiniSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => void
       aria-label={label}
       onClick={onToggle}
       className="relative h-4.5 w-7.5 shrink-0 rounded-full transition-colors duration-150"
-      style={{ background: on ? "var(--accent)" : "var(--line-strong)" }}
+      style={{ background: on ? 'var(--accent)' : 'var(--line-strong)' }}
     >
       <span
         className="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-white shadow-btn transition-transform duration-150"
         style={{
-          transform: on ? "translateX(12px)" : "translateX(0)",
-          transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)",
+          transform: on ? 'translateX(12px)' : 'translateX(0)',
+          transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
         }}
       />
     </button>
-  );
+  )
 }
 
-/** A property header: it opens the property's configuration; the selected column reads in the accent. */
+/**
+ * A property header: it opens the property's configuration; the selected column reads in the
+ * accent.
+ */
 function headerButtonClass(selected: boolean) {
   return cn(
-    "group/header flex h-[35px] w-full items-center gap-2 px-3 text-left [transition:background-color_120ms_ease-out,color_120ms_ease-out] hover:bg-hover",
-    selected ? "text-accent-ink" : "text-ink-2 hover:text-ink",
-  );
+    'group/header flex h-[35px] w-full items-center gap-2 px-3 text-left [transition:background-color_120ms_ease-out,color_120ms_ease-out] hover:bg-hover',
+    selected ? 'text-accent-ink' : 'text-ink-2 hover:text-ink',
+  )
 }
 
 /** The drag handle on a header's right edge; its accent bar shows on hover and while dragging. */
@@ -644,18 +665,22 @@ function ResizeHandle({
   resizing,
   onPointerDown,
 }: {
-  label: string;
-  resizing: boolean;
-  onPointerDown: (event: React.PointerEvent<HTMLElement>) => void;
+  label: string
+  resizing: boolean
+  onPointerDown: (event: React.PointerEvent<HTMLElement>) => void
 }) {
   return (
     <hr
       aria-orientation="vertical"
       aria-label={`Resize ${label} column`}
-      className={cn("m-0 border-0", RESIZE_HANDLE, resizing && "after:scale-y-100 after:opacity-100")}
+      className={cn(
+        'm-0 border-0',
+        RESIZE_HANDLE,
+        resizing && 'after:scale-y-100 after:opacity-100',
+      )}
       onPointerDown={onPointerDown}
     />
-  );
+  )
 }
 
 function HeaderCell({
@@ -666,20 +691,20 @@ function HeaderCell({
   onSort,
   onResizeStart,
   resizing = false,
-  className = "",
+  className = '',
   selected = false,
   onPick,
 }: {
-  label: string;
-  icon: React.ReactNode;
-  sortKey?: SortKey;
-  sort: { key: SortKey; dir: 1 | -1 };
-  onSort: (key: SortKey) => void;
-  onResizeStart: (event: React.PointerEvent<HTMLElement>) => void;
-  resizing?: boolean;
-  className?: string;
-  selected?: boolean;
-  onPick?: (event: React.MouseEvent) => void;
+  label: string
+  icon: React.ReactNode
+  sortKey?: SortKey
+  sort: { key: SortKey; dir: 1 | -1 }
+  onSort: (key: SortKey) => void
+  onResizeStart: (event: React.PointerEvent<HTMLElement>) => void
+  resizing?: boolean
+  className?: string
+  selected?: boolean
+  onPick?: (event: React.MouseEvent) => void
 }) {
   return (
     <th className={cn(HEADER_CELL, selected && HEADER_COLSEL, className)}>
@@ -690,7 +715,9 @@ function HeaderCell({
           className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left"
           onClick={onPick}
         >
-          <span className={cn("inline-flex shrink-0", selected ? "text-accent-ink" : "text-ink-3")}>{icon}</span>
+          <span className={cn('inline-flex shrink-0', selected ? 'text-accent-ink' : 'text-ink-3')}>
+            {icon}
+          </span>
           <span className="truncate">{label}</span>
         </button>
         {sortKey && (
@@ -699,10 +726,12 @@ function HeaderCell({
             aria-label={`Sort by ${label}`}
             onClick={() => onSort(sortKey)}
             className={cn(
-              "ml-auto inline-flex shrink-0 opacity-0 [transition:opacity_120ms_ease-out,transform_160ms_var(--ease-out-strong)] group-hover/header:opacity-100 focus-visible:opacity-100",
-              sort.key === sortKey && "opacity-100",
+              'ml-auto inline-flex shrink-0 opacity-0 [transition:opacity_120ms_ease-out,transform_160ms_var(--ease-out-strong)] group-hover/header:opacity-100 focus-visible:opacity-100',
+              sort.key === sortKey && 'opacity-100',
             )}
-            style={{ transform: sort.key === sortKey && sort.dir === -1 ? "rotate(180deg)" : undefined }}
+            style={{
+              transform: sort.key === sortKey && sort.dir === -1 ? 'rotate(180deg)' : undefined,
+            }}
           >
             <Icon size={12}>
               <path d="M12 5v14M5 12l7 7 7-7" />
@@ -712,7 +741,7 @@ function HeaderCell({
       </div>
       <ResizeHandle label={label} resizing={resizing} onPointerDown={onResizeStart} />
     </th>
-  );
+  )
 }
 
 /* config row inside the property popover */
@@ -722,7 +751,7 @@ function ConfigRow({ label, children }: { label: string; children: React.ReactNo
       <span className="text-[13px] text-ink-3">{label}</span>
       {children}
     </div>
-  );
+  )
 }
 
 function ConfigPicker({
@@ -731,18 +760,18 @@ function ConfigPicker({
   selected,
   onSelect,
 }: {
-  label: string;
-  options: { label: string; icon: React.ReactNode }[];
-  selected: string;
-  onSelect: (value: string) => void;
+  label: string
+  options: Array<{ label: string; icon: React.ReactNode }>
+  selected: string
+  onSelect: (value: string) => void
 }) {
   return (
     <div
       role="menu"
       aria-label={label}
-      className="origin-top-left animate-records-table-picker-in absolute left-full top-0 z-30 ml-5 w-[210px] rounded-[12px] bg-surface p-1.5 shadow-overlay"
+      className="absolute top-0 left-full z-30 ml-5 w-[210px] origin-top-left animate-records-table-picker-in rounded-[12px] bg-surface p-1.5 shadow-overlay"
     >
-      <div className="px-2 pb-1 pt-0.5 text-[11.5px] font-medium text-ink-3">{label}</div>
+      <div className="px-2 pt-0.5 pb-1 text-[11.5px] font-medium text-ink-3">{label}</div>
       <GlideMenu className="flex flex-col gap-px">
         {options.map((option) => (
           <button
@@ -754,9 +783,11 @@ function ConfigPicker({
             onClick={() => onSelect(option.label)}
             className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-[8px] px-1.5 text-left text-[13px] font-medium text-ink"
           >
-            <span className="flex size-4 shrink-0 items-center justify-center text-ink-2">{option.icon}</span>
+            <span className="flex size-4 shrink-0 items-center justify-center text-ink-2">
+              {option.icon}
+            </span>
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
-            <span className={selected === option.label ? "text-ink" : "invisible"}>
+            <span className={selected === option.label ? 'text-ink' : 'invisible'}>
               <Icon size={14} strokeWidth={2.2}>
                 <path d="m5 12 4 4L19 6" />
               </Icon>
@@ -765,7 +796,7 @@ function ConfigPicker({
         ))}
       </GlideMenu>
     </div>
-  );
+  )
 }
 
 function InputPicker({
@@ -773,20 +804,20 @@ function InputPicker({
   selected,
   onToggle,
 }: {
-  options: string[];
-  selected: string[];
-  onToggle: (value: string) => void;
+  options: string[]
+  selected: string[]
+  onToggle: (value: string) => void
 }) {
   return (
     <div
       role="menu"
       aria-label="Calculation inputs"
-      className="origin-top-left animate-records-table-picker-in absolute left-full top-0 z-30 ml-5 w-[220px] rounded-[12px] bg-surface p-1.5 shadow-overlay"
+      className="absolute top-0 left-full z-30 ml-5 w-[220px] origin-top-left animate-records-table-picker-in rounded-[12px] bg-surface p-1.5 shadow-overlay"
     >
-      <div className="px-2 pb-1 pt-0.5 text-[11.5px] font-medium text-ink-3">Use values from</div>
+      <div className="px-2 pt-0.5 pb-1 text-[11.5px] font-medium text-ink-3">Use values from</div>
       <GlideMenu className="flex flex-col gap-px">
         {options.map((option) => {
-          const checked = selected.includes(option);
+          const checked = selected.includes(option)
           return (
             <button
               key={option}
@@ -798,7 +829,7 @@ function InputPicker({
               className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-[8px] px-1.5 text-left text-[13px] font-medium text-ink"
             >
               <span
-                className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-white" : "border-line-strong text-transparent"}`}
+                className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? 'border-accent bg-accent text-white' : 'border-line-strong text-transparent'}`}
               >
                 <Icon size={11} strokeWidth={2.4}>
                   <path d="m5 12 4 4L19 6" />
@@ -806,60 +837,64 @@ function InputPicker({
               </span>
               <span className="min-w-0 flex-1 truncate">{option}</span>
             </button>
-          );
+          )
         })}
       </GlideMenu>
     </div>
-  );
+  )
 }
 
 export default function RecordsTable({
   rows = INITIAL_ROWS,
   fill = false,
 }: {
-  rows?: RecordRow[];
-  fill?: boolean;
-  variant?: string;
+  rows?: RecordRow[]
+  fill?: boolean
+  variant?: string
 }) {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "name", dir: 1 });
-  const [columnWidths, setColumnWidths] = useState(DEFAULT_COLUMN_WIDTHS);
-  const [actionColumnWidth, setActionColumnWidth] = useState(100);
-  const [columnWidthsLocked, setColumnWidthsLocked] = useState(false);
-  const [resizingColumn, setResizingColumn] = useState<ColumnKey | null>(null);
-  const initialColumnWidthsRef = useRef<Record<ColumnKey, number> | null>(null);
-  const tableRef = useRef<HTMLTableElement>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'name', dir: 1 })
+  const [columnWidths, setColumnWidths] = useState(DEFAULT_COLUMN_WIDTHS)
+  const [actionColumnWidth, setActionColumnWidth] = useState(100)
+  const [columnWidthsLocked, setColumnWidthsLocked] = useState(false)
+  const [resizingColumn, setResizingColumn] = useState<ColumnKey | null>(null)
+  const initialColumnWidthsRef = useRef<Record<ColumnKey, number> | null>(null)
+  const tableRef = useRef<HTMLTableElement>(null)
 
   /* property popover, anchored to the clicked header */
-  const [prop, setProp] = useState<{ col: string; x: number; y: number } | null>(null);
-  const [grounding, setGrounding] = useState(false);
-  const [groundingHelpOpen, setGroundingHelpOpen] = useState(false);
-  const [configMenu, setConfigMenu] = useState<"type" | "tool" | "inputs" | null>(null);
-  const [columnOverrides, setColumnOverrides] = useState<Record<string, Partial<ColumnMeta>>>({});
-  const [inputSelections, setInputSelections] = useState<Record<string, string[]>>({});
-  const [pinnedColumns, setPinnedColumns] = useState<Set<string>>(new Set());
-  const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
-  const [advancedSettings, setAdvancedSettings] = useState({ required: false, allowEmpty: true, confidence: false });
+  const [prop, setProp] = useState<{ col: string; x: number; y: number } | null>(null)
+  const [grounding, setGrounding] = useState(false)
+  const [groundingHelpOpen, setGroundingHelpOpen] = useState(false)
+  const [configMenu, setConfigMenu] = useState<'type' | 'tool' | 'inputs' | null>(null)
+  const [columnOverrides, setColumnOverrides] = useState<Record<string, Partial<ColumnMeta>>>({})
+  const [inputSelections, setInputSelections] = useState<Record<string, string[]>>({})
+  const [pinnedColumns, setPinnedColumns] = useState<Set<string>>(new Set())
+  const [moreSettingsOpen, setMoreSettingsOpen] = useState(false)
+  const [advancedSettings, setAdvancedSettings] = useState({
+    required: false,
+    allowEmpty: true,
+    confidence: false,
+  })
   /* + new-property menu */
-  const [addOpen, setAddOpen] = useState<{ x: number; y: number } | null>(null);
-  const [tableMenuOpen, setTableMenuOpen] = useState<{ x: number; y: number } | null>(null);
+  const [addOpen, setAddOpen] = useState<{ x: number; y: number } | null>(null)
+  const [tableMenuOpen, setTableMenuOpen] = useState<{ x: number; y: number } | null>(null)
   /* the added AI column and its lifecycle */
-  const [aiAdded, setAiAdded] = useState(false);
-  const [aiDone, setAiDone] = useState(false);
-  const [pendingOpenAi, setPendingOpenAi] = useState(false);
-  const aiThRef = useRef<HTMLTableCellElement>(null);
+  const [aiAdded, setAiAdded] = useState(false)
+  const [aiDone, setAiDone] = useState(false)
+  const [pendingOpenAi, setPendingOpenAi] = useState(false)
+  const aiThRef = useRef<HTMLTableCellElement>(null)
   /* programmatic scrolls (revealing the new column) shouldn't close popovers */
-  const ignoreScrollRef = useRef(false);
+  const ignoreScrollRef = useRef(false)
   /* a running calculation resolves rows one by one */
-  const [calc, setCalc] = useState<{ col: string; resolved: number } | null>(null);
+  const [calc, setCalc] = useState<{ col: string; resolved: number } | null>(null)
 
   /* Let the table fill its available space once, then capture those rendered
    * widths before paint. From that point on every column is explicit, so a
    * resize changes only the dragged column and the table's total width. */
   useLayoutEffect(() => {
-    if (columnWidthsLocked || !tableRef.current) return;
-    const headers = Array.from(tableRef.current.querySelectorAll<HTMLTableCellElement>("thead th"));
-    if (headers.length < 6) return;
+    if (columnWidthsLocked || !tableRef.current) return
+    const headers = Array.from(tableRef.current.querySelectorAll<HTMLTableCellElement>('thead th'))
+    if (headers.length < 6) return
 
     const measured: Record<ColumnKey, number> = {
       company: headers[0].getBoundingClientRect().width,
@@ -868,146 +903,150 @@ export default function RecordsTable({
       strength: headers[3].getBoundingClientRect().width,
       links: headers[4].getBoundingClientRect().width,
       ai: DEFAULT_COLUMN_WIDTHS.ai,
-    };
-    initialColumnWidthsRef.current = measured;
-    setColumnWidths(measured);
-    setActionColumnWidth(headers[headers.length - 1].getBoundingClientRect().width);
-    setColumnWidthsLocked(true);
-  }, [columnWidthsLocked]);
+    }
+    initialColumnWidthsRef.current = measured
+    setColumnWidths(measured)
+    setActionColumnWidth(headers[headers.length - 1].getBoundingClientRect().width)
+    setColumnWidthsLocked(true)
+  }, [columnWidthsLocked])
 
   const visibleRows = useMemo(() => {
     return rows.toSorted((a, b) => {
       const value =
-        sort.key === "name"
+        sort.key === 'name'
           ? a.name.localeCompare(b.name)
-          : sort.key === "last"
+          : sort.key === 'last'
             ? a.last.localeCompare(b.last)
-            : STRENGTH[a.strength].rank - STRENGTH[b.strength].rank;
-      return value * sort.dir;
-    });
-  }, [rows, sort]);
+            : STRENGTH[a.strength].rank - STRENGTH[b.strength].rank
+      return value * sort.dir
+    })
+  }, [rows, sort])
 
   /* stagger: one row resolves every beat */
   useEffect(() => {
-    if (!calc) return;
+    if (!calc) return
     const t = setTimeout(() => {
       if (calc.resolved < visibleRows.length) {
-        setCalc({ ...calc, resolved: calc.resolved + 1 });
-        return;
+        setCalc({ ...calc, resolved: calc.resolved + 1 })
+        return
       }
-      if (calc.col === AI_LABEL) setAiDone(true);
-      setCalc(null);
-    }, 110);
-    return () => clearTimeout(t);
-  }, [calc, visibleRows.length]);
+      if (calc.col === AI_LABEL) setAiDone(true)
+      setCalc(null)
+    }, 110)
+    return () => clearTimeout(t)
+  }, [calc, visibleRows.length])
 
   /* after adding the AI column, scroll it into view and open its config
    * anchored to the new header */
   useEffect(() => {
-    if (!pendingOpenAi || !aiThRef.current) return;
-    const scroller = aiThRef.current.closest("[data-records-scroll]");
+    if (!pendingOpenAi || !aiThRef.current) return
+    const scroller = aiThRef.current.closest('[data-records-scroll]')
     if (scroller) {
-      ignoreScrollRef.current = true;
-      scroller.scrollLeft = scroller.scrollWidth;
+      ignoreScrollRef.current = true
+      scroller.scrollLeft = scroller.scrollWidth
     }
-    const rect = aiThRef.current.getBoundingClientRect();
-    setProp({ col: AI_LABEL, x: Math.min(rect.left, window.innerWidth - 336), y: rect.bottom + 6 });
-    setPendingOpenAi(false);
-  }, [pendingOpenAi, aiAdded]);
+    const rect = aiThRef.current.getBoundingClientRect()
+    setProp({ col: AI_LABEL, x: Math.min(rect.left, window.innerWidth - 336), y: rect.bottom + 6 })
+    setPendingOpenAi(false)
+  }, [pendingOpenAi, aiAdded])
 
   /* click anywhere else closes popovers */
   useEffect(() => {
-    if (!prop && !addOpen && !tableMenuOpen) return;
+    if (!prop && !addOpen && !tableMenuOpen) return
     const close = (event: PointerEvent) => {
-      if (!(event.target as Element).closest("[data-recpop]")) {
-        setProp(null);
-        setConfigMenu(null);
-        setGroundingHelpOpen(false);
-        setMoreSettingsOpen(false);
-        setAddOpen(null);
-        setTableMenuOpen(null);
+      if (!(event.target as Element).closest('[data-recpop]')) {
+        setProp(null)
+        setConfigMenu(null)
+        setGroundingHelpOpen(false)
+        setMoreSettingsOpen(false)
+        setAddOpen(null)
+        setTableMenuOpen(null)
       }
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [prop, addOpen, tableMenuOpen]);
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [prop, addOpen, tableMenuOpen])
 
   const openProp = (col: string) => (event: React.MouseEvent) => {
-    const th = event.currentTarget.closest("th");
-    if (!th) return;
-    setAddOpen(null);
-    setTableMenuOpen(null);
-    setConfigMenu(null);
-    setGroundingHelpOpen(false);
-    setMoreSettingsOpen(false);
+    const th = event.currentTarget.closest('th')
+    if (!th) return
+    setAddOpen(null)
+    setTableMenuOpen(null)
+    setConfigMenu(null)
+    setGroundingHelpOpen(false)
+    setMoreSettingsOpen(false)
     setProp((current) => {
-      if (current?.col === col) return null;
-      const rect = th.getBoundingClientRect();
-      return { col, x: Math.min(rect.left, window.innerWidth - 336), y: rect.bottom + 6 };
-    });
-  };
+      if (current?.col === col) return null
+      const rect = th.getBoundingClientRect()
+      return { col, x: Math.min(rect.left, window.innerWidth - 336), y: rect.bottom + 6 }
+    })
+  }
 
-  const isCalc = (col: string, index: number) => !!calc && calc.col === col && index >= calc.resolved;
+  const isCalc = (col: string, index: number) =>
+    !!calc && calc.col === col && index >= calc.resolved
 
-  const allSelected = visibleRows.length > 0 && visibleRows.every((row) => selected.has(row.id));
-  const partiallySelected = !allSelected && visibleRows.some((row) => selected.has(row.id));
+  const allSelected = visibleRows.length > 0 && visibleRows.every((row) => selected.has(row.id))
+  const partiallySelected = !allSelected && visibleRows.some((row) => selected.has(row.id))
 
   const toggleSort = (key: SortKey) =>
-    setSort((current) => (current.key === key ? { key, dir: (current.dir * -1) as 1 | -1 } : { key, dir: 1 }));
+    setSort((current) =>
+      current.key === key ? { key, dir: (current.dir * -1) as 1 | -1 } : { key, dir: 1 },
+    )
   const startColumnResize =
     (key: ColumnKey, minWidth = 120) =>
     (event: React.PointerEvent<HTMLElement>) => {
-      event.preventDefault();
-      event.stopPropagation();
-      setProp(null);
-      setConfigMenu(null);
-      setGroundingHelpOpen(false);
-      setMoreSettingsOpen(false);
-      setAddOpen(null);
-      setTableMenuOpen(null);
+      event.preventDefault()
+      event.stopPropagation()
+      setProp(null)
+      setConfigMenu(null)
+      setGroundingHelpOpen(false)
+      setMoreSettingsOpen(false)
+      setAddOpen(null)
+      setTableMenuOpen(null)
 
-      const startX = event.clientX;
-      const startWidth = columnWidths[key];
-      const previousCursor = document.body.style.cursor;
-      const previousSelection = document.body.style.userSelect;
-      document.body.style.cursor = "col-resize";
-      document.body.style.userSelect = "none";
-      setResizingColumn(key);
+      const startX = event.clientX
+      const startWidth = columnWidths[key]
+      const previousCursor = document.body.style.cursor
+      const previousSelection = document.body.style.userSelect
+      document.body.style.cursor = 'col-resize'
+      document.body.style.userSelect = 'none'
+      setResizingColumn(key)
 
       const move = (moveEvent: PointerEvent) => {
-        const width = Math.max(minWidth, startWidth + moveEvent.clientX - startX);
-        setColumnWidths((current) => ({ ...current, [key]: width }));
-      };
+        const width = Math.max(minWidth, startWidth + moveEvent.clientX - startX)
+        setColumnWidths((current) => ({ ...current, [key]: width }))
+      }
       const finish = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", finish);
-        window.removeEventListener("pointercancel", finish);
-        document.body.style.cursor = previousCursor;
-        document.body.style.userSelect = previousSelection;
-        setResizingColumn(null);
-      };
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', finish)
+        window.removeEventListener('pointercancel', finish)
+        document.body.style.cursor = previousCursor
+        document.body.style.userSelect = previousSelection
+        setResizingColumn(null)
+      }
 
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", finish);
-      window.addEventListener("pointercancel", finish);
-    };
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', finish)
+      window.addEventListener('pointercancel', finish)
+    }
   const toggleRow = (id: string) =>
     setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const toggleAll = () =>
     setSelected((current) => {
-      const next = new Set(current);
-      if (allSelected) visibleRows.forEach((row) => next.delete(row.id));
-      else visibleRows.forEach((row) => next.add(row.id));
-      return next;
-    });
+      const next = new Set(current)
+      if (allSelected) visibleRows.forEach((row) => next.delete(row.id))
+      else visibleRows.forEach((row) => next.add(row.id))
+      return next
+    })
 
-  const meta = prop ? { ...COLUMN_META[prop.col], ...columnOverrides[prop.col] } : null;
-  const selectedInputs = prop && meta ? (inputSelections[prop.col] ?? (meta.inputs ? [meta.inputs] : [])) : [];
+  const meta = prop ? { ...COLUMN_META[prop.col], ...columnOverrides[prop.col] } : null
+  const selectedInputs =
+    prop && meta ? (inputSelections[prop.col] ?? (meta.inputs ? [meta.inputs] : [])) : []
   const tableWidth =
     columnWidths.company +
     columnWidths.categories +
@@ -1015,41 +1054,41 @@ export default function RecordsTable({
     columnWidths.strength +
     columnWidths.links +
     (aiAdded ? columnWidths.ai : 0) +
-    actionColumnWidth;
+    actionColumnWidth
 
   return (
     <div
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface shadow-[0_1px_2px_oklch(0_0_0/0.06)]",
-        fill && "flex h-full min-h-0 flex-1 flex-col rounded-none border-0 shadow-none",
+        'w-full min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface shadow-[0_1px_2px_oklch(0_0_0/0.06)]',
+        fill && 'flex h-full min-h-0 flex-1 flex-col rounded-none border-0 shadow-none',
       )}
     >
       <section
         data-records-scroll
         className={cn(
-          "max-h-[438px] overflow-auto overscroll-none [scrollbar-color:var(--line-strong)_transparent] [scrollbar-gutter:stable] [--focus-outline-offset:-2px]",
-          fill && "max-h-none flex-1",
+          'max-h-[438px] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-gutter:stable] overflow-auto overscroll-none [--focus-outline-offset:-2px]',
+          fill && 'max-h-none flex-1',
         )}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the scroll viewport must take keyboard focus so arrow keys can scroll it (WCAG 2.1.1)
         tabIndex={0}
         aria-label="Firms table. Scroll horizontally and vertically to view all columns and records."
         onScroll={() => {
           if (ignoreScrollRef.current) {
-            ignoreScrollRef.current = false;
-            return;
+            ignoreScrollRef.current = false
+            return
           }
-          setProp(null);
-          setConfigMenu(null);
-          setGroundingHelpOpen(false);
-          setMoreSettingsOpen(false);
-          setAddOpen(null);
-          setTableMenuOpen(null);
+          setProp(null)
+          setConfigMenu(null)
+          setGroundingHelpOpen(false)
+          setMoreSettingsOpen(false)
+          setAddOpen(null)
+          setTableMenuOpen(null)
         }}
       >
         <table
           ref={tableRef}
           className="w-full min-w-[990px] table-fixed border-separate border-spacing-0 text-[13px] font-medium text-ink [&_:is(th,td)]:border-r [&_:is(th,td)]:border-b [&_:is(th,td)]:border-[color-mix(in_srgb,var(--line)_78%,transparent)] [&_:is(th,td)]:text-left [&_:is(th,td)]:align-middle [&_tr>:last-child]:border-r-0"
-          style={{ width: columnWidthsLocked ? tableWidth : "100%", minWidth: tableWidth }}
+          style={{ width: columnWidthsLocked ? tableWidth : '100%', minWidth: tableWidth }}
         >
           <colgroup>
             <col style={{ width: columnWidths.company }} />
@@ -1062,11 +1101,18 @@ export default function RecordsTable({
           </colgroup>
           <thead>
             <tr>
-              <th className={cn(HEADER_CELL, STICKY_CELL, "z-7", prop?.col === "Firm" && HEADER_COLSEL)}>
+              <th
+                className={cn(
+                  HEADER_CELL,
+                  STICKY_CELL,
+                  'z-7',
+                  prop?.col === 'Firm' && HEADER_COLSEL,
+                )}
+              >
                 <div
                   className={cn(
-                    "flex h-[35px] w-full items-center gap-2 pr-3 pl-1.5",
-                    prop?.col === "Firm" && "text-accent-ink",
+                    'flex h-[35px] w-full items-center gap-2 pr-3 pl-1.5',
+                    prop?.col === 'Firm' && 'text-accent-ink',
                   )}
                 >
                   <Checkbox
@@ -1078,68 +1124,74 @@ export default function RecordsTable({
                   <button
                     type="button"
                     className="flex-1 self-stretch text-left whitespace-nowrap"
-                    onClick={openProp("Firm")}
+                    onClick={openProp('Firm')}
                   >
                     Firm
                   </button>
                 </div>
                 <ResizeHandle
                   label="Firm"
-                  resizing={resizingColumn === "company"}
-                  onPointerDown={startColumnResize("company", 180)}
+                  resizing={resizingColumn === 'company'}
+                  onPointerDown={startColumnResize('company', 180)}
                 />
               </th>
               <HeaderCell
                 label="Focus"
-                selected={prop?.col === "Focus"}
-                onPick={openProp("Focus")}
+                selected={prop?.col === 'Focus'}
+                onPick={openProp('Focus')}
                 sort={sort}
                 onSort={toggleSort}
-                onResizeStart={startColumnResize("categories")}
-                resizing={resizingColumn === "categories"}
-                icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>}
+                onResizeStart={startColumnResize('categories')}
+                resizing={resizingColumn === 'categories'}
+                icon={<Icon size={15}>{TYPE_GLYPHS['Multi select']}</Icon>}
               />
               <HeaderCell
                 label="Last interaction"
-                selected={prop?.col === "Last interaction"}
-                onPick={openProp("Last interaction")}
+                selected={prop?.col === 'Last interaction'}
+                onPick={openProp('Last interaction')}
                 sortKey="last"
                 sort={sort}
                 onSort={toggleSort}
-                onResizeStart={startColumnResize("last")}
-                resizing={resizingColumn === "last"}
+                onResizeStart={startColumnResize('last')}
+                resizing={resizingColumn === 'last'}
                 icon={<Icon size={15}>{TYPE_GLYPHS.Date}</Icon>}
               />
               <HeaderCell
                 label="Connection strength"
-                selected={prop?.col === "Connection strength"}
-                onPick={openProp("Connection strength")}
+                selected={prop?.col === 'Connection strength'}
+                onPick={openProp('Connection strength')}
                 sortKey="strength"
                 sort={sort}
                 onSort={toggleSort}
-                onResizeStart={startColumnResize("strength")}
-                resizing={resizingColumn === "strength"}
-                icon={<Icon size={15}>{TYPE_GLYPHS["Single select"]}</Icon>}
+                onResizeStart={startColumnResize('strength')}
+                resizing={resizingColumn === 'strength'}
+                icon={<Icon size={15}>{TYPE_GLYPHS['Single select']}</Icon>}
               />
               <HeaderCell
                 label="Links"
-                selected={prop?.col === "Links"}
-                onPick={openProp("Links")}
+                selected={prop?.col === 'Links'}
+                onPick={openProp('Links')}
                 sort={sort}
                 onSort={toggleSort}
-                onResizeStart={startColumnResize("links")}
-                resizing={resizingColumn === "links"}
+                onResizeStart={startColumnResize('links')}
+                resizing={resizingColumn === 'links'}
                 icon={<Icon size={15}>{TYPE_GLYPHS.URL}</Icon>}
               />
               {aiAdded && (
-                <th ref={aiThRef} className={cn(HEADER_CELL, prop?.col === AI_LABEL && HEADER_COLSEL)}>
+                <th
+                  ref={aiThRef}
+                  className={cn(HEADER_CELL, prop?.col === AI_LABEL && HEADER_COLSEL)}
+                >
                   <button
                     type="button"
                     className={headerButtonClass(prop?.col === AI_LABEL)}
                     onClick={openProp(AI_LABEL)}
                   >
                     <span
-                      className={cn("inline-flex shrink-0", prop?.col === AI_LABEL ? "text-accent-ink" : "text-ink-3")}
+                      className={cn(
+                        'inline-flex shrink-0',
+                        prop?.col === AI_LABEL ? 'text-accent-ink' : 'text-ink-3',
+                      )}
                     >
                       <Icon size={15}>{TYPE_GLYPHS.Text}</Icon>
                     </span>
@@ -1147,8 +1199,8 @@ export default function RecordsTable({
                   </button>
                   <ResizeHandle
                     label={AI_LABEL}
-                    resizing={resizingColumn === "ai"}
-                    onPointerDown={startColumnResize("ai")}
+                    resizing={resizingColumn === 'ai'}
+                    onPointerDown={startColumnResize('ai')}
                   />
                 </th>
               )}
@@ -1159,12 +1211,14 @@ export default function RecordsTable({
                     aria-label="New property"
                     data-recpop
                     onClick={(event) => {
-                      setProp(null);
-                      setTableMenuOpen(null);
-                      const rect = (event.currentTarget as Element).getBoundingClientRect();
+                      setProp(null)
+                      setTableMenuOpen(null)
+                      const rect = (event.currentTarget as Element).getBoundingClientRect()
                       setAddOpen((current) =>
-                        current ? null : { x: Math.min(rect.left, window.innerWidth - 276), y: rect.bottom + 6 },
-                      );
+                        current
+                          ? null
+                          : { x: Math.min(rect.left, window.innerWidth - 276), y: rect.bottom + 6 },
+                      )
                     }}
                     className="flex size-7 items-center justify-center rounded-button text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
                   >
@@ -1178,9 +1232,9 @@ export default function RecordsTable({
                     aria-expanded={!!tableMenuOpen}
                     data-recpop
                     onClick={(event) => {
-                      setProp(null);
-                      setAddOpen(null);
-                      const rect = event.currentTarget.getBoundingClientRect();
+                      setProp(null)
+                      setAddOpen(null)
+                      const rect = event.currentTarget.getBoundingClientRect()
                       setTableMenuOpen((current) =>
                         current
                           ? null
@@ -1188,7 +1242,7 @@ export default function RecordsTable({
                               x: Math.max(8, Math.min(rect.right - 220, window.innerWidth - 228)),
                               y: rect.bottom + 6,
                             },
-                      );
+                      )
                     }}
                     className="flex size-7 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
                   >
@@ -1205,22 +1259,22 @@ export default function RecordsTable({
           {/* data cells stay silent — the papery link/flick sound is too much when scanning rows */}
           <tbody data-sound-silent>
             {visibleRows.map((row, index) => {
-              const selectedRow = selected.has(row.id);
-              const strength = STRENGTH[row.strength];
-              const colsel = (col: string) => prop?.col === col;
+              const selectedRow = selected.has(row.id)
+              const strength = STRENGTH[row.strength]
+              const colsel = (col: string) => prop?.col === col
               return (
                 <tr key={row.id} className="group/row">
                   <td
                     className={rowCellClass(
                       selectedRow,
-                      colsel("Firm"),
-                      cn(STICKY_CELL, "flex items-center gap-1 overflow-visible pl-1.5"),
+                      colsel('Firm'),
+                      cn(STICKY_CELL, 'flex items-center gap-1 overflow-visible pl-1.5'),
                     )}
                   >
                     <span
                       className={cn(
-                        "inline-flex size-6 flex-[0_0_24px] items-center justify-center text-[11.5px] text-ink-3 tabular-nums group-hover/row:hidden",
-                        selectedRow && "hidden",
+                        'inline-flex size-6 flex-[0_0_24px] items-center justify-center text-[11.5px] text-ink-3 tabular-nums group-hover/row:hidden',
+                        selectedRow && 'hidden',
                       )}
                     >
                       {index + 1}
@@ -1229,38 +1283,38 @@ export default function RecordsTable({
                       checked={selectedRow}
                       onChange={() => toggleRow(row.id)}
                       label={`Select ${row.name}`}
-                      className={selectedRow ? "inline-flex" : "hidden group-hover/row:inline-flex"}
+                      className={selectedRow ? 'inline-flex' : 'hidden group-hover/row:inline-flex'}
                     />
                     <span className="inline-flex size-5 flex-[0_0_20px] items-center justify-center rounded-[6px] border-0 bg-field text-[10px] font-medium text-ink-2">
                       {row.name.slice(0, 1).toUpperCase()}
                     </span>
                     <a
-                      href={row.website ? `https://${row.website}` : "#"}
+                      href={row.website ? `https://${row.website}` : '#'}
                       onClick={(event) => !row.website && event.preventDefault()}
                       title={row.name}
                       className={cn(
-                        "min-w-0 truncate text-[13px] font-medium text-ink",
+                        'min-w-0 truncate text-[13px] font-medium text-ink',
                         row.website &&
-                          "hover:text-accent-ink hover:underline hover:underline-offset-[3px] focus-visible:text-accent-ink focus-visible:underline focus-visible:underline-offset-[3px]",
+                          'hover:text-accent-ink hover:underline hover:underline-offset-[3px] focus-visible:text-accent-ink focus-visible:underline focus-visible:underline-offset-[3px]',
                       )}
                     >
                       {row.name}
                     </a>
                   </td>
-                  <td className={rowCellClass(selectedRow, colsel("Focus"))}>
-                    {isCalc("Focus", index) ? <CalcCell /> : <TagList tags={row.tags} />}
+                  <td className={rowCellClass(selectedRow, colsel('Focus'))}>
+                    {isCalc('Focus', index) ? <CalcCell /> : <TagList tags={row.tags} />}
                   </td>
                   <td
                     className={rowCellClass(
                       selectedRow,
-                      colsel("Last interaction"),
-                      row.last === "No contact" ? "text-ink-3" : undefined,
+                      colsel('Last interaction'),
+                      row.last === 'No contact' ? 'text-ink-3' : undefined,
                     )}
                   >
-                    {isCalc("Last interaction", index) ? <CalcCell /> : row.last}
+                    {isCalc('Last interaction', index) ? <CalcCell /> : row.last}
                   </td>
-                  <td className={rowCellClass(selectedRow, colsel("Connection strength"))}>
-                    {isCalc("Connection strength", index) ? (
+                  <td className={rowCellClass(selectedRow, colsel('Connection strength'))}>
+                    {isCalc('Connection strength', index) ? (
                       <CalcCell />
                     ) : (
                       <span className="inline-flex items-center gap-2 text-ink-2">
@@ -1269,8 +1323,8 @@ export default function RecordsTable({
                       </span>
                     )}
                   </td>
-                  <td className={rowCellClass(selectedRow, colsel("Links"))}>
-                    {isCalc("Links", index) ? (
+                  <td className={rowCellClass(selectedRow, colsel('Links'))}>
+                    {isCalc('Links', index) ? (
                       <CalcCell />
                     ) : row.website ? (
                       <a
@@ -1306,13 +1360,13 @@ export default function RecordsTable({
                   )}
                   <td aria-hidden="true" className={rowCellClass(selectedRow, false)} />
                 </tr>
-              );
+              )
             })}
           </tbody>
           <tfoot>
             <tr>
-              <td className={cn(CELL, FOOTER_CELL, STICKY_CELL, "z-6 bg-inset")}>
-                <span className={cn(FOOTER_VALUE, "font-medium text-ink-2")}>
+              <td className={cn(CELL, FOOTER_CELL, STICKY_CELL, 'z-6 bg-inset')}>
+                <span className={cn(FOOTER_VALUE, 'font-medium text-ink-2')}>
                   <span className="mr-[3px] text-ink tabular-nums">{rows.length}</span> count
                 </span>
               </td>
@@ -1331,20 +1385,25 @@ export default function RecordsTable({
                 <span className={FOOTER_VALUE}>—</span>
               </td>
               <td className={cn(CELL, FOOTER_CELL)}>
-                <span className={cn(FOOTER_VALUE, "gap-[7px] text-ink-2")}>
-                  <span className={STRENGTH_DOT} style={{ background: "var(--orange)" }} />
+                <span className={cn(FOOTER_VALUE, 'gap-[7px] text-ink-2')}>
+                  <span className={STRENGTH_DOT} style={{ background: 'var(--orange)' }} />
                   {Math.round(
-                    (rows.reduce((sum, row) => sum + STRENGTH[row.strength].rank, 0) / rows.length / 3) * 100,
+                    (rows.reduce((sum, row) => sum + STRENGTH[row.strength].rank, 0) /
+                      rows.length /
+                      3) *
+                      100,
                   )}
                   % average
                 </span>
               </td>
               <td className={cn(CELL, FOOTER_CELL)}>
-                <span className={cn(FOOTER_VALUE, "text-ink-3")}>{rows.filter((row) => row.website).length} links</span>
+                <span className={cn(FOOTER_VALUE, 'text-ink-3')}>
+                  {rows.filter((row) => row.website).length} links
+                </span>
               </td>
               {aiAdded && (
                 <td className={cn(CELL, FOOTER_CELL)}>
-                  <span className={FOOTER_VALUE}>{aiDone ? `${rows.length} filled` : "—"}</span>
+                  <span className={FOOTER_VALUE}>{aiDone ? `${rows.length} filled` : '—'}</span>
                 </td>
               )}
               <td aria-hidden="true" className={cn(CELL, FOOTER_CELL)} />
@@ -1357,7 +1416,7 @@ export default function RecordsTable({
       {prop && meta && (
         <div
           data-recpop
-          className="origin-top-left animate-records-table-popover-in fixed z-50 w-[320px] rounded-[14px] bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
+          className="fixed z-50 w-[320px] origin-top-left animate-records-table-popover-in rounded-[14px] bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
           style={{ top: prop.y, left: prop.x }}
         >
           <div className="pb-2 text-[13.5px] font-medium text-ink">{prop.col}</div>
@@ -1366,8 +1425,8 @@ export default function RecordsTable({
             <button
               type="button"
               aria-haspopup="menu"
-              aria-expanded={configMenu === "type"}
-              onClick={() => setConfigMenu((current) => (current === "type" ? null : "type"))}
+              aria-expanded={configMenu === 'type'}
+              onClick={() => setConfigMenu((current) => (current === 'type' ? null : 'type'))}
               className="flex items-center gap-1.5 rounded-button px-2 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
               <span className="text-ink-2">
@@ -1380,7 +1439,7 @@ export default function RecordsTable({
                 </Icon>
               </span>
             </button>
-            {configMenu === "type" && (
+            {configMenu === 'type' && (
               <ConfigPicker
                 label="Property type"
                 selected={meta.type}
@@ -1389,8 +1448,11 @@ export default function RecordsTable({
                   icon: <Icon size={15}>{TYPE_GLYPHS[type]}</Icon>,
                 }))}
                 onSelect={(type) => {
-                  setColumnOverrides((current) => ({ ...current, [prop.col]: { ...current[prop.col], type } }));
-                  setConfigMenu(null);
+                  setColumnOverrides((current) => ({
+                    ...current,
+                    [prop.col]: { ...current[prop.col], type },
+                  }))
+                  setConfigMenu(null)
                 }}
               />
             )}
@@ -1399,12 +1461,12 @@ export default function RecordsTable({
             <button
               type="button"
               aria-haspopup="menu"
-              aria-expanded={configMenu === "tool"}
-              onClick={() => setConfigMenu((current) => (current === "tool" ? null : "tool"))}
+              aria-expanded={configMenu === 'tool'}
+              onClick={() => setConfigMenu((current) => (current === 'tool' ? null : 'tool'))}
               className="flex items-center gap-1.5 rounded-button px-2 py-1 text-[13px] font-medium text-ink transition-colors duration-100 hover:bg-hover"
             >
-              <span className={meta.toolKind === "model" ? "text-accent" : "text-ink-2"}>
-                {meta.toolKind === "model" ? (
+              <span className={meta.toolKind === 'model' ? 'text-accent' : 'text-ink-2'}>
+                {meta.toolKind === 'model' ? (
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     {TOOL_GLYPHS.model}
                   </svg>
@@ -1419,7 +1481,7 @@ export default function RecordsTable({
                 </Icon>
               </span>
             </button>
-            {configMenu === "tool" && (
+            {configMenu === 'tool' && (
               <ConfigPicker
                 label="Model"
                 selected={meta.tool}
@@ -1434,16 +1496,20 @@ export default function RecordsTable({
                 onSelect={(tool) => {
                   setColumnOverrides((current) => ({
                     ...current,
-                    [prop.col]: { ...current[prop.col], tool, toolKind: "model" },
-                  }));
-                  setConfigMenu(null);
+                    [prop.col]: { ...current[prop.col], tool, toolKind: 'model' },
+                  }))
+                  setConfigMenu(null)
                 }}
               />
             )}
           </ConfigRow>
           <ConfigRow label="Grounding">
             <span className="flex items-center gap-2">
-              <MiniSwitch label="Grounding" on={grounding} onToggle={() => setGrounding((current) => !current)} />
+              <MiniSwitch
+                label="Grounding"
+                on={grounding}
+                onToggle={() => setGrounding((current) => !current)}
+              />
               <button
                 type="button"
                 aria-label="About grounding"
@@ -1469,8 +1535,8 @@ export default function RecordsTable({
             <button
               type="button"
               aria-haspopup="menu"
-              aria-expanded={configMenu === "inputs"}
-              onClick={() => setConfigMenu((current) => (current === "inputs" ? null : "inputs"))}
+              aria-expanded={configMenu === 'inputs'}
+              onClick={() => setConfigMenu((current) => (current === 'inputs' ? null : 'inputs'))}
               className="flex max-w-[220px] items-center gap-1.5 rounded-button px-2 py-1 text-[13px] text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink"
             >
               {selectedInputs.length ? (
@@ -1484,7 +1550,9 @@ export default function RecordsTable({
                     </span>
                   ))}
                   {selectedInputs.length > 2 && (
-                    <span className="text-[11px] font-medium text-ink-3">+{selectedInputs.length - 2}</span>
+                    <span className="text-[11px] font-medium text-ink-3">
+                      +{selectedInputs.length - 2}
+                    </span>
                   )}
                 </span>
               ) : (
@@ -1496,18 +1564,18 @@ export default function RecordsTable({
                 </Icon>
               </span>
             </button>
-            {configMenu === "inputs" && (
+            {configMenu === 'inputs' && (
               <InputPicker
                 selected={selectedInputs}
                 options={INPUT_OPTIONS.filter((input) => input !== prop.col)}
                 onToggle={(input) => {
                   setInputSelections((current) => {
-                    const existing = current[prop.col] ?? (meta.inputs ? [meta.inputs] : []);
+                    const existing = current[prop.col] ?? (meta.inputs ? [meta.inputs] : [])
                     const next = existing.includes(input)
                       ? existing.filter((item) => item !== input)
-                      : [...existing, input];
-                    return { ...current, [prop.col]: next };
-                  });
+                      : [...existing, input]
+                    return { ...current, [prop.col]: next }
+                  })
                 }}
               />
             )}
@@ -1521,7 +1589,7 @@ export default function RecordsTable({
             aria-label={`${prop.col} calculation prompt`}
             aria-multiline="true"
             spellCheck
-            className="mt-2 min-h-[88px] cursor-text rounded-[10px] bg-inset p-3 text-[13px] leading-relaxed shadow-hairline outline-none transition-[box-shadow] duration-150 focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="mt-2 min-h-[88px] cursor-text rounded-[10px] bg-inset p-3 text-[13px] leading-relaxed shadow-hairline transition-[box-shadow] duration-150 outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
           >
             {meta.prompt ? (
               <span className="text-ink">
@@ -1545,8 +1613,8 @@ export default function RecordsTable({
             type="button"
             disabled={!!calc}
             onClick={() => {
-              setCalc({ col: prop.col, resolved: 0 });
-              setProp(null);
+              setCalc({ col: prop.col, resolved: 0 })
+              setProp(null)
             }}
             className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-button text-[12.5px] font-medium text-ink shadow-btn transition-[background-color,transform] duration-150 hover:bg-hover active:scale-[0.98] disabled:opacity-60"
           >
@@ -1566,20 +1634,20 @@ export default function RecordsTable({
               aria-pressed={pinnedColumns.has(prop.col)}
               onClick={() =>
                 setPinnedColumns((current) => {
-                  const next = new Set(current);
-                  if (next.has(prop.col)) next.delete(prop.col);
-                  else next.add(prop.col);
-                  return next;
+                  const next = new Set(current)
+                  if (next.has(prop.col)) next.delete(prop.col)
+                  else next.add(prop.col)
+                  return next
                 })
               }
               className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
             >
-              <span className={pinnedColumns.has(prop.col) ? "text-accent" : "text-ink-2"}>
+              <span className={pinnedColumns.has(prop.col) ? 'text-accent' : 'text-ink-2'}>
                 <Icon size={15}>
                   <path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3-1-7z" />
                 </Icon>
               </span>
-              {pinnedColumns.has(prop.col) ? "Unpin" : "Pin"}
+              {pinnedColumns.has(prop.col) ? 'Unpin' : 'Pin'}
             </button>
             <button
               data-menu-row
@@ -1588,7 +1656,7 @@ export default function RecordsTable({
               onClick={() => setMoreSettingsOpen((open) => !open)}
               className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
             >
-              <span className={moreSettingsOpen ? "text-ink" : "text-ink-2"}>
+              <span className={moreSettingsOpen ? 'text-ink' : 'text-ink-2'}>
                 <Icon size={15}>
                   <g>
                     <circle cx="12" cy="12" r="3" />
@@ -1597,7 +1665,9 @@ export default function RecordsTable({
                 </Icon>
               </span>
               <span className="flex-1">More settings</span>
-              <span className={`text-ink-3 transition-transform duration-150 ${moreSettingsOpen ? "rotate-90" : ""}`}>
+              <span
+                className={`text-ink-3 transition-transform duration-150 ${moreSettingsOpen ? 'rotate-90' : ''}`}
+              >
                 <Icon size={12} strokeWidth={2.2}>
                   <path d="M9 6l6 6-6 6" />
                 </Icon>
@@ -1608,9 +1678,9 @@ export default function RecordsTable({
                 data-menu-row
                 type="button"
                 onClick={() => {
-                  setAiAdded(false);
-                  setAiDone(false);
-                  setProp(null);
+                  setAiAdded(false)
+                  setAiDone(false)
+                  setProp(null)
                 }}
                 className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"
               >
@@ -1634,21 +1704,33 @@ export default function RecordsTable({
                 <MiniSwitch
                   label="Required value"
                   on={advancedSettings.required}
-                  onToggle={() => setAdvancedSettings((current) => ({ ...current, required: !current.required }))}
+                  onToggle={() =>
+                    setAdvancedSettings((current) => ({ ...current, required: !current.required }))
+                  }
                 />
               </ConfigRow>
               <ConfigRow label="Allow empty results">
                 <MiniSwitch
                   label="Allow empty results"
                   on={advancedSettings.allowEmpty}
-                  onToggle={() => setAdvancedSettings((current) => ({ ...current, allowEmpty: !current.allowEmpty }))}
+                  onToggle={() =>
+                    setAdvancedSettings((current) => ({
+                      ...current,
+                      allowEmpty: !current.allowEmpty,
+                    }))
+                  }
                 />
               </ConfigRow>
               <ConfigRow label="Show confidence">
                 <MiniSwitch
                   label="Show confidence"
                   on={advancedSettings.confidence}
-                  onToggle={() => setAdvancedSettings((current) => ({ ...current, confidence: !current.confidence }))}
+                  onToggle={() =>
+                    setAdvancedSettings((current) => ({
+                      ...current,
+                      confidence: !current.confidence,
+                    }))
+                  }
                 />
               </ConfigRow>
             </div>
@@ -1660,10 +1742,10 @@ export default function RecordsTable({
       {addOpen && (
         <div
           data-recpop
-          className="origin-top-left animate-records-table-popover-in fixed z-50 w-[260px] rounded-[14px] bg-surface p-1.5 shadow-overlay"
+          className="fixed z-50 w-[260px] origin-top-left animate-records-table-popover-in rounded-[14px] bg-surface p-1.5 shadow-overlay"
           style={{ top: addOpen.y, left: addOpen.x }}
         >
-          <div className="px-2 pb-1 pt-1 text-[12px] font-medium text-ink-3">New property</div>
+          <div className="px-2 pt-1 pb-1 text-[12px] font-medium text-ink-3">New property</div>
           <GlideMenu className="flex flex-col gap-px">
             {NEW_PROPERTY_TYPES.map((type) => (
               <button
@@ -1671,10 +1753,10 @@ export default function RecordsTable({
                 data-menu-row
                 type="button"
                 onClick={() => {
-                  setAddOpen(null);
-                  setAiDone(false);
-                  setAiAdded(true);
-                  setPendingOpenAi(true);
+                  setAddOpen(null)
+                  setAiDone(false)
+                  setAiAdded(true)
+                  setPendingOpenAi(true)
                 }}
                 className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
               >
@@ -1692,18 +1774,18 @@ export default function RecordsTable({
       {tableMenuOpen && (
         <div
           data-recpop
-          className="origin-top-right animate-records-table-popover-in fixed z-50 w-[220px] rounded-[14px] bg-surface p-1.5 shadow-overlay"
+          className="fixed z-50 w-[220px] origin-top-right animate-records-table-popover-in rounded-[14px] bg-surface p-1.5 shadow-overlay"
           style={{ top: tableMenuOpen.y, left: tableMenuOpen.x }}
         >
-          <div className="px-2 pb-1 pt-1 text-[12px] font-medium text-ink-3">Table options</div>
+          <div className="px-2 pt-1 pb-1 text-[12px] font-medium text-ink-3">Table options</div>
           <GlideMenu className="flex flex-col gap-px">
             <button
               data-menu-row
               type="button"
               onClick={() => {
-                const position = tableMenuOpen;
-                setTableMenuOpen(null);
-                setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y });
+                const position = tableMenuOpen
+                setTableMenuOpen(null)
+                setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y })
               }}
               className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
             >
@@ -1718,8 +1800,15 @@ export default function RecordsTable({
               data-menu-row
               type="button"
               onClick={() => {
-                setColumnWidths({ company: 220, categories: 220, last: 155, strength: 180, links: 160, ai: 200 });
-                setTableMenuOpen(null);
+                setColumnWidths({
+                  company: 220,
+                  categories: 220,
+                  last: 155,
+                  strength: 180,
+                  links: 160,
+                  ai: 200,
+                })
+                setTableMenuOpen(null)
               }}
               className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
             >
@@ -1734,8 +1823,8 @@ export default function RecordsTable({
               data-menu-row
               type="button"
               onClick={() => {
-                setColumnWidths({ ...(initialColumnWidthsRef.current ?? DEFAULT_COLUMN_WIDTHS) });
-                setTableMenuOpen(null);
+                setColumnWidths({ ...(initialColumnWidthsRef.current ?? DEFAULT_COLUMN_WIDTHS) })
+                setTableMenuOpen(null)
               }}
               className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
             >
@@ -1751,8 +1840,8 @@ export default function RecordsTable({
               data-menu-row
               type="button"
               onClick={() => {
-                setSelected(new Set());
-                setTableMenuOpen(null);
+                setSelected(new Set())
+                setTableMenuOpen(null)
               }}
               className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-left text-[13px] text-ink"
             >
@@ -1767,5 +1856,5 @@ export default function RecordsTable({
         </div>
       )}
     </div>
-  );
+  )
 }

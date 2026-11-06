@@ -10,15 +10,15 @@ A field that turns typed text into removable tags on Enter or comma, with keyboa
 ## Usage
 
 ```js
-const { TagInput } = window.Iris;
+const { TagInput } = window.Iris
 function NoteTags() {
-  const [tags, setTags] = React.useState(["focus", "reading"]);
+  const [tags, setTags] = React.useState(['focus', 'reading'])
   return h(TagInput, {
-    label: "Tags",
+    label: 'Tags',
     value: tags,
     onValueChange: setTags,
-    description: "Press Enter or comma to add a tag.",
-  });
+    description: 'Press Enter or comma to add a tag.',
+  })
 }
 ```
 

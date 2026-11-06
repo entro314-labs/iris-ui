@@ -10,27 +10,27 @@ Two or three pictures shown as prints on a desk: paper frames that lean a little
 ## Usage
 
 ```js
-const { PhotoPrints } = window.Iris;
+const { PhotoPrints } = window.Iris
 
 h(PhotoPrints, {
-  label: "Rooms on MyRoomie",
+  label: 'Rooms on MyRoomie',
   photos: [
     {
       src: pangrati,
-      alt: "A bright double room with a bed under the window",
+      alt: 'A bright double room with a bed under the window',
       width: 300,
       height: 400,
-      caption: "Pangrati · €420/month",
+      caption: 'Pangrati · €420/month',
     },
     {
       src: exarchia,
-      alt: "A studio with a desk by the window",
+      alt: 'A studio with a desk by the window',
       width: 300,
       height: 400,
-      caption: "Exarchia · €560/month",
+      caption: 'Exarchia · €560/month',
     },
   ],
-});
+})
 ```
 
 ## Props

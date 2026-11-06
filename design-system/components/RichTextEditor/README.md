@@ -12,15 +12,15 @@ A lightweight contentEditable editor with markdown shortcuts, a floating selecti
 ## Usage
 
 ```js
-const { RichTextEditor } = window.Iris;
+const { RichTextEditor } = window.Iris
 
-const [doc, setDoc] = useState(null);
+const [doc, setDoc] = useState(null)
 h(RichTextEditor, {
-  "aria-label": "Changelog entry",
-  placeholder: "Write the changelog entry",
-  defaultMarkdown: "# notdocs 1.5.0\n\n- Print or save any page as PDF\n- The workspace fits a phone",
+  'aria-label': 'Changelog entry',
+  placeholder: 'Write the changelog entry',
+  defaultMarkdown: '# notdocs 1.5.0\n\n- Print or save any page as PDF\n- The workspace fits a phone',
   onChange: setDoc, // { html, markdown, text, empty }
-});
+})
 ```
 
 ## Props

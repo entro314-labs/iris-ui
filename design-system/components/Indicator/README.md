@@ -11,18 +11,18 @@ A dot or a count pinned to the corner of an avatar, icon button or tab, cut out 
 ## Usage
 
 ```js
-const { Indicator, Button, Avatar } = window.Iris;
+const { Indicator, Button, Avatar } = window.Iris
 
 h(
   Indicator,
-  { count: 3, label: "3 unread notifications" },
-  h(Button, { variant: "secondary", "aria-label": "Notifications" }, bellIcon),
-);
+  { count: 3, label: '3 unread notifications' },
+  h(Button, { variant: 'secondary', 'aria-label': 'Notifications' }, bellIcon),
+)
 h(
   Indicator,
-  { shape: "circle", tone: "success", pulse: true, placement: "bottom-end", label: "Live now" },
-  h(Avatar, { name: "Thanos Galanis", size: "lg" }),
-);
+  { shape: 'circle', tone: 'success', pulse: true, placement: 'bottom-end', label: 'Live now' },
+  h(Avatar, { name: 'Thanos Galanis', size: 'lg' }),
+)
 ```
 
 ## Props

@@ -1,7 +1,6 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useRef, useState } from "react";
-import type { ChangeEvent, DragEvent } from "react";
+import { File, FileArchive, FileImage, FileText, RotateCw, UploadCloud, X } from 'lucide-react'
 import {
   AnimatePresence,
   animate,
@@ -11,68 +10,100 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useTransform,
-  type HTMLMotionProps,
-  type MotionProps,
-  type TargetAndTransition,
-  type Transition,
-} from "motion/react";
-import { File, FileArchive, FileImage, FileText, RotateCw, UploadCloud, X } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+} from 'motion/react'
+import type { HTMLMotionProps, MotionProps, TargetAndTransition, Transition } from 'motion/react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { ChangeEvent, DragEvent } from 'react'
 
-export type FileUploadItem = { id: string; file: File; error?: string };
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
-export interface FileUploadProps {
-  accept?: string;
-  disabled?: boolean;
-  label?: string;
-  description?: string;
-  multiple?: boolean;
-  maxSize?: number;
-  value?: FileUploadItem[];
-  onChange?: (files: FileUploadItem[]) => void;
-  /** Uploads each accepted file. Report progress from 0 to 100, resolve when done, or reject to mark the file as failed. Removing a file aborts its signal. */
-  onUpload?: (file: File, options: { onProgress: (percent: number) => void; signal: AbortSignal }) => Promise<void>;
+export interface FileUploadItem {
+  id: string
+  file: File
+  error?: string
 }
 
-type Upload = { status: "uploading" | "done" | "failed"; progress: number };
+export interface FileUploadProps {
+  accept?: string
+  disabled?: boolean
+  label?: string
+  description?: string
+  multiple?: boolean
+  maxSize?: number
+  value?: FileUploadItem[]
+  onChange?: (files: FileUploadItem[]) => void
+  /**
+   * Uploads each accepted file. Report progress from 0 to 100, resolve when done, or reject to mark
+   * the file as failed. Removing a file aborts its signal.
+   */
+  onUpload?: (
+    file: File,
+    options: { onProgress: (percent: number) => void; signal: AbortSignal },
+  ) => Promise<void>
+}
 
-const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
-const instant: Transition = { duration: 0 };
-const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
+interface Upload {
+  status: 'uploading' | 'done' | 'failed'
+  progress: number
+}
+
+const enter: Transition = {
+  duration: motionTokens.duration.standard,
+  ease: [...motionTokens.ease.enter],
+}
+const exitFast: Transition = {
+  duration: motionTokens.duration.fast,
+  ease: [...motionTokens.ease.standard],
+}
+const instant: Transition = { duration: 0 }
+const textIn: TargetAndTransition = {
+  opacity: 0,
+  y: '0.3em',
+  filter: `blur(${motionTokens.blur.soft}px)`,
+}
 const textOut: TargetAndTransition = {
   opacity: 0,
-  y: "-0.3em",
+  y: '-0.3em',
   filter: `blur(${motionTokens.blur.subtle}px)`,
   transition: exitFast,
-};
-const iconIn: TargetAndTransition = { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` };
-const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
-const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
+}
+const iconIn: TargetAndTransition = {
+  opacity: 0,
+  scale: 0.6,
+  filter: `blur(${motionTokens.blur.subtle}px)`,
+}
+const shown: TargetAndTransition = { opacity: 1, y: '0em', scale: 1, filter: 'blur(0px)' }
+const fadeOut: TargetAndTransition = {
+  opacity: 0,
+  transition: { duration: motionTokens.duration.instant },
+}
 /** Quick press, spring release. */
 const rowButton =
-  "grid size-[26px] flex-none cursor-pointer place-items-center rounded-button bg-transparent [transition:scale_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none";
+  'grid size-[26px] flex-none cursor-pointer place-items-center rounded-button bg-transparent [transition:scale_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none'
 
 function FileTypeIcon({ file }: { file: File }) {
-  const props = { size: 16, strokeWidth: 1.8, "aria-hidden": true } as const;
-  if (file.type.startsWith("image/")) return <FileImage {...props} />;
-  if (file.type.startsWith("text/")) return <FileText {...props} />;
-  if (file.type.includes("zip") || file.name.endsWith(".gz")) return <FileArchive {...props} />;
-  return <File {...props} />;
+  const props = { size: 16, strokeWidth: 1.8, 'aria-hidden': true } as const
+  if (file.type.startsWith('image/')) return <FileImage {...props} />
+  if (file.type.startsWith('text/')) return <FileText {...props} />
+  if (file.type.includes('zip') || file.name.endsWith('.gz')) return <FileArchive {...props} />
+  return <File {...props} />
 }
 
 function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  const mb = bytes / (1024 * 1024);
-  return `${mb >= 10 ? Math.round(mb) : Number(mb.toFixed(1))} MB`;
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  const mb = bytes / (1024 * 1024)
+  return `${mb >= 10 ? Math.round(mb) : Number(mb.toFixed(1))} MB`
 }
 
-/** Outgoing copies are hidden from assistive tech while they fade, so live text reads only the current message. */
-function Swap(props: HTMLMotionProps<"span">) {
-  const present = useIsPresent();
-  return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
+/**
+ * Outgoing copies are hidden from assistive tech while they fade, so live text reads only the
+ * current message.
+ */
+function Swap(props: HTMLMotionProps<'span'>) {
+  const present = useIsPresent()
+  return <motion.span {...props} aria-hidden={present ? props['aria-hidden'] : true} />
 }
 
 function FileRow({
@@ -83,51 +114,54 @@ function FileRow({
   onRetry,
   removeRef,
 }: {
-  item: FileUploadItem;
-  upload?: Upload;
-  reduce: boolean | null;
-  onRemove: () => void;
-  onRetry: () => void;
-  removeRef: (node: HTMLButtonElement | null) => void;
+  item: FileUploadItem
+  upload?: Upload
+  reduce: boolean | null
+  onRemove: () => void
+  onRetry: () => void
+  removeRef: (node: HTMLButtonElement | null) => void
 }) {
-  const status = upload?.status;
+  const status = upload?.status
   // A finished upload keeps its bar until the spring reaches the end, so 100% is seen before the label turns to Uploaded.
-  const [filled, setFilled] = useState(status !== "uploading");
-  const [seen, setSeen] = useState(status);
+  const [filled, setFilled] = useState(status !== 'uploading')
+  const [seen, setSeen] = useState(status)
   if (seen !== status) {
-    setSeen(status);
-    if (status === "uploading") setFilled(false);
+    setSeen(status)
+    if (status === 'uploading') setFilled(false)
   }
-  const shownStatus = status === "done" && !filled && !reduce ? "uploading" : status;
-  const phase = item.error ? "invalid" : (shownStatus ?? "ready");
+  const shownStatus = status === 'done' && !filled && !reduce ? 'uploading' : status
+  const phase = item.error ? 'invalid' : (shownStatus ?? 'ready')
   // One spring drives the bar and the counted percentage, so both always agree.
-  const progress = useMotionValue(upload?.progress ?? 0);
+  const progress = useMotionValue(upload?.progress ?? 0)
   // The fill slides in from the left instead of scaling, so its rounded end keeps its shape at every value.
-  const x = useTransform(progress, (latest) => `${Math.min(Math.max(latest, 0), 100) - 100}%`);
-  const percent = useTransform(progress, (latest) => `${Math.round(Math.min(Math.max(latest, 0), 100))}%`);
-  const target = status === "done" ? 100 : (upload?.progress ?? 0);
+  const x = useTransform(progress, (latest) => `${Math.min(Math.max(latest, 0), 100) - 100}%`)
+  const percent = useTransform(
+    progress,
+    (latest) => `${Math.round(Math.min(Math.max(latest, 0), 100))}%`,
+  )
+  const target = status === 'done' ? 100 : (upload?.progress ?? 0)
   useEffect(() => {
     // Every upload starts from an empty bar, even a retry that failed halfway.
-    if (reduce || (status === "uploading" && target === 0)) {
-      progress.jump(target);
-      return;
+    if (reduce || (status === 'uploading' && target === 0)) {
+      progress.jump(target)
+      return
     }
     const controls = animate(progress, target, {
       ...motionTokens.spring.smooth,
-      onComplete: status === "done" ? () => setFilled(true) : undefined,
-    });
-    return () => controls.stop();
-  }, [status, target, progress, reduce]);
+      onComplete: status === 'done' ? () => setFilled(true) : undefined,
+    })
+    return () => controls.stop()
+  }, [status, target, progress, reduce])
   // The label turns as soon as the count reads 100%, without waiting out the spring's last fraction of a pixel.
-  useMotionValueEvent(progress, "change", (latest) => {
-    if (status === "done" && latest >= 99.5) setFilled(true);
-  });
+  useMotionValueEvent(progress, 'change', (latest) => {
+    if (status === 'done' && latest >= 99.5) setFilled(true)
+  })
   const swap: MotionProps = {
     initial: reduce ? { opacity: 0 } : textIn,
     animate: shown,
     exit: reduce ? fadeOut : textOut,
     transition: reduce ? instant : enter,
-  };
+  }
   return (
     <div className="mt-1.5 flex min-w-0 items-center gap-3 rounded-control border border-line-soft bg-hover py-2.5 pr-2.5 pl-3">
       <span className="grid size-6 flex-none place-items-center text-ink-2">
@@ -146,15 +180,20 @@ function FileRow({
               </span>
               <span className="relative inline-block">
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <Swap key={shownStatus} className={cn("block", shownStatus === "failed" && "text-red")} {...swap}>
-                    {shownStatus === "uploading" ? (
+                  <Swap
+                    key={shownStatus}
+                    className={cn('block', shownStatus === 'failed' && 'text-red')}
+                    {...swap}
+                  >
+                    {shownStatus === 'uploading' ? (
                       <>
-                        Uploading <motion.span className="inline-block min-w-[4ch]">{percent}</motion.span>
+                        Uploading{' '}
+                        <motion.span className="inline-block min-w-[4ch]">{percent}</motion.span>
                       </>
-                    ) : shownStatus === "done" ? (
-                      "Uploaded"
+                    ) : shownStatus === 'done' ? (
+                      'Uploaded'
                     ) : (
-                      "Upload failed"
+                      'Upload failed'
                     )}
                   </Swap>
                 </AnimatePresence>
@@ -165,12 +204,12 @@ function FileRow({
         {item.error && <span className="text-xs leading-body text-red">{item.error}</span>}
         {/* The bar fills on a spring, then folds away once the file lands. */}
         <AnimatePresence initial={false}>
-          {shownStatus === "uploading" && (
+          {shownStatus === 'uploading' && (
             <motion.span
               key="bar"
               className="block text-xs leading-body text-ink-3"
               initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
+              animate={{ height: 'auto', opacity: 1 }}
               exit={
                 reduce
                   ? fadeOut
@@ -186,7 +225,10 @@ function FileRow({
               transition={reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter }}
             >
               <span className="mt-[5px] mb-px block h-[3px] overflow-hidden rounded-[99px] bg-line">
-                <motion.span className="block size-full rounded-[inherit] bg-accent" style={{ x }} />
+                <motion.span
+                  className="block size-full rounded-[inherit] bg-accent"
+                  style={{ x }}
+                />
               </span>
             </motion.span>
           )}
@@ -194,7 +236,7 @@ function FileRow({
       </span>
       <span className="relative grid size-[26px] flex-none place-items-center">
         <AnimatePresence mode="popLayout" initial={false}>
-          {(phase === "ready" || phase === "done") && (
+          {(phase === 'ready' || phase === 'done') && (
             <motion.span
               key="ready"
               className="grid size-[22px] place-items-center text-green"
@@ -221,11 +263,11 @@ function FileRow({
                   transition={{ ...enter, delay: 0.08 }}
                 />
               </svg>
-              <span className="sr-only">{phase === "done" ? "Uploaded" : "Ready"}</span>
+              <span className="sr-only">{phase === 'done' ? 'Uploaded' : 'Ready'}</span>
             </motion.span>
           )}
           {/* The wrapper carries the entrance, so the button's own press scale never competes with it. */}
-          {phase === "failed" && (
+          {phase === 'failed' && (
             <motion.span
               key="retry"
               className="grid place-items-center"
@@ -236,7 +278,7 @@ function FileRow({
             >
               <button
                 type="button"
-                className={cn(rowButton, "text-ink-2")}
+                className={cn(rowButton, 'text-ink-2')}
                 aria-label={`Retry ${item.file.name}`}
                 onClick={onRetry}
               >
@@ -249,159 +291,163 @@ function FileRow({
       <button
         ref={removeRef}
         type="button"
-        className={cn(rowButton, "text-ink-3")}
+        className={cn(rowButton, 'text-ink-3')}
         aria-label={`Remove ${item.file.name}`}
         onClick={onRemove}
       >
         <X size={15} aria-hidden="true" />
       </button>
     </div>
-  );
+  )
 }
 
 export function FileUpload({
   accept,
   disabled = false,
-  label = "Upload files",
-  description = "Drop files here or browse from your device.",
+  label = 'Upload files',
+  description = 'Drop files here or browse from your device.',
   multiple = true,
   maxSize,
   value,
   onChange,
   onUpload,
 }: FileUploadProps) {
-  const inputId = useId();
-  const reduce = useReducedMotion();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const dropzoneRef = useRef<HTMLButtonElement>(null);
-  const [internalFiles, setInternalFiles] = useState<FileUploadItem[]>([]);
-  const [dragging, setDragging] = useState(false);
-  const [status, setStatus] = useState("");
-  const [uploads, setUploads] = useState<Record<string, Upload>>({});
-  const dragDepth = useRef(0);
-  const nextId = useRef(0);
-  const controllers = useRef(new Map<string, AbortController>());
-  const removeRefs = useRef(new Map<string, HTMLButtonElement>());
-  const files = value ?? internalFiles;
+  const inputId = useId()
+  const reduce = useReducedMotion()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const dropzoneRef = useRef<HTMLButtonElement>(null)
+  const [internalFiles, setInternalFiles] = useState<FileUploadItem[]>([])
+  const [dragging, setDragging] = useState(false)
+  const [status, setStatus] = useState('')
+  const [uploads, setUploads] = useState<Record<string, Upload>>({})
+  const dragDepth = useRef(0)
+  const nextId = useRef(0)
+  const controllers = useRef(new Map<string, AbortController>())
+  const removeRefs = useRef(new Map<string, HTMLButtonElement>())
+  const files = value ?? internalFiles
 
   useEffect(() => {
-    const active = controllers.current;
-    return () => active.forEach((controller) => controller.abort());
-  }, []);
+    const active = controllers.current
+    return () => active.forEach((controller) => controller.abort())
+  }, [])
 
   function update(next: FileUploadItem[]) {
-    if (value === undefined) setInternalFiles(next);
-    onChange?.(next);
+    if (value === undefined) setInternalFiles(next)
+    onChange?.(next)
   }
 
   function startUpload(item: FileUploadItem) {
-    if (!onUpload) return;
-    controllers.current.get(item.id)?.abort();
-    const controller = new AbortController();
-    controllers.current.set(item.id, controller);
+    if (!onUpload) return
+    controllers.current.get(item.id)?.abort()
+    const controller = new AbortController()
+    controllers.current.set(item.id, controller)
     const set = (next: (current?: Upload) => Upload) =>
-      setUploads((current) => ({ ...current, [item.id]: next(current[item.id]) }));
-    set(() => ({ status: "uploading", progress: 0 }));
+      setUploads((current) => ({ ...current, [item.id]: next(current[item.id]) }))
+    set(() => ({ status: 'uploading', progress: 0 }))
     onUpload(item.file, {
       signal: controller.signal,
       onProgress: (percent) => {
         if (!controller.signal.aborted)
           set((current) => ({
-            status: "uploading",
+            status: 'uploading',
             progress: Math.min(Math.max(percent, current?.progress ?? 0), 100),
-          }));
+          }))
       },
     })
       .then(
         () => {
-          if (controller.signal.aborted) return;
-          set(() => ({ status: "done", progress: 100 }));
-          setStatus(`${item.file.name} uploaded.`);
+          if (controller.signal.aborted) return
+          set(() => ({ status: 'done', progress: 100 }))
+          setStatus(`${item.file.name} uploaded.`)
         },
         () => {
-          if (controller.signal.aborted) return;
-          set((current) => ({ status: "failed", progress: current?.progress ?? 0 }));
-          setStatus(`${item.file.name} could not be uploaded.`);
+          if (controller.signal.aborted) return
+          set((current) => ({ status: 'failed', progress: current?.progress ?? 0 }))
+          setStatus(`${item.file.name} could not be uploaded.`)
         },
       )
       .finally(() => {
-        if (controllers.current.get(item.id) === controller) controllers.current.delete(item.id);
-      });
+        if (controllers.current.get(item.id) === controller) controllers.current.delete(item.id)
+      })
   }
 
   function addFiles(fileList: FileList | File[]) {
-    const incoming = Array.from(fileList).slice(0, multiple ? undefined : 1);
+    const incoming = Array.from(fileList).slice(0, multiple ? undefined : 1)
     const acceptedTypes =
       accept
-        ?.split(",")
+        ?.split(',')
         .map((type) => type.trim().toLowerCase())
-        .filter(Boolean) ?? [];
+        .filter(Boolean) ?? []
     const matchesAccept = (file: File) =>
       acceptedTypes.length === 0 ||
       acceptedTypes.some((type) =>
-        type.startsWith(".")
+        type.startsWith('.')
           ? file.name.toLowerCase().endsWith(type)
-          : type.endsWith("/*")
+          : type.endsWith('/*')
             ? file.type.startsWith(type.slice(0, -1))
             : file.type === type,
-      );
+      )
     const accepted = incoming.map((file) => ({
       id: `${file.name}-${file.lastModified}-${nextId.current++}`,
       file,
       error: !matchesAccept(file)
-        ? "This file type is not accepted."
+        ? 'This file type is not accepted.'
         : maxSize && file.size > maxSize
           ? `File is larger than ${formatSize(maxSize)}.`
           : undefined,
-    }));
-    if (!multiple) controllers.current.forEach((controller) => controller.abort());
-    update(multiple ? [...files, ...accepted] : accepted);
-    const invalidCount = accepted.filter((item) => item.error).length;
-    const validCount = accepted.length - invalidCount;
-    const added = `${validCount} file${validCount === 1 ? "" : "s"} added.`;
-    const attention = `${invalidCount} file${invalidCount === 1 ? " needs" : "s need"} attention.`;
-    setStatus(!invalidCount ? added : validCount ? `${added} ${attention}` : attention);
-    accepted.filter((item) => !item.error).forEach(startUpload);
+    }))
+    if (!multiple) controllers.current.forEach((controller) => controller.abort())
+    update(multiple ? [...files, ...accepted] : accepted)
+    const invalidCount = accepted.filter((item) => item.error).length
+    const validCount = accepted.length - invalidCount
+    const added = `${validCount} file${validCount === 1 ? '' : 's'} added.`
+    const attention = `${invalidCount} file${invalidCount === 1 ? ' needs' : 's need'} attention.`
+    setStatus(!invalidCount ? added : validCount ? `${added} ${attention}` : attention)
+    accepted.filter((item) => !item.error).forEach(startUpload)
   }
 
   function removeFile(item: FileUploadItem) {
-    controllers.current.get(item.id)?.abort();
-    controllers.current.delete(item.id);
+    controllers.current.get(item.id)?.abort()
+    controllers.current.delete(item.id)
     // Keep keyboard focus in the list: the next row's remove button, else the previous one, else the dropzone.
-    const index = files.findIndex((file) => file.id === item.id);
-    const neighbor = files[index + 1] ?? files[index - 1];
-    update(files.filter((file) => file.id !== item.id));
-    setStatus(`${item.file.name} removed.`);
-    requestAnimationFrame(() => (neighbor ? removeRefs.current.get(neighbor.id) : dropzoneRef.current)?.focus());
+    const index = files.findIndex((file) => file.id === item.id)
+    const neighbor = files[index + 1] ?? files[index - 1]
+    update(files.filter((file) => file.id !== item.id))
+    setStatus(`${item.file.name} removed.`)
+    requestAnimationFrame(() =>
+      (neighbor ? removeRefs.current.get(neighbor.id) : dropzoneRef.current)?.focus(),
+    )
   }
 
   function handleInput(event: ChangeEvent<HTMLInputElement>) {
-    if (event.target.files) addFiles(event.target.files);
-    event.target.value = "";
+    if (event.target.files) addFiles(event.target.files)
+    event.target.value = ''
   }
 
   function handleDrop(event: DragEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    dragDepth.current = 0;
-    setDragging(false);
-    if (!disabled && event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+    event.preventDefault()
+    dragDepth.current = 0
+    setDragging(false)
+    if (!disabled && event.dataTransfer.files.length) addFiles(event.dataTransfer.files)
   }
 
   function handleDragEnter(event: DragEvent<HTMLButtonElement>) {
-    event.preventDefault();
+    event.preventDefault()
     if (!disabled) {
-      dragDepth.current += 1;
-      setDragging(true);
+      dragDepth.current += 1
+      setDragging(true)
     }
   }
 
   function handleDragLeave(event: DragEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    dragDepth.current = Math.max(0, dragDepth.current - 1);
-    if (dragDepth.current === 0) setDragging(false);
+    event.preventDefault()
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDragging(false)
   }
 
-  const height: Transition = reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter };
+  const height: Transition = reduce
+    ? instant
+    : { height: motionTokens.spring.smooth, opacity: enter }
   return (
     <div className="grid w-full min-w-0 text-ink">
       <input
@@ -421,11 +467,11 @@ export function FileUpload({
         ref={dropzoneRef}
         type="button"
         className={cn(
-          "flex min-h-[92px] w-full cursor-pointer items-center gap-3 rounded-panel border border-dashed border-line-strong bg-surface p-4 text-left [transition:border-color_var(--duration-standard)_var(--ease-standard),background-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none",
-          dragging && "border-accent bg-accent-tint",
+          'flex min-h-[92px] w-full cursor-pointer items-center gap-3 rounded-panel border border-dashed border-line-strong bg-surface p-4 text-left [transition:border-color_var(--duration-standard)_var(--ease-standard),background-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none',
+          dragging && 'border-accent bg-accent-tint',
           disabled
-            ? "cursor-not-allowed opacity-52"
-            : "hover:border-accent hover:bg-accent-tint active:border-accent active:bg-accent-tint",
+            ? 'cursor-not-allowed opacity-52'
+            : 'hover:border-accent hover:bg-accent-tint active:border-accent active:bg-accent-tint',
         )}
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled}
@@ -439,8 +485,8 @@ export function FileUpload({
         {/* The cloud lifts toward the file while it hovers over the drop target. */}
         <span
           className={cn(
-            "grid size-6 flex-none place-items-center text-accent-ink transition-transform duration-spring ease-spring motion-reduce:transition-none",
-            dragging && "-translate-y-[3px] motion-reduce:translate-none",
+            'grid size-6 flex-none place-items-center text-accent-ink transition-transform duration-spring ease-spring motion-reduce:transition-none',
+            dragging && '-translate-y-[3px] motion-reduce:translate-none',
           )}
         >
           <UploadCloud size={20} strokeWidth={1.8} aria-hidden="true" />
@@ -450,18 +496,21 @@ export function FileUpload({
           <strong className="relative block min-w-0 text-sm leading-body font-medium">
             <AnimatePresence mode="popLayout" initial={false}>
               <Swap
-                key={dragging ? "drop" : "idle"}
+                key={dragging ? 'drop' : 'idle'}
                 className="block"
                 initial={reduce ? { opacity: 0 } : textIn}
                 animate={shown}
                 exit={reduce ? fadeOut : textOut}
                 transition={reduce ? instant : enter}
               >
-                {dragging ? `Drop to add ${multiple ? "files" : "a file"}` : label}
+                {dragging ? `Drop to add ${multiple ? 'files' : 'a file'}` : label}
               </Swap>
             </AnimatePresence>
           </strong>
-          <span id={`${inputId}-description`} className="text-xs leading-body [overflow-wrap:anywhere] text-ink-3">
+          <span
+            id={`${inputId}-description`}
+            className="text-xs leading-body [overflow-wrap:anywhere] text-ink-3"
+          >
             {description}
           </span>
         </span>
@@ -471,10 +520,14 @@ export function FileUpload({
       <motion.div
         className="overflow-hidden"
         initial={false}
-        animate={{ height: status ? "auto" : 0 }}
+        animate={{ height: status ? 'auto' : 0 }}
         transition={height}
       >
-        <p className="relative m-0 min-h-4 pt-2 text-xs leading-body text-ink-3" aria-live="polite" aria-atomic="true">
+        <p
+          className="relative m-0 min-h-4 pt-2 text-xs leading-body text-ink-3"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           <AnimatePresence mode="popLayout" initial={false}>
             {status ? (
               <Swap
@@ -506,11 +559,15 @@ export function FileUpload({
               key={item.id}
               className="overflow-hidden"
               initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
+              animate={{ height: 'auto', opacity: 1 }}
               exit={
                 reduce
                   ? fadeOut
-                  : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }
+                  : {
+                      height: 0,
+                      opacity: 0,
+                      transition: { height: motionTokens.spring.smooth, opacity: exitFast },
+                    }
               }
               transition={height}
             >
@@ -521,8 +578,8 @@ export function FileUpload({
                 onRemove={() => removeFile(item)}
                 onRetry={() => startUpload(item)}
                 removeRef={(node) => {
-                  if (node) removeRefs.current.set(item.id, node);
-                  else removeRefs.current.delete(item.id);
+                  if (node) removeRefs.current.set(item.id, node)
+                  else removeRefs.current.delete(item.id)
                 }}
               />
             </motion.li>
@@ -530,7 +587,7 @@ export function FileUpload({
         </AnimatePresence>
       </motion.ul>
     </div>
-  );
+  )
 }
 
-export default FileUpload;
+export default FileUpload

@@ -12,20 +12,20 @@ A compact number field for inspectors: drag the label to scrub, or type values w
 ## Usage
 
 ```js
-const { ScrubInput } = window.Iris;
+const { ScrubInput } = window.Iris
 
-const [width, setWidth] = useState(240);
-h(ScrubInput, { label: "W", value: width, onValueChange: setWidth, min: 0, units: ["px", "%"], resetValue: 240 });
+const [width, setWidth] = useState(240)
+h(ScrubInput, { label: 'W', value: width, onValueChange: setWidth, min: 0, units: ['px', '%'], resetValue: 240 })
 h(ScrubInput, {
-  label: "R",
+  label: 'R',
   min: 0,
   max: 360,
   wrap: true,
-  unit: "°",
-  units: ["°"],
+  unit: '°',
+  units: ['°'],
   fineStep: 0.1,
   onValueCommit: setRotation,
-});
+})
 ```
 
 ## Props

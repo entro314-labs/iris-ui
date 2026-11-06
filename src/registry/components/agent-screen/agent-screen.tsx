@@ -1,8 +1,9 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { Button } from "@/registry/components/button/button";
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+import { Button } from '@/registry/components/button/button'
 
 /* ─────────────────────────────────────────────────────────
  * AGENT SCREEN (live viewer)
@@ -19,7 +20,7 @@ import { Button } from "@/registry/components/button/button";
 
 /* aspect ratio of a desktop capture (2964×1856) — used so the collapsed
  * card shows the whole desktop with no crop */
-const SCREEN_ASPECT = "aspect-[2964/1856]";
+const SCREEN_ASPECT = 'aspect-[2964/1856]'
 
 function Ico({ path, size = 15, sw = 2 }: { path: React.ReactNode; size?: number; sw?: number }) {
   return (
@@ -36,7 +37,7 @@ function Ico({ path, size = 15, sw = 2 }: { path: React.ReactNode; size?: number
     >
       {path}
     </svg>
-  );
+  )
 }
 
 /* minimize-2 — two arrows converging to the middle (collapse) */
@@ -47,7 +48,7 @@ const collapseIcon = (
     <line x1="14" y1="10" x2="21" y2="3" />
     <line x1="3" y1="21" x2="10" y2="14" />
   </>
-);
+)
 
 /* maximize-2 — two arrows out to opposite corners (open) */
 const openIcon = (
@@ -57,12 +58,12 @@ const openIcon = (
     <line x1="21" y1="3" x2="14" y2="10" />
     <line x1="3" y1="21" x2="10" y2="14" />
   </>
-);
+)
 
 function fmt(total: number) {
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
 /* macOS-style pointer */
@@ -82,7 +83,7 @@ function CursorSvg({ className, style }: { className?: string; style?: React.CSS
     >
       <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" />
     </svg>
-  );
+  )
 }
 
 /* collapsed card: a static decorative cursor sitting on the capture */
@@ -90,9 +91,9 @@ function DriftCursor() {
   return (
     <CursorSvg
       className="pointer-events-none absolute [filter:drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]"
-      style={{ left: "42%", top: "53%" }}
+      style={{ left: '42%', top: '53%' }}
     />
-  );
+  )
 }
 
 /* the agent's screen — a real stream via streamSrc, else a faux window.
@@ -120,20 +121,20 @@ function Screen({ streamSrc, cursor = true }: { streamSrc?: string; cursor?: boo
       )}
       {cursor && <DriftCursor />}
     </div>
-  );
+  )
 }
 
 /* expanded viewer media — the image sizes itself within the viewport (bounded
  * by width and height) so the whole screen always fits with no crop */
 function MediaSizer({ src }: { src: string }) {
-  const style = { maxHeight: "calc(100vh - 150px)", maxWidth: "min(960px, 90vw)" } as const;
-  const cls = "block h-auto w-auto object-contain";
+  const style = { maxHeight: 'calc(100vh - 150px)', maxWidth: 'min(960px, 90vw)' } as const
+  const cls = 'block h-auto w-auto object-contain'
   return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(src) ? (
     <video src={src} autoPlay muted loop playsInline className={cls} style={style} />
   ) : (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" className={cls} style={style} />
-  );
+  )
 }
 
 /* connecting state — spinner on black, same ring as Task Rows */
@@ -141,20 +142,27 @@ function LoadingScreen() {
   const size = 26,
     stroke = 2,
     r = (size - stroke) / 2,
-    c = 2 * Math.PI * r;
+    c = 2 * Math.PI * r
   return (
     <div className="absolute inset-0 bg-black">
       {/* spinner dead-center; wrapper carries the centering so the spin
           transform on the svg doesn't override it */}
-      <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+      <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <svg
           width={size}
           height={size}
           className="block"
-          style={{ animation: "spin 1.1s linear infinite" }}
+          style={{ animation: 'spin 1.1s linear infinite' }}
           aria-hidden
         >
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={stroke} />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="rgba(255,255,255,0.18)"
+            strokeWidth={stroke}
+          />
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -169,12 +177,12 @@ function LoadingScreen() {
       </span>
       <span
         className="absolute inset-x-0 text-center text-[12.5px] font-medium text-white/70"
-        style={{ top: "calc(50% + 28px)" }}
+        style={{ top: 'calc(50% + 28px)' }}
       >
         Connecting to agent&apos;s screen
       </span>
     </div>
-  );
+  )
 }
 
 function FauxWindow() {
@@ -210,7 +218,7 @@ function FauxWindow() {
           <span className="h-3 flex-1 rounded-full bg-surface shadow-hairline" />
           <span className="h-3 w-9 rounded-full bg-accent" />
         </div>
-        {["w-2/5", "w-1/2", "w-1/3", "w-2/5"].map((w, i) => (
+        {['w-2/5', 'w-1/2', 'w-1/3', 'w-2/5'].map((w, i) => (
           <div key={i} className="flex items-center gap-2.5">
             <span className="size-6 shrink-0 rounded-full bg-accent-tint" />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -221,51 +229,51 @@ function FauxWindow() {
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 export default function AgentScreen({
-  agentName = "Agent",
+  agentName = 'Agent',
   streamSrc,
   variant,
 }: {
-  agentName?: string;
-  streamSrc?: string;
-  variant?: string;
+  agentName?: string
+  streamSrc?: string
+  variant?: string
 } = {}) {
-  const loading = variant === "Loading";
-  const [open, setOpen] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [secs, setSecs] = useState(0);
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
+  const loading = variant === 'Loading'
+  const [open, setOpen] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [secs, setSecs] = useState(0)
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null)
 
   // tick while recording — survives collapse (state lives here, not the overlay)
   useEffect(() => {
-    if (!recording) return undefined;
-    const id = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [recording]);
+    if (!recording) return
+    const id = setInterval(() => setSecs((s) => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [recording])
 
   // lock scroll + Esc-to-collapse while the viewer is open
   useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open])
 
   const startRecording = () => {
-    setSecs(0);
-    setRecording(true);
-  };
+    setSecs(0)
+    setRecording(true)
+  }
   const endRecording = () => {
-    setRecording(false);
-    setSecs(0);
-  };
+    setRecording(false)
+    setSecs(0)
+  }
 
   const controls = (
     <div className="flex shrink-0 items-center gap-1.5">
@@ -273,7 +281,7 @@ export default function AgentScreen({
         <button
           type="button"
           onClick={endRecording}
-          className="inline-flex h-[27px] items-center gap-1.5 rounded-button bg-red pl-2.5 pr-3 text-[13px] font-medium leading-none text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-[transform,filter] duration-150 ease-out hover:brightness-95 active:scale-[0.96]"
+          className="inline-flex h-[27px] items-center gap-1.5 rounded-button bg-red pr-3 pl-2.5 text-[13px] leading-none font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-[transform,filter] duration-150 ease-out hover:brightness-95 active:scale-[0.96]"
         >
           <span className="size-2.5 rounded-[2px] bg-white" />
           End
@@ -301,7 +309,7 @@ export default function AgentScreen({
         <Ico size={15} path={collapseIcon} />
       </button>
     </div>
-  );
+  )
 
   return (
     <div className="w-full max-w-[340px]">
@@ -309,10 +317,10 @@ export default function AgentScreen({
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut; the Open button inside is the keyboard path */}
       <div
         className={`group/screen relative ${SCREEN_ASPECT} overflow-hidden rounded-window bg-inset shadow-card transition-shadow duration-150 ${
-          loading ? "" : "cursor-pointer hover:shadow-raised"
+          loading ? '' : 'cursor-pointer hover:shadow-raised'
         }`}
         onClick={loading ? undefined : () => setOpen(true)}
-        style={{ animation: "fade-up 380ms cubic-bezier(0.23,1,0.32,1) both" }}
+        style={{ animation: 'fade-up 380ms cubic-bezier(0.23,1,0.32,1) both' }}
       >
         {loading ? (
           <LoadingScreen />
@@ -327,8 +335,8 @@ export default function AgentScreen({
                   variant="accent"
                   size="sm"
                   onClick={(e) => {
-                    e.stopPropagation();
-                    setOpen(true);
+                    e.stopPropagation()
+                    setOpen(true)
                   }}
                 >
                   <Ico size={14} path={openIcon} />
@@ -340,7 +348,9 @@ export default function AgentScreen({
         )}
       </div>
 
-      <div className="mt-2.5 truncate px-0.5 text-[13px] font-medium text-ink">{agentName}&apos;s screen</div>
+      <div className="mt-2.5 truncate px-0.5 text-[13px] font-medium text-ink">
+        {agentName}&apos;s screen
+      </div>
 
       {/* ── expanded viewer — portaled to <body> so it takes over the whole page ── */}
       {/* open only becomes true from a click, so document is always there */}
@@ -355,19 +365,19 @@ export default function AgentScreen({
             {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click is a pointer shortcut; Esc closes the viewer from the keyboard */}
             <div
               className="absolute inset-0 bg-black/60 dark:bg-black/75"
-              style={{ animation: "fade-in 180ms ease-out both" }}
+              style={{ animation: 'fade-in 180ms ease-out both' }}
               onClick={() => setOpen(false)}
             />
             <div
               className="relative flex max-h-full flex-col overflow-hidden rounded-[16px] bg-surface p-2 pt-0 shadow-overlay"
-              style={{ animation: "pop-in 240ms cubic-bezier(0.23,1,0.32,1) both" }}
+              style={{ animation: 'pop-in 240ms cubic-bezier(0.23,1,0.32,1) both' }}
             >
               {/* title bar — agent name far left, controls right */}
               <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-1.5">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="truncate text-[13px] font-semibold text-ink">{agentName}</span>
                   {recording && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-tint py-0.5 pl-1.5 pr-2 text-[11.5px] font-medium tabular-nums text-red">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-tint py-0.5 pr-2 pl-1.5 text-[11.5px] font-medium text-red tabular-nums">
                       <span className="size-2 animate-agent-screen-pulse rounded-full bg-red" />
                       {fmt(secs)}
                     </span>
@@ -379,15 +389,18 @@ export default function AgentScreen({
               {/* the screen — inset with a little padding (the crop framing);
                   the image sizes the window so the whole screen fits */}
               <div
-                className="relative min-h-0 overflow-hidden rounded-[8px] bg-inset [cursor:none]"
+                className="relative min-h-0 [cursor:none] overflow-hidden rounded-[8px] bg-inset"
                 onMouseMove={(e) => {
-                  const r = e.currentTarget.getBoundingClientRect();
-                  setCursorPos({ x: e.clientX - r.left, y: e.clientY - r.top });
+                  const r = e.currentTarget.getBoundingClientRect()
+                  setCursorPos({ x: e.clientX - r.left, y: e.clientY - r.top })
                 }}
                 onMouseLeave={() => setCursorPos(null)}
               >
                 {loading || !streamSrc ? (
-                  <div className={`relative ${SCREEN_ASPECT}`} style={{ width: "min(960px, 90vw)" }}>
+                  <div
+                    className={`relative ${SCREEN_ASPECT}`}
+                    style={{ width: 'min(960px, 90vw)' }}
+                  >
                     {loading ? (
                       <LoadingScreen />
                     ) : (
@@ -402,7 +415,11 @@ export default function AgentScreen({
                 {!loading && cursorPos && (
                   <CursorSvg
                     className="pointer-events-none absolute z-10"
-                    style={{ left: cursorPos.x, top: cursorPos.y, filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,0.35))" }}
+                    style={{
+                      left: cursorPos.x,
+                      top: cursorPos.y,
+                      filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.35))',
+                    }}
                   />
                 )}
               </div>
@@ -411,5 +428,5 @@ export default function AgentScreen({
           document.body,
         )}
     </div>
-  );
+  )
 }

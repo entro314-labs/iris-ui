@@ -11,19 +11,19 @@ A track of options where one shared selection slides between segments, scrolling
 ## Usage
 
 ```js
-const { SegmentedControl } = window.Iris;
+const { SegmentedControl } = window.Iris
 function ViewSwitch() {
-  const [view, setView] = React.useState("board");
+  const [view, setView] = React.useState('board')
   return h(SegmentedControl, {
-    label: "View",
+    label: 'View',
     value: view,
     onValueChange: setView,
     options: [
-      { value: "table", label: "Table" },
-      { value: "board", label: "Board" },
-      { value: "calendar", label: "Calendar" },
+      { value: 'table', label: 'Table' },
+      { value: 'board', label: 'Board' },
+      { value: 'calendar', label: 'Calendar' },
     ],
-  });
+  })
 }
 ```
 

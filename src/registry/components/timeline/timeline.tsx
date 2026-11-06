@@ -1,5 +1,8 @@
-"use client";
+'use client'
 
+import { ChevronDown } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { Transition } from 'motion/react'
 import {
   createContext,
   useCallback,
@@ -10,69 +13,78 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-} from "react";
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
-import { ChevronDown } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+} from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface TimelineEvent {
-  id: string;
+  id: string
   /** When it happened, as an ISO string or epoch milliseconds. */
-  at: string | number;
+  at: string | number
   /** Who did it, shown first in the foreground color. */
-  actor?: string;
+  actor?: string
   /** What happened, completing the actor: "created preview database pr-142 from shop". */
-  title: string;
+  title: string
   /** Short context under the title, such as a pull request or a build. */
-  meta?: string;
+  meta?: string
   /** Revealed in place when the row is expanded. Rows without detail are not interactive. */
-  detail?: ReactNode;
+  detail?: ReactNode
   /** Portrait for an event by a person. */
-  avatar?: string;
+  avatar?: string
   /** Icon for a system event, used when there is no avatar. */
-  icon?: ReactNode;
+  icon?: ReactNode
   /** Status of a system event. Always say the outcome in the title too, so it never rests on color. */
-  tone?: "neutral" | "success" | "danger";
+  tone?: 'neutral' | 'success' | 'danger'
 }
 
 /**
- * A vertical activity feed grouped by day, for project history, audit logs, and deploy streams. Use it when order and
- * recency matter; use a table when people need to sort or compare. Day labels stay pinned while their updates scroll,
- * the connecting line draws itself as rows come into view, rows expand in place, and new updates slide in at the top
- * while the rest glide down. Arrow keys move between rows, Enter or Space expands one.
+ * A vertical activity feed grouped by day, for project history, audit logs, and deploy streams. Use
+ * it when order and recency matter; use a table when people need to sort or compare. Day labels
+ * stay pinned while their updates scroll, the connecting line draws itself as rows come into view,
+ * rows expand in place, and new updates slide in at the top while the rest glide down. Arrow keys
+ * move between rows, Enter or Space expands one.
  */
 export interface TimelineProps {
   /** Updates in any order; the newest shows first. */
-  events: TimelineEvent[];
-  /** Reference time for relative labels and day groups, in epoch milliseconds. Pass a ticking clock to keep labels fresh. */
-  now: number;
+  events: TimelineEvent[]
+  /**
+   * Reference time for relative labels and day groups, in epoch milliseconds. Pass a ticking clock
+   * to keep labels fresh.
+   */
+  now: number
   /** Accessible name for the feed. */
-  label: string;
+  label: string
   /** Time zone for day groups and clock times. Fixed by default so server and client agree. */
-  timeZone?: string;
-  locale?: string;
-  /** Height of the scrolling area. Without it the feed grows with the page and reveals on page scroll. */
-  maxHeight?: number | string;
+  timeZone?: string
+  locale?: string
+  /**
+   * Height of the scrolling area. Without it the feed grows with the page and reveals on page
+   * scroll.
+   */
+  maxHeight?: number | string
   /** Scroll back to the top when a new update arrives while the feed is scrolled down. */
-  scrollToNew?: boolean;
-  defaultExpanded?: string[];
+  scrollToNew?: boolean
+  defaultExpanded?: string[]
   /** Heading level for the day labels. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
-  className?: string;
+  headingLevel?: 2 | 3 | 4 | 5 | 6
+  className?: string
 }
 
-type Row = TimelineEvent & { time: number; day: string };
-type Group = { day: string; label: string; rows: Row[] };
+type Row = TimelineEvent & { time: number; day: string }
+interface Group {
+  day: string
+  label: string
+  rows: Row[]
+}
 
-const HOUR = 3_600_000;
-const enter = [...motionTokens.ease.enter] as [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
+const HOUR = 3_600_000
+const enter = [...motionTokens.ease.enter] as [number, number, number, number]
+const standard = [...motionTokens.ease.standard] as [number, number, number, number]
 /** Seconds between rows revealed together, so the line reads as drawing downward. */
-const STEP = 0.09;
-const noopSubscribe = () => () => {};
+const STEP = 0.09
+const noopSubscribe = () => () => {}
 
 /** Reduced motion only after hydration, so the server and the first client render agree. */
 function useReducedMotionSafe() {
@@ -80,17 +92,35 @@ function useReducedMotionSafe() {
     noopSubscribe,
     () => true,
     () => false,
-  );
-  const reduced = useReducedMotion();
-  return hydrated && !!reduced;
+  )
+  const reduced = useReducedMotion()
+  return hydrated && !!reduced
 }
 
-/** Rows reveal against the viewport, which already clips by the scroll area, so they wait until they are visible in both. */
-type Clock = { schedule: () => number; reduced: boolean; fresh: Set<string> };
-const RevealClock = createContext<Clock | null>(null);
+/**
+ * Rows reveal against the viewport, which already clips by the scroll area, so they wait until they
+ * are visible in both.
+ */
+interface Clock {
+  schedule: () => number
+  reduced: boolean
+  fresh: Set<string>
+}
+const RevealClock = createContext<Clock | null>(null)
 
-/** Text that changes in place: the new value rises in from a soft blur while the old one lifts away a little faster. */
-function RiseText({ text, reduced, direction = 1 }: { text: string; reduced: boolean; direction?: number }) {
+/**
+ * Text that changes in place: the new value rises in from a soft blur while the old one lifts away
+ * a little faster.
+ */
+function RiseText({
+  text,
+  reduced,
+  direction = 1,
+}: {
+  text: string
+  reduced: boolean
+  direction?: number
+}) {
   return (
     <span className="relative inline-flex" aria-hidden="true">
       <AnimatePresence mode="popLayout" initial={false} custom={direction}>
@@ -103,7 +133,7 @@ function RiseText({ text, reduced, direction = 1 }: { text: string; reduced: boo
               reduced
                 ? { opacity: 0 }
                 : { opacity: 0, y: `${0.3 * dir}em`, filter: `blur(${motionTokens.blur.soft}px)` },
-            to: { opacity: 1, y: "0em", filter: "blur(0px)" },
+            to: { opacity: 1, y: '0em', filter: 'blur(0px)' },
             gone: (dir: number) =>
               reduced
                 ? { opacity: 0, transition: { duration: 0 } }
@@ -126,79 +156,92 @@ function RiseText({ text, reduced, direction = 1 }: { text: string; reduced: boo
         </motion.span>
       </AnimatePresence>
     </span>
-  );
+  )
 }
 
 /** The day's update count rolls digit by digit in the direction it moved. */
 function RollingCount({ value, reduced }: { value: number; reduced: boolean }) {
-  const [state, setState] = useState({ value, direction: 1 });
-  if (state.value !== value) setState({ value, direction: value > state.value ? 1 : -1 });
-  const chars = String(value).split("");
+  const [state, setState] = useState({ value, direction: 1 })
+  if (state.value !== value) setState({ value, direction: value > state.value ? 1 : -1 })
+  const chars = String(value).split('')
   return (
     <span className="inline-flex" aria-hidden="true">
       {chars.map((char, index) => (
-        <span key={chars.length - index} className="relative inline-flex overflow-clip [overflow-clip-margin:.15em]">
+        <span
+          key={chars.length - index}
+          className="relative inline-flex overflow-clip [overflow-clip-margin:.15em]"
+        >
           <RiseText text={char} reduced={reduced} direction={state.direction} />
         </span>
       ))}
     </span>
-  );
+  )
 }
 
 function dayKey(time: number, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(time));
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")}`;
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(time))
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
 }
 
 function relative(time: number, now: number) {
-  const minutes = Math.max(0, Math.floor((now - time) / 60_000));
-  if (minutes < 1) return { short: "Now", long: "just now" };
-  if (minutes < 60) return { short: `${minutes}m`, long: `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago` };
-  const hours = Math.floor(minutes / 60);
-  return { short: `${hours}h`, long: `${hours} ${hours === 1 ? "hour" : "hours"} ago` };
+  const minutes = Math.max(0, Math.floor((now - time) / 60_000))
+  if (minutes < 1) return { short: 'Now', long: 'just now' }
+  if (minutes < 60)
+    return { short: `${minutes}m`, long: `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago` }
+  const hours = Math.floor(minutes / 60)
+  return { short: `${hours}h`, long: `${hours} ${hours === 1 ? 'hour' : 'hours'} ago` }
 }
 
-/** A day's section. A new day opens from nothing and pushes the older days down; it clips only while it grows. */
+/**
+ * A day's section. A new day opens from nothing and pushes the older days down; it clips only while
+ * it grows.
+ */
 function DaySection({
   id,
   fresh,
   reduced,
   children,
 }: {
-  id: string;
-  fresh: boolean;
-  reduced: boolean;
-  children: ReactNode;
+  id: string
+  fresh: boolean
+  reduced: boolean
+  children: ReactNode
 }) {
-  const [entering, setEntering] = useState(fresh);
+  const [entering, setEntering] = useState(fresh)
   return (
     <motion.section
-      className={cn("relative", entering && "overflow-clip")}
+      className={cn('relative', entering && 'overflow-clip')}
       aria-labelledby={id}
       data-entering={entering || undefined}
       initial={fresh ? { height: 0, opacity: 0 } : false}
-      animate={{ height: "auto", opacity: 1 }}
+      animate={{ height: 'auto', opacity: 1 }}
       exit={{
         height: 0,
         opacity: 0,
-        transition: { duration: reduced ? motionTokens.duration.instant : motionTokens.duration.exit, ease: standard },
+        transition: {
+          duration: reduced ? motionTokens.duration.instant : motionTokens.duration.exit,
+          ease: standard,
+        },
       }}
       transition={
         reduced
           ? { duration: 0.15 }
-          : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: enter } }
+          : {
+              height: motionTokens.spring.smooth,
+              opacity: { duration: motionTokens.duration.standard, ease: enter },
+            }
       }
       onAnimationComplete={() => setEntering(false)}
     >
       {children}
     </motion.section>
-  );
+  )
 }
 
 function TimelineRow({
@@ -209,22 +252,22 @@ function TimelineRow({
   timeLabel,
   timeFull,
 }: {
-  row: Row;
-  last: boolean;
-  expanded: boolean;
-  onToggle: () => void;
-  timeLabel: string;
-  timeFull: string;
+  row: Row
+  last: boolean
+  expanded: boolean
+  onToggle: () => void
+  timeLabel: string
+  timeFull: string
 }) {
-  const clock = useContext(RevealClock)!;
-  const { reduced } = clock;
-  const detailId = useId();
+  const clock = useContext(RevealClock)!
+  const { reduced } = clock
+  const detailId = useId()
   // The row reveals once, the first time it scrolls into view: its marker pops, then its line draws toward the next row.
-  const [revealDelay, setRevealDelay] = useState<number | null>(null);
-  const fresh = clock.fresh.has(row.id);
-  const [entering, setEntering] = useState(fresh);
-  const shown = revealDelay !== null;
-  const delay = (revealDelay ?? 0) + (fresh ? 0.12 : 0);
+  const [revealDelay, setRevealDelay] = useState<number | null>(null)
+  const fresh = clock.fresh.has(row.id)
+  const [entering, setEntering] = useState(fresh)
+  const shown = revealDelay !== null
+  const delay = (revealDelay ?? 0) + (fresh ? 0.12 : 0)
   const pop: Transition = reduced
     ? { duration: 0, opacity: { duration: 0.15 } }
     : {
@@ -233,25 +276,31 @@ function TimelineRow({
         bounce: 0,
         delay,
         opacity: { duration: motionTokens.duration.fast, ease: enter, delay },
-      };
+      }
   const draw: Transition = reduced
     ? { duration: 0 }
-    : { ...motionTokens.spring.smooth, visualDuration: 0.34, delay: delay + 0.1 };
-  const tone = row.avatar ? undefined : (row.tone ?? "neutral");
-  const Trigger = row.detail ? "button" : "div";
+    : { ...motionTokens.spring.smooth, visualDuration: 0.34, delay: delay + 0.1 }
+  const tone = row.avatar ? undefined : (row.tone ?? 'neutral')
+  const Trigger = row.detail ? 'button' : 'div'
 
   return (
     <motion.li
-      className={cn("relative pl-[calc(var(--marker)+var(--space-2))]", entering && "overflow-clip")}
+      className={cn(
+        'relative pl-[calc(var(--marker)+var(--space-2))]',
+        entering && 'overflow-clip',
+      )}
       data-entering={entering || undefined}
       initial={fresh ? { height: 0 } : false}
-      animate={{ height: "auto" }}
+      animate={{ height: 'auto' }}
       exit={{
         height: 0,
         opacity: 0,
         transition: reduced
           ? { duration: 0.1 }
-          : { height: { ...motionTokens.spring.smooth, visualDuration: 0.3 }, opacity: { duration: 0.12 } },
+          : {
+              height: { ...motionTokens.spring.smooth, visualDuration: 0.3 },
+              opacity: { duration: 0.12 },
+            },
       }}
       transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}
       onAnimationComplete={() => setEntering(false)}
@@ -261,13 +310,13 @@ function TimelineRow({
       {/* A person's portrait sits on a hairline ring; a system event is a quiet node with its icon. */}
       <motion.span
         className={cn(
-          "absolute top-(--marker-top) left-0 z-1 grid size-(--marker) place-items-center rounded-full text-ink-2 [&_svg]:size-3.5 [&_svg]:stroke-2",
+          'absolute top-(--marker-top) left-0 z-1 grid size-(--marker) place-items-center rounded-full text-ink-2 [&_svg]:size-3.5 [&_svg]:stroke-2',
           "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-[color-mix(in_oklab,var(--ink)_10%,transparent)] after:content-['']",
-          tone === "success"
-            ? "bg-[color-mix(in_oklab,var(--green)_12%,var(--surface))] text-green"
-            : tone === "danger"
-              ? "bg-[color-mix(in_oklab,var(--red)_12%,var(--surface))] text-red"
-              : tone && "bg-surface",
+          tone === 'success'
+            ? 'bg-[color-mix(in_oklab,var(--green)_12%,var(--surface))] text-green'
+            : tone === 'danger'
+              ? 'bg-[color-mix(in_oklab,var(--red)_12%,var(--surface))] text-red'
+              : tone && 'bg-surface',
         )}
         data-tone={tone}
         aria-hidden="true"
@@ -308,7 +357,7 @@ function TimelineRow({
               : { opacity: 0, y: -10, filter: `blur(${motionTokens.blur.soft}px)` }
             : false
         }
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         transition={
           reduced
             ? { duration: 0.15 }
@@ -321,17 +370,17 @@ function TimelineRow({
       >
         <Trigger
           className={cn(
-            "m-0 grid w-full items-start gap-x-3 rounded-control border-0 bg-transparent p-3 text-left [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard max-[420px]:gap-x-2 max-[420px]:px-2 motion-reduce:transition-none",
+            'm-0 grid w-full items-start gap-x-3 rounded-control border-0 bg-transparent p-3 text-left transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none max-[420px]:gap-x-2 max-[420px]:px-2',
             row.detail
-              ? "cursor-pointer grid-cols-[minmax(0,1fr)_auto_16px] hover:bg-hover active:bg-hover"
-              : "grid-cols-[minmax(0,1fr)_auto]",
+              ? 'cursor-pointer grid-cols-[minmax(0,1fr)_auto_16px] hover:bg-hover active:bg-hover'
+              : 'grid-cols-[minmax(0,1fr)_auto]',
           )}
           {...(row.detail
             ? {
-                type: "button" as const,
-                "data-timeline-trigger": "",
-                "aria-expanded": expanded,
-                "aria-controls": expanded ? detailId : undefined,
+                type: 'button' as const,
+                'data-timeline-trigger': '',
+                'aria-expanded': expanded,
+                'aria-controls': expanded ? detailId : undefined,
                 onClick: onToggle,
               }
             : {})}
@@ -339,10 +388,12 @@ function TimelineRow({
           <span className="grid min-w-0 gap-0.5">
             <span className="text-(length:--text-sm) leading-[20px] text-ink-2">
               {row.actor && <span className="font-medium text-ink">{row.actor}</span>}
-              {row.actor ? " " : ""}
+              {row.actor ? ' ' : ''}
               {row.title}
             </span>
-            {row.meta && <span className="text-(length:--text-xs) leading-body text-ink-3">{row.meta}</span>}
+            {row.meta && (
+              <span className="text-(length:--text-xs) leading-body text-ink-3">{row.meta}</span>
+            )}
           </span>
           {/* Times keep a steady column, so "9m" becoming "10m" never rewraps the title beside it. */}
           <time
@@ -372,20 +423,31 @@ function TimelineRow({
               id={detailId}
               className="overflow-clip [overflow-clip-margin:4px]"
               initial={{ height: 0 }}
-              animate={{ height: "auto" }}
+              animate={{ height: 'auto' }}
               exit={{
                 height: 0,
-                transition: reduced ? { duration: 0 } : { ...motionTokens.spring.smooth, visualDuration: 0.28 },
+                transition: reduced
+                  ? { duration: 0 }
+                  : { ...motionTokens.spring.smooth, visualDuration: 0.28 },
               }}
               transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}
             >
               <motion.div
                 className="px-3 pb-4 text-(length:--text-sm) leading-body text-ink-2 max-[420px]:px-2"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4, filter: `blur(${motionTokens.blur.soft}px)` }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }}
+                initial={
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -4, filter: `blur(${motionTokens.blur.soft}px)` }
+                }
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{
+                  opacity: 0,
+                  transition: { duration: motionTokens.duration.instant, ease: standard },
+                }}
                 transition={
-                  reduced ? { duration: 0.15 } : { duration: motionTokens.duration.standard, ease: enter, delay: 0.06 }
+                  reduced
+                    ? { duration: 0.15 }
+                    : { duration: motionTokens.duration.standard, ease: enter, delay: 0.06 }
                 }
               >
                 {row.detail}
@@ -395,151 +457,175 @@ function TimelineRow({
         </AnimatePresence>
       </motion.div>
     </motion.li>
-  );
+  )
 }
+
+const DEFAULT_DEFAULT_EXPANDED: NonNullable<TimelineProps['defaultExpanded']> = []
 
 export function Timeline({
   events,
   now,
   label,
-  timeZone = "UTC",
-  locale = "en-US",
+  timeZone = 'UTC',
+  locale = 'en-US',
   maxHeight,
   scrollToNew = true,
-  defaultExpanded = [],
+  defaultExpanded = DEFAULT_DEFAULT_EXPANDED,
   headingLevel = 3,
   className,
 }: TimelineProps) {
-  const reduced = useReducedMotionSafe();
-  const id = useId();
-  const Heading = `h${headingLevel}` as const;
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(() => new Set(defaultExpanded));
+  const reduced = useReducedMotionSafe()
+  const id = useId()
+  const Heading = `h${headingLevel}` as const
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(() => new Set(defaultExpanded))
 
   // Rows added after the first render are fresh: they slide in and the rest glide down. Their titles are announced.
-  const ids = events.map((event) => event.id).join("|");
+  const ids = events.map((event) => event.id).join('|')
   const [known, setKnown] = useState(() => ({
     ids,
     set: new Set(events.map((event) => event.id)),
     fresh: new Set<string>(),
-    announcement: "",
-  }));
+    announcement: '',
+  }))
   if (known.ids !== ids) {
-    const added = events.filter((event) => !known.set.has(event.id));
+    const added = events.filter((event) => !known.set.has(event.id))
     setKnown({
       ids,
       set: new Set(events.map((event) => event.id)),
       fresh: new Set([...known.fresh, ...added.map((event) => event.id)]),
       announcement: added.length
-        ? `New update: ${added.map((event) => [event.actor, event.title].filter(Boolean).join(" ")).join(". ")}`
+        ? `New update: ${added.map((event) => [event.actor, event.title].filter(Boolean).join(' ')).join('. ')}`
         : known.announcement,
-    });
+    })
   }
   // The bottom edge feathers while more updates wait below, and clears once the end is in view.
-  const trackRef = useRef<HTMLDivElement>(null);
-  const scrolls = maxHeight !== undefined;
+  const trackRef = useRef<HTMLDivElement>(null)
+  const scrolls = maxHeight !== undefined
   useEffect(() => {
     const scroller = scrollerRef.current,
-      track = trackRef.current;
-    if (!scrolls || !scroller || !track || typeof ResizeObserver === "undefined") return;
+      track = trackRef.current
+    if (!scrolls || !scroller || !track || typeof ResizeObserver === 'undefined') return
     const update = () => {
-      if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 2) scroller.dataset.more = "";
-      else delete scroller.dataset.more;
-    };
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(scroller);
-    observer.observe(track);
+      if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 2)
+        scroller.dataset.more = ''
+      else delete scroller.dataset.more
+    }
+    update()
+    scroller.addEventListener('scroll', update, { passive: true })
+    const observer = new ResizeObserver(update)
+    observer.observe(scroller)
+    observer.observe(track)
     return () => {
-      scroller.removeEventListener("scroll", update);
-      observer.disconnect();
-    };
-  }, [scrolls]);
+      scroller.removeEventListener('scroll', update)
+      observer.disconnect()
+    }
+  }, [scrolls])
 
   const newestId = events.reduce<TimelineEvent | null>(
-    (latest, event) => (!latest || new Date(event.at).getTime() > new Date(latest.at).getTime() ? event : latest),
+    (latest, event) =>
+      !latest || new Date(event.at).getTime() > new Date(latest.at).getTime() ? event : latest,
     null,
-  )?.id;
+  )?.id
   useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scrollToNew || !scroller || scroller.scrollTop < 1) return;
-    scroller.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-  }, [newestId, scrollToNew, reduced]);
+    const scroller = scrollerRef.current
+    if (!scrollToNew || !scroller || scroller.scrollTop < 1) return
+    scroller.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+  }, [newestId, scrollToNew, reduced])
 
-  const [initialDays] = useState(() => new Set(events.map((event) => dayKey(new Date(event.at).getTime(), timeZone))));
+  const [initialDays] = useState(
+    () => new Set(events.map((event) => dayKey(new Date(event.at).getTime(), timeZone))),
+  )
   const groups = useMemo<Group[]>(() => {
     const today = dayKey(now, timeZone),
-      yesterday = dayKey(now - 24 * HOUR, timeZone);
-    const heading = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone });
-    const byDay = new Map<string, Row[]>();
-    [...events]
+      yesterday = dayKey(now - 24 * HOUR, timeZone)
+    const heading = new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      timeZone,
+    })
+    const byDay = new Map<string, Row[]>()
+    ;[...events]
       .map((event) => ({ ...event, time: new Date(event.at).getTime() }))
       .toSorted((a, b) => b.time - a.time)
       .forEach((event) => {
-        const day = dayKey(event.time, timeZone);
-        byDay.set(day, [...(byDay.get(day) ?? []), { ...event, day }]);
-      });
+        const day = dayKey(event.time, timeZone)
+        byDay.set(day, [...(byDay.get(day) ?? []), { ...event, day }])
+      })
     return [...byDay].map(([day, rows]) => ({
       day,
       rows,
-      label: day === today ? "Today" : day === yesterday ? "Yesterday" : heading.format(new Date(rows[0].time)),
-    }));
-  }, [events, now, timeZone, locale]);
+      label:
+        day === today
+          ? 'Today'
+          : day === yesterday
+            ? 'Yesterday'
+            : heading.format(new Date(rows[0].time)),
+    }))
+  }, [events, now, timeZone, locale])
   const formats = useMemo(
     () => ({
-      clock: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone }),
+      clock: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }),
       full: new Intl.DateTimeFormat(locale, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
         timeZone,
       }),
     }),
     [locale, timeZone],
-  );
+  )
 
   // Rows that come into view together are spaced a beat apart, so the line reads as drawing down the feed.
-  const nextReveal = useRef(0);
+  const nextReveal = useRef(0)
   const schedule = useCallback(() => {
-    if (reduced) return 0;
-    const current = performance.now() / 1000;
-    const start = Math.min(Math.max(current, nextReveal.current), current + 0.45);
-    nextReveal.current = start + STEP;
-    return start - current;
-  }, [reduced]);
-  const clock = useMemo<Clock>(() => ({ schedule, reduced, fresh: known.fresh }), [schedule, reduced, known.fresh]);
+    if (reduced) return 0
+    const current = performance.now() / 1000
+    const start = Math.min(Math.max(current, nextReveal.current), current + 0.45)
+    nextReveal.current = start + STEP
+    return start - current
+  }, [reduced])
+  const clock = useMemo<Clock>(
+    () => ({ schedule, reduced, fresh: known.fresh }),
+    [schedule, reduced, known.fresh],
+  )
 
   function toggle(id: string) {
     setExpanded((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const triggers = [...(scrollerRef.current?.querySelectorAll<HTMLElement>("[data-timeline-trigger]") ?? [])];
-    const index = triggers.indexOf(document.activeElement as HTMLElement);
-    if (index < 0) return;
-    event.preventDefault();
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    const triggers = [
+      ...(scrollerRef.current?.querySelectorAll<HTMLElement>('[data-timeline-trigger]') ?? []),
+    ]
+    const index = triggers.indexOf(document.activeElement as HTMLElement)
+    if (index === -1) return
+    event.preventDefault()
     const next =
-      event.key === "Home"
+      event.key === 'Home'
         ? 0
-        : event.key === "End"
+        : event.key === 'End'
           ? triggers.length - 1
-          : Math.min(Math.max(index + (event.key === "ArrowDown" ? 1 : -1), 0), triggers.length - 1);
-    triggers[next]?.focus();
+          : Math.min(Math.max(index + (event.key === 'ArrowDown' ? 1 : -1), 0), triggers.length - 1)
+    triggers[next]?.focus()
   }
 
   return (
     <RevealClock.Provider value={clock}>
       {/* Geometry: a 28px marker column, the line centred under it, and rows whose first text line centres on the marker. */}
       <section
-        className={cn("relative grid min-w-0 text-ink [--line-gap:4px] [--marker-top:8px] [--marker:28px]", className)}
+        className={cn(
+          'relative grid min-w-0 text-ink [--line-gap:4px] [--marker-top:8px] [--marker:28px]',
+          className,
+        )}
         aria-label={label}
       >
         {/* Inserting at the top pushes the rows down instead of the browser holding the scroll position still. While more
@@ -548,14 +634,16 @@ export function Timeline({
         <div
           ref={scrollerRef}
           className={cn(
-            "min-w-0 [overflow-anchor:none]",
+            'min-w-0 [overflow-anchor:none]',
             scrolls &&
-              "max-h-(--timeline-height) overflow-y-auto overscroll-contain [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_var(--timeline-feather)),transparent)] transition-[--timeline-feather] duration-standard ease-standard data-more:[--timeline-feather:36px] motion-reduce:duration-instant",
+              'max-h-(--timeline-height) [scrollbar-width:thin] [scrollbar-color:var(--line-strong)_transparent] overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_var(--timeline-feather)),transparent)] transition-[--timeline-feather] duration-standard ease-standard data-more:[--timeline-feather:36px] motion-reduce:duration-instant',
           )}
           data-scrolls={scrolls || undefined}
           style={
             scrolls
-              ? ({ "--timeline-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as CSSProperties)
+              ? ({
+                  '--timeline-height': typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight,
+                } as CSSProperties)
               : undefined
           }
           onKeyDown={onKeyDown}
@@ -576,19 +664,22 @@ export function Timeline({
                     id={`${id}-${group.day}`}
                   >
                     <span>{group.label}</span>
-                    <span className="text-(length:--text-xs) font-normal text-ink-3 tabular-nums" aria-hidden="true">
-                      <RollingCount value={group.rows.length} reduced={reduced} />{" "}
-                      {group.rows.length === 1 ? "update" : "updates"}
+                    <span
+                      className="text-(length:--text-xs) font-normal text-ink-3 tabular-nums"
+                      aria-hidden="true"
+                    >
+                      <RollingCount value={group.rows.length} reduced={reduced} />{' '}
+                      {group.rows.length === 1 ? 'update' : 'updates'}
                     </span>
-                    <span className="sr-only">{`, ${group.rows.length} ${group.rows.length === 1 ? "update" : "updates"}`}</span>
+                    <span className="sr-only">{`, ${group.rows.length} ${group.rows.length === 1 ? 'update' : 'updates'}`}</span>
                   </Heading>
                   <ol className="mb-3 list-none p-0">
                     <AnimatePresence>
                       {group.rows.map((row, index) => {
-                        const today = group.label === "Today" && now - row.time < 12 * HOUR;
+                        const today = group.label === 'Today' && now - row.time < 12 * HOUR
                         const time = today
                           ? relative(row.time, now)
-                          : { short: formats.clock.format(new Date(row.time)), long: "" };
+                          : { short: formats.clock.format(new Date(row.time)), long: '' }
                         return (
                           <TimelineRow
                             key={row.id}
@@ -603,7 +694,7 @@ export function Timeline({
                                 : formats.full.format(new Date(row.time))
                             }
                           />
-                        );
+                        )
                       })}
                     </AnimatePresence>
                   </ol>
@@ -617,7 +708,7 @@ export function Timeline({
         </span>
       </section>
     </RevealClock.Provider>
-  );
+  )
 }
 
-export default Timeline;
+export default Timeline

@@ -33,77 +33,85 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function wait(ms) {
         return new Promise(function (r) {
-          setTimeout(r, ms);
-        });
+          setTimeout(r, ms)
+        })
       }
       /* Presses its button once after mount, so the card can show the pending and done phases at rest. */
       function AutoPress(props) {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
           var t = setTimeout(function () {
-            var b = ref.current && ref.current.querySelector("button");
-            if (b) b.click();
-          }, 150);
+            var b = ref.current && ref.current.querySelector('button')
+            if (b) b.click()
+          }, 150)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
-        return h("div", { ref: ref }, props.children);
+            clearTimeout(t)
+          }
+        }, [])
+        return h('div', { ref: ref }, props.children)
       }
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
           group(
-            "Idle — press to run",
+            'Idle — press to run',
             h(A.ActionButton, {
-              label: "Save settings",
+              label: 'Save settings',
               onAction: function () {
-                return wait(1200);
+                return wait(1200)
               },
             }),
           ),
           group(
-            "Pending",
+            'Pending',
             h(
               AutoPress,
               null,
               h(A.ActionButton, {
-                label: "Create preview",
-                pendingLabel: "Creating",
-                successLabel: "Created",
+                label: 'Create preview',
+                pendingLabel: 'Creating',
+                successLabel: 'Created',
                 onAction: function () {
-                  return new Promise(function () {});
+                  return new Promise(function () {})
                 },
               }),
             ),
           ),
           group(
-            "Done",
+            'Done',
             h(
               AutoPress,
               null,
               h(A.ActionButton, {
-                label: "Verify backup",
-                pendingLabel: "Verifying",
-                successLabel: "Verified",
+                label: 'Verify backup',
+                pendingLabel: 'Verifying',
+                successLabel: 'Verified',
                 resetAfterMs: 0,
                 onAction: function () {
-                  return Promise.resolve();
+                  return Promise.resolve()
                 },
               }),
             ),
           ),
-          group("Disabled", h(A.ActionButton, { label: "Save settings", disabled: true, onAction: function () {} })),
-        );
+          group(
+            'Disabled',
+            h(A.ActionButton, { label: 'Save settings', disabled: true, onAction: function () {} }),
+          ),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

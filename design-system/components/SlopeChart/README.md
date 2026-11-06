@@ -11,20 +11,20 @@ A before-and-after chart on two axes, where each item's line draws in, rank move
 ## Usage
 
 ```js
-const { SlopeChart } = window.Iris;
+const { SlopeChart } = window.Iris
 
 h(SlopeChart, {
-  label: "Cross-validated R² by country model",
-  startLabel: "Jul 2026",
-  endLabel: "Aug 2026",
-  highlightKey: "gr",
+  label: 'Cross-validated R² by country model',
+  startLabel: 'Jul 2026',
+  endLabel: 'Aug 2026',
+  highlightKey: 'gr',
   formatValue: (v) => v.toFixed(3),
   data: [
-    { key: "gr", label: "Greece", start: 0.612, end: 0.678 },
-    { key: "pt", label: "Portugal", start: 0.702, end: 0.655 },
-    { key: "de", label: "Germany", start: 0.961, end: 0.978 },
+    { key: 'gr', label: 'Greece', start: 0.612, end: 0.678 },
+    { key: 'pt', label: 'Portugal', start: 0.702, end: 0.655 },
+    { key: 'de', label: 'Germany', start: 0.961, end: 0.978 },
   ],
-});
+})
 ```
 
 ## Props

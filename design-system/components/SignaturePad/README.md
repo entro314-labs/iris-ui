@@ -12,15 +12,15 @@ A signing surface with smooth, speed-sensitive ink, undo and redo, replay, and P
 ## Usage
 
 ```js
-const { SignaturePad } = window.Iris;
+const { SignaturePad } = window.Iris
 
-const [strokes, setStrokes] = useState([]);
+const [strokes, setStrokes] = useState([])
 h(SignaturePad, {
-  signer: "Dafni Rokka, tenant",
-  fileName: "dafni-rokka-signature",
-  label: "Signature for the Pangrati room lease",
+  signer: 'Dafni Rokka, tenant',
+  fileName: 'dafni-rokka-signature',
+  label: 'Signature for the Pangrati room lease',
   onChange: setStrokes,
-});
+})
 // submit disabled until strokes.length > 0
 ```
 

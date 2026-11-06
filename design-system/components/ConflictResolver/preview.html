@@ -22,30 +22,35 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         var s = useState(true),
           open = s[0],
-          setOpen = s[1];
+          setOpen = s[1]
         var close = function () {
-          setOpen(false);
-        };
+          setOpen(false)
+        }
         return h(
           A.Dialog,
           { open: open, onOpenChange: setOpen },
-          h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Save Roadmap")),
+          h(
+            A.DialogTrigger,
+            { asChild: true },
+            h(A.Button, { variant: 'secondary' }, 'Save Roadmap'),
+          ),
           h(
             A.DialogContent,
             {
-              title: "This document changed while you were editing",
-              description: "claude-code@agent saved Roadmap 4 min ago, and one part overlaps your edit.",
-              style: { width: "min(calc(100vw - 32px), 600px)" },
+              title: 'This document changed while you were editing',
+              description:
+                'claude-code@agent saved Roadmap 4 min ago, and one part overlaps your edit.',
+              style: { width: 'min(calc(100vw - 32px), 600px)' },
             },
             h(A.ConflictResolver, { onKeepMine: close, onTakeTheirs: close, onKeepEditing: close }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

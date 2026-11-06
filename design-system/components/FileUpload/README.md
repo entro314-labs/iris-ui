@@ -11,15 +11,15 @@ A complete file selection flow: dropzone, type and size checks, per-file upload 
 ## Usage
 
 ```js
-const { FileUpload } = window.Iris;
+const { FileUpload } = window.Iris
 
 h(FileUpload, {
-  label: "Attach files",
-  description: "PDF, CSV or images, up to 10 MB each.",
-  accept: ".pdf,.csv,image/*",
+  label: 'Attach files',
+  description: 'PDF, CSV or images, up to 10 MB each.',
+  accept: '.pdf,.csv,image/*',
   maxSize: 10 * 1024 * 1024,
   onUpload: (file, { onProgress, signal }) => uploadWithProgress(file, onProgress, signal),
-});
+})
 ```
 
 ## Props

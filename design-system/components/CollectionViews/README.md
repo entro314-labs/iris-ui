@@ -11,54 +11,54 @@ One collection of records shown as a board, a table, a list, a month calendar or
 ## Usage
 
 ```js
-const { CollectionViews } = window.Iris;
+const { CollectionViews } = window.Iris
 
 // With no props it shows the demo: a notdocs project's tasks, specs, decisions and meetings.
 h(CollectionViews, {
-  title: "Project documents",
-  defaultView: "board",
+  title: 'Project documents',
+  defaultView: 'board',
   records: [
     {
-      id: "add-login",
-      title: "Add login",
-      type: "task",
-      status: "doing",
-      owner: "Katerina Vlachou",
-      date: "2026-09-22",
-      priority: { label: "p1", tone: "orange" },
+      id: 'add-login',
+      title: 'Add login',
+      type: 'task',
+      status: 'doing',
+      owner: 'Katerina Vlachou',
+      date: '2026-09-22',
+      priority: { label: 'p1', tone: 'orange' },
     },
-    { id: "search", title: "Search", type: "spec", status: "draft", owner: "Stelios Antoniou", date: "2026-10-14" },
+    { id: 'search', title: 'Search', type: 'spec', status: 'draft', owner: 'Stelios Antoniou', date: '2026-10-14' },
   ],
   stages: [
-    { id: "todo", label: "Todo" },
-    { id: "doing", label: "Doing", tone: "accent", limit: 3 },
-    { id: "review", label: "Review", tone: "orange" },
-    { id: "done", label: "Done", tone: "green" },
+    { id: 'todo', label: 'Todo' },
+    { id: 'doing', label: 'Doing', tone: 'accent', limit: 3 },
+    { id: 'review', label: 'Review', tone: 'orange' },
+    { id: 'done', label: 'Done', tone: 'green' },
   ],
   types: [
     {
-      value: "task",
-      label: "Task",
-      plural: "Tasks",
+      value: 'task',
+      label: 'Task',
+      plural: 'Tasks',
       statuses: [
-        { id: "todo", label: "Todo", stage: "todo" },
-        { id: "doing", label: "Doing", tone: "accent", stage: "doing" },
-        { id: "review", label: "Review", tone: "orange", stage: "review" },
-        { id: "done", label: "Done", tone: "green", stage: "done" },
+        { id: 'todo', label: 'Todo', stage: 'todo' },
+        { id: 'doing', label: 'Doing', tone: 'accent', stage: 'doing' },
+        { id: 'review', label: 'Review', tone: 'orange', stage: 'review' },
+        { id: 'done', label: 'Done', tone: 'green', stage: 'done' },
       ],
     },
     {
-      value: "spec",
-      label: "Spec",
-      plural: "Specs",
+      value: 'spec',
+      label: 'Spec',
+      plural: 'Specs',
       statuses: [
-        { id: "draft", label: "Draft", tone: "accent", stage: "doing" },
-        { id: "approved", label: "Approved", tone: "green", stage: "done" },
+        { id: 'draft', label: 'Draft', tone: 'accent', stage: 'doing' },
+        { id: 'approved', label: 'Approved', tone: 'green', stage: 'done' },
       ],
     },
   ],
   onRecordsChange: (records) => save(records),
-});
+})
 ```
 
 ## Props

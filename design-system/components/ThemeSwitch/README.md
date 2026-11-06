@@ -11,17 +11,17 @@ A light/dark toggle whose sun and moon turn into each other, with four named var
 ## Usage
 
 ```jsx
-const { ThemeSwitch } = window.Iris;
+const { ThemeSwitch } = window.Iris
 
-<ThemeSwitch
+;<ThemeSwitch
   theme={theme}
   iconOnly
   variant="reveal"
   onThemeChange={(next, variant, trigger) => {
-    if (!document.startViewTransition) return setTheme(next);
-    document.startViewTransition(() => setTheme(next));
+    if (!document.startViewTransition) return setTheme(next)
+    document.startViewTransition(() => setTheme(next))
   }}
-/>;
+/>
 ```
 
 ## Props

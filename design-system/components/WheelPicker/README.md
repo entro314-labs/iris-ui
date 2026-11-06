@@ -11,14 +11,14 @@ An iOS-style wheel for picking one value from a list: drag, flick or scroll it a
 ## Usage
 
 ```js
-const { WheelPicker, WheelPickerWrapper } = window.Iris;
+const { WheelPicker, WheelPickerWrapper } = window.Iris
 
 h(
   WheelPickerWrapper,
   null,
   h(WheelPicker, { options: hours, value: hour, onValueChange: setHour, infinite: true }),
   h(WheelPicker, { options: minutes, value: minute, onValueChange: setMinute, infinite: true }),
-);
+)
 ```
 
 ## Props

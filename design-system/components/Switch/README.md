@@ -11,10 +11,10 @@ A Radix switch whose thumb stretches under a press and glides to the other side,
 ## Usage
 
 ```js
-const { Switch } = window.Iris;
+const { Switch } = window.Iris
 function PauseWhenIdle() {
-  const [on, setOn] = React.useState(true);
-  return h(Switch, { label: "Pause the project when idle", checked: on, onCheckedChange: setOn });
+  const [on, setOn] = React.useState(true)
+  return h(Switch, { label: 'Pause the project when idle', checked: on, onCheckedChange: setOn })
 }
 ```
 

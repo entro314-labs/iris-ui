@@ -11,16 +11,16 @@ A modal question that has to be answered: a toned icon, the decision, its conseq
 ## Usage
 
 ```js
-const { AlertDialog, Button } = window.Iris;
+const { AlertDialog, Button } = window.Iris
 
 h(AlertDialog, {
-  tone: "danger",
-  trigger: h(Button, { variant: "danger" }, "Delete cell"),
-  title: "Delete the cell capy-eu-3?",
-  description: "Its 2 nodes and 41.7 GiB of data are removed. Backups are kept for 14 days.",
-  confirmLabel: "Delete cell",
-  onConfirm: () => api.deleteCell("capy-eu-3"),
-});
+  tone: 'danger',
+  trigger: h(Button, { variant: 'danger' }, 'Delete cell'),
+  title: 'Delete the cell capy-eu-3?',
+  description: 'Its 2 nodes and 41.7 GiB of data are removed. Backups are kept for 14 days.',
+  confirmLabel: 'Delete cell',
+  onConfirm: () => api.deleteCell('capy-eu-3'),
+})
 ```
 
 ## Props

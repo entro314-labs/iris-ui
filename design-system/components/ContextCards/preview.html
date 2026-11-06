@@ -41,40 +41,40 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       var chunks = [
         {
-          title: "FairRent scoring rule",
-          chars: "290 characters",
-          body: "Score = 50 − 50·log2(price ratio), so a rent at the market price scores 50. Grade A starts at 85.",
-          source: "FairRent API guide.pdf",
-          badge: "PDF",
-          tone: "bg-red",
+          title: 'FairRent scoring rule',
+          chars: '290 characters',
+          body: 'Score = 50 − 50·log2(price ratio), so a rent at the market price scores 50. Grade A starts at 85.',
+          source: 'FairRent API guide.pdf',
+          badge: 'PDF',
+          tone: 'bg-red',
         },
         {
-          title: "Dataset catalog row",
-          chars: "1,250 characters",
-          body: "Mortgage lending volume: ECB, million EUR, monthly, grade A, 27 countries. Building permits: Eurostat, quarterly.",
-          source: "Dataset catalog.csv",
-          badge: "CSV",
-          tone: "bg-green",
+          title: 'Dataset catalog row',
+          chars: '1,250 characters',
+          body: 'Mortgage lending volume: ECB, million EUR, monthly, grade A, 27 countries. Building permits: Eurostat, quarterly.',
+          source: 'Dataset catalog.csv',
+          badge: 'CSV',
+          tone: 'bg-green',
         },
-      ];
+      ]
 
       function Demo() {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, "Retrieved chunks with their source files"),
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, 'Retrieved chunks with their source files'),
           h(
-            "div",
-            { className: "ax-frame" },
-            h(A.ContextCards, { chunks: chunks, labels: { header: "All chunks", count: "24" } }),
+            'div',
+            { className: 'ax-frame' },
+            h(A.ContextCards, { chunks: chunks, labels: { header: 'All chunks', count: '24' } }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

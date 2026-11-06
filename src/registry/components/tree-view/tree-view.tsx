@@ -1,90 +1,120 @@
-"use client";
+'use client'
 
-import { useId, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { ChevronRight, File, Folder, FolderOpen } from 'lucide-react'
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react'
+import { useId, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface TreeNode {
-  id: string;
-  label: string;
-  children?: TreeNode[];
-  icon?: ReactNode;
+  id: string
+  label: string
+  children?: TreeNode[]
+  icon?: ReactNode
 }
 
 export interface TreeViewProps {
-  nodes: TreeNode[];
-  defaultExpandedIds?: string[];
-  expandedIds?: string[];
-  onExpandedChange?: (expandedIds: string[]) => void;
-  onSelect?: (node: TreeNode) => void;
-  "aria-label"?: string;
+  nodes: TreeNode[]
+  defaultExpandedIds?: string[]
+  expandedIds?: string[]
+  onExpandedChange?: (expandedIds: string[]) => void
+  onSelect?: (node: TreeNode) => void
+  'aria-label'?: string
 }
 
-type VisibleNode = {
-  node: TreeNode;
-  depth: number;
-  parentId?: string;
-  position: number;
-  setSize: number;
-};
+interface VisibleNode {
+  node: TreeNode
+  depth: number
+  parentId?: string
+  position: number
+  setSize: number
+}
 
-/** A row is 36px plus the 2px gap above it; both collapse together, so nothing snaps when a row leaves. */
-const rowHeight = 38;
-const still = { duration: 0 } as const;
-const fadeIn = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } as const;
-const fadeOut = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } as const;
-const blur = (px: number) => `blur(${px}px)`;
+/**
+ * A row is 36px plus the 2px gap above it; both collapse together, so nothing snaps when a row
+ * leaves.
+ */
+const rowHeight = 38
+const still = { duration: 0 } as const
+const fadeIn = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } as const
+const fadeOut = {
+  duration: motionTokens.duration.instant,
+  ease: [...motionTokens.ease.standard],
+} as const
+const blur = (px: number) => `blur(${px}px)`
 
-function flatten(nodes: TreeNode[], expanded: ReadonlySet<string>, depth = 1, parentId?: string): VisibleNode[] {
+function flatten(
+  nodes: TreeNode[],
+  expanded: ReadonlySet<string>,
+  depth = 1,
+  parentId?: string,
+): VisibleNode[] {
   return nodes.flatMap((node, index) => [
     { node, depth, parentId, position: index + 1, setSize: nodes.length },
-    ...(node.children && expanded.has(node.id) ? flatten(node.children, expanded, depth + 1, node.id) : []),
-  ]);
+    ...(node.children && expanded.has(node.id)
+      ? flatten(node.children, expanded, depth + 1, node.id)
+      : []),
+  ])
 }
 
-/** File glyphs take a hue from their extension, mixed toward ink so they stay legible in both themes. */
+/**
+ * File glyphs take a hue from their extension, mixed toward ink so they stay legible in both
+ * themes.
+ */
 function fileTone(label: string) {
-  const name = label.toLowerCase();
-  if (name.endsWith(".tsx") || name.endsWith(".ts")) return "text-[color-mix(in_oklab,#3178c6_78%,var(--ink))]";
-  if (name.endsWith(".css")) return "text-[color-mix(in_oklab,#8b6ace_73%,var(--ink))]";
-  if (name.endsWith(".md")) return "text-[color-mix(in_oklab,#38896b_74%,var(--ink))]";
-  if (name.endsWith(".json")) return "text-[color-mix(in_oklab,#c48637_78%,var(--ink))]";
-  return "text-ink-3";
+  const name = label.toLowerCase()
+  if (name.endsWith('.tsx') || name.endsWith('.ts'))
+    return 'text-[color-mix(in_oklab,#3178c6_78%,var(--ink))]'
+  if (name.endsWith('.css')) return 'text-[color-mix(in_oklab,#8b6ace_73%,var(--ink))]'
+  if (name.endsWith('.md')) return 'text-[color-mix(in_oklab,#38896b_74%,var(--ink))]'
+  if (name.endsWith('.json')) return 'text-[color-mix(in_oklab,#c48637_78%,var(--ink))]'
+  return 'text-ink-3'
 }
 
-/** Same markup with or without reduced motion, so the server render always hydrates cleanly; only the transition changes. */
+/**
+ * Same markup with or without reduced motion, so the server render always hydrates cleanly; only
+ * the transition changes.
+ */
 function FolderIcon({ open, reduced }: { open: boolean; reduced: boolean }) {
   return (
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span
-        key={open ? "open" : "closed"}
+        key={open ? 'open' : 'closed'}
         className="absolute inset-0 grid place-items-center"
-        initial={reduced ? false : { opacity: 0, scale: 0.6, filter: blur(motionTokens.blur.subtle) }}
+        initial={
+          reduced ? false : { opacity: 0, scale: 0.6, filter: blur(motionTokens.blur.subtle) }
+        }
         animate={{ opacity: 1, scale: 1, filter: blur(0) }}
         exit={
           reduced
             ? { opacity: 0, transition: still }
-            : { opacity: 0, scale: 0.6, filter: blur(motionTokens.blur.subtle), transition: fadeOut }
+            : {
+                opacity: 0,
+                scale: 0.6,
+                filter: blur(motionTokens.blur.subtle),
+                transition: fadeOut,
+              }
         }
-        transition={reduced ? still : { ...motionTokens.spring.snappy, opacity: fadeIn, filter: fadeIn }}
+        transition={
+          reduced ? still : { ...motionTokens.spring.snappy, opacity: fadeIn, filter: fadeIn }
+        }
       >
         {open ? <FolderOpen size={16} strokeWidth={1.7} /> : <Folder size={16} strokeWidth={1.7} />}
       </motion.span>
     </AnimatePresence>
-  );
+  )
 }
 
 /**
- * The selection fill glides between rows through a shared layoutId. A row that is leaving drops its fill at once: left
- * in place, it held the row's exit open, so the row stayed in the tree with pointer events off and the next click on it
- * after reopening its folder did nothing.
+ * The selection fill glides between rows through a shared layoutId. A row that is leaving drops its
+ * fill at once: left in place, it held the row's exit open, so the row stayed in the tree with
+ * pointer events off and the next click on it after reopening its folder did nothing.
  */
 function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }) {
-  const present = useIsPresent();
-  if (!present) return null;
+  const present = useIsPresent()
+  if (!present) return null
   return (
     <motion.span
       aria-hidden="true"
@@ -92,96 +122,103 @@ function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }
       className="absolute inset-0 z-0 rounded-[10px] bg-hover"
       transition={reduced ? still : motionTokens.spring.morph}
     />
-  );
+  )
 }
+
+const DEFAULT_DEFAULT_EXPANDED_IDS: NonNullable<TreeViewProps['defaultExpandedIds']> = []
 
 export function TreeView({
   nodes,
-  defaultExpandedIds = [],
+  defaultExpandedIds = DEFAULT_DEFAULT_EXPANDED_IDS,
   expandedIds,
   onExpandedChange,
   onSelect,
-  "aria-label": ariaLabel = "File tree",
+  'aria-label': ariaLabel = 'File tree',
 }: TreeViewProps) {
-  const reduced = useReducedMotion() ?? false;
-  const selectionLayoutId = `tree-selection-${useId()}`;
-  const [internalExpanded, setInternalExpanded] = useState(() => new Set(defaultExpandedIds));
-  const [focusedId, setFocusedId] = useState<string | null>(nodes[0]?.id ?? null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  /** The folder that opened last; its new children fade in one after another, then everything else stays still. */
-  const [openedId, setOpenedId] = useState<string | null>(null);
-  const refs = useRef(new Map<string, HTMLButtonElement>());
-  const expanded = expandedIds ? new Set(expandedIds) : internalExpanded;
-  const visible = flatten(nodes, expanded);
-  const focusableId = visible.some(({ node }) => node.id === focusedId) ? focusedId : (visible[0]?.node.id ?? null);
-  const openedIndex = visible.findIndex(({ node }) => node.id === openedId);
+  const reduced = useReducedMotion() ?? false
+  const selectionLayoutId = `tree-selection-${useId()}`
+  const [internalExpanded, setInternalExpanded] = useState(() => new Set(defaultExpandedIds))
+  const [focusedId, setFocusedId] = useState<string | null>(nodes[0]?.id ?? null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  /**
+   * The folder that opened last; its new children fade in one after another, then everything else
+   * stays still.
+   */
+  const [openedId, setOpenedId] = useState<string | null>(null)
+  const refs = useRef(new Map<string, HTMLButtonElement>())
+  const expanded = expandedIds ? new Set(expandedIds) : internalExpanded
+  const visible = flatten(nodes, expanded)
+  const focusableId = visible.some(({ node }) => node.id === focusedId)
+    ? focusedId
+    : (visible[0]?.node.id ?? null)
+  const openedIndex = visible.findIndex(({ node }) => node.id === openedId)
 
   function setExpanded(next: Set<string>) {
-    if (!expandedIds) setInternalExpanded(next);
-    onExpandedChange?.([...next]);
+    if (!expandedIds) setInternalExpanded(next)
+    onExpandedChange?.([...next])
   }
 
   function toggle(node: TreeNode) {
-    if (!node.children?.length) return;
-    const next = new Set(expanded);
-    if (next.has(node.id)) next.delete(node.id);
+    if (!node.children?.length) return
+    const next = new Set(expanded)
+    if (next.has(node.id)) next.delete(node.id)
     else {
-      next.add(node.id);
-      setOpenedId(node.id);
+      next.add(node.id)
+      setOpenedId(node.id)
     }
-    setExpanded(next);
+    setExpanded(next)
   }
 
   function focus(id: string) {
-    setFocusedId(id);
-    const row = refs.current.get(id);
-    if (row) row.focus();
-    else requestAnimationFrame(() => refs.current.get(id)?.focus());
+    setFocusedId(id)
+    const row = refs.current.get(id)
+    if (row) row.focus()
+    else requestAnimationFrame(() => refs.current.get(id)?.focus())
   }
 
   function select(node: TreeNode) {
-    setSelectedId(node.id);
-    onSelect?.(node);
+    setSelectedId(node.id)
+    onSelect?.(node)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, item: VisibleNode, index: number) {
-    const { node } = item;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      focus(visible[Math.min(index + 1, visible.length - 1)].node.id);
-      return;
+    const { node } = item
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      focus(visible[Math.min(index + 1, visible.length - 1)].node.id)
+      return
     }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      focus(visible[Math.max(index - 1, 0)].node.id);
-      return;
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      focus(visible[Math.max(index - 1, 0)].node.id)
+      return
     }
-    if (event.key === "Home") {
-      event.preventDefault();
-      focus(visible[0].node.id);
-      return;
+    if (event.key === 'Home') {
+      event.preventDefault()
+      focus(visible[0].node.id)
+      return
     }
-    if (event.key === "End") {
-      event.preventDefault();
-      focus(visible[visible.length - 1].node.id);
-      return;
+    if (event.key === 'End') {
+      event.preventDefault()
+      focus(visible[visible.length - 1].node.id)
+      return
     }
-    if (event.key === "ArrowRight" && node.children?.length) {
-      event.preventDefault();
-      if (!expanded.has(node.id)) toggle(node);
-      else if (visible[index + 1]?.parentId === node.id) focus(visible[index + 1].node.id);
-      return;
+    if (event.key === 'ArrowRight' && node.children?.length) {
+      event.preventDefault()
+      if (!expanded.has(node.id)) toggle(node)
+      else if (visible[index + 1]?.parentId === node.id) focus(visible[index + 1].node.id)
+      return
     }
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      if (node.children?.length && expanded.has(node.id)) toggle(node);
-      else if (item.parentId) focus(item.parentId);
-      return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      if (node.children?.length && expanded.has(node.id)) toggle(node)
+      else if (item.parentId) focus(item.parentId)
+      return
     }
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      select(node);
-      if (node.children?.length) toggle(node);
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      select(node)
+      if (node.children?.length) toggle(node)
     }
   }
 
@@ -194,27 +231,27 @@ export function TreeView({
     >
       <AnimatePresence initial={false} mode="sync">
         {visible.map((item, index) => {
-          const hasChildren = Boolean(item.node.children?.length);
-          const isExpanded = hasChildren && expanded.has(item.node.id);
-          const isSelected = selectedId === item.node.id;
+          const hasChildren = Boolean(item.node.children?.length)
+          const isExpanded = hasChildren && expanded.has(item.node.id)
+          const isSelected = selectedId === item.node.id
           // Only rows that mount use this delay: the space opens in one motion and the new children follow in order.
           const delay =
-            openedIndex >= 0 && index > openedIndex
+            openedIndex !== -1 && index > openedIndex
               ? Math.min(index - openedIndex - 1, 7) * motionTokens.stagger.item
-              : 0;
+              : 0
           return (
             <motion.div
               key={item.node.id}
               // Rows clip only while their height animates (Motion sets overflow), so the selection can glide between them unclipped.
               className="relative flow-root h-[38px] min-w-0"
-              layout={reduced ? false : "position"}
-              initial={reduced ? false : { height: 0, opacity: 0, x: -6, overflow: "hidden" }}
+              layout={reduced ? false : 'position'}
+              initial={reduced ? false : { height: 0, opacity: 0, x: -6, overflow: 'hidden' }}
               animate={{
                 height: rowHeight,
                 opacity: 1,
                 x: 0,
-                pointerEvents: "auto",
-                transitionEnd: { overflow: "visible" },
+                pointerEvents: 'auto',
+                transitionEnd: { overflow: 'visible' },
                 transition: reduced
                   ? still
                   : {
@@ -230,21 +267,25 @@ export function TreeView({
                       height: 0,
                       opacity: 0,
                       x: -4,
-                      overflow: "hidden",
-                      pointerEvents: "none",
-                      transition: { height: motionTokens.spring.smooth, opacity: fadeOut, x: fadeOut },
+                      overflow: 'hidden',
+                      pointerEvents: 'none',
+                      transition: {
+                        height: motionTokens.spring.smooth,
+                        opacity: fadeOut,
+                        x: fadeOut,
+                      },
                     }
               }
               transition={reduced ? still : { layout: motionTokens.spring.smooth }}
             >
               <button
                 ref={(element) => {
-                  if (element) refs.current.set(item.node.id, element);
-                  else refs.current.delete(item.node.id);
+                  if (element) refs.current.set(item.node.id, element)
+                  else refs.current.delete(item.node.id)
                 }}
                 type="button"
                 // Selection changes color only; a heavier weight would reflow the label.
-                className="relative mt-0.5 flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent pr-2.5 pl-[calc(10px+(var(--tree-depth)-1)*18px)] text-left text-(length:--text-sm) leading-none text-ink-2 outline-none transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink aria-selected:text-ink motion-reduce:transition-none"
+                className="relative mt-0.5 flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent pr-2.5 pl-[calc(10px+(var(--tree-depth)-1)*18px)] text-left text-(length:--text-sm) leading-none text-ink-2 transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-hover hover:text-ink aria-selected:text-ink motion-reduce:transition-none"
                 role="treeitem"
                 aria-level={item.depth}
                 aria-posinset={item.position}
@@ -252,13 +293,13 @@ export function TreeView({
                 aria-expanded={hasChildren ? isExpanded : undefined}
                 aria-selected={isSelected}
                 tabIndex={focusableId === item.node.id ? 0 : -1}
-                style={{ "--tree-depth": item.depth } as CSSProperties}
+                style={{ '--tree-depth': item.depth } as CSSProperties}
                 onFocus={() => setFocusedId(item.node.id)}
                 onKeyDown={(event) => onKeyDown(event, item, index)}
                 onClick={() => {
-                  setFocusedId(item.node.id);
-                  select(item.node);
-                  if (hasChildren) toggle(item.node);
+                  setFocusedId(item.node.id)
+                  select(item.node)
+                  if (hasChildren) toggle(item.node)
                 }}
               >
                 {isSelected && <Selection layoutId={selectionLayoutId} reduced={reduced} />}
@@ -271,7 +312,11 @@ export function TreeView({
                     transition={
                       reduced
                         ? still
-                        : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay }
+                        : {
+                            duration: motionTokens.duration.standard,
+                            ease: [...motionTokens.ease.enter],
+                            delay,
+                          }
                     }
                   />
                 )}
@@ -286,8 +331,12 @@ export function TreeView({
                 </motion.span>
                 <span
                   className={cn(
-                    "relative z-1 grid size-4 flex-[0_0_16px] place-items-center transition-[color] duration-fast ease-standard motion-reduce:transition-none",
-                    hasChildren ? (isExpanded || isSelected ? "text-ink" : "text-ink-2") : fileTone(item.node.label),
+                    'relative z-1 grid size-4 flex-[0_0_16px] place-items-center transition-[color] duration-fast ease-standard motion-reduce:transition-none',
+                    hasChildren
+                      ? isExpanded || isSelected
+                        ? 'text-ink'
+                        : 'text-ink-2'
+                      : fileTone(item.node.label),
                   )}
                   aria-hidden="true"
                 >
@@ -299,14 +348,16 @@ export function TreeView({
                     ))}
                 </span>
                 {/* Its own line height: the row sets 1, and the clipped box (needed for the ellipsis) would cut descenders like g. */}
-                <span className="relative z-1 min-w-0 truncate leading-[1.45]">{item.node.label}</span>
+                <span className="relative z-1 min-w-0 truncate leading-[1.45]">
+                  {item.node.label}
+                </span>
               </button>
             </motion.div>
-          );
+          )
         })}
       </AnimatePresence>
     </div>
-  );
+  )
 }
 
-export default TreeView;
+export default TreeView

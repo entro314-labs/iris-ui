@@ -11,11 +11,11 @@ An AI composer with @ sources, / commands, a model picker, attachments and dicta
 ## Usage
 
 ```js
-const { PromptBar } = window.Iris;
+const { PromptBar } = window.Iris
 
-h(PromptBar, { demo: false, placeholder: "Ask the desk", onSend: (text) => ask(text) });
-h(PromptBar, { variant: "Pill", demo: false });
-h(PromptBar, { tall: true, demo: false, placeholder: "What should Lyra draft?" });
+h(PromptBar, { demo: false, placeholder: 'Ask the desk', onSend: (text) => ask(text) })
+h(PromptBar, { variant: 'Pill', demo: false })
+h(PromptBar, { tall: true, demo: false, placeholder: 'What should Lyra draft?' })
 ```
 
 ## Props

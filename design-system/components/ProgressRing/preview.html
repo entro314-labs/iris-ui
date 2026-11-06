@@ -52,81 +52,92 @@
       var A = window.Iris,
         h = React.createElement,
         useState = React.useState,
-        useEffect = React.useEffect;
+        useEffect = React.useEffect
       function Group(props) {
         return h(
-          "div",
+          'div',
           null,
-          h("div", { className: "ax-label" }, props.label),
-          h("div", { className: "ax-row" }, props.children),
-        );
+          h('div', { className: 'ax-label' }, props.label),
+          h('div', { className: 'ax-row' }, props.children),
+        )
       }
       function Task(props) {
         return h(
-          "div",
-          { className: "ax-task" },
+          'div',
+          { className: 'ax-task' },
           h(
             A.ProgressRing,
-            { progress: props.progress, indeterminate: props.indeterminate, tone: props.tone, size: 32 },
+            {
+              progress: props.progress,
+              indeterminate: props.indeterminate,
+              tone: props.tone,
+              size: 32,
+            },
             props.count,
           ),
-          h("div", null, props.title, h("small", null, props.meta)),
-        );
+          h('div', null, props.title, h('small', null, props.meta)),
+        )
       }
       function Demo() {
         var s = useState(0.2),
           p = s[0],
-          setP = s[1];
+          setP = s[1]
         useEffect(function () {
           var id = setInterval(function () {
             setP(function (v) {
-              return v >= 1 ? 0.2 : Math.round((v + 0.2) * 10) / 10;
-            });
-          }, 1400);
+              return v >= 1 ? 0.2 : Math.round((v + 0.2) * 10) / 10
+            })
+          }, 1400)
           return function () {
-            clearInterval(id);
-          };
-        }, []);
+            clearInterval(id)
+          }
+        }, [])
         return h(
           React.Fragment,
           null,
           h(
             Group,
-            { label: "Tones" },
-            h(A.ProgressRing, { progress: 0.35, tone: "orange" }, "2"),
-            h(A.ProgressRing, { progress: 0.6, tone: "accent" }, "3"),
-            h(A.ProgressRing, { progress: 1, tone: "green" }, "5"),
-            h(A.ProgressRing, { progress: 0.8, tone: "red" }, "4"),
-            h(A.ProgressRing, { progress: p, tone: "accent", size: 40 }, Math.round(p * 100)),
+            { label: 'Tones' },
+            h(A.ProgressRing, { progress: 0.35, tone: 'orange' }, '2'),
+            h(A.ProgressRing, { progress: 0.6, tone: 'accent' }, '3'),
+            h(A.ProgressRing, { progress: 1, tone: 'green' }, '5'),
+            h(A.ProgressRing, { progress: 0.8, tone: 'red' }, '4'),
+            h(A.ProgressRing, { progress: p, tone: 'accent', size: 40 }, Math.round(p * 100)),
           ),
           h(
             Group,
-            { label: "Indeterminate · step in progress" },
-            h(A.ProgressRing, { indeterminate: true, tone: "accent" }, "1"),
-            h(A.ProgressRing, { indeterminate: true, tone: "orange" }, "2"),
+            { label: 'Indeterminate · step in progress' },
+            h(A.ProgressRing, { indeterminate: true, tone: 'accent' }, '1'),
+            h(A.ProgressRing, { indeterminate: true, tone: 'orange' }, '2'),
             h(Task, {
               indeterminate: true,
-              tone: "accent",
-              count: "4",
-              title: "Run migration 0042 on a preview",
-              meta: "Step 4 of 5 · running",
+              tone: 'accent',
+              count: '4',
+              title: 'Run migration 0042 on a preview',
+              meta: 'Step 4 of 5 · running',
             }),
           ),
           h(
             Group,
-            { label: "In a task badge" },
+            { label: 'In a task badge' },
             h(Task, {
               progress: 0.6,
-              tone: "accent",
-              count: "3",
-              title: "Create a preview database",
-              meta: "3 of 5 steps",
+              tone: 'accent',
+              count: '3',
+              title: 'Create a preview database',
+              meta: '3 of 5 steps',
             }),
-            h(Task, { progress: 1, tone: "green", count: "5", title: "Verify nightly backup", meta: "Done 2 min ago" }),
+            h(Task, {
+              progress: 1,
+              tone: 'green',
+              count: '5',
+              title: 'Verify nightly backup',
+              meta: 'Done 2 min ago',
+            }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

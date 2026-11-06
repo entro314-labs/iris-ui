@@ -4,7 +4,7 @@
 :root {
   color-scheme: light;
 }
-[data-theme="dark"] {
+[data-theme='dark'] {
   color-scheme: dark;
 }
 :root {
@@ -72,7 +72,7 @@
   --gradient-line: linear-gradient(100deg, oklch(83% 0.06 300), oklch(86% 0.06 65));
   --gradient-ink: linear-gradient(100deg, oklch(47% 0.1 300), oklch(50% 0.09 55));
 }
-[data-theme="dark"] {
+[data-theme='dark'] {
   --gradient-soft: linear-gradient(135deg, oklch(23.5% 0.016 300), oklch(24% 0.014 65));
   --gradient-line: linear-gradient(100deg, oklch(48% 0.06 300), oklch(52% 0.055 65));
   --gradient-ink: linear-gradient(100deg, oklch(82% 0.07 300), oklch(86% 0.065 70));
@@ -82,45 +82,45 @@
 :focus:not(:focus-visible),
 :is(
   input:not(
-    [type="button"],
-    [type="checkbox"],
-    [type="color"],
-    [type="file"],
-    [type="image"],
-    [type="radio"],
-    [type="range"],
-    [type="reset"],
-    [type="submit"]
+    [type='button'],
+    [type='checkbox'],
+    [type='color'],
+    [type='file'],
+    [type='image'],
+    [type='radio'],
+    [type='range'],
+    [type='reset'],
+    [type='submit']
   ),
   textarea,
-  [contenteditable]:not([contenteditable="false"]),
-  [role="menuitem"],
-  [role="menuitemcheckbox"],
-  [role="menuitemradio"],
-  [role="option"],
-  [tabindex="-1"]
+  [contenteditable]:not([contenteditable='false']),
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'],
+  [tabindex='-1']
 ):focus {
   outline: none !important;
 }
 :focus-visible:not(
   input:not(
-    [type="button"],
-    [type="checkbox"],
-    [type="color"],
-    [type="file"],
-    [type="image"],
-    [type="radio"],
-    [type="range"],
-    [type="reset"],
-    [type="submit"]
+    [type='button'],
+    [type='checkbox'],
+    [type='color'],
+    [type='file'],
+    [type='image'],
+    [type='radio'],
+    [type='range'],
+    [type='reset'],
+    [type='submit']
   ),
   textarea,
-  [contenteditable]:not([contenteditable="false"]),
-  [role="menuitem"],
-  [role="menuitemcheckbox"],
-  [role="menuitemradio"],
-  [role="option"],
-  [tabindex="-1"]
+  [contenteditable]:not([contenteditable='false']),
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'],
+  [tabindex='-1']
 ) {
   outline: var(--focus-outline-width, 2px) solid var(--focus-outline) !important;
   outline-offset: var(--focus-outline-offset, 2px) !important;
@@ -129,6 +129,6 @@
 /* Placeholder art: the flat demo pictures (data: SVGs whose root has class "iris-placeholder") are drawn in light
    neutrals. An <img> cannot read the theme, so in dark they are inverted with their hues kept, which turns them into
    dark neutrals with the same blue tints. Real photos carry no marker and are never touched. */
-[data-theme="dark"] img[src*="iris-placeholder"] {
+[data-theme='dark'] img[src*='iris-placeholder'] {
   filter: invert(0.88) hue-rotate(180deg);
 }

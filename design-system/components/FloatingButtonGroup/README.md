@@ -11,20 +11,20 @@ Separate soft buttons in a quiet tray, with one shared highlight that morphs fro
 ## Usage
 
 ```jsx
-const { FloatingButtonGroup } = window.Iris;
+const { FloatingButtonGroup } = window.Iris
 
-<FloatingButtonGroup
+;<FloatingButtonGroup
   label="Text formatting"
   variant="floating"
   iconOnly
   items={[
-    { id: "bold", label: "Bold", icon: <BoldIcon />, shortcut: "⌘B", pressed: isBold },
-    { id: "italic", label: "Italic", icon: <ItalicIcon />, shortcut: "⌘I" },
-    { type: "separator" },
-    { id: "link", label: "Add link", icon: <LinkIcon />, shortcut: "⌘K" },
+    { id: 'bold', label: 'Bold', icon: <BoldIcon />, shortcut: '⌘B', pressed: isBold },
+    { id: 'italic', label: 'Italic', icon: <ItalicIcon />, shortcut: '⌘I' },
+    { type: 'separator' },
+    { id: 'link', label: 'Add link', icon: <LinkIcon />, shortcut: '⌘K' },
   ]}
   onAction={(id) => editor.run(id)}
-/>;
+/>
 ```
 
 ## Props

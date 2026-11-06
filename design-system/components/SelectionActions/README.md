@@ -11,17 +11,17 @@ A floating AI action bar attached beneath a highlighted passage, which rewrites 
 ## Usage
 
 ```js
-const { SelectionActions } = window.Iris;
+const { SelectionActions } = window.Iris
 
 h(SelectionActions, {
   text: {
-    lead: "Custom domains: a change shows at once. ",
+    lead: 'Custom domains: a change shows at once. ',
     original:
-      "Before this release, a change to a custom domain could take several minutes before it showed up on the public site.",
-    rewrite: "Before, a custom domain change took minutes to reach the public site.",
+      'Before this release, a change to a custom domain could take several minutes before it showed up on the public site.',
+    rewrite: 'Before, a custom domain change took minutes to reach the public site.',
   },
-  onAction: (action) => track("selection_action", action),
-});
+  onAction: (action) => track('selection_action', action),
+})
 ```
 
 ## Props

@@ -31,61 +31,61 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       function Demo() {
         var a = useState(42000),
           rent = a[0],
-          setRent = a[1];
+          setRent = a[1]
         var b = useState(12000),
           capacity = b[0],
-          setCapacity = b[1];
+          setCapacity = b[1]
         var c = useState(30000000),
           cheque = c[0],
-          setCheque = c[1];
+          setCheque = c[1]
         return h(
           React.Fragment,
           null,
           group(
-            "Currency menu and quick add",
+            'Currency menu and quick add',
             h(A.MoneyInput, {
-              label: "Monthly rent",
-              name: "rent",
-              defaultCurrency: "EUR",
+              label: 'Monthly rent',
+              name: 'rent',
+              defaultCurrency: 'EUR',
               value: rent,
               onValueChange: setRent,
-              description: "Shown on the listing as €420/month.",
+              description: 'Shown on the listing as €420/month.',
             }),
           ),
           group(
-            "Single currency, custom chips",
+            'Single currency, custom chips',
             h(A.MoneyInput, {
-              label: "Monthly AI capacity",
+              label: 'Monthly AI capacity',
               value: capacity,
               onValueChange: setCapacity,
-              defaultCurrency: "EUR",
-              currencies: ["EUR"],
+              defaultCurrency: 'EUR',
+              currencies: ['EUR'],
               min: 500,
               max: 100000,
               quickAdd: [5, 10, 20],
             }),
           ),
           group(
-            "Over the limit",
+            'Over the limit',
             h(A.MoneyInput, {
-              label: "Cheque size",
+              label: 'Cheque size',
               value: cheque,
               onValueChange: setCheque,
-              currencies: ["USD"],
+              currencies: ['USD'],
               quickAdd: [],
-              error: "The angel band stops at $250K.",
+              error: 'The angel band stops at $250K.',
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -11,20 +11,20 @@ A tab list with a sliding selection that switches between related panels in the 
 ## Usage
 
 ```js
-const { Tabs, TabsList, TabsTrigger, TabsContent } = window.Iris;
+const { Tabs, TabsList, TabsTrigger, TabsContent } = window.Iris
 
 h(
   Tabs,
-  { defaultValue: "overview" },
+  { defaultValue: 'overview' },
   h(
     TabsList,
-    { "aria-label": "Website settings" },
-    h(TabsTrigger, { value: "overview" }, "Overview"),
-    h(TabsTrigger, { value: "funnels" }, "Funnels"),
+    { 'aria-label': 'Website settings' },
+    h(TabsTrigger, { value: 'overview' }, 'Overview'),
+    h(TabsTrigger, { value: 'funnels' }, 'Funnels'),
   ),
-  h(TabsContent, { value: "overview" }, "18,240 visitors a week."),
-  h(TabsContent, { value: "funnels" }, "Visitors 12,847, signups 4,521."),
-);
+  h(TabsContent, { value: 'overview' }, '18,240 visitors a week.'),
+  h(TabsContent, { value: 'funnels' }, 'Visitors 12,847, signups 4,521.'),
+)
 ```
 
 ## Props

@@ -11,16 +11,16 @@ A stack of collapsible sections that reveals supporting information in place, on
 ## Usage
 
 ```js
-const { Accordion } = window.Iris;
+const { Accordion } = window.Iris
 
 h(Accordion, {
   items: [
-    { title: "Where do my documents live?", content: "In your git repository, as markdown files." },
-    { title: "Can I print a document?", content: "Yes. Print preview prints it or saves it as PDF." },
+    { title: 'Where do my documents live?', content: 'In your git repository, as markdown files.' },
+    { title: 'Can I print a document?', content: 'Yes. Print preview prints it or saves it as PDF.' },
   ],
   defaultOpen: 0,
-  size: "md",
-});
+  size: 'md',
+})
 ```
 
 ## Props

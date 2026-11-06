@@ -11,17 +11,17 @@ A labelled single-line text field with optional helper copy and an animated erro
 ## Usage
 
 ```js
-const { Input } = window.Iris;
+const { Input } = window.Iris
 function EmailField() {
-  const [email, setEmail] = React.useState("");
+  const [email, setEmail] = React.useState('')
   return h(Input, {
-    label: "Contact email",
-    type: "email",
+    label: 'Contact email',
+    type: 'email',
     value: email,
     onChange: (e) => setEmail(e.target.value),
-    description: "Room seekers reply to this address.",
-    error: email && !email.includes("@") ? "Enter a valid email" : undefined,
-  });
+    description: 'Room seekers reply to this address.',
+    error: email && !email.includes('@') ? 'Enter a valid email' : undefined,
+  })
 }
 ```
 

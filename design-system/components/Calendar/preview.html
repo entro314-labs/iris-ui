@@ -42,41 +42,41 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function isWeekend(d) {
-        var x = d.getDay();
-        return x === 0 || x === 6;
+        var x = d.getDay()
+        return x === 0 || x === 6
       }
       function Demo() {
         var a = useState(new Date(2026, 9, 14)),
-          b = useState(new Date(2026, 10, 12));
+          b = useState(new Date(2026, 10, 12))
         return h(
-          "div",
-          { className: "ax-row" },
+          'div',
+          { className: 'ax-row' },
           h(
-            "div",
-            { className: "ax-cell ax-cal" },
-            h("span", { className: "ax-label" }, "Selected date, Today button"),
+            'div',
+            { className: 'ax-cell ax-cal' },
+            h('span', { className: 'ax-label' }, 'Selected date, Today button'),
             h(A.Calendar, { value: a[0], onChange: a[1], showToday: true }),
           ),
           h(
-            "div",
-            { className: "ax-cell ax-cal" },
-            h("span", { className: "ax-label" }, "Weekdays only, from Nov 3, weeks from Monday"),
+            'div',
+            { className: 'ax-cell ax-cal' },
+            h('span', { className: 'ax-label' }, 'Weekdays only, from Nov 3, weeks from Monday'),
             h(A.Calendar, {
               value: b[0],
               onChange: b[1],
               minDate: new Date(2026, 10, 3),
               disabledDates: isWeekend,
               weekStartsOn: 1,
-              locale: "en-GB",
+              locale: 'en-GB',
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

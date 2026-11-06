@@ -11,22 +11,22 @@ A paged "Insights N ‹ ›" carousel in which each page pairs a one-line agent 
 ## Usage
 
 ```js
-const { InsightCards } = window.Iris;
+const { InsightCards } = window.Iris
 
-h(InsightCards); // the three built-in insight pages
-h(InsightCards, { labels: { title: "Signals" } });
+h(InsightCards) // the three built-in insight pages
+h(InsightCards, { labels: { title: 'Signals' } })
 
 // Custom pages bring their own chart component:
 h(InsightCards, {
   pages: [
     {
-      key: "funnel",
-      prose: "Signups converted at 35 % this week.",
+      key: 'funnel',
+      prose: 'Signups converted at 35 % this week.',
       Card: FunnelChart,
-      pill: "Where do visitors drop off?",
+      pill: 'Where do visitors drop off?',
     },
   ],
-});
+})
 ```
 
 ## Props

@@ -11,27 +11,27 @@ A terminal window that types out a transcript of commands, output and status lin
 ## Usage
 
 ```js
-const { Terminal } = window.Iris;
+const { Terminal } = window.Iris
 
 h(Terminal, {
-  title: "capydb",
-  prompt: "~/capydb $",
+  title: 'capydb',
+  prompt: '~/capydb $',
   lines: [
-    { kind: "command", text: "capydb projects list" },
-    { kind: "output", text: "shop   17   Ship   Ready", delay: 500 },
-    { kind: "status", tone: "success", text: "Cell ready in eu-north-1" },
+    { kind: 'command', text: 'capydb projects list' },
+    { kind: 'output', text: 'shop   17   Ship   Ready', delay: 500 },
+    { kind: 'status', tone: 'success', text: 'Cell ready in eu-north-1' },
   ],
-});
+})
 
 // Interactive: an input line appears once the transcript has played.
 h(Terminal, {
-  lines: [{ kind: "output", text: "Type help to list the commands." }],
+  lines: [{ kind: 'output', text: 'Type help to list the commands.' }],
   commands: {
-    projects: ["shop   Ready", "api    Ready"],
-    preview: (args) => (args[0] === "list" ? ["pr-142   Ready"] : ["Usage: preview list"]),
+    projects: ['shop   Ready', 'api    Ready'],
+    preview: (args) => (args[0] === 'list' ? ['pr-142   Ready'] : ['Usage: preview list']),
   },
   height: 260,
-});
+})
 ```
 
 ## Props

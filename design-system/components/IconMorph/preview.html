@@ -41,7 +41,7 @@
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
-      .ax-tile[aria-pressed="true"] {
+      .ax-tile[aria-pressed='true'] {
         color: var(--accent);
       }
       .ax-name {
@@ -61,70 +61,70 @@
       var A = window.Iris,
         h = React.createElement,
         useState = React.useState,
-        useEffect = React.useEffect;
+        useEffect = React.useEffect
       var ICONS = [
-        { name: "menu", label: "Menu · close" },
-        { name: "play", label: "Play · pause" },
-        { name: "plus", label: "Plus · check" },
-        { name: "copy", label: "Copy · check" },
-        { name: "theme", label: "Sun · moon" },
-        { name: "chevron", label: "Chevron" },
-        { name: "bell", label: "Bell · muted" },
-        { name: "heart", label: "Heart · liked" },
-      ];
+        { name: 'menu', label: 'Menu · close' },
+        { name: 'play', label: 'Play · pause' },
+        { name: 'plus', label: 'Plus · check' },
+        { name: 'copy', label: 'Copy · check' },
+        { name: 'theme', label: 'Sun · moon' },
+        { name: 'chevron', label: 'Chevron' },
+        { name: 'bell', label: 'Bell · muted' },
+        { name: 'heart', label: 'Heart · liked' },
+      ]
       function Demo() {
         /* Every other icon starts in its second state; all of them flip together every few seconds, and a click flips one. */
         var s = useState(
             ICONS.map(function (_, i) {
-              return i % 2 === 1;
+              return i % 2 === 1
             }),
           ),
           states = s[0],
-          setStates = s[1];
+          setStates = s[1]
         useEffect(function () {
           var id = setInterval(function () {
             setStates(function (cur) {
               return cur.map(function (v) {
-                return !v;
-              });
-            });
-          }, 2600);
+                return !v
+              })
+            })
+          }, 2600)
           return function () {
-            clearInterval(id);
-          };
-        }, []);
+            clearInterval(id)
+          }
+        }, [])
         return h(
           React.Fragment,
           null,
-          h("span", { className: "ax-label" }, "Click any icon to morph it"),
+          h('span', { className: 'ax-label' }, 'Click any icon to morph it'),
           h(
-            "div",
-            { className: "ax-grid" },
+            'div',
+            { className: 'ax-grid' },
             ICONS.map(function (icon, i) {
               return h(
-                "button",
+                'button',
                 {
                   key: icon.name,
-                  type: "button",
-                  className: "ax-tile",
-                  "aria-pressed": states[i],
-                  "aria-label": icon.label,
+                  type: 'button',
+                  className: 'ax-tile',
+                  'aria-pressed': states[i],
+                  'aria-label': icon.label,
                   onClick: function () {
                     setStates(
                       states.map(function (v, j) {
-                        return j === i ? !v : v;
+                        return j === i ? !v : v
                       }),
-                    );
+                    )
                   },
                 },
                 h(A.IconMorph, { name: icon.name, state: states[i], size: 24 }),
-                h("span", { className: "ax-name" }, icon.label),
-              );
+                h('span', { className: 'ax-name' }, icon.label),
+              )
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

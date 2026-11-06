@@ -11,12 +11,12 @@ Copy a value to the clipboard with immediate, quiet confirmation: the icon becom
 ## Usage
 
 ```jsx
-const { CopyButton } = window.Iris;
+const { CopyButton } = window.Iris
 
-<div className="secret-field">
+;<div className="secret-field">
   <code>{signingSecret}</code>
   <CopyButton value={signingSecret} label="Copy signing secret" iconOnly variant="plain" />
-</div>;
+</div>
 ```
 
 ## Props

@@ -31,98 +31,114 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
 
       function day(offset) {
-        var d = new Date();
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset);
+        var d = new Date()
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset)
       }
       // The notdocs changelog launch, planned around today.
       var plan = [
-        { id: "spec", name: "Search", group: "Specs", start: day(-12), end: day(-3), tone: "green", progress: 1 },
         {
-          id: "pricing",
-          name: "Seat-based pricing",
-          group: "Specs",
+          id: 'spec',
+          name: 'Search',
+          group: 'Specs',
+          start: day(-12),
+          end: day(-3),
+          tone: 'green',
+          progress: 1,
+        },
+        {
+          id: 'pricing',
+          name: 'Seat-based pricing',
+          group: 'Specs',
           start: day(-8),
           end: day(2),
-          tone: "green",
+          tone: 'green',
           progress: 0.8,
         },
-        { id: "login", name: "Add login", group: "Build", start: day(-4), end: day(9), tone: "accent", progress: 0.45 },
         {
-          id: "eur",
-          name: "Move pricing page to EUR",
-          group: "Build",
+          id: 'login',
+          name: 'Add login',
+          group: 'Build',
+          start: day(-4),
+          end: day(9),
+          tone: 'accent',
+          progress: 0.45,
+        },
+        {
+          id: 'eur',
+          name: 'Move pricing page to EUR',
+          group: 'Build',
           start: day(3),
           end: day(12),
-          tone: "accent",
+          tone: 'accent',
           progress: 0,
         },
         {
-          id: "agent",
-          name: "Connect an agent",
-          group: "Build",
+          id: 'agent',
+          name: 'Connect an agent',
+          group: 'Build',
           start: day(6),
           end: day(18),
-          tone: "orange",
+          tone: 'orange',
           progress: 0,
         },
         {
-          id: "launch",
-          name: "Changelog launch",
-          group: "Launch",
+          id: 'launch',
+          name: 'Changelog launch',
+          group: 'Launch',
           start: day(19),
           end: day(23),
-          tone: "red",
+          tone: 'red',
           progress: 0,
         },
-      ];
-      var markers = [{ id: "freeze", date: day(16), label: "Code freeze" }];
+      ]
+      var markers = [{ id: 'freeze', date: day(16), label: 'Code freeze' }]
 
       function Demo() {
-        var scale = useState("day");
-        var moved = useState("");
+        var scale = useState('day')
+        var moved = useState('')
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-bar" },
+            'div',
+            { className: 'ax-bar' },
             h(A.SegmentedControl, {
-              label: "Scale",
+              label: 'Scale',
               value: scale[0],
               onValueChange: scale[1],
               options: [
-                { value: "day", label: "Days" },
-                { value: "week", label: "Weeks" },
-                { value: "month", label: "Months" },
+                { value: 'day', label: 'Days' },
+                { value: 'week', label: 'Weeks' },
+                { value: 'month', label: 'Months' },
               ],
             }),
-            h("span", { className: "ax-note" }, moved[0] || "Drag a bar, or its ends, to plan."),
+            h('span', { className: 'ax-note' }, moved[0] || 'Drag a bar, or its ends, to plan.'),
           ),
           h(A.Gantt, {
-            label: "Changelog launch plan",
+            label: 'Changelog launch plan',
             tasks: plan,
             markers: markers,
             scale: scale[0],
             onTaskChange: function (id, dates) {
               var task = plan.find(function (t) {
-                return t.id === id;
-              });
+                return t.id === id
+              })
               moved[1](
                 task.name +
-                  " moved to " +
+                  ' moved to ' +
                   dates.start.toDateString().slice(4, 10) +
-                  " – " +
+                  ' – ' +
                   dates.end.toDateString().slice(4, 10),
-              );
+              )
             },
           }),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

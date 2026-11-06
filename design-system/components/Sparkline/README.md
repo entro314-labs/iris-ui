@@ -11,16 +11,16 @@ A compact trend line with a label, headline value and change, which draws in onc
 ## Usage
 
 ```js
-const { Sparkline } = window.Iris;
+const { Sparkline } = window.Iris
 
 h(Sparkline, {
-  label: "Storage used",
-  value: "4.21 GiB",
-  change: "+0.32 GiB",
+  label: 'Storage used',
+  value: '4.21 GiB',
+  change: '+0.32 GiB',
   data: [3.89, 3.95, 3.99, 4.04, 4.09, 4.15, 4.21],
-  labels: ["15 Oct", "16 Oct", "17 Oct", "18 Oct", "19 Oct", "20 Oct", "21 Oct"],
-  formatValue: (v) => v.toFixed(2) + " GiB",
-});
+  labels: ['15 Oct', '16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct'],
+  formatValue: (v) => v.toFixed(2) + ' GiB',
+})
 ```
 
 ## Props

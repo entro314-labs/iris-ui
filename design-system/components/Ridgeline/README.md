@@ -11,16 +11,16 @@ Overlapping density curves, one ridge per group, that compare the shape of many 
 ## Usage
 
 ```js
-const { Ridgeline } = window.Iris;
+const { Ridgeline } = window.Iris
 
 h(Ridgeline, {
-  label: "FairRent scores by country",
+  label: 'FairRent scores by country',
   domain: [0, 100],
   series: [
-    { id: "gr", label: "GR", values: [62, 71, 55, 64 /* … raw scores */] },
-    { id: "ie", label: "IE", values: [35, 28, 41, 33 /* … */] },
+    { id: 'gr', label: 'GR', values: [62, 71, 55, 64 /* … raw scores */] },
+    { id: 'ie', label: 'IE', values: [35, 28, 41, 33 /* … */] },
   ],
-});
+})
 ```
 
 ## Props

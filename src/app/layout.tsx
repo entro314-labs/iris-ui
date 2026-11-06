@@ -1,15 +1,17 @@
-import type { Metadata } from "next";
-import { InlineScript } from "@/site/inline-script";
-import { themeScript } from "@/site/theme";
-import { baseUrl } from "@/site/urls";
-import "./globals.css";
+import './globals.css'
+
+import type { Metadata } from 'next'
+
+import { InlineScript } from '@/site/inline-script'
+import { themeScript } from '@/site/theme'
+import { baseUrl } from '@/site/urls'
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: { default: "Iris UI — interface kit for AI products", template: "%s · Iris UI" },
+  title: { default: 'Iris UI — interface kit for AI products', template: '%s · Iris UI' },
   description:
-    "React components and page blocks for AI-native products on one token set, in light and dark. Install them with the shadcn CLI.",
-};
+    'React components and page blocks for AI-native products on one token set, in light and dark. Install them with the shadcn CLI.',
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -19,5 +21,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>{children}</body>
     </html>
-  );
+  )
 }

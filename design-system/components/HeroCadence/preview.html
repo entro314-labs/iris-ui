@@ -19,16 +19,16 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // HeroCadence is a designed sample: its headline, product copy and visual are authored inside the block.
       // Only the two actions, the entrance and a class are configurable. It fills one screen (100svh).
       function Demo() {
         return h(A.HeroCadence, {
-          primaryAction: { label: "Download for Mac", doneLabel: "Download started" },
-          secondaryAction: { label: "Windows and Linux", doneLabel: "Opening downloads" },
-        });
+          primaryAction: { label: 'Download for Mac', doneLabel: 'Download started' },
+          secondaryAction: { label: 'Windows and Linux', doneLabel: 'Opening downloads' },
+        })
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -44,11 +44,11 @@ Line 1 is EXACTLY the marker, then a small complete HTML document:
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         /* stateful demos are fine: controlled value + setter */
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

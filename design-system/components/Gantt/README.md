@@ -11,32 +11,32 @@ Tasks as bars over days, weeks or months beside a list of their names, with grou
 ## Usage
 
 ```js
-const { Gantt } = window.Iris;
+const { Gantt } = window.Iris
 
 h(Gantt, {
-  label: "Changelog launch plan",
-  scale: "week",
+  label: 'Changelog launch plan',
+  scale: 'week',
   tasks: [
     {
-      id: "login",
-      name: "Add login",
-      group: "Build",
+      id: 'login',
+      name: 'Add login',
+      group: 'Build',
       start: new Date(2026, 9, 18),
       end: new Date(2026, 9, 31),
       progress: 0.45,
     },
     {
-      id: "launch",
-      name: "Changelog launch",
-      group: "Launch",
+      id: 'launch',
+      name: 'Changelog launch',
+      group: 'Launch',
       start: new Date(2026, 10, 10),
       end: new Date(2026, 10, 14),
-      tone: "red",
+      tone: 'red',
     },
   ],
-  markers: [{ id: "freeze", date: new Date(2026, 10, 7), label: "Code freeze" }],
+  markers: [{ id: 'freeze', date: new Date(2026, 10, 7), label: 'Code freeze' }],
   onTaskChange: (id, { start, end }) => save(id, start, end),
-});
+})
 ```
 
 ## Props

@@ -25,26 +25,26 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
-          "div",
-          { className: "ax-frame" },
+          'div',
+          { className: 'ax-frame' },
           h(A.ContactSection, {
-            variant: "form",
-            title: "Talk to the OpsisID team",
+            variant: 'form',
+            title: 'Talk to the OpsisID team',
             description:
-              "Pricing is by quote. Tell us your purposes, countries and monthly sessions. A person reads every message.",
-            topics: ["Sales", "Support", "Compliance", "Partnerships"],
+              'Pricing is by quote. Tell us your purposes, countries and monthly sessions. A person reads every message.',
+            topics: ['Sales', 'Support', 'Compliance', 'Partnerships'],
             onSubmit: function () {
               return new Promise(function (r) {
-                setTimeout(r, 600);
-              });
+                setTimeout(r, 600)
+              })
             },
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

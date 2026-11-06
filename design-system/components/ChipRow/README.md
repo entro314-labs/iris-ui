@@ -11,15 +11,15 @@ Chips on one line in a space that cannot grow: as many as fit, then a "+N" chip 
 ## Usage
 
 ```js
-const { ChipRow, Badge } = window.Iris;
+const { ChipRow, Badge } = window.Iris
 
-h(ChipRow, { items: ["search", "hosted index", "CapyDB", "ranking", "embeddings"] });
+h(ChipRow, { items: ['search', 'hosted index', 'CapyDB', 'ranking', 'embeddings'] })
 
 // Your own chip
 h(ChipRow, {
-  items: ["pricing", "EUR", "landing page"],
-  render: (tag) => h(Badge, { size: "sm", tone: "info" }, tag),
-});
+  items: ['pricing', 'EUR', 'landing page'],
+  render: (tag) => h(Badge, { size: 'sm', tone: 'info' }, tag),
+})
 ```
 
 ## Props

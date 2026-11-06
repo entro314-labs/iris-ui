@@ -1,44 +1,47 @@
-"use client";
+'use client'
 
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
-type WheelPickerGroupContextValue = {
+interface WheelPickerGroupContextValue {
   /** Current active picker index */
-  activeIndex: number;
+  activeIndex: number
   /** Set active picker index */
-  setActiveIndex: (index: number) => void;
+  setActiveIndex: (index: number) => void
   /** Register a picker and get its index */
-  register: (existingIndex: number | null, ref: HTMLDivElement) => number;
+  register: (existingIndex: number | null, ref: HTMLDivElement) => number
   /** Get picker ref by index */
-  getPickerRef: (index: number) => HTMLDivElement | null;
+  getPickerRef: (index: number) => HTMLDivElement | null
   /** Get all picker indices */
-  getPickerIndices: () => number[];
-};
+  getPickerIndices: () => number[]
+}
 
-const WheelPickerGroupContext = createContext<WheelPickerGroupContextValue | null>(null);
+const WheelPickerGroupContext = createContext<WheelPickerGroupContextValue | null>(null)
 
 export function useWheelPickerGroup() {
-  return useContext(WheelPickerGroupContext);
+  return useContext(WheelPickerGroupContext)
 }
 
 export function WheelPickerGroupProvider({ children }: { children: React.ReactNode }) {
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const counterRef = useRef(0);
-  const pickerRefsRef = useRef(new Map<number, HTMLDivElement>());
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const counterRef = useRef(0)
+  const pickerRefsRef = useRef(new Map<number, HTMLDivElement>())
 
   const register = useCallback((existingIndex: number | null, ref: HTMLDivElement) => {
-    const index = existingIndex !== null ? existingIndex : counterRef.current++;
-    pickerRefsRef.current.set(index, ref);
+    const index = existingIndex ?? counterRef.current++
+    pickerRefsRef.current.set(index, ref)
 
     // First picker becomes active by default
-    setActiveIndex((current) => (current === -1 ? index : current));
+    setActiveIndex((current) => (current === -1 ? index : current))
 
-    return index;
-  }, []);
+    return index
+  }, [])
 
-  const getPickerRef = useCallback((index: number) => pickerRefsRef.current.get(index) ?? null, []);
+  const getPickerRef = useCallback((index: number) => pickerRefsRef.current.get(index) ?? null, [])
 
-  const getPickerIndices = useCallback(() => Array.from(pickerRefsRef.current.keys()).toSorted((a, b) => a - b), []);
+  const getPickerIndices = useCallback(
+    () => Array.from(pickerRefsRef.current.keys()).toSorted((a, b) => a - b),
+    [],
+  )
 
   const value = useMemo<WheelPickerGroupContextValue>(
     () => ({
@@ -49,7 +52,9 @@ export function WheelPickerGroupProvider({ children }: { children: React.ReactNo
       getPickerIndices,
     }),
     [activeIndex, setActiveIndex, register, getPickerRef, getPickerIndices],
-  );
+  )
 
-  return <WheelPickerGroupContext.Provider value={value}>{children}</WheelPickerGroupContext.Provider>;
+  return (
+    <WheelPickerGroupContext.Provider value={value}>{children}</WheelPickerGroupContext.Provider>
+  )
 }

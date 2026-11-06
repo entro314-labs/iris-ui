@@ -11,19 +11,19 @@ A semantic table built from parts, with an optional frame, column borders, two d
 ## Usage
 
 ```js
-const { Table, TableHead, TableBody, TableRow, TableHeading, TableCell } = window.Iris;
+const { Table, TableHead, TableBody, TableRow, TableHeading, TableCell } = window.Iris
 
 h(
   Table,
-  { bordered: true, caption: "Cells", captionHidden: true },
+  { bordered: true, caption: 'Cells', captionHidden: true },
   h(
     TableHead,
     null,
     h(
       TableRow,
       null,
-      h(TableHeading, null, "Cell"),
-      h(TableHeading, { numeric: true, sort: "descending", onSort: toggle }, "Storage"),
+      h(TableHeading, null, 'Cell'),
+      h(TableHeading, { numeric: true, sort: 'descending', onSort: toggle }, 'Storage'),
     ),
   ),
   h(
@@ -38,7 +38,7 @@ h(
       ),
     ),
   ),
-);
+)
 ```
 
 ## Props

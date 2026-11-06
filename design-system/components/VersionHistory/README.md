@@ -11,30 +11,30 @@ The saved versions of a document, newest first, each with its author, time, mess
 ## Usage
 
 ```js
-const { VersionHistory } = window.Iris;
+const { VersionHistory } = window.Iris
 
 h(VersionHistory, {
   now: Date.now(),
-  path: "docs/specs/search.md",
+  path: 'docs/specs/search.md',
   versions: [
     {
-      id: "v4",
-      actor: "claude-code@agent",
-      at: "2026-10-22T09:29:00Z",
-      message: "Add body text match",
+      id: 'v4',
+      actor: 'claude-code@agent',
+      at: '2026-10-22T09:29:00Z',
+      message: 'Add body text match',
       before: v3,
       after: v4,
     },
     {
-      id: "v3",
-      actor: "Stelios Antoniou",
-      at: "2026-10-22T06:41:00Z",
-      message: "Set a latency target",
-      getDiff: () => diffFromServer("v3"),
+      id: 'v3',
+      actor: 'Stelios Antoniou',
+      at: '2026-10-22T06:41:00Z',
+      message: 'Set a latency target',
+      getDiff: () => diffFromServer('v3'),
     },
   ],
   onRestore: (id) => restoreVersion(id),
-});
+})
 ```
 
 ## Props

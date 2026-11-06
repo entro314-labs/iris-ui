@@ -50,53 +50,70 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function group(label, kids) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kids);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          kids,
+        )
       }
       function Demo() {
-        var a = useState("yearly"),
+        var a = useState('yearly'),
           period = a[0],
-          setPeriod = a[1];
-        var b = useState("monthly"),
+          setPeriod = a[1]
+        var b = useState('monthly'),
           p2 = b[0],
-          setP2 = b[1];
-        var yearly = period === "yearly";
+          setP2 = b[1]
+        var yearly = period === 'yearly'
         return h(
           React.Fragment,
           null,
           group(
-            "With a price that rolls",
+            'With a price that rolls',
             h(
-              "div",
-              { className: "ax-plan" },
+              'div',
+              { className: 'ax-plan' },
               h(A.BillingToggle, {
                 value: period,
                 onValueChange: setPeriod,
                 options: [
-                  { value: "monthly", label: "Monthly" },
-                  { value: "yearly", label: "Yearly", badge: "Save 33%", activeBadge: "You save €19.89" },
+                  { value: 'monthly', label: 'Monthly' },
+                  {
+                    value: 'yearly',
+                    label: 'Yearly',
+                    badge: 'Save 33%',
+                    activeBadge: 'You save €19.89',
+                  },
                 ],
               }),
               h(
-                "div",
+                'div',
                 null,
-                h("div", { className: "ax-plan-name" }, "Anasa Cloud"),
-                h("div", { className: "ax-plan-sub" }, "400 AI credits a month and 5 GiB of storage for your vault."),
+                h('div', { className: 'ax-plan-name' }, 'Anasa Cloud'),
+                h(
+                  'div',
+                  { className: 'ax-plan-sub' },
+                  '400 AI credits a month and 5 GiB of storage for your vault.',
+                ),
               ),
               h(A.BillingPrice, {
                 amount: yearly ? 3.33 : 4.99,
                 was: yearly ? 4.99 : undefined,
-                currency: "€",
+                currency: '€',
                 decimals: 2,
-                period: yearly ? "per month, billed yearly" : "per month",
+                period: yearly ? 'per month, billed yearly' : 'per month',
               }),
             ),
           ),
-          group("Default options, large", h(A.BillingToggle, { size: "lg", value: p2, onValueChange: setP2 })),
-        );
+          group(
+            'Default options, large',
+            h(A.BillingToggle, { size: 'lg', value: p2, onValueChange: setP2 }),
+          ),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

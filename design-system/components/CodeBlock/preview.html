@@ -31,17 +31,17 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var tsx = [
         'import { getProject } from "@/lib/capydb";',
-        "",
-        "export async function Status({ slug }: Props) {",
-        "  const project = await getProject(slug);",
-        "  return <Badge>{project.state}</Badge>;",
-        "}",
-      ].join("\n");
+        '',
+        'export async function Status({ slug }: Props) {',
+        '  const project = await getProject(slug);',
+        '  return <Badge>{project.state}</Badge>;',
+        '}',
+      ].join('\n')
       var json = [
-        "{",
+        '{',
         '  "country": "DE",',
         '  "size_m2": 60,',
         '  "rent_eur": 1500,',
@@ -52,57 +52,70 @@
         '  "grade": "F",',
         '  "verdict": "Likely overpriced",',
         '  "market_eur_m2": 14.81',
-        "}",
-      ].join("\n");
+        '}',
+      ].join('\n')
       var diff = [
-        { old: 1, cur: 1, type: "ctx", pieces: [{ text: "export const db = createClient({" }] },
-        { old: 2, cur: 2, type: "ctx", pieces: [{ text: '  project: "notdocs",' }] },
+        { old: 1, cur: 1, type: 'ctx', pieces: [{ text: 'export const db = createClient({' }] },
+        { old: 2, cur: 2, type: 'ctx', pieces: [{ text: '  project: "notdocs",' }] },
         {
           old: 3,
           cur: null,
-          type: "del",
-          pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "DIRECT", change: "del" }, { text: "_URL," }],
+          type: 'del',
+          pieces: [
+            { text: '  url: process.env.CAPYDB_' },
+            { text: 'DIRECT', change: 'del' },
+            { text: '_URL,' },
+          ],
         },
         {
           old: null,
           cur: 3,
-          type: "add",
-          pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "POOLED", change: "add" }, { text: "_URL," }],
+          type: 'add',
+          pieces: [
+            { text: '  url: process.env.CAPYDB_' },
+            { text: 'POOLED', change: 'add' },
+            { text: '_URL,' },
+          ],
         },
-        { old: null, cur: 4, type: "add", pieces: [{ text: "  max: 10," }] },
-        { old: 4, cur: 5, type: "ctx", pieces: [{ text: "});" }] },
-      ];
+        { old: null, cur: 4, type: 'add', pieces: [{ text: '  max: 10,' }] },
+        { old: 4, cur: 5, type: 'ctx', pieces: [{ text: '});' }] },
+      ]
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Line numbers, lines 3 to 4 marked"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Line numbers, lines 3 to 4 marked'),
             h(A.CodeBlock, {
               code: tsx,
-              filename: "project-state.tsx",
-              language: "tsx",
+              filename: 'project-state.tsx',
+              language: 'tsx',
               lineNumbers: true,
               highlightLines: [[3, 4]],
             }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Collapsed to 6 lines"),
-            h(A.CodeBlock, { code: json, filename: "fairrent-score.json", language: "json", maxLines: 6 }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Collapsed to 6 lines'),
+            h(A.CodeBlock, {
+              code: json,
+              filename: 'fairrent-score.json',
+              language: 'json',
+              maxLines: 6,
+            }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Diff with word-level changes"),
-            h(A.CodeBlock, { diff: diff, filename: "db.ts", language: "ts" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Diff with word-level changes'),
+            h(A.CodeBlock, { diff: diff, filename: 'db.ts', language: 'ts' }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

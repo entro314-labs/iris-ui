@@ -11,18 +11,18 @@ A bounded number stepper with odometer digits, prefix and suffix text, hold-to-r
 ## Usage
 
 ```js
-const { NumberField } = window.Iris;
+const { NumberField } = window.Iris
 function Seats() {
-  const [seats, setSeats] = React.useState(3);
+  const [seats, setSeats] = React.useState(3)
   return h(NumberField, {
-    label: "Seats",
+    label: 'Seats',
     value: seats,
     onValueChange: setSeats,
     min: 1,
     max: 10,
-    suffix: (n) => (n === 1 ? " seat" : " seats"),
+    suffix: (n) => (n === 1 ? ' seat' : ' seats'),
     scrub: true,
-  });
+  })
 }
 ```
 

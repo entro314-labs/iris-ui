@@ -12,11 +12,11 @@ An inline reference to an outlet, person or record: a coloured monogram disc plu
 ## Usage
 
 ```js
-const { EntityChip, Monogram } = window.Iris;
+const { EntityChip, Monogram } = window.Iris
 
-h("p", null, h(EntityChip, { name: "Wirtschaftsbrief", color: "var(--accent)" }), " was sent in wave 1 at 08:00.");
-h(EntityChip, { name: "Myrto Lekka", monogram: "ML", color: "var(--green)" });
-h(Monogram, { color: "var(--accent)" }, "W");
+h('p', null, h(EntityChip, { name: 'Wirtschaftsbrief', color: 'var(--accent)' }), ' was sent in wave 1 at 08:00.')
+h(EntityChip, { name: 'Myrto Lekka', monogram: 'ML', color: 'var(--green)' })
+h(Monogram, { color: 'var(--accent)' }, 'W')
 ```
 
 ## Props

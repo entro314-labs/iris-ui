@@ -32,74 +32,74 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       function wait(ms) {
         return new Promise(function (r) {
-          setTimeout(r, ms);
-        });
+          setTimeout(r, ms)
+        })
       }
       function Demo() {
-        var t = useState("Changelog launch"),
+        var t = useState('Changelog launch'),
           title = t[0],
-          setTitle = t[1];
+          setTitle = t[1]
         var d = useState(
-            "Publish the 1.5.0 changelog: print preview, and a workspace that fits a phone. Ready on 22 Sep.",
+            'Publish the 1.5.0 changelog: print preview, and a workspace that fits a phone. Ready on 22 Sep.',
           ),
           desc = d[0],
-          setDesc = d[1];
-        var o = useState(""),
+          setDesc = d[1]
+        var o = useState(''),
           owner = o[0],
-          setOwner = o[1];
+          setOwner = o[1]
         return h(
           React.Fragment,
           null,
           group(
-            "Title, validated and saved with a promise",
+            'Title, validated and saved with a promise',
             h(A.InlineEdit, {
-              as: "h2",
-              label: "Document title",
+              as: 'h2',
+              label: 'Document title',
               value: title,
               validate: function (v) {
-                return v.trim() ? null : "Title can’t be empty";
+                return v.trim() ? null : 'Title can’t be empty'
               },
               onSave: function (v) {
                 return wait(700).then(function () {
-                  setTitle(v);
-                });
+                  setTitle(v)
+                })
               },
             }),
           ),
           group(
-            "Body, multiline",
+            'Body, multiline',
             h(A.InlineEdit, {
-              as: "p",
-              variant: "body",
+              as: 'p',
+              variant: 'body',
               multiline: true,
-              label: "Document summary",
+              label: 'Document summary',
               value: desc,
               onSave: function (v) {
-                setDesc(v);
+                setDesc(v)
               },
             }),
           ),
           group(
-            "Empty with placeholder",
+            'Empty with placeholder',
             h(A.InlineEdit, {
-              variant: "body",
-              label: "Owner",
+              variant: 'body',
+              label: 'Owner',
               value: owner,
-              placeholder: "Add an owner",
+              placeholder: 'Add an owner',
               onSave: function (v) {
-                setOwner(v);
+                setOwner(v)
               },
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

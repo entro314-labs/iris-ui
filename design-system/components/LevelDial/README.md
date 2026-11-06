@@ -11,20 +11,20 @@ A semicircle dial for picking a level on a short, named scale, with a row of lev
 ## Usage
 
 ```js
-const { LevelDial } = window.Iris;
+const { LevelDial } = window.Iris
 
 h(LevelDial, {
-  label: "Your level today",
-  defaultValue: "low",
+  label: 'Your level today',
+  defaultValue: 'low',
   levels: [
-    { value: "rest", label: "Rest", description: "One of 8 steps. The rest wait for a fuller day." },
-    { value: "low", label: "Low", description: "3 of 8 steps. The rest wait for a fuller day." },
-    { value: "steady", label: "Steady", description: "4 of 8 steps. The rest wait for a fuller day." },
-    { value: "active", label: "Active", description: "6 of 8 steps. The rest wait for a fuller day." },
-    { value: "peak", label: "Peak", description: "All 8 steps, about 22 min." },
+    { value: 'rest', label: 'Rest', description: 'One of 8 steps. The rest wait for a fuller day.' },
+    { value: 'low', label: 'Low', description: '3 of 8 steps. The rest wait for a fuller day.' },
+    { value: 'steady', label: 'Steady', description: '4 of 8 steps. The rest wait for a fuller day.' },
+    { value: 'active', label: 'Active', description: '6 of 8 steps. The rest wait for a fuller day.' },
+    { value: 'peak', label: 'Peak', description: 'All 8 steps, about 22 min.' },
   ],
   onValueChange: (level) => console.log(level),
-});
+})
 ```
 
 ## Props

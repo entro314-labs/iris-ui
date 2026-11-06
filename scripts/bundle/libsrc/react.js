@@ -1,1 +1,1 @@
-window.React = require("react");
+window.React = require('react')

@@ -11,17 +11,17 @@ A compact command-search panel: a field, a live-filtered result list with a glid
 ## Usage
 
 ```js
-const { SearchList } = window.Iris;
+const { SearchList } = window.Iris
 
 h(SearchList, {
-  items: ["Invoice-2026-09.pdf", "Lease notes.md", "lease-template.docx", "Deposit receipt.pdf"],
+  items: ['Invoice-2026-09.pdf', 'Lease notes.md', 'lease-template.docx', 'Deposit receipt.pdf'],
   labels: {
-    placeholder: "Search files…",
-    ariaLabel: "Search files",
-    emptyTitle: "No results found",
-    emptyHint: "Adjust your search to try again",
+    placeholder: 'Search files…',
+    ariaLabel: 'Search files',
+    emptyTitle: 'No results found',
+    emptyHint: 'Adjust your search to try again',
   },
-});
+})
 ```
 
 ## Props

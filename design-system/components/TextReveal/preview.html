@@ -40,47 +40,47 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         /* Changing the key replays the entrance. */
         var s = useState(0),
           run = s[0],
-          setRun = s[1];
+          setRun = s[1]
         return h(
           React.Fragment,
           null,
-          h("span", { className: "ax-eyebrow" }, "Polaris"),
+          h('span', { className: 'ax-eyebrow' }, 'Polaris'),
           h(A.TextReveal, {
-            key: "h" + run,
-            as: "h1",
-            className: "ax-display",
-            text: "On brand. Fact-checked.\nPublished.",
+            key: 'h' + run,
+            as: 'h1',
+            className: 'ax-display',
+            text: 'On brand. Fact-checked.\nPublished.',
           }),
           h(A.TextReveal, {
-            key: "p" + run,
-            as: "p",
-            className: "ax-lede",
+            key: 'p' + run,
+            as: 'p',
+            className: 'ax-lede',
             delay: 0.35,
-            text: "Polaris writes from what your team has approved and flags any claim your material cannot back.",
+            text: 'Polaris writes from what your team has approved and flags any claim your material cannot back.',
           }),
           h(
-            "div",
-            { className: "ax-actions" },
+            'div',
+            { className: 'ax-actions' },
             h(
               A.Button,
               {
-                size: "sm",
-                variant: "secondary",
+                size: 'sm',
+                variant: 'secondary',
                 onClick: function () {
-                  setRun(run + 1);
+                  setRun(run + 1)
                 },
               },
-              "Replay",
+              'Replay',
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

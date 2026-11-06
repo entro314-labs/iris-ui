@@ -11,21 +11,21 @@ A colour swatch that grows into a full picker with format switching, eyedropper,
 ## Usage
 
 ```js
-const { ColorPicker } = window.Iris;
+const { ColorPicker } = window.Iris
 
-const [color, setColor] = useState("#2F6BFF");
+const [color, setColor] = useState('#2F6BFF')
 const [swatches, setSwatches] = useState([
-  { id: "wine", color: "#7B2D43" },
-  { id: "verdigris", color: "#3E8E7E" },
-]);
+  { id: 'wine', color: '#7B2D43' },
+  { id: 'verdigris', color: '#3E8E7E' },
+])
 h(ColorPicker, {
-  label: "Accent",
+  label: 'Accent',
   value: color,
   onValueChange: setColor, // always hex, with alpha digits when not opaque
-  background: "#FFFFFF", // the surface the colour will sit on
+  background: '#FFFFFF', // the surface the colour will sit on
   swatches,
   onSwatchesChange: setSwatches,
-});
+})
 ```
 
 ## Props

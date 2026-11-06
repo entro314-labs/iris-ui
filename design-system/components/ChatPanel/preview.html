@@ -41,43 +41,47 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       var messages = [
         {
-          label: "Pageviews",
-          sub: "capydb.dev",
-          time: "4s",
-          body: "Pulled 30 days of pageviews for /pricing and /docs.",
+          label: 'Pageviews',
+          sub: 'capydb.dev',
+          time: '4s',
+          body: 'Pulled 30 days of pageviews for /pricing and /docs.',
         },
         {
-          label: "Comparison",
-          sub: "Trend detection",
-          time: "2s",
-          body: "/pricing is up 12 % with stronger weekday peaks.",
+          label: 'Comparison',
+          sub: 'Trend detection',
+          time: '2s',
+          body: '/pricing is up 12 % with stronger weekday peaks.',
         },
-      ];
+      ]
 
       function Demo() {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, "Type a prompt and send to replay the reply sequence"),
+          'div',
+          { className: 'ax-cell' },
           h(
-            "div",
-            { className: "ax-frame" },
+            'div',
+            { className: 'ax-label' },
+            'Type a prompt and send to replay the reply sequence',
+          ),
+          h(
+            'div',
+            { className: 'ax-frame' },
             h(A.ChatPanel, {
               messages: messages,
-              suggestions: ["Websites", "Funnels"],
+              suggestions: ['Websites', 'Funnels'],
               labels: {
-                initialPrompt: "Compare capydb.dev traffic to last month",
-                placeholder: "Ask or tag a website with @",
+                initialPrompt: 'Compare capydb.dev traffic to last month',
+                placeholder: 'Ask or tag a website with @',
               },
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

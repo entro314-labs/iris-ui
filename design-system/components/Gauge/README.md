@@ -11,18 +11,18 @@ A 270-degree ring that shows one value against a known range, with optional labe
 ## Usage
 
 ```js
-const { Gauge } = window.Iris;
+const { Gauge } = window.Iris
 
 h(Gauge, {
-  label: "Monthly pageviews",
+  label: 'Monthly pageviews',
   value: 71,
-  detail: "17,750 of 25,000",
+  detail: '17,750 of 25,000',
   thresholds: [
-    { from: 0, tone: "success", label: "Healthy" },
-    { from: 70, tone: "warning", label: "Filling up" },
-    { from: 90, tone: "danger", label: "Critical" },
+    { from: 0, tone: 'success', label: 'Healthy' },
+    { from: 70, tone: 'warning', label: 'Filling up' },
+    { from: 90, tone: 'danger', label: 'Critical' },
   ],
-});
+})
 ```
 
 ## Props

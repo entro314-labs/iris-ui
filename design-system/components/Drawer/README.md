@@ -11,23 +11,23 @@ A temporary panel that slides in from any edge for focused side work, such as ed
 ## Usage
 
 ```js
-const { Drawer, DrawerTrigger, DrawerContent, DrawerClose, Button, Input } = window.Iris;
+const { Drawer, DrawerTrigger, DrawerContent, DrawerClose, Button, Input } = window.Iris
 
 h(
   Drawer,
   null,
-  h(DrawerTrigger, { asChild: true }, h(Button, { variant: "secondary" }, "Edit token")),
+  h(DrawerTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Edit token')),
   h(
     DrawerContent,
     {
-      title: "Edit project token",
-      description: "Agents use this token to edit the project over MCP and the CLI.",
-      side: "right",
+      title: 'Edit project token',
+      description: 'Agents use this token to edit the project over MCP and the CLI.',
+      side: 'right',
     },
-    h(Input, { label: "Name", defaultValue: "claude-code@agent" }),
-    h(DrawerClose, { asChild: true }, h(Button, { variant: "ghost" }, "Cancel")),
+    h(Input, { label: 'Name', defaultValue: 'claude-code@agent' }),
+    h(DrawerClose, { asChild: true }, h(Button, { variant: 'ghost' }, 'Cancel')),
   ),
-);
+)
 ```
 
 ## Props
@@ -56,18 +56,18 @@ h(
 **useDrawerItem(item)** (`Iris.useDrawerItem`) returns the last non-null item it was given. For a drawer driven by a selection, pass the selected item (or `null` when nothing is open) and render the content from the result, so the content stays on screen while the panel slides out:
 
 ```js
-const { useDrawerItem } = window.Iris;
-const shown = useDrawerItem(selectedKey); // selectedKey is null once closed
+const { useDrawerItem } = window.Iris
+const shown = useDrawerItem(selectedKey) // selectedKey is null once closed
 h(
   Drawer,
   {
     open: selectedKey != null,
     onOpenChange: (open) => {
-      if (!open) setSelectedKey(null);
+      if (!open) setSelectedKey(null)
     },
   },
   shown && h(DrawerContent, { title: shown.name }, h(TokenForm, { token: shown })),
-);
+)
 ```
 
 ## Notes

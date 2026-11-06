@@ -28,48 +28,53 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function daysAgo(n) {
-        var d = new Date();
-        d.setHours(0, 0, 0, 0);
-        d.setDate(d.getDate() - n);
-        return d;
+        var d = new Date()
+        d.setHours(0, 0, 0, 0)
+        d.setDate(d.getDate() - n)
+        return d
       }
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         var s = useState({ start: daysAgo(13), end: daysAgo(0) }),
           range = s[0],
-          setRange = s[1];
+          setRange = s[1]
         useEffect(function () {
           var tries = 0,
-            id;
-          (function open() {
-            var b = ref.current && ref.current.querySelector('button[aria-haspopup="dialog"]');
+            id
+          ;(function open() {
+            var b = ref.current && ref.current.querySelector('button[aria-haspopup="dialog"]')
             if (b && !b.disabled) {
-              b.click();
-              return;
+              b.click()
+              return
             }
-            if (tries++ < 20) id = setTimeout(open, 50);
-          })();
+            if (tries++ < 20) id = setTimeout(open, 50)
+          })()
           return function () {
-            clearTimeout(id);
-          };
-        }, []);
+            clearTimeout(id)
+          }
+        }, [])
         return h(
-          "div",
+          'div',
           { ref: ref },
           h(A.DateRangePicker, {
-            label: "Visitors report period",
+            label: 'Visitors report period',
             value: range,
             onChange: setRange,
             maxDate: daysAgo(0),
             weekStartsOn: 1,
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(
-        h(React.Fragment, null, h("span", { className: "ax-label" }, "Open, last 14 days selected"), h(Demo)),
-      );
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'Open, last 14 days selected'),
+          h(Demo),
+        ),
+      )
     </script>
   </body>
 </html>

@@ -12,14 +12,14 @@ The core action control: seven variants, four sizes, a loading state that keeps 
 ## Usage
 
 ```js
-const { Button } = window.Iris;
+const { Button } = window.Iris
 function DeleteBar({ deleting, onDelete }) {
   return h(
-    "div",
-    { style: { display: "flex", gap: 8 } },
-    h(Button, { variant: "ghost" }, "Cancel"),
-    h(Button, { variant: "danger", loading: deleting, onClick: onDelete }, "Delete project"),
-  );
+    'div',
+    { style: { display: 'flex', gap: 8 } },
+    h(Button, { variant: 'ghost' }, 'Cancel'),
+    h(Button, { variant: 'danger', loading: deleting, onClick: onDelete }, 'Delete project'),
+  )
 }
 ```
 

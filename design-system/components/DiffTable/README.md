@@ -11,16 +11,16 @@ A small data table that plays an AI-proposed edit (removed rows tinted red, one 
 ## Usage
 
 ```js
-const { DiffTable } = window.Iris;
+const { DiffTable } = window.Iris
 
-h(DiffTable); // the built-in preview cleanup
+h(DiffTable) // the built-in preview cleanup
 
 h(DiffTable, {
   rows: [
-    { key: "pr-131", id: "pr-131", dept: "Preview", email: "nefeli", removed: true },
-    { key: "shop", id: "shop", dept: "Production", email: "katerina", removed: false },
+    { key: 'pr-131', id: 'pr-131', dept: 'Preview', email: 'nefeli', removed: true },
+    { key: 'shop', id: 'shop', dept: 'Production', email: 'katerina', removed: false },
   ],
-});
+})
 ```
 
 ## Props

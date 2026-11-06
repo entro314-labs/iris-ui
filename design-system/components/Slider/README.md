@@ -11,19 +11,19 @@ A single-value or range slider with a rolling readout, value bubble, optional ma
 ## Usage
 
 ```js
-const { Slider } = window.Iris;
+const { Slider } = window.Iris
 function RentFilter() {
-  const [range, setRange] = React.useState([380, 620]);
+  const [range, setRange] = React.useState([380, 620])
   return h(Slider, {
-    label: "Monthly rent",
+    label: 'Monthly rent',
     value: range,
     onValueChange: setRange,
     min: 200,
     max: 2000,
     step: 10,
-    format: (v) => `€${v.toLocaleString("en-US")}`,
-    thumbLabels: ["Minimum rent", "Maximum rent"],
-  });
+    format: (v) => `€${v.toLocaleString('en-US')}`,
+    thumbLabels: ['Minimum rent', 'Maximum rent'],
+  })
 }
 ```
 

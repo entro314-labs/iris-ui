@@ -11,14 +11,14 @@ A `Button` that shows its own progress: a spinner while the work runs, then a ch
 ## Usage
 
 ```js
-const { StatusButton } = window.Iris;
+const { StatusButton } = window.Iris
 
 // Uncontrolled: the button follows the promise.
-h(StatusButton, { successLabel: "Invite sent", onClick: () => api.invite("maya@anasa.app") }, "Invite Maya");
+h(StatusButton, { successLabel: 'Invite sent', onClick: () => api.invite('maya@anasa.app') }, 'Invite Maya')
 
 // Controlled: the form owns the status.
-const [state, action, pending] = React.useActionState(publish, null);
-h(StatusButton, { type: "submit", status: pending ? "loading" : state?.ok ? "success" : "idle" }, "Publish");
+const [state, action, pending] = React.useActionState(publish, null)
+h(StatusButton, { type: 'submit', status: pending ? 'loading' : state?.ok ? 'success' : 'idle' }, 'Publish')
 ```
 
 ## Props

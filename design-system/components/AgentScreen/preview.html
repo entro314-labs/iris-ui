@@ -40,7 +40,7 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       // A flat, neutral stand-in for the agent's live desktop capture (no network media).
       var desktop =
@@ -68,16 +68,16 @@
         '<rect x="208" y="262" width="352" height="8" rx="4" fill="#d3d9e1"/>' +
         '<rect x="208" y="282" width="300" height="8" rx="4" fill="#d3d9e1"/>' +
         '<rect x="208" y="302" width="320" height="8" rx="4" fill="#d3d9e1"/>' +
-        "</svg>";
-      var desktopSrc = "data:image/svg+xml," + encodeURIComponent(desktop);
+        '</svg>'
+      var desktopSrc = 'data:image/svg+xml,' + encodeURIComponent(desktop)
 
       function Cell(label, child) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' }, child),
+        )
       }
 
       function Demo() {
@@ -85,16 +85,16 @@
           React.Fragment,
           null,
           Cell(
-            "Working — hover to open, then teach a task",
-            h(A.AgentScreen, { agentName: "docs-bot", streamSrc: desktopSrc, variant: "Working" }),
+            'Working — hover to open, then teach a task',
+            h(A.AgentScreen, { agentName: 'docs-bot', streamSrc: desktopSrc, variant: 'Working' }),
           ),
           Cell(
-            "Loading — connecting to the stream",
-            h(A.AgentScreen, { agentName: "docs-bot", streamSrc: desktopSrc, variant: "Loading" }),
+            'Loading — connecting to the stream',
+            h(A.AgentScreen, { agentName: 'docs-bot', streamSrc: desktopSrc, variant: 'Loading' }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

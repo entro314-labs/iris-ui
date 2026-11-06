@@ -31,49 +31,49 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Banner() {
         var s = useState(0),
           key = s[0],
-          setKey = s[1];
+          setKey = s[1]
         // When dismissed, bring the banner back after a moment so the preview never ends empty.
         return h(A.CtaSection, {
           key: key,
-          variant: "banner",
-          title: "The workspace fits a phone",
-          description: "notdocs 1.5.0 also adds print preview, to print or save as PDF.",
-          primaryAction: { label: "See the changelog", confirmedLabel: "Opened" },
+          variant: 'banner',
+          title: 'The workspace fits a phone',
+          description: 'notdocs 1.5.0 also adds print preview, to print or save as PDF.',
+          primaryAction: { label: 'See the changelog', confirmedLabel: 'Opened' },
           onDismiss: function () {
             setTimeout(function () {
-              setKey(key + 1);
-            }, 1200);
+              setKey(key + 1)
+            }, 1200)
           },
-        });
+        })
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
-          h("div", { className: "ax-label" }, 'variant="centered" · faces hidden with faces={[]}'),
+          h('div', { className: 'ax-label' }, 'variant="centered" · faces hidden with faces={[]}'),
           h(
-            "div",
-            { className: "ax-frame" },
+            'div',
+            { className: 'ax-frame' },
             h(A.CtaSection, {
-              variant: "centered",
-              title: "Keep your docs where your code is",
+              variant: 'centered',
+              title: 'Keep your docs where your code is',
               description:
-                "Connect a repository, write the first spec, and let your agents edit the same files. Free for 1 seat.",
-              primaryAction: { label: "Start for free", confirmedLabel: "Organization created" },
-              secondaryAction: { label: "Compare plans", confirmedLabel: "Plans opened" },
-              note: "Solo €12/month, Team €39/month",
+                'Connect a repository, write the first spec, and let your agents edit the same files. Free for 1 seat.',
+              primaryAction: { label: 'Start for free', confirmedLabel: 'Organization created' },
+              secondaryAction: { label: 'Compare plans', confirmedLabel: 'Plans opened' },
+              note: 'Solo €12/month, Team €39/month',
               faces: [],
             }),
           ),
-          h("div", { className: "ax-label" }, 'variant="banner" · dismissible'),
-          h("div", { className: "ax-frame" }, h(Banner)),
-        );
+          h('div', { className: 'ax-label' }, 'variant="banner" · dismissible'),
+          h('div', { className: 'ax-frame' }, h(Banner)),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

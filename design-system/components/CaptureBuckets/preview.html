@@ -26,26 +26,26 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var buckets = [
-        { id: "not-started", label: "Not started", description: "Caught here, so it can wait" },
-        { id: "in-motion", label: "In motion", description: "Started, at your own pace" },
-        { id: "done", label: "Done", description: "Finished and kept" },
-      ];
+        { id: 'not-started', label: 'Not started', description: 'Caught here, so it can wait' },
+        { id: 'in-motion', label: 'In motion', description: 'Started, at your own pace' },
+        { id: 'done', label: 'Done', description: 'Finished and kept' },
+      ]
       function Demo() {
         var state = useState([
-          { id: "tax-return", text: "Sort out the tax return", bucket: "not-started" },
-          { id: "reply-sam", text: "Reply to Sam", bucket: "not-started" },
-          { id: "dentist", text: "Book the dentist", bucket: "in-motion" },
-          { id: "thursday", text: "Check Thursday afternoon is free", bucket: "in-motion" },
-        ]);
+          { id: 'tax-return', text: 'Sort out the tax return', bucket: 'not-started' },
+          { id: 'reply-sam', text: 'Reply to Sam', bucket: 'not-started' },
+          { id: 'dentist', text: 'Book the dentist', bucket: 'in-motion' },
+          { id: 'thursday', text: 'Check Thursday afternoon is free', bucket: 'in-motion' },
+        ])
         return h(
-          "div",
-          { className: "ax-wide" },
+          'div',
+          { className: 'ax-wide' },
           h(A.CaptureBuckets, { buckets: buckets, notes: state[0], onNotesChange: state[1] }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

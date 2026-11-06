@@ -11,29 +11,29 @@ Live status rows for agent tasks — completed, running with a step spinner, fai
 ## Usage
 
 ```js
-const { TaskRows } = window.Iris;
+const { TaskRows } = window.Iris
 
 h(TaskRows, {
-  variant: "List",
+  variant: 'List',
   rows: [
     {
-      key: "verify",
-      label: "Checked open tasks",
-      amount: "38 tasks",
-      status: "done",
-      details: [{ label: "Matched owners", meta: "38/38" }],
+      key: 'verify',
+      label: 'Checked open tasks',
+      amount: '38 tasks',
+      status: 'done',
+      details: [{ label: 'Matched owners', meta: '38/38' }],
     },
     {
-      key: "index",
-      label: "Index the project",
-      amount: "214 documents",
-      status: "running",
+      key: 'index',
+      label: 'Index the project',
+      amount: '214 documents',
+      status: 'running',
       step: 2,
-      details: [{ label: "Building semantic search", meta: "68%" }],
+      details: [{ label: 'Building semantic search', meta: '68%' }],
     },
   ],
   onToggleRow: (key, open) => log(key, open),
-});
+})
 ```
 
 ## Props

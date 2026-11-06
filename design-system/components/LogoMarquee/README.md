@@ -12,19 +12,19 @@ A titled section with a slowly scrolling row of brand names, each with an option
 ## Usage
 
 ```js
-const { LogoMarquee } = window.Iris;
+const { LogoMarquee } = window.Iris
 
 h(LogoMarquee, {
-  title: "Products from one studio",
-  description: "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
-  tone: "mono",
-  variant: "marquee", // or "carousel", "flip", "swap"
+  title: 'Products from one studio',
+  description: 'From managed Postgres to a newsroom desk, each product has its own people and its own interface.',
+  tone: 'mono',
+  variant: 'marquee', // or "carousel", "flip", "swap"
   brands: [
-    { name: "CapyDB", icon: "" }, // an empty icon renders the name as a text wordmark
-    { name: "notdocs", icon: "/marks/notdocs.svg" },
-    { name: "Anasa", icon: "/marks/anasa.svg", color: "var(--green)" },
+    { name: 'CapyDB', icon: '' }, // an empty icon renders the name as a text wordmark
+    { name: 'notdocs', icon: '/marks/notdocs.svg' },
+    { name: 'Anasa', icon: '/marks/anasa.svg', color: 'var(--green)' },
   ],
-});
+})
 ```
 
 ## Props

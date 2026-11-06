@@ -11,19 +11,19 @@ A wrapper that draws one shared hover highlight and glides it between the intera
 ## Usage
 
 ```js
-const { GlideMenu } = window.Iris;
+const { GlideMenu } = window.Iris
 
 h(
-  "div",
-  { className: "menu" },
+  'div',
+  { className: 'menu' },
   h(
     GlideMenu,
-    { className: "menu-list" },
-    h("button", { "data-menu-row": true, className: "menu-row" }, "Rename document"),
-    h("button", { "data-menu-row": true, className: "menu-row" }, "Move to project"),
-    h("button", { "data-menu-row": true, className: "menu-row" }, "Delete"),
+    { className: 'menu-list' },
+    h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Rename document'),
+    h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Move to project'),
+    h('button', { 'data-menu-row': true, className: 'menu-row' }, 'Delete'),
   ),
-);
+)
 // .menu-row { position: relative; z-index: 1; }  — rows must sit above the highlight
 ```
 

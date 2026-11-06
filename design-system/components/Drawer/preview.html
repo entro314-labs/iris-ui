@@ -64,32 +64,36 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         var c = useState(null),
           container = c[0],
-          setContainer = c[1];
+          setContainer = c[1]
         return h(
-          "div",
-          { className: "ax-frame", ref: setContainer },
+          'div',
+          { className: 'ax-frame', ref: setContainer },
           h(
             A.Drawer,
             { defaultOpen: true },
             h(
-              "div",
-              { className: "ax-page" },
-              h("h3", null, "Project tokens"),
+              'div',
+              { className: 'ax-page' },
+              h('h3', null, 'Project tokens'),
               h(
-                "div",
-                { className: "ax-row" },
-                "claude-code@agent · ntd_…4f2a",
-                h(A.DrawerTrigger, { asChild: true }, h(A.Button, { variant: "secondary", size: "sm" }, "Edit token")),
+                'div',
+                { className: 'ax-row' },
+                'claude-code@agent · ntd_…4f2a',
+                h(
+                  A.DrawerTrigger,
+                  { asChild: true },
+                  h(A.Button, { variant: 'secondary', size: 'sm' }, 'Edit token'),
+                ),
               ),
               h(
-                "div",
-                { className: "ax-row" },
-                "deploy-bot@agent · ntd_…91c0",
-                h(A.Button, { variant: "ghost", size: "sm" }, "Edit token"),
+                'div',
+                { className: 'ax-row' },
+                'deploy-bot@agent · ntd_…91c0',
+                h(A.Button, { variant: 'ghost', size: 'sm' }, 'Edit token'),
               ),
             ),
             container &&
@@ -97,30 +101,34 @@
                 A.DrawerContent,
                 {
                   container: container,
-                  title: "Edit project token",
-                  description: "Agents use this token to edit the project over MCP and the CLI.",
+                  title: 'Edit project token',
+                  description: 'Agents use this token to edit the project over MCP and the CLI.',
                 },
                 h(
-                  "div",
-                  { className: "ax-form" },
-                  h(A.Input, { label: "Name", defaultValue: "claude-code@agent" }),
+                  'div',
+                  { className: 'ax-form' },
+                  h(A.Input, { label: 'Name', defaultValue: 'claude-code@agent' }),
                   h(A.Input, {
-                    label: "Project",
-                    defaultValue: "roadmap",
-                    description: "The repository this token can edit.",
+                    label: 'Project',
+                    defaultValue: 'roadmap',
+                    description: 'The repository this token can edit.',
                   }),
                   h(
-                    "div",
-                    { className: "ax-actions" },
-                    h(A.DrawerClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
-                    h(A.Button, { variant: "primary" }, "Save changes"),
+                    'div',
+                    { className: 'ax-actions' },
+                    h(
+                      A.DrawerClose,
+                      { asChild: true },
+                      h(A.Button, { variant: 'ghost' }, 'Cancel'),
+                    ),
+                    h(A.Button, { variant: 'primary' }, 'Save changes'),
                   ),
                 ),
               ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

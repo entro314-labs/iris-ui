@@ -11,9 +11,9 @@ The Iris UI mark drawn as an etched outline whose highlight follows the pointer 
 ## Usage
 
 ```js
-const { SpotlightMark } = window.Iris;
+const { SpotlightMark } = window.Iris
 
-h(SpotlightMark, { size: 240, label: "Iris UI" });
+h(SpotlightMark, { size: 240, label: 'Iris UI' })
 ```
 
 ## Props

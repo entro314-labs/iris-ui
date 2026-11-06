@@ -11,13 +11,13 @@ A labelled password input with an eye toggle whose slash draws across to reveal 
 ## Usage
 
 ```js
-const { PasswordField } = window.Iris;
+const { PasswordField } = window.Iris
 h(PasswordField, {
-  label: "New password",
-  autoComplete: "new-password",
-  description: "At least 12 characters, with a number or symbol.",
-  messages: { showPassword: "Show password", hidePassword: "Hide password" },
-});
+  label: 'New password',
+  autoComplete: 'new-password',
+  description: 'At least 12 characters, with a number or symbol.',
+  messages: { showPassword: 'Show password', hidePassword: 'Hide password' },
+})
 ```
 
 ## Props

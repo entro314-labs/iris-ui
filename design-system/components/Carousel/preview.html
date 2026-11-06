@@ -50,7 +50,7 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // Flat floor plans as inline SVG images: walls, rooms, the listed room tinted blue and a bed in it.
       function plan(rooms, pick, bed) {
         var body = rooms
@@ -65,11 +65,11 @@
               "' height='" +
               r[3] +
               "' fill='" +
-              (i === pick ? "#d5e0f0" : "#f3f5f8") +
+              (i === pick ? '#d5e0f0' : '#f3f5f8') +
               "' stroke='#8592a6' stroke-width='3'/>"
-            );
+            )
           })
-          .join("");
+          .join('')
         var svg =
           "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 150'><rect width='340' height='150' fill='#e4e8ee'/>" +
           body +
@@ -81,14 +81,14 @@
           (bed[0] + 4) +
           "' y='" +
           (bed[1] + 4) +
-          "' width='26' height='10' rx='2' fill='#eef2f7'/></svg>";
-        return "data:image/svg+xml," + encodeURIComponent(svg);
+          "' width='26' height='10' rx='2' fill='#eef2f7'/></svg>"
+        return 'data:image/svg+xml,' + encodeURIComponent(svg)
       }
       var slides = [
         {
-          kicker: "Athens · 14 m²",
-          title: "Bright double room in Pangrati",
-          text: "€420/month · Verified listing",
+          kicker: 'Athens · 14 m²',
+          title: 'Bright double room in Pangrati',
+          text: '€420/month · Verified listing',
           art: plan(
             [
               [40, 20, 120, 110],
@@ -99,12 +99,12 @@
             0,
             [60, 40],
           ),
-          alt: "Floor plan with the room on the left",
+          alt: 'Floor plan with the room on the left',
         },
         {
-          kicker: "Athens · 28 m²",
-          title: "Studio in Exarchia",
-          text: "€560/month · FairRent B+",
+          kicker: 'Athens · 28 m²',
+          title: 'Studio in Exarchia',
+          text: '€560/month · FairRent B+',
           art: plan(
             [
               [60, 20, 220, 110],
@@ -113,12 +113,12 @@
             0,
             [90, 60],
           ),
-          alt: "Floor plan of an open studio",
+          alt: 'Floor plan of an open studio',
         },
         {
-          kicker: "Athens · 13 m²",
-          title: "Room with balcony in Kypseli",
-          text: "€390/month · Verification pending",
+          kicker: 'Athens · 13 m²',
+          title: 'Room with balcony in Kypseli',
+          text: '€390/month · Verification pending',
           art: plan(
             [
               [30, 30, 100, 90],
@@ -129,12 +129,12 @@
             1,
             [180, 50],
           ),
-          alt: "Floor plan with the room in the middle",
+          alt: 'Floor plan with the room in the middle',
         },
         {
-          kicker: "Athens · 15 m²",
-          title: "Furnished room near Koukaki metro",
-          text: "€470/month · Available now",
+          kicker: 'Athens · 15 m²',
+          title: 'Furnished room near Koukaki metro',
+          text: '€470/month · Available now',
           art: plan(
             [
               [50, 20, 110, 55],
@@ -144,12 +144,12 @@
             2,
             [230, 60],
           ),
-          alt: "Floor plan with the room on the right",
+          alt: 'Floor plan with the room on the right',
         },
         {
-          kicker: "Berlin · 14 m²",
-          title: "Bright room",
-          text: "€380/month · Available now",
+          kicker: 'Berlin · 14 m²',
+          title: 'Bright room',
+          text: '€380/month · Available now',
           art: plan(
             [
               [40, 25, 90, 100],
@@ -159,30 +159,30 @@
             1,
             [158, 55],
           ),
-          alt: "Floor plan of three rooms in a row",
+          alt: 'Floor plan of three rooms in a row',
         },
-      ];
+      ]
       function Demo() {
         return h(
           A.Carousel,
-          { label: "Rooms in Athens and Berlin", defaultIndex: 1, slideSize: "min(80cqw, 320px)" },
+          { label: 'Rooms in Athens and Berlin', defaultIndex: 1, slideSize: 'min(80cqw, 320px)' },
           slides.map(function (s, i) {
             return h(
-              "article",
-              { key: i, className: "ax-slide" },
-              h("img", { className: "ax-art", src: s.art, alt: s.alt }),
+              'article',
+              { key: i, className: 'ax-slide' },
+              h('img', { className: 'ax-art', src: s.art, alt: s.alt }),
               h(
-                "div",
-                { className: "ax-copy" },
-                h("div", { className: "ax-kicker" }, s.kicker),
-                h("h3", { className: "ax-title" }, s.title),
-                h("p", { className: "ax-text" }, s.text),
+                'div',
+                { className: 'ax-copy' },
+                h('div', { className: 'ax-kicker' }, s.kicker),
+                h('h3', { className: 'ax-title' }, s.title),
+                h('p', { className: 'ax-text' }, s.text),
               ),
-            );
+            )
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

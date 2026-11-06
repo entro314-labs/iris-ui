@@ -11,16 +11,16 @@ A drop target and file picker with a file list that can run uploads with progres
 ## Usage
 
 ```js
-const { FileDropzone } = window.Iris;
+const { FileDropzone } = window.Iris
 h(FileDropzone, {
-  label: "Attach to the reply",
-  accept: ".pdf,.md,image/*",
+  label: 'Attach to the reply',
+  accept: '.pdf,.md,image/*',
   maxFiles: 5,
   maxSize: 10 * 1024 * 1024,
   onUpload: async (item, { onProgress, signal }) => {
-    await uploadFile(item.file, { onProgress, signal }); // your uploader
+    await uploadFile(item.file, { onProgress, signal }) // your uploader
   },
-});
+})
 ```
 
 ## Props

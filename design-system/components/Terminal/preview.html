@@ -35,44 +35,54 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var projects = [
-        "NAME   POSTGRES  PLAN  STATE",
-        "shop   17        Ship  Ready",
-        "api    17        Ship  Ready",
-        "blog   16        Vibe  Paused",
-      ];
+        'NAME   POSTGRES  PLAN  STATE',
+        'shop   17        Ship  Ready',
+        'api    17        Ship  Ready',
+        'blog   16        Vibe  Paused',
+      ]
       var commands = {
         projects: projects,
-        status: ["Project shop · Ready · eu-north-1", "Connections 18 of 30 · Storage 4.2 GiB of 10 GiB"],
-        backups: ["Nightly · 02:00 · 3.1 GiB · Completed · Verified"],
+        status: [
+          'Project shop · Ready · eu-north-1',
+          'Connections 18 of 30 · Storage 4.2 GiB of 10 GiB',
+        ],
+        backups: ['Nightly · 02:00 · 3.1 GiB · Completed · Verified'],
         preview: function (args) {
-          return args[0] === "list" ? ["pr-142   clone of shop   Ready   expires in 18 h"] : ["Usage: preview list"];
+          return args[0] === 'list'
+            ? ['pr-142   clone of shop   Ready   expires in 18 h']
+            : ['Usage: preview list']
         },
-      };
+      }
       function Demo() {
         return h(
           React.Fragment,
           null,
-          h("div", { className: "ax-col" }, h("span", { className: "ax-label" }, "Transcript"), h(A.Terminal)),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Interactive · try help, projects or Tab"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Transcript'),
+            h(A.Terminal),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Interactive · try help, projects or Tab'),
             h(A.Terminal, {
-              title: "capydb shell",
+              title: 'capydb shell',
               lines: [
-                { kind: "output", text: "Type help to list the commands." },
-                { kind: "command", text: "status" },
-                { kind: "status", tone: "success", text: "Project shop · Ready · eu-north-1" },
+                { kind: 'output', text: 'Type help to list the commands.' },
+                { kind: 'command', text: 'status' },
+                { kind: 'status', tone: 'success', text: 'Project shop · Ready · eu-north-1' },
               ],
               commands: commands,
               height: 260,
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

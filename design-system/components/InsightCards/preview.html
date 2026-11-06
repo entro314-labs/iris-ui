@@ -42,40 +42,42 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       // Second instance: page forward once so the anomaly chart is visible next to the comparison.
       function Paged(props) {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
-          var next = ref.current ? ref.current.querySelector('button[aria-label="Next insight"]') : null;
-          for (var i = 0; i < props.steps; i++) if (next) next.click();
-        }, []);
+          var next = ref.current
+            ? ref.current.querySelector('button[aria-label="Next insight"]')
+            : null
+          for (var i = 0; i < props.steps; i++) if (next) next.click()
+        }, [])
         return h(
-          "div",
-          { ref: ref, style: { width: "100%", display: "flex", justifyContent: "center" } },
+          'div',
+          { ref: ref, style: { width: '100%', display: 'flex', justifyContent: 'center' } },
           h(A.InsightCards),
-        );
+        )
       }
 
       function Cell(label, child) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' }, child),
+        )
       }
 
       function Demo() {
         return h(
           React.Fragment,
           null,
-          Cell("Comparison — scrub the chart", h(A.InsightCards)),
-          Cell("Anomaly — page 2 of 3", h(Paged, { steps: 1 })),
-        );
+          Cell('Comparison — scrub the chart', h(A.InsightCards)),
+          Cell('Anomaly — page 2 of 3', h(Paged, { steps: 1 })),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

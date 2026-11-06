@@ -11,21 +11,21 @@ A data table with click-to-sort columns, right-aligned numeric columns, optional
 ## Usage
 
 ```js
-const { SortableDataTable, Badge } = window.Iris;
+const { SortableDataTable, Badge } = window.Iris
 
 h(SortableDataTable, {
-  caption: "Projects",
+  caption: 'Projects',
   rows, // [{ id, name, plan, state, storage }]
-  rowKey: "id",
-  defaultSort: { key: "storage", direction: "desc" },
+  rowKey: 'id',
+  defaultSort: { key: 'storage', direction: 'desc' },
   selectable: true,
-  itemName: { one: "project", other: "projects" },
+  itemName: { one: 'project', other: 'projects' },
   columns: [
-    { key: "name", label: "Project" },
-    { key: "state", label: "State", render: (v) => h(Badge, { size: "sm" }, v) },
-    { key: "storage", label: "Storage", numeric: true, render: (v) => `${v.toFixed(1)} GiB` },
+    { key: 'name', label: 'Project' },
+    { key: 'state', label: 'State', render: (v) => h(Badge, { size: 'sm' }, v) },
+    { key: 'storage', label: 'Storage', numeric: true, render: (v) => `${v.toFixed(1)} GiB` },
   ],
-});
+})
 ```
 
 ## Props

@@ -11,14 +11,14 @@ One standout quote set large with hanging quotation marks, and its author on a h
 ## Usage
 
 ```js
-const { PullQuote } = window.Iris;
+const { PullQuote } = window.Iris
 
 h(PullQuote, {
-  quote: "Our specs live next to the code they describe now, and the agents read the same files we do.",
-  authorName: "Katerina Vlachou",
-  authorTagline: "Product lead, notdocs",
-  url: "https://notdocs.dev",
-});
+  quote: 'Our specs live next to the code they describe now, and the agents read the same files we do.',
+  authorName: 'Katerina Vlachou',
+  authorTagline: 'Product lead, notdocs',
+  url: 'https://notdocs.dev',
+})
 ```
 
 ## Props

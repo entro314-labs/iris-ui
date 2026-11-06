@@ -1,51 +1,60 @@
-"use client";
+'use client'
 
-import { memo, useEffect, useRef, type MouseEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
+import { motion, useReducedMotion } from 'motion/react'
+import { memo, useEffect, useRef } from 'react'
+import type { MouseEvent } from 'react'
+
+import { cn } from '@/lib/utils'
 
 export interface LineNavItem {
-  title: string;
-  href: string;
+  title: string
+  href: string
 }
 
 export interface LineNavProps {
-  items: LineNavItem[];
+  items: LineNavItem[]
   /** The `href` of the current item. */
-  activeHref?: string;
+  activeHref?: string
   /** Scrolls the current item into the middle of its scroll container on mount. */
-  scrollActiveIntoView?: boolean;
-  onItemClick?: (item: LineNavItem, event: MouseEvent<HTMLAnchorElement>) => void;
+  scrollActiveIntoView?: boolean
+  onItemClick?: (item: LineNavItem, event: MouseEvent<HTMLAnchorElement>) => void
   /** Accessible name of the navigation. */
-  label?: string;
-  className?: string;
+  label?: string
+  className?: string
 }
 
-/** Short ticks at rest; the current and hovered items reach further, like a ruler mark being read. `normal` matches --line-nav-width. */
-const WIDTH = { normal: 24, active: 40 } as const;
-const tickSpring = { type: "spring", stiffness: 200, damping: 20 } as const;
+/**
+ * Short ticks at rest; the current and hovered items reach further, like a ruler mark being read.
+ * `normal` matches --line-nav-width.
+ */
+const WIDTH = { normal: 24, active: 40 } as const
+const tickSpring = { type: 'spring', stiffness: 200, damping: 20 } as const
 
 /**
- * A vertical list of links drawn as a ruler: every item is a hairline tick with its title beside it, two shorter ticks
- * sit between items, and the current or hovered tick stretches out. Suits a page index or a long settings page.
+ * A vertical list of links drawn as a ruler: every item is a hairline tick with its title beside
+ * it, two shorter ticks sit between items, and the current or hovered tick stretches out. Suits a
+ * page index or a long settings page.
  */
 export function LineNav({
   items,
   activeHref,
   scrollActiveIntoView = true,
   onItemClick,
-  label = "On this page",
+  label = 'On this page',
   className,
 }: LineNavProps) {
-  const active = useRef<HTMLAnchorElement | null>(null);
+  const active = useRef<HTMLAnchorElement | null>(null)
   useEffect(() => {
-    if (scrollActiveIntoView) active.current?.scrollIntoView({ block: "center" });
-  }, [scrollActiveIntoView]);
+    if (scrollActiveIntoView) active.current?.scrollIntoView({ block: 'center' })
+  }, [scrollActiveIntoView])
 
   return (
-    <nav aria-label={label} className={cn("flex flex-col gap-2 py-5 [--line-nav-width:24px]", className)}>
+    <nav
+      aria-label={label}
+      className={cn('flex flex-col gap-2 py-5 [--line-nav-width:24px]', className)}
+    >
       {items.map((item, index) => {
-        const current = item.href === activeHref;
+        const current = item.href === activeHref
         return (
           <LineNavLink
             key={item.href}
@@ -55,10 +64,10 @@ export function LineNav({
             last={index === items.length - 1}
             onClick={onItemClick ? (event) => onItemClick(item, event) : undefined}
           />
-        );
+        )
       })}
     </nav>
-  );
+  )
 }
 
 const LineNavLink = memo(function LineNavLink({
@@ -68,23 +77,23 @@ const LineNavLink = memo(function LineNavLink({
   last,
   onClick,
 }: {
-  ref?: React.Ref<HTMLAnchorElement>;
-  item: LineNavItem;
-  current: boolean;
-  last: boolean;
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  ref?: React.Ref<HTMLAnchorElement>
+  item: LineNavItem
+  current: boolean
+  last: boolean
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }) {
-  const reduced = !!useReducedMotion();
+  const reduced = !!useReducedMotion()
   return (
     <>
       {/* A plain anchor, since the tick animates with it. The anchor is a hairline tall; its ::after pads the hit area. */}
       <motion.a
         ref={ref}
         href={item.href}
-        aria-current={current ? "page" : undefined}
+        aria-current={current ? 'page' : undefined}
         onClick={onClick}
         initial={false}
-        animate={current ? "active" : "normal"}
+        animate={current ? 'active' : 'normal'}
         whileHover="active"
         className="group relative flex h-px items-center gap-3 no-underline outline-none after:absolute after:top-1/2 after:left-0 after:size-full after:-translate-y-1/2 after:p-3.5 focus-visible:[&>span:last-child]:rounded-chip focus-visible:[&>span:last-child]:outline-2 focus-visible:[&>span:last-child]:outline-offset-2 focus-visible:[&>span:last-child]:outline-accent"
       >
@@ -105,7 +114,7 @@ const LineNavLink = memo(function LineNavLink({
         </>
       )}
     </>
-  );
-});
+  )
+})
 
-export default LineNav;
+export default LineNav

@@ -64,8 +64,8 @@ npx shadcn@latest add https://irisui.dev/r/split-button.json
 Or register `"registries": { "@iris": "https://irisui.dev/r/{name}.json" }` in `components.json` and run `npx shadcn@latest add @iris/split-button`. Then import the foundation once, after Tailwind v4:
 
 ```css
-@import "tailwindcss";
-@import "./components/iris/styles/foundation.css";
+@import 'tailwindcss';
+@import './components/iris/styles/foundation.css';
 ```
 
 ## License

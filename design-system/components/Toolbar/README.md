@@ -11,20 +11,20 @@ A row or column of any controls that is one tab stop: arrow keys move between th
 ## Usage
 
 ```js
-const { Toolbar, ToolbarGroup, ToolbarSeparator, ToolbarButton } = window.Iris;
+const { Toolbar, ToolbarGroup, ToolbarSeparator, ToolbarButton } = window.Iris
 
 h(
   Toolbar,
-  { label: "Formatting" },
+  { label: 'Formatting' },
   h(
     ToolbarGroup,
-    { label: "Text style" },
-    h(ToolbarButton, { label: "Bold", icon: boldIcon, pressed: bold, onClick: toggleBold }),
-    h(ToolbarButton, { label: "Italic", icon: italicIcon }),
+    { label: 'Text style' },
+    h(ToolbarButton, { label: 'Bold', icon: boldIcon, pressed: bold, onClick: toggleBold }),
+    h(ToolbarButton, { label: 'Italic', icon: italicIcon }),
   ),
   h(ToolbarSeparator),
-  h(ToolbarButton, { label: "Ask ErmisAI", icon: sparkIcon }, "Ask ErmisAI"),
-);
+  h(ToolbarButton, { label: 'Ask ErmisAI', icon: sparkIcon }, 'Ask ErmisAI'),
+)
 ```
 
 ## Props

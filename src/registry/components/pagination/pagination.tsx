@@ -1,35 +1,46 @@
-"use client";
-import { useLayoutEffect, useRef, useState } from "react";
-import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from "lucide-react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Variants } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+'use client'
+import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { Variants } from 'motion/react'
+import { useLayoutEffect, useRef, useState } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 /** Shared by the arrows and the page numbers. */
 const button =
-  "relative grid size-control-sm place-items-center rounded-button border border-transparent bg-transparent text-xs/[inherit] text-ink-2 tabular-nums cursor-pointer hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
-/** Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and opacity. */
+  'relative grid size-control-sm place-items-center rounded-button border border-transparent bg-transparent text-xs/[inherit] text-ink-2 tabular-nums cursor-pointer hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none'
+/**
+ * Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and
+ * opacity.
+ */
 const stepButton = cn(
   button,
-  "[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]",
-  "active:not-disabled:[transform:scale(.96)] active:not-disabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] active:not-disabled:[transition-timing-function:var(--ease-standard),var(--ease-standard),var(--ease-standard),ease-out] motion-reduce:active:not-disabled:[transform:none]",
-);
-/** Before the shared mark has measured (server render), the current page draws its own; once it has, the mark does and the current page stays clear on hover. */
+  '[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]',
+  'active:not-disabled:[transform:scale(.96)] active:not-disabled:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] active:not-disabled:[transition-timing-function:var(--ease-standard),var(--ease-standard),var(--ease-standard),ease-out] motion-reduce:active:not-disabled:[transform:none]',
+)
+/**
+ * Before the shared mark has measured (server render), the current page draws its own; once it has,
+ * the mark does and the current page stays clear on hover.
+ */
 const pageButton = cn(
   button,
-  "transition-[background-color,color] duration-fast ease-standard aria-[current=page]:text-ink",
-  "[nav:not([data-mark-ready])_&]:aria-[current=page]:border-line [nav:not([data-mark-ready])_&]:aria-[current=page]:bg-surface [nav:not([data-mark-ready])_&]:aria-[current=page]:shadow-resting group-data-mark-ready/pagination:aria-[current=page]:hover:bg-transparent",
-);
+  'transition-[background-color,color] duration-fast ease-standard aria-[current=page]:text-ink',
+  'group-data-mark-ready/pagination:aria-[current=page]:hover:bg-transparent [nav:not([data-mark-ready])_&]:aria-[current=page]:border-line [nav:not([data-mark-ready])_&]:aria-[current=page]:bg-surface [nav:not([data-mark-ready])_&]:aria-[current=page]:shadow-resting',
+)
 export interface PaginationProps {
-  page: number;
-  pageCount: number;
-  onPageChange: (page: number) => void;
-  label?: string;
+  page: number
+  pageCount: number
+  onPageChange: (page: number) => void
+  label?: string
 }
-/** When the five page window shifts, numbers travel like a belt: each one moves by the same number of slots. */
-const slot = 1000 / 9; // One button plus the gap (36px + 4px), as a percentage of the button width.
+/**
+ * When the five page window shifts, numbers travel like a belt: each one moves by the same number
+ * of slots.
+ */
+const slot = 1000 / 9 // One button plus the gap (36px + 4px), as a percentage of the button width.
 const slide: Variants = {
   enter: (shift: number) => ({ opacity: 0, x: `${slot * shift}%` }),
-  center: { opacity: 1, x: "0%" },
+  center: { opacity: 1, x: '0%' },
   exit: (shift: number) => ({
     opacity: 0,
     x: `${-slot * shift}%`,
@@ -38,57 +49,67 @@ const slide: Variants = {
       opacity: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
     },
   }),
-};
-export function Pagination({ page, pageCount, onPageChange, label = "Pagination" }: PaginationProps) {
-  const reduced = useReducedMotion() ?? false;
-  const navRef = useRef<HTMLElement>(null);
-  const markX = useMotionValue(0);
-  const markY = useMotionValue(0);
-  const safePageCount = Math.max(0, Math.floor(pageCount));
-  const currentPage = safePageCount > 0 ? Math.min(Math.max(1, Math.floor(page)), safePageCount) : 0;
-  const start = safePageCount > 0 ? Math.max(1, Math.min(safePageCount - 4, currentPage - 2)) : 1;
-  const [previousStart, setPreviousStart] = useState(start);
-  const [shift, setShift] = useState(0);
+}
+export function Pagination({
+  page,
+  pageCount,
+  onPageChange,
+  label = 'Pagination',
+}: PaginationProps) {
+  const reduced = useReducedMotion() ?? false
+  const navRef = useRef<HTMLElement>(null)
+  const markX = useMotionValue(0)
+  const markY = useMotionValue(0)
+  const safePageCount = Math.max(0, Math.floor(pageCount))
+  const currentPage = safePageCount > 0 ? Math.min(Math.max(1, Math.floor(page)), safePageCount) : 0
+  const start = safePageCount > 0 ? Math.max(1, Math.min(safePageCount - 4, currentPage - 2)) : 1
+  const [previousStart, setPreviousStart] = useState(start)
+  const [shift, setShift] = useState(0)
   if (previousStart !== start) {
-    setShift(start - previousStart);
-    setPreviousStart(start);
+    setShift(start - previousStart)
+    setPreviousStart(start)
   }
-  const visible = Array.from({ length: Math.min(safePageCount, 5) }, (_, index) => start + index);
+  const visible = Array.from({ length: Math.min(safePageCount, 5) }, (_, index) => start + index)
 
   // One mark travels to the current page's final slot. Until it has measured once (and during server render),
   // the current button draws its own border so nothing flashes before hydration.
   useLayoutEffect(() => {
-    const nav = navRef.current;
-    const current = nav?.querySelector<HTMLElement>("[aria-current='page']");
-    if (!nav || !current) return;
+    const nav = navRef.current
+    const current = nav?.querySelector<HTMLElement>("[aria-current='page']")
+    if (!nav || !current) return
     const place = (instant: boolean) => {
       const x = current.offsetLeft,
-        y = current.offsetTop;
+        y = current.offsetTop
       if (instant || reduced) {
-        markX.jump(x);
-        markY.jump(y);
-        return;
+        markX.jump(x)
+        markY.jump(y)
+        return
       }
-      animate(markX, x, motionTokens.spring.morph);
-      animate(markY, y, motionTokens.spring.morph);
-    };
-    place(!("markReady" in nav.dataset));
-    nav.dataset.markReady = "";
-    let size = `${nav.offsetWidth}x${nav.offsetHeight}`;
+      animate(markX, x, motionTokens.spring.morph)
+      animate(markY, y, motionTokens.spring.morph)
+    }
+    place(!('markReady' in nav.dataset))
+    nav.dataset.markReady = ''
+    let size = `${nav.offsetWidth}x${nav.offsetHeight}`
     const observer = new ResizeObserver(() => {
-      const next = `${nav.offsetWidth}x${nav.offsetHeight}`;
+      const next = `${nav.offsetWidth}x${nav.offsetHeight}`
       if (next !== size) {
-        size = next;
-        place(true);
+        size = next
+        place(true)
       }
-    });
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, [currentPage, start, safePageCount, reduced, markX, markY]);
+    })
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [currentPage, start, safePageCount, reduced, markX, markY])
 
-  if (!safePageCount) return <nav className="relative flex flex-wrap items-center gap-1" aria-label={label} />;
+  if (!safePageCount)
+    return <nav className="relative flex flex-wrap items-center gap-1" aria-label={label} />
   return (
-    <nav ref={navRef} className="group/pagination relative flex flex-wrap items-center gap-1" aria-label={label}>
+    <nav
+      ref={navRef}
+      className="group/pagination relative flex flex-wrap items-center gap-1"
+      aria-label={label}
+    >
       <button
         type="button"
         className={stepButton}
@@ -111,21 +132,24 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
             className={pageButton}
             onClick={() => onPageChange(number)}
             aria-label={`Page ${number}`}
-            aria-current={currentPage === number ? "page" : undefined}
-            layout={reduced ? false : "position"}
+            aria-current={currentPage === number ? 'page' : undefined}
+            layout={reduced ? false : 'position'}
             layoutDependency={start}
             custom={shift}
             variants={slide}
-            initial={reduced ? false : "enter"}
+            initial={reduced ? false : 'enter'}
             animate="center"
-            exit={reduced ? undefined : "exit"}
+            exit={reduced ? undefined : 'exit'}
             transition={
               reduced
                 ? { duration: 0 }
                 : {
                     x: motionTokens.spring.smooth,
                     layout: motionTokens.spring.smooth,
-                    opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
+                    opacity: {
+                      duration: motionTokens.duration.standard,
+                      ease: [...motionTokens.ease.enter],
+                    },
                   }
             }
           >
@@ -143,5 +167,5 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
         <NavArrowRight width={16} height={16} aria-hidden="true" />
       </button>
     </nav>
-  );
+  )
 }

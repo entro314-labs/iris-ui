@@ -1,10 +1,7 @@
-"use client";
+'use client'
 
-import { Fragment, useEffect, useId, useRef, useState } from "react";
-import type { FocusEvent, ReactNode, UIEvent } from "react";
-import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
-import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
+import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
+import * as TabsPrimitive from '@radix-ui/react-tabs'
 import {
   Archive,
   ArchiveRestore,
@@ -27,180 +24,276 @@ import {
   PenTool,
   Plus,
   Presentation,
-  type LucideIcon,
-} from "lucide-react";
-import { AnimatedCounter } from "@/registry/components/animated-counter/animated-counter";
-import { Avatar } from "@/registry/components/avatar/avatar";
-import { AvatarGroup } from "@/registry/components/avatar-group/avatar-group";
-import { Badge } from "@/registry/components/badge/badge";
-import { Button } from "@/registry/components/button/button";
-import { Progress } from "@/registry/components/progress/progress";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
-import { usePointerFocus } from "@/lib/use-pointer-focus";
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
+import type { Transition, Variants } from 'motion/react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import type { FocusEvent, ReactNode, UIEvent } from 'react'
 
-/** The header condenses past CONDENSE_AT and only opens again near the top, so it never flickers at the threshold. */
-const CONDENSE_AT = 16;
-const EXPAND_AT = 4;
-/** Secondary actions fold into the overflow menu when the breadcrumbs would get less room than this, and return with a little slack. */
-const LEAD_MIN = 240;
-const LEAD_RETURN = 272;
+import { motionTokens } from '@/lib/motion-tokens'
+import { usePointerFocus } from '@/lib/use-pointer-focus'
+import { cn } from '@/lib/utils'
+import { AnimatedCounter } from '@/registry/components/animated-counter/animated-counter'
+import { AvatarGroup } from '@/registry/components/avatar-group/avatar-group'
+import { Avatar } from '@/registry/components/avatar/avatar'
+import { Badge } from '@/registry/components/badge/badge'
+import { Button } from '@/registry/components/button/button'
+import { Progress } from '@/registry/components/progress/progress'
+
+/**
+ * The header condenses past CONDENSE_AT and only opens again near the top, so it never flickers at
+ * the threshold.
+ */
+const CONDENSE_AT = 16
+const EXPAND_AT = 4
+/**
+ * Secondary actions fold into the overflow menu when the breadcrumbs would get less room than this,
+ * and return with a little slack.
+ */
+const LEAD_MIN = 240
+const LEAD_RETURN = 272
 /** With the nine open tasks below, the project starts at 11 of 20 tasks done. */
-const DONE_AT_START = 11;
-const PROJECT_URL = "https://north-ridge.example/projects/public-launch";
+const DONE_AT_START = 11
+const PROJECT_URL = 'https://north-ridge.example/projects/public-launch'
 
-/** Sample content: an mpath project (Plain terms) run by the North ridge team. Tomasz is the person viewing the page. */
-type PersonId = "katerina" | "stelios" | "nefeli" | "clara" | "tomasz";
+/**
+ * Sample content: an mpath project (Plain terms) run by the North ridge team. Tomasz is the person
+ * viewing the page.
+ */
+type PersonId = 'katerina' | 'stelios' | 'nefeli' | 'clara' | 'tomasz'
 const people: Record<PersonId, { name: string; src: string }> = {
-  katerina: { name: "Katerina Vlachou", src: "" },
-  stelios: { name: "Stelios Antoniou", src: "" },
-  nefeli: { name: "Nefeli Kontou", src: "" },
-  clara: { name: "Clara Weiss", src: "" },
-  tomasz: { name: "Tomasz Wrona", src: "" },
-};
-const members = (["katerina", "stelios", "nefeli", "clara", "tomasz"] as const).map((key) => people[key]);
+  katerina: { name: 'Katerina Vlachou', src: '' },
+  stelios: { name: 'Stelios Antoniou', src: '' },
+  nefeli: { name: 'Nefeli Kontou', src: '' },
+  clara: { name: 'Clara Weiss', src: '' },
+  tomasz: { name: 'Tomasz Wrona', src: '' },
+}
+const members = (['katerina', 'stelios', 'nefeli', 'clara', 'tomasz'] as const).map(
+  (key) => people[key],
+)
 
-type Section = "overview" | "issues" | "updates" | "files";
-const sections: { value: Section; label: string }[] = [
-  { value: "overview", label: "Overview" },
-  { value: "issues", label: "Tasks" },
-  { value: "updates", label: "Updates" },
-  { value: "files", label: "Documents" },
-];
-const order = (section: Section) => sections.findIndex((item) => item.value === section);
+type Section = 'overview' | 'issues' | 'updates' | 'files'
+const sections: Array<{ value: Section; label: string }> = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'issues', label: 'Tasks' },
+  { value: 'updates', label: 'Updates' },
+  { value: 'files', label: 'Documents' },
+]
+const order = (section: Section) => sections.findIndex((item) => item.value === section)
 
-type Issue = { id: string; title: string; owner: PersonId; label: string; fresh?: boolean };
+interface Issue {
+  id: string
+  title: string
+  owner: PersonId
+  label: string
+  fresh?: boolean
+}
 const startingIssues: Issue[] = [
-  { id: "PL-38", title: "Publish legal information pages", owner: "nefeli", label: "Legal" },
-  { id: "PL-36", title: "Draft pricing page copy", owner: "katerina", label: "Copy" },
-  { id: "PL-35", title: "Review cookie notice", owner: "clara", label: "Legal" },
-  { id: "PL-33", title: "Send the second wave of beta invites", owner: "stelios", label: "Beta" },
-  { id: "PL-31", title: "Invite link stops working after one use", owner: "stelios", label: "Bug" },
-  { id: "PL-29", title: "Add the contracting entity to the footer", owner: "nefeli", label: "Legal" },
-  { id: "PL-27", title: "Outline the launch notes", owner: "katerina", label: "Copy" },
-  { id: "PL-24", title: "Check the sign-up flow on a phone", owner: "tomasz", label: "Design" },
-  { id: "PL-22", title: "Pricing table wraps awkwardly at large text sizes", owner: "tomasz", label: "Bug" },
-];
+  { id: 'PL-38', title: 'Publish legal information pages', owner: 'nefeli', label: 'Legal' },
+  { id: 'PL-36', title: 'Draft pricing page copy', owner: 'katerina', label: 'Copy' },
+  { id: 'PL-35', title: 'Review cookie notice', owner: 'clara', label: 'Legal' },
+  { id: 'PL-33', title: 'Send the second wave of beta invites', owner: 'stelios', label: 'Beta' },
+  { id: 'PL-31', title: 'Invite link stops working after one use', owner: 'stelios', label: 'Bug' },
+  {
+    id: 'PL-29',
+    title: 'Add the contracting entity to the footer',
+    owner: 'nefeli',
+    label: 'Legal',
+  },
+  { id: 'PL-27', title: 'Outline the launch notes', owner: 'katerina', label: 'Copy' },
+  { id: 'PL-24', title: 'Check the sign-up flow on a phone', owner: 'tomasz', label: 'Design' },
+  {
+    id: 'PL-22',
+    title: 'Pricing table wraps awkwardly at large text sizes',
+    owner: 'tomasz',
+    label: 'Bug',
+  },
+]
 const draftIssues = [
-  "Proofread the terms page",
-  "Link the launch brief from the dashboard",
-  "Add alt text to the pricing page images",
-  "Book the go/no-go meeting",
-];
+  'Proofread the terms page',
+  'Link the launch brief from the dashboard',
+  'Add alt text to the pricing page images',
+  'Book the go/no-go meeting',
+]
 
-type Update = {
-  id: string;
-  author: PersonId;
-  date: string;
-  tone: "success" | "warning";
-  status: string;
-  body: string;
-  fresh?: boolean;
-};
+interface Update {
+  id: string
+  author: PersonId
+  date: string
+  tone: 'success' | 'warning'
+  status: string
+  body: string
+  fresh?: boolean
+}
 const startingUpdates: Update[] = [
   {
-    id: "u4",
-    author: "katerina",
-    date: "16 Oct",
-    tone: "success",
-    status: "On track",
-    body: "Legal pages are live in staging. The pricing page copy is in review, and the second wave of beta invites goes out on Monday.",
+    id: 'u4',
+    author: 'katerina',
+    date: '16 Oct',
+    tone: 'success',
+    status: 'On track',
+    body: 'Legal pages are live in staging. The pricing page copy is in review, and the second wave of beta invites goes out on Monday.',
   },
   {
-    id: "u3",
-    author: "clara",
-    date: "9 Oct",
-    tone: "success",
-    status: "On track",
-    body: "The first beta wave is in. The cookie notice is the last legal item, and the contracting entity page is drafted.",
+    id: 'u3',
+    author: 'clara',
+    date: '9 Oct',
+    tone: 'success',
+    status: 'On track',
+    body: 'The first beta wave is in. The cookie notice is the last legal item, and the contracting entity page is drafted.',
   },
   {
-    id: "u2",
-    author: "stelios",
-    date: "2 Oct",
-    tone: "warning",
-    status: "At risk",
-    body: "The invite link stops working after one use, so some testers could not get in. A fix is in review and the second wave waits for it.",
+    id: 'u2',
+    author: 'stelios',
+    date: '2 Oct',
+    tone: 'warning',
+    status: 'At risk',
+    body: 'The invite link stops working after one use, so some testers could not get in. A fix is in review and the second wave waits for it.',
   },
   {
-    id: "u1",
-    author: "katerina",
-    date: "25 Sep",
-    tone: "success",
-    status: "On track",
-    body: "Kickoff. Scope is legal pages, beta invites, the pricing page and launch notes, with a go/no-go on 12 Nov.",
+    id: 'u1',
+    author: 'katerina',
+    date: '25 Sep',
+    tone: 'success',
+    status: 'On track',
+    body: 'Kickoff. Scope is legal pages, beta invites, the pricing page and launch notes, with a go/no-go on 12 Nov.',
   },
-];
+]
 const draftUpdates = [
-  "The pricing page is in staging. If the copy review holds through Friday, it goes live with the launch notes.",
-  "Launch notes are drafted and with the team for review. No change to the 12 Nov go/no-go.",
-];
+  'The pricing page is in staging. If the copy review holds through Friday, it goes live with the launch notes.',
+  'Launch notes are drafted and with the team for review. No change to the 12 Nov go/no-go.',
+]
 
-const files: { name: string; kind: string; size: string; owner: PersonId; date: string; icon: LucideIcon }[] = [
-  { name: "Public launch brief", kind: "Plan", size: "14 KB", owner: "katerina", date: "20 Oct", icon: FileText },
-  { name: "Pricing page mockups", kind: "Design file", size: "9.2 MB", owner: "nefeli", date: "18 Oct", icon: PenTool },
-  { name: "Contracting entity", kind: "Article", size: "6 KB", owner: "nefeli", date: "16 Oct", icon: FileText },
+const files: Array<{
+  name: string
+  kind: string
+  size: string
+  owner: PersonId
+  date: string
+  icon: LucideIcon
+}> = [
   {
-    name: "Beta feedback, wave one",
-    kind: "Spreadsheet",
-    size: "640 KB",
-    owner: "clara",
-    date: "13 Oct",
+    name: 'Public launch brief',
+    kind: 'Plan',
+    size: '14 KB',
+    owner: 'katerina',
+    date: '20 Oct',
+    icon: FileText,
+  },
+  {
+    name: 'Pricing page mockups',
+    kind: 'Design file',
+    size: '9.2 MB',
+    owner: 'nefeli',
+    date: '18 Oct',
+    icon: PenTool,
+  },
+  {
+    name: 'Contracting entity',
+    kind: 'Article',
+    size: '6 KB',
+    owner: 'nefeli',
+    date: '16 Oct',
+    icon: FileText,
+  },
+  {
+    name: 'Beta feedback, wave one',
+    kind: 'Spreadsheet',
+    size: '640 KB',
+    owner: 'clara',
+    date: '13 Oct',
     icon: FileSpreadsheet,
   },
-  { name: "Sign-up flow walkthrough", kind: "Video", size: "46 MB", owner: "tomasz", date: "11 Oct", icon: Film },
-  { name: "Go/no-go agenda", kind: "Slides", size: "4.8 MB", owner: "katerina", date: "9 Oct", icon: Presentation },
-  { name: "Cookie notice draft", kind: "Document", size: "54 KB", owner: "clara", date: "6 Oct", icon: FileText },
-  { name: "Launch notes outline", kind: "Document", size: "22 KB", owner: "katerina", date: "2 Oct", icon: FileText },
-];
+  {
+    name: 'Sign-up flow walkthrough',
+    kind: 'Video',
+    size: '46 MB',
+    owner: 'tomasz',
+    date: '11 Oct',
+    icon: Film,
+  },
+  {
+    name: 'Go/no-go agenda',
+    kind: 'Slides',
+    size: '4.8 MB',
+    owner: 'katerina',
+    date: '9 Oct',
+    icon: Presentation,
+  },
+  {
+    name: 'Cookie notice draft',
+    kind: 'Document',
+    size: '54 KB',
+    owner: 'clara',
+    date: '6 Oct',
+    icon: FileText,
+  },
+  {
+    name: 'Launch notes outline',
+    kind: 'Document',
+    size: '22 KB',
+    owner: 'katerina',
+    date: '2 Oct',
+    icon: FileText,
+  },
+]
 
-const milestoneIcons = { done: CircleCheck, active: CircleDashed, planned: Circle };
-const milestones: { name: string; note: string; state: keyof typeof milestoneIcons }[] = [
-  { name: "Beta invites", note: "Reached 2 Oct", state: "done" },
-  { name: "Pricing page", note: "In progress, due 4 Nov", state: "active" },
-  { name: "Launch notes", note: "Planned for 12 Nov", state: "planned" },
-];
-const activity: { who: PersonId; text: string; time: string }[] = [
-  { who: "clara", text: "moved PL-35 to review", time: "1h ago" },
-  { who: "stelios", text: "merged the invite link fix", time: "3h ago" },
-  { who: "nefeli", text: "shared Pricing page mockups", time: "Yesterday" },
-  { who: "tomasz", text: "closed PL-19, a broken link on the terms page", time: "Yesterday" },
-  { who: "katerina", text: "set the go/no-go to 12 Nov", time: "17 Oct" },
-];
+const milestoneIcons = { done: CircleCheck, active: CircleDashed, planned: Circle }
+const milestones: Array<{ name: string; note: string; state: keyof typeof milestoneIcons }> = [
+  { name: 'Beta invites', note: 'Reached 2 Oct', state: 'done' },
+  { name: 'Pricing page', note: 'In progress, due 4 Nov', state: 'active' },
+  { name: 'Launch notes', note: 'Planned for 12 Nov', state: 'planned' },
+]
+const activity: Array<{ who: PersonId; text: string; time: string }> = [
+  { who: 'clara', text: 'moved PL-35 to review', time: '1h ago' },
+  { who: 'stelios', text: 'merged the invite link fix', time: '3h ago' },
+  { who: 'nefeli', text: 'shared Pricing page mockups', time: 'Yesterday' },
+  { who: 'tomasz', text: 'closed PL-19, a broken link on the terms page', time: 'Yesterday' },
+  { who: 'katerina', text: 'set the go/no-go to 12 Nov', time: '17 Oct' },
+]
 
-type Notice = { key: number; text: string; tone: "success" | "error" | "neutral" };
-type MenuAction = {
-  key: string;
-  label: string;
-  icon: ReactNode;
-  onSelect: () => void;
-  disabled?: boolean;
-  separatorBefore?: boolean;
-};
+interface Notice {
+  key: number
+  text: string
+  tone: 'success' | 'error' | 'neutral'
+}
+interface MenuAction {
+  key: string
+  label: string
+  icon: ReactNode
+  onSelect: () => void
+  disabled?: boolean
+  separatorBefore?: boolean
+}
 
-const still: Transition = { duration: 0 };
-const quick: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
-const blur = (px: number) => `blur(${px}px)`;
-const icon = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
+const still: Transition = { duration: 0 }
+const quick: Transition = {
+  duration: motionTokens.duration.fast,
+  ease: [...motionTokens.ease.standard],
+}
+const blur = (px: number) => `blur(${px}px)`
+const icon = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 /* Breakpoints follow the frame width (the `page-header` container), not the viewport: below 560 px the gutters
  * tighten and secondary columns drop, below 460 px the create button shows only its icon. */
-const srOnly = "absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]";
-const note = "text-xs/[inherit] whitespace-nowrap text-ink-3 tabular-nums";
-const sectionTitle = "m-0 mb-2 text-sm/[inherit] font-medium";
-const list = "m-0 list-none p-0";
+const srOnly = 'absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
+const note = 'text-xs/[inherit] whitespace-nowrap text-ink-3 tabular-nums'
+const sectionTitle = 'm-0 mb-2 text-sm/[inherit] font-medium'
+const list = 'm-0 list-none p-0'
 /** List rows split by a hairline; the last row drops it. */
-const listRow = "border-b border-line-soft last:border-b-0";
+const listRow = 'border-b border-line-soft last:border-b-0'
 /** Issue and update rows close their own height, so the overflow only clips vertically. */
-const motionRow = "overflow-x-visible overflow-y-clip border-b border-line-soft last:border-b-transparent";
+const motionRow =
+  'overflow-x-visible overflow-y-clip border-b border-line-soft last:border-b-transparent'
 /** A new row arrives lit and settles to the page, so it is easy to find without a lasting marker. */
 const freshGlow =
-  "before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-1 before:animate-page-header-arrived before:rounded-[10px] before:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] before:content-['']";
+  "before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-1 before:animate-page-header-arrived before:rounded-[10px] before:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] before:content-['']"
 const crumbItem =
-  "inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-ink-3 [&>svg]:flex-none [&>svg]:text-line-strong";
+  'inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-ink-3 [&>svg]:flex-none [&>svg]:text-line-strong'
 const crumb =
-  "m-0 cursor-pointer rounded-button border-0 bg-transparent px-0.5 py-1 text-ink-3 transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none";
-const menuRadius = "rounded-[calc(var(--radius-panel)-6px)]";
+  'm-0 cursor-pointer rounded-button border-0 bg-transparent px-0.5 py-1 text-ink-3 transition-[color] duration-fast ease-standard hover:text-ink motion-reduce:transition-none'
+const menuRadius = 'rounded-[calc(var(--radius-panel)-6px)]'
 
 /** Panels slide a few pixels in the direction of the tab that was chosen. */
 const panelSlide: Variants = {
@@ -218,12 +311,12 @@ const panelSlide: Variants = {
     x: direction * -8,
     transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
   }),
-};
+}
 const panelFade: Variants = {
   enter: { opacity: 0, x: 0 },
   center: { opacity: 1, x: 0, transition: { duration: motionTokens.duration.instant } },
   exit: { opacity: 0, x: 0, transition: { duration: motionTokens.duration.instant } },
-};
+}
 
 /** Rows open and close their own height, so the list closes the gap instead of jumping. */
 function rowMotion(reduce: boolean) {
@@ -236,47 +329,69 @@ function rowMotion(reduce: boolean) {
       }
     : {
         initial: { opacity: 0, height: 0 },
-        animate: { opacity: 1, height: "auto" },
+        animate: { opacity: 1, height: 'auto' },
         exit: { opacity: 0, height: 0 },
         transition: {
           height: motionTokens.spring.smooth,
-          opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] },
+          opacity: {
+            duration: motionTokens.duration.standard,
+            ease: [...motionTokens.ease.standard],
+          },
         },
-      };
+      }
 }
 
 function StatusDot() {
-  return <span className="size-1.5 rounded-full bg-current" />;
+  return <span className="size-1.5 rounded-full bg-current" />
 }
 
-/** The overflow button never scales: it anchors the menu. A shared highlight glides between items under the pointer. */
+/**
+ * The overflow button never scales: it anchors the menu. A shared highlight glides between items
+ * under the pointer.
+ */
 function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: boolean }) {
-  const [highlight, setHighlight] = useState<{ top: number; height: number; glide: boolean } | null>(null);
-  const pointer = useRef(false);
-  const pointerFocus = usePointerFocus();
-  const clearTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(clearTimer.current), []);
+  const [highlight, setHighlight] = useState<{
+    top: number
+    height: number
+    glide: boolean
+  } | null>(null)
+  const pointer = useRef(false)
+  const pointerFocus = usePointerFocus()
+  const clearTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(clearTimer.current), [])
   function onFocus(event: FocusEvent<HTMLDivElement>) {
-    const item = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[role="menuitem"]') : null;
-    window.clearTimeout(clearTimer.current);
+    const item =
+      event.target instanceof HTMLElement
+        ? event.target.closest<HTMLElement>('[role="menuitem"]')
+        : null
+    window.clearTimeout(clearTimer.current)
     if (!item) {
-      clearTimer.current = window.setTimeout(() => setHighlight(null), pointer.current ? 70 : 0);
-      return;
+      clearTimer.current = window.setTimeout(() => setHighlight(null), pointer.current ? 70 : 0)
+      return
     }
-    const glide = pointer.current;
-    setHighlight((current) => ({ top: item.offsetTop, height: item.offsetHeight, glide: glide && current !== null }));
+    const glide = pointer.current
+    setHighlight((current) => ({
+      top: item.offsetTop,
+      height: item.offsetHeight,
+      glide: glide && current !== null,
+    }))
   }
   return (
     <DropdownPrimitive.Root
       onOpenChange={(open) => {
         if (open) {
-          window.clearTimeout(clearTimer.current);
-          setHighlight(null);
+          window.clearTimeout(clearTimer.current)
+          setHighlight(null)
         }
       }}
     >
       <DropdownPrimitive.Trigger asChild>
-        <Button variant="secondary" size="sm" className="w-control-sm px-0" aria-label="More actions">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="w-control-sm px-0"
+          aria-label="More actions"
+        >
           <Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" />
         </Button>
       </DropdownPrimitive.Trigger>
@@ -284,10 +399,10 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
         {/* The menu grows from the overflow button. Transitions, not keyframes, so a quick reopen reverses from where it is. */}
         <DropdownPrimitive.Content
           className={cn(
-            "relative z-60 min-w-[13rem] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]",
-            "data-[state=open]:starting:[transform:translateY(var(--menu-y))_scale(.97)] data-[state=open]:starting:opacity-0",
-            "data-[state=closed]:pointer-events-none data-[state=closed]:animate-page-header-menu-exit data-[state=closed]:[transform:translateY(calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:opacity-0 data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]",
-            "motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]",
+            'relative z-60 min-w-[13rem] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]',
+            'data-[state=open]:starting:[transform:translateY(var(--menu-y))_scale(.97)] data-[state=open]:starting:opacity-0',
+            'data-[state=closed]:pointer-events-none data-[state=closed]:[transform:translateY(calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:animate-page-header-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
+            'motion-reduce:[transform:none] motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:[transform:none] motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]',
           )}
           align="end"
           sideOffset={6}
@@ -295,18 +410,25 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
           loop
           onFocus={onFocus}
           onPointerMoveCapture={() => {
-            pointer.current = true;
+            pointer.current = true
           }}
           onKeyDownCapture={() => {
-            pointer.current = false;
+            pointer.current = false
           }}
           onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
           <motion.span
-            className={cn("pointer-events-none absolute top-0 right-[5px] left-[5px] bg-hover opacity-0", menuRadius)}
+            className={cn(
+              'pointer-events-none absolute top-0 right-[5px] left-[5px] bg-hover opacity-0',
+              menuRadius,
+            )}
             aria-hidden="true"
             initial={false}
-            animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }}
+            animate={
+              highlight
+                ? { y: highlight.top, height: highlight.height, opacity: 1 }
+                : { opacity: 0 }
+            }
             transition={{
               default: highlight?.glide && !reduce ? motionTokens.spring.snappy : still,
               opacity: { duration: reduce ? 0 : 0.08 },
@@ -314,10 +436,12 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
           />
           {actions.map((action) => (
             <Fragment key={action.key}>
-              {action.separatorBefore && <DropdownPrimitive.Separator className="-mx-[5px] my-1 h-px bg-line-soft" />}
+              {action.separatorBefore && (
+                <DropdownPrimitive.Separator className="-mx-[5px] my-1 h-px bg-line-soft" />
+              )}
               <DropdownPrimitive.Item
                 className={cn(
-                  "relative flex min-h-9 cursor-pointer items-center gap-2.5 px-[11px] outline-none select-none data-disabled:cursor-default data-disabled:opacity-45 [&>svg]:flex-none [&>svg]:text-ink-2",
+                  'relative flex min-h-9 cursor-pointer items-center gap-2.5 px-[11px] outline-none select-none data-disabled:cursor-default data-disabled:opacity-45 [&>svg]:flex-none [&>svg]:text-ink-2',
                   menuRadius,
                 )}
                 disabled={action.disabled}
@@ -331,11 +455,11 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
         </DropdownPrimitive.Content>
       </DropdownPrimitive.Portal>
     </DropdownPrimitive.Root>
-  );
+  )
 }
 
 function OverviewPanel({ done, open }: { done: number; open: number }) {
-  const total = done + open;
+  const total = done + open
   return (
     <div className="grid gap-9">
       <div className="max-w-[480px]">
@@ -345,28 +469,34 @@ function OverviewPanel({ done, open }: { done: number; open: number }) {
         <h3 className={sectionTitle}>Milestones</h3>
         <ol className={list}>
           {milestones.map((item) => {
-            const Icon = milestoneIcons[item.state];
+            const Icon = milestoneIcons[item.state]
             return (
               <li
                 key={item.name}
                 className={cn(
                   listRow,
-                  "grid min-h-12 grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 @max-[559px]/page-header:grid-cols-[16px_minmax(0,1fr)] @max-[559px]/page-header:py-2.5",
+                  'grid min-h-12 grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 @max-[559px]/page-header:grid-cols-[16px_minmax(0,1fr)] @max-[559px]/page-header:py-2.5',
                 )}
                 data-state={item.state}
               >
                 <Icon
                   className={
-                    item.state === "done" ? "text-green" : item.state === "active" ? "text-accent" : "text-ink-3"
+                    item.state === 'done'
+                      ? 'text-green'
+                      : item.state === 'active'
+                        ? 'text-accent'
+                        : 'text-ink-3'
                   }
                   size={16}
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span>{item.name}</span>
-                <span className={cn(note, "@max-[559px]/page-header:col-start-2")}>{item.note}</span>
+                <span className={cn(note, '@max-[559px]/page-header:col-start-2')}>
+                  {item.note}
+                </span>
               </li>
-            );
+            )
           })}
         </ol>
       </div>
@@ -378,14 +508,20 @@ function OverviewPanel({ done, open }: { done: number; open: number }) {
               key={`${item.who}-${item.text}`}
               className={cn(
                 listRow,
-                "grid min-h-[52px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[559px]/page-header:grid-cols-[auto_minmax(0,1fr)] @max-[559px]/page-header:py-2.5",
+                'grid min-h-[52px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[559px]/page-header:grid-cols-[auto_minmax(0,1fr)] @max-[559px]/page-header:py-2.5',
               )}
             >
               <Avatar name={people[item.who].name} src={people[item.who].src} size="sm" />
               <p className="m-0 text-ink-2">
-                <strong className="font-medium text-ink">{people[item.who].name}</strong> {item.text}
+                <strong className="font-medium text-ink">{people[item.who].name}</strong>{' '}
+                {item.text}
               </p>
-              <span className={cn(note, "@max-[559px]/page-header:col-start-2 @max-[559px]/page-header:-mt-2")}>
+              <span
+                className={cn(
+                  note,
+                  '@max-[559px]/page-header:col-start-2 @max-[559px]/page-header:-mt-2',
+                )}
+              >
                 {item.time}
               </span>
             </li>
@@ -393,7 +529,7 @@ function OverviewPanel({ done, open }: { done: number; open: number }) {
         </ul>
       </div>
     </div>
-  );
+  )
 }
 
 function IssuesPanel({
@@ -404,21 +540,21 @@ function IssuesPanel({
   onReset,
   register,
 }: {
-  issues: Issue[];
-  closing: string[];
-  reduce: boolean;
-  onComplete: (issue: Issue) => void;
-  onReset: () => void;
-  register: (id: string, node: HTMLButtonElement | null) => void;
+  issues: Issue[]
+  closing: string[]
+  reduce: boolean
+  onComplete: (issue: Issue) => void
+  onReset: () => void
+  register: (id: string, node: HTMLButtonElement | null) => void
 }) {
-  const row = rowMotion(reduce);
+  const row = rowMotion(reduce)
   return (
     <>
       <ul className={list} aria-label="Open tasks">
         <AnimatePresence initial={false}>
           {issues.map((issue) => {
-            const isClosing = closing.includes(issue.id);
-            const owner = people[issue.owner];
+            const isClosing = closing.includes(issue.id)
+            const owner = people[issue.owner]
             return (
               <motion.li
                 key={issue.id}
@@ -429,7 +565,7 @@ function IssuesPanel({
               >
                 <div
                   className={cn(
-                    "relative isolate -mx-2.5 grid min-h-[52px] grid-cols-[32px_minmax(0,1fr)_auto_auto] items-center gap-3 px-2.5 py-1 @max-[559px]/page-header:grid-cols-[32px_minmax(0,1fr)_auto] @max-[559px]/page-header:items-start @max-[559px]/page-header:py-2.5",
+                    'relative isolate -mx-2.5 grid min-h-[52px] grid-cols-[32px_minmax(0,1fr)_auto_auto] items-center gap-3 px-2.5 py-1 @max-[559px]/page-header:grid-cols-[32px_minmax(0,1fr)_auto] @max-[559px]/page-header:items-start @max-[559px]/page-header:py-2.5',
                     issue.fresh && freshGlow,
                   )}
                 >
@@ -437,8 +573,9 @@ function IssuesPanel({
                     ref={(node) => register(issue.id, node)}
                     type="button"
                     className={cn(
-                      "relative -ml-[7px] grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5",
-                      isClosing && "cursor-default text-green hover:bg-transparent hover:text-green",
+                      'relative -ml-[7px] grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink motion-reduce:transition-none @max-[559px]/page-header:-mt-1.5',
+                      isClosing &&
+                        'cursor-default text-green hover:bg-transparent hover:text-green',
                     )}
                     aria-label={`Mark ${issue.id} done`}
                     aria-disabled={isClosing || undefined}
@@ -446,7 +583,7 @@ function IssuesPanel({
                   >
                     <AnimatePresence initial={false} mode="popLayout">
                       <motion.span
-                        key={isClosing ? "done" : "open"}
+                        key={isClosing ? 'done' : 'open'}
                         className="grid place-items-center"
                         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -462,21 +599,25 @@ function IssuesPanel({
                     </AnimatePresence>
                   </button>
                   <span className="flex min-w-0 items-baseline gap-3 @max-[559px]/page-header:grid @max-[559px]/page-header:gap-0.5">
-                    <span className="min-w-[60px] flex-none text-xs/[inherit] text-ink-3">{issue.id}</span>
+                    <span className="min-w-[60px] flex-none text-xs/[inherit] text-ink-3">
+                      {issue.id}
+                    </span>
                     <span
                       className={cn(
-                        "min-w-0 overflow-hidden text-ellipsis whitespace-nowrap line-through decoration-transparent transition-[color,text-decoration-color] duration-standard ease-standard motion-reduce:transition-none @max-[559px]/page-header:overflow-visible @max-[559px]/page-header:whitespace-normal",
-                        isClosing && "text-ink-3 decoration-current",
+                        'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap line-through decoration-transparent transition-[color,text-decoration-color] duration-standard ease-standard motion-reduce:transition-none @max-[559px]/page-header:overflow-visible @max-[559px]/page-header:whitespace-normal',
+                        isClosing && 'text-ink-3 decoration-current',
                       )}
                     >
                       {issue.title}
                     </span>
                   </span>
-                  <span className="text-xs/[inherit] text-ink-3 @max-[559px]/page-header:hidden">{issue.label}</span>
+                  <span className="text-xs/[inherit] text-ink-3 @max-[559px]/page-header:hidden">
+                    {issue.label}
+                  </span>
                   <Avatar name={owner.name} src={owner.src} size="sm" />
                 </div>
               </motion.li>
-            );
+            )
           })}
         </AnimatePresence>
       </ul>
@@ -485,9 +626,16 @@ function IssuesPanel({
           className="grid justify-items-center gap-1 px-4 py-[72px] text-center"
           initial={{ opacity: 0, y: reduce ? 0 : 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={reduce ? { duration: motionTokens.duration.instant } : motionTokens.spring.smooth}
+          transition={
+            reduce ? { duration: motionTokens.duration.instant } : motionTokens.spring.smooth
+          }
         >
-          <CircleCheck className="mb-2 text-green" size={24} strokeWidth={1.75} aria-hidden="true" />
+          <CircleCheck
+            className="mb-2 text-green"
+            size={24}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <p className="m-0 text-base/[inherit] font-medium">No open tasks</p>
           <span className="text-ink-3">Everything in this project is done.</span>
           <Button className="mt-3.5" variant="secondary" size="sm" onClick={onReset}>
@@ -496,21 +644,26 @@ function IssuesPanel({
         </motion.div>
       )}
     </>
-  );
+  )
 }
 
 function UpdatesPanel({ updates, reduce }: { updates: Update[]; reduce: boolean }) {
-  const row = rowMotion(reduce);
+  const row = rowMotion(reduce)
   return (
     <ol className={list} aria-label="Project updates">
       <AnimatePresence initial={false}>
         {updates.map((update) => {
-          const author = people[update.author];
+          const author = people[update.author]
           return (
-            <motion.li key={update.id} className={motionRow} data-fresh={update.fresh || undefined} {...row}>
+            <motion.li
+              key={update.id}
+              className={motionRow}
+              data-fresh={update.fresh || undefined}
+              {...row}
+            >
               <article
                 className={cn(
-                  "relative isolate -mx-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 px-2.5 py-[18px]",
+                  'relative isolate -mx-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 px-2.5 py-[18px]',
                   update.fresh && freshGlow,
                 )}
               >
@@ -523,29 +676,31 @@ function UpdatesPanel({ updates, reduce }: { updates: Update[]; reduce: boolean 
                       {update.status}
                     </Badge>
                   </div>
-                  <p className="mx-0 mt-1.5 mb-0 max-w-[64ch] text-ink-2 text-pretty">{update.body}</p>
+                  <p className="mx-0 mt-1.5 mb-0 max-w-[64ch] text-pretty text-ink-2">
+                    {update.body}
+                  </p>
                 </div>
               </article>
             </motion.li>
-          );
+          )
         })}
       </AnimatePresence>
     </ol>
-  );
+  )
 }
 
 function FilesPanel() {
   return (
     <ul className={list} aria-label="Project documents">
       {files.map((file) => {
-        const Icon = file.icon;
-        const owner = people[file.owner];
+        const Icon = file.icon
+        const owner = people[file.owner]
         return (
           <li
             key={file.name}
             className={cn(
               listRow,
-              "grid min-h-14 grid-cols-[16px_minmax(0,1fr)_auto_52px] items-center gap-3.5 @max-[559px]/page-header:grid-cols-[16px_minmax(0,1fr)_auto]",
+              'grid min-h-14 grid-cols-[16px_minmax(0,1fr)_auto_52px] items-center gap-3.5 @max-[559px]/page-header:grid-cols-[16px_minmax(0,1fr)_auto]',
             )}
           >
             <Icon className="text-ink-2" size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -560,242 +715,264 @@ function FilesPanel() {
               {file.date}
             </span>
           </li>
-        );
+        )
       })}
     </ul>
-  );
+  )
 }
 
 export function PageHeader() {
-  const id = useId();
-  const reduce = useReducedMotion() ?? false;
-  const bar = useRef<HTMLDivElement>(null);
-  const secondary = useRef<HTMLDivElement>(null);
-  const trailing = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
-  const tabList = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const toggles = useRef(new Map<string, HTMLButtonElement>());
-  const timers = useRef(new Set<number>());
-  const counters = useRef({ issue: 0, update: 0, notice: 0 });
-  const [view, setView] = useState<{ section: Section; direction: number }>({ section: "overview", direction: 1 });
-  const [condensed, setCondensed] = useState(false);
-  const [layout, setLayout] = useState({ measured: false, collapsed: false, animate: false });
-  const [following, setFollowing] = useState(false);
-  const [archived, setArchived] = useState(false);
-  const [sharing, setSharing] = useState<"idle" | "sending" | "sent">("idle");
-  const [issues, setIssues] = useState(startingIssues);
-  const [closing, setClosing] = useState<string[]>([]);
-  const [done, setDone] = useState(DONE_AT_START);
-  const [updates, setUpdates] = useState(startingUpdates);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const id = useId()
+  const reduce = useReducedMotion() ?? false
+  const bar = useRef<HTMLDivElement>(null)
+  const secondary = useRef<HTMLDivElement>(null)
+  const trailing = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const tabList = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const toggles = useRef(new Map<string, HTMLButtonElement>())
+  const timers = useRef(new Set<number>())
+  const counters = useRef({ issue: 0, update: 0, notice: 0 })
+  const [view, setView] = useState<{ section: Section; direction: number }>({
+    section: 'overview',
+    direction: 1,
+  })
+  const [condensed, setCondensed] = useState(false)
+  const [layout, setLayout] = useState({ measured: false, collapsed: false, animate: false })
+  const [following, setFollowing] = useState(false)
+  const [archived, setArchived] = useState(false)
+  const [sharing, setSharing] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [issues, setIssues] = useState(startingIssues)
+  const [closing, setClosing] = useState<string[]>([])
+  const [done, setDone] = useState(DONE_AT_START)
+  const [updates, setUpdates] = useState(startingUpdates)
+  const [notice, setNotice] = useState<Notice | null>(null)
 
   // Only the header width is observed, so a label that grows (Follow to Following) never folds the button you just pressed.
   // The first measurement applies at once; later width changes fold the actions with a spring.
   useEffect(() => {
     const row = bar.current,
       folded = secondary.current,
-      fixed = trailing.current;
-    if (!row || !folded || !fixed || typeof ResizeObserver === "undefined") return;
+      fixed = trailing.current
+    if (!row || !folded || !fixed || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => {
-      const room = row.clientWidth - folded.offsetWidth - fixed.offsetWidth - 16;
+      const room = row.clientWidth - folded.offsetWidth - fixed.offsetWidth - 16
       setLayout((current) => {
-        const collapsed = current.measured && current.collapsed ? room < LEAD_RETURN : room < LEAD_MIN;
+        const collapsed =
+          current.measured && current.collapsed ? room < LEAD_RETURN : room < LEAD_MIN
         return current.measured && current.collapsed === collapsed
           ? current
-          : { measured: true, collapsed, animate: current.measured };
-      });
-    });
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, []);
+          : { measured: true, collapsed, animate: current.measured }
+      })
+    })
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach((handle) => window.clearTimeout(handle));
-  }, []);
+    const pending = timers.current
+    return () => pending.forEach((handle) => window.clearTimeout(handle))
+  }, [])
 
   useEffect(() => {
-    if (!notice) return;
-    const handle = window.setTimeout(() => setNotice(null), 3200);
-    return () => window.clearTimeout(handle);
-  }, [notice]);
+    if (!notice) return
+    const handle = window.setTimeout(() => setNotice(null), 3200)
+    return () => window.clearTimeout(handle)
+  }, [notice])
 
   // Keep the chosen tab in view when the list scrolls sideways on narrow screens.
   useEffect(() => {
-    const list = tabList.current;
-    const tab = list?.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
-    if (!list || !tab) return;
-    const start = tab.offsetLeft - 12;
-    const end = tab.offsetLeft + tab.offsetWidth + 12 - list.clientWidth;
-    const behavior = reduce ? "auto" : "smooth";
-    if (list.scrollLeft > start) list.scrollTo({ left: start, behavior });
-    else if (list.scrollLeft < end) list.scrollTo({ left: end, behavior });
-  }, [view.section, reduce]);
+    const list = tabList.current
+    const tab = list?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+    if (!list || !tab) return
+    const start = tab.offsetLeft - 12
+    const end = tab.offsetLeft + tab.offsetWidth + 12 - list.clientWidth
+    const behavior = reduce ? 'auto' : 'smooth'
+    if (list.scrollLeft > start) list.scrollTo({ left: start, behavior })
+    else if (list.scrollLeft < end) list.scrollTo({ left: end, behavior })
+  }, [view.section, reduce])
 
   function later(run: () => void, delay: number) {
     const handle = window.setTimeout(() => {
-      timers.current.delete(handle);
-      run();
-    }, delay);
-    timers.current.add(handle);
+      timers.current.delete(handle)
+      run()
+    }, delay)
+    timers.current.add(handle)
   }
 
-  function notify(text: string, tone: Notice["tone"] = "success") {
-    counters.current.notice += 1;
-    setNotice({ key: counters.current.notice, text, tone });
+  function notify(text: string, tone: Notice['tone'] = 'success') {
+    counters.current.notice += 1
+    setNotice({ key: counters.current.notice, text, tone })
   }
 
   /** Switching sections while condensed shows the top of the new panel and keeps the compact bar. */
   function selectSection(next: Section, reveal = false) {
     setView((current) =>
-      current.section === next ? current : { section: next, direction: order(next) > order(current.section) ? 1 : -1 },
-    );
-    const node = scroller.current;
-    if (node && (reveal || next !== view.section) && node.scrollTop > CONDENSE_AT + 1) node.scrollTop = CONDENSE_AT + 1;
+      current.section === next
+        ? current
+        : { section: next, direction: order(next) > order(current.section) ? 1 : -1 },
+    )
+    const node = scroller.current
+    if (node && (reveal || next !== view.section) && node.scrollTop > CONDENSE_AT + 1)
+      node.scrollTop = CONDENSE_AT + 1
   }
 
   function onScroll(event: UIEvent<HTMLDivElement>) {
-    const top = event.currentTarget.scrollTop;
-    setCondensed((current) => (current ? top > EXPAND_AT : top > CONDENSE_AT));
+    const top = event.currentTarget.scrollTop
+    setCondensed((current) => (current ? top > EXPAND_AT : top > CONDENSE_AT))
   }
 
   function backToTop() {
-    scroller.current?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    titleRef.current?.focus({ preventScroll: true });
+    scroller.current?.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+    titleRef.current?.focus({ preventScroll: true })
   }
 
   function toggleFollow() {
-    const next = !following;
-    setFollowing(next);
-    notify(next ? "Following Public launch" : "Stopped following Public launch", next ? "success" : "neutral");
+    const next = !following
+    setFollowing(next)
+    notify(
+      next ? 'Following Public launch' : 'Stopped following Public launch',
+      next ? 'success' : 'neutral',
+    )
   }
 
   function shareUpdate() {
-    if (archived || sharing !== "idle") return;
-    setSharing("sending");
+    if (archived || sharing !== 'idle') return
+    setSharing('sending')
     later(() => {
-      const index = counters.current.update++;
-      const key = `draft-${index}`;
+      const index = counters.current.update++
+      const key = `draft-${index}`
       setUpdates((list) => [
         {
           id: key,
-          author: "tomasz",
-          date: "Just now",
-          tone: "success",
-          status: "On track",
+          author: 'tomasz',
+          date: 'Just now',
+          tone: 'success',
+          status: 'On track',
           body: draftUpdates[index % draftUpdates.length],
           fresh: true,
         },
         ...list,
-      ]);
-      setSharing("sent");
-      selectSection("updates", true);
-      notify("Update shared with the project team");
-      later(() => setSharing("idle"), 1800);
-      later(() => setUpdates((list) => list.map((item) => (item.id === key ? { ...item, fresh: false } : item))), 1800);
-    }, 700);
+      ])
+      setSharing('sent')
+      selectSection('updates', true)
+      notify('Update shared with the project team')
+      later(() => setSharing('idle'), 1800)
+      later(
+        () =>
+          setUpdates((list) =>
+            list.map((item) => (item.id === key ? { ...item, fresh: false } : item)),
+          ),
+        1800,
+      )
+    }, 700)
   }
 
   function createIssue() {
-    if (archived) return;
-    const index = counters.current.issue++;
+    if (archived) return
+    const index = counters.current.issue++
     const issue: Issue = {
       id: `PL-${39 + index}`,
       title: draftIssues[index % draftIssues.length],
-      owner: "tomasz",
-      label: "Triage",
+      owner: 'tomasz',
+      label: 'Triage',
       fresh: true,
-    };
-    setIssues((list) => [issue, ...list]);
-    selectSection("issues", true);
-    notify(`${issue.id} created and assigned to you`);
+    }
+    setIssues((list) => [issue, ...list])
+    selectSection('issues', true)
+    notify(`${issue.id} created and assigned to you`)
     later(
-      () => setIssues((list) => list.map((item) => (item.id === issue.id ? { ...item, fresh: false } : item))),
+      () =>
+        setIssues((list) =>
+          list.map((item) => (item.id === issue.id ? { ...item, fresh: false } : item)),
+        ),
       1800,
-    );
+    )
   }
 
   function completeIssue(issue: Issue) {
-    if (closing.includes(issue.id)) return;
-    const index = issues.findIndex((item) => item.id === issue.id);
-    const remaining = issues.filter((item) => item.id !== issue.id && !closing.includes(item.id));
-    const neighbor = remaining[Math.min(index, remaining.length - 1)];
-    setClosing((list) => [...list, issue.id]);
+    if (closing.includes(issue.id)) return
+    const index = issues.findIndex((item) => item.id === issue.id)
+    const remaining = issues.filter((item) => item.id !== issue.id && !closing.includes(item.id))
+    const neighbor = remaining[Math.min(index, remaining.length - 1)]
+    setClosing((list) => [...list, issue.id])
     later(() => {
-      const hadFocus = document.activeElement === toggles.current.get(issue.id);
-      setIssues((list) => list.filter((item) => item.id !== issue.id));
-      setClosing((list) => list.filter((item) => item !== issue.id));
-      setDone((count) => count + 1);
-      notify(`${issue.id} marked done`);
+      const hadFocus = document.activeElement === toggles.current.get(issue.id)
+      setIssues((list) => list.filter((item) => item.id !== issue.id))
+      setClosing((list) => list.filter((item) => item !== issue.id))
+      setDone((count) => count + 1)
+      notify(`${issue.id} marked done`)
       if (hadFocus)
         (neighbor
           ? toggles.current.get(neighbor.id)
           : scroller.current?.querySelector<HTMLElement>('[role="tabpanel"][data-state="active"]')
-        )?.focus();
-    }, 380);
+        )?.focus()
+    }, 380)
   }
 
   function resetIssues() {
-    setIssues(startingIssues);
-    setDone(DONE_AT_START);
-    notify("Sample tasks restored", "neutral");
+    setIssues(startingIssues)
+    setDone(DONE_AT_START)
+    notify('Sample tasks restored', 'neutral')
   }
 
   function toggleArchive() {
-    const next = !archived;
-    setArchived(next);
-    notify(next ? "Project archived. New tasks and updates are paused." : "Project restored", "neutral");
+    const next = !archived
+    setArchived(next)
+    notify(
+      next ? 'Project archived. New tasks and updates are paused.' : 'Project restored',
+      'neutral',
+    )
   }
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(PROJECT_URL);
-      notify("Link copied");
+      await navigator.clipboard.writeText(PROJECT_URL)
+      notify('Link copied')
     } catch {
-      notify("Couldn't copy the link. Try again from the address bar.", "error");
+      notify("Couldn't copy the link. Try again from the address bar.", 'error')
     }
   }
 
   function openCrumb(label: string) {
-    notify(`${label} would open here.`, "neutral");
+    notify(`${label} would open here.`, 'neutral')
   }
 
   const status = archived
-    ? { tone: "neutral" as const, label: "Archived" }
-    : { tone: "success" as const, label: "On track" };
+    ? { tone: 'neutral' as const, label: 'Archived' }
+    : { tone: 'success' as const, label: 'On track' }
   const menuActions: MenuAction[] = [
     ...(layout.collapsed
       ? [
           {
-            key: "follow",
-            label: following ? "Unfollow" : "Follow",
+            key: 'follow',
+            label: following ? 'Unfollow' : 'Follow',
             icon: following ? <BellOff {...icon} /> : <Bell {...icon} />,
             onSelect: toggleFollow,
           },
           {
-            key: "share",
-            label: "Share update",
+            key: 'share',
+            label: 'Share update',
             icon: <Megaphone {...icon} />,
             onSelect: shareUpdate,
-            disabled: archived || sharing !== "idle",
+            disabled: archived || sharing !== 'idle',
           },
         ]
       : []),
     {
-      key: "copy",
-      label: "Copy link",
+      key: 'copy',
+      label: 'Copy link',
       icon: <Link2 {...icon} />,
       onSelect: copyLink,
       separatorBefore: layout.collapsed,
     },
     {
-      key: "archive",
-      label: archived ? "Restore project" : "Archive project",
+      key: 'archive',
+      label: archived ? 'Restore project' : 'Archive project',
       icon: archived ? <ArchiveRestore {...icon} /> : <Archive {...icon} />,
       onSelect: toggleArchive,
     },
-  ];
+  ]
 
   /** Leaving copy fades fast; arriving copy settles on the smooth spring with a short blur. */
   const swap = (entering: boolean): Transition =>
@@ -812,11 +989,15 @@ export function PageHeader() {
             duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast,
             ease: [...motionTokens.ease.standard],
           },
-        };
-  const shown = { opacity: 1, y: 0, scale: 1, filter: blur(0) };
+        }
+  const shown = { opacity: 1, y: 0, scale: 1, filter: blur(0) }
 
   return (
-    <TabsPrimitive.Root asChild value={view.section} onValueChange={(value) => selectSection(value as Section)}>
+    <TabsPrimitive.Root
+      asChild
+      value={view.section}
+      onValueChange={(value) => selectSection(value as Section)}
+    >
       {/* The frame is the page: a fixed header over a scrolling body. On a phone the frame is the screen, so it takes most of it rather than stopping short with the body cut mid list. */}
       <section
         className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)] max-[560px]:rounded-[14px]"
@@ -824,7 +1005,10 @@ export function PageHeader() {
         data-measured={layout.measured || undefined}
       >
         <header className="relative z-1 flex-none bg-surface px-(--pad) pt-4 pb-0 shadow-[inset_0_-1px_0_var(--line)] @max-[559px]/page-header:[--pad:18px]">
-          <div ref={bar} className="grid min-h-control-sm grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+          <div
+            ref={bar}
+            className="grid min-h-control-sm grid-cols-[minmax(0,1fr)_auto] items-center gap-4"
+          >
             {/* Breadcrumbs and the compact title share one cell and trade places when the header condenses. */}
             <div className="grid min-w-0 items-center">
               <motion.nav
@@ -832,24 +1016,33 @@ export function PageHeader() {
                 aria-label="Breadcrumb"
                 inert={condensed}
                 initial={false}
-                animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown}
+                animate={
+                  condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown
+                }
                 transition={swap(!condensed)}
               >
                 <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
-                  <li className={cn(crumbItem, "@max-[559px]/page-header:hidden")}>
-                    <button type="button" className={crumb} onClick={() => openCrumb("North ridge team")}>
+                  <li className={cn(crumbItem, '@max-[559px]/page-header:hidden')}>
+                    <button
+                      type="button"
+                      className={crumb}
+                      onClick={() => openCrumb('North ridge team')}
+                    >
                       North ridge team
                     </button>
                     <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
                   </li>
                   <li className={crumbItem}>
-                    <button type="button" className={crumb} onClick={() => openCrumb("Projects")}>
+                    <button type="button" className={crumb} onClick={() => openCrumb('Projects')}>
                       Projects
                     </button>
                     <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
                   </li>
-                  <li className={cn(crumbItem, "min-w-0 flex-[0_1_auto]")}>
-                    <span className="block min-w-0 overflow-hidden text-ellipsis text-ink-2" aria-current="page">
+                  <li className={cn(crumbItem, 'min-w-0 flex-[0_1_auto]')}>
+                    <span
+                      className="block min-w-0 overflow-hidden text-ellipsis text-ink-2"
+                      aria-current="page"
+                    >
                       Public launch
                     </span>
                   </li>
@@ -862,7 +1055,9 @@ export function PageHeader() {
                 aria-label="Public launch, back to top"
                 onClick={backToTop}
                 initial={false}
-                animate={condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }}
+                animate={
+                  condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }
+                }
                 transition={swap(condensed)}
               >
                 <span className="min-w-0 overflow-hidden text-base/[inherit] font-medium text-ellipsis whitespace-nowrap">
@@ -883,18 +1078,23 @@ export function PageHeader() {
             <div className="flex items-center justify-end">
               <motion.div
                 className={cn(
-                  "flex flex-none [clip-path:inset(-8px_0_-8px_-8px)]",
-                  !layout.measured && "@max-[719px]/page-header:w-0! @max-[719px]/page-header:opacity-0!",
+                  'flex flex-none [clip-path:inset(-8px_0_-8px_-8px)]',
+                  !layout.measured &&
+                    '@max-[719px]/page-header:w-0! @max-[719px]/page-header:opacity-0!',
                 )}
                 inert={layout.collapsed}
                 initial={false}
-                animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }}
+                animate={
+                  layout.collapsed ? { width: 0, opacity: 0 } : { width: 'auto', opacity: 1 }
+                }
                 transition={
                   layout.animate && !reduce
                     ? {
                         width: motionTokens.spring.smooth,
                         opacity: {
-                          duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard,
+                          duration: layout.collapsed
+                            ? motionTokens.duration.fast
+                            : motionTokens.duration.standard,
                           ease: [...motionTokens.ease.standard],
                           delay: layout.collapsed ? 0.04 : 0.08,
                         },
@@ -917,11 +1117,11 @@ export function PageHeader() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    loading={sharing === "sending"}
+                    loading={sharing === 'sending'}
                     disabled={archived}
                     onClick={shareUpdate}
                   >
-                    {sharing === "sent" ? (
+                    {sharing === 'sent' ? (
                       <>
                         <Check {...icon} /> Shared
                       </>
@@ -952,7 +1152,7 @@ export function PageHeader() {
           <motion.div
             className="overflow-clip"
             initial={false}
-            animate={{ height: condensed ? 0 : "auto" }}
+            animate={{ height: condensed ? 0 : 'auto' }}
             transition={reduce ? still : motionTokens.spring.smooth}
           >
             <div className="grid justify-items-start gap-2.5 px-0 pt-[18px] pb-5 @max-[559px]/page-header:pt-4">
@@ -960,7 +1160,9 @@ export function PageHeader() {
                 className="flex origin-top-left flex-wrap items-center gap-x-3.5 gap-y-2"
                 initial={false}
                 animate={
-                  condensed ? { opacity: 0, y: -10, scale: 0.62, filter: blur(motionTokens.blur.subtle) } : shown
+                  condensed
+                    ? { opacity: 0, y: -10, scale: 0.62, filter: blur(motionTokens.blur.subtle) }
+                    : shown
                 }
                 transition={swap(!condensed)}
               >
@@ -982,9 +1184,9 @@ export function PageHeader() {
                 animate={condensed ? { opacity: 0, y: -6 } : { opacity: 1, y: 0 }}
                 transition={swap(!condensed)}
               >
-                <p className="m-0 max-w-[60ch] text-ink-2 text-pretty">
-                  Taking the app from beta invites to a public launch: legal pages, the pricing page and launch notes,
-                  with a go/no-go on 12 Nov.
+                <p className="m-0 max-w-[60ch] text-pretty text-ink-2">
+                  Taking the app from beta invites to a public launch: legal pages, the pricing page
+                  and launch notes, with a go/no-go on 12 Nov.
                 </p>
                 <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-xs/[inherit] text-ink-3">
                   <AvatarGroup members={members} max={4} size="sm" label="Project members" />
@@ -1005,17 +1207,17 @@ export function PageHeader() {
               <motion.div
                 ref={tabList}
                 layoutScroll
-                className="relative -mx-(--pad) mt-0.5 mb-0 flex gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] [scrollbar-width:none] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] @max-[559px]/page-header:[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] [&::-webkit-scrollbar]:hidden"
+                className="relative -mx-(--pad) mt-0.5 mb-0 flex [scrollbar-width:none] gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
               >
                 {sections.map((item) => {
                   const count =
-                    item.value === "issues"
+                    item.value === 'issues'
                       ? issues.length
-                      : item.value === "updates"
+                      : item.value === 'updates'
                         ? updates.length
-                        : item.value === "files"
+                        : item.value === 'files'
                           ? files.length
-                          : null;
+                          : null
                   return (
                     <TabsPrimitive.Trigger
                       key={item.value}
@@ -1025,7 +1227,7 @@ export function PageHeader() {
                       <span className="relative">{item.label}</span>
                       {/* The shared counter renders at display size by default; here it takes the tab's type. */}
                       {count !== null && (
-                        <span className="relative text-ink-3 tabular-nums group-data-[state=active]/tab:text-ink-2 [&>span]:[color:inherit] [&>span]:[font-family:inherit] [&>span]:[font-size:inherit] [&>span]:[font-weight:inherit] [&>span]:[letter-spacing:inherit] [&>span]:[line-height:inherit]">
+                        <span className="relative text-ink-3 tabular-nums group-data-[state=active]/tab:text-ink-2 [&>span]:[font-family:inherit] [&>span]:[font-size:inherit] [&>span]:[line-height:inherit] [&>span]:[font-weight:inherit] [&>span]:[letter-spacing:inherit] [&>span]:[color:inherit]">
                           <AnimatedCounter value={count} />
                         </span>
                       )}
@@ -1039,7 +1241,7 @@ export function PageHeader() {
                         />
                       )}
                     </TabsPrimitive.Trigger>
-                  );
+                  )
                 })}
               </motion.div>
             </TabsPrimitive.List>
@@ -1048,7 +1250,7 @@ export function PageHeader() {
 
         <div
           ref={scroller}
-          className="relative min-h-0 flex-auto overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-[84px] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] @max-[559px]/page-header:[--pad:18px]"
+          className="relative min-h-0 flex-auto [scrollbar-width:thin] [scrollbar-color:var(--line-strong)_transparent] overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-[84px] @max-[559px]/page-header:[--pad:18px]"
           onScroll={onScroll}
         >
           <AnimatePresence initial={false} mode="popLayout" custom={view.direction}>
@@ -1062,8 +1264,8 @@ export function PageHeader() {
                 animate="center"
                 exit="exit"
               >
-                {view.section === "overview" && <OverviewPanel done={done} open={issues.length} />}
-                {view.section === "issues" && (
+                {view.section === 'overview' && <OverviewPanel done={done} open={issues.length} />}
+                {view.section === 'issues' && (
                   <IssuesPanel
                     issues={issues}
                     closing={closing}
@@ -1071,13 +1273,13 @@ export function PageHeader() {
                     onComplete={completeIssue}
                     onReset={resetIssues}
                     register={(key, node) => {
-                      if (node) toggles.current.set(key, node);
-                      else toggles.current.delete(key);
+                      if (node) toggles.current.set(key, node)
+                      else toggles.current.delete(key)
                     }}
                   />
                 )}
-                {view.section === "updates" && <UpdatesPanel updates={updates} reduce={reduce} />}
-                {view.section === "files" && <FilesPanel />}
+                {view.section === 'updates' && <UpdatesPanel updates={updates} reduce={reduce} />}
+                {view.section === 'files' && <FilesPanel />}
               </motion.div>
             </TabsPrimitive.Content>
           </AnimatePresence>
@@ -1092,31 +1294,46 @@ export function PageHeader() {
               <motion.div
                 key={notice.key}
                 className={cn(
-                  "inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-[9px] text-sm/[inherit] text-ink shadow-floating [&>svg]:flex-none [&>svg]:text-ink-2",
-                  notice.tone === "success" && "[&>svg]:text-green",
-                  notice.tone === "error" && "[&>svg]:text-red",
+                  'inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-[9px] text-sm/[inherit] text-ink shadow-floating [&>svg]:flex-none [&>svg]:text-ink-2',
+                  notice.tone === 'success' && '[&>svg]:text-green',
+                  notice.tone === 'error' && '[&>svg]:text-red',
                 )}
                 data-tone={notice.tone}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }}
+                initial={
+                  reduce
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }
+                }
                 animate={{ opacity: 1, y: 0, filter: blur(0) }}
                 exit={
                   reduce
                     ? { opacity: 0, transition: still }
-                    : { opacity: 0, y: 8, filter: blur(motionTokens.blur.subtle), transition: quick }
+                    : {
+                        opacity: 0,
+                        y: 8,
+                        filter: blur(motionTokens.blur.subtle),
+                        transition: quick,
+                      }
                 }
                 transition={
                   reduce
                     ? { duration: motionTokens.duration.instant }
                     : {
                         ...motionTokens.spring.snappy,
-                        opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
-                        filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
+                        opacity: {
+                          duration: motionTokens.duration.fast,
+                          ease: [...motionTokens.ease.standard],
+                        },
+                        filter: {
+                          duration: motionTokens.duration.fast,
+                          ease: [...motionTokens.ease.standard],
+                        },
                       }
                 }
               >
-                {notice.tone === "success" ? (
+                {notice.tone === 'success' ? (
                   <Check {...icon} />
-                ) : notice.tone === "error" ? (
+                ) : notice.tone === 'error' ? (
                   <CircleAlert {...icon} />
                 ) : null}
                 <span>{notice.text}</span>
@@ -1129,7 +1346,7 @@ export function PageHeader() {
         </p>
       </section>
     </TabsPrimitive.Root>
-  );
+  )
 }
 
-export default PageHeader;
+export default PageHeader

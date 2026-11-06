@@ -11,22 +11,22 @@ A streamed assistant answer in which words resolve one by one, an inline source 
 ## Usage
 
 ```js
-const { StreamingText } = window.Iris;
+const { StreamingText } = window.Iris
 
-const words = (s) => s.split(" ").map((text) => ({ text }));
+const words = (s) => s.split(' ').map((text) => ({ text }))
 
 h(StreamingText, {
   loop: false,
   content: [
-    ...words("Six sources cover the ECB story, and five agree on the rate path."),
-    { text: "", cite: true },
-    ...words("One quotes an older inflation figure."),
+    ...words('Six sources cover the ECB story, and five agree on the rate path.'),
+    { text: '', cite: true },
+    ...words('One quotes an older inflation figure.'),
   ],
-  sources: [{ name: "Wire", domain: "wire.example", href: "/sources/wire", image: "/icons/wire.svg" }],
-  followUps: ["Which source disagrees on inflation"],
-  labels: { sources: "6 sources" },
+  sources: [{ name: 'Wire', domain: 'wire.example', href: '/sources/wire', image: '/icons/wire.svg' }],
+  followUps: ['Which source disagrees on inflation'],
+  labels: { sources: '6 sources' },
   onFollowUp: (text) => ask(text),
-});
+})
 ```
 
 ## Props

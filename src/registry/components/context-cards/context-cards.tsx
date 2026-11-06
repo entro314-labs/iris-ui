@@ -1,49 +1,49 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
 /* ─────────────────────────────────────────────────────────
  * CONTEXT CARDS
  * Retrieved chunks enter once, then remain available.
  * ───────────────────────────────────────────────────────── */
 
-export type ContextChunk = {
-  title: string;
-  chars: string;
-  body: string;
-  source: string;
-  badge: string;
-  tone: string;
-};
+export interface ContextChunk {
+  title: string
+  chars: string
+  body: string
+  source: string
+  badge: string
+  tone: string
+}
 
-export type ContextCardsLabels = {
-  header: string;
-  count: string;
-};
+export interface ContextCardsLabels {
+  header: string
+  count: string
+}
 
 const DEFAULT_LABELS: ContextCardsLabels = {
-  header: "All chunks",
-  count: "32",
-};
+  header: 'All chunks',
+  count: '32',
+}
 
 const CHUNKS: ContextChunk[] = [
   {
-    title: "FairRent scoring rule",
-    chars: "290 characters",
-    body: "Score = 50 − 50·log2(price ratio), so a rent at the market price scores 50. Grade A starts at 85.",
-    source: "FairRent API guide.pdf",
-    badge: "PDF",
-    tone: "bg-red",
+    title: 'FairRent scoring rule',
+    chars: '290 characters',
+    body: 'Score = 50 − 50·log2(price ratio), so a rent at the market price scores 50. Grade A starts at 85.',
+    source: 'FairRent API guide.pdf',
+    badge: 'PDF',
+    tone: 'bg-red',
   },
   {
-    title: "Dataset catalog row",
-    chars: "1,250 characters",
-    body: "Mortgage lending volume: ECB, million EUR, monthly, grade A, 27 countries. Building permits: Eurostat, quarterly.",
-    source: "Dataset catalog.csv",
-    badge: "CSV",
-    tone: "bg-green",
+    title: 'Dataset catalog row',
+    chars: '1,250 characters',
+    body: 'Mortgage lending volume: ECB, million EUR, monthly, grade A, 27 countries. Building permits: Eurostat, quarterly.',
+    source: 'Dataset catalog.csv',
+    badge: 'CSV',
+    tone: 'bg-green',
   },
-];
+]
 
 export default function ContextCards({
   chunks = CHUNKS,
@@ -51,24 +51,27 @@ export default function ContextCards({
   className,
 }: {
   /** Accepted for gallery/registry parity; ContextCards has no visual variants. */
-  variant?: string;
-  chunks?: ContextChunk[];
-  labels?: Partial<ContextCardsLabels>;
-  className?: string;
+  variant?: string
+  chunks?: ContextChunk[]
+  labels?: Partial<ContextCardsLabels>
+  className?: string
 } = {}) {
-  const [chipsShown, setChipsShown] = useState(false);
-  const copy = { ...DEFAULT_LABELS, ...labels };
+  const [chipsShown, setChipsShown] = useState(false)
+  const copy = { ...DEFAULT_LABELS, ...labels }
 
   useEffect(() => {
-    const chips = setTimeout(() => setChipsShown(true), 700);
-    return () => clearTimeout(chips);
-  }, []);
+    const chips = setTimeout(() => setChipsShown(true), 700)
+    return () => clearTimeout(chips)
+  }, [])
 
   return (
-    <div className={`flex w-full max-w-95 flex-col gap-2${className ? ` ${className}` : ""}`}>
-      <div className="flex items-center gap-2 px-0.5" style={{ animation: "fade-in 400ms ease-out both" }}>
+    <div className={`flex w-full max-w-95 flex-col gap-2${className ? ` ${className}` : ''}`}>
+      <div
+        className="flex items-center gap-2 px-0.5"
+        style={{ animation: 'fade-in 400ms ease-out both' }}
+      >
         <span className="text-[13px] font-semibold text-ink">{copy.header}</span>
-        <span className="inline-flex h-5 items-center rounded-chip bg-inset px-1.5 text-[11.5px] font-medium text-ink-2 shadow-hairline tabular-nums">
+        <span className="inline-flex h-5 items-center rounded-chip bg-inset px-1.5 text-[11.5px] font-medium text-ink-2 tabular-nums shadow-hairline">
           {copy.count}
         </span>
       </div>
@@ -96,18 +99,18 @@ export default function ContextCards({
               </svg>
               <span className="truncate">{chunk.title}</span>
             </span>
-            <span className="ml-auto shrink-0 text-[12px] text-ink-3 tabular-nums">{chunk.chars}</span>
+            <span className="ml-auto shrink-0 text-[12px] text-ink-3 tabular-nums">
+              {chunk.chars}
+            </span>
           </div>
           <p className="px-3 pt-2 pb-1 text-[12.5px] leading-relaxed text-ink-2">{chunk.body}</p>
           <div className="px-3 pb-3">
             <span
-              className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2
-                text-[12px] font-medium text-ink-2 shadow-btn
-                transition-[opacity,transform,background-color] duration-300 hover:bg-hover"
+              className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-[12px] font-medium text-ink-2 shadow-btn transition-[opacity,transform,background-color] duration-300 hover:bg-hover"
               style={{
                 opacity: chipsShown ? 1 : 0,
-                transform: chipsShown ? "scale(1)" : "scale(0.95)",
-                transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+                transform: chipsShown ? 'scale(1)' : 'scale(0.95)',
+                transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
                 transitionDelay: `${i * 80}ms`,
               }}
             >
@@ -134,5 +137,5 @@ export default function ContextCards({
         </div>
       ))}
     </div>
-  );
+  )
 }

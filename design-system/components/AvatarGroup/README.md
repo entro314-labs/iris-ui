@@ -11,19 +11,19 @@ An overlapping stack of avatars that shows a team or set of contributors in a sm
 ## Usage
 
 ```js
-const { AvatarGroup } = window.Iris;
+const { AvatarGroup } = window.Iris
 
 h(AvatarGroup, {
-  label: "North ridge team",
+  label: 'North ridge team',
   max: 4,
   members: [
-    { name: "Katerina Vlachou", status: "online" },
-    { name: "Stelios Antoniou" },
-    { name: "Nefeli Kontou", src: "/people/nefeli.jpg" },
-    { name: "Tomasz Wrona" },
-    { name: "claude-code@agent", agent: true },
+    { name: 'Katerina Vlachou', status: 'online' },
+    { name: 'Stelios Antoniou' },
+    { name: 'Nefeli Kontou', src: '/people/nefeli.jpg' },
+    { name: 'Tomasz Wrona' },
+    { name: 'claude-code@agent', agent: true },
   ],
-});
+})
 ```
 
 ## Props

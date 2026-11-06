@@ -11,15 +11,15 @@ A metrics section: the period, a ruled row of headline numbers each with its cha
 ## Usage
 
 ```js
-const { MetricsSection } = window.Iris;
+const { MetricsSection } = window.Iris
 
 h(MetricsSection, {
-  title: "Insights",
-  range: { start: "8 Oct", end: "21 Oct" },
-  metrics: [{ key: "visitors", label: "Visitors", value: "6,985", change: 12.4 }],
+  title: 'Insights',
+  range: { start: '8 Oct', end: '21 Oct' },
+  metrics: [{ key: 'visitors', label: 'Visitors', value: '6,985', change: 12.4 }],
   data: days, // LineChart data
-  series: [{ key: "visitors", label: "Visitors" }],
-});
+  series: [{ key: 'visitors', label: 'Visitors' }],
+})
 ```
 
 ## Props

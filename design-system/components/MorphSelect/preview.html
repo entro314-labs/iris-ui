@@ -51,104 +51,114 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       function av(initials) {
-        return h("span", { className: "ax-av" }, initials);
+        return h('span', { className: 'ax-av' }, initials)
       }
       function dot(tone) {
-        return h("span", { className: "ax-dot", style: { background: "var(--" + tone + ")" } });
+        return h('span', { className: 'ax-dot', style: { background: 'var(--' + tone + ')' } })
       }
       var PEOPLE = [
-        { value: "katerina", label: "Katerina Vlachou", meta: "Available", icon: av("KV") },
-        { value: "stelios", label: "Stelios Antoniou", meta: "Deep focus", icon: av("SA") },
-        { value: "nefeli", label: "Nefeli Kontou", meta: "Thinking", icon: av("NK") },
-        { value: "tomasz", label: "Tomasz Wrona", meta: "Available", icon: av("TW") },
-        { value: "clara", label: "Clara Weiss", meta: "Away", icon: av("CW"), disabled: true },
-      ];
+        { value: 'katerina', label: 'Katerina Vlachou', meta: 'Available', icon: av('KV') },
+        { value: 'stelios', label: 'Stelios Antoniou', meta: 'Deep focus', icon: av('SA') },
+        { value: 'nefeli', label: 'Nefeli Kontou', meta: 'Thinking', icon: av('NK') },
+        { value: 'tomasz', label: 'Tomasz Wrona', meta: 'Available', icon: av('TW') },
+        { value: 'clara', label: 'Clara Weiss', meta: 'Away', icon: av('CW'), disabled: true },
+      ]
       var ZONES = [
         {
-          label: "Europe",
+          label: 'Europe',
           options: [
-            { value: "london", label: "London", meta: "UTC+0" },
-            { value: "zurich", label: "Zurich", meta: "UTC+1", keywords: "switzerland" },
-            { value: "helsinki", label: "Helsinki", meta: "UTC+2" },
+            { value: 'london', label: 'London', meta: 'UTC+0' },
+            { value: 'zurich', label: 'Zurich', meta: 'UTC+1', keywords: 'switzerland' },
+            { value: 'helsinki', label: 'Helsinki', meta: 'UTC+2' },
           ],
         },
         {
-          label: "Americas",
+          label: 'Americas',
           options: [
-            { value: "nyc", label: "New York", meta: "UTC-5" },
-            { value: "chicago", label: "Chicago", meta: "UTC-6" },
-            { value: "la", label: "Los Angeles", meta: "UTC-8" },
+            { value: 'nyc', label: 'New York', meta: 'UTC-5' },
+            { value: 'chicago', label: 'Chicago', meta: 'UTC-6' },
+            { value: 'la', label: 'Los Angeles', meta: 'UTC-8' },
           ],
         },
         {
-          label: "Asia Pacific",
+          label: 'Asia Pacific',
           options: [
-            { value: "singapore", label: "Singapore", meta: "UTC+8" },
-            { value: "tokyo", label: "Tokyo", meta: "UTC+9" },
-            { value: "sydney", label: "Sydney", meta: "UTC+10" },
+            { value: 'singapore', label: 'Singapore', meta: 'UTC+8' },
+            { value: 'tokyo', label: 'Tokyo', meta: 'UTC+9' },
+            { value: 'sydney', label: 'Sydney', meta: 'UTC+10' },
           ],
         },
-      ];
+      ]
       var PRIORITY = [
-        { value: "urgent", label: "Urgent", icon: dot("red") },
-        { value: "high", label: "High", icon: dot("orange") },
-        { value: "normal", label: "Normal", icon: dot("accent") },
-        { value: "low", label: "Low", icon: dot("ink-3") },
-      ];
+        { value: 'urgent', label: 'Urgent', icon: dot('red') },
+        { value: 'high', label: 'High', icon: dot('orange') },
+        { value: 'normal', label: 'Normal', icon: dot('accent') },
+        { value: 'low', label: 'Low', icon: dot('ink-3') },
+      ]
       function Demo() {
-        var ref = useRef(null);
-        var a = useState("stelios"),
+        var ref = useRef(null)
+        var a = useState('stelios'),
           who = a[0],
-          setWho = a[1];
-        var b = useState("zurich"),
+          setWho = a[1]
+        var b = useState('zurich'),
           zone = b[0],
-          setZone = b[1];
+          setZone = b[1]
         useEffect(function () {
           var id = setTimeout(function () {
-            var t = ref.current && ref.current.querySelector('button[role="combobox"]');
-            if (t) t.click();
-          }, 150);
+            var t = ref.current && ref.current.querySelector('button[role="combobox"]')
+            if (t) t.click()
+          }, 150)
           return function () {
-            clearTimeout(id);
-          };
-        }, []);
+            clearTimeout(id)
+          }
+        }, [])
         return h(
           React.Fragment,
           null,
           group(
-            "Open, with avatars and a disabled option",
+            'Open, with avatars and a disabled option',
             h(
-              "div",
+              'div',
               { ref: ref },
-              h(A.MorphSelect, { label: "Assignee", items: PEOPLE, value: who, onValueChange: setWho }),
+              h(A.MorphSelect, {
+                label: 'Assignee',
+                items: PEOPLE,
+                value: who,
+                onValueChange: setWho,
+              }),
             ),
           ),
           group(
-            "Grouped, searchable above eight options",
-            h(A.MorphSelect, { label: "Time zone", items: ZONES, value: zone, onValueChange: setZone }),
+            'Grouped, searchable above eight options',
+            h(A.MorphSelect, {
+              label: 'Time zone',
+              items: ZONES,
+              value: zone,
+              onValueChange: setZone,
+            }),
           ),
           group(
-            "Empty and disabled",
+            'Empty and disabled',
             h(
-              "div",
-              { style: { display: "flex", flexDirection: "column", gap: 16 } },
-              h(A.MorphSelect, { label: "Priority", items: PRIORITY, placeholder: "Set priority" }),
+              'div',
+              { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+              h(A.MorphSelect, { label: 'Priority', items: PRIORITY, placeholder: 'Set priority' }),
               h(A.MorphSelect, {
-                label: "Team",
-                items: [{ value: "north-ridge", label: "North ridge team" }],
-                defaultValue: "north-ridge",
+                label: 'Team',
+                items: [{ value: 'north-ridge', label: 'North ridge team' }],
+                defaultValue: 'north-ridge',
                 disabled: true,
               }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

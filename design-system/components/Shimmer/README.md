@@ -11,11 +11,11 @@ A shimmering label: a soft gradient sweeps across inline text to signal that the
 ## Usage
 
 ```jsx
-const { Shimmer } = window.Iris;
+const { Shimmer } = window.Iris
 
-<div className="status-row">
+;<div className="status-row">
   <Shimmer>Searching the notdocs workspace</Shimmer>
-</div>;
+</div>
 ```
 
 ## Props

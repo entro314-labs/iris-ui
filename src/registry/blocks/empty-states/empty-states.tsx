@@ -1,19 +1,22 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
-import { Button } from "@/registry/components/button/button";
-import { FRAMES, KINDS, VIEW, shapePath } from "./empty-states-art";
-import type { Frame, Phase, SceneId } from "./empty-states-art";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+
+import { FRAMES, KINDS, VIEW, shapePath } from './empty-states-art'
+import type { Frame, Phase, SceneId } from './empty-states-art'
 
 /**
- * One product illustration for four empty states. The tabs pick a state; every shape in the drawing travels to its new
- * position, size, radius, rotation and color on a spring, outlines morph point by point, and line accents draw in a beat later.
- * Each primary action does something local and visible: filters clear into results, a retry reconnects after a short wait,
- * a mail check redraws the check, and a lost page is found where it moved. Nothing here talks to a server.
+ * One product illustration for four empty states. The tabs pick a state; every shape in the drawing
+ * travels to its new position, size, radius, rotation and color on a spring, outlines morph point
+ * by point, and line accents draw in a beat later. Each primary action does something local and
+ * visible: filters clear into results, a retry reconnects after a short wait, a mail check redraws
+ * the check, and a lost page is found where it moved. Nothing here talks to a server.
  */
 
 /*
@@ -21,112 +24,133 @@ import type { Frame, Phase, SceneId } from "./empty-states-art";
  * ghost layer) and cross over on CSS transitions while the geometry springs. Lines and marks only ever take a stroke.
  */
 const shapeBase =
-  "fill-none stroke-none stroke-[1.5px] [vector-effect:non-scaling-stroke] [stroke-linecap:round] [stroke-linejoin:round] [transition:fill_var(--duration-considered)_var(--ease-standard),stroke_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none";
+  'fill-none stroke-none stroke-[1.5px] [vector-effect:non-scaling-stroke] [stroke-linecap:round] [stroke-linejoin:round] [transition:fill_var(--duration-considered)_var(--ease-standard),stroke_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none'
 const strokeTones =
-  "data-[tone=outline]:stroke-ink data-[tone=tuck]:stroke-line-strong data-[tone=slot]:stroke-line-strong data-[tone=query]:stroke-transparent data-[tone=bar]:stroke-transparent data-[tone=back]:stroke-ink-3 data-[tone=shade]:stroke-ink data-[tone=dot]:stroke-transparent data-[tone=ink]:stroke-ink data-[tone=muted]:stroke-ink-3 data-[tone=subtle]:stroke-line-strong data-[tone=accent]:stroke-ink data-[tone=success]:stroke-green data-[tone=warning]:stroke-orange";
+  'data-[tone=outline]:stroke-ink data-[tone=tuck]:stroke-line-strong data-[tone=slot]:stroke-line-strong data-[tone=query]:stroke-transparent data-[tone=bar]:stroke-transparent data-[tone=back]:stroke-ink-3 data-[tone=shade]:stroke-ink data-[tone=dot]:stroke-transparent data-[tone=ink]:stroke-ink data-[tone=muted]:stroke-ink-3 data-[tone=subtle]:stroke-line-strong data-[tone=accent]:stroke-ink data-[tone=success]:stroke-green data-[tone=warning]:stroke-orange'
 const fillTones =
-  "data-[tone=outline]:fill-surface data-[tone=tuck]:fill-surface data-[tone=slot]:fill-surface data-[tone=query]:fill-ink-3 data-[tone=bar]:fill-line-strong data-[tone=back]:fill-surface data-[tone=shade]:fill-hover data-[tone=dot]:fill-ink data-[tone=ink]:fill-surface data-[tone=muted]:fill-surface data-[tone=subtle]:fill-surface data-[tone=accent]:fill-surface data-[tone=success]:fill-surface data-[tone=warning]:fill-surface";
-const shapeClass = (kind: string) => cn(shapeBase, strokeTones, kind !== "stroke" && kind !== "mark" && fillTones);
+  'data-[tone=outline]:fill-surface data-[tone=tuck]:fill-surface data-[tone=slot]:fill-surface data-[tone=query]:fill-ink-3 data-[tone=bar]:fill-line-strong data-[tone=back]:fill-surface data-[tone=shade]:fill-hover data-[tone=dot]:fill-ink data-[tone=ink]:fill-surface data-[tone=muted]:fill-surface data-[tone=subtle]:fill-surface data-[tone=accent]:fill-surface data-[tone=success]:fill-surface data-[tone=warning]:fill-surface'
+const shapeClass = (kind: string) =>
+  cn(shapeBase, strokeTones, kind !== 'stroke' && kind !== 'mark' && fillTones)
 
-type View = { scene: SceneId; phase: Phase; from: Phase };
-type Copy = { title: string; line: string; action: string };
+interface View {
+  scene: SceneId
+  phase: Phase
+  from: Phase
+}
+interface Copy {
+  title: string
+  line: string
+  action: string
+}
 
-const SCENES: { id: SceneId; tab: string }[] = [
-  { id: "search", tab: "No results" },
-  { id: "offline", tab: "Offline" },
-  { id: "inbox", tab: "Caught up" },
-  { id: "map", tab: "Not found" },
-];
+const SCENES: Array<{ id: SceneId; tab: string }> = [
+  { id: 'search', tab: 'No results' },
+  { id: 'offline', tab: 'Offline' },
+  { id: 'inbox', tab: 'Caught up' },
+  { id: 'map', tab: 'Not found' },
+]
 
-/** Each scene borrows a product: Moria file search, Meltemi's Outbox, Entropost's inbox zero and a moved notdocs page. */
+/**
+ * Each scene borrows a product: Moria file search, Meltemi's Outbox, Entropost's inbox zero and a
+ * moved notdocs page.
+ */
 const COPY: Record<SceneId, { idle: Copy; done: Copy; loading: string; wait: number }> = {
   search: {
     idle: {
-      title: "No results for “lease”",
-      line: "Two filters are on: kind is image and the location is Downloads.",
-      action: "Clear filters",
+      title: 'No results for “lease”',
+      line: 'Two filters are on: kind is image and the location is Downloads.',
+      action: 'Clear filters',
     },
     done: {
-      title: "4 results for “lease”",
-      line: "Filters cleared. Showing matches from every location and kind.",
-      action: "Restore filters",
+      title: '4 results for “lease”',
+      line: 'Filters cleared. Showing matches from every location and kind.',
+      action: 'Restore filters',
     },
-    loading: "",
+    loading: '',
     wait: 0,
   },
   offline: {
     idle: {
-      title: "You are offline",
-      line: "Replies wait in your Outbox and send when the connection returns.",
-      action: "Try again",
+      title: 'You are offline',
+      line: 'Replies wait in your Outbox and send when the connection returns.',
+      action: 'Try again',
     },
     done: {
-      title: "Back online",
-      line: "Three replies left the Outbox for your work account just now.",
-      action: "Go offline",
+      title: 'Back online',
+      line: 'Three replies left the Outbox for your work account just now.',
+      action: 'Go offline',
     },
-    loading: "Reaching your mail accounts…",
+    loading: 'Reaching your mail accounts…',
     wait: 1400,
   },
   inbox: {
     idle: {
-      title: "Inbox zero",
-      line: "Every letter has its next step. New letters land on the stage first.",
-      action: "Check for mail",
+      title: 'Inbox zero',
+      line: 'Every letter has its next step. New letters land on the stage first.',
+      action: 'Check for mail',
     },
     done: {
-      title: "Still inbox zero",
-      line: "Checked 3 accounts just now. Nothing new since 08:30 this morning.",
-      action: "Check again",
+      title: 'Still inbox zero',
+      line: 'Checked 3 accounts just now. Nothing new since 08:30 this morning.',
+      action: 'Check again',
     },
-    loading: "Checking 3 accounts…",
+    loading: 'Checking 3 accounts…',
     wait: 1100,
   },
   map: {
     idle: {
-      title: "Page not found",
-      line: "The link to /docs/pricing-notes is broken, or the page has moved.",
-      action: "Find the page",
+      title: 'Page not found',
+      line: 'The link to /docs/pricing-notes is broken, or the page has moved.',
+      action: 'Find the page',
     },
     done: {
-      title: "Found it in decisions",
-      line: "Seat-based pricing moved to docs/decisions/seat-based-pricing.md.",
-      action: "Show broken link",
+      title: 'Found it in decisions',
+      line: 'Seat-based pricing moved to docs/decisions/seat-based-pricing.md.',
+      action: 'Show broken link',
     },
-    loading: "Searching the project for Seat-based pricing…",
+    loading: 'Searching the project for Seat-based pricing…',
     wait: 1200,
   },
-};
+}
 
-/** Shapes lead, details trail: back tiles, body, front tiles, then lines and the mark. Totals stay under 0.4s. */
-const DELAY = [0.05, 0.03, 0, 0.04, 0.07, 0.1, 0.06, 0.09, 0.11, 0.14];
-const NUDGE = [0.03, 0.015, 0, 0.02, 0.035, 0.05, 0.02, 0.04, 0.05, 0.07];
-const DRIFT = 2.5;
+/**
+ * Shapes lead, details trail: back tiles, body, front tiles, then lines and the mark. Totals stay
+ * under 0.4s.
+ */
+const DELAY = [0.05, 0.03, 0, 0.04, 0.07, 0.1, 0.06, 0.09, 0.11, 0.14]
+const NUDGE = [0.03, 0.015, 0, 0.02, 0.035, 0.05, 0.02, 0.04, 0.05, 0.07]
+const DRIFT = 2.5
 
-const first = FRAMES.search.idle;
-const INITIAL = first.prims.map((p, i) => ({ ...shapePath(KINDS[i], p.geo, p.fx[1], 0, 0), o: String(p.fx[0]) }));
+const first = FRAMES.search.idle
+const INITIAL = first.prims.map((p, i) => ({
+  ...shapePath(KINDS[i], p.geo, p.fx[1], 0, 0),
+  o: String(p.fx[0]),
+}))
 
-const enter = [...motionTokens.ease.enter] as [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
+const enter = [...motionTokens.ease.enter] as [number, number, number, number]
+const standard = [...motionTokens.ease.standard] as [number, number, number, number]
 
-/** Motion's visualDuration and bounce, turned into stiffness and damping for the vector springs below. */
+/**
+ * Motion's visualDuration and bounce, turned into stiffness and damping for the vector springs
+ * below.
+ */
 function springOf({ visualDuration, bounce }: { visualDuration: number; bounce: number }) {
-  const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { k: root * root, c: 2 * Math.min(1, Math.max(0.05, 1 - bounce)) * root };
+  const root = (2 * Math.PI) / (visualDuration * 1.2)
+  return { k: root * root, c: 2 * Math.min(1, Math.max(0.05, 1 - bounce)) * root }
 }
 const MORPH = springOf(motionTokens.spring.morph),
   SMOOTH = springOf(motionTokens.spring.smooth),
-  SWAY = { k: 90, c: 19 };
+  SWAY = { k: 90, c: 19 }
 
-type Channel = {
-  pos: Float64Array;
-  vel: Float64Array;
-  target: Float64Array;
-  queue: { at: number; values: number[] }[];
-  k: number;
-  c: number;
-  still: boolean;
-};
+interface Channel {
+  pos: Float64Array
+  vel: Float64Array
+  target: Float64Array
+  queue: Array<{ at: number; values: number[] }>
+  k: number
+  c: number
+  still: boolean
+}
 const channel = (values: number[], spring: { k: number; c: number }): Channel => ({
   pos: Float64Array.from(values),
   vel: new Float64Array(values.length),
@@ -134,99 +158,107 @@ const channel = (values: number[], spring: { k: number; c: number }): Channel =>
   queue: [],
   ...spring,
   still: true,
-});
+})
 
-/** Integrates one spring vector. A new target keeps the current velocity, so shapes retarget mid-flight without a hitch. */
+/**
+ * Integrates one spring vector. A new target keeps the current velocity, so shapes retarget
+ * mid-flight without a hitch.
+ */
 function advance(ch: Channel, now: number, dt: number) {
   while (ch.queue.length && ch.queue[0].at <= now) {
-    const next = ch.queue.shift();
+    const next = ch.queue.shift()
     if (next) {
-      ch.target.set(next.values);
-      ch.still = false;
+      ch.target.set(next.values)
+      ch.still = false
     }
   }
   if (!ch.still) {
     const steps = Math.max(1, Math.ceil(dt * 240)),
       h = dt / steps,
-      { pos, vel, target, k, c } = ch;
+      { pos, vel, target, k, c } = ch
     for (let s = 0; s < steps; s++)
       for (let i = 0; i < pos.length; i++) {
-        vel[i] += (-k * (pos[i] - target[i]) - c * vel[i]) * h;
-        pos[i] += vel[i] * h;
+        vel[i] += (-k * (pos[i] - target[i]) - c * vel[i]) * h
+        pos[i] += vel[i] * h
       }
-    let settled = true;
+    let settled = true
     for (let i = 0; i < pos.length; i++)
       if (Math.abs(pos[i] - target[i]) > 0.004 || Math.abs(vel[i]) > 0.02) {
-        settled = false;
-        break;
+        settled = false
+        break
       }
     if (settled) {
-      pos.set(target);
-      vel.fill(0);
-      ch.still = true;
+      pos.set(target)
+      vel.fill(0)
+      ch.still = true
     }
   }
-  return !ch.still || ch.queue.length > 0;
+  return !ch.still || ch.queue.length > 0
 }
 
-type Nodes = { paths: SVGPathElement[]; ghosts: SVGPathElement[]; main: SVGGElement; ghost: SVGGElement };
+interface Nodes {
+  paths: SVGPathElement[]
+  ghosts: SVGPathElement[]
+  main: SVGGElement
+  ghost: SVGGElement
+}
 
 /** One animation frame loop drives every shape through refs. It sleeps once everything has settled. */
 function createEngine(nodes: Nodes, start: Frame) {
-  const geo = start.prims.map((p) => channel(p.geo, MORPH));
-  const fx = start.prims.map((p) => channel(p.fx, SMOOTH));
-  const sway = channel([0, 0], SWAY);
-  const written = INITIAL.map((item) => ({ d: item.d, o: item.o, dash: item.dash }));
+  const geo = start.prims.map((p) => channel(p.geo, MORPH))
+  const fx = start.prims.map((p) => channel(p.fx, SMOOTH))
+  const sway = channel([0, 0], SWAY)
+  const written = INITIAL.map((item) => ({ d: item.d, o: item.o, dash: item.dash }))
   let frame = start,
     raf = 0,
     last = 0,
-    parallax = false;
+    parallax = false
 
   const paint = () => {
     const ox = sway.pos[0] * DRIFT,
-      oy = sway.pos[1] * DRIFT;
+      oy = sway.pos[1] * DRIFT
     nodes.paths.forEach((node, i) => {
       const g = geo[i].pos,
         f = fx[i].pos,
-        w = written[i];
-      const { d, dash } = shapePath(KINDS[i], g, f[1], ox, oy);
-      const o = String(Math.round(Math.min(1, Math.max(0, f[0])) * 1000) / 1000);
+        w = written[i]
+      const { d, dash } = shapePath(KINDS[i], g, f[1], ox, oy)
+      const o = String(Math.round(Math.min(1, Math.max(0, f[0])) * 1000) / 1000)
       if (d !== w.d) {
-        node.setAttribute("d", d);
-        w.d = d;
+        node.setAttribute('d', d)
+        w.d = d
       }
       if (o !== w.o) {
-        node.setAttribute("opacity", o);
-        w.o = o;
+        node.setAttribute('opacity', o)
+        w.o = o
       }
       if (dash !== w.dash) {
-        node.setAttribute("stroke-dasharray", dash);
-        w.dash = dash;
+        node.setAttribute('stroke-dasharray', dash)
+        w.dash = dash
       }
-    });
-  };
+    })
+  }
   const tick = (time: number) => {
-    raf = 0;
+    raf = 0
     const now = time / 1000,
-      dt = last ? Math.min(0.034, Math.max(0, now - last)) : 1 / 60;
-    last = now;
-    let busy = advance(sway, now, dt);
-    for (let i = 0; i < geo.length; i++) busy = advance(geo[i], now, dt) || busy;
-    for (let i = 0; i < fx.length; i++) busy = advance(fx[i], now, dt) || busy;
-    paint();
-    if (busy) raf = requestAnimationFrame(tick);
-    else last = 0;
-  };
+      dt = last ? Math.min(0.034, Math.max(0, now - last)) : 1 / 60
+    last = now
+    let busy = advance(sway, now, dt)
+    for (let i = 0; i < geo.length; i++) busy = advance(geo[i], now, dt) || busy
+    for (let i = 0; i < fx.length; i++) busy = advance(fx[i], now, dt) || busy
+    paint()
+    if (busy) raf = requestAnimationFrame(tick)
+    else last = 0
+  }
   const kick = () => {
-    if (!raf) raf = requestAnimationFrame(tick);
-  };
+    if (!raf) raf = requestAnimationFrame(tick)
+  }
 
   const pointer = (x: number, y: number) => {
-    sway.queue = [];
-    sway.target.set(parallax ? [x, y] : [0, 0]);
-    sway.still = false;
-    kick();
-  };
+    sway.queue = []
+    sway.target.set(parallax ? [x, y] : [0, 0])
+    sway.still = false
+    kick()
+  }
 
   return {
     pointer,
@@ -234,191 +266,206 @@ function createEngine(nodes: Nodes, start: Frame) {
       if (reduced) {
         // Crossfade without travel: freeze the old drawing in a ghost layer, snap to the new one, and fade between them.
         nodes.paths.forEach((node, i) => {
-          const ghost = nodes.ghosts[i];
-          ghost.setAttribute("d", node.getAttribute("d") ?? "");
-          ghost.setAttribute("opacity", node.getAttribute("opacity") ?? "1");
-          ghost.setAttribute("stroke-dasharray", node.getAttribute("stroke-dasharray") ?? "none");
-          ghost.dataset.tone = frame.prims[i].tone;
-        });
+          const ghost = nodes.ghosts[i]
+          ghost.setAttribute('d', node.getAttribute('d') ?? '')
+          ghost.setAttribute('opacity', node.getAttribute('opacity') ?? '1')
+          ghost.setAttribute('stroke-dasharray', node.getAttribute('stroke-dasharray') ?? 'none')
+          ghost.dataset.tone = frame.prims[i].tone
+        })
         next.prims.forEach((p, i) => {
           for (const [ch, values] of [
             [geo[i], p.geo],
             [fx[i], p.fx],
           ] as const) {
-            ch.queue = [];
-            ch.target.set(values);
-            ch.pos.set(values);
-            ch.vel.fill(0);
-            ch.still = true;
+            ch.queue = []
+            ch.target.set(values)
+            ch.pos.set(values)
+            ch.vel.fill(0)
+            ch.still = true
           }
-        });
-        frame = next;
-        paint();
-        animate(nodes.ghost, { opacity: [1, 0] }, { duration: motionTokens.duration.standard, ease: standard });
-        animate(nodes.main, { opacity: [0, 1] }, { duration: motionTokens.duration.standard, ease: standard });
-        return;
+        })
+        frame = next
+        paint()
+        animate(
+          nodes.ghost,
+          { opacity: [1, 0] },
+          { duration: motionTokens.duration.standard, ease: standard },
+        )
+        animate(
+          nodes.main,
+          { opacity: [0, 1] },
+          { duration: motionTokens.duration.standard, ease: standard },
+        )
+        return
       }
       const now = performance.now() / 1000,
-        delays = sceneChanged ? DELAY : NUDGE;
+        delays = sceneChanged ? DELAY : NUDGE
       next.prims.forEach((p, i) => {
         const delay = delays[i],
-          f = fx[i];
-        geo[i].queue = [{ at: now + delay, values: p.geo }];
+          f = fx[i]
+        geo[i].queue = [{ at: now + delay, values: p.geo }]
         if (sceneChanged && p.redraw)
           f.queue = [
             { at: now, values: [p.fx[0], 0] },
             { at: now + delay + 0.18, values: p.fx },
-          ];
-        else f.queue = [{ at: now + delay + (p.fx[1] > f.target[1] + 0.01 ? 0.12 : 0), values: p.fx }];
-      });
-      frame = next;
-      kick();
+          ]
+        else
+          f.queue = [{ at: now + delay + (p.fx[1] > f.target[1] + 0.01 ? 0.12 : 0), values: p.fx }]
+      })
+      frame = next
+      kick()
     },
     setParallax(on: boolean) {
-      parallax = on;
-      if (!on) pointer(0, 0);
+      parallax = on
+      if (!on) pointer(0, 0)
     },
     destroy() {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
+      if (raf) cancelAnimationFrame(raf)
+      raf = 0
     },
-  };
+  }
 }
 
 export function EmptyStates() {
-  const uid = useId();
-  const reduced = useReducedMotion() ?? false;
-  const [view, setView] = useState<View>({ scene: "search", phase: "idle", from: "idle" });
-  const [announcement, setAnnouncement] = useState("");
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const paths = useRef<(SVGPathElement | null)[]>([]);
-  const ghosts = useRef<(SVGPathElement | null)[]>([]);
-  const mainLayer = useRef<SVGGElement>(null);
-  const ghostLayer = useRef<SVGGElement>(null);
-  const engine = useRef<ReturnType<typeof createEngine> | null>(null);
-  const shown = useRef({ scene: view.scene, phase: view.phase });
-  const pending = useRef({ timer: 0 });
-  const copyInner = useRef<HTMLDivElement>(null);
-  const copyHeight = useMotionValue<number | "auto">("auto");
-  const armedUntil = useRef(0);
+  const uid = useId()
+  const reduced = useReducedMotion() ?? false
+  const [view, setView] = useState<View>({ scene: 'search', phase: 'idle', from: 'idle' })
+  const [announcement, setAnnouncement] = useState('')
+  const tabs = useRef<Array<HTMLButtonElement | null>>([])
+  const paths = useRef<Array<SVGPathElement | null>>([])
+  const ghosts = useRef<Array<SVGPathElement | null>>([])
+  const mainLayer = useRef<SVGGElement>(null)
+  const ghostLayer = useRef<SVGGElement>(null)
+  const engine = useRef<ReturnType<typeof createEngine> | null>(null)
+  const shown = useRef({ scene: view.scene, phase: view.phase })
+  const pending = useRef({ timer: 0 })
+  const copyInner = useRef<HTMLDivElement>(null)
+  const copyHeight = useMotionValue<number | 'auto'>('auto')
+  const armedUntil = useRef(0)
 
-  const frame = FRAMES[view.scene][view.phase];
-  const text = COPY[view.scene];
+  const frame = FRAMES[view.scene][view.phase]
+  const text = COPY[view.scene]
   const copy: Copy =
-    view.phase === "loading"
-      ? { ...text[view.from === "done" ? "done" : "idle"], line: text.loading }
-      : text[view.phase === "done" ? "done" : "idle"];
-  const copyKey = `${copy.title}|${copy.line}`;
+    view.phase === 'loading'
+      ? { ...text[view.from === 'done' ? 'done' : 'idle'], line: text.loading }
+      : text[view.phase === 'done' ? 'done' : 'idle']
+  const copyKey = `${copy.title}|${copy.line}`
 
   useEffect(() => {
     const main = mainLayer.current,
-      ghost = ghostLayer.current;
+      ghost = ghostLayer.current
     const nodes = paths.current.filter(Boolean) as SVGPathElement[],
-      ghostNodes = ghosts.current.filter(Boolean) as SVGPathElement[];
-    if (!main || !ghost || nodes.length !== KINDS.length || ghostNodes.length !== KINDS.length) return;
-    const instance = createEngine({ paths: nodes, ghosts: ghostNodes, main, ghost }, first);
-    engine.current = instance;
-    const bag = pending.current;
+      ghostNodes = ghosts.current.filter(Boolean) as SVGPathElement[]
+    if (!main || !ghost || nodes.length !== KINDS.length || ghostNodes.length !== KINDS.length)
+      return
+    const instance = createEngine({ paths: nodes, ghosts: ghostNodes, main, ghost }, first)
+    engine.current = instance
+    const bag = pending.current
     return () => {
-      instance.destroy();
-      engine.current = null;
-      window.clearTimeout(bag.timer);
-    };
-  }, []);
+      instance.destroy()
+      engine.current = null
+      window.clearTimeout(bag.timer)
+    }
+  }, [])
 
   useEffect(() => {
-    const fine = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    engine.current?.setParallax(fine && !reduced);
-  }, [reduced]);
+    const fine = window?.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches
+    engine.current?.setParallax(fine && !reduced)
+  }, [reduced])
 
   useEffect(() => {
-    const prev = shown.current;
-    if (prev.scene === view.scene && prev.phase === view.phase) return;
-    shown.current = { scene: view.scene, phase: view.phase };
-    engine.current?.go(FRAMES[view.scene][view.phase], prev.scene !== view.scene, reduced);
-  }, [view.scene, view.phase, reduced]);
+    const prev = shown.current
+    if (prev.scene === view.scene && prev.phase === view.phase) return
+    shown.current = { scene: view.scene, phase: view.phase }
+    engine.current?.go(FRAMES[view.scene][view.phase], prev.scene !== view.scene, reduced)
+  }, [view.scene, view.phase, reduced])
 
   // The copy block springs to the height of the incoming text, so the action never jumps.
   useLayoutEffect(() => {
-    armedUntil.current = performance.now() + 700;
-  }, [copyKey]);
+    armedUntil.current = performance.now() + 700
+  }, [copyKey])
   useEffect(() => {
-    const node = copyInner.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let measured = false;
+    const node = copyInner.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    let measured = false
     const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const next = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      if (!entry) return
+      const next = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height
       if (!measured || reduced || performance.now() > armedUntil.current) {
-        measured = true;
-        copyHeight.jump(next);
-        return;
+        measured = true
+        copyHeight.jump(next)
+        return
       }
-      animate(copyHeight, next, motionTokens.spring.smooth);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [reduced, copyHeight]);
+      animate(copyHeight, next, motionTokens.spring.smooth)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [reduced, copyHeight])
 
   function choose(scene: SceneId) {
-    if (scene === view.scene) return;
-    window.clearTimeout(pending.current.timer);
-    setView({ scene, phase: "idle", from: "idle" });
-    setAnnouncement("");
+    if (scene === view.scene) return
+    window.clearTimeout(pending.current.timer)
+    setView({ scene, phase: 'idle', from: 'idle' })
+    setAnnouncement('')
   }
 
   function act() {
-    const { scene, phase } = view;
-    if (phase === "loading") return;
-    const entry = COPY[scene];
-    if (scene === "search" || (phase === "done" && scene !== "inbox")) {
-      const next: Phase = phase === "idle" ? "done" : "idle";
-      setView({ scene, phase: next, from: phase });
+    const { scene, phase } = view
+    if (phase === 'loading') return
+    const entry = COPY[scene]
+    if (scene === 'search' || (phase === 'done' && scene !== 'inbox')) {
+      const next: Phase = phase === 'idle' ? 'done' : 'idle'
+      setView({ scene, phase: next, from: phase })
       setAnnouncement(
-        `${entry[next === "done" ? "done" : "idle"].title}. ${entry[next === "done" ? "done" : "idle"].line}`,
-      );
-      return;
+        `${entry[next === 'done' ? 'done' : 'idle'].title}. ${entry[next === 'done' ? 'done' : 'idle'].line}`,
+      )
+      return
     }
-    setView({ scene, phase: "loading", from: phase });
-    setAnnouncement(entry.loading);
-    window.clearTimeout(pending.current.timer);
+    setView({ scene, phase: 'loading', from: phase })
+    setAnnouncement(entry.loading)
+    window.clearTimeout(pending.current.timer)
     pending.current.timer = window.setTimeout(() => {
       setView((current) =>
-        current.scene === scene && current.phase === "loading" ? { scene, phase: "done", from: "loading" } : current,
-      );
-      setAnnouncement(`${entry.done.title}. ${entry.done.line}`);
-    }, entry.wait);
+        current.scene === scene && current.phase === 'loading'
+          ? { scene, phase: 'done', from: 'loading' }
+          : current,
+      )
+      setAnnouncement(`${entry.done.title}. ${entry.done.line}`)
+    }, entry.wait)
   }
 
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
-    const index = SCENES.findIndex((item) => item.id === view.scene);
+    const index = SCENES.findIndex((item) => item.id === view.scene)
     const next =
-      event.key === "ArrowRight"
+      event.key === 'ArrowRight'
         ? (index + 1) % SCENES.length
-        : event.key === "ArrowLeft"
+        : event.key === 'ArrowLeft'
           ? (index + SCENES.length - 1) % SCENES.length
-          : event.key === "Home"
+          : event.key === 'Home'
             ? 0
-            : event.key === "End"
+            : event.key === 'End'
               ? SCENES.length - 1
-              : -1;
-    if (next < 0) return;
-    event.preventDefault();
-    choose(SCENES[next].id);
-    tabs.current[next]?.focus();
+              : -1
+    if (next < 0) return
+    event.preventDefault()
+    choose(SCENES[next].id)
+    tabs.current[next]?.focus()
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
+    if (event.pointerType !== 'mouse') return
+    const rect = event.currentTarget.getBoundingClientRect()
     engine.current?.pointer(
       ((event.clientX - rect.left) / rect.width - 0.5) * 2,
       ((event.clientY - rect.top) / rect.height - 0.5) * 2,
-    );
+    )
   }
 
   const rise = reduced
-    ? { initial: { opacity: 0 }, exit: { opacity: 0, transition: { duration: motionTokens.duration.exit } } }
+    ? {
+        initial: { opacity: 0 },
+        exit: { opacity: 0, transition: { duration: motionTokens.duration.exit } },
+      }
     : {
         initial: { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.soft}px)` },
         exit: {
@@ -427,29 +474,32 @@ export function EmptyStates() {
           filter: `blur(${motionTokens.blur.soft}px)`,
           transition: { duration: motionTokens.duration.exit, ease: standard },
         },
-      };
-  const shownText = { opacity: 1, y: 0, filter: "blur(0px)" };
+      }
+  const shownText = { opacity: 1, y: 0, filter: 'blur(0px)' }
   const textIn = (delay: number) => ({
     duration: reduced ? motionTokens.duration.standard : motionTokens.duration.considered,
     ease: enter,
     delay: reduced ? 0 : delay,
-  });
+  })
 
   return (
-    <section className="@container w-full font-body tracking-body text-ink" aria-label="Empty states">
+    <section
+      className="@container w-full font-body tracking-body text-ink"
+      aria-label="Empty states"
+    >
       <div className="flex flex-col items-center gap-[clamp(20px,4cqi,32px)] rounded-[20px] border border-line bg-surface px-[clamp(16px,4cqi,40px)] py-[clamp(16px,5cqi,48px)]">
         <div
-          className="isolate grid w-[min(100%,460px)] grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-button border border-line bg-hover p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="isolate grid w-[min(100%,460px)] [scrollbar-width:none] grid-cols-[repeat(4,minmax(max-content,1fr))] gap-0.5 overflow-x-auto rounded-button border border-line bg-hover p-[3px] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Empty state"
         >
           {SCENES.map((item, index) => {
-            const selected = item.id === view.scene;
+            const selected = item.id === view.scene
             return (
               <button
                 key={item.id}
                 ref={(node) => {
-                  tabs.current[index] = node;
+                  tabs.current[index] = node
                 }}
                 id={`${uid}-tab-${item.id}`}
                 type="button"
@@ -457,7 +507,7 @@ export function EmptyStates() {
                 aria-selected={selected}
                 aria-controls={`${uid}-panel`}
                 tabIndex={selected ? 0 : -1}
-                className="relative min-h-[30px] cursor-pointer rounded-button px-[clamp(8px,2.6cqi,14px)] text-sm leading-body font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink aria-selected:text-ink motion-reduce:transition-none @max-[420px]:px-1.5 @max-[420px]:text-xs"
+                className="relative min-h-[30px] cursor-pointer rounded-button px-[clamp(8px,2.6cqi,14px)] text-sm leading-body font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink aria-selected:text-ink motion-reduce:transition-none @max-[420px]:px-1.5 @max-[420px]:text-xs"
                 onClick={() => choose(item.id)}
                 onKeyDown={onTabKey}
               >
@@ -470,7 +520,7 @@ export function EmptyStates() {
                 ) : null}
                 <span className="relative">{item.tab}</span>
               </button>
-            );
+            )
           })}
         </div>
 
@@ -496,7 +546,7 @@ export function EmptyStates() {
                   <path
                     key={i}
                     ref={(node) => {
-                      ghosts.current[i] = node;
+                      ghosts.current[i] = node
                     }}
                     className={shapeClass(kind)}
                     data-kind={kind}
@@ -509,7 +559,7 @@ export function EmptyStates() {
                   <path
                     key={i}
                     ref={(node) => {
-                      paths.current[i] = node;
+                      paths.current[i] = node
                     }}
                     className={shapeClass(KINDS[i])}
                     data-kind={KINDS[i]}
@@ -541,7 +591,7 @@ export function EmptyStates() {
                     </motion.span>
                   </AnimatePresence>
                 </h2>
-                <p className="relative mx-auto my-0 max-w-[40ch] text-sm leading-body text-ink-2 text-pretty">
+                <p className="relative mx-auto my-0 max-w-[40ch] text-sm leading-body text-pretty text-ink-2">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={copy.line}
@@ -557,7 +607,7 @@ export function EmptyStates() {
                 </p>
               </div>
             </motion.div>
-            <Button size="sm" onClick={act} loading={view.phase === "loading"}>
+            <Button size="sm" onClick={act} loading={view.phase === 'loading'}>
               {copy.action}
             </Button>
           </div>
@@ -567,7 +617,7 @@ export function EmptyStates() {
         </div>
       </div>
     </section>
-  );
+  )
 }
 
-export default EmptyStates;
+export default EmptyStates

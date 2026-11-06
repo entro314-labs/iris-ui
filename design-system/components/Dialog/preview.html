@@ -37,37 +37,44 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
-        var s = useState(""),
+        var s = useState(''),
           name = s[0],
-          setName = s[1];
+          setName = s[1]
         return h(
           React.Fragment,
           null,
           h(
             A.Dialog,
             { defaultOpen: true },
-            h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Delete project")),
+            h(
+              A.DialogTrigger,
+              { asChild: true },
+              h(A.Button, { variant: 'secondary' }, 'Delete project'),
+            ),
             h(
               A.DialogContent,
-              { title: "Delete project “blog”?", description: "Deleting removes the project and its database cell." },
+              {
+                title: 'Delete project “blog”?',
+                description: 'Deleting removes the project and its database cell.',
+              },
               h(
-                "div",
-                { className: "ax-body" },
+                'div',
+                { className: 'ax-body' },
                 h(A.Input, {
-                  label: "Type the project name to confirm",
-                  placeholder: "blog",
+                  label: 'Type the project name to confirm',
+                  placeholder: 'blog',
                   value: name,
                   onChange: function (e) {
-                    setName(e.target.value);
+                    setName(e.target.value)
                   },
                 }),
                 h(
-                  "div",
-                  { className: "ax-actions" },
-                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
-                  h(A.Button, { variant: "danger", disabled: name !== "blog" }, "Delete project"),
+                  'div',
+                  { className: 'ax-actions' },
+                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
+                  h(A.Button, { variant: 'danger', disabled: name !== 'blog' }, 'Delete project'),
                 ),
               ),
             ),
@@ -75,27 +82,31 @@
           h(
             A.Dialog,
             null,
-            h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Edit listing (lg)")),
+            h(
+              A.DialogTrigger,
+              { asChild: true },
+              h(A.Button, { variant: 'secondary' }, 'Edit listing (lg)'),
+            ),
             h(
               A.DialogContent,
-              { size: "lg", title: "Edit listing", description: "Bright double room in Pangrati" },
+              { size: 'lg', title: 'Edit listing', description: 'Bright double room in Pangrati' },
               h(
-                "div",
-                { className: "ax-body" },
-                h(A.Input, { label: "Title", defaultValue: "Bright double room in Pangrati" }),
-                h(A.Input, { label: "Rent per month", defaultValue: "€420" }),
+                'div',
+                { className: 'ax-body' },
+                h(A.Input, { label: 'Title', defaultValue: 'Bright double room in Pangrati' }),
+                h(A.Input, { label: 'Rent per month', defaultValue: '€420' }),
                 h(
-                  "div",
-                  { className: "ax-actions" },
-                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
-                  h(A.Button, null, "Save listing"),
+                  'div',
+                  { className: 'ax-actions' },
+                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
+                  h(A.Button, null, 'Save listing'),
                 ),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

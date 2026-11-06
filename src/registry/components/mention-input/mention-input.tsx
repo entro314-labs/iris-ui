@@ -1,144 +1,173 @@
-"use client";
+'use client'
 
-import { forwardRef, useCallback, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, UIEvent } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
-import { Hash } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { Hash } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { Transition } from 'motion/react'
+import {
+  forwardRef,
+  useCallback,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, UIEvent } from 'react'
 
-export type MentionKind = "person" | "channel";
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+
+export type MentionKind = 'person' | 'channel'
 
 export interface MentionPerson {
-  id: string;
-  name: string;
+  id: string
+  name: string
   /** One short line under the name, such as a job title. */
-  role?: string;
+  role?: string
   /** Portrait URL. Initials show when it is missing. */
-  avatar?: string;
+  avatar?: string
 }
 
 export interface MentionChannel {
-  id: string;
-  name: string;
-  description?: string;
-  members?: number;
+  id: string
+  name: string
+  description?: string
+  members?: number
 }
 
-/** A mention inside `text`. `start` and `end` are character offsets; the text between them is `@label` or `#label`. */
+/**
+ * A mention inside `text`. `start` and `end` are character offsets; the text between them is
+ * `@label` or `#label`.
+ */
 export interface Mention {
-  kind: MentionKind;
-  id: string;
-  label: string;
-  start: number;
-  end: number;
+  kind: MentionKind
+  id: string
+  label: string
+  start: number
+  end: number
 }
 
 export interface MentionValue {
-  text: string;
-  mentions: Mention[];
+  text: string
+  mentions: Mention[]
 }
 
 export interface MentionInputHandle {
-  focus: () => void;
+  focus: () => void
   /** Inserts text at the caret, as if typed. */
-  insert: (text: string) => void;
+  insert: (text: string) => void
   /** Types a trigger at the caret so the suggestions open, adding a space first when needed. */
-  openSuggestions: (kind: MentionKind) => void;
-  clear: () => void;
-  textarea: HTMLTextAreaElement | null;
+  openSuggestions: (kind: MentionKind) => void
+  clear: () => void
+  textarea: HTMLTextAreaElement | null
 }
 
 export interface MentionInputProps {
-  value?: MentionValue;
-  defaultValue?: MentionValue;
-  onChange?: (value: MentionValue) => void;
+  value?: MentionValue
+  defaultValue?: MentionValue
+  onChange?: (value: MentionValue) => void
   /** People offered after `@`. Leave it out to turn person mentions off. */
-  people?: MentionPerson[];
+  people?: MentionPerson[]
   /** Channels offered after `#`. Leave it out to turn channel mentions off. */
-  channels?: MentionChannel[];
+  channels?: MentionChannel[]
   /** Called when a suggestion becomes a mention. */
-  onMentionAdd?: (mention: Mention) => void;
+  onMentionAdd?: (mention: Mention) => void
   /** With `submitOnEnter`, Enter submits and Shift+Enter adds a line. */
-  onSubmit?: (value: MentionValue) => void;
-  submitOnEnter?: boolean;
-  placeholder?: string;
-  minRows?: number;
+  onSubmit?: (value: MentionValue) => void
+  submitOnEnter?: boolean
+  placeholder?: string
+  minRows?: number
   /** The field grows to this many rows, then scrolls. */
-  maxRows?: number;
+  maxRows?: number
   /** Where suggestions open. `auto` flips above when there is no room below. */
-  placement?: "auto" | "top" | "bottom";
-  maxSuggestions?: number;
-  disabled?: boolean;
-  name?: string;
-  id?: string;
-  "aria-label"?: string;
-  "aria-describedby"?: string;
-  className?: string;
+  placement?: 'auto' | 'top' | 'bottom'
+  maxSuggestions?: number
+  disabled?: boolean
+  name?: string
+  id?: string
+  'aria-label'?: string
+  'aria-describedby'?: string
+  className?: string
 }
 
-type Suggestion = { kind: "person"; item: MentionPerson } | { kind: "channel"; item: MentionChannel };
-type Trigger = { kind: MentionKind; start: number; query: string };
+type Suggestion =
+  | { kind: 'person'; item: MentionPerson }
+  | { kind: 'channel'; item: MentionChannel }
+interface Trigger {
+  kind: MentionKind
+  start: number
+  query: string
+}
 
-const EMPTY: MentionValue = { text: "", mentions: [] };
-const SYMBOL: Record<MentionKind, string> = { person: "@", channel: "#" };
-const POPOVER_WIDTH = 272;
-const { spring, duration, ease } = motionTokens;
-const enter = [...ease.enter] as [number, number, number, number];
-const standard = [...ease.standard] as [number, number, number, number];
+const EMPTY: MentionValue = { text: '', mentions: [] }
+const SYMBOL: Record<MentionKind, string> = { person: '@', channel: '#' }
+const POPOVER_WIDTH = 272
+const { spring, duration, ease } = motionTokens
+const enter = [...ease.enter] as [number, number, number, number]
+const standard = [...ease.standard] as [number, number, number, number]
 const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
-};
+  const root = (2 * Math.PI) / (visualDuration * 1.2)
+  return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
+}
 const GLIDE = physical(0.3, 0),
-  GROW = physical(spring.smooth.visualDuration, 0);
-/** First placements. A jump made in the commit that mounts its element never reaches the DOM; an instant animation lands on the first frame. */
-const INSTANT: Transition = { duration: 0 };
+  GROW = physical(spring.smooth.visualDuration, 0)
+/**
+ * First placements. A jump made in the commit that mounts its element never reaches the DOM; an
+ * instant animation lands on the first frame.
+ */
+const INSTANT: Transition = { duration: 0 }
 
 /* The mirror and the textarea share every metric so tokens sit exactly under their characters. */
 const textMetrics =
-  "m-0 box-border w-full border-0 px-3.5 py-[11px] text-base leading-6 tracking-body [overflow-wrap:break-word] whitespace-pre-wrap [tab-size:4] [word-break:break-word]";
-const optionMeta = "truncate text-(length:--text-xs) text-ink-3";
+  'm-0 box-border w-full border-0 px-3.5 py-[11px] text-base leading-6 tracking-body [overflow-wrap:break-word] whitespace-pre-wrap [tab-size:4] [word-break:break-word]'
+const optionMeta = 'truncate text-(length:--text-xs) text-ink-3'
 
-export const mentionText = (kind: MentionKind, label: string) => `${SYMBOL[kind]}${label}`;
+export const mentionText = (kind: MentionKind, label: string) => `${SYMBOL[kind]}${label}`
 
 /** Turns a value into storage friendly text, `<@id>` for people and `<#id>` for channels by default. */
 export function serializeMentions(
   value: MentionValue,
   format: (mention: Mention) => string = (mention) => `<${SYMBOL[mention.kind]}${mention.id}>`,
 ) {
-  let out = "",
-    at = 0;
+  let out = '',
+    at = 0
   for (const mention of [...value.mentions].toSorted((a, b) => a.start - b.start)) {
-    out += value.text.slice(at, mention.start) + format(mention);
-    at = mention.end;
+    out += value.text.slice(at, mention.start) + format(mention)
+    at = mention.end
   }
-  return out + value.text.slice(at);
+  return out + value.text.slice(at)
 }
 
-/** Moves mentions along with an edit and drops any the edit touched. `hint` is the caret before the edit, which settles repeated characters. */
+/**
+ * Moves mentions along with an edit and drops any the edit touched. `hint` is the caret before the
+ * edit, which settles repeated characters.
+ */
 function reconcile(previous: MentionValue, text: string, hint: number): Mention[] {
-  const a = previous.text;
-  let prefix = 0;
-  const maxPrefix = Math.min(a.length, text.length, Math.max(0, hint));
-  while (prefix < maxPrefix && a[prefix] === text[prefix]) prefix++;
-  let suffix = 0;
+  const a = previous.text
+  let prefix = 0
+  const maxPrefix = Math.min(a.length, text.length, Math.max(0, hint))
+  while (prefix < maxPrefix && a[prefix] === text[prefix]) prefix++
+  let suffix = 0
   while (
     suffix < a.length - prefix &&
     suffix < text.length - prefix &&
     a[a.length - 1 - suffix] === text[text.length - 1 - suffix]
   )
-    suffix++;
+    suffix++
   const oldEnd = a.length - suffix,
-    delta = text.length - a.length;
+    delta = text.length - a.length
   return previous.mentions
     .flatMap((mention) => {
-      if (mention.end <= prefix) return [mention];
-      if (mention.start >= oldEnd) return [{ ...mention, start: mention.start + delta, end: mention.end + delta }];
-      return [];
+      if (mention.end <= prefix) return [mention]
+      if (mention.start >= oldEnd)
+        return [{ ...mention, start: mention.start + delta, end: mention.end + delta }]
+      return []
     })
-    .filter((mention) => text.slice(mention.start, mention.end) === mentionText(mention.kind, mention.label));
+    .filter(
+      (mention) =>
+        text.slice(mention.start, mention.end) === mentionText(mention.kind, mention.label),
+    )
 }
 
 function findTrigger(
@@ -148,27 +177,27 @@ function findTrigger(
   kinds: Record<MentionKind, boolean>,
 ): Trigger | null {
   for (let index = caret - 1; index >= 0 && index >= caret - 48; index--) {
-    const char = text[index];
-    if (char === "\n") return null;
-    if (char !== "@" && char !== "#") continue;
-    const kind: MentionKind = char === "@" ? "person" : "channel";
-    if (!kinds[kind]) return null;
-    if (index > 0 && !/[\s([{"']/.test(text[index - 1])) return null;
-    if (mentions.some((mention) => index >= mention.start && index < mention.end)) return null;
-    const query = text.slice(index + 1, caret);
-    const shape = kind === "person" ? /^[^\s@#]*( [^\s@#]*)?$/ : /^[^\s@#]*$/;
-    return shape.test(query) ? { kind, start: index, query } : null;
+    const char = text[index]
+    if (char === '\n') return null
+    if (char !== '@' && char !== '#') continue
+    const kind: MentionKind = char === '@' ? 'person' : 'channel'
+    if (!kinds[kind]) return null
+    if (index > 0 && !/[\s([{"']/.test(text[index - 1])) return null
+    if (mentions.some((mention) => index >= mention.start && index < mention.end)) return null
+    const query = text.slice(index + 1, caret)
+    const shape = kind === 'person' ? /^[^\s@#]*( [^\s@#]*)?$/ : /^[^\s@#]*$/
+    return shape.test(query) ? { kind, start: index, query } : null
   }
-  return null;
+  return null
 }
 
 function rank(label: string, extra: string, query: string) {
-  const name = label.toLowerCase();
-  if (!query) return 1;
-  if (name.startsWith(query)) return 4;
-  if (name.split(/[\s\-_.]+/).some((word) => word.startsWith(query))) return 3;
-  if (name.includes(query)) return 2;
-  return extra.toLowerCase().includes(query) ? 1 : 0;
+  const name = label.toLowerCase()
+  if (!query) return 1
+  if (name.startsWith(query)) return 4
+  if (name.split(/[\s\-_.]+/).some((word) => word.startsWith(query))) return 3
+  if (name.includes(query)) return 2
+  return extra.toLowerCase().includes(query) ? 1 : 0
 }
 
 function initials(name: string) {
@@ -177,25 +206,26 @@ function initials(name: string) {
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
-    .join("");
+    .join('')
 }
 
 /** The matched part of a label reads in full contrast; the rest stays quiet. */
 function Highlight({ text, query }: { text: string; query: string }) {
-  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
-  if (at < 0) return <>{text}</>;
+  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1
+  if (at < 0) return <>{text}</>
   return (
     <>
       {text.slice(0, at)}
       <mark className="bg-transparent text-ink">{text.slice(at, at + query.length)}</mark>
       {text.slice(at + query.length)}
     </>
-  );
+  )
 }
 
 /**
- * A textarea with `@` people and `#` channel mentions. Mentions are atomic: the caret steps over them and one Backspace removes the whole token.
- * The value carries plain text plus a structured `mentions` array with offsets, ready to store or notify.
+ * A textarea with `@` people and `#` channel mentions. Mentions are atomic: the caret steps over
+ * them and one Backspace removes the whole token. The value carries plain text plus a structured
+ * `mentions` array with offsets, ready to store or notify.
  */
 export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(function MentionInput(
   {
@@ -210,72 +240,75 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
     placeholder,
     minRows = 1,
     maxRows = 8,
-    placement = "auto",
+    placement = 'auto',
     maxSuggestions = 6,
     disabled,
     name,
     id,
-    "aria-label": ariaLabel,
-    "aria-describedby": describedBy,
+    'aria-label': ariaLabel,
+    'aria-describedby': describedBy,
     className,
   },
   ref,
 ) {
-  const reduced = !!useReducedMotion();
-  const uid = useId();
-  const listId = `${uid}-list`;
-  const [inner, setInner] = useState<MentionValue>(defaultValue ?? EMPTY);
-  const value = valueProp ?? inner;
-  const live = useRef(value);
+  const reduced = !!useReducedMotion()
+  const uid = useId()
+  const listId = `${uid}-list`
+  const [inner, setInner] = useState<MentionValue>(defaultValue ?? EMPTY)
+  const value = valueProp ?? inner
+  const live = useRef(value)
   useLayoutEffect(() => {
-    live.current = value;
-  });
+    live.current = value
+  })
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const fieldRef = useRef<HTMLDivElement>(null);
-  const areaRef = useRef<HTMLTextAreaElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const lastCaret = useRef(0);
-  const pending = useRef<Mention | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const areaRef = useRef<HTMLTextAreaElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const lastCaret = useRef(0)
+  const pending = useRef<Mention | null>(null)
 
-  const [caret, setCaret] = useState<number | null>(null);
-  const [focused, setFocused] = useState(false);
-  const [dismissed, setDismissed] = useState<number | null>(null);
-  const [active, setActive] = useState(0);
+  const [caret, setCaret] = useState<number | null>(null)
+  const [focused, setFocused] = useState(false)
+  const [dismissed, setDismissed] = useState<number | null>(null)
+  const [active, setActive] = useState(0)
 
   const commit = useCallback(
     (next: MentionValue) => {
-      if (valueProp === undefined) setInner(next);
-      onChange?.(next);
+      if (valueProp === undefined) setInner(next)
+      onChange?.(next)
     },
     [onChange, valueProp],
-  );
+  )
 
-  const kinds = useMemo(() => ({ person: !!people?.length, channel: !!channels?.length }), [channels, people]);
+  const kinds = useMemo(
+    () => ({ person: !!people?.length, channel: !!channels?.length }),
+    [channels, people],
+  )
   const trigger = useMemo(
     () => (caret === null ? null : findTrigger(value.text, caret, value.mentions, kinds)),
     [caret, kinds, value.mentions, value.text],
-  );
+  )
 
   const suggestions = useMemo<Suggestion[]>(() => {
-    if (!trigger) return [];
-    const query = trigger.query.toLowerCase().trim();
-    const scored: { entry: Suggestion; score: number }[] =
-      trigger.kind === "person"
+    if (!trigger) return []
+    const query = trigger.query.toLowerCase().trim()
+    const scored: Array<{ entry: Suggestion; score: number }> =
+      trigger.kind === 'person'
         ? (people ?? []).map((item) => ({
-            entry: { kind: "person" as const, item },
-            score: rank(item.name, item.role ?? "", query),
+            entry: { kind: 'person' as const, item },
+            score: rank(item.name, item.role ?? '', query),
           }))
         : (channels ?? []).map((item) => ({
-            entry: { kind: "channel" as const, item },
-            score: rank(item.name, item.description ?? "", query),
-          }));
+            entry: { kind: 'channel' as const, item },
+            score: rank(item.name, item.description ?? '', query),
+          }))
     return scored
       .filter((entry) => entry.score > 0)
       .toSorted((a, b) => b.score - a.score)
       .slice(0, maxSuggestions)
-      .map((entry) => entry.entry);
-  }, [channels, maxSuggestions, people, trigger]);
+      .map((entry) => entry.entry)
+  }, [channels, maxSuggestions, people, trigger])
 
   // A sentence that simply continues after an unmatched name closes the list instead of showing an empty state.
   const open =
@@ -283,147 +316,164 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
     !disabled &&
     !!trigger &&
     trigger.start !== dismissed &&
-    (suggestions.length > 0 || !trigger.query.includes(" "));
-  const activeIndex = Math.min(active, Math.max(0, suggestions.length - 1));
-  const queryKey = trigger ? `${trigger.start}:${trigger.query}` : "";
-  const [lastQueryKey, setLastQueryKey] = useState(queryKey);
+    (suggestions.length > 0 || !trigger.query.includes(' '))
+  const activeIndex = Math.min(active, Math.max(0, suggestions.length - 1))
+  const queryKey = trigger ? `${trigger.start}:${trigger.query}` : ''
+  const [lastQueryKey, setLastQueryKey] = useState(queryKey)
   if (lastQueryKey !== queryKey) {
-    setLastQueryKey(queryKey);
-    setActive(0);
+    setLastQueryKey(queryKey)
+    setActive(0)
   }
-  if (dismissed !== null && trigger?.start !== dismissed) setDismissed(null);
+  if (dismissed !== null && trigger?.start !== dismissed) setDismissed(null)
 
   /* Selection: the caret never rests inside a token. Arrow keys hop over it; a click lands on the nearest edge. */
   const onSelect = () => {
-    const area = areaRef.current;
-    if (!area) return;
+    const area = areaRef.current
+    if (!area) return
     let start = area.selectionStart,
-      end = area.selectionEnd;
-    const collapsed = start === end;
+      end = area.selectionEnd
+    const collapsed = start === end
     for (const mention of live.current.mentions) {
       if (collapsed && start > mention.start && start < mention.end) {
-        const stepped = Math.abs(start - lastCaret.current) === 1;
-        const forward = start > lastCaret.current;
+        const stepped = Math.abs(start - lastCaret.current) === 1
+        const forward = start > lastCaret.current
         start = end = stepped
           ? forward
             ? mention.end
             : mention.start
           : start - mention.start < mention.end - start
             ? mention.start
-            : mention.end;
+            : mention.end
       } else if (!collapsed) {
-        if (start > mention.start && start < mention.end) start = mention.start;
-        if (end > mention.start && end < mention.end) end = mention.end;
+        if (start > mention.start && start < mention.end) start = mention.start
+        if (end > mention.start && end < mention.end) end = mention.end
       }
     }
     if (start !== area.selectionStart || end !== area.selectionEnd)
-      area.setSelectionRange(start, end, area.selectionDirection);
-    lastCaret.current = area.selectionStart;
-    setCaret(collapsed ? start : null);
-  };
+      area.setSelectionRange(start, end, area.selectionDirection)
+    lastCaret.current = area.selectionStart
+    setCaret(collapsed ? start : null)
+  }
 
   const onInput = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    const text = event.target.value;
-    const mentions = reconcile(live.current, text, lastCaret.current);
-    const added = pending.current;
-    pending.current = null;
+    const text = event.target.value
+    const mentions = reconcile(live.current, text, lastCaret.current)
+    const added = pending.current
+    pending.current = null
     if (added && text.slice(added.start, added.end) === mentionText(added.kind, added.label)) {
-      mentions.push(added);
-      mentions.sort((a, b) => a.start - b.start);
+      mentions.push(added)
+      mentions.sort((a, b) => a.start - b.start)
     }
-    const next = { text, mentions };
-    live.current = next;
-    commit(next);
-    if (added) onMentionAdd?.(added);
-    lastCaret.current = event.target.selectionStart;
-    setCaret(event.target.selectionStart === event.target.selectionEnd ? event.target.selectionStart : null);
-  };
+    const next = { text, mentions }
+    live.current = next
+    commit(next)
+    if (added) onMentionAdd?.(added)
+    lastCaret.current = event.target.selectionStart
+    setCaret(
+      event.target.selectionStart === event.target.selectionEnd
+        ? event.target.selectionStart
+        : null,
+    )
+  }
 
-  /** Types through the browser so the change joins the native undo stack; falls back to a direct edit. */
+  /**
+   * Types through the browser so the change joins the native undo stack; falls back to a direct
+   * edit.
+   */
   const typeText = useCallback(
     (text: string, from?: number, to?: number) => {
-      const area = areaRef.current;
-      if (!area) return;
-      area.focus({ preventScroll: true });
-      if (from !== undefined) area.setSelectionRange(from, to ?? from);
-      lastCaret.current = area.selectionStart;
-      const typed = typeof document.execCommand === "function" && document.execCommand("insertText", false, text);
-      if (typed) return;
+      const area = areaRef.current
+      if (!area) return
+      area.focus({ preventScroll: true })
+      if (from !== undefined) area.setSelectionRange(from, to ?? from)
+      lastCaret.current = area.selectionStart
+      const typed =
+        typeof document.execCommand === 'function' &&
+        document.execCommand('insertText', false, text)
+      if (typed) return
       const start = area.selectionStart,
         end = area.selectionEnd,
-        current = live.current;
-      const nextText = current.text.slice(0, start) + text + current.text.slice(end);
-      const mentions = reconcile(current, nextText, start);
-      const added = pending.current;
-      pending.current = null;
-      if (added) mentions.push(added);
-      mentions.sort((a, b) => a.start - b.start);
-      const next = { text: nextText, mentions };
-      live.current = next;
-      commit(next);
-      if (added) onMentionAdd?.(added);
+        current = live.current
+      const nextText = current.text.slice(0, start) + text + current.text.slice(end)
+      const mentions = reconcile(current, nextText, start)
+      const added = pending.current
+      pending.current = null
+      if (added) mentions.push(added)
+      mentions.sort((a, b) => a.start - b.start)
+      const next = { text: nextText, mentions }
+      live.current = next
+      commit(next)
+      if (added) onMentionAdd?.(added)
       requestAnimationFrame(() => {
-        area.setSelectionRange(start + text.length, start + text.length);
-        setCaret(start + text.length);
-      });
+        area.setSelectionRange(start + text.length, start + text.length)
+        setCaret(start + text.length)
+      })
     },
     [commit, onMentionAdd],
-  );
+  )
 
   const choose = (suggestion: Suggestion | undefined) => {
-    if (!suggestion || !trigger || caret === null) return;
-    const label = suggestion.item.name;
-    const token = mentionText(suggestion.kind, label);
+    if (!suggestion || !trigger || caret === null) return
+    const label = suggestion.item.name
+    const token = mentionText(suggestion.kind, label)
     pending.current = {
       kind: suggestion.kind,
       id: suggestion.item.id,
       label,
       start: trigger.start,
       end: trigger.start + token.length,
-    };
-    const after = value.text[caret];
-    typeText(after === undefined || !/\s/.test(after) ? `${token} ` : token, trigger.start, caret);
-  };
+    }
+    const after = value.text[caret]
+    typeText(after === undefined || !/\s/.test(after) ? `${token} ` : token, trigger.start, caret)
+  }
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
-    const area = event.currentTarget;
-    lastCaret.current = area.selectionStart;
+    const area = event.currentTarget
+    lastCaret.current = area.selectionStart
     if (open) {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
         if (suggestions.length)
-          setActive((activeIndex + (event.key === "ArrowDown" ? 1 : -1) + suggestions.length) % suggestions.length);
-        return;
+          setActive(
+            (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + suggestions.length) %
+              suggestions.length,
+          )
+        return
       }
-      if ((event.key === "Enter" || event.key === "Tab") && suggestions.length && !event.shiftKey) {
-        event.preventDefault();
-        choose(suggestions[activeIndex]);
-        return;
+      if ((event.key === 'Enter' || event.key === 'Tab') && suggestions.length && !event.shiftKey) {
+        event.preventDefault()
+        choose(suggestions[activeIndex])
+        return
       }
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        setDismissed(trigger?.start ?? null);
-        return;
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setDismissed(trigger?.start ?? null)
+        return
       }
     }
     const start = area.selectionStart,
-      end = area.selectionEnd;
-    if (start === end && !event.metaKey && (event.key === "Backspace" || event.key === "Delete")) {
+      end = area.selectionEnd
+    if (start === end && !event.metaKey && (event.key === 'Backspace' || event.key === 'Delete')) {
       // Select the whole token and let the native delete run, so one keystroke removes it and undo restores it.
       const hit = live.current.mentions.find((mention) =>
-        event.key === "Backspace"
+        event.key === 'Backspace'
           ? start > mention.start && start <= mention.end
           : start >= mention.start && start < mention.end,
-      );
-      if (hit) area.setSelectionRange(hit.start, hit.end);
-      return;
+      )
+      if (hit) area.setSelectionRange(hit.start, hit.end)
+      return
     }
-    if (event.key === "Enter" && submitOnEnter && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      if (live.current.text.trim()) onSubmit?.(live.current);
+    if (
+      event.key === 'Enter' &&
+      submitOnEnter &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault()
+      if (live.current.text.trim()) onSubmit?.(live.current)
     }
-  };
+  }
 
   useImperativeHandle(
     ref,
@@ -431,185 +481,203 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
       focus: () => areaRef.current?.focus(),
       insert: (text) => typeText(text),
       openSuggestions: (kind) => {
-        const area = areaRef.current;
-        if (!area) return;
-        const at = document.activeElement === area ? area.selectionStart : live.current.text.length;
-        const before = live.current.text[at - 1];
-        setDismissed(null);
+        const area = areaRef.current
+        if (!area) return
+        const at = document.activeElement === area ? area.selectionStart : live.current.text.length
+        const before = live.current.text[at - 1]
+        setDismissed(null)
         typeText(
-          `${before && !/\s/.test(before) ? " " : ""}${SYMBOL[kind]}`,
+          `${before && !/\s/.test(before) ? ' ' : ''}${SYMBOL[kind]}`,
           at,
           document.activeElement === area ? area.selectionEnd : at,
-        );
+        )
       },
       clear: () => {
-        commit(EMPTY);
-        live.current = EMPTY;
-        setCaret(0);
+        commit(EMPTY)
+        live.current = EMPTY
+        setCaret(0)
       },
       get textarea() {
-        return areaRef.current;
+        return areaRef.current
       },
     }),
     [commit, typeText],
-  );
+  )
 
   /* Autosize: the backdrop mirrors the text, so its height is the content height. The field springs to it within the row limits. */
-  const height = useMotionValue<number | "auto">("auto");
-  const [limits, setLimits] = useState({ min: 0, max: Infinity });
-  const measured = useRef(false);
+  const height = useMotionValue<number | 'auto'>('auto')
+  const [limits, setLimits] = useState({ min: 0, max: Infinity })
+  const measured = useRef(false)
   useLayoutEffect(() => {
-    const backdrop = backdropRef.current;
-    if (!backdrop) return;
-    const style = getComputedStyle(backdrop);
-    const line = parseFloat(style.lineHeight) || 24;
-    const pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    const next = { min: line * minRows + pad, max: line * Math.max(minRows, maxRows) + pad };
-    setLimits((current) => (current.min === next.min && current.max === next.max ? current : next));
-  }, [maxRows, minRows]);
+    const backdrop = backdropRef.current
+    if (!backdrop) return
+    const style = getComputedStyle(backdrop)
+    const line = Number.parseFloat(style.lineHeight) || 24
+    const pad = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom)
+    const next = { min: line * minRows + pad, max: line * Math.max(minRows, maxRows) + pad }
+    setLimits((current) => (current.min === next.min && current.max === next.max ? current : next))
+  }, [maxRows, minRows])
   useLayoutEffect(() => {
-    const backdrop = backdropRef.current;
-    if (!backdrop || !limits.min) return;
+    const backdrop = backdropRef.current
+    if (!backdrop || !limits.min) return
     const fit = () => {
-      const target = Math.min(limits.max, Math.max(limits.min, backdrop.offsetHeight));
-      const current = height.get();
-      if (!measured.current || reduced || typeof current !== "number") {
-        animate(height, target, INSTANT);
-        measured.current = true;
-        return;
+      const target = Math.min(limits.max, Math.max(limits.min, backdrop.offsetHeight))
+      const current = height.get()
+      if (!measured.current || reduced || typeof current !== 'number') {
+        animate(height, target, INSTANT)
+        measured.current = true
+        return
       }
-      if (Math.abs(current - target) > 0.5) animate(height, target, GROW);
-    };
-    fit();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(backdrop);
-    return () => observer.disconnect();
-  }, [height, limits, reduced]);
+      if (Math.abs(current - target) > 0.5) animate(height, target, GROW)
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(fit)
+    observer.observe(backdrop)
+    return () => observer.disconnect()
+  }, [height, limits, reduced])
 
   /* The popover hangs from the trigger character, measured from a marker in the mirrored text. */
-  const [anchor, setAnchor] = useState<{ x: number; y: number; line: number; above: boolean } | null>(null);
+  const [anchor, setAnchor] = useState<{
+    x: number
+    y: number
+    line: number
+    above: boolean
+  } | null>(null)
   const measureAnchor = useCallback(() => {
-    const marker = backdropRef.current?.querySelector<HTMLElement>("[data-anchor]");
+    const marker = backdropRef.current?.querySelector<HTMLElement>('[data-anchor]')
     const root = rootRef.current,
       field = fieldRef.current,
-      area = areaRef.current;
+      area = areaRef.current
     if (!marker || !root || !field || !area) {
-      setAnchor(null);
-      return;
+      setAnchor(null)
+      return
     }
-    const line = parseFloat(getComputedStyle(marker.parentElement ?? marker).lineHeight) || 24;
-    const x = Math.max(0, Math.min(field.offsetLeft + marker.offsetLeft - 10, root.offsetWidth - POPOVER_WIDTH));
-    const top = field.offsetTop + marker.offsetTop - area.scrollTop;
-    const box = root.getBoundingClientRect();
-    const roomBelow = window.innerHeight - (box.top + top + line);
-    const above = placement === "top" || (placement === "auto" && roomBelow < 300 && box.top + top > roomBelow);
-    const y = above ? top - 6 : top + line + 6;
+    const line =
+      Number.parseFloat(getComputedStyle(marker.parentElement ?? marker).lineHeight) || 24
+    const x = Math.max(
+      0,
+      Math.min(field.offsetLeft + marker.offsetLeft - 10, root.offsetWidth - POPOVER_WIDTH),
+    )
+    const top = field.offsetTop + marker.offsetTop - area.scrollTop
+    const box = root.getBoundingClientRect()
+    const roomBelow = window.innerHeight - (box.top + top + line)
+    const above =
+      placement === 'top' || (placement === 'auto' && roomBelow < 300 && box.top + top > roomBelow)
+    const y = above ? top - 6 : top + line + 6
     setAnchor((current) =>
-      current && current.x === x && current.y === y && current.above === above && current.line === line
+      current?.x === x && current.y === y && current.above === above && current.line === line
         ? current
         : { x, y, line, above },
-    );
-  }, [placement]);
+    )
+  }, [placement])
   useLayoutEffect(() => {
-    if (open) measureAnchor();
-  }, [measureAnchor, open, trigger?.start, value.text]);
+    if (open) measureAnchor()
+  }, [measureAnchor, open, trigger?.start, value.text])
   // The popover mounts one commit after `open`, once the anchor is measured; the effects below wait for it.
-  const shown = open && !!anchor;
+  const shown = open && !!anchor
 
   const onScroll = (event: UIEvent<HTMLTextAreaElement>) => {
-    const backdrop = backdropRef.current;
-    if (backdrop) backdrop.style.transform = `translateY(${-event.currentTarget.scrollTop}px)`;
-    measureAnchor();
-  };
+    const backdrop = backdropRef.current
+    if (backdrop) backdrop.style.transform = `translateY(${-event.currentTarget.scrollTop}px)`
+    measureAnchor()
+  }
 
   /* The list's highlight glides between rows; the panel springs its height as matches come and go. */
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLUListElement>(null)
   const hy = useMotionValue(0),
-    hh = useMotionValue(0);
-  const placed = useRef(false);
-  const panelHeight = useMotionValue<number | "auto">("auto");
+    hh = useMotionValue(0)
+  const placed = useRef(false)
+  const panelHeight = useMotionValue<number | 'auto'>('auto')
   useLayoutEffect(() => {
-    const row = listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`);
-    if (!row) return;
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
+    if (!row) return
     if (reduced || !placed.current) {
-      animate(hy, row.offsetTop, INSTANT);
-      animate(hh, row.offsetHeight, INSTANT);
-      placed.current = true;
-      return;
+      animate(hy, row.offsetTop, INSTANT)
+      animate(hh, row.offsetHeight, INSTANT)
+      placed.current = true
+      return
     }
-    animate(hy, row.offsetTop, GLIDE);
-    animate(hh, row.offsetHeight, GLIDE);
-  }, [activeIndex, hh, hy, reduced, shown, suggestions]);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const panelSized = useRef(false);
+    animate(hy, row.offsetTop, GLIDE)
+    animate(hh, row.offsetHeight, GLIDE)
+  }, [activeIndex, hh, hy, reduced, shown, suggestions])
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const panelSized = useRef(false)
   useLayoutEffect(() => {
     // The leaving list keeps its highlight while it fades; the next open places it fresh.
     if (!shown) {
-      panelSized.current = false;
-      placed.current = false;
-      return;
+      panelSized.current = false
+      placed.current = false
+      return
     }
-    const body = bodyRef.current;
-    if (!body) return;
+    const body = bodyRef.current
+    if (!body) return
     const fit = () => {
-      const target = body.offsetHeight;
+      const target = body.offsetHeight
       if (!panelSized.current || reduced) {
-        animate(panelHeight, target, INSTANT);
-        panelSized.current = true;
-        return;
+        animate(panelHeight, target, INSTANT)
+        panelSized.current = true
+        return
       }
-      animate(panelHeight, target, GROW);
-    };
-    fit();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(body);
-    return () => observer.disconnect();
-  }, [panelHeight, reduced, shown, trigger?.start]);
+      animate(panelHeight, target, GROW)
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(fit)
+    observer.observe(body)
+    return () => observer.disconnect()
+  }, [panelHeight, reduced, shown, trigger?.start])
 
   /* Mirror: the same text as the textarea, with tokens drawn in place and a marker at the open trigger. */
   const mirror = useMemo(() => {
-    const parts: ReactNode[] = [];
-    const markAt = open && trigger ? trigger.start : -1;
-    let at = 0;
+    const parts: ReactNode[] = []
+    const markAt = open && trigger ? trigger.start : -1
+    let at = 0
     const pushText = (from: number, to: number) => {
       if (markAt >= from && markAt < to) {
-        parts.push(value.text.slice(from, markAt), <span key="anchor" data-anchor="" />, value.text.slice(markAt, to));
-      } else parts.push(value.text.slice(from, to));
-    };
+        parts.push(
+          value.text.slice(from, markAt),
+          <span key="anchor" data-anchor="" />,
+          value.text.slice(markAt, to),
+        )
+      } else parts.push(value.text.slice(from, to))
+    }
     for (const mention of value.mentions) {
-      pushText(at, mention.start);
+      pushText(at, mention.start)
       parts.push(
         <span
           key={`${mention.start}-${mention.id}`}
           className={cn(
-            "-mx-[3px] box-decoration-clone rounded-[6px] bg-accent-tint px-[3px] py-px text-accent-ink",
-            mention.kind === "channel" && "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink",
+            '-mx-[3px] rounded-[6px] bg-accent-tint box-decoration-clone px-[3px] py-px text-accent-ink',
+            mention.kind === 'channel' &&
+              'bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink',
           )}
           data-kind={mention.kind}
         >
           {value.text.slice(mention.start, mention.end)}
         </span>,
-      );
-      at = mention.end;
+      )
+      at = mention.end
     }
-    pushText(at, value.text.length);
-    return parts;
-  }, [open, trigger, value.mentions, value.text]);
+    pushText(at, value.text.length)
+    return parts
+  }, [open, trigger, value.mentions, value.text])
 
-  const optionId = (index: number) => `${uid}-option-${index}`;
-  const popIn = reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: anchor?.above ? 4 : -4 };
+  const optionId = (index: number) => `${uid}-option-${index}`
+  const popIn = reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: anchor?.above ? 4 : -4 }
   const countLabel = open
     ? suggestions.length
-      ? `${suggestions.length} ${trigger?.kind === "person" ? (suggestions.length === 1 ? "person" : "people") : suggestions.length === 1 ? "channel" : "channels"}`
-      : "No matches"
-    : "";
+      ? `${suggestions.length} ${trigger?.kind === 'person' ? (suggestions.length === 1 ? 'person' : 'people') : suggestions.length === 1 ? 'channel' : 'channels'}`
+      : 'No matches'
+    : ''
 
   return (
     <div
       ref={rootRef}
-      className={cn("relative w-full font-body tracking-body text-ink data-disabled:opacity-55", className)}
+      className={cn(
+        'relative w-full font-body tracking-body text-ink data-disabled:opacity-55',
+        className,
+      )}
       data-disabled={disabled || undefined}
     >
       {/* The field's height springs to its text. A token is tinted around its own glyphs; the negative margin keeps every character where the textarea put it. */}
@@ -621,11 +689,14 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
       >
         <div
           ref={backdropRef}
-          className={cn(textMetrics, "pointer-events-none absolute top-0 left-0 text-ink will-change-transform")}
+          className={cn(
+            textMetrics,
+            'pointer-events-none absolute top-0 left-0 text-ink will-change-transform',
+          )}
           aria-hidden="true"
         >
           {mirror}
-          {"\u200b"}
+          {'\u200B'}
         </div>
         <textarea
           ref={areaRef}
@@ -633,7 +704,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           name={name}
           className={cn(
             textMetrics,
-            "absolute inset-0 block h-full resize-none overflow-y-auto bg-transparent text-transparent caret-ink outline-none [scrollbar-width:none] [-webkit-text-fill-color:transparent] selection:bg-[color-mix(in_oklab,var(--accent)_24%,transparent)] placeholder:text-ink-3 placeholder:opacity-100 placeholder:[-webkit-text-fill-color:var(--ink-3)] disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden",
+            'absolute inset-0 block h-full resize-none [scrollbar-width:none] overflow-y-auto bg-transparent text-transparent caret-ink outline-none [-webkit-text-fill-color:transparent] selection:bg-[color-mix(in_oklab,var(--accent)_24%,transparent)] placeholder:text-ink-3 placeholder:opacity-100 placeholder:[-webkit-text-fill-color:var(--ink-3)] disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden',
           )}
           value={value.text}
           placeholder={placeholder}
@@ -654,12 +725,15 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           onScroll={onScroll}
           onFocus={() => setFocused(true)}
           onBlur={() => {
-            setFocused(false);
-            setCaret(null);
+            setFocused(false)
+            setCaret(null)
           }}
         />
       </motion.div>
-      <span className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]" aria-live="polite">
+      <span
+        className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+        aria-live="polite"
+      >
         {countLabel}
       </span>
       <AnimatePresence>
@@ -672,7 +746,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
               left: anchor.x,
               top: anchor.y,
               height: panelHeight,
-              transformOrigin: anchor.above ? "14px 100%" : "14px 0",
+              transformOrigin: anchor.above ? '14px 100%' : '14px 0',
             }}
             initial={popIn}
             animate={{
@@ -693,7 +767,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                   id={listId}
                   // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the ARIA combobox pattern: the textarea owns focus and points into this listbox
                   role="listbox"
-                  aria-label={trigger?.kind === "person" ? "People" : "Channels"}
+                  aria-label={trigger?.kind === 'person' ? 'People' : 'Channels'}
                   className="relative m-0 grid list-none p-0"
                 >
                   <motion.li
@@ -712,38 +786,52 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                       data-index={index}
                       className="group/option relative flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[12px] py-[7px] pr-2.5 pl-2 text-(length:--text-sm) [-webkit-tap-highlight-color:transparent]"
                       onPointerMove={() => {
-                        if (index !== activeIndex) setActive(index);
+                        if (index !== activeIndex) setActive(index)
                       }}
                       onClick={() => choose(suggestion)}
                     >
-                      {suggestion.kind === "person" ? (
+                      {suggestion.kind === 'person' ? (
                         <span
                           className="grid size-7 flex-none place-items-center overflow-hidden rounded-[50%] bg-hover text-(length:--text-xs) font-medium text-ink-2 [&_img]:size-full [&_img]:object-cover"
                           aria-hidden="true"
                         >
                           {suggestion.item.avatar ? (
                             // eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic
-                            <img src={suggestion.item.avatar} alt="" width={28} height={28} loading="lazy" />
+                            <img
+                              src={suggestion.item.avatar}
+                              alt=""
+                              width={28}
+                              height={28}
+                              loading="lazy"
+                            />
                           ) : (
                             initials(suggestion.item.name)
                           )}
                         </span>
                       ) : (
-                        <span className="grid size-7 flex-none place-items-center text-ink-2" aria-hidden="true">
+                        <span
+                          className="grid size-7 flex-none place-items-center text-ink-2"
+                          aria-hidden="true"
+                        >
                           <Hash size={16} strokeWidth={1.75} />
                         </span>
                       )}
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate font-medium text-ink-2 group-aria-selected/option:text-ink">
-                          <Highlight text={suggestion.item.name} query={trigger?.query.trim() ?? ""} />
+                          <Highlight
+                            text={suggestion.item.name}
+                            query={trigger?.query.trim() ?? ''}
+                          />
                         </span>
-                        {suggestion.kind === "person"
-                          ? suggestion.item.role && <span className={optionMeta}>{suggestion.item.role}</span>
+                        {suggestion.kind === 'person'
+                          ? suggestion.item.role && (
+                              <span className={optionMeta}>{suggestion.item.role}</span>
+                            )
                           : suggestion.item.description && (
                               <span className={optionMeta}>{suggestion.item.description}</span>
                             )}
                       </span>
-                      {suggestion.kind === "channel" && suggestion.item.members !== undefined && (
+                      {suggestion.kind === 'channel' && suggestion.item.members !== undefined && (
                         <span className="flex-none text-(length:--text-xs) text-ink-3 tabular-nums">
                           {suggestion.item.members}
                         </span>
@@ -753,7 +841,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                 </ul>
               ) : (
                 <p className="m-0 p-2.5 text-(length:--text-sm) text-ink-2">
-                  No {trigger?.kind === "person" ? "people" : "channels"} match “{trigger?.query}”
+                  No {trigger?.kind === 'person' ? 'people' : 'channels'} match “{trigger?.query}”
                 </p>
               )}
             </div>
@@ -761,7 +849,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         )}
       </AnimatePresence>
     </div>
-  );
-});
+  )
+})
 
-export default MentionInput;
+export default MentionInput

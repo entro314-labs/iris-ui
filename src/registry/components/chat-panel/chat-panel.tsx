@@ -1,50 +1,50 @@
-"use client";
+'use client'
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react'
 
 /* ─────────────────────────────────────────────────────────
  * CHAT — interactive panel with tabs, replies, and composer.
  * The reply sequence begins only after the user sends.
  * ───────────────────────────────────────────────────────── */
 
-type Phase = "idle" | "sent" | "reply1" | "reply2" | "done";
+type Phase = 'idle' | 'sent' | 'reply1' | 'reply2' | 'done'
 
 /* one scripted agent reply in the thread */
-export type ChatPanelMessage = {
-  label: string;
-  sub: string;
-  time: string;
-  body: string;
-};
+export interface ChatPanelMessage {
+  label: string
+  sub: string
+  time: string
+  body: string
+}
 
 const MESSAGES: ChatPanelMessage[] = [
   {
-    label: "Pageviews",
-    sub: "capydb.dev",
-    time: "4s",
-    body: "Pulled 30 days of pageviews for /pricing and /docs.",
+    label: 'Pageviews',
+    sub: 'capydb.dev',
+    time: '4s',
+    body: 'Pulled 30 days of pageviews for /pricing and /docs.',
   },
   {
-    label: "Comparison",
-    sub: "Trend detection",
-    time: "2s",
-    body: "/pricing is up 12 % with stronger weekday peaks.",
+    label: 'Comparison',
+    sub: 'Trend detection',
+    time: '2s',
+    body: '/pricing is up 12 % with stronger weekday peaks.',
   },
-];
+]
 
-const SUGGESTIONS = ["Websites", "Funnels"];
+const SUGGESTIONS = ['Websites', 'Funnels']
 
-export type ChatPanelLabels = {
-  /** the pre-filled prompt shown in the first user bubble */
-  initialPrompt: string;
-  /** composer input placeholder */
-  placeholder: string;
-};
+export interface ChatPanelLabels {
+  /** The pre-filled prompt shown in the first user bubble */
+  initialPrompt: string
+  /** Composer input placeholder */
+  placeholder: string
+}
 
 const DEFAULT_LABELS: ChatPanelLabels = {
-  initialPrompt: "Compare capydb.dev traffic to last month",
-  placeholder: "Ask or tag a website with @",
-};
+  initialPrompt: 'Compare capydb.dev traffic to last month',
+  placeholder: 'Ask or tag a website with @',
+}
 
 function Section({
   label,
@@ -53,22 +53,22 @@ function Section({
   body,
   resolving,
 }: {
-  label: string;
-  sub: string;
-  time: string;
-  body: string;
-  resolving?: boolean;
+  label: string
+  sub: string
+  time: string
+  body: string
+  resolving?: boolean
 }) {
   return (
     <div
       className="flex w-full flex-col gap-1.5 transition-[opacity,filter,transform] duration-400"
       style={{
         opacity: resolving ? 0.55 : 1,
-        filter: resolving ? "blur(0.5px)" : "blur(0)",
-        transform: resolving ? "scale(0.985)" : "scale(1)",
-        transformOrigin: "top left",
-        transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
-        animation: "fade-up 400ms cubic-bezier(0.23,1,0.32,1) both",
+        filter: resolving ? 'blur(0.5px)' : 'blur(0)',
+        transform: resolving ? 'scale(0.985)' : 'scale(1)',
+        transformOrigin: 'top left',
+        transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        animation: 'fade-up 400ms cubic-bezier(0.23,1,0.32,1) both',
       }}
     >
       <div className="flex items-center gap-1 text-[12px] leading-[1.3]">
@@ -78,7 +78,7 @@ function Section({
       </div>
       <p className="text-[13px] leading-normal text-ink">{body}</p>
     </div>
-  );
+  )
 }
 
 export default function ChatPanel({
@@ -87,43 +87,43 @@ export default function ChatPanel({
   labels,
   onSend,
 }: {
-  variant?: string;
-  /** scripted agent replies revealed in sequence after the user sends */
-  messages?: ChatPanelMessage[];
-  /** header chips (tabs) for switching context */
-  suggestions?: string[];
-  /** prominent copy strings */
-  labels?: Partial<ChatPanelLabels>;
-  /** fired with the trimmed prompt text when the user sends */
-  onSend?: (text: string) => void;
+  variant?: string
+  /** Scripted agent replies revealed in sequence after the user sends */
+  messages?: ChatPanelMessage[]
+  /** Header chips (tabs) for switching context */
+  suggestions?: string[]
+  /** Prominent copy strings */
+  labels?: Partial<ChatPanelLabels>
+  /** Fired with the trimmed prompt text when the user sends */
+  onSend?: (text: string) => void
 } = {}) {
-  const l = { ...DEFAULT_LABELS, ...labels };
-  const [phase, setPhase] = useState<Phase>("done");
-  const [draft, setDraft] = useState("");
-  const [submitted, setSubmitted] = useState(l.initialPrompt);
-  const [tab, setTab] = useState(suggestions[0] ?? "");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const l = { ...DEFAULT_LABELS, ...labels }
+  const [phase, setPhase] = useState<Phase>('done')
+  const [draft, setDraft] = useState('')
+  const [submitted, setSubmitted] = useState(l.initialPrompt)
+  const [tab, setTab] = useState(suggestions[0] ?? '')
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
-    if (phase === "sent") t = setTimeout(() => setPhase("reply1"), 500);
-    else if (phase === "reply1") t = setTimeout(() => setPhase("reply2"), 1400);
-    else if (phase === "reply2") t = setTimeout(() => setPhase("done"), 1200);
-    else return undefined;
-    return () => clearTimeout(t);
-  }, [phase]);
+    let t: ReturnType<typeof setTimeout>
+    if (phase === 'sent') t = setTimeout(() => setPhase('reply1'), 500)
+    else if (phase === 'reply1') t = setTimeout(() => setPhase('reply2'), 1400)
+    else if (phase === 'reply2') t = setTimeout(() => setPhase('done'), 1200)
+    else return
+    return () => clearTimeout(t)
+  }, [phase])
 
-  const sent = phase !== "idle";
-  const canSend = draft.trim().length > 0;
+  const sent = phase !== 'idle'
+  const canSend = draft.trim().length > 0
 
   const send = () => {
-    if (!canSend) return;
-    const text = draft.trim();
-    setSubmitted(text);
-    onSend?.(text);
-    setDraft("");
-    setPhase("sent");
-  };
+    if (!canSend) return
+    const text = draft.trim()
+    setSubmitted(text)
+    onSend?.(text)
+    setDraft('')
+    setPhase('sent')
+  }
 
   return (
     <div className="flex h-[288px] w-full max-w-95 flex-col self-start overflow-hidden rounded-[14px] bg-surface shadow-card">
@@ -136,7 +136,7 @@ export default function ChatPanel({
               type="button"
               aria-pressed={tab === item}
               onClick={() => setTab(item)}
-              className={`rounded-button px-2 py-[3px] text-[13px] text-ink transition-[background-color,opacity] duration-100 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
+              className={`rounded-button px-2 py-[3px] text-[13px] text-ink transition-[background-color,opacity] duration-100 ${tab === item ? 'bg-field' : 'opacity-50 hover:opacity-75'}`}
             >
               {item}
             </button>
@@ -159,8 +159,7 @@ export default function ChatPanel({
               key={i}
               type="button"
               aria-label="Action"
-              className="flex size-6 items-center justify-center rounded-button text-ink-3
-                transition-colors duration-100 hover:bg-hover hover:text-ink-2"
+              className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink-2"
             >
               <svg
                 width="15"
@@ -184,28 +183,32 @@ export default function ChatPanel({
         {/* user bubble — right aligned, soft block */}
         <div className="flex justify-end pl-14">
           <div
-            className="rounded-[12px] bg-field px-3 py-1.5 text-[13px] leading-[1.4] text-ink
-              transition-[opacity,transform] duration-300"
+            className="rounded-[12px] bg-field px-3 py-1.5 text-[13px] leading-[1.4] text-ink transition-[opacity,transform] duration-300"
             style={{
               opacity: sent ? 1 : 0,
-              transform: sent ? "translateY(0)" : "translateY(10px)",
-              transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+              transform: sent ? 'translateY(0)' : 'translateY(10px)',
+              transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
             }}
           >
             {submitted}
           </div>
         </div>
 
-        {messages[0] && (phase === "reply1" || phase === "reply2" || phase === "done") ? (
-          <Section label={messages[0].label} sub={messages[0].sub} time={messages[0].time} body={messages[0].body} />
+        {messages[0] && (phase === 'reply1' || phase === 'reply2' || phase === 'done') ? (
+          <Section
+            label={messages[0].label}
+            sub={messages[0].sub}
+            time={messages[0].time}
+            body={messages[0].body}
+          />
         ) : null}
-        {messages[1] && (phase === "reply2" || phase === "done") ? (
+        {messages[1] && (phase === 'reply2' || phase === 'done') ? (
           <Section
             label={messages[1].label}
             sub={messages[1].sub}
             time={messages[1].time}
             body={messages[1].body}
-            resolving={phase === "reply2"}
+            resolving={phase === 'reply2'}
           />
         ) : null}
       </div>
@@ -222,7 +225,7 @@ export default function ChatPanel({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") send();
+              if (event.key === 'Enter') send()
             }}
             placeholder={l.placeholder}
             aria-label="Chat prompt"
@@ -234,11 +237,10 @@ export default function ChatPanel({
               aria-label="Send"
               disabled={!canSend}
               onClick={send}
-              className="flex size-7 items-center justify-center rounded-button
-                transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.96]"
+              className="flex size-7 items-center justify-center rounded-button transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.96]"
               style={{
-                background: canSend ? "var(--ink)" : "var(--line-strong)",
-                color: canSend ? "var(--surface)" : "var(--ink-2)",
+                background: canSend ? 'var(--ink)' : 'var(--line-strong)',
+                color: canSend ? 'var(--surface)' : 'var(--ink-2)',
               }}
             >
               <svg
@@ -258,5 +260,5 @@ export default function ChatPanel({
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -11,19 +11,19 @@ A human-in-the-loop card that asks one question at a time before an agent acts, 
 ## Usage
 
 ```js
-const { ApprovalCard } = window.Iris;
+const { ApprovalCard } = window.Iris
 
 h(ApprovalCard, {
   questions: [
     {
-      q: "Which story should I draft first?",
-      type: "radio",
-      options: ["Greek bond yields", "ECB rate signals", "Ferry strike"],
+      q: 'Which story should I draft first?',
+      type: 'radio',
+      options: ['Greek bond yields', 'ECB rate signals', 'Ferry strike'],
     },
-    { q: "Which formats should I compose?", type: "check", options: ["Quick brief", "Full story", "Digest block"] },
+    { q: 'Which formats should I compose?', type: 'check', options: ['Quick brief', 'Full story', 'Digest block'] },
   ],
   onSubmitted: (answers) => composeDrafts(answers),
-});
+})
 ```
 
 ## Props

@@ -74,42 +74,48 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       var recents = [
-        { id: "bond-yields", label: "Greek bond yields conflicts" },
-        { id: "queue", label: "Review queue this morning" },
-        { id: "ferry", label: "Ferry strike quick brief" },
-        { id: "workload", label: "Desk workload summary" },
-        { id: "source", label: "Retire a stale source" },
-        { id: "digest", label: "Friday digest block" },
-        { id: "ecb", label: "Localize the ECB draft" },
-      ];
+        { id: 'bond-yields', label: 'Greek bond yields conflicts' },
+        { id: 'queue', label: 'Review queue this morning' },
+        { id: 'ferry', label: 'Ferry strike quick brief' },
+        { id: 'workload', label: 'Desk workload summary' },
+        { id: 'source', label: 'Retire a stale source' },
+        { id: 'digest', label: 'Friday digest block' },
+        { id: 'ecb', label: 'Localize the ECB draft' },
+      ]
 
       // Second instance: press the collapse control once mounted to show the icon rail.
       function Collapsed() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
-          var btn = ref.current ? ref.current.querySelector('button[aria-label="Collapse sidebar"]') : null;
-          if (btn) btn.click();
-        }, []);
-        return h("div", { ref: ref, className: "ax-side" }, h(A.SidebarNav, { fill: true, recents: recents }));
+          var btn = ref.current
+            ? ref.current.querySelector('button[aria-label="Collapse sidebar"]')
+            : null
+          if (btn) btn.click()
+        }, [])
+        return h(
+          'div',
+          { ref: ref, className: 'ax-side' },
+          h(A.SidebarNav, { fill: true, recents: recents }),
+        )
       }
 
       function Main() {
         return h(
-          "div",
-          { className: "ax-main" },
-          h("h2", null, "Desk workload summary"),
+          'div',
+          { className: 'ax-main' },
+          h('h2', null, 'Desk workload summary'),
           h(
-            "p",
+            'p',
             null,
-            "Seven stories wait in review this morning: 1 urgent, 2 high and 2 sensitive. Myrto Lekka has the bond yields story.",
+            'Seven stories wait in review this morning: 1 urgent, 2 high and 2 sensitive. Myrto Lekka has the bond yields story.',
           ),
-          h("div", { className: "ax-line", style: { width: "80%" } }),
-          h("div", { className: "ax-line", style: { width: "64%" } }),
-          h("div", { className: "ax-line", style: { width: "72%" } }),
-        );
+          h('div', { className: 'ax-line', style: { width: '80%' } }),
+          h('div', { className: 'ax-line', style: { width: '64%' } }),
+          h('div', { className: 'ax-line', style: { width: '72%' } }),
+        )
       }
 
       function Demo() {
@@ -117,29 +123,37 @@
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-cell ax-grow" },
-            h("div", { className: "ax-label" }, "Expanded — hover rows to see the gliding highlight"),
+            'div',
+            { className: 'ax-cell ax-grow' },
             h(
-              "div",
-              { className: "ax-shell" },
+              'div',
+              { className: 'ax-label' },
+              'Expanded — hover rows to see the gliding highlight',
+            ),
+            h(
+              'div',
+              { className: 'ax-shell' },
               h(
-                "div",
-                { className: "ax-side" },
-                h(A.SidebarNav, { fill: true, recents: recents, activeTitle: "Desk workload summary" }),
+                'div',
+                { className: 'ax-side' },
+                h(A.SidebarNav, {
+                  fill: true,
+                  recents: recents,
+                  activeTitle: 'Desk workload summary',
+                }),
               ),
               h(Main),
             ),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("div", { className: "ax-label" }, "Collapsed rail"),
-            h("div", { className: "ax-shell" }, h(Collapsed)),
+            'div',
+            { className: 'ax-cell' },
+            h('div', { className: 'ax-label' }, 'Collapsed rail'),
+            h('div', { className: 'ax-shell' }, h(Collapsed)),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

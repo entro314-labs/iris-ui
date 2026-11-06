@@ -40,44 +40,56 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
 
       function Demo() {
         var a = useState(true),
           b = useState(false),
-          c = useState(true);
+          c = useState(true)
         return h(
-          "div",
-          { className: "ax-cols" },
+          'div',
+          { className: 'ax-cols' },
           h(
-            "div",
-            { className: "ax-list" },
-            h(A.Switch, { label: "Pause the project when idle", checked: a[0], onCheckedChange: a[1] }),
-            h(A.Switch, { label: "Confirm before destructive work", checked: b[0], onCheckedChange: b[1] }),
-            h(A.Switch, { label: "Verified TLS (always on)", defaultChecked: true, disabled: true }),
-            h(A.Switch, { label: "Postgres 19 beta", disabled: true }),
+            'div',
+            { className: 'ax-list' },
+            h(A.Switch, {
+              label: 'Pause the project when idle',
+              checked: a[0],
+              onCheckedChange: a[1],
+            }),
+            h(A.Switch, {
+              label: 'Confirm before destructive work',
+              checked: b[0],
+              onCheckedChange: b[1],
+            }),
+            h(A.Switch, {
+              label: 'Verified TLS (always on)',
+              defaultChecked: true,
+              disabled: true,
+            }),
+            h(A.Switch, { label: 'Postgres 19 beta', disabled: true }),
           ),
           h(
-            "div",
-            { className: "ax-list" },
+            'div',
+            { className: 'ax-list' },
             h(A.Switch, {
-              label: "Nightly backups",
-              description: "Snapshots every cell at 02:00 EU North time and keeps 14 days.",
+              label: 'Nightly backups',
+              description: 'Snapshots every cell at 02:00 EU North time and keeps 14 days.',
               checked: c[0],
               onCheckedChange: c[1],
             }),
             h(
-              "div",
-              { className: "ax-sizes" },
-              h(A.Switch, { size: "sm", label: "Small", defaultChecked: true }),
-              h(A.Switch, { size: "md", label: "Medium", defaultChecked: true }),
-              h(A.Switch, { size: "lg", label: "Large", defaultChecked: true }),
+              'div',
+              { className: 'ax-sizes' },
+              h(A.Switch, { size: 'sm', label: 'Small', defaultChecked: true }),
+              h(A.Switch, { size: 'md', label: 'Medium', defaultChecked: true }),
+              h(A.Switch, { size: 'lg', label: 'Large', defaultChecked: true }),
             ),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

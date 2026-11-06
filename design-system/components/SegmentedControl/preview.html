@@ -52,67 +52,75 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
 
       function Demo() {
-        var v = useState("board"),
-          i = useState("unread"),
-          r = useState("30d");
+        var v = useState('board'),
+          i = useState('unread'),
+          r = useState('30d')
         return h(
-          "div",
-          { className: "ax-list" },
+          'div',
+          { className: 'ax-list' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Default"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Default'),
             h(A.SegmentedControl, {
-              label: "View",
+              label: 'View',
               value: v[0],
               onValueChange: v[1],
               options: [
-                { value: "table", label: "Table" },
-                { value: "board", label: "Board" },
-                { value: "calendar", label: "Calendar" },
+                { value: 'table', label: 'Table' },
+                { value: 'board', label: 'Board' },
+                { value: 'calendar', label: 'Calendar' },
               ],
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "With accessory"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'With accessory'),
             h(A.SegmentedControl, {
-              label: "Inbox",
+              label: 'Inbox',
               value: i[0],
               onValueChange: i[1],
               options: [
-                { value: "all", label: "All" },
-                { value: "unread", label: "Unread", accessory: h("span", { className: "ax-badge" }, "5") },
-                { value: "reply", label: "Reply later", accessory: h("span", { className: "ax-badge" }, "3") },
+                { value: 'all', label: 'All' },
+                {
+                  value: 'unread',
+                  label: 'Unread',
+                  accessory: h('span', { className: 'ax-badge' }, '5'),
+                },
+                {
+                  value: 'reply',
+                  label: 'Reply later',
+                  accessory: h('span', { className: 'ax-badge' }, '3'),
+                },
               ],
             }),
           ),
           h(
-            "div",
-            { className: "ax-narrow" },
-            h("span", { className: "ax-label" }, "Overflow scrolls inside a 280px container"),
+            'div',
+            { className: 'ax-narrow' },
+            h('span', { className: 'ax-label' }, 'Overflow scrolls inside a 280px container'),
             h(A.SegmentedControl, {
-              label: "Visitors over",
+              label: 'Visitors over',
               value: r[0],
               onValueChange: r[1],
               options: [
-                { value: "1h", label: "1 hour" },
-                { value: "24h", label: "24 hours" },
-                { value: "7d", label: "7 days" },
-                { value: "30d", label: "30 days" },
-                { value: "90d", label: "90 days" },
-                { value: "1y", label: "12 months" },
+                { value: '1h', label: '1 hour' },
+                { value: '24h', label: '24 hours' },
+                { value: '7d', label: '7 days' },
+                { value: '30d', label: '30 days' },
+                { value: '90d', label: '90 days' },
+                { value: '1y', label: '12 months' },
               ],
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

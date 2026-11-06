@@ -12,33 +12,33 @@ A website footer in three layouts: link columns with a newsletter signup, a sing
 ## Usage
 
 ```js
-const { SiteFooter } = window.Iris;
+const { SiteFooter } = window.Iris
 
 h(SiteFooter, {
-  variant: "columns",
-  brand: { name: "Iris UI", href: "/" },
-  tagline: "Interface pieces for products that think out loud.",
+  variant: 'columns',
+  brand: { name: 'Iris UI', href: '/' },
+  tagline: 'Interface pieces for products that think out loud.',
   columns: [
     {
-      title: "Library",
+      title: 'Library',
       links: [
-        { label: "Components", href: "/components" },
-        { label: "Blocks", href: "/components#blocks" },
+        { label: 'Components', href: '/components' },
+        { label: 'Blocks', href: '/components#blocks' },
       ],
     },
     {
-      title: "Guides",
+      title: 'Guides',
       links: [
-        { label: "Brand book", href: "/brand" },
-        { label: "Install", href: "/components#install" },
+        { label: 'Brand book', href: '/brand' },
+        { label: 'Install', href: '/components#install' },
       ],
     },
   ],
-  legal: [{ label: "License", href: "/license" }],
-  socials: [{ label: "Releases", href: "/changelog", external: true }],
-  newsletter: { title: "Get the release notes", onSubscribe: (email) => api.subscribe(email) },
-  status: { label: "All systems normal", tone: "success", href: "/status" },
-});
+  legal: [{ label: 'License', href: '/license' }],
+  socials: [{ label: 'Releases', href: '/changelog', external: true }],
+  newsletter: { title: 'Get the release notes', onSubscribe: (email) => api.subscribe(email) },
+  status: { label: 'All systems normal', tone: 'success', href: '/status' },
+})
 ```
 
 ## Props

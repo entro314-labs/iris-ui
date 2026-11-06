@@ -48,47 +48,63 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       // Types "/" into the composer once mounted so the command menu is open in the still frame.
       function WithCommands() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
-          var input = ref.current ? ref.current.querySelector("textarea") : null;
-          if (!input) return;
-          var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
-          setter.call(input, "/");
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        }, []);
-        return h("div", { ref: ref }, h(A.PromptBar, { variant: "Rounded", demo: false, placeholder: "Ask the desk" }));
+          var input = ref.current ? ref.current.querySelector('textarea') : null
+          if (!input) return
+          var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set
+          setter.call(input, '/')
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+        }, [])
+        return h(
+          'div',
+          { ref: ref },
+          h(A.PromptBar, { variant: 'Rounded', demo: false, placeholder: 'Ask the desk' }),
+        )
       }
 
       function Cell(label, child, extra) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" + (extra ? " " + extra : "") }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' + (extra ? ' ' + extra : '') }, child),
+        )
       }
 
       function Demo() {
         return h(
           React.Fragment,
           null,
-          h("div", { className: "ax-col" }, Cell('Rounded — "/" opens commands', h(WithCommands), "ax-menu-room")),
           h(
-            "div",
-            { className: "ax-col" },
-            Cell("Pill", h(A.PromptBar, { variant: "Pill", demo: false, placeholder: "Ask the desk" })),
+            'div',
+            { className: 'ax-col' },
+            Cell('Rounded — "/" opens commands', h(WithCommands), 'ax-menu-room'),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
             Cell(
-              "Tall — hero sizing",
-              h(A.PromptBar, { variant: "Rounded", tall: true, demo: false, placeholder: "What should Lyra draft?" }),
+              'Pill',
+              h(A.PromptBar, { variant: 'Pill', demo: false, placeholder: 'Ask the desk' }),
+            ),
+            Cell(
+              'Tall — hero sizing',
+              h(A.PromptBar, {
+                variant: 'Rounded',
+                tall: true,
+                demo: false,
+                placeholder: 'What should Lyra draft?',
+              }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

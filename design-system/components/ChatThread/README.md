@@ -12,32 +12,32 @@ A chat or support thread with grouped messages, day separators, reactions, read 
 ## Usage
 
 ```js
-const { ChatThread } = window.Iris;
+const { ChatThread } = window.Iris
 
 h(
-  "div",
+  'div',
   { style: { height: 480 } }, // the thread fills its container
   h(ChatThread, {
-    label: "Launch desk thread",
+    label: 'Launch desk thread',
     participants: [
-      { id: "me", name: "Giulia Ferri" },
-      { id: "katerina", name: "Katerina Vlachou", avatar: katerinaUrl },
+      { id: 'me', name: 'Giulia Ferri' },
+      { id: 'katerina', name: 'Katerina Vlachou', avatar: katerinaUrl },
     ],
-    currentUserId: "me",
+    currentUserId: 'me',
     defaultMessages: [
       {
-        id: "m1",
-        authorId: "katerina",
-        text: "The Q3 launch post for LinkedIn is in review.",
-        createdAt: "2026-10-22T14:48:00Z",
+        id: 'm1',
+        authorId: 'katerina',
+        text: 'The Q3 launch post for LinkedIn is in review.',
+        createdAt: '2026-10-22T14:48:00Z',
       },
-      { id: "m2", authorId: "me", text: "Reading it now.", createdAt: "2026-10-22T14:52:00Z", status: "read" },
+      { id: 'm2', authorId: 'me', text: 'Reading it now.', createdAt: '2026-10-22T14:52:00Z', status: 'read' },
     ],
-    readBy: { katerina: "m2" },
-    typing: ["katerina"],
+    readBy: { katerina: 'm2' },
+    typing: ['katerina'],
     onSend: ({ text, files }) => api.send(text, files),
   }),
-);
+)
 ```
 
 ## Props

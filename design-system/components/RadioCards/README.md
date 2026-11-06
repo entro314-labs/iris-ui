@@ -12,24 +12,24 @@ Selectable option cards with a sliding selection ring, description and price slo
 ## Usage
 
 ```js
-const { RadioCards } = window.Iris;
+const { RadioCards } = window.Iris
 
 h(RadioCards, {
-  "aria-label": "Workspace",
-  name: "workspace",
-  layout: "list",
-  defaultValue: "hot-desk",
+  'aria-label': 'Workspace',
+  name: 'workspace',
+  layout: 'list',
+  defaultValue: 'hot-desk',
   options: [
-    { value: "hot-desk", label: "Hot desk", description: "Any free desk, booked by the day", meta: "€10/day" },
+    { value: 'hot-desk', label: 'Hot desk', description: 'Any free desk, booked by the day', meta: '€10/day' },
     {
-      value: "dedicated",
-      label: "Dedicated desk",
-      description: "Your own desk, booked by the month",
-      meta: "€145/month",
+      value: 'dedicated',
+      label: 'Dedicated desk',
+      description: 'Your own desk, booked by the month',
+      meta: '€145/month',
     },
-    { value: "meeting", label: "Meeting room", meta: "€25/hour", disabled: true, disabledReason: "Fully booked today" },
+    { value: 'meeting', label: 'Meeting room', meta: '€25/hour', disabled: true, disabledReason: 'Fully booked today' },
   ],
-});
+})
 ```
 
 ## Props

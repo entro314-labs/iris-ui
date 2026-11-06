@@ -33,53 +33,58 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       /* Saved swatches: the accents of notdocs (wine), Anasa (verdigris), Polaris (copper) and ErmisAI (amber). */
       /* The contrast readout compares against the real card surface, read from the theme tokens. */
       function surface() {
-        var v = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim();
-        return v || "rgb(255, 255, 255)";
+        var v = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+        return v || 'rgb(255, 255, 255)'
       }
       function Demo() {
-        var ref = useRef(null);
-        var a = useState("#2F6BFF"),
+        var ref = useRef(null)
+        var a = useState('#2F6BFF'),
           accent = a[0],
-          setAccent = a[1];
+          setAccent = a[1]
         var b = useState([
-            { id: "wine", color: "#7B2D43" },
-            { id: "verdigris", color: "#3E8E7E" },
-            { id: "copper", color: "#B87333" },
-            { id: "amber", color: "#E59A1A" },
+            { id: 'wine', color: '#7B2D43' },
+            { id: 'verdigris', color: '#3E8E7E' },
+            { id: 'copper', color: '#B87333' },
+            { id: 'amber', color: '#E59A1A' },
           ]),
           sw = b[0],
-          setSw = b[1];
+          setSw = b[1]
         useEffect(function () {
           var id = setTimeout(function () {
-            var t = ref.current && ref.current.querySelector('button[aria-haspopup="dialog"]');
-            if (t) t.click();
-          }, 150);
+            var t = ref.current && ref.current.querySelector('button[aria-haspopup="dialog"]')
+            if (t) t.click()
+          }, 150)
           return function () {
-            clearTimeout(id);
-          };
-        }, []);
-        var bg = surface();
+            clearTimeout(id)
+          }
+        }, [])
+        var bg = surface()
         return h(
           React.Fragment,
           null,
           group(
-            "Closed, translucent, OKLCH",
-            h(A.ColorPicker, { label: "Highlight", defaultValue: "#E59A1A80", defaultFormat: "oklch", background: bg }),
+            'Closed, translucent, OKLCH',
+            h(A.ColorPicker, {
+              label: 'Highlight',
+              defaultValue: '#E59A1A80',
+              defaultFormat: 'oklch',
+              background: bg,
+            }),
           ),
           group(
-            "Open, with saved swatches",
+            'Open, with saved swatches',
             h(
-              "div",
+              'div',
               { ref: ref },
               h(A.ColorPicker, {
-                label: "Accent",
+                label: 'Accent',
                 value: accent,
                 onValueChange: setAccent,
                 background: bg,
@@ -88,9 +93,9 @@
               }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

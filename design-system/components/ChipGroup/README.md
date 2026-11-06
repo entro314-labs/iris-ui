@@ -12,20 +12,20 @@ A set of filter chips that check and morph as they are picked, with single or mu
 ## Usage
 
 ```js
-const { ChipGroup } = window.Iris;
+const { ChipGroup } = window.Iris
 
-const [types, setTypes] = useState(["task"]);
+const [types, setTypes] = useState(['task'])
 h(ChipGroup, {
-  label: "Document types",
+  label: 'Document types',
   options: [
-    { value: "page", label: "Page" },
-    { value: "task", label: "Task" },
-    { value: "decision", label: "Decision" },
+    { value: 'page', label: 'Page' },
+    { value: 'task', label: 'Task' },
+    { value: 'decision', label: 'Decision' },
   ],
   value: types,
   onValueChange: setTypes,
   maxVisible: 6,
-});
+})
 ```
 
 ## Props

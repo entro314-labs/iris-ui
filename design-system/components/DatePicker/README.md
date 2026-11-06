@@ -11,18 +11,18 @@ A date field whose trigger opens a Calendar popover, with a rolling formatted va
 ## Usage
 
 ```js
-const { DatePicker } = window.Iris;
+const { DatePicker } = window.Iris
 function MoveIn() {
-  const [date, setDate] = React.useState();
+  const [date, setDate] = React.useState()
   return h(DatePicker, {
-    label: "Move-in date",
+    label: 'Move-in date',
     value: date,
     onChange: setDate,
-    placeholder: "Pick a move-in date",
-    description: "The minimum stay is 30 days.",
+    placeholder: 'Pick a move-in date',
+    description: 'The minimum stay is 30 days.',
     minDate: new Date(),
     showToday: true,
-  });
+  })
 }
 ```
 

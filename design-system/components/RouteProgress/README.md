@@ -11,9 +11,9 @@ A two-pixel bar at the top of the window that creeps while a route change is pen
 ## Usage
 
 ```js
-const { RouteProgress } = window.Iris;
+const { RouteProgress } = window.Iris
 
-h(RouteProgress, { pending: isNavigating });
+h(RouteProgress, { pending: isNavigating })
 ```
 
 ### Wiring it to Next.js

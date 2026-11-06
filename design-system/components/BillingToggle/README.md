@@ -11,25 +11,25 @@ A monthly and yearly switch with a savings badge, paired with `BillingPrice`, wh
 ## Usage
 
 ```js
-const { BillingToggle, BillingPrice } = window.Iris;
+const { BillingToggle, BillingPrice } = window.Iris
 
-const [period, setPeriod] = useState("monthly");
-const yearly = period === "yearly";
+const [period, setPeriod] = useState('monthly')
+const yearly = period === 'yearly'
 h(BillingToggle, {
   value: period,
   onValueChange: setPeriod,
   options: [
-    { value: "monthly", label: "Monthly" },
-    { value: "yearly", label: "Yearly", badge: "Save 33%", activeBadge: "You save €19.89" },
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'yearly', label: 'Yearly', badge: 'Save 33%', activeBadge: 'You save €19.89' },
   ],
-});
+})
 h(BillingPrice, {
   amount: yearly ? 3.33 : 4.99,
   was: yearly ? 4.99 : undefined,
-  currency: "€",
+  currency: '€',
   decimals: 2,
-  period: yearly ? "per month, billed yearly" : "per month",
-});
+  period: yearly ? 'per month, billed yearly' : 'per month',
+})
 ```
 
 ## Props

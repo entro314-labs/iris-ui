@@ -11,24 +11,24 @@ Records key combinations into key caps with conflict warnings, plus `Kbd`, `Shor
 ## Usage
 
 ```js
-const { ShortcutRecorder, ShortcutList, ShortcutKeys, Kbd } = window.Iris;
+const { ShortcutRecorder, ShortcutList, ShortcutKeys, Kbd } = window.Iris
 
-const [shortcut, setShortcut] = useState("mod+shift+k"); // "mod" is ⌘ on Mac, Ctrl elsewhere
+const [shortcut, setShortcut] = useState('mod+shift+k') // "mod" is ⌘ on Mac, Ctrl elsewhere
 h(ShortcutRecorder, {
-  label: "Move to Reply later",
+  label: 'Move to Reply later',
   value: shortcut,
   onValueChange: (next, { replaced }) => {
-    setShortcut(next); /* unbind replaced?.label */
+    setShortcut(next) /* unbind replaced?.label */
   },
-  bindings: [{ shortcut: "mod+k", label: "Open command palette" }],
-});
+  bindings: [{ shortcut: 'mod+k', label: 'Open command palette' }],
+})
 
 h(ShortcutList, {
-  label: "Keyboard shortcuts",
-  groups: [{ label: "General", items: [{ label: "New message", shortcut: "mod+shift+n" }] }],
-});
-h(ShortcutKeys, { shortcut: "mod+shift+p", size: "sm" });
-h(Kbd, { size: "sm" }, "Esc");
+  label: 'Keyboard shortcuts',
+  groups: [{ label: 'General', items: [{ label: 'New message', shortcut: 'mod+shift+n' }] }],
+})
+h(ShortcutKeys, { shortcut: 'mod+shift+p', size: 'sm' })
+h(Kbd, { size: 'sm' }, 'Esc')
 ```
 
 ## Props

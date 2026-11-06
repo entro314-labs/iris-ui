@@ -31,54 +31,54 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
-          h("span", { className: "ax-label" }, 'level="section" · index and standfirst'),
+          h('span', { className: 'ax-label' }, 'level="section" · index and standfirst'),
           h(
-            "div",
-            { className: "ax-panel" },
+            'div',
+            { className: 'ax-panel' },
             h(A.SectionHeader, {
-              index: "01",
-              eyebrow: "Pricing",
-              title: "Plans from $3.99/mo, first month free",
+              index: '01',
+              eyebrow: 'Pricing',
+              title: 'Plans from $3.99/mo, first month free',
               description:
-                "Vibe for a side project, Ship for production with 5 previews and 7-day point-in-time restore. Business when you need 60 connections.",
+                'Vibe for a side project, Ship for production with 5 previews and 7-day point-in-time restore. Business when you need 60 connections.',
             }),
           ),
-          h("span", { className: "ax-label" }, "No mark, no standfirst"),
+          h('span', { className: 'ax-label' }, 'No mark, no standfirst'),
           h(
-            "div",
-            { className: "ax-panel" },
+            'div',
+            { className: 'ax-panel' },
             h(A.SectionHeader, {
-              index: "02",
-              eyebrow: "Changelog",
-              title: "Postgres 18, first class",
+              index: '02',
+              eyebrow: 'Changelog',
+              title: 'Postgres 18, first class',
               mark: false,
             }),
           ),
-          h("span", { className: "ax-label" }, 'level="page" · marker and actions'),
+          h('span', { className: 'ax-label' }, 'level="page" · marker and actions'),
           h(
-            "div",
-            { className: "ax-panel" },
+            'div',
+            { className: 'ax-panel' },
             h(A.SectionHeader, {
-              level: "page",
-              eyebrow: "notdocs",
-              marker: h(A.StatusPill, { tone: "green" }, "Version 1.5.0"),
-              title: "Keep your docs where your code is",
+              level: 'page',
+              eyebrow: 'notdocs',
+              marker: h(A.StatusPill, { tone: 'green' }, 'Version 1.5.0'),
+              title: 'Keep your docs where your code is',
               description:
-                "Pages, tasks and decisions are markdown files in your git repository, edited by you and your agents.",
+                'Pages, tasks and decisions are markdown files in your git repository, edited by you and your agents.',
               actions: [
-                h(A.Button, { key: "start", variant: "primary" }, "Start for free"),
-                h(A.Button, { key: "docs", variant: "secondary" }, "Read the docs"),
+                h(A.Button, { key: 'start', variant: 'primary' }, 'Start for free'),
+                h(A.Button, { key: 'docs', variant: 'secondary' }, 'Read the docs'),
               ],
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

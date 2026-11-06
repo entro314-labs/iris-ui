@@ -11,25 +11,25 @@ A getting-started checklist with a progress ring that opens the next step, runs 
 ## Usage
 
 ```js
-const { OnboardingChecklist } = window.Iris;
+const { OnboardingChecklist } = window.Iris
 
 h(OnboardingChecklist, {
-  title: "Get started with CapyDB",
-  doneTitle: "Your project is ready",
-  defaultCompleted: ["project"],
+  title: 'Get started with CapyDB',
+  doneTitle: 'Your project is ready',
+  defaultCompleted: ['project'],
   steps: [
-    { id: "project", title: "Create a project" },
+    { id: 'project', title: 'Create a project' },
     {
-      id: "preview",
-      title: "Create a preview database",
-      description: "A clone of 256 MB is ready in about 10 s.",
-      actionLabel: "Create preview",
+      id: 'preview',
+      title: 'Create a preview database',
+      description: 'A clone of 256 MB is ready in about 10 s.',
+      actionLabel: 'Create preview',
       onAction: () => api.createPreview(),
     },
-    { id: "invite", title: "Invite your team" },
+    { id: 'invite', title: 'Invite your team' },
   ],
   onCompletedChange: (ids) => saveProgress(ids),
-});
+})
 ```
 
 ## Props

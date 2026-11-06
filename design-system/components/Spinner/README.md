@@ -11,10 +11,10 @@ An indicator for work of unknown length: a turning ring for controls, a ring of 
 ## Usage
 
 ```js
-const { Spinner } = window.Iris;
+const { Spinner } = window.Iris
 
-h("div", null, h(Spinner, { size: "sm", label: "Loading viewings" }), " Loading viewings for Pangrati");
-h(Spinner, { variant: "dots", tone: "muted", label: false });
+h('div', null, h(Spinner, { size: 'sm', label: 'Loading viewings' }), ' Loading viewings for Pangrati')
+h(Spinner, { variant: 'dots', tone: 'muted', label: false })
 ```
 
 ## Props

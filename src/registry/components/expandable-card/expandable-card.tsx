@@ -1,72 +1,87 @@
-"use client";
+'use client'
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { ComponentPropsWithoutRef, CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import type { Transition, Variants } from "motion/react";
-import { ChevronDown as NavArrowDown } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { ChevronDown as NavArrowDown } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { Transition, Variants } from 'motion/react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import type { ComponentPropsWithoutRef, CSSProperties, KeyboardEvent, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface ExpandableCardProps extends Omit<
-  ComponentPropsWithoutRef<"article">,
-  | "title"
-  | "children"
-  | "onAnimationStart"
-  | "onAnimationEnd"
-  | "onAnimationIteration"
-  | "onDrag"
-  | "onDragStart"
-  | "onDragEnd"
-  | "onDragOver"
-  | "onDragLeave"
-  | "onDragEnter"
-  | "onDragExit"
-  | "onDrop"
+  ComponentPropsWithoutRef<'article'>,
+  | 'title'
+  | 'children'
+  | 'onAnimationStart'
+  | 'onAnimationEnd'
+  | 'onAnimationIteration'
+  | 'onDrag'
+  | 'onDragStart'
+  | 'onDragEnd'
+  | 'onDragOver'
+  | 'onDragLeave'
+  | 'onDragEnter'
+  | 'onDragExit'
+  | 'onDrop'
 > {
-  title: string;
-  description?: string;
-  children: ReactNode;
-  defaultExpanded?: boolean;
-  /** Collapsed width cap in px. The card is centered and never wider than its container. Fills the container when omitted. */
-  width?: number;
+  title: string
+  description?: string
+  children: ReactNode
+  defaultExpanded?: boolean
+  /**
+   * Collapsed width cap in px. The card is centered and never wider than its container. Fills the
+   * container when omitted.
+   */
+  width?: number
   /** Expanded width cap in px, so the card can grow sideways into more room. Defaults to `width`. */
-  expandedWidth?: number;
+  expandedWidth?: number
 }
 
 /**
- * One morph: the box grows in width and height on the same spring, which never overshoots, so close is the exact mirror of open.
- * Size is animated for real (not with a scale), so the text, border, and corner radius never stretch.
+ * One morph: the box grows in width and height on the same spring, which never overshoots, so close
+ * is the exact mirror of open. Size is animated for real (not with a scale), so the text, border,
+ * and corner radius never stretch.
  */
-const morph = motionTokens.spring.smooth;
-/** On close the details fade out first, then the box starts to shrink; on open they fade in once the box has made room. */
-const closeHold = 0.06;
-/** A close that reverses an open still in flight skips the hold, so the spring turns around with its velocity instead of stalling. */
-const settleTime = 450;
+const morph = motionTokens.spring.smooth
+/**
+ * On close the details fade out first, then the box starts to shrink; on open they fade in once the
+ * box has made room.
+ */
+const closeHold = 0.06
+/**
+ * A close that reverses an open still in flight skips the hold, so the spring turns around with its
+ * velocity instead of stalling.
+ */
+const settleTime = 450
 const boxTransition = (expanded: boolean, hold: boolean): Transition =>
-  expanded || !hold ? morph : { ...morph, delay: closeHold };
+  expanded || !hold ? morph : { ...morph, delay: closeHold }
 const contentTransition = (expanded: boolean): Transition =>
   expanded
-    ? { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: 0.12 }
-    : { duration: 0.1, ease: [...motionTokens.ease.standard] };
-const still: Transition = { duration: 0 };
+    ? {
+        duration: motionTokens.duration.standard,
+        ease: [...motionTokens.ease.standard],
+        delay: 0.12,
+      }
+    : { duration: 0.1, ease: [...motionTokens.ease.standard] }
+const still: Transition = { duration: 0 }
 
 /** Changed words in the summary rise in; unchanged words hold still. */
 const wordMotion: Variants = {
-  enter: { opacity: 0, y: ".35em", filter: `blur(${motionTokens.blur.soft}px)` },
+  enter: { opacity: 0, y: '.35em', filter: `blur(${motionTokens.blur.soft}px)` },
   center: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
     transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] },
   },
   exit: {
     opacity: 0,
-    y: "-.3em",
+    y: '-.3em',
     filter: `blur(${motionTokens.blur.subtle}px)`,
     transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
   },
-};
+}
 
 function RollingText({ text, reduced }: { text: string; reduced: boolean }) {
   return (
@@ -79,9 +94,9 @@ function RollingText({ text, reduced }: { text: string; reduced: boolean }) {
               key={`${index}:${word}`}
               className="inline-block whitespace-pre"
               variants={wordMotion}
-              initial={reduced ? false : "enter"}
+              initial={reduced ? false : 'enter'}
               animate="center"
-              exit={reduced ? undefined : "exit"}
+              exit={reduced ? undefined : 'exit'}
             >
               {word}
             </motion.span>
@@ -89,7 +104,7 @@ function RollingText({ text, reduced }: { text: string; reduced: boolean }) {
         </AnimatePresence>
       </span>
     </span>
-  );
+  )
 }
 
 export function ExpandableCard({
@@ -104,72 +119,72 @@ export function ExpandableCard({
   onKeyDown,
   ...rest
 }: ExpandableCardProps) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
-  const [hold, setHold] = useState(true);
-  const lastToggle = useRef(0);
+  const [expanded, setExpanded] = useState(defaultExpanded)
+  const [hold, setHold] = useState(true)
+  const lastToggle = useRef(0)
   // The room the card can use, measured from its centering track. Until it is known, CSS caps the width.
-  const [room, setRoom] = useState<number | null>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const [room, setRoom] = useState<number | null>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelId = useId()
+  const reduceMotion = useReducedMotion() ?? false
 
   useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const measure = () => setRoom(track.clientWidth);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, []);
+    const track = trackRef.current
+    if (!track) return
+    const measure = () => setRoom(track.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    return () => observer.disconnect()
+  }, [])
 
-  const openCap = expandedWidth ?? width;
-  const fit = (cap: number | undefined) => (room === null ? undefined : Math.min(room, cap ?? room));
-  const boxWidth = fit(expanded ? openCap : width);
+  const openCap = expandedWidth ?? width
+  const fit = (cap: number | undefined) => (room === null ? undefined : Math.min(room, cap ?? room))
+  const boxWidth = fit(expanded ? openCap : width)
   // The details are laid out at their final width the whole time, so nothing reflows while the box changes size.
-  const innerWidth = fit(openCap);
+  const innerWidth = fit(openCap)
 
   // The width lives in a motion value: the first measurement lands without motion, later changes spring from the current width and velocity.
-  const boxWidthValue = useMotionValue<number | string>("100%");
-  const placed = useRef(false);
-  const widthTransition = reduceMotion ? still : boxTransition(expanded, hold);
+  const boxWidthValue = useMotionValue<number | string>('100%')
+  const placed = useRef(false)
+  const widthTransition = reduceMotion ? still : boxTransition(expanded, hold)
   useLayoutEffect(() => {
-    if (boxWidth === undefined) return;
+    if (boxWidth === undefined) return
     if (!placed.current) {
-      placed.current = true;
-      boxWidthValue.jump(boxWidth);
-      return;
+      placed.current = true
+      boxWidthValue.jump(boxWidth)
+      return
     }
-    const controls = animate(boxWidthValue, boxWidth, widthTransition);
-    return () => controls.stop();
-  }, [boxWidth, boxWidthValue]); // eslint-disable-line react-hooks/exhaustive-deps
+    const controls = animate(boxWidthValue, boxWidth, widthTransition)
+    return () => controls.stop()
+  }, [boxWidth, boxWidthValue]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Caps for the first paint, before the room is measured. Once measured, the width is animated in px, so the CSS cap steps aside and never clamps the morph.
   const cap =
     room !== null
-      ? "max-w-full"
+      ? 'max-w-full'
       : expanded
-        ? "max-w-[var(--expandable-card-expanded-width,var(--expandable-card-width,100%))]"
-        : "max-w-[var(--expandable-card-width,100%)]";
+        ? 'max-w-[var(--expandable-card-expanded-width,var(--expandable-card-width,100%))]'
+        : 'max-w-[var(--expandable-card-width,100%)]'
   const capVars = {
-    "--expandable-card-width": width ? `${width}px` : undefined,
-    "--expandable-card-expanded-width": openCap ? `${openCap}px` : undefined,
-  } as CSSProperties;
+    '--expandable-card-width': width ? `${width}px` : undefined,
+    '--expandable-card-expanded-width': openCap ? `${openCap}px` : undefined,
+  } as CSSProperties
 
   const toggle = (next: boolean) => {
-    const now = performance.now();
-    setHold(now - lastToggle.current > settleTime);
-    lastToggle.current = now;
-    setExpanded(next);
-  };
+    const now = performance.now()
+    setHold(now - lastToggle.current > settleTime)
+    lastToggle.current = now
+    setExpanded(next)
+  }
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    onKeyDown?.(event);
-    if (event.defaultPrevented || event.key !== "Escape" || !expanded) return;
-    event.preventDefault();
-    toggle(false);
-    triggerRef.current?.focus();
-  };
+    onKeyDown?.(event)
+    if (event.defaultPrevented || event.key !== 'Escape' || !expanded) return
+    event.preventDefault()
+    toggle(false)
+    triggerRef.current?.focus()
+  }
 
   // The track centers the card and measures the room it may grow into.
   return (
@@ -177,19 +192,19 @@ export function ExpandableCard({
       <motion.article
         {...rest}
         className={cn(
-          "w-full overflow-hidden rounded-surface border border-line bg-surface shadow-resting",
+          'w-full overflow-hidden rounded-surface border border-line bg-surface shadow-resting',
           cap,
           className,
         )}
         data-expanded={expanded}
-        data-measured={room === null ? undefined : ""}
+        data-measured={room === null ? undefined : ''}
         style={{ ...style, ...capVars, width: boxWidthValue }}
         onKeyDown={handleKeyDown}
       >
         <button
           ref={triggerRef}
           type="button"
-          className="group/trigger flex min-h-16 w-full cursor-pointer items-center justify-between gap-5 border-0 bg-transparent px-5 py-4 text-left text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-fast ease-standard hover:bg-hover active:bg-hover motion-reduce:transition-none"
+          className="group/trigger flex min-h-16 w-full cursor-pointer items-center justify-between gap-5 border-0 bg-transparent px-5 py-4 text-left text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover active:bg-hover motion-reduce:transition-none"
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={() => toggle(!expanded)}
@@ -204,8 +219,8 @@ export function ExpandableCard({
           </span>
           <motion.span
             className={cn(
-              "inline-flex flex-none items-center justify-center text-ink-3 transition-[color] duration-fast ease-standard group-hover/trigger:text-ink motion-reduce:transition-none",
-              expanded && "text-ink",
+              'inline-flex flex-none items-center justify-center text-ink-3 transition-[color] duration-fast ease-standard group-hover/trigger:text-ink motion-reduce:transition-none',
+              expanded && 'text-ink',
             )}
             initial={false}
             animate={{ rotate: expanded ? 180 : 0 }}
@@ -221,7 +236,7 @@ export function ExpandableCard({
           className="overflow-hidden bg-hover text-(length:--text-sm) text-ink-2 shadow-[inset_0_1px_0_var(--line)]"
           inert={!expanded}
           initial={false}
-          animate={{ height: expanded ? "auto" : 0 }}
+          animate={{ height: expanded ? 'auto' : 0 }}
           transition={reduceMotion ? still : boxTransition(expanded, hold)}
         >
           <motion.div
@@ -236,7 +251,7 @@ export function ExpandableCard({
         </motion.div>
       </motion.article>
     </div>
-  );
+  )
 }
 
-export default ExpandableCard;
+export default ExpandableCard

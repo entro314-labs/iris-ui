@@ -12,27 +12,27 @@ A website header in three layouts (simple, centered capsule, mega menu) that sti
 ## Usage
 
 ```js
-const { SiteHeader } = window.Iris;
+const { SiteHeader } = window.Iris
 
 h(SiteHeader, {
-  variant: "mega",
-  brand: { name: "Iris UI", href: "/", mark: h(MyLogo) }, // omit mark for a plain-type wordmark
+  variant: 'mega',
+  brand: { name: 'Iris UI', href: '/', mark: h(MyLogo) }, // omit mark for a plain-type wordmark
   items: [
     {
-      value: "library",
-      label: "Library",
+      value: 'library',
+      label: 'Library',
       links: [
-        { label: "Components", description: "Inputs, overlays, charts and data display", href: "/components" },
-        { label: "Blocks", description: "Headers, heroes, pricing and footers", href: "/components#blocks" },
+        { label: 'Components', description: 'Inputs, overlays, charts and data display', href: '/components' },
+        { label: 'Blocks', description: 'Headers, heroes, pricing and footers', href: '/components#blocks' },
       ],
-      feature: { title: "Brand book", description: "Principles, colour, type and motion.", href: "/brand" },
+      feature: { title: 'Brand book', description: 'Principles, colour, type and motion.', href: '/brand' },
     },
-    { value: "registry", label: "Registry", href: "/r/registry.json" },
+    { value: 'registry', label: 'Registry', href: '/r/registry.json' },
   ],
-  defaultCurrent: "library",
-  secondaryAction: { label: "Install", href: "/components#install" },
-  primaryAction: { label: "Browse components", href: "/components" },
-});
+  defaultCurrent: 'library',
+  secondaryAction: { label: 'Install', href: '/components#install' },
+  primaryAction: { label: 'Browse components', href: '/components' },
+})
 ```
 
 ## Props

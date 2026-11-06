@@ -56,35 +56,40 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
           group(
-            "In an agent status row",
+            'In an agent status row',
             h(
-              "div",
-              { className: "ax-msg" },
-              h("span", { className: "ax-dot" }),
-              h(A.Shimmer, null, "Searching the notdocs workspace"),
+              'div',
+              { className: 'ax-msg' },
+              h('span', { className: 'ax-dot' }),
+              h(A.Shimmer, null, 'Searching the notdocs workspace'),
             ),
           ),
           group(
-            "Sizes inherit from the surrounding text",
+            'Sizes inherit from the surrounding text',
             h(
-              "div",
-              { style: { display: "flex", alignItems: "baseline", gap: "20px" } },
-              h(A.Shimmer, { className: "ax-lg" }, "Thinking"),
-              h(A.Shimmer, { className: "ax-sm" }, "Drafting reply"),
+              'div',
+              { style: { display: 'flex', alignItems: 'baseline', gap: '20px' } },
+              h(A.Shimmer, { className: 'ax-lg' }, 'Thinking'),
+              h(A.Shimmer, { className: 'ax-sm' }, 'Drafting reply'),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

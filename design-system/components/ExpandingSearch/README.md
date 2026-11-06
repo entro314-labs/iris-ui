@@ -12,17 +12,17 @@ A search icon that springs open into a field, with grouped, keyboard-navigable r
 ## Usage
 
 ```js
-const { ExpandingSearch } = window.Iris;
+const { ExpandingSearch } = window.Iris
 
 h(ExpandingSearch, {
-  label: "Search tasks and documents",
+  label: 'Search tasks and documents',
   items: [
-    { id: "t1", title: "Add login", group: "Tasks", meta: "Doing · p1 · Katerina Vlachou" },
-    { id: "d1", title: "Seat-based pricing", group: "Documents", meta: "Decision · accepted", keywords: ["seats"] },
+    { id: 't1', title: 'Add login', group: 'Tasks', meta: 'Doing · p1 · Katerina Vlachou' },
+    { id: 'd1', title: 'Seat-based pricing', group: 'Documents', meta: 'Decision · accepted', keywords: ['seats'] },
   ],
   suggestions: recentItems,
   onSelect: (item) => openItem(item.id),
-});
+})
 ```
 
 ## Props

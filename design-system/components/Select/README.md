@@ -11,18 +11,18 @@ A labelled single-choice dropdown built on Radix Select, with a value that rolls
 ## Usage
 
 ```js
-const { Select } = window.Iris;
+const { Select } = window.Iris
 h(Select, {
-  label: "Purpose",
-  defaultValue: "rental_seeker",
-  description: "The policy table picks the checks.",
+  label: 'Purpose',
+  defaultValue: 'rental_seeker',
+  description: 'The policy table picks the checks.',
   options: [
-    { value: "rental_seeker", label: "Rental seeker" },
-    { value: "rental_lister", label: "Rental lister" },
-    { value: "age_check", label: "Age check", disabled: true },
+    { value: 'rental_seeker', label: 'Rental seeker' },
+    { value: 'rental_lister', label: 'Rental lister' },
+    { value: 'age_check', label: 'Age check', disabled: true },
   ],
   onValueChange: (value) => console.log(value),
-});
+})
 ```
 
 ## Props

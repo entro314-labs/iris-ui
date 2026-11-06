@@ -11,18 +11,18 @@ A steps indicator that shows where someone is in a multi-step flow, what is done
 ## Usage
 
 ```js
-const { Stepper } = window.Iris;
+const { Stepper } = window.Iris
 
 h(Stepper, {
-  label: "New listing",
+  label: 'New listing',
   current: step,
   onStepSelect: setStep,
   steps: [
-    { id: "details", label: "Listing", description: "Title, size and rent" },
-    { id: "verify", label: "Verification", description: "Name verified with eID" },
-    { id: "publish", label: "Publish", error: step === 2 && failed ? "Photos missing" : undefined },
+    { id: 'details', label: 'Listing', description: 'Title, size and rent' },
+    { id: 'verify', label: 'Verification', description: 'Name verified with eID' },
+    { id: 'publish', label: 'Publish', error: step === 2 && failed ? 'Photos missing' : undefined },
   ],
-});
+})
 ```
 
 ## Props

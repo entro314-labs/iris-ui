@@ -11,15 +11,15 @@ A destructive or important button that asks in place: it morphs into an inline q
 ## Usage
 
 ```jsx
-const { ConfirmMorph } = window.Iris;
+const { ConfirmMorph } = window.Iris
 
-<ConfirmMorph
+;<ConfirmMorph
   label="Delete project"
   icon={<TrashIcon size={16} />}
   prompt="Delete project blog?"
   onConfirm={() => api.deleteProject(id)}
   onUndo={() => api.restoreProject(id)}
-/>;
+/>
 ```
 
 ## Props

@@ -12,13 +12,13 @@ A centred icon, title, description and optional action that turns "nothing here 
 ## Usage
 
 ```js
-const { EmptyState, Button } = window.Iris;
+const { EmptyState, Button } = window.Iris
 
 h(EmptyState, {
-  title: "No projects yet",
-  description: "Create a project to get its own Postgres database cell and connection strings.",
-  action: h(Button, { size: "sm" }, "New project"),
-});
+  title: 'No projects yet',
+  description: 'Create a project to get its own Postgres database cell and connection strings.',
+  action: h(Button, { size: 'sm' }, 'New project'),
+})
 ```
 
 ## Props

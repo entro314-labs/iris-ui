@@ -11,12 +11,12 @@ A designed full-screen centered hero: a headline over a drifting mesh, with a li
 ## Usage
 
 ```js
-const { HeroLumen } = window.Iris;
+const { HeroLumen } = window.Iris
 
 h(HeroLumen, {
-  primaryAction: { label: "Add your website", href: "/signup" },
-  secondaryAction: { label: "See the plans", doneLabel: "Opening plans" },
-});
+  primaryAction: { label: 'Add your website', href: '/signup' },
+  secondaryAction: { label: 'See the plans', doneLabel: 'Opening plans' },
+})
 ```
 
 ## Props

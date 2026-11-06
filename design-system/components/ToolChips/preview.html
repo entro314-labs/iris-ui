@@ -41,17 +41,21 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function Demo() {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, "Rows expand to show what each tool did; hover a file chip for its diff"),
-          h("div", { className: "ax-frame" }, h(A.ToolChips)),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h(
+            'div',
+            { className: 'ax-label' },
+            'Rows expand to show what each tool did; hover a file chip for its diff',
+          ),
+          h('div', { className: 'ax-frame' }, h(A.ToolChips)),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

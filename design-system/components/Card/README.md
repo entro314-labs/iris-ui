@@ -12,18 +12,18 @@ A bordered surface that groups a title, description, optional media and a footer
 ## Usage
 
 ```js
-const { Card, Avatar, Button } = window.Iris;
+const { Card, Avatar, Button } = window.Iris
 
 h(Card, {
-  title: "Bright double room in Pangrati",
-  description: "A 14 m² room in Athens at €420/month. Viewing on Thursday at 18:30.",
-  media: h("img", { src: floorPlan, alt: "Floor plan of the flat" }),
-  avatar: h(Avatar, { name: "Thanos Galanis", size: "sm" }),
-  meta: "Thanos Galanis",
-  status: "Updated today",
-  action: h(Button, { size: "sm", variant: "secondary" }, "View"),
+  title: 'Bright double room in Pangrati',
+  description: 'A 14 m² room in Athens at €420/month. Viewing on Thursday at 18:30.',
+  media: h('img', { src: floorPlan, alt: 'Floor plan of the flat' }),
+  avatar: h(Avatar, { name: 'Thanos Galanis', size: 'sm' }),
+  meta: 'Thanos Galanis',
+  status: 'Updated today',
+  action: h(Button, { size: 'sm', variant: 'secondary' }, 'View'),
   details: h(ListingFacts), // optional quick look
-});
+})
 ```
 
 ## Props

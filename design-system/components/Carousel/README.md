@@ -11,13 +11,13 @@ A centred row of slides people browse by dragging, flicking, arrow keys or the c
 ## Usage
 
 ```js
-const { Carousel } = window.Iris;
+const { Carousel } = window.Iris
 
 h(
   Carousel,
-  { label: "Rooms in Athens", defaultIndex: 1, slideSize: "min(80cqw, 320px)" },
+  { label: 'Rooms in Athens', defaultIndex: 1, slideSize: 'min(80cqw, 320px)' },
   listings.map((listing) => h(ListingCard, { key: listing.id, listing })),
-);
+)
 ```
 
 ## Props

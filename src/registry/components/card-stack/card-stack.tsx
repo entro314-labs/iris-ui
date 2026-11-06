@@ -1,7 +1,6 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { Check, RotateCcw, X } from 'lucide-react'
 import {
   AnimatePresence,
   animate,
@@ -10,117 +9,133 @@ import {
   useReducedMotion,
   useSpring,
   useTransform,
-} from "motion/react";
-import type { MotionValue } from "motion/react";
-import { Check, RotateCcw, X } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+} from 'motion/react'
+import type { MotionValue } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 
-export type CardDecision = "left" | "right";
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+
+export type CardDecision = 'left' | 'right'
 
 /**
- * A deck of cards reviewed one at a time: drag or flick the top card left or right, or use the buttons and arrow keys.
- * Use it for quick, one-by-one triage where each item deserves a moment of attention: shortlisting destinations, candidates, or design options.
- * Use a list or table when people need to compare items side by side.
+ * A deck of cards reviewed one at a time: drag or flick the top card left or right, or use the
+ * buttons and arrow keys. Use it for quick, one-by-one triage where each item deserves a moment of
+ * attention: shortlisting destinations, candidates, or design options. Use a list or table when
+ * people need to compare items side by side.
  */
 export interface CardStackProps<T> {
-  items: T[];
-  getKey: (item: T) => string;
+  items: T[]
+  getKey: (item: T) => string
   /** A short name for the card, used in its accessible label and announcements, such as "Lisbon". */
-  getLabel: (item: T) => string;
-  renderCard: (item: T) => ReactNode;
-  onDecide?: (item: T, decision: CardDecision) => void;
-  onUndo?: (item: T, decision: CardDecision) => void;
-  onReset?: () => void;
+  getLabel: (item: T) => string
+  renderCard: (item: T) => ReactNode
+  onDecide?: (item: T, decision: CardDecision) => void
+  onUndo?: (item: T, decision: CardDecision) => void
+  onReset?: () => void
   /** Action names for each side, used on the buttons and the stamps that appear while dragging. */
-  labels?: { left: string; right: string };
+  labels?: { left: string; right: string }
   /** Past tense of each action for announcements, such as "skipped" and "shortlisted". */
-  outcomes?: { left: string; right: string };
+  outcomes?: { left: string; right: string }
   /** Accessible name for the stack. */
-  label?: string;
+  label?: string
   /** Shown once every card has been decided. Receives a function that brings all cards back. */
-  renderEmpty?: (reset: () => void) => ReactNode;
-  className?: string;
+  renderEmpty?: (reset: () => void) => ReactNode
+  className?: string
 }
 
-/** Keyboard focus on the stage outlines the top card (or the empty state) instead of the whole stage. */
+/**
+ * Keyboard focus on the stage outlines the top card (or the empty state) instead of the whole
+ * stage.
+ */
 const stageFocus =
-  "group-focus-visible/stage:[outline:2px_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] group-focus-visible/stage:outline-offset-3";
+  'group-focus-visible/stage:[outline:2px_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] group-focus-visible/stage:outline-offset-3'
 const control =
-  "inline-flex min-h-control-md cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-4 text-sm leading-body font-medium whitespace-nowrap text-ink transition-[background-color,border-color,color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-aria-disabled:bg-hover active:not-aria-disabled:bg-hover aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 motion-reduce:transition-none [&_svg]:flex-none";
-/** The approving action follows the selected accent. On the narrowest screens Undo keeps its icon and its accessible name, so all three controls stay on one row. */
+  'inline-flex min-h-control-md cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-4 text-sm leading-body font-medium whitespace-nowrap text-ink transition-[background-color,border-color,color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-aria-disabled:bg-hover active:not-aria-disabled:bg-hover aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 motion-reduce:transition-none [&_svg]:flex-none'
+/**
+ * The approving action follows the selected accent. On the narrowest screens Undo keeps its icon
+ * and its accessible name, so all three controls stay on one row.
+ */
 const tones = {
   primary:
-    "border-accent bg-accent text-on-accent hover:not-aria-disabled:border-accent-ink hover:not-aria-disabled:bg-accent-ink active:not-aria-disabled:border-accent-ink active:not-aria-disabled:bg-accent-ink",
+    'border-accent bg-accent text-on-accent hover:not-aria-disabled:border-accent-ink hover:not-aria-disabled:bg-accent-ink active:not-aria-disabled:border-accent-ink active:not-aria-disabled:bg-accent-ink',
   quiet:
-    "border-transparent bg-transparent text-ink-2 hover:not-aria-disabled:text-ink max-[22.5rem]:w-control-md max-[22.5rem]:p-0",
-} as const;
+    'border-transparent bg-transparent text-ink-2 hover:not-aria-disabled:text-ink max-[22.5rem]:w-control-md max-[22.5rem]:p-0',
+} as const
 
-type Point = { x: number; y: number };
-type Exit = Point & { tilt: number };
-type Return = Exit & { delay: number };
+interface Point {
+  x: number
+  y: number
+}
+type Exit = Point & { tilt: number }
+type Return = Exit & { delay: number }
 
-/** Cards rendered in the stack. The last one waits invisibly one step behind and fades in as it rises. */
-const VISIBLE = 4;
+/**
+ * Cards rendered in the stack. The last one waits invisibly one step behind and fades in as it
+ * rises.
+ */
+const VISIBLE = 4
 /** How far each card behind peeks out below the one in front, and how much smaller it is. */
-const PEEK = 12;
-const SHRINK = 0.05;
+const PEEK = 12
+const SHRINK = 0.05
 /** How far the cards behind rise while the top card is dragged away, in stack steps. */
-const LIFT = 0.4;
+const LIFT = 0.4
 /** Drag distance at which the cards behind have fully risen. */
-const LIFT_DISTANCE = 160;
+const LIFT_DISTANCE = 160
 /** Degrees of rotation per pixel of horizontal travel. */
-const ROTATE = 0.065;
+const ROTATE = 0.065
 /** A release faster than this (px/s) throws the card even when it has only moved a little. */
-const FLICK = 500;
+const FLICK = 500
 
 /** Vertical travel is not a decision, so past a small free zone it resists like a rubber band. */
-const FREE_Y = 48;
-const STRETCH_Y = 140;
+const FREE_Y = 48
+const STRETCH_Y = 140
 
-const noop = () => () => {};
+const noop = () => () => {}
 const resistY = (raw: number) => {
-  const distance = Math.abs(raw);
+  const distance = Math.abs(raw)
   return distance <= FREE_Y
     ? raw
-    : Math.sign(raw) * (FREE_Y + (1 - 1 / (((distance - FREE_Y) * 0.55) / STRETCH_Y + 1)) * STRETCH_Y);
-};
+    : Math.sign(raw) *
+        (FREE_Y + (1 - 1 / (((distance - FREE_Y) * 0.55) / STRETCH_Y + 1)) * STRETCH_Y)
+}
 const unresistY = (shown: number) => {
-  const distance = Math.abs(shown);
-  if (distance <= FREE_Y) return shown;
-  const stretch = Math.min(distance - FREE_Y, STRETCH_Y - 1);
-  return Math.sign(shown) * (FREE_Y + ((1 / (1 - stretch / STRETCH_Y) - 1) * STRETCH_Y) / 0.55);
-};
-const clampUnit = (value: number) => Math.min(1, Math.max(0, value));
-const throwSpring = { type: "spring", visualDuration: 0.5, bounce: 0 } as const;
-const fadeOut = { duration: 0.22, delay: 0.12, ease: [...motionTokens.ease.standard] } as const;
-const reducedFade = { duration: 0.15, ease: "linear" } as const;
+  const distance = Math.abs(shown)
+  if (distance <= FREE_Y) return shown
+  const stretch = Math.min(distance - FREE_Y, STRETCH_Y - 1)
+  return Math.sign(shown) * (FREE_Y + ((1 / (1 - stretch / STRETCH_Y) - 1) * STRETCH_Y) / 0.55)
+}
+const clampUnit = (value: number) => Math.min(1, Math.max(0, value))
+const throwSpring = { type: 'spring', visualDuration: 0.5, bounce: 0 } as const
+const fadeOut = { duration: 0.22, delay: 0.12, ease: [...motionTokens.ease.standard] } as const
+const reducedFade = { duration: 0.15, ease: 'linear' } as const
 
-function velocityOf(samples: { t: number; x: number; y: number }[], now: number): Point {
-  const recent = samples.filter((sample) => now - sample.t <= 80);
+function velocityOf(samples: Array<{ t: number; x: number; y: number }>, now: number): Point {
+  const recent = samples.filter((sample) => now - sample.t <= 80)
   const first = recent[0],
-    last = recent[recent.length - 1];
-  if (!first || !last || first === last || now - last.t > 60) return { x: 0, y: 0 };
-  const seconds = (last.t - first.t) / 1000;
-  return { x: (last.x - first.x) / seconds, y: (last.y - first.y) / seconds };
+    last = recent[recent.length - 1]
+  if (!first || !last || first === last || now - last.t > 60) return { x: 0, y: 0 }
+  const seconds = (last.t - first.t) / 1000
+  return { x: (last.x - first.x) / seconds, y: (last.y - first.y) / seconds }
 }
 
 interface CardProps {
-  id: string;
-  depth: number;
-  decision: CardDecision | null;
-  returnFrom?: Return;
-  interactive: boolean;
-  zIndex: number;
-  label: string;
-  labels: { left: string; right: string };
-  lift: MotionValue<number>;
-  reduced: boolean;
-  fling: (id: string) => Point | undefined;
-  onRelease: (id: string, offset: Point, velocity: Point, width: number) => boolean;
-  onThrown: (id: string, exit: Exit) => void;
-  onGone: (id: string) => void;
-  children: ReactNode;
+  id: string
+  depth: number
+  decision: CardDecision | null
+  returnFrom?: Return
+  interactive: boolean
+  zIndex: number
+  label: string
+  labels: { left: string; right: string }
+  lift: MotionValue<number>
+  reduced: boolean
+  fling: (id: string) => Point | undefined
+  onRelease: (id: string, offset: Point, velocity: Point, width: number) => boolean
+  onThrown: (id: string, exit: Exit) => void
+  onGone: (id: string) => void
+  children: ReactNode
 }
 
 function StackCard({
@@ -140,164 +155,179 @@ function StackCard({
   onGone,
   children,
 }: CardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null)
   // A card brought back by undo starts where it left the screen; with reduced motion it simply fades in at home.
-  const travel = returnFrom && !reduced ? returnFrom : undefined;
-  const x = useMotionValue(travel?.x ?? 0);
-  const y = useMotionValue(travel?.y ?? 0);
-  const tilt = useMotionValue(travel?.tilt ?? 1);
-  const opacity = useMotionValue(returnFrom ? 0 : 1);
-  const rotate = useTransform([x, tilt], ([offset = 0, sign = 0]: number[]) => offset * ROTATE * sign);
+  const travel = returnFrom && !reduced ? returnFrom : undefined
+  const x = useMotionValue(travel?.x ?? 0)
+  const y = useMotionValue(travel?.y ?? 0)
+  const tilt = useMotionValue(travel?.tilt ?? 1)
+  const opacity = useMotionValue(returnFrom ? 0 : 1)
+  const rotate = useTransform(
+    [x, tilt],
+    ([offset = 0, sign = 0]: number[]) => offset * ROTATE * sign,
+  )
   // Depth springs toward its slot; while the top card is dragged away, the cards behind already start to rise.
-  const depthTarget = useTransform(lift, (value) => depth - (depth > 0 ? value * LIFT : 0));
-  const depthSpring = useSpring(depthTarget, motionTokens.spring.smooth);
-  const shown = reduced ? depthTarget : depthSpring;
-  const scale = useTransform(shown, (value) => 1 - value * SHRINK);
-  const lower = useTransform(shown, (value) => value * PEEK);
-  const presence = useTransform(shown, [VISIBLE - 2, VISIBLE - 1], [1, 0]);
-  const shade = useTransform(shown, [0, 2], [0, 1]);
-  const keep = useTransform(x, [16, 96], [0, 1]);
-  const pass = useTransform(x, [-96, -16], [1, 0]);
-  const drag = useRef<{ ox: number; oy: number; samples: { t: number; x: number; y: number }[] } | null>(null);
-  const settled = useRef(!returnFrom);
-  const wasDecided = useRef(false);
+  const depthTarget = useTransform(lift, (value) => depth - (depth > 0 ? value * LIFT : 0))
+  const depthSpring = useSpring(depthTarget, motionTokens.spring.smooth)
+  const shown = reduced ? depthTarget : depthSpring
+  const scale = useTransform(shown, (value) => 1 - value * SHRINK)
+  const lower = useTransform(shown, (value) => value * PEEK)
+  const presence = useTransform(shown, [VISIBLE - 2, VISIBLE - 1], [1, 0])
+  const shade = useTransform(shown, [0, 2], [0, 1])
+  const keep = useTransform(x, [16, 96], [0, 1])
+  const pass = useTransform(x, [-96, -16], [1, 0])
+  const drag = useRef<{
+    ox: number
+    oy: number
+    samples: Array<{ t: number; x: number; y: number }>
+  } | null>(null)
+  const settled = useRef(!returnFrom)
+  const wasDecided = useRef(false)
   // A card flying home from undo or start over leaves the stack alone: the cards behind make room in one motion instead of
   // pausing half-risen until it lands. Grabbing it mid-flight hands the stack back to the drag.
-  const homing = useRef(false);
+  const homing = useRef(false)
 
   // The top card reports how far it has travelled, so the stack behind responds to the drag and the throw.
   useEffect(() => {
-    if (!interactive) return;
+    if (!interactive) return
     const update = () => {
-      if (!homing.current) lift.set(clampUnit(Math.hypot(x.get(), y.get() * 0.5) / LIFT_DISTANCE));
-    };
-    const offX = x.on("change", update),
-      offY = y.on("change", update);
+      if (!homing.current) lift.set(clampUnit(Math.hypot(x.get(), y.get() * 0.5) / LIFT_DISTANCE))
+    }
+    const offX = x.on('change', update),
+      offY = y.on('change', update)
     return () => {
-      offX();
-      offY();
-    };
-  }, [interactive, lift, x, y]);
+      offX()
+      offY()
+    }
+  }, [interactive, lift, x, y])
 
   useLayoutEffect(() => {
     if (decision) {
       // A key or button can decide the card mid-drag; the throw takes over from the finger.
-      drag.current = null;
-      homing.current = false;
-      cardRef.current?.removeAttribute("data-dragging");
-      wasDecided.current = true;
-      const direction = decision === "right" ? 1 : -1;
-      const width = cardRef.current?.offsetWidth ?? 320;
+      drag.current = null
+      homing.current = false
+      delete cardRef.current?.dataset.dragging
+      wasDecided.current = true
+      const direction = decision === 'right' ? 1 : -1
+      const width = cardRef.current?.offsetWidth ?? 320
       const cx = x.get(),
-        cy = y.get();
+        cy = y.get()
       // Buttons and keys throw with a default flick; a drag keeps the finger's velocity.
-      const velocity = fling(id) ?? { x: direction * 900, y: -120 };
-      const speed = Math.hypot(velocity.x, velocity.y);
+      const velocity = fling(id) ?? { x: direction * 900, y: -120 }
+      const speed = Math.hypot(velocity.x, velocity.y)
       // Leave along the flick when it heads the chosen way, otherwise along the drag, otherwise straight out.
       let ux = velocity.x,
-        uy = velocity.y;
+        uy = velocity.y
       if (speed < 200 || Math.sign(ux) !== direction) {
-        ux = Math.abs(cx) > 8 ? cx : direction;
-        uy = Math.abs(cx) > 8 ? cy * 0.5 : -0.12;
+        ux = Math.abs(cx) > 8 ? cx : direction
+        uy = Math.abs(cx) > 8 ? cy * 0.5 : -0.12
       }
-      const length = Math.hypot(ux, uy) || 1;
-      ux /= length;
-      uy /= length;
+      const length = Math.hypot(ux, uy) || 1
+      ux /= length
+      uy /= length
       if (Math.abs(ux) < 0.45) {
-        ux = direction * 0.45;
-        uy = Math.sign(uy || -1) * Math.sqrt(1 - 0.45 * 0.45);
+        ux = direction * 0.45
+        uy = Math.sign(uy || -1) * Math.sqrt(1 - 0.45 * 0.45)
       }
       // Far enough to clear a typical preview or card column; the fade finishes before the spring does.
-      const reach = width * 1.6;
-      const exit = { x: cx + ux * reach, y: cy + uy * reach, tilt: tilt.get() };
-      onThrown(id, exit);
+      const reach = width * 1.6
+      const exit = { x: cx + ux * reach, y: cy + uy * reach, tilt: tilt.get() }
+      onThrown(id, exit)
       if (reduced) {
-        animate(opacity, 0, { ...reducedFade, onComplete: () => onGone(id) });
-        return;
+        animate(opacity, 0, { ...reducedFade, onComplete: () => onGone(id) })
+        return
       }
-      animate(x, exit.x, { ...throwSpring, velocity: velocity.x });
-      animate(y, exit.y, { ...throwSpring, velocity: velocity.y });
-      animate(opacity, 0, { ...fadeOut, onComplete: () => onGone(id) });
-      return;
+      animate(x, exit.x, { ...throwSpring, velocity: velocity.x })
+      animate(y, exit.y, { ...throwSpring, velocity: velocity.y })
+      animate(opacity, 0, { ...fadeOut, onComplete: () => onGone(id) })
+      return
     }
     // Undo, or a first mount from where the card left: come back from there, catching any flight in progress.
-    if (!wasDecided.current && settled.current) return;
-    wasDecided.current = false;
-    settled.current = true;
-    const delay = returnFrom?.delay ?? 0;
+    if (!wasDecided.current && settled.current) return
+    wasDecided.current = false
+    settled.current = true
+    const delay = returnFrom?.delay ?? 0
     if (reduced) {
-      x.jump(0);
-      y.jump(0);
-      animate(opacity, 1, { ...reducedFade, delay });
-      return;
+      x.jump(0)
+      y.jump(0)
+      animate(opacity, 1, { ...reducedFade, delay })
+      return
     }
-    homing.current = true;
+    homing.current = true
     animate(x, 0, {
       ...motionTokens.spring.smooth,
       delay,
       onComplete: () => {
-        homing.current = false;
+        homing.current = false
       },
-    });
-    animate(y, 0, { ...motionTokens.spring.smooth, delay });
-    animate(opacity, 1, { duration: motionTokens.duration.fast, delay, ease: [...motionTokens.ease.enter] });
+    })
+    animate(y, 0, { ...motionTokens.spring.smooth, delay })
+    animate(opacity, 1, {
+      duration: motionTokens.duration.fast,
+      delay,
+      ease: [...motionTokens.ease.enter],
+    })
     // Only the decision drives this effect; the return position is read once at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [decision]);
+  }, [decision])
 
   function down(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!interactive || event.button !== 0 || !event.isPrimary) return;
-    if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea, [role='button']"))
-      return;
-    x.stop();
-    y.stop();
-    homing.current = false;
+    if (!interactive || event.button !== 0 || !event.isPrimary) return
+    if (
+      event.target instanceof Element &&
+      event.target.closest("button, a, input, select, textarea, [role='button']")
+    )
+      return
+    x.stop()
+    y.stop()
+    homing.current = false
     // Grabbing the top half tips the card the way the hand moves; grabbing the bottom half tips it the other way.
     if (Math.abs(x.get()) < 2) {
-      const rect = event.currentTarget.getBoundingClientRect();
-      tilt.set(event.clientY < rect.top + rect.height / 2 ? 1 : -1);
+      const rect = event.currentTarget.getBoundingClientRect()
+      tilt.set(event.clientY < rect.top + rect.height / 2 ? 1 : -1)
     }
     drag.current = {
       ox: event.clientX - x.get(),
       oy: event.clientY - unresistY(y.get()),
       samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.setAttribute("data-dragging", "");
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+    event.currentTarget.dataset.dragging = ''
   }
   function move(event: ReactPointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    if (!state || !interactive) return;
-    x.set(event.clientX - state.ox);
-    y.set(resistY(event.clientY - state.oy));
-    state.samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
-    if (state.samples.length > 12) state.samples.shift();
+    const state = drag.current
+    if (!state || !interactive) return
+    x.set(event.clientX - state.ox)
+    y.set(resistY(event.clientY - state.oy))
+    state.samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY })
+    if (state.samples.length > 12) state.samples.shift()
   }
   function up(event: ReactPointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    drag.current = null;
-    event.currentTarget.removeAttribute("data-dragging");
+    const state = drag.current
+    drag.current = null
+    delete event.currentTarget.dataset.dragging
     if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    if (!state || !interactive) return;
-    const velocity = event.type === "pointercancel" ? { x: 0, y: 0 } : velocityOf(state.samples, event.timeStamp);
-    if (onRelease(id, { x: x.get(), y: y.get() }, velocity, event.currentTarget.offsetWidth)) return;
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    if (!state || !interactive) return
+    const velocity =
+      event.type === 'pointercancel' ? { x: 0, y: 0 } : velocityOf(state.samples, event.timeStamp)
+    if (onRelease(id, { x: x.get(), y: y.get() }, velocity, event.currentTarget.offsetWidth)) return
     // Below the threshold the card springs home, keeping the release velocity so it settles instead of stopping dead.
     if (reduced) {
-      x.jump(0);
-      y.jump(0);
-      return;
+      x.jump(0)
+      y.jump(0)
+      return
     }
-    animate(x, 0, { ...motionTokens.spring.morph, velocity: velocity.x });
-    animate(y, 0, { ...motionTokens.spring.morph, velocity: velocity.y });
+    animate(x, 0, { ...motionTokens.spring.morph, velocity: velocity.x })
+    animate(y, 0, { ...motionTokens.spring.morph, velocity: velocity.y })
   }
 
-  const flying = decision !== null;
+  const flying = decision !== null
   // Cards returning to the back of the stack carry no verdict.
   const stamp = cn(
-    "pointer-events-none absolute top-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-2.5 text-sm/[inherit] font-medium whitespace-nowrap text-ink",
-    !interactive && !flying && "invisible",
-  );
+    'pointer-events-none absolute top-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-2.5 text-sm/[inherit] font-medium whitespace-nowrap text-ink',
+    !interactive && !flying && 'invisible',
+  )
   return (
     <motion.div
       className="pointer-events-none absolute inset-x-0 top-0 h-(--card-height) origin-bottom"
@@ -310,12 +340,12 @@ function StackCard({
         // Resting cards sit flat on their borders; a card in the hand or in flight floats and casts a shadow.
         className={cn(
           "pointer-events-auto absolute inset-0 touch-pan-y rounded-surface select-none [-webkit-tap-highlight-color:transparent] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:opacity-0 before:shadow-floating before:transition-opacity before:duration-fast before:ease-standard before:content-[''] data-dragging:cursor-grabbing data-dragging:before:opacity-100 data-flying:before:opacity-100 motion-reduce:before:transition-none",
-          interactive ? cn("cursor-grab", stageFocus) : "pointer-events-none",
+          interactive ? cn('cursor-grab', stageFocus) : 'pointer-events-none',
         )}
         style={{ x, y, rotate, opacity }}
-        data-top={interactive ? "" : undefined}
-        data-flying={flying ? "" : undefined}
-        role={interactive ? "group" : undefined}
+        data-top={interactive ? '' : undefined}
+        data-flying={flying ? '' : undefined}
+        role={interactive ? 'group' : undefined}
         aria-label={interactive ? label : undefined}
         onPointerDown={down}
         onPointerMove={move}
@@ -333,7 +363,7 @@ function StackCard({
         <motion.span
           className={cn(
             stamp,
-            "left-4 border-[color-mix(in_oklab,var(--green)_32%,var(--line))] bg-[color-mix(in_oklab,var(--green)_9%,var(--surface))] [&_svg]:text-green",
+            'left-4 border-[color-mix(in_oklab,var(--green)_32%,var(--line))] bg-[color-mix(in_oklab,var(--green)_9%,var(--surface))] [&_svg]:text-green',
           )}
           data-side="right"
           style={{ opacity: keep }}
@@ -343,7 +373,7 @@ function StackCard({
           {labels.right}
         </motion.span>
         <motion.span
-          className={cn(stamp, "right-4 [&_svg]:text-ink-2")}
+          className={cn(stamp, 'right-4 [&_svg]:text-ink-2')}
           data-side="left"
           style={{ opacity: pass }}
           aria-hidden="true"
@@ -353,7 +383,7 @@ function StackCard({
         </motion.span>
       </motion.div>
     </motion.div>
-  );
+  )
 }
 
 function Control({
@@ -363,11 +393,11 @@ function Control({
   reduced,
   tone,
 }: {
-  children: ReactNode;
-  onClick: () => void;
-  disabled: boolean;
-  reduced: boolean;
-  tone?: "primary" | "quiet";
+  children: ReactNode
+  onClick: () => void
+  disabled: boolean
+  reduced: boolean
+  tone?: 'primary' | 'quiet'
 }) {
   // aria-disabled keeps focus on the button when the stack runs out, instead of dropping it to the page.
   return (
@@ -377,20 +407,31 @@ function Control({
       data-tone={tone}
       aria-disabled={disabled || undefined}
       onClick={() => {
-        if (!disabled) onClick();
+        if (!disabled) onClick()
       }}
       whileTap={{ scale: reduced || disabled ? 1 : 0.97 }}
       transition={motionTokens.spring.snappy}
     >
       {children}
     </motion.button>
-  );
+  )
 }
 
-/** Renders a custom empty state; the reset handler travels as a prop so render never touches the stack's refs. */
-function EmptySlot({ render, onReset }: { render: (reset: () => void) => ReactNode; onReset: () => void }) {
-  return <>{render(onReset)}</>;
+/**
+ * Renders a custom empty state; the reset handler travels as a prop so render never touches the
+ * stack's refs.
+ */
+function EmptySlot({
+  render,
+  onReset,
+}: {
+  render: (reset: () => void) => ReactNode
+  onReset: () => void
+}) {
+  return <>{render(onReset)}</>
 }
+
+const DEFAULT_LABELS: NonNullable<CardStackProps<never>['labels']> = { left: 'Pass', right: 'Keep' }
 
 export function CardStack<T>({
   items,
@@ -400,9 +441,9 @@ export function CardStack<T>({
   onDecide,
   onUndo,
   onReset,
-  labels = { left: "Pass", right: "Keep" },
+  labels = DEFAULT_LABELS,
   outcomes,
-  label = "Cards",
+  label = 'Cards',
   renderEmpty,
   className,
 }: CardStackProps<T>) {
@@ -410,101 +451,107 @@ export function CardStack<T>({
     noop,
     () => true,
     () => false,
-  );
-  const reduced = !!useReducedMotion() && hydrated;
-  const hintId = useId();
-  const [position, setPosition] = useState(0);
-  const [history, setHistory] = useState<{ key: string; decision: CardDecision }[]>([]);
-  const [flying, setFlying] = useState<string[]>([]);
-  const [returning, setReturning] = useState<Record<string, Return>>({});
-  const [message, setMessage] = useState("");
-  const lift = useMotionValue(0);
+  )
+  const reduced = !!useReducedMotion() && hydrated
+  const hintId = useId()
+  const [position, setPosition] = useState(0)
+  const [history, setHistory] = useState<Array<{ key: string; decision: CardDecision }>>([])
+  const [flying, setFlying] = useState<string[]>([])
+  const [returning, setReturning] = useState<Record<string, Return>>({})
+  const [message, setMessage] = useState('')
+  const lift = useMotionValue(0)
   // Where each thrown card left the screen, so undo and start over can bring it back from there. Only those handlers read it,
   // so it lives in a ref: recording an exit must not re-render the stack in the very frame the throw starts.
-  const exits = useRef<Record<string, Exit>>({});
-  const flings = useRef(new Map<string, Point>());
-  const top = items[position];
-  const remaining = Math.max(0, items.length - position);
+  const exits = useRef<Record<string, Exit>>({})
+  const flings = useRef(new Map<string, Point>())
+  const top = items[position]
+  const remaining = Math.max(0, items.length - position)
 
   function decide(decision: CardDecision) {
-    if (!top) return;
-    const key = getKey(top);
-    lift.set(0);
-    setPosition(position + 1);
-    setHistory([...history, { key, decision }]);
-    setFlying((current) => [...current, key]);
-    setReturning({});
-    const left = remaining - 1;
+    if (!top) return
+    const key = getKey(top)
+    lift.set(0)
+    setPosition(position + 1)
+    setHistory([...history, { key, decision }])
+    setFlying((current) => [...current, key])
+    setReturning({})
+    const left = remaining - 1
     setMessage(
-      `${getLabel(top)}${outcomes ? ` ${outcomes[decision]}` : `: ${labels[decision]}`}. ${left ? `${left} left.` : "All cards reviewed."}`,
-    );
-    onDecide?.(top, decision);
+      `${getLabel(top)}${outcomes ? ` ${outcomes[decision]}` : `: ${labels[decision]}`}. ${left ? `${left} left.` : 'All cards reviewed.'}`,
+    )
+    onDecide?.(top, decision)
   }
 
   function undo() {
-    const last = history[history.length - 1];
-    const item = last && items.find((entry) => getKey(entry) === last.key);
-    if (!last || !item) return;
-    const exit = exits.current[last.key];
-    setPosition(position - 1);
-    setHistory(history.slice(0, -1));
-    setFlying((current) => current.filter((key) => key !== last.key));
-    setReturning(exit ? { [last.key]: { ...exit, delay: 0 } } : {});
-    setMessage(`${getLabel(item)} restored.`);
-    onUndo?.(item, last.decision);
+    const last = history[history.length - 1]
+    const item = last && items.find((entry) => getKey(entry) === last.key)
+    if (!last || !item) return
+    const exit = exits.current[last.key]
+    setPosition(position - 1)
+    setHistory(history.slice(0, -1))
+    setFlying((current) => current.filter((key) => key !== last.key))
+    setReturning(exit ? { [last.key]: { ...exit, delay: 0 } } : {})
+    setMessage(`${getLabel(item)} restored.`)
+    onUndo?.(item, last.decision)
   }
 
   function reset() {
-    if (!history.length) return;
+    if (!history.length) return
     // The deck deals itself back: the card that will sit deepest returns first, the top card last.
-    const count = Math.min(VISIBLE, items.length);
-    const back: Record<string, Return> = {};
+    const count = Math.min(VISIBLE, items.length)
+    const back: Record<string, Return> = {}
     items.slice(0, count).forEach((item, index) => {
       const key = getKey(item),
-        exit = exits.current[key];
-      if (exit && index < position) back[key] = { ...exit, delay: (count - 1 - index) * 0.06 };
-    });
-    setPosition(0);
-    setHistory([]);
-    setFlying([]);
-    setReturning(back);
-    setMessage("All cards are back in the stack.");
-    onReset?.();
+        exit = exits.current[key]
+      if (exit && index < position) back[key] = { ...exit, delay: (count - 1 - index) * 0.06 }
+    })
+    setPosition(0)
+    setHistory([])
+    setFlying([])
+    setReturning(back)
+    setMessage('All cards are back in the stack.')
+    onReset?.()
   }
 
   function release(key: string, offset: Point, velocity: Point, width: number) {
-    const direction = Math.sign(offset.x);
-    if (!direction || !top || getKey(top) !== key) return false;
-    const flick = Math.abs(velocity.x) > FLICK && Math.sign(velocity.x) === direction && Math.abs(offset.x) > 12;
+    const direction = Math.sign(offset.x)
+    if (!direction || !top || getKey(top) !== key) return false
+    const flick =
+      Math.abs(velocity.x) > FLICK && Math.sign(velocity.x) === direction && Math.abs(offset.x) > 12
     const far =
       Math.abs(offset.x) > Math.min(width * 0.35, 140) &&
-      !(Math.sign(velocity.x) === -direction && Math.abs(velocity.x) > 300);
-    if (!flick && !far) return false;
-    flings.current.set(key, velocity);
-    decide(direction > 0 ? "right" : "left");
-    return true;
+      !(Math.sign(velocity.x) === -direction && Math.abs(velocity.x) > 300)
+    if (!flick && !far) return false
+    flings.current.set(key, velocity)
+    decide(direction > 0 ? 'right' : 'left')
+    return true
   }
 
   function key(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      decide(event.key === "ArrowRight" ? "right" : "left");
-    } else if (event.key === "Backspace" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z")) {
-      event.preventDefault();
-      undo();
+    if (event.target !== event.currentTarget) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      decide(event.key === 'ArrowRight' ? 'right' : 'left')
+    } else if (
+      event.key === 'Backspace' ||
+      ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z')
+    ) {
+      event.preventDefault()
+      undo()
     }
   }
 
-  const decided = new Map(history.map((entry) => [entry.key, entry.decision]));
-  const windowKeys = new Set(items.slice(position, position + VISIBLE).map(getKey));
-  const rendered = items.filter((item) => windowKeys.has(getKey(item)) || flying.includes(getKey(item)));
-  const empty = position >= items.length && flying.length === 0;
+  const decided = new Map(history.map((entry) => [entry.key, entry.decision]))
+  const windowKeys = new Set(items.slice(position, position + VISIBLE).map(getKey))
+  const rendered = items.filter(
+    (item) => windowKeys.has(getKey(item)) || flying.includes(getKey(item)),
+  )
+  const empty = position >= items.length && flying.length === 0
 
   return (
     <div
       className={cn(
-        "grid w-full justify-items-center gap-5 font-body tracking-body [--card-height:19rem] [--stack-peek:24px] max-[26rem]:gap-4 max-[26rem]:[--card-height:17.5rem]",
+        'grid w-full justify-items-center gap-5 font-body tracking-body [--card-height:19rem] [--stack-peek:24px] max-[26rem]:gap-4 max-[26rem]:[--card-height:17.5rem]',
         className,
       )}
     >
@@ -522,8 +569,8 @@ export function CardStack<T>({
         {rendered.map((item) => {
           const id = getKey(item),
             index = items.indexOf(item),
-            decision = decided.get(id) ?? null;
-          const depth = decision ? 0 : index - position;
+            decision = decided.get(id) ?? null
+          const depth = decision ? 0 : index - position
           return (
             <StackCard
               key={id}
@@ -538,33 +585,41 @@ export function CardStack<T>({
               lift={lift}
               reduced={reduced}
               fling={(cardKey) => {
-                const velocity = flings.current.get(cardKey);
-                flings.current.delete(cardKey);
-                return velocity;
+                const velocity = flings.current.get(cardKey)
+                flings.current.delete(cardKey)
+                return velocity
               }}
               onRelease={release}
               onThrown={(cardKey, exit) => {
-                exits.current[cardKey] = exit;
+                exits.current[cardKey] = exit
               }}
-              onGone={(cardKey) => setFlying((current) => current.filter((entry) => entry !== cardKey))}
+              onGone={(cardKey) =>
+                setFlying((current) => current.filter((entry) => entry !== cardKey))
+              }
             >
               {renderCard(item)}
             </StackCard>
-          );
+          )
         })}
         <AnimatePresence initial={false}>
           {empty && (
             <motion.div
               key="empty"
               className={cn(
-                "absolute inset-x-0 top-0 grid h-(--card-height) place-content-center justify-items-center gap-3 rounded-surface border border-line bg-surface p-6 text-center",
+                'absolute inset-x-0 top-0 grid h-(--card-height) place-content-center justify-items-center gap-3 rounded-surface border border-line bg-surface p-6 text-center',
                 stageFocus,
               )}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.soft}px)` }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.soft}px)` }
+              }
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
               transition={
-                reduced ? reducedFade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
+                reduced
+                  ? reducedFade
+                  : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
               }
             >
               {renderEmpty ? (
@@ -583,7 +638,7 @@ export function CardStack<T>({
         </AnimatePresence>
       </div>
       <div className="flex flex-wrap justify-center gap-2 max-[26rem]:flex-nowrap">
-        <Control onClick={() => decide("left")} disabled={!top} reduced={reduced}>
+        <Control onClick={() => decide('left')} disabled={!top} reduced={reduced}>
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
           {labels.left}
         </Control>
@@ -591,20 +646,20 @@ export function CardStack<T>({
           <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
           <span className="max-[22.5rem]:sr-only">Undo</span>
         </Control>
-        <Control onClick={() => decide("right")} disabled={!top} reduced={reduced} tone="primary">
+        <Control onClick={() => decide('right')} disabled={!top} reduced={reduced} tone="primary">
           <Check size={16} strokeWidth={1.75} aria-hidden="true" />
           {labels.right}
         </Control>
       </div>
       <p id={hintId} className="sr-only">
-        Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or{" "}
+        Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or{' '}
         {labels.right.toLowerCase()} it. Backspace undoes the last decision.
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {message}
       </p>
     </div>
-  );
+  )
 }
 
-export default CardStack;
+export default CardStack

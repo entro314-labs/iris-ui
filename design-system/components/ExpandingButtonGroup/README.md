@@ -11,29 +11,29 @@ Icon buttons in a compact group: the one you point at or focus grows to reveal i
 ## Usage
 
 ```jsx
-const { ExpandingButtonGroup } = window.Iris;
+const { ExpandingButtonGroup } = window.Iris
 
-<ExpandingButtonGroup
+;<ExpandingButtonGroup
   label="Letter actions"
   items={[
-    { id: "reply", label: "Reply", icon: <ReplyIcon size={16} /> },
+    { id: 'reply', label: 'Reply', icon: <ReplyIcon size={16} /> },
     {
-      id: "archive",
-      label: "Archive",
-      doneLabel: "Archived",
+      id: 'archive',
+      label: 'Archive',
+      doneLabel: 'Archived',
       icon: <ArchiveIcon size={16} />,
       onSelect: () => api.archiveLetter(id),
     },
     {
-      id: "delete",
-      label: "Delete",
-      doneLabel: "Deleted",
+      id: 'delete',
+      label: 'Delete',
+      doneLabel: 'Deleted',
       icon: <TrashIcon size={16} />,
-      tone: "danger",
+      tone: 'danger',
       onSelect: remove,
     },
   ]}
-/>;
+/>
 ```
 
 ## Props

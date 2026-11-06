@@ -12,15 +12,15 @@ A new-password field with a four-step meter, a live rule checklist and a strengt
 ## Usage
 
 ```js
-const { PasswordStrength } = window.Iris;
+const { PasswordStrength } = window.Iris
 
-const [level, setLevel] = useState(0);
+const [level, setLevel] = useState(0)
 h(PasswordStrength, {
-  label: "New password",
-  name: "password",
-  autoComplete: "new-password",
+  label: 'New password',
+  name: 'password',
+  autoComplete: 'new-password',
   onValueChange: (value, strength) => setLevel(strength.level),
-});
+})
 // h(Button, { disabled: level < 3 }, 'Create account')
 ```
 

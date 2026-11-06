@@ -11,24 +11,24 @@ A read-only preview of a person or link that opens after a short hover or keyboa
 ## Usage
 
 ```js
-const { HoverCard, HoverCardProfile } = window.Iris;
+const { HoverCard, HoverCardProfile } = window.Iris
 
 h(
   HoverCard,
   {
     content: h(HoverCardProfile, {
-      name: "Katerina Vlachou",
-      role: "Product lead, notdocs",
-      bio: "Owns the roadmap and the activation experiment.",
+      name: 'Katerina Vlachou',
+      role: 'Product lead, notdocs',
+      bio: 'Owns the roadmap and the activation experiment.',
       stats: [
-        { label: "Tasks", value: 12 },
-        { label: "Decisions", value: 6 },
+        { label: 'Tasks', value: 12 },
+        { label: 'Decisions', value: 6 },
       ],
-      meta: "Athens · 16:12 local time",
+      meta: 'Athens · 16:12 local time',
     }),
   },
-  h("button", { type: "button" }, "@Katerina Vlachou"),
-);
+  h('button', { type: 'button' }, '@Katerina Vlachou'),
+)
 ```
 
 ## Props

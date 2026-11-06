@@ -38,32 +38,32 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       var formats = [
-        { value: "brief", label: "Quick brief" },
-        { value: "story", label: "Full story" },
-        { value: "script", label: "Broadcast script" },
-        { value: "digest", label: "Digest block" },
-      ];
+        { value: 'brief', label: 'Quick brief' },
+        { value: 'story', label: 'Full story' },
+        { value: 'script', label: 'Broadcast script' },
+        { value: 'digest', label: 'Digest block' },
+      ]
       var purposes = [
-        { value: "rental_seeker", label: "Rental seeker" },
-        { value: "rental_lister", label: "Rental lister" },
-        { value: "age_check", label: "Age check" },
-      ];
+        { value: 'rental_seeker', label: 'Rental seeker' },
+        { value: 'rental_lister', label: 'Rental lister' },
+        { value: 'age_check', label: 'Age check' },
+      ]
       function Demo() {
-        var m = useState("story"),
+        var m = useState('story'),
           format = m[0],
-          setFormat = m[1];
+          setFormat = m[1]
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Open"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Open'),
             h(A.Select, {
-              label: "Format",
+              label: 'Format',
               options: formats,
               value: format,
               onValueChange: setFormat,
@@ -71,26 +71,31 @@
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "With description"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'With description'),
             h(A.Select, {
-              label: "Purpose",
+              label: 'Purpose',
               options: purposes,
-              defaultValue: "rental_seeker",
-              description: "The policy table picks the checks.",
+              defaultValue: 'rental_seeker',
+              description: 'The policy table picks the checks.',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Placeholder, disabled"),
-            h(A.Select, { label: "Fallback format", options: formats, placeholder: "No fallback", disabled: true }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Placeholder, disabled'),
+            h(A.Select, {
+              label: 'Fallback format',
+              options: formats,
+              placeholder: 'No fallback',
+              disabled: true,
+            }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

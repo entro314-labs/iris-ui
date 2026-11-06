@@ -34,34 +34,38 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var notes =
-        "notdocs keeps pages, tasks and decisions as markdown files in your git repository. People edit them in the web UI, and coding agents edit the same files over MCP and the CLI, so nothing syncs and there is one history. Version 1.5.0 makes the workspace fit a phone and adds print preview, so any document can be printed or saved as PDF. Custom domains now show a change at once. The Free plan covers 1 seat and 2 projects; Solo is €12/month for 3 seats and 10 projects.";
+        'notdocs keeps pages, tasks and decisions as markdown files in your git repository. People edit them in the web UI, and coding agents edit the same files over MCP and the CLI, so nothing syncs and there is one history. Version 1.5.0 makes the workspace fit a phone and adds print preview, so any document can be printed or saved as PDF. Custom domains now show a change at once. The Free plan covers 1 seat and 2 projects; Solo is €12/month for 3 seats and 10 projects.'
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Default · 3 lines"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Default · 3 lines'),
             h(A.ExpandableText, null, notes),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "lines={2} · custom labels"),
-            h(A.ExpandableText, { lines: 2, moreLabel: "Show full notes", lessLabel: "Collapse" }, notes),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'lines={2} · custom labels'),
+            h(
+              A.ExpandableText,
+              { lines: 2, moreLabel: 'Show full notes', lessLabel: 'Collapse' },
+              notes,
+            ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Short text · no toggle"),
-            h(A.ExpandableText, null, "214 documents, 38 open tasks."),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Short text · no toggle'),
+            h(A.ExpandableText, null, '214 documents, 38 open tasks.'),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

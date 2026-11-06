@@ -11,30 +11,30 @@ A CRM-style AI spreadsheet of firm records with coloured tags, last-interaction 
 ## Usage
 
 ```js
-const { RecordsTable } = window.Iris;
+const { RecordsTable } = window.Iris
 
 h(RecordsTable, {
   rows: [
     {
-      id: "halcyon-ridge",
-      name: "Halcyon Ridge Ventures — Berlin",
-      tags: ["Seed", "SaaS"],
-      last: "2 days ago",
-      strength: "strong",
-      website: "halcyonridge.example",
+      id: 'halcyon-ridge',
+      name: 'Halcyon Ridge Ventures — Berlin',
+      tags: ['Seed', 'SaaS'],
+      last: '2 days ago',
+      strength: 'strong',
+      website: 'halcyonridge.example',
     },
     {
-      id: "northlight",
-      name: "Northlight Angels — Copenhagen",
-      tags: ["Pre-seed", "Climate"],
-      last: "3 weeks ago",
-      strength: "weak",
+      id: 'northlight',
+      name: 'Northlight Angels — Copenhagen',
+      tags: ['Pre-seed', 'Climate'],
+      last: '3 weeks ago',
+      strength: 'weak',
     },
   ],
-});
+})
 
 // Fill a flex parent instead of using the fixed 438px scroll height:
-h("div", { style: { height: 600, display: "flex", flexDirection: "column" } }, h(RecordsTable, { fill: true }));
+h('div', { style: { height: 600, display: 'flex', flexDirection: 'column' } }, h(RecordsTable, { fill: true }))
 ```
 
 ## Props

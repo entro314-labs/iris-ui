@@ -11,10 +11,10 @@ A scroll container whose edges fade where there is more to see.
 ## Usage
 
 ```js
-const { ScrollFade } = window.Iris;
+const { ScrollFade } = window.Iris
 
-h(ScrollFade, { style: { height: 220 }, tabIndex: 0, "aria-label": "Documents" }, rows);
-h(ScrollFade, { orientation: "horizontal" }, chips);
+h(ScrollFade, { style: { height: 220 }, tabIndex: 0, 'aria-label': 'Documents' }, rows)
+h(ScrollFade, { orientation: 'horizontal' }, chips)
 ```
 
 ## Props

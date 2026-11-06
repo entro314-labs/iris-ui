@@ -1,29 +1,33 @@
-"use client";
+'use client'
 
-import { useEffect, useId, useRef, useState } from "react";
-import type { ClipboardEvent, KeyboardEvent, ChangeEvent, FocusEvent } from "react";
-import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
-import { cn } from "@/lib/utils";
-import { motionTokens } from "@/lib/motion-tokens";
+import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react'
+import type { Transition } from 'motion/react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { ClipboardEvent, KeyboardEvent, ChangeEvent, FocusEvent } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface OtpInputProps {
-  length?: number;
-  value?: string;
-  onChange?: (value: string) => void;
-  label: string;
-  description?: string;
-  error?: string;
-  autoFocus?: boolean;
-  disabled?: boolean;
-  inputMode?: "numeric" | "text";
-  className?: string;
+  length?: number
+  value?: string
+  onChange?: (value: string) => void
+  label: string
+  description?: string
+  error?: string
+  autoFocus?: boolean
+  disabled?: boolean
+  inputMode?: 'numeric' | 'text'
+  className?: string
 }
 
-/** Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain copy. */
+/**
+ * Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain
+ * copy.
+ */
 function MotionText({ text }: { text: string }) {
-  const reduced = useReducedMotion();
-  const words = text.split(" ");
+  const reduced = useReducedMotion()
+  const words = text.split(' ')
   return (
     <>
       <span className="sr-only">{text}</span>
@@ -35,17 +39,22 @@ function MotionText({ text }: { text: string }) {
               key={`${index}:${word}`}
               className="inline-block whitespace-pre"
               initial={
-                reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }
               }
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={
                 reduced
                   ? { opacity: 0, transition: { duration: 0 } }
                   : {
                       opacity: 0,
-                      y: "-0.35em",
+                      y: '-0.35em',
                       filter: `blur(${motionTokens.blur.subtle}px)`,
-                      transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
+                      transition: {
+                        duration: motionTokens.duration.instant,
+                        ease: [...motionTokens.ease.standard],
+                      },
                     }
               }
               transition={
@@ -60,7 +69,7 @@ function MotionText({ text }: { text: string }) {
         </AnimatePresence>
       </span>
     </>
-  );
+  )
 }
 
 /** Helper and error copy: the row opens its height on a spring, then the words settle in. */
@@ -70,42 +79,47 @@ function FieldMessage({
   className,
   alert,
 }: {
-  id?: string;
-  text?: string;
-  className?: string;
-  alert?: boolean;
+  id?: string
+  text?: string
+  className?: string
+  alert?: boolean
 }) {
   return (
     <AnimatePresence initial={false}>
-      {text ? <MessageRow key="message" id={id} text={text} className={className} alert={alert} /> : null}
+      {text ? (
+        <MessageRow key="message" id={id} text={text} className={className} alert={alert} />
+      ) : null}
     </AnimatePresence>
-  );
+  )
 }
 
-/** The row tracks the measured copy, so a longer message that wraps opens its next line instead of snapping. */
+/**
+ * The row tracks the measured copy, so a longer message that wraps opens its next line instead of
+ * snapping.
+ */
 function MessageRow({
   id,
   text,
   className,
   alert,
 }: {
-  id?: string;
-  text: string;
-  className?: string;
-  alert?: boolean;
+  id?: string
+  text: string
+  className?: string
+  alert?: boolean
 }) {
-  const reduced = useReducedMotion();
-  const copyRef = useRef<HTMLSpanElement>(null);
-  const [height, setHeight] = useState<number | "auto">("auto");
+  const reduced = useReducedMotion()
+  const copyRef = useRef<HTMLSpanElement>(null)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
   useEffect(() => {
-    const node = copyRef.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
+    const node = copyRef.current
+    if (!node || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(([entry]) =>
       setHeight(entry?.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight),
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   // The row's space is padding inside the clipped slot, so the height animates from a true zero.
   return (
     <motion.span
@@ -117,161 +131,182 @@ function MessageRow({
         opacity: 0,
         transition: reduced
           ? { duration: 0 }
-          : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } },
+          : {
+              height: motionTokens.spring.smooth,
+              opacity: { duration: motionTokens.duration.instant },
+            },
       }}
       transition={
         reduced
           ? { duration: 0 }
-          : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }
+          : {
+              height: motionTokens.spring.smooth,
+              opacity: { duration: motionTokens.duration.fast },
+            }
       }
     >
       <motion.span
         ref={copyRef}
         id={id}
         className={className}
-        role={alert ? "alert" : undefined}
-        initial={reduced ? false : { y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }}
-        animate={{ y: 0, filter: "blur(0px)" }}
-        transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
+        role={alert ? 'alert' : undefined}
+        initial={reduced ? false : { y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }}
+        animate={{ y: 0, filter: 'blur(0px)' }}
+        transition={{
+          duration: reduced ? 0 : motionTokens.duration.standard,
+          ease: [...motionTokens.ease.enter],
+        }}
       >
         <MotionText text={text} />
       </motion.span>
     </motion.span>
-  );
+  )
 }
 
 export function OtpInput({
   length = 6,
-  value = "",
+  value = '',
   onChange,
   label,
   description,
   error,
   autoFocus = false,
   disabled = false,
-  inputMode = "numeric",
+  inputMode = 'numeric',
   className,
 }: OtpInputProps) {
-  const generatedId = useId();
-  const reduced = useReducedMotion();
-  const [scope, animate] = useAnimate<HTMLFieldSetElement>();
-  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const values = Array.from({ length }, (_, index) => value[index] ?? "");
-  const hintId = description ? `${generatedId}-description` : undefined;
-  const errorId = error ? `${generatedId}-error` : undefined;
-  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
-  const focusAt = (index: number) => inputRefs.current[Math.max(0, Math.min(index, length - 1))]?.focus();
-  const sanitize = (next: string) => (inputMode === "numeric" ? next.replace(/\D/g, "") : next);
+  const generatedId = useId()
+  const reduced = useReducedMotion()
+  const [scope, animate] = useAnimate<HTMLFieldSetElement>()
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([])
+  const values = Array.from({ length }, (_, index) => value[index] ?? '')
+  const hintId = description ? `${generatedId}-description` : undefined
+  const errorId = error ? `${generatedId}-error` : undefined
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const focusAt = (index: number) =>
+    inputRefs.current[Math.max(0, Math.min(index, length - 1))]?.focus()
+  const sanitize = (next: string) => (inputMode === 'numeric' ? next.replace(/\D/g, '') : next)
   // One ring for the whole row. It glides between slots while focus stays inside, and fades in where focus lands when it arrives from outside.
-  const [ring, setRing] = useState({ x: 0, width: 0, shown: false, glide: false });
+  const [ring, setRing] = useState({ x: 0, width: 0, shown: false, glide: false })
   // A paste fills several slots in one update; those digits land as a short left to right wave.
-  const [fill, setFill] = useState({ value, wave: false });
+  const [fill, setFill] = useState({ value, wave: false })
   if (fill.value !== value)
     setFill({
       value,
       wave:
-        Array.from({ length }, (_, index) => (fill.value[index] ?? "") !== (value[index] ?? "")).filter(Boolean)
-          .length > 1,
-    });
-  const lastError = useRef(error);
+        Array.from(
+          { length },
+          (_, index) => (fill.value[index] ?? '') !== (value[index] ?? ''),
+        ).filter(Boolean).length > 1,
+    })
+  const lastError = useRef(error)
 
   useEffect(() => {
-    if (autoFocus) inputRefs.current[0]?.focus();
-  }, [autoFocus]);
+    if (autoFocus) inputRefs.current[0]?.focus()
+  }, [autoFocus])
 
   // Slots shrink at narrow widths; keep the ring on the focused slot when the row resizes.
   useEffect(() => {
-    const row = scope.current;
-    if (!row || typeof ResizeObserver === "undefined") return;
+    const row = scope.current
+    if (!row || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => {
       const slot = (
         row.contains(document.activeElement) ? document.activeElement?.parentElement : null
-      ) as HTMLElement | null;
+      ) as HTMLElement | null
       if (slot)
         setRing((current) =>
           current.x === slot.offsetLeft && current.width === slot.offsetWidth
             ? current
             : { ...current, x: slot.offsetLeft, width: slot.offsetWidth, glide: false },
-        );
-    });
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, [scope]);
+        )
+    })
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [scope])
 
   // A new error nudges the row side to side once, so a rejected code reads as a response to the attempt.
   useEffect(() => {
     if (error && error !== lastError.current && !reduced && scope.current)
-      animate(scope.current, { x: [0, -6, 5, -3, 2, 0] }, { duration: 0.36, ease: [...motionTokens.ease.standard] });
-    lastError.current = error;
-  }, [error, reduced, animate, scope]);
+      animate(
+        scope.current,
+        { x: [0, -6, 5, -3, 2, 0] },
+        { duration: 0.36, ease: [...motionTokens.ease.standard] },
+      )
+    lastError.current = error
+  }, [error, reduced, animate, scope])
 
   const updateAt = (index: number, raw: string) => {
-    const next = values.slice();
-    const clean = sanitize(raw).slice(-1);
-    next[index] = clean;
-    onChange?.(next.join(""));
-    if (clean && index < length - 1) focusAt(index + 1);
-  };
+    const next = values.slice()
+    const clean = sanitize(raw).slice(-1)
+    next[index] = clean
+    onChange?.(next.join(''))
+    if (clean && index < length - 1) focusAt(index + 1)
+  }
 
   const handleChange = (index: number, event: ChangeEvent<HTMLInputElement>) => {
-    const raw = sanitize(event.target.value);
+    const raw = sanitize(event.target.value)
     if (raw.length <= 1) {
-      updateAt(index, raw);
-      return;
+      updateAt(index, raw)
+      return
     }
 
-    const next = values.slice();
+    const next = values.slice()
     raw
       .slice(0, length - index)
-      .split("")
+      .split('')
       .forEach((character, offset) => {
-        next[index + offset] = character;
-      });
-    onChange?.(next.join(""));
-    focusAt(Math.min(index + raw.length, length - 1));
-  };
+        next[index + offset] = character
+      })
+    onChange?.(next.join(''))
+    focusAt(Math.min(index + raw.length, length - 1))
+  }
   const handlePaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
-    event.preventDefault();
-    const pasted = sanitize(event.clipboardData.getData("text")).slice(0, length - index);
-    if (!pasted) return;
-    const next = values.slice();
-    pasted.split("").forEach((character, offset) => {
-      next[index + offset] = character;
-    });
-    onChange?.(next.join(""));
-    focusAt(Math.min(index + pasted.length, length - 1));
-  };
+    event.preventDefault()
+    const pasted = sanitize(event.clipboardData.getData('text')).slice(0, length - index)
+    if (!pasted) return
+    const next = values.slice()
+    pasted.split('').forEach((character, offset) => {
+      next[index + offset] = character
+    })
+    onChange?.(next.join(''))
+    focusAt(Math.min(index + pasted.length, length - 1))
+  }
 
   const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      focusAt(index - 1);
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      focusAt(index - 1)
     }
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      focusAt(index + 1);
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      focusAt(index + 1)
     }
-    if (event.key === "Backspace" && !values[index] && index > 0) {
-      event.preventDefault();
-      const next = values.slice();
-      next[index - 1] = "";
-      onChange?.(next.join(""));
-      focusAt(index - 1);
+    if (event.key === 'Backspace' && !values[index] && index > 0) {
+      event.preventDefault()
+      const next = values.slice()
+      next[index - 1] = ''
+      onChange?.(next.join(''))
+      focusAt(index - 1)
     }
-    if (event.key === "Delete" && values[index]) {
-      const next = values.slice();
-      next[index] = "";
-      onChange?.(next.join(""));
+    if (event.key === 'Delete' && values[index]) {
+      const next = values.slice()
+      next[index] = ''
+      onChange?.(next.join(''))
     }
-  };
+  }
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
-    const slot = event.currentTarget.parentElement as HTMLElement;
-    setRing((current) => ({ x: slot.offsetLeft, width: slot.offsetWidth, shown: true, glide: current.shown }));
-  };
+    const slot = event.currentTarget.parentElement!
+    setRing((current) => ({
+      x: slot.offsetLeft,
+      width: slot.offsetWidth,
+      shown: true,
+      glide: current.shown,
+    }))
+  }
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     if (!scope.current?.contains(event.relatedTarget))
-      setRing((current) => ({ ...current, shown: false, glide: false }));
-  };
+      setRing((current) => ({ ...current, shown: false, glide: false }))
+  }
   const glyphTransition = (index: number): Transition =>
     reduced
       ? { duration: motionTokens.duration.instant }
@@ -279,16 +314,16 @@ export function OtpInput({
           duration: motionTokens.duration.standard,
           ease: [...motionTokens.ease.enter],
           delay: fill.wave ? index * motionTokens.stagger.item : 0,
-        };
+        }
 
   return (
-    <div className={cn("grid min-w-0", className)}>
+    <div className={cn('grid min-w-0', className)}>
       <span className="mb-2 text-sm leading-body font-medium text-ink">{label}</span>
       <fieldset
         ref={scope}
         className="group/otp relative m-0 flex w-fit max-w-full min-w-0 gap-2 border-0 p-0 [@media(max-width:360px)]:gap-1.5"
         aria-label={label}
-        data-invalid={error ? "true" : undefined}
+        data-invalid={error ? 'true' : undefined}
       >
         {values.map((character, index) => (
           <div
@@ -297,18 +332,18 @@ export function OtpInput({
           >
             <input
               ref={(node) => {
-                inputRefs.current[index] = node;
+                inputRefs.current[index] = node
               }}
               // The native text is transparent (the caret stays visible); the glyph span draws the digit so it can rise in.
-              className="peer size-full min-w-0 rounded-control border border-line bg-surface text-center text-lg/[inherit] text-transparent tabular-nums caret-accent outline-none transition-[border-color,background-color] duration-fast ease-standard hover:enabled:not-data-[filled=true]:not-aria-[invalid=true]:border-line-strong hover:enabled:not-data-[filled=true]:not-aria-[invalid=true]:bg-hover focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-48 aria-[invalid=true]:border-red aria-[invalid=true]:enabled:bg-[color-mix(in_srgb,var(--red)_7%,var(--surface))] data-[filled=true]:not-aria-[invalid=true]:border-accent data-[filled=true]:not-aria-[invalid=true]:enabled:bg-accent-tint motion-reduce:transition-none forced-colors:text-[CanvasText] forced-colors:focus-visible:[outline:2px_solid_CanvasText] forced-colors:focus-visible:outline-offset-2"
+              className="peer size-full min-w-0 rounded-control border border-line bg-surface text-center text-lg/[inherit] text-transparent tabular-nums caret-accent transition-[border-color,background-color] duration-fast ease-standard outline-none focus-visible:outline-none hover:enabled:not-data-[filled=true]:not-aria-[invalid=true]:border-line-strong hover:enabled:not-data-[filled=true]:not-aria-[invalid=true]:bg-hover disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-48 aria-[invalid=true]:border-red aria-[invalid=true]:enabled:bg-[color-mix(in_srgb,var(--red)_7%,var(--surface))] data-[filled=true]:not-aria-[invalid=true]:border-accent data-[filled=true]:not-aria-[invalid=true]:enabled:bg-accent-tint motion-reduce:transition-none forced-colors:text-[CanvasText] forced-colors:focus-visible:[outline:2px_solid_CanvasText] forced-colors:focus-visible:outline-offset-2"
               aria-label={`${label}, digit ${index + 1} of ${length}`}
               aria-describedby={describedBy}
               aria-invalid={error ? true : undefined}
               value={character}
-              data-filled={character ? "true" : undefined}
+              data-filled={character ? 'true' : undefined}
               maxLength={1}
               inputMode={inputMode}
-              autoComplete={index === 0 ? "one-time-code" : "off"}
+              autoComplete={index === 0 ? 'one-time-code' : 'off'}
               disabled={disabled}
               onChange={(event) => handleChange(index, event)}
               onPaste={(event) => handlePaste(index, event)}
@@ -324,9 +359,11 @@ export function OtpInput({
                   className="pointer-events-none absolute inset-0 grid place-items-center text-lg/[inherit] text-ink tabular-nums peer-disabled:opacity-48 forced-colors:hidden"
                   aria-hidden="true"
                   initial={
-                    reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }
+                    reduced
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }
                   }
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   exit={
                     reduced
                       ? { opacity: 0, transition: { duration: 0 } }
@@ -353,7 +390,12 @@ export function OtpInput({
           className="pointer-events-none absolute top-0 left-0 z-2 h-full rounded-control border border-accent-ink transition-[border-color] duration-fast ease-standard group-data-[invalid=true]/otp:border-red motion-reduce:transition-none forced-colors:hidden"
           aria-hidden="true"
           initial={false}
-          animate={{ x: ring.x, width: ring.width, opacity: ring.shown ? 1 : 0, scale: ring.shown ? 1 : 0.94 }}
+          animate={{
+            x: ring.x,
+            width: ring.width,
+            opacity: ring.shown ? 1 : 0,
+            scale: ring.shown ? 1 : 0.94,
+          }}
           transition={
             reduced
               ? { duration: 0 }
@@ -366,8 +408,17 @@ export function OtpInput({
           }
         />
       </fieldset>
-      <FieldMessage id={hintId} text={description} className="block pt-2 text-xs leading-body text-ink-3" />
-      <FieldMessage id={errorId} text={error} className="block pt-2 text-xs leading-body text-red" alert />
+      <FieldMessage
+        id={hintId}
+        text={description}
+        className="block pt-2 text-xs leading-body text-ink-3"
+      />
+      <FieldMessage
+        id={errorId}
+        text={error}
+        className="block pt-2 text-xs leading-body text-red"
+        alert
+      />
     </div>
-  );
+  )
 }

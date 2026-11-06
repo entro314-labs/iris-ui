@@ -11,25 +11,25 @@ A slim bar for the top of a page that rotates messages, can count down to a dead
 ## Usage
 
 ```js
-const { AnnouncementBar } = window.Iris;
+const { AnnouncementBar } = window.Iris
 
 h(AnnouncementBar, {
-  id: "first-month-free",
+  id: 'first-month-free',
   controls: true,
   messages: [
     {
-      id: "pg18",
-      message: "Postgres 18 is now first class on every plan.",
-      action: { label: "Read the changelog", href: "/changelog" },
+      id: 'pg18',
+      message: 'Postgres 18 is now first class on every plan.',
+      action: { label: 'Read the changelog', href: '/changelog' },
     },
     {
-      id: "trial",
-      message: "Your first month on any plan is free.",
-      action: { label: "View plans", href: "/pricing" },
-      countdown: { to: "2026-10-31T23:59:00Z", label: "Ends in" },
+      id: 'trial',
+      message: 'Your first month on any plan is free.',
+      action: { label: 'View plans', href: '/pricing' },
+      countdown: { to: '2026-10-31T23:59:00Z', label: 'Ends in' },
     },
   ],
-});
+})
 ```
 
 ## Props

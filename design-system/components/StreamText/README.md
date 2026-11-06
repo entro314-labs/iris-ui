@@ -11,11 +11,11 @@ Streams text in: reveals characters quickly like a token stream, resolves the le
 ## Usage
 
 ```jsx
-const { StreamText } = window.Iris;
+const { StreamText } = window.Iris
 
-<p className="reply">
+;<p className="reply">
   <StreamText key={reply.id} text={reply.text} charsPerTick={2} tickMs={9} onDone={() => setSettled(true)} />
-</p>;
+</p>
 ```
 
 ## Props

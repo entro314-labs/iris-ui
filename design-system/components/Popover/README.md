@@ -11,19 +11,19 @@ A small surface anchored to its trigger for contextual controls or details that 
 ## Usage
 
 ```js
-const { Popover, PopoverTrigger, PopoverContent, PopoverClose, Button, Input } = window.Iris;
+const { Popover, PopoverTrigger, PopoverContent, PopoverClose, Button, Input } = window.Iris
 
 h(
   Popover,
   null,
-  h(PopoverTrigger, { asChild: true }, h(Button, { variant: "secondary" }, "Share page")),
+  h(PopoverTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Share page')),
   h(
     PopoverContent,
-    { side: "bottom", align: "start" },
-    h(Input, { label: "Invite by email", placeholder: "name@studio.example" }),
-    h(PopoverClose, { asChild: true }, h(Button, { variant: "ghost", size: "sm" }, "Cancel")),
+    { side: 'bottom', align: 'start' },
+    h(Input, { label: 'Invite by email', placeholder: 'name@studio.example' }),
+    h(PopoverClose, { asChild: true }, h(Button, { variant: 'ghost', size: 'sm' }, 'Cancel')),
   ),
-);
+)
 ```
 
 ## Props

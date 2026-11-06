@@ -1,82 +1,98 @@
-"use client";
+'use client'
 
-import { useId, useState } from "react";
-import { Pause, Play } from "lucide-react";
-import { Button } from "@/registry/components/button/button";
-import { cn } from "@/lib/utils";
-import { LogoCarousel, LogoFlip, LogoSwap } from "./logo-cycles";
+import { Pause, Play } from 'lucide-react'
+import { useId, useState } from 'react'
+
+import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+
+import { LogoCarousel, LogoFlip, LogoSwap } from './logo-cycles'
 
 export interface LogoMarqueeBrand {
-  name: string;
-  /** Monochrome SVG, drawn as a mask in the text color. Pass an empty string for a name-only wordmark. */
-  icon: string;
-  /** Single brand color for the mark in color tone. Leave out for brands whose mark is black or white. */
-  color?: string;
+  name: string
+  /**
+   * Monochrome SVG, drawn as a mask in the text color. Pass an empty string for a name-only
+   * wordmark.
+   */
+  icon: string
+  /**
+   * Single brand color for the mark in color tone. Leave out for brands whose mark is black or
+   * white.
+   */
+  color?: string
   /** Full color SVG for multicolor marks, used in color tone instead of `icon`. */
-  colorIcon?: string;
+  colorIcon?: string
 }
 
-export type LogoMarqueeTone = "color" | "mono";
+export type LogoMarqueeTone = 'color' | 'mono'
 
-export type LogoMarqueeVariant = "marquee" | "carousel" | "flip" | "swap";
+export type LogoMarqueeVariant = 'marquee' | 'carousel' | 'flip' | 'swap'
 
 export interface LogoMarqueeProps {
-  title?: string;
-  description?: string;
-  brands?: LogoMarqueeBrand[];
+  title?: string
+  description?: string
+  brands?: LogoMarqueeBrand[]
   /** `color` shows each mark in its official colors; `mono` draws every mark in the text color. */
-  tone?: LogoMarqueeTone;
+  tone?: LogoMarqueeTone
   /**
-   * How the logos move: `marquee` scrolls the whole row; `carousel`, `flip` and `swap` cycle them through four slots,
-   * rippling up column by column, turning over like cards, or changing one slot at a time.
+   * How the logos move: `marquee` scrolls the whole row; `carousel`, `flip` and `swap` cycle them
+   * through four slots, rippling up column by column, turning over like cards, or changing one slot
+   * at a time.
    */
-  variant?: LogoMarqueeVariant;
+  variant?: LogoMarqueeVariant
 }
 
 const exampleBrands: LogoMarqueeBrand[] = [
-  "CapyDB",
-  "notdocs",
-  "MyRoomie",
-  "ErmisAI",
-  "Anasa",
-  "Entrolytics",
-  "OpsisID",
-].map((name) => ({ name, icon: "" }));
+  'CapyDB',
+  'notdocs',
+  'MyRoomie',
+  'ErmisAI',
+  'Anasa',
+  'Entrolytics',
+  'OpsisID',
+].map((name) => ({ name, icon: '' }))
 
 /* Below 640 px of container width the section tightens: one column intro, smaller type and marks. */
-const markClass = "block size-[22px] flex-none @max-[640px]/logos:size-5";
+const markClass = 'block size-[22px] flex-none @max-[640px]/logos:size-5'
 
 function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarqueeTone }) {
-  if (!brand.icon && !brand.colorIcon) return null; // a name-only brand is its own wordmark
-  if (tone === "color" && brand.colorIcon) {
+  if (!brand.icon && !brand.colorIcon) return null // a name-only brand is its own wordmark
+  if (tone === 'color' && brand.colorIcon) {
     return (
       // oxlint-disable-next-line nextjs/no-img-element -- brand SVGs come from the consumer and may be on any origin, which next/image would reject
       <img
-        className={cn(markClass, "object-contain")}
+        className={cn(markClass, 'object-contain')}
         src={brand.colorIcon}
         alt=""
         width={22}
         height={22}
         draggable={false}
       />
-    );
+    )
   }
   return (
     <span
-      className={cn(markClass, "bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]")}
+      className={cn(
+        markClass,
+        'bg-current [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]',
+      )}
       style={{
         maskImage: `url("${brand.icon}")`,
         WebkitMaskImage: `url("${brand.icon}")`,
-        color: tone === "color" ? brand.color : undefined,
+        color: tone === 'color' ? brand.color : undefined,
       }}
       aria-hidden="true"
     />
-  );
+  )
 }
 
 const brandClass = (tone: LogoMarqueeTone) =>
-  cn("inline-flex flex-none items-center gap-2.5 whitespace-nowrap", tone === "color" ? "text-ink" : "text-ink-2");
-const nameClass = "text-lg/[inherit] font-medium tracking-body @max-[640px]/logos:text-base/[inherit]";
+  cn(
+    'inline-flex flex-none items-center gap-2.5 whitespace-nowrap',
+    tone === 'color' ? 'text-ink' : 'text-ink-2',
+  )
+const nameClass =
+  'text-lg/[inherit] font-medium tracking-body @max-[640px]/logos:text-base/[inherit]'
 
 function BrandList({
   brands,
@@ -84,21 +100,21 @@ function BrandList({
   duplicate = false,
   className,
 }: {
-  brands: LogoMarqueeBrand[];
-  tone: LogoMarqueeTone;
-  duplicate?: boolean;
-  className?: string;
+  brands: LogoMarqueeBrand[]
+  tone: LogoMarqueeTone
+  duplicate?: boolean
+  className?: string
 }) {
   return (
     // Under reduced motion the row stops, so the copy that closes the loop goes away and the names wrap and centre.
     <ul
       className={cn(
-        "m-0 flex flex-none list-none items-center gap-x-14 p-0 pr-14 @max-[640px]/logos:gap-x-10 @max-[640px]/logos:pr-10",
-        "motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-5 motion-reduce:px-6",
-        duplicate && "motion-reduce:hidden",
+        'm-0 flex flex-none list-none items-center gap-x-14 p-0 pr-14 @max-[640px]/logos:gap-x-10 @max-[640px]/logos:pr-10',
+        'motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-5 motion-reduce:px-6',
+        duplicate && 'motion-reduce:hidden',
         className,
       )}
-      aria-label={duplicate ? undefined : "Brands"}
+      aria-label={duplicate ? undefined : 'Brands'}
       aria-hidden={duplicate || undefined}
     >
       {brands.map((brand, index) => (
@@ -109,18 +125,18 @@ function BrandList({
         </li>
       ))}
     </ul>
-  );
+  )
 }
 
 export function LogoMarquee({
-  title = "Products from one studio",
-  description = "From managed Postgres to a newsroom desk, each product has its own people and its own interface.",
+  title = 'Products from one studio',
+  description = 'From managed Postgres to a newsroom desk, each product has its own people and its own interface.',
   brands = exampleBrands,
-  tone = "color",
-  variant = "marquee",
+  tone = 'color',
+  variant = 'marquee',
 }: LogoMarqueeProps) {
-  const titleId = useId();
-  const [paused, setPaused] = useState(false);
+  const titleId = useId()
+  const [paused, setPaused] = useState(false)
   const cycle = {
     items: brands.map((brand, index) => (
       <span key={`${brand.name}-${index}`} className={brandClass(tone)}>
@@ -129,8 +145,9 @@ export function LogoMarquee({
       </span>
     )),
     paused,
-    className: "px-10 motion-reduce:hidden @max-[640px]/logos:px-5 @max-[640px]/logos:[--column-count:2]",
-  };
+    className:
+      'px-10 motion-reduce:hidden @max-[640px]/logos:px-5 @max-[640px]/logos:[--column-count:2]',
+  }
 
   return (
     <section
@@ -151,16 +168,16 @@ export function LogoMarquee({
       </div>
 
       <section
-        className="group/marquee relative overflow-hidden border-y border-line-soft py-8 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] @max-[640px]/logos:py-6"
+        className="group/marquee relative overflow-hidden border-y border-line-soft [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] py-8 @max-[640px]/logos:py-6"
         aria-label="Brands"
       >
-        {variant === "marquee" ? (
+        {variant === 'marquee' ? (
           // Hovering the row holds it still, so a name can be read.
           <div
             className={cn(
-              "flex w-max animate-logo-marquee-travel will-change-transform group-hover/marquee:[animation-play-state:paused]",
-              "motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center motion-reduce:will-change-auto",
-              paused && "[animation-play-state:paused]",
+              'flex w-max animate-logo-marquee-travel will-change-transform group-hover/marquee:[animation-play-state:paused]',
+              'motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center motion-reduce:will-change-auto',
+              paused && '[animation-play-state:paused]',
             )}
           >
             <BrandList brands={brands} tone={tone} />
@@ -171,19 +188,19 @@ export function LogoMarquee({
           // motion it replaces the cycle as the wrapped, centred row.
           <>
             <BrandList brands={brands} tone={tone} className="sr-only motion-reduce:not-sr-only" />
-            {variant === "carousel" && <LogoCarousel {...cycle} />}
-            {variant === "flip" && <LogoFlip {...cycle} />}
-            {variant === "swap" && <LogoSwap {...cycle} />}
+            {variant === 'carousel' && <LogoCarousel {...cycle} />}
+            {variant === 'flip' && <LogoFlip {...cycle} />}
+            {variant === 'swap' && <LogoSwap {...cycle} />}
           </>
         )}
       </section>
 
-      <div className="flex items-center justify-end gap-4 px-4 py-2.5 @max-[640px]/logos:px-3 motion-reduce:hidden">
+      <div className="flex items-center justify-end gap-4 px-4 py-2.5 motion-reduce:hidden @max-[640px]/logos:px-3">
         <Button
           variant="ghost"
           size="sm"
           className="text-ink-2 enabled:hover:text-ink-2"
-          aria-label={paused ? "Play logo motion" : "Pause logo motion"}
+          aria-label={paused ? 'Play logo motion' : 'Pause logo motion'}
           onClick={() => setPaused((value) => !value)}
         >
           {paused ? (
@@ -199,11 +216,11 @@ export function LogoMarquee({
           )}
         </Button>
         <span className="sr-only" aria-live="polite">
-          {paused ? "Motion paused" : ""}
+          {paused ? 'Motion paused' : ''}
         </span>
       </div>
     </section>
-  );
+  )
 }
 
-export default LogoMarquee;
+export default LogoMarquee

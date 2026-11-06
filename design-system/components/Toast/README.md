@@ -10,17 +10,17 @@ A single success toast that confirms a completed background action and can be sw
 ## Usage
 
 ```js
-const { Toast } = window.Iris;
+const { Toast } = window.Iris
 
-const [open, setOpen] = useState(false);
+const [open, setOpen] = useState(false)
 // after saving
-setOpen(true);
+setOpen(true)
 
 h(
-  "div",
-  { style: { position: "fixed", right: 16, bottom: 16 } },
-  h(Toast, { title: "Page saved", description: "Roadmap is up to date on main.", open, onOpenChange: setOpen }),
-);
+  'div',
+  { style: { position: 'fixed', right: 16, bottom: 16 } },
+  h(Toast, { title: 'Page saved', description: 'Roadmap is up to date on main.', open, onOpenChange: setOpen }),
+)
 ```
 
 ## Props

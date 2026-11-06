@@ -1,26 +1,27 @@
-"use client";
+'use client'
 
-import { useState, useSyncExternalStore } from "react";
-import { Ellipsis, Link, Share } from "lucide-react";
-import { DropdownMenu } from "@/registry/components/dropdown-menu/dropdown-menu";
-import Toast from "@/registry/components/toast/toast";
+import { Ellipsis, Link, Share } from 'lucide-react'
+import { useState, useSyncExternalStore } from 'react'
+
+import { DropdownMenu } from '@/registry/components/dropdown-menu/dropdown-menu'
+import Toast from '@/registry/components/toast/toast'
 
 export interface ShareMenuProps {
   /** Title passed to the system share sheet. */
-  title: string;
+  title: string
   /** The address to share. A relative address is resolved against the current page. */
-  url: string;
+  url: string
   /** Accessible name of the trigger. */
-  label?: string;
+  label?: string
 }
 
-const subscribeNever = () => () => {};
-const canShare = () => typeof navigator.share === "function";
+const subscribeNever = () => () => {}
+const canShare = () => typeof navigator.share === 'function'
 
-const openTab = (address: string) => window.open(address, "_blank", "noopener,noreferrer");
+const openTab = (address: string) => window.open(address, '_blank', 'noopener,noreferrer')
 
 /** Resolved when chosen, not while rendering, so the server and the first client render agree. */
-const absolute = (url: string) => new URL(url, window.location.href).toString();
+const absolute = (url: string) => new URL(url, window.location.href).toString()
 
 function XMark() {
   return (
@@ -30,7 +31,7 @@ function XMark() {
         fill="currentColor"
       />
     </svg>
-  );
+  )
 }
 
 function LinkedInMark() {
@@ -41,28 +42,28 @@ function LinkedInMark() {
         fill="currentColor"
       />
     </svg>
-  );
+  )
 }
 
 /**
- * A share button whose menu copies the link, posts it to X or LinkedIn, or, where the device has one, opens the system
- * share sheet.
+ * A share button whose menu copies the link, posts it to X or LinkedIn, or, where the device has
+ * one, opens the system share sheet.
  */
-export function ShareMenu({ title, url, label = "Share" }: ShareMenuProps) {
-  const [copied, setCopied] = useState(false);
-  const native = useSyncExternalStore(subscribeNever, canShare, () => false);
+export function ShareMenu({ title, url, label = 'Share' }: ShareMenuProps) {
+  const [copied, setCopied] = useState(false)
+  const native = useSyncExternalStore(subscribeNever, canShare, () => false)
 
   const copy = async () => {
-    const link = absolute(url);
+    const link = absolute(url)
     try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
     } catch {
       // Without clipboard access (an insecure page, a denied permission) the link is offered to copy by hand.
-      window.prompt("Copy this link", link);
+      window.prompt('Copy this link', link)
     }
-  };
-  const encoded = () => encodeURIComponent(absolute(url));
+  }
+  const encoded = () => encodeURIComponent(absolute(url))
 
   return (
     <>
@@ -71,28 +72,35 @@ export function ShareMenu({ title, url, label = "Share" }: ShareMenuProps) {
         iconOnly
         icon={<Share size={16} strokeWidth={1.75} />}
         items={[
-          { label: "Copy link", icon: <Link size={16} strokeWidth={1.75} />, onSelect: () => void copy() },
           {
-            label: "Share on X",
+            label: 'Copy link',
+            icon: <Link size={16} strokeWidth={1.75} />,
+            onSelect: () => {
+              void copy()
+            },
+          },
+          {
+            label: 'Share on X',
             icon: <XMark />,
             onSelect: () => openTab(`https://x.com/intent/post?url=${encoded()}`),
           },
           {
-            label: "Share on LinkedIn",
+            label: 'Share on LinkedIn',
             icon: <LinkedInMark />,
-            onSelect: () => openTab(`https://www.linkedin.com/sharing/share-offsite/?url=${encoded()}`),
+            onSelect: () =>
+              openTab(`https://www.linkedin.com/sharing/share-offsite/?url=${encoded()}`),
           },
           ...(native
             ? [
                 {
-                  label: "Other app",
+                  label: 'Other app',
                   icon: <Ellipsis size={16} strokeWidth={1.75} />,
                   onSelect: () => {
-                    navigator.share({ title, url: absolute(url) }).catch((error: unknown) => {
+                    navigator.share({ title, url: absolute(url) }).catch((err: unknown) => {
                       // Closing the sheet is a choice, not a failure; anything else falls back to copying the link.
-                      if (error instanceof DOMException && error.name === "AbortError") return;
-                      void copy();
-                    });
+                      if (err instanceof DOMException && err.name === 'AbortError') return
+                      void copy()
+                    })
                   },
                 },
               ]
@@ -103,7 +111,7 @@ export function ShareMenu({ title, url, label = "Share" }: ShareMenuProps) {
         <Toast title="Link copied" description={title} open={copied} onOpenChange={setCopied} />
       </div>
     </>
-  );
+  )
 }
 
-export default ShareMenu;
+export default ShareMenu

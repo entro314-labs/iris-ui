@@ -12,28 +12,28 @@ A release notes feed with type filters, expandable entries (with an optional pic
 ## Usage
 
 ```js
-const { ChangelogFeed } = window.Iris;
+const { ChangelogFeed } = window.Iris
 
 h(ChangelogFeed, {
-  title: "Changelog",
-  subtitle: "CapyDB 1.6 shipped on 14 Oct 2026",
-  months: [{ key: "2026-10", label: "October 2026", short: "Oct" }],
+  title: 'Changelog',
+  subtitle: 'CapyDB 1.6 shipped on 14 Oct 2026',
+  months: [{ key: '2026-10', label: 'October 2026', short: 'Oct' }],
   entries: [
     {
-      id: "pitr",
-      month: "2026-10",
-      date: "14 Oct",
-      iso: "2026-10-14",
-      version: "1.6.0",
-      kind: "new",
-      title: "Point-in-time restore on Ship",
-      summary: "Restore a Ship project to any minute in the last 7 days.",
-      details: ["The project shows Restoring until it accepts connections again."],
-      media: { type: "code", file: ".env", code: 'DATABASE_URL="postgres://app:****@shop.capydb.example:6432/shop"' },
+      id: 'pitr',
+      month: '2026-10',
+      date: '14 Oct',
+      iso: '2026-10-14',
+      version: '1.6.0',
+      kind: 'new',
+      title: 'Point-in-time restore on Ship',
+      summary: 'Restore a Ship project to any minute in the last 7 days.',
+      details: ['The project shows Restoring until it accepts connections again.'],
+      media: { type: 'code', file: '.env', code: 'DATABASE_URL="postgres://app:****@shop.capydb.example:6432/shop"' },
     },
   ],
-  endNote: "That is everything since CapyDB 1.3.",
-});
+  endNote: 'That is everything since CapyDB 1.3.',
+})
 ```
 
 ## Props

@@ -49,58 +49,63 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var VARIANTS = [
-        { v: "blur", label: "blur (default)", text: "Every contact. One record." },
-        { v: "word", label: "word", text: "The desk decides what runs" },
-        { v: "line", label: "line", text: "One Postgres per cell", lines: ["One Postgres", "per cell"] },
-        { v: "tracking", label: "tracking", text: "Home happens here" },
-        { v: "wipe", label: "wipe", text: "One letter on stage" },
-      ];
+        { v: 'blur', label: 'blur (default)', text: 'Every contact. One record.' },
+        { v: 'word', label: 'word', text: 'The desk decides what runs' },
+        {
+          v: 'line',
+          label: 'line',
+          text: 'One Postgres per cell',
+          lines: ['One Postgres', 'per cell'],
+        },
+        { v: 'tracking', label: 'tracking', text: 'Home happens here' },
+        { v: 'wipe', label: 'wipe', text: 'One letter on stage' },
+      ]
       function Demo() {
         var s = useState(0),
           run = s[0],
-          setRun = s[1];
+          setRun = s[1]
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-head" },
-            h("span", { className: "ax-label" }, "Each title reveals when it scrolls into view"),
+            'div',
+            { className: 'ax-head' },
+            h('span', { className: 'ax-label' }, 'Each title reveals when it scrolls into view'),
             h(
               A.Button,
               {
-                size: "sm",
-                variant: "secondary",
+                size: 'sm',
+                variant: 'secondary',
                 onClick: function () {
-                  setRun(run + 1);
+                  setRun(run + 1)
                 },
               },
-              "Replay",
+              'Replay',
             ),
           ),
           h(
-            "div",
-            { className: "ax-grid" },
+            'div',
+            { className: 'ax-grid' },
             VARIANTS.map(function (item) {
               return h(
-                "div",
-                { key: item.v, className: "ax-item" },
-                h("span", { className: "ax-label" }, item.label),
+                'div',
+                { key: item.v, className: 'ax-item' },
+                h('span', { className: 'ax-label' }, item.label),
                 h(A.InViewTitle, {
                   key: item.v + run,
-                  className: "ax-title",
+                  className: 'ax-title',
                   variant: item.v,
                   text: item.text,
                   lines: item.lines,
                 }),
-              );
+              )
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

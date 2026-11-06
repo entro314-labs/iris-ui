@@ -11,10 +11,10 @@ Long text clamped to a few lines with a soft fade, opened with Read more and clo
 ## Usage
 
 ```js
-const { ExpandableText } = window.Iris;
+const { ExpandableText } = window.Iris
 
-h(ExpandableText, { lines: 3 }, releaseNotes);
-h(ExpandableText, { lines: 2, moreLabel: "Show full notes", lessLabel: "Collapse" }, releaseNotes);
+h(ExpandableText, { lines: 3 }, releaseNotes)
+h(ExpandableText, { lines: 2, moreLabel: 'Show full notes', lessLabel: 'Collapse' }, releaseNotes)
 ```
 
 ## Props

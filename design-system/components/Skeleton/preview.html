@@ -66,63 +66,67 @@
       var A = window.Iris,
         h = React.createElement,
         useState = React.useState,
-        useEffect = React.useEffect;
+        useEffect = React.useEffect
       function Demo() {
         var s = useState(true),
           loading = s[0],
-          setLoading = s[1];
+          setLoading = s[1]
         useEffect(function () {
           var id = setInterval(function () {
             setLoading(function (x) {
-              return !x;
-            });
-          }, 2600);
+              return !x
+            })
+          }, 2600)
           return function () {
-            clearInterval(id);
-          };
-        }, []);
+            clearInterval(id)
+          }
+        }, [])
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Default · 3 lines"),
-            h("div", { className: "ax-card" }, h(A.Skeleton, null)),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Default · 3 lines'),
+            h('div', { className: 'ax-card' }, h(A.Skeleton, null)),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "avatar · 2 lines"),
-            h("div", { className: "ax-card" }, h(A.Skeleton, { avatar: true, lines: 2, label: "Loading profile" })),
-          ),
-          h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Crossfades into children"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'avatar · 2 lines'),
             h(
-              "div",
-              { className: "ax-card" },
+              'div',
+              { className: 'ax-card' },
+              h(A.Skeleton, { avatar: true, lines: 2, label: 'Loading profile' }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Crossfades into children'),
+            h(
+              'div',
+              { className: 'ax-card' },
               h(
                 A.Skeleton,
                 { avatar: true, lines: 2, loading: loading },
                 h(
-                  "div",
-                  { className: "ax-loaded" },
-                  h("span", { className: "ax-av" }, "KV"),
+                  'div',
+                  { className: 'ax-loaded' },
+                  h('span', { className: 'ax-av' }, 'KV'),
                   h(
-                    "div",
+                    'div',
                     null,
-                    h("b", null, "Katerina Vlachou"),
-                    h("p", null, "Accepted the seat-based pricing decision"),
+                    h('b', null, 'Katerina Vlachou'),
+                    h('p', null, 'Accepted the seat-based pricing decision'),
                   ),
                 ),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

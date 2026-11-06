@@ -61,80 +61,85 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       var people = [
         {
-          id: "halcyon",
-          name: "Halcyon Ridge Ventures",
-          role: "Venture capital · Berlin",
-          note: "Writes cheques of $500K to $3M at pre-seed and seed. Focus on SaaS and B2B. Profile rich.",
-          tags: ["Pre-seed", "Seed", "SaaS"],
+          id: 'halcyon',
+          name: 'Halcyon Ridge Ventures',
+          role: 'Venture capital · Berlin',
+          note: 'Writes cheques of $500K to $3M at pre-seed and seed. Focus on SaaS and B2B. Profile rich.',
+          tags: ['Pre-seed', 'Seed', 'SaaS'],
         },
         {
-          id: "aegean",
-          name: "Aegean Seed Partners",
-          role: "Venture capital · Athens",
-          note: "Writes cheques of $300K to $2M at seed. Focus on B2B and deep tech. Profile rich.",
-          tags: ["Seed", "B2B", "Deep tech"],
+          id: 'aegean',
+          name: 'Aegean Seed Partners',
+          role: 'Venture capital · Athens',
+          note: 'Writes cheques of $300K to $2M at seed. Focus on B2B and deep tech. Profile rich.',
+          tags: ['Seed', 'B2B', 'Deep tech'],
         },
         {
-          id: "northlight",
-          name: "Northlight Angels",
-          role: "Angel network · Copenhagen",
-          note: "Writes cheques of $25K to $150K at pre-seed. Focus on climate and energy. Profile sparse.",
-          tags: ["Pre-seed", "Climate", "Energy"],
+          id: 'northlight',
+          name: 'Northlight Angels',
+          role: 'Angel network · Copenhagen',
+          note: 'Writes cheques of $25K to $150K at pre-seed. Focus on climate and energy. Profile sparse.',
+          tags: ['Pre-seed', 'Climate', 'Energy'],
         },
         {
-          id: "kiln",
-          name: "Kiln Street Labs",
-          role: "Accelerator · Amsterdam",
-          note: "Writes a $125K cheque at pre-seed. Generalist focus. Profile solid.",
-          tags: ["Pre-seed", "Generalist", "$125K"],
+          id: 'kiln',
+          name: 'Kiln Street Labs',
+          role: 'Accelerator · Amsterdam',
+          note: 'Writes a $125K cheque at pre-seed. Generalist focus. Profile solid.',
+          tags: ['Pre-seed', 'Generalist', '$125K'],
         },
-      ];
+      ]
       function Demo() {
         return h(A.CardStack, {
           items: people,
-          label: "Firms for the seed raise",
+          label: 'Firms for the seed raise',
           getKey: function (p) {
-            return p.id;
+            return p.id
           },
           getLabel: function (p) {
-            return p.name;
+            return p.name
           },
-          labels: { left: "Pass", right: "Shortlist" },
-          outcomes: { left: "passed", right: "shortlisted" },
+          labels: { left: 'Pass', right: 'Shortlist' },
+          outcomes: { left: 'passed', right: 'shortlisted' },
           renderCard: function (p) {
             return h(
-              "div",
-              { className: "ax-face" },
+              'div',
+              { className: 'ax-face' },
               h(
-                "div",
-                { className: "ax-top" },
-                h(A.Avatar, { name: p.name, size: "lg" }),
-                h("div", null, h("div", { className: "ax-name" }, p.name), h("div", { className: "ax-role" }, p.role)),
+                'div',
+                { className: 'ax-top' },
+                h(A.Avatar, { name: p.name, size: 'lg' }),
+                h(
+                  'div',
+                  null,
+                  h('div', { className: 'ax-name' }, p.name),
+                  h('div', { className: 'ax-role' }, p.role),
+                ),
               ),
-              h("p", { className: "ax-note" }, p.note),
+              h('p', { className: 'ax-note' }, p.note),
               h(
-                "div",
-                { className: "ax-tags" },
+                'div',
+                { className: 'ax-tags' },
                 p.tags.map(function (t) {
-                  return h(A.Badge, { key: t, size: "sm" }, t);
+                  return h(A.Badge, { key: t, size: 'sm' }, t)
                 }),
               ),
-            );
+            )
           },
           renderEmpty: function (reset) {
             return h(
-              "div",
-              { className: "ax-empty" },
-              "All firms reviewed",
-              h(A.Button, { size: "sm", variant: "secondary", onClick: reset }, "Start over"),
-            );
+              'div',
+              { className: 'ax-empty' },
+              'All firms reviewed',
+              h(A.Button, { size: 'sm', variant: 'secondary', onClick: reset }, 'Start over'),
+            )
           },
-        });
+        })
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

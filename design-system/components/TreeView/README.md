@@ -11,24 +11,24 @@ A keyboard-navigable tree for nested folders and structured content, with file-t
 ## Usage
 
 ```js
-const { TreeView } = window.Iris;
+const { TreeView } = window.Iris
 
 h(TreeView, {
-  "aria-label": "notdocs repository",
-  defaultExpandedIds: ["docs"],
+  'aria-label': 'notdocs repository',
+  defaultExpandedIds: ['docs'],
   onSelect: (node) => openFile(node.id),
   nodes: [
     {
-      id: "docs",
-      label: "docs",
+      id: 'docs',
+      label: 'docs',
       children: [
-        { id: "docs/roadmap.md", label: "roadmap.md" },
-        { id: "docs/seat-based-pricing.md", label: "seat-based-pricing.md" },
+        { id: 'docs/roadmap.md', label: 'roadmap.md' },
+        { id: 'docs/seat-based-pricing.md', label: 'seat-based-pricing.md' },
       ],
     },
-    { id: "CHANGELOG.md", label: "CHANGELOG.md" },
+    { id: 'CHANGELOG.md', label: 'CHANGELOG.md' },
   ],
-});
+})
 ```
 
 ## Props

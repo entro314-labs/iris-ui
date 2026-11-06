@@ -12,25 +12,25 @@ A select whose trigger grows into its option list, with a gliding highlight, gro
 ## Usage
 
 ```js
-const { MorphSelect } = window.Iris;
+const { MorphSelect } = window.Iris
 
-const [zone, setZone] = useState("athens");
+const [zone, setZone] = useState('athens')
 h(MorphSelect, {
-  label: "Time zone",
-  name: "timezone",
+  label: 'Time zone',
+  name: 'timezone',
   value: zone,
   onValueChange: setZone,
   items: [
     {
-      label: "Europe",
+      label: 'Europe',
       options: [
-        { value: "lisbon", label: "Lisbon", meta: "UTC+0" },
-        { value: "berlin", label: "Berlin", meta: "UTC+1" },
-        { value: "athens", label: "Athens", meta: "UTC+2" },
+        { value: 'lisbon', label: 'Lisbon', meta: 'UTC+0' },
+        { value: 'berlin', label: 'Berlin', meta: 'UTC+1' },
+        { value: 'athens', label: 'Athens', meta: 'UTC+2' },
       ],
     },
   ],
-});
+})
 ```
 
 ## Props

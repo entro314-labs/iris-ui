@@ -11,29 +11,29 @@ A stack of retrieved knowledge chunks, each with a title, size, excerpt and a so
 ## Usage
 
 ```js
-const { ContextCards } = window.Iris;
+const { ContextCards } = window.Iris
 
 h(ContextCards, {
-  labels: { header: "All chunks", count: "24" },
+  labels: { header: 'All chunks', count: '24' },
   chunks: [
     {
-      title: "FairRent scoring rule",
-      chars: "290 characters",
-      body: "Score = 50 − 50·log2(price ratio)…",
-      source: "FairRent API guide.pdf",
-      badge: "PDF",
-      tone: "bg-red",
+      title: 'FairRent scoring rule',
+      chars: '290 characters',
+      body: 'Score = 50 − 50·log2(price ratio)…',
+      source: 'FairRent API guide.pdf',
+      badge: 'PDF',
+      tone: 'bg-red',
     },
     {
-      title: "Dataset catalog row",
-      chars: "1,250 characters",
-      body: "Mortgage lending volume: ECB, million EUR…",
-      source: "Dataset catalog.csv",
-      badge: "CSV",
-      tone: "bg-green",
+      title: 'Dataset catalog row',
+      chars: '1,250 characters',
+      body: 'Mortgage lending volume: ECB, million EUR…',
+      source: 'Dataset catalog.csv',
+      badge: 'CSV',
+      tone: 'bg-green',
     },
   ],
-});
+})
 ```
 
 ## Props

@@ -1,29 +1,33 @@
-"use client";
+'use client'
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CircleAlert, Copy } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { motionTokens } from "@/lib/motion-tokens";
-import { useCopyFeedback } from "@/lib/use-copy-feedback";
+import { CircleAlert, Copy } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { useCopyFeedback } from '@/lib/use-copy-feedback'
+import { cn } from '@/lib/utils'
 
 export interface CopyButtonProps {
-  value: string;
-  label?: string;
+  value: string
+  label?: string
   /** Text shown once the value is on the clipboard. */
-  copiedLabel?: string;
-  className?: string;
-  iconOnly?: boolean;
-  variant?: "outline" | "plain";
-  disabled?: boolean;
-  onCopied?: () => void;
+  copiedLabel?: string
+  className?: string
+  iconOnly?: boolean
+  variant?: 'outline' | 'plain'
+  disabled?: boolean
+  onCopied?: () => void
 }
 
-/** Copy feedback is quick and quiet: the old icon and word fade out fast while the new ones fade in, with no blur and no
- *  per-letter motion. The label cell reserves its widest state, so the button never changes width. */
-const ease = [...motionTokens.ease.standard] as [number, number, number, number];
-const show = { duration: 0.16, ease } as const;
-const hide = { duration: 0.1, ease } as const;
-const instant = { duration: 0 } as const;
+/**
+ * Copy feedback is quick and quiet: the old icon and word fade out fast while the new ones fade in,
+ * with no blur and no per-letter motion. The label cell reserves its widest state, so the button
+ * never changes width.
+ */
+const ease = [...motionTokens.ease.standard] as [number, number, number, number]
+const show = { duration: 0.16, ease } as const
+const hide = { duration: 0.1, ease } as const
+const instant = { duration: 0 } as const
 
 /** The success tick draws itself in one short stroke. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {
@@ -45,25 +49,25 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
         transition={{ duration: 0.22, ease, delay: 0.04 }}
       />
     </svg>
-  );
+  )
 }
 
 export function CopyButton({
   value,
-  label = "Copy",
-  copiedLabel = "Copied",
+  label = 'Copy',
+  copiedLabel = 'Copied',
   className,
   iconOnly = false,
-  variant = "outline",
+  variant = 'outline',
   disabled,
   onCopied,
 }: CopyButtonProps) {
-  const { state, copy } = useCopyFeedback();
-  const reduced = useReducedMotion() ?? false;
-  const text = state === "copied" ? copiedLabel : state === "error" ? "Failed" : label;
+  const { state, copy } = useCopyFeedback()
+  const reduced = useReducedMotion() ?? false
+  const text = state === 'copied' ? copiedLabel : state === 'error' ? 'Failed' : label
 
   async function handleCopy() {
-    if (await copy(value)) onCopied?.();
+    if (await copy(value)) onCopied?.()
   }
 
   // Width never changes: the label cell reserves its widest state while icon and letters crossfade inside it. Press releases on the spring curve.
@@ -72,17 +76,19 @@ export function CopyButton({
       <button
         type="button"
         className={cn(
-          "inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50",
-          "enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:[transition-timing-function:var(--ease-standard)] motion-reduce:transition-none motion-reduce:enabled:active:transform-none",
+          'inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50',
+          'enabled:active:[transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:[transition-timing-function:var(--ease-standard)] motion-reduce:transition-none motion-reduce:enabled:active:transform-none',
           iconOnly
-            ? "w-control-sm px-0 enabled:active:[transform:scale(.96)]"
-            : "enabled:active:[transform:scale(.97)]",
-          variant === "plain"
-            ? "border-transparent bg-transparent text-ink-2 enabled:hover:border-transparent enabled:hover:bg-hover enabled:hover:text-ink"
-            : "enabled:hover:border-line-strong enabled:hover:bg-hover",
+            ? 'w-control-sm px-0 enabled:active:[transform:scale(.96)]'
+            : 'enabled:active:[transform:scale(.97)]',
+          variant === 'plain'
+            ? 'border-transparent bg-transparent text-ink-2 enabled:hover:border-transparent enabled:hover:bg-hover enabled:hover:text-ink'
+            : 'enabled:hover:border-line-strong enabled:hover:bg-hover',
           className,
         )}
-        onClick={() => void handleCopy()}
+        onClick={() => {
+          void handleCopy()
+        }}
         aria-label={label}
         data-copy-state={state}
         disabled={disabled}
@@ -99,9 +105,9 @@ export function CopyButton({
               exit={{ opacity: 0, transition: reduced ? instant : hide }}
               transition={reduced ? instant : show}
             >
-              {state === "copied" ? (
+              {state === 'copied' ? (
                 <DrawnCheck reduced={reduced} />
-              ) : state === "error" ? (
+              ) : state === 'error' ? (
                 <CircleAlert size={16} strokeWidth={1.75} />
               ) : (
                 <Copy size={16} strokeWidth={1.75} />
@@ -130,8 +136,12 @@ export function CopyButton({
         )}
       </button>
       <output className="sr-only" aria-live="polite">
-        {state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: ${copiedLabel}`}
+        {state === 'idle'
+          ? ''
+          : state === 'error'
+            ? `${label}: Could not copy`
+            : `${label}: ${copiedLabel}`}
       </output>
     </>
-  );
+  )
 }

@@ -25,57 +25,62 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // Polaris drafts marketing copy from what a team has approved; every answer below is a fact about it.
       var items = [
         {
-          question: "Where does Polaris get its facts?",
+          question: 'Where does Polaris get its facts?',
           answer:
-            "From what your team has approved: brand facts, documents and the voice profile. Any claim your material cannot back is flagged.",
-          category: "Product",
+            'From what your team has approved: brand facts, documents and the voice profile. Any claim your material cannot back is flagged.',
+          category: 'Product',
         },
         {
-          question: "What happens to a flagged claim?",
+          question: 'What happens to a flagged claim?',
           answer:
-            "It is marked grounded, inferred or unverifiable. An unverifiable claim holds the piece until someone fixes it.",
-          category: "Product",
+            'It is marked grounded, inferred or unverifiable. An unverifiable claim holds the piece until someone fixes it.',
+          category: 'Product',
         },
         {
-          question: "Who approves a draft?",
+          question: 'Who approves a draft?',
           answer:
-            "Your approval workflow. A reviewer can approve the draft, reject it or request changes before it is scheduled.",
-          category: "Publishing",
+            'Your approval workflow. A reviewer can approve the draft, reject it or request changes before it is scheduled.',
+          category: 'Publishing',
         },
         {
-          question: "Where can Polaris publish?",
-          answer: "WordPress, LinkedIn, X and Facebook. A failed publish is tried up to 3 times.",
-          category: "Publishing",
+          question: 'Where can Polaris publish?',
+          answer: 'WordPress, LinkedIn, X and Facebook. A failed publish is tried up to 3 times.',
+          category: 'Publishing',
         },
         {
-          question: "Is there a free plan?",
-          answer: "Yes. Free includes 50 generations every 30 days, 2 seats and 1 connected account.",
-          category: "Plans",
+          question: 'Is there a free plan?',
+          answer:
+            'Yes. Free includes 50 generations every 30 days, 2 seats and 1 connected account.',
+          category: 'Plans',
         },
         {
-          question: "Does it write in Greek?",
-          answer: "Yes. Drafts can be in English or Greek, and each brand keeps its own voice profile.",
-          category: "Product",
+          question: 'Does it write in Greek?',
+          answer:
+            'Yes. Drafts can be in English or Greek, and each brand keeps its own voice profile.',
+          category: 'Product',
         },
-      ];
+      ]
       function Demo() {
         return h(
-          "div",
-          { className: "ax-frame" },
+          'div',
+          { className: 'ax-frame' },
           h(A.FaqSection, {
-            variant: "accordion",
-            title: "Questions, answered",
-            description: "What marketing teams ask before they connect their first brand.",
+            variant: 'accordion',
+            title: 'Questions, answered',
+            description: 'What marketing teams ask before they connect their first brand.',
             items: items,
-            contact: { label: "Still have a question?", description: "Write to us and a person on the team replies." },
+            contact: {
+              label: 'Still have a question?',
+              description: 'Write to us and a person on the team replies.',
+            },
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

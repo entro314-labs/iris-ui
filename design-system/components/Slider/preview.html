@@ -38,87 +38,87 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
         var t = useState(4.2),
           p = useState([380, 620]),
-          c = useState(30);
+          c = useState(30)
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Single value"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Single value'),
             h(A.Slider, {
-              label: "Storage",
+              label: 'Storage',
               min: 0,
               max: 10,
               step: 0.1,
               value: t[0],
               onValueChange: t[1],
               format: function (v) {
-                return v.toFixed(1) + " GiB";
+                return v.toFixed(1) + ' GiB'
               },
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Range"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Range'),
             h(A.Slider, {
-              label: "Monthly rent",
+              label: 'Monthly rent',
               min: 200,
               max: 2000,
               step: 10,
               value: p[0],
               onValueChange: p[1],
               format: function (v) {
-                return "€" + v.toLocaleString("en-US");
+                return '€' + v.toLocaleString('en-US')
               },
-              thumbLabels: ["Minimum rent", "Maximum rent"],
+              thumbLabels: ['Minimum rent', 'Maximum rent'],
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Labelled marks"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Labelled marks'),
             h(A.Slider, {
-              label: "Rate limit per 10 s",
+              label: 'Rate limit per 10 s',
               min: 10,
               max: 100,
               step: 10,
               value: c[0],
               onValueChange: c[1],
               format: function (v) {
-                return v + " requests";
+                return v + ' requests'
               },
               marks: [
-                { value: 10, label: "Strict" },
-                { value: 30, label: "Standard" },
-                { value: 100, label: "Generous" },
+                { value: 10, label: 'Strict' },
+                { value: 30, label: 'Standard' },
+                { value: 100, label: 'Generous' },
               ],
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Disabled"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
             h(A.Slider, {
-              label: "Retention",
+              label: 'Retention',
               defaultValue: 30,
               max: 180,
               disabled: true,
               format: function (v) {
-                return v + " days";
+                return v + ' days'
               },
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

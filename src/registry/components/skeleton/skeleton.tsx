@@ -1,114 +1,130 @@
-"use client";
+'use client'
 
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  type AnimationPlaybackControls,
-} from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { AnimationPlaybackControls } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface SkeletonProps {
-  label?: string;
-  lines?: number;
-  avatar?: boolean;
-  className?: string;
+  label?: string
+  lines?: number
+  avatar?: boolean
+  className?: string
   /** Content to reveal once loading finishes. With children, the placeholder crossfades into them. */
-  children?: ReactNode;
+  children?: ReactNode
   /** Keeps the placeholder visible while true. Only used together with children. */
-  loading?: boolean;
+  loading?: boolean
 }
 
-/** Follows its content height. After `morphKey` changes, the height springs from the old size to the new one and then returns to auto, so passive reflows (a resize, a font swap) follow instantly. It clips only while moving, so focus rings stay visible at rest. */
+/**
+ * Follows its content height. After `morphKey` changes, the height springs from the old size to the
+ * new one and then returns to auto, so passive reflows (a resize, a font swap) follow instantly. It
+ * clips only while moving, so focus rings stay visible at rest.
+ */
 function HeightFrame({
   className,
   busy,
   reduce,
   children,
 }: {
-  className?: string;
-  busy: boolean;
-  reduce: boolean | null;
-  children: ReactNode;
+  className?: string
+  busy: boolean
+  reduce: boolean | null
+  children: ReactNode
 }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const height = useMotionValue<number | "auto">("auto");
-  const changedAt = useRef(0);
+  const frame = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const height = useMotionValue<number | 'auto'>('auto')
+  const changedAt = useRef(0)
   useLayoutEffect(() => {
-    changedAt.current = performance.now();
-  }, [busy]);
+    changedAt.current = performance.now()
+  }, [busy])
   useEffect(() => {
-    const node = content.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let last: number | undefined;
-    let controls: AnimationPlaybackControls | undefined;
+    const node = content.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    let last: number | undefined
+    let controls: AnimationPlaybackControls | undefined
     const settle = () => {
-      height.jump("auto");
-      if (frame.current) Object.assign(frame.current.style, { overflow: "", height: "auto" });
-    };
+      height.jump('auto')
+      if (frame.current) Object.assign(frame.current.style, { overflow: '', height: 'auto' })
+    }
     const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const next = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight;
-      const current = height.get();
-      const from = typeof current === "number" ? current : last;
-      last = next;
-      controls?.stop();
-      if (reduce || from === undefined || from === next || performance.now() - changedAt.current > 120) return settle();
+      if (!entry) return
+      const next = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight
+      const current = height.get()
+      const from = typeof current === 'number' ? current : last
+      last = next
+      controls?.stop()
+      if (
+        reduce ||
+        from === undefined ||
+        from === next ||
+        performance.now() - changedAt.current > 120
+      ) {
+        settle()
+        return
+      }
       // Pin the old height before this frame paints, then spring to the new one.
-      if (frame.current) Object.assign(frame.current.style, { overflow: "hidden", height: `${from}px` });
-      controls = animate(height, [from, next], { ...motionTokens.spring.smooth, onComplete: settle });
-    });
-    observer.observe(node);
+      if (frame.current)
+        Object.assign(frame.current.style, { overflow: 'hidden', height: `${from}px` })
+      controls = animate(height, [from, next], {
+        ...motionTokens.spring.smooth,
+        onComplete: settle,
+      })
+    })
+    observer.observe(node)
     return () => {
-      observer.disconnect();
-      controls?.stop();
-    };
-  }, [height, reduce]);
+      observer.disconnect()
+      controls?.stop()
+    }
+  }, [height, reduce])
   return (
     <motion.div ref={frame} className={className} aria-busy={busy} style={{ height }}>
       <div ref={content} className="relative flow-root">
         {children}
       </div>
     </motion.div>
-  );
+  )
 }
 
 export function Skeleton({
-  label = "Loading content",
+  label = 'Loading content',
   lines = 3,
   avatar = false,
   className,
   children,
   loading = true,
 }: SkeletonProps) {
-  const reduce = useReducedMotion();
-  const count = Math.min(Math.max(Math.floor(lines), 1), 6);
+  const reduce = useReducedMotion()
+  const count = Math.min(Math.max(Math.floor(lines), 1), 6)
   // Each block pulses a beat after the one above it, so the wait reads as one calm wave.
   const placeholder = (extra?: string) => (
-    <output className={cn("flex w-full min-w-0 items-start gap-4", extra)} aria-label={label} aria-busy="true">
+    <output
+      className={cn('flex w-full min-w-0 items-start gap-4', extra)}
+      aria-label={label}
+      aria-busy="true"
+    >
       {avatar && (
         <span
-          className="block flex-[0_0_auto] animate-skeleton-pulse bg-[color-mix(in_oklab,var(--line-strong)_38%,var(--surface))] motion-reduce:animate-none size-control-md rounded-full"
+          className="block size-control-md flex-[0_0_auto] animate-skeleton-pulse rounded-full bg-[color-mix(in_oklab,var(--line-strong)_38%,var(--surface))] motion-reduce:animate-none"
           aria-hidden="true"
         />
       )}
       <span className="grid flex-1 gap-3 pt-1" aria-hidden="true">
         {Array.from({ length: count }, (_, index) => (
           <span
-            className="block flex-[0_0_auto] animate-skeleton-pulse bg-[color-mix(in_oklab,var(--line-strong)_38%,var(--surface))] motion-reduce:animate-none h-3 w-full rounded-control first:h-4 first:w-[48%] last:w-[72%]"
-            style={{ "--index": index + (avatar ? 1 : 0) } as CSSProperties}
+            className="block h-3 w-full flex-[0_0_auto] animate-skeleton-pulse rounded-control bg-[color-mix(in_oklab,var(--line-strong)_38%,var(--surface))] first:h-4 first:w-[48%] last:w-[72%] motion-reduce:animate-none"
+            style={{ '--index': index + (avatar ? 1 : 0) } as CSSProperties}
             key={index}
           />
         ))}
       </span>
     </output>
-  );
-  if (children === undefined) return placeholder(className);
+  )
+  if (children === undefined) return placeholder(className)
   return (
     <HeightFrame className={className} busy={loading} reduce={reduce}>
       <AnimatePresence mode="popLayout" initial={false}>
@@ -123,7 +139,9 @@ export function Skeleton({
             }}
             exit={{
               opacity: 0,
-              transition: { duration: reduce ? motionTokens.duration.instant : motionTokens.duration.fast },
+              transition: {
+                duration: reduce ? motionTokens.duration.instant : motionTokens.duration.fast,
+              },
             }}
           >
             {placeholder()}
@@ -135,7 +153,9 @@ export function Skeleton({
             animate={{ opacity: 1, y: 0 }}
             exit={{
               opacity: 0,
-              transition: { duration: reduce ? motionTokens.duration.instant : motionTokens.duration.fast },
+              transition: {
+                duration: reduce ? motionTokens.duration.instant : motionTokens.duration.fast,
+              },
             }}
             transition={{
               duration: reduce ? motionTokens.duration.instant : motionTokens.duration.standard,
@@ -147,7 +167,7 @@ export function Skeleton({
         )}
       </AnimatePresence>
     </HeightFrame>
-  );
+  )
 }
 
-export default Skeleton;
+export default Skeleton

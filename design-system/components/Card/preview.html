@@ -51,10 +51,10 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // A flat floor plan as an inline SVG image: the listed room is tinted blue and holds a bed.
       var plan =
-        "data:image/svg+xml," +
+        'data:image/svg+xml,' +
         encodeURIComponent(
           "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 272 132'><rect width='272' height='132' fill='#e4e8ee'/>" +
             "<rect x='28' y='18' width='96' height='96' fill='#d5e0f0' stroke='#8592a6' stroke-width='3'/>" +
@@ -63,63 +63,64 @@
             "<rect x='188' y='72' width='56' height='42' fill='#f3f5f8' stroke='#8592a6' stroke-width='3'/>" +
             "<rect x='44' y='34' width='32' height='44' rx='3' fill='#b7c3d6'/><rect x='48' y='38' width='24' height='9' rx='2' fill='#eef2f7'/>" +
             "<rect x='160' y='32' width='64' height='22' rx='4' fill='#c9d1de'/></svg>",
-        );
+        )
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Media, byline and action"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Media, byline and action'),
             h(A.Card, {
-              title: "Bright double room in Pangrati",
-              description: "A 14 m² room in Athens at €420/month. Viewing on Thursday at 18:30.",
-              media: h("img", {
-                className: "ax-media",
+              title: 'Bright double room in Pangrati',
+              description: 'A 14 m² room in Athens at €420/month. Viewing on Thursday at 18:30.',
+              media: h('img', {
+                className: 'ax-media',
                 src: plan,
-                alt: "Floor plan of the flat with the room on the left",
+                alt: 'Floor plan of the flat with the room on the left',
               }),
-              avatar: h(A.Avatar, { name: "Thanos Galanis", size: "sm" }),
-              meta: "Thanos Galanis",
-              status: "Updated today",
-              action: h(A.Button, { size: "sm", variant: "secondary" }, "View"),
+              avatar: h(A.Avatar, { name: 'Thanos Galanis', size: 'sm' }),
+              meta: 'Thanos Galanis',
+              status: 'Updated today',
+              action: h(A.Button, { size: 'sm', variant: 'secondary' }, 'View'),
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "With quick look, click the title"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'With quick look, click the title'),
             h(A.Card, {
-              title: "Seat-based pricing",
-              description: "Plans are priced by seats: Solo €12/month for 3, Team €39/month for 10.",
-              avatar: h(A.Avatar, { name: "Katerina Vlachou", size: "sm" }),
-              meta: "Katerina Vlachou",
-              status: "Accepted",
+              title: 'Seat-based pricing',
+              description:
+                'Plans are priced by seats: Solo €12/month for 3, Team €39/month for 10.',
+              avatar: h(A.Avatar, { name: 'Katerina Vlachou', size: 'sm' }),
+              meta: 'Katerina Vlachou',
+              status: 'Accepted',
               details: h(
-                "dl",
-                { className: "ax-facts" },
-                h("dt", null, "Type"),
-                h("dd", null, "Decision"),
-                h("dt", null, "Accepted"),
-                h("dd", null, "15 Sep 2026"),
-                h("dt", null, "File"),
-                h("dd", null, "docs/decisions/seat-based-pricing.md"),
+                'dl',
+                { className: 'ax-facts' },
+                h('dt', null, 'Type'),
+                h('dd', null, 'Decision'),
+                h('dt', null, 'Accepted'),
+                h('dd', null, '15 Sep 2026'),
+                h('dt', null, 'File'),
+                h('dd', null, 'docs/decisions/seat-based-pricing.md'),
               ),
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Plain"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Plain'),
             h(A.Card, {
-              title: "Morning pages",
-              description: "214 words in Daily / 2026. Saved at 09:24.",
+              title: 'Morning pages',
+              description: '214 words in Daily / 2026. Saved at 09:24.',
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

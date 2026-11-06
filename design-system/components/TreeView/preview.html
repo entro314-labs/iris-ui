@@ -42,60 +42,64 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var nodes = [
         {
-          id: "apps",
-          label: "apps",
+          id: 'apps',
+          label: 'apps',
           children: [
             {
-              id: "apps/web",
-              label: "web",
+              id: 'apps/web',
+              label: 'web',
               children: [
-                { id: "apps/web/page.tsx", label: "page.tsx" },
-                { id: "apps/web/document-view.tsx", label: "document-view.tsx" },
-                { id: "apps/web/globals.css", label: "globals.css" },
+                { id: 'apps/web/page.tsx', label: 'page.tsx' },
+                { id: 'apps/web/document-view.tsx', label: 'document-view.tsx' },
+                { id: 'apps/web/globals.css', label: 'globals.css' },
               ],
             },
-            { id: "apps/cli", label: "cli", children: [{ id: "apps/cli/index.ts", label: "index.ts" }] },
-            { id: "apps/tsconfig.json", label: "tsconfig.json" },
+            {
+              id: 'apps/cli',
+              label: 'cli',
+              children: [{ id: 'apps/cli/index.ts', label: 'index.ts' }],
+            },
+            { id: 'apps/tsconfig.json', label: 'tsconfig.json' },
           ],
         },
         {
-          id: "docs",
-          label: "docs",
+          id: 'docs',
+          label: 'docs',
           children: [
-            { id: "docs/roadmap.md", label: "roadmap.md" },
-            { id: "docs/seat-based-pricing.md", label: "seat-based-pricing.md" },
+            { id: 'docs/roadmap.md', label: 'roadmap.md' },
+            { id: 'docs/seat-based-pricing.md', label: 'seat-based-pricing.md' },
           ],
         },
-        { id: "package.json", label: "package.json" },
-        { id: "CHANGELOG.md", label: "CHANGELOG.md" },
-      ];
+        { id: 'package.json', label: 'package.json' },
+        { id: 'CHANGELOG.md', label: 'CHANGELOG.md' },
+      ]
       function Demo() {
-        var s = useState("apps/web/document-view.tsx"),
+        var s = useState('apps/web/document-view.tsx'),
           sel = s[0],
-          setSel = s[1];
+          setSel = s[1]
         return h(
-          "div",
-          { className: "ax-col" },
-          h("span", { className: "ax-label" }, "notdocs repository — arrow keys move, Enter opens"),
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'notdocs repository — arrow keys move, Enter opens'),
           h(
-            "div",
-            { className: "ax-tree" },
+            'div',
+            { className: 'ax-tree' },
             h(A.TreeView, {
               nodes: nodes,
-              defaultExpandedIds: ["apps", "apps/web"],
+              defaultExpandedIds: ['apps', 'apps/web'],
               onSelect: function (n) {
-                setSel(n.id);
+                setSel(n.id)
               },
-              "aria-label": "notdocs repository",
+              'aria-label': 'notdocs repository',
             }),
           ),
-          h("div", { className: "ax-sel" }, "Selected: ", h("code", null, sel)),
-        );
+          h('div', { className: 'ax-sel' }, 'Selected: ', h('code', null, sel)),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

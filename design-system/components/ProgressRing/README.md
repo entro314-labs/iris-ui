@@ -12,10 +12,10 @@ A small circular progress ring with content in its center, used as a task badge.
 ## Usage
 
 ```js
-const { ProgressRing } = window.Iris;
+const { ProgressRing } = window.Iris
 
-h(ProgressRing, { progress: 0.6, tone: "accent", size: 32 }, "3");
-h(ProgressRing, { indeterminate: true, tone: "accent" }, "2");
+h(ProgressRing, { progress: 0.6, tone: 'accent', size: 32 }, '3')
+h(ProgressRing, { indeterminate: true, tone: 'accent' }, '2')
 ```
 
 ## Props

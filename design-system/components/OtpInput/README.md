@@ -11,19 +11,19 @@ A segmented one-time-code field with paste support, keyboard navigation and a si
 ## Usage
 
 ```js
-const { OtpInput } = window.Iris;
+const { OtpInput } = window.Iris
 
-const [code, setCode] = useState("");
+const [code, setCode] = useState('')
 h(OtpInput, {
-  label: "Verification code",
-  description: "Code sent to your phone, valid for 10 min.",
+  label: 'Verification code',
+  description: 'Code sent to your phone, valid for 10 min.',
   value: code,
   onChange: (next) => {
-    setCode(next);
-    if (next.length === 6) verify(next);
+    setCode(next)
+    if (next.length === 6) verify(next)
   },
   autoFocus: true,
-});
+})
 ```
 
 ## Props

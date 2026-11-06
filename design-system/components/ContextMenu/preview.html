@@ -55,102 +55,114 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       function ic(ds, s) {
-        s = s || 15;
+        s = s || 15
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var OPEN = ["M15 3h6v6", "M10 14 21 3", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"];
-      var EDIT = ["M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"];
+      var OPEN = [
+        'M15 3h6v6',
+        'M10 14 21 3',
+        'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+      ]
+      var EDIT = ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z']
       var COPY = [
-        "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z",
-        "M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2",
-      ];
+        'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z',
+        'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2',
+      ]
       var LINK = [
-        "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
-        "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
-      ];
-      var TRASH = ["M3 6h18", "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"];
+        'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71',
+        'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+      ]
+      var TRASH = [
+        'M3 6h18',
+        'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6',
+        'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',
+      ]
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         var p = useState(true),
           pinned = p[0],
-          setPinned = p[1];
+          setPinned = p[1]
         useEffect(function () {
           /* Opens the menu once at a point inside the card, as a right-click would. */
           var t = setTimeout(function () {
-            var target = ref.current && ref.current.querySelector('[aria-haspopup="menu"]');
-            if (!target) return;
-            var r = target.getBoundingClientRect();
+            var target = ref.current && ref.current.querySelector('[aria-haspopup="menu"]')
+            if (!target) return
+            var r = target.getBoundingClientRect()
             target.dispatchEvent(
-              new MouseEvent("contextmenu", {
+              new MouseEvent('contextmenu', {
                 bubbles: true,
                 cancelable: true,
                 button: 2,
                 clientX: r.left + 150,
                 clientY: r.top + 44,
               }),
-            );
-          }, 250);
+            )
+          }, 250)
           return function () {
-            clearTimeout(t);
-          };
-        }, []);
+            clearTimeout(t)
+          }
+        }, [])
         return h(
-          "div",
+          'div',
           { ref: ref },
-          h("div", { className: "ax-hint" }, "Right-click the card, or focus it and press Shift+F10"),
+          h(
+            'div',
+            { className: 'ax-hint' },
+            'Right-click the card, or focus it and press Shift+F10',
+          ),
           h(
             A.ContextMenu,
             {
-              label: "Document actions",
+              label: 'Document actions',
               items: [
-                { id: "open", label: "Open in new tab", icon: ic(OPEN) },
-                { id: "rename", label: "Rename", icon: ic(EDIT) },
-                { id: "duplicate", label: "Duplicate", icon: ic(COPY) },
-                { id: "link", label: "Copy link", icon: ic(LINK) },
+                { id: 'open', label: 'Open in new tab', icon: ic(OPEN) },
+                { id: 'rename', label: 'Rename', icon: ic(EDIT) },
+                { id: 'duplicate', label: 'Duplicate', icon: ic(COPY) },
+                { id: 'link', label: 'Copy link', icon: ic(LINK) },
                 {
-                  id: "pin",
-                  label: "Pin to sidebar",
+                  id: 'pin',
+                  label: 'Pin to sidebar',
                   checked: pinned,
                   onSelect: function () {
-                    setPinned(!pinned);
+                    setPinned(!pinned)
                   },
                 },
-                { id: "delete", label: "Delete document", icon: ic(TRASH), destructive: true },
+                { id: 'delete', label: 'Delete document', icon: ic(TRASH), destructive: true },
               ],
             },
             h(
-              "div",
-              { className: "ax-file" },
-              h("div", { className: "ax-thumb" }),
+              'div',
+              { className: 'ax-file' },
+              h('div', { className: 'ax-thumb' }),
               h(
-                "div",
+                'div',
                 null,
-                h("div", { className: "ax-name" }, "Seat-based pricing"),
-                h("div", { className: "ax-meta" }, "Decision · edited 2 hours ago"),
+                h('div', { className: 'ax-name' }, 'Seat-based pricing'),
+                h('div', { className: 'ax-meta' }, 'Decision · edited 2 hours ago'),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

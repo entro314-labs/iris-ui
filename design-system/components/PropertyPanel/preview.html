@@ -32,63 +32,63 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
 
       var fields = [
         {
-          key: "type",
-          label: "Type",
-          type: "select",
-          options: [{ value: "page" }, { value: "task" }, { value: "decision" }, { value: "spec" }],
+          key: 'type',
+          label: 'Type',
+          type: 'select',
+          options: [{ value: 'page' }, { value: 'task' }, { value: 'decision' }, { value: 'spec' }],
         },
         {
-          key: "status",
-          label: "Status",
-          type: "select",
+          key: 'status',
+          label: 'Status',
+          type: 'select',
           options: [
-            { value: "todo", tone: "neutral" },
-            { value: "doing", tone: "accent" },
-            { value: "blocked", tone: "red" },
-            { value: "review", tone: "orange" },
-            { value: "done", tone: "green" },
+            { value: 'todo', tone: 'neutral' },
+            { value: 'doing', tone: 'accent' },
+            { value: 'blocked', tone: 'red' },
+            { value: 'review', tone: 'orange' },
+            { value: 'done', tone: 'green' },
           ],
         },
         {
-          key: "priority",
-          label: "Priority",
-          type: "select",
+          key: 'priority',
+          label: 'Priority',
+          type: 'select',
           options: [
-            { value: "p0", tone: "red" },
-            { value: "p1", tone: "orange" },
-            { value: "p2", tone: "neutral" },
-            { value: "p3", tone: "neutral" },
+            { value: 'p0', tone: 'red' },
+            { value: 'p1', tone: 'orange' },
+            { value: 'p2', tone: 'neutral' },
+            { value: 'p3', tone: 'neutral' },
           ],
         },
-        { key: "owner", label: "Owner", type: "text" },
-        { key: "due", label: "Due", type: "date" },
-        { key: "tags", label: "Tags", type: "tags" },
-        { key: "confidential", label: "Confidential", type: "checkbox" },
-      ];
+        { key: 'owner', label: 'Owner', type: 'text' },
+        { key: 'due', label: 'Due', type: 'date' },
+        { key: 'tags', label: 'Tags', type: 'tags' },
+        { key: 'confidential', label: 'Confidential', type: 'checkbox' },
+      ]
       var addLogin = {
-        type: "task",
-        status: "doing",
-        priority: "p1",
-        owner: "katerina",
-        due: "2026-09-22",
-        tags: ["auth", "onboarding", "launch"],
+        type: 'task',
+        status: 'doing',
+        priority: 'p1',
+        owner: 'katerina',
+        due: '2026-09-22',
+        tags: ['auth', 'onboarding', 'launch'],
         confidential: false,
-        area: "web",
-      };
+        area: 'web',
+      }
 
       function Panel(props) {
-        var state = useState(addLogin);
+        var state = useState(addLogin)
         return h(A.PropertyPanel, {
           fields: fields,
           values: state[0],
           onChange: state[1],
-          summary: ["status", "priority", "due", "tags"],
+          summary: ['status', 'priority', 'due', 'tags'],
           defaultExpanded: props.expanded,
-        });
+        })
       }
 
       function Demo() {
@@ -96,20 +96,20 @@
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Collapsed · Add login"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Collapsed · Add login'),
             h(Panel, { expanded: false }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Expanded · press Edit for the typed controls"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Expanded · press Edit for the typed controls'),
             h(Panel, { expanded: true }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

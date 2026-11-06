@@ -11,16 +11,16 @@ A strip of consecutive days for picking one, with dots for the days that have it
 ## Usage
 
 ```js
-const { MiniCalendar } = window.Iris;
+const { MiniCalendar } = window.Iris
 function ViewingDay() {
-  const [day, setDay] = React.useState(new Date());
+  const [day, setDay] = React.useState(new Date())
   return h(MiniCalendar, {
-    label: "Viewing day",
+    label: 'Viewing day',
     value: day,
     onChange: setDay,
     minDate: new Date(),
     marks: (date) => viewingsOn(date).length,
-  });
+  })
 }
 ```
 

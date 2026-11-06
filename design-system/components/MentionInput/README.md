@@ -12,22 +12,22 @@ A growing textarea with @people and #channel mentions that behave as single toke
 ## Usage
 
 ```js
-const { MentionInput } = window.Iris;
+const { MentionInput } = window.Iris
 
-const [value, setValue] = useState({ text: "", mentions: [] });
+const [value, setValue] = useState({ text: '', mentions: [] })
 h(MentionInput, {
-  "aria-label": "Review note",
-  placeholder: "Write a review note, @ to mention",
-  people: [{ id: "u1", name: "Myrto Lekka", role: "Desk editor" }],
-  channels: [{ id: "c1", name: "evening-desk", description: "Aegean evening desk", members: 9 }],
+  'aria-label': 'Review note',
+  placeholder: 'Write a review note, @ to mention',
+  people: [{ id: 'u1', name: 'Myrto Lekka', role: 'Desk editor' }],
+  channels: [{ id: 'c1', name: 'evening-desk', description: 'Aegean evening desk', members: 9 }],
   value,
   onChange: setValue,
   submitOnEnter: true,
   onSubmit: (next) => {
-    post(next);
-    setValue({ text: "", mentions: [] });
+    post(next)
+    setValue({ text: '', mentions: [] })
   },
-});
+})
 ```
 
 ## Props

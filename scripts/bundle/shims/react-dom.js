@@ -1,1 +1,1 @@
-module.exports = window.ReactDOM;
+module.exports = window.ReactDOM

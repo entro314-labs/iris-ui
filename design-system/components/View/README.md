@@ -11,28 +11,28 @@ A flex stack on the spacing scale: direction, gap, alignment, padding and wrappi
 ## Usage
 
 ```js
-const { View, Surface, StatusPill } = window.Iris;
+const { View, Surface, StatusPill } = window.Iris
 
 h(
   Surface,
   { padding: 4 },
   h(
     View,
-    { as: "ul", divided: true },
+    { as: 'ul', divided: true },
     h(
       View,
-      { as: "li", direction: "row", justify: "between", align: "center", paddingY: 3 },
-      "capy-eu-1",
-      h(StatusPill, { tone: "green" }, "Healthy"),
+      { as: 'li', direction: 'row', justify: 'between', align: 'center', paddingY: 3 },
+      'capy-eu-1',
+      h(StatusPill, { tone: 'green' }, 'Healthy'),
     ),
     h(
       View,
-      { as: "li", direction: "row", justify: "between", align: "center", paddingY: 3 },
-      "capy-eu-3",
-      h(StatusPill, { tone: "orange" }, "Degraded"),
+      { as: 'li', direction: 'row', justify: 'between', align: 'center', paddingY: 3 },
+      'capy-eu-3',
+      h(StatusPill, { tone: 'orange' }, 'Degraded'),
     ),
   ),
-);
+)
 ```
 
 ## Props

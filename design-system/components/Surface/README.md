@@ -11,10 +11,10 @@ A plain container on one of the theme grounds (card, flat, raised, overlay, canv
 ## Usage
 
 ```js
-const { Surface } = window.Iris;
+const { Surface } = window.Iris
 
-h(Surface, { padding: 4 }, "Bright double room in Pangrati");
-h(Surface, { variant: "inset", radius: "control", padding: 3 }, h("code", null, "region: eu-north-1"));
+h(Surface, { padding: 4 }, 'Bright double room in Pangrati')
+h(Surface, { variant: 'inset', radius: 'control', padding: 3 }, h('code', null, 'region: eu-north-1'))
 ```
 
 ## Props

@@ -11,15 +11,15 @@ A vertical list of links drawn as a ruler, with a hairline tick per item that st
 ## Usage
 
 ```js
-const { LineNav } = window.Iris;
+const { LineNav } = window.Iris
 
 h(LineNav, {
   items: [
-    { title: "One session per open document", href: "#session" },
-    { title: "The file stays the truth", href: "#truth" },
+    { title: 'One session per open document', href: '#session' },
+    { title: 'The file stays the truth', href: '#truth' },
   ],
-  activeHref: "#truth",
-});
+  activeHref: '#truth',
+})
 ```
 
 ## Props

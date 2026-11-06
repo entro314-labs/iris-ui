@@ -10,17 +10,17 @@ The horizon layout of `CtaSection`: a closing band that stays dark in both theme
 ## Usage
 
 ```js
-const { CtaSection } = window.Iris;
+const { CtaSection } = window.Iris
 
 h(CtaSection, {
-  variant: "horizon",
-  eyebrow: "Start writing",
-  title: "Your docs, in the repository they describe",
+  variant: 'horizon',
+  eyebrow: 'Start writing',
+  title: 'Your docs, in the repository they describe',
   description:
-    "Pages, tasks and decisions are markdown files that you and your agents edit side by side. Free for 1 seat.",
-  primaryAction: { label: "Start for free", href: "/signup" },
-  secondaryAction: { label: "Read the docs", href: "/docs" },
-});
+    'Pages, tasks and decisions are markdown files that you and your agents edit side by side. Free for 1 seat.',
+  primaryAction: { label: 'Start for free', href: '/signup' },
+  secondaryAction: { label: 'Read the docs', href: '/docs' },
+})
 ```
 
 ## Props

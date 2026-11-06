@@ -11,49 +11,49 @@ Columns of cards that people move by pointer drag or with Alt and the arrow keys
 ## Usage
 
 ```js
-const { KanbanBoard } = window.Iris;
+const { KanbanBoard } = window.Iris
 
 function Tasks() {
   const [items, setItems] = React.useState([
     {
-      id: "t1",
-      column: "doing",
-      title: "Add login",
-      badges: [{ label: "p1", tone: "orange" }],
-      assignee: "Katerina Vlachou",
+      id: 't1',
+      column: 'doing',
+      title: 'Add login',
+      badges: [{ label: 'p1', tone: 'orange' }],
+      assignee: 'Katerina Vlachou',
     },
-    { id: "t2", column: "review", title: "Move pricing page to EUR", assignee: "Nefeli Kontou" },
-  ]);
+    { id: 't2', column: 'review', title: 'Move pricing page to EUR', assignee: 'Nefeli Kontou' },
+  ])
   return h(KanbanBoard, {
-    label: "notdocs tasks",
+    label: 'notdocs tasks',
     columns: [
-      { id: "todo", label: "Todo" },
-      { id: "doing", label: "Doing", tone: "accent", limit: 3 },
-      { id: "review", label: "Review", tone: "orange" },
-      { id: "done", label: "Done", tone: "green", locked: true, collapsed: true },
+      { id: 'todo', label: 'Todo' },
+      { id: 'doing', label: 'Doing', tone: 'accent', limit: 3 },
+      { id: 'review', label: 'Review', tone: 'orange' },
+      { id: 'done', label: 'Done', tone: 'green', locked: true, collapsed: true },
     ],
     items,
     onMove: (move) => {
-      setItems(move.items);
-      return save(move.item); // a promise marks the card busy; a rejection puts it back
+      setItems(move.items)
+      return save(move.item) // a promise marks the card busy; a rejection puts it back
     },
     onCreate: (column, title) => setItems((list) => [...list, { id: crypto.randomUUID(), column, title }]),
-  });
+  })
 }
 ```
 
 ## Props
 
-| Prop         | Type                                                          | Default   | Description                                                                                                                                    |
-| ------------ | ------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`    | `{ id, label, tone?, limit?, locked?, collapsed? }[]`         | required  | The columns in order. `limit` is the WIP limit, `locked` refuses moves in, `collapsed` starts the column as a strip.                           |
-| `items`      | `{ id, column, title, description?, badges?, assignee? }[]`   | required  | The cards, in order within each column. Extra fields are kept and passed back. A new array replaces what the board shows.                      |
-| `renderCard` | `(item) => ReactNode`                                         | —         | Draws a card's content in place of the default title, description, badges and initials. Keep it free of links and buttons.                     |
-| `onMove`     | `(move: { item, from, to, index, items }) => void \| Promise` | —         | Called after a card moves; `items` is the whole new order. A returned promise marks the card busy until it settles; a rejection moves it back. |
-| `onCreate`   | `(column, title) => void \| Promise`                          | —         | Adds “New” at the foot of every unlocked column. Add the card to `items` to show it.                                                           |
-| `cardActions` | `(item) => { label, onSelect?, icon?, destructive?, disabled? }[]` | — | Gives every card a menu: “Move to …” for each other column that takes cards, then these actions. Return `[]` for the moves alone. |
-| `label`      | `string`                                                      | `"Board"` | The board's accessible name.                                                                                                                   |
-| `className`  | `string`                                                      | —         | Extra classes on the board.                                                                                                                    |
+| Prop          | Type                                                               | Default   | Description                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`     | `{ id, label, tone?, limit?, locked?, collapsed? }[]`              | required  | The columns in order. `limit` is the WIP limit, `locked` refuses moves in, `collapsed` starts the column as a strip.                           |
+| `items`       | `{ id, column, title, description?, badges?, assignee? }[]`        | required  | The cards, in order within each column. Extra fields are kept and passed back. A new array replaces what the board shows.                      |
+| `renderCard`  | `(item) => ReactNode`                                              | —         | Draws a card's content in place of the default title, description, badges and initials. Keep it free of links and buttons.                     |
+| `onMove`      | `(move: { item, from, to, index, items }) => void \| Promise`      | —         | Called after a card moves; `items` is the whole new order. A returned promise marks the card busy until it settles; a rejection moves it back. |
+| `onCreate`    | `(column, title) => void \| Promise`                               | —         | Adds “New” at the foot of every unlocked column. Add the card to `items` to show it.                                                           |
+| `cardActions` | `(item) => { label, onSelect?, icon?, destructive?, disabled? }[]` | —         | Gives every card a menu: “Move to …” for each other column that takes cards, then these actions. Return `[]` for the moves alone.              |
+| `label`       | `string`                                                           | `"Board"` | The board's accessible name.                                                                                                                   |
+| `className`   | `string`                                                           | —         | Extra classes on the board.                                                                                                                    |
 
 ## Notes
 

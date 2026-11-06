@@ -11,28 +11,28 @@ A project index: stage filters with counts, spotlight cards led by a two-column 
 ## Usage
 
 ```js
-const { ProjectLedger } = window.Iris;
+const { ProjectLedger } = window.Iris
 
 h(ProjectLedger, {
-  title: "Products",
+  title: 'Products',
   stages: [
-    { value: "live", label: "Live", tone: "green", icon: h(CheckIcon) },
-    { value: "in-progress", label: "In progress", tone: "accent", icon: h(DashedCircleIcon) },
+    { value: 'live', label: 'Live', tone: 'green', icon: h(CheckIcon) },
+    { value: 'in-progress', label: 'In progress', tone: 'accent', icon: h(DashedCircleIcon) },
   ],
-  groups: [{ value: "developer", label: "Developer and data tools" }],
+  groups: [{ value: 'developer', label: 'Developer and data tools' }],
   projects: [
     {
-      id: "capydb",
-      name: "CapyDB",
-      tagline: "Managed Postgres where every project runs in its own isolated database cell.",
-      stage: "live",
-      group: "developer",
-      href: "/projects/capydb",
-      meta: "capydb.dev",
+      id: 'capydb',
+      name: 'CapyDB',
+      tagline: 'Managed Postgres where every project runs in its own isolated database cell.',
+      stage: 'live',
+      group: 'developer',
+      href: '/projects/capydb',
+      meta: 'capydb.dev',
       spotlight: true,
     },
   ],
-});
+})
 ```
 
 ## Props

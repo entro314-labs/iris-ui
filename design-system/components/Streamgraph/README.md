@@ -11,20 +11,20 @@ Layered streams on a wiggle baseline that show how a mix of parts changes over t
 ## Usage
 
 ```js
-const { Streamgraph } = window.Iris;
+const { Streamgraph } = window.Iris
 
 const series = [
-  { key: "en", label: "English" },
-  { key: "it", label: "Italian" },
-  { key: "el", label: "Greek" },
-];
+  { key: 'en', label: 'English' },
+  { key: 'it', label: 'Italian' },
+  { key: 'el', label: 'Greek' },
+]
 const data = [
-  { key: "2026-10-05", label: "Week of 5 Oct", axisLabel: "Oct", values: { en: 124, it: 112, el: 88 } },
-  { key: "2026-10-12", label: "Week of 12 Oct", values: { en: 131, it: 108, el: 94 } },
-  { key: "2026-10-19", label: "Week of 19 Oct", values: { en: 119, it: 116, el: 91 } },
-];
+  { key: '2026-10-05', label: 'Week of 5 Oct', axisLabel: 'Oct', values: { en: 124, it: 112, el: 88 } },
+  { key: '2026-10-12', label: 'Week of 12 Oct', values: { en: 131, it: 108, el: 94 } },
+  { key: '2026-10-19', label: 'Week of 19 Oct', values: { en: 119, it: 116, el: 91 } },
+]
 
-h(Streamgraph, { data, series, label: "Stories by language", unit: "stories", categoryLabel: "Week" });
+h(Streamgraph, { data, series, label: 'Stories by language', unit: 'stories', categoryLabel: 'Week' })
 ```
 
 ## Props

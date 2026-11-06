@@ -11,19 +11,19 @@ A horizontal split view whose panes people resize by dragging the dividers betwe
 ## Usage
 
 ```js
-const { ResizablePanels, ResizablePanel } = window.Iris;
+const { ResizablePanels, ResizablePanel } = window.Iris
 
 h(
-  "div",
+  'div',
   { style: { height: 420 } },
   h(
     ResizablePanels,
-    { label: "Inbox layout", onLayoutChange: (sizes) => save(sizes) },
-    h(ResizablePanel, { id: "folders", label: "Folders", defaultSize: 20, minSize: 140, collapsible: true }, folders),
-    h(ResizablePanel, { id: "threads", label: "Threads", defaultSize: 32, minSize: 220 }, threads),
-    h(ResizablePanel, { id: "reader", label: "Message", defaultSize: 48, minSize: 280 }, reader),
+    { label: 'Inbox layout', onLayoutChange: (sizes) => save(sizes) },
+    h(ResizablePanel, { id: 'folders', label: 'Folders', defaultSize: 20, minSize: 140, collapsible: true }, folders),
+    h(ResizablePanel, { id: 'threads', label: 'Threads', defaultSize: 32, minSize: 220 }, threads),
+    h(ResizablePanel, { id: 'reader', label: 'Message', defaultSize: 48, minSize: 280 }, reader),
   ),
-);
+)
 ```
 
 ## Props

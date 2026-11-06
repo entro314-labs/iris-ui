@@ -34,73 +34,77 @@
       var A = window.Iris,
         h = React.createElement,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
       var DOC = [
-        "## notdocs 1.5.0",
-        "",
-        "This release adds **print preview** to every page and a workspace that fits a phone.",
-        "",
-        "- Print or save any page as PDF",
-        "- Custom domains: a change shows at once",
-        "- Agents edit over MCP as `claude-code@agent`",
-        "",
-        "> Out on 30 Sep 2026 for every workspace.",
-      ].join("\n");
+        '## notdocs 1.5.0',
+        '',
+        'This release adds **print preview** to every page and a workspace that fits a phone.',
+        '',
+        '- Print or save any page as PDF',
+        '- Custom domains: a change shows at once',
+        '- Agents edit over MCP as `claude-code@agent`',
+        '',
+        '> Out on 30 Sep 2026 for every workspace.',
+      ].join('\n')
       /* Selects a phrase so the floating format toolbar shows. */
       function selectText(root, phrase) {
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT),
-          node;
+          node
         while ((node = walker.nextNode())) {
-          var i = node.nodeValue.indexOf(phrase);
+          var i = node.nodeValue.indexOf(phrase)
           if (i > -1) {
-            var r = document.createRange();
-            r.setStart(node, i);
-            r.setEnd(node, i + phrase.length);
-            var sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(r);
-            return;
+            var r = document.createRange()
+            r.setStart(node, i)
+            r.setEnd(node, i + phrase.length)
+            var sel = window.getSelection()
+            sel.removeAllRanges()
+            sel.addRange(r)
+            return
           }
         }
       }
       function Demo() {
-        var ref = useRef(null);
+        var ref = useRef(null)
         useEffect(function () {
           var id = setTimeout(function () {
-            var el = ref.current && ref.current.element;
-            if (!el) return;
-            el.spellcheck = false;
-            ref.current.focus();
+            var el = ref.current && ref.current.element
+            if (!el) return
+            el.spellcheck = false
+            ref.current.focus()
             setTimeout(function () {
-              selectText(el, "print");
-            }, 250);
+              selectText(el, 'print')
+            }, 250)
             setTimeout(function () {
-              selectText(el, "print preview");
-            }, 600);
-          }, 200);
+              selectText(el, 'print preview')
+            }, 600)
+          }, 200)
           return function () {
-            clearTimeout(id);
-          };
-        }, []);
+            clearTimeout(id)
+          }
+        }, [])
         return h(
-          "div",
-          { className: "ax-frame" },
+          'div',
+          { className: 'ax-frame' },
           h(A.RichTextEditor, {
             ref: ref,
-            "aria-label": "Changelog entry",
-            placeholder: "Write the changelog entry",
+            'aria-label': 'Changelog entry',
+            placeholder: 'Write the changelog entry',
             defaultMarkdown: DOC,
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(
+      ReactDOM.createRoot(document.getElementById('root')).render(
         h(
           React.Fragment,
           null,
-          h("span", { className: "ax-label" }, "Markdown content with a selection and the floating toolbar"),
+          h(
+            'span',
+            { className: 'ax-label' },
+            'Markdown content with a selection and the floating toolbar',
+          ),
           h(Demo),
         ),
-      );
+      )
     </script>
   </body>
 </html>

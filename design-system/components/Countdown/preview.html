@@ -43,65 +43,65 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Demo() {
         var t = useState(function () {
-          var now = Date.now();
+          var now = Date.now()
           return {
             launch: now + ((3 * 24 + 14) * 3600 + 27 * 60 + 9) * 1000,
             sale: now + (17 * 3600 + 42 * 60) * 1000,
             soon: now + 4000,
-          };
-        })[0];
+          }
+        })[0]
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-large" },
-            h("div", { className: "ax-label" }, "Large"),
-            h(A.Countdown, { target: t.launch, label: "Series A · wave 1 embargo lifts in" }),
+            'div',
+            { className: 'ax-large' },
+            h('div', { className: 'ax-label' }, 'Large'),
+            h(A.Countdown, { target: t.launch, label: 'Series A · wave 1 embargo lifts in' }),
           ),
           h(
-            "div",
-            { className: "ax-row" },
+            'div',
+            { className: 'ax-row' },
             h(
-              "div",
+              'div',
               null,
-              h("div", { className: "ax-label" }, "Compact · hours, minutes, seconds"),
+              h('div', { className: 'ax-label' }, 'Compact · hours, minutes, seconds'),
               h(
-                "div",
-                { className: "ax-line" },
-                "Preview pr-142 expires in",
+                'div',
+                { className: 'ax-line' },
+                'Preview pr-142 expires in',
                 h(A.Countdown, {
                   target: t.sale,
-                  variant: "compact",
-                  units: ["hours", "minutes", "seconds"],
-                  label: "Preview pr-142 expires in",
+                  variant: 'compact',
+                  units: ['hours', 'minutes', 'seconds'],
+                  label: 'Preview pr-142 expires in',
                 }),
               ),
             ),
             h(
-              "div",
+              'div',
               null,
-              h("div", { className: "ax-label" }, "Morphs into completeLabel at zero"),
+              h('div', { className: 'ax-label' }, 'Morphs into completeLabel at zero'),
               h(
-                "div",
-                { className: "ax-line" },
-                "Launch go/no-go",
+                'div',
+                { className: 'ax-line' },
+                'Launch go/no-go',
                 h(A.Countdown, {
                   target: t.soon,
-                  variant: "compact",
-                  units: ["minutes", "seconds"],
-                  completeLabel: "Starting now",
-                  label: "Launch go/no-go starts in",
+                  variant: 'compact',
+                  units: ['minutes', 'seconds'],
+                  completeLabel: 'Starting now',
+                  label: 'Launch go/no-go starts in',
                 }),
               ),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

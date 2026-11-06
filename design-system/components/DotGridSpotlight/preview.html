@@ -52,23 +52,23 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // A hero for CapyDB; move the pointer across it to light the grid.
       function Demo() {
         return h(
-          "section",
-          { className: "ax-hero" },
+          'section',
+          { className: 'ax-hero' },
           h(A.DotGridSpotlight, null),
-          h("p", { className: "ax-eyebrow" }, "CapyDB · managed Postgres"),
-          h("h2", null, "Branch your database like code"),
+          h('p', { className: 'ax-eyebrow' }, 'CapyDB · managed Postgres'),
+          h('h2', null, 'Branch your database like code'),
           h(
-            "p",
+            'p',
             null,
-            "Every pull request gets its own copy of production data in seconds, and it is gone when the branch merges.",
+            'Every pull request gets its own copy of production data in seconds, and it is gone when the branch merges.',
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -38,77 +38,82 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function wait(ms) {
         return new Promise(function (resolve) {
-          setTimeout(resolve, ms);
-        });
+          setTimeout(resolve, ms)
+        })
       }
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       // Controlled: the form owns the status, and the button only submits it.
       function Publish() {
-        var state = useState("idle");
+        var state = useState('idle')
         return h(
-          "form",
+          'form',
           {
             onSubmit: function (event) {
-              event.preventDefault();
-              state[1]("loading");
+              event.preventDefault()
+              state[1]('loading')
               wait(1200).then(function () {
-                state[1]("success");
-              });
+                state[1]('success')
+              })
             },
           },
           h(
             A.StatusButton,
             {
-              type: "submit",
-              variant: "accent",
+              type: 'submit',
+              variant: 'accent',
               status: state[0],
               onStatusChange: state[1],
-              successLabel: "Published",
+              successLabel: 'Published',
             },
-            "Publish changelog",
+            'Publish changelog',
           ),
-        );
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
           group(
-            "Runs the promise from onClick",
+            'Runs the promise from onClick',
             h(
-              "div",
-              { className: "ax-row" },
+              'div',
+              { className: 'ax-row' },
               h(
                 A.StatusButton,
                 {
-                  successLabel: "Invite sent",
+                  successLabel: 'Invite sent',
                   onClick: function () {
-                    return wait(1200);
+                    return wait(1200)
                   },
                 },
-                "Invite Maya to Anasa",
+                'Invite Maya to Anasa',
               ),
               h(
                 A.StatusButton,
                 {
-                  variant: "secondary",
+                  variant: 'secondary',
                   onClick: function () {
-                    return wait(900);
+                    return wait(900)
                   },
                 },
-                "Save draft",
+                'Save draft',
               ),
             ),
           ),
-          group("Status from a form submission", h(Publish)),
-        );
+          group('Status from a form submission', h(Publish)),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

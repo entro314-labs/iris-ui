@@ -1,7 +1,8 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { Button } from "@/registry/components/button/button";
+import { useEffect, useState } from 'react'
+
+import { Button } from '@/registry/components/button/button'
 
 /* ─────────────────────────────────────────────────────────
  * DIFF TABLE
@@ -11,52 +12,52 @@ import { Button } from "@/registry/components/button/button";
  * ───────────────────────────────────────────────────────── */
 
 function useStage(steps: number[]) {
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(0)
   useEffect(() => {
-    if (stage >= steps.length) return undefined;
-    const t = setTimeout(() => setStage((s) => s + 1), steps[stage]);
-    return () => clearTimeout(t);
-  }, [stage, steps]);
-  return stage;
+    if (stage >= steps.length) return
+    const t = setTimeout(() => setStage((s) => s + 1), steps[stage])
+    return () => clearTimeout(t)
+  }, [stage, steps])
+  return stage
 }
 
-const STAGE_DELAYS = [180, 260];
+const STAGE_DELAYS = [180, 260]
 
-export type DiffRow = {
-  key: string;
-  id: string;
-  dept: string;
-  email: string;
-  removed: boolean;
-};
+export interface DiffRow {
+  key: string
+  id: string
+  dept: string
+  email: string
+  removed: boolean
+}
 
 const ROWS: DiffRow[] = [
-  { key: "pr-131", id: "pr-131", dept: "Preview", email: "nefeli", removed: true },
-  { key: "pr-142", id: "pr-142", dept: "Preview", email: "stelios", removed: true },
-  { key: "shop", id: "shop", dept: "Production", email: "katerina", removed: false },
-];
+  { key: 'pr-131', id: 'pr-131', dept: 'Preview', email: 'nefeli', removed: true },
+  { key: 'pr-142', id: 'pr-142', dept: 'Preview', email: 'stelios', removed: true },
+  { key: 'shop', id: 'shop', dept: 'Production', email: 'katerina', removed: false },
+]
 
 /* the row the proposed edit adds, shown below the table body once the diff settles */
-const ADDED = { key: "pr-157", id: "pr-157", dept: "Preview", email: "katerina" };
+const ADDED = { key: 'pr-157', id: 'pr-157', dept: 'Preview', email: 'katerina' }
 
 const DOT: Record<string, string> = {
-  Production: "bg-accent",
-  Preview: "bg-orange",
-  Ephemeral: "bg-ink-3",
-};
+  Production: 'bg-accent',
+  Preview: 'bg-orange',
+  Ephemeral: 'bg-ink-3',
+}
 
-function IncludedMark({ included, tone }: { included: boolean; tone: "red" | "green" }) {
+function IncludedMark({ included, tone }: { included: boolean; tone: 'red' | 'green' }) {
   return (
     <span
       aria-hidden
       className={`flex size-4.5 shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-150 ${
         included
-          ? tone === "red"
-            ? "bg-red text-white"
-            : "bg-green text-white"
-          : "bg-inset text-ink-3 shadow-hairline"
+          ? tone === 'red'
+            ? 'bg-red text-white'
+            : 'bg-green text-white'
+          : 'bg-inset text-ink-3 shadow-hairline'
       }`}
-      style={{ transform: included ? "scale(1)" : "scale(0.92)" }}
+      style={{ transform: included ? 'scale(1)' : 'scale(0.92)' }}
     >
       {included ? (
         <svg
@@ -73,38 +74,40 @@ function IncludedMark({ included, tone }: { included: boolean; tone: "red" | "gr
         </svg>
       ) : null}
     </span>
-  );
+  )
 }
 
 export default function DiffTable({
   rows = ROWS,
 }: {
-  rows?: DiffRow[];
-  variant?: string;
+  rows?: DiffRow[]
+  variant?: string
 } = {}) {
-  const stage = useStage(STAGE_DELAYS);
+  const stage = useStage(STAGE_DELAYS)
   // 0 plain · 1 removals · 2 completed diff
-  const tinted = stage >= 1;
-  const settled = stage >= 2;
-  const [accepted, setAccepted] = useState(false);
+  const tinted = stage >= 1
+  const settled = stage >= 2
+  const [accepted, setAccepted] = useState(false)
   // every proposed change starts included; each changed row toggles its own entry
   const [edits, setEdits] = useState<Record<string, boolean>>(() => ({
     ...Object.fromEntries(rows.filter((row) => row.removed).map((row) => [row.key, true])),
     [ADDED.key]: true,
-  }));
+  }))
 
-  const removals = rows.filter((row) => row.removed && edits[row.key]).length;
-  const additions = edits[ADDED.key] ? 1 : 0;
-  const showAdded = settled;
+  const removals = rows.filter((row) => row.removed && edits[row.key]).length
+  const additions = edits[ADDED.key] ? 1 : 0
+  const showAdded = settled
 
-  const toggleEdit = (key: string) => setEdits((current) => ({ ...current, [key]: !current[key] }));
+  const toggleEdit = (key: string) => setEdits((current) => ({ ...current, [key]: !current[key] }))
 
   return (
     <div className="w-full max-w-95">
       <div className="relative overflow-hidden rounded-card bg-surface shadow-card">
         <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
           <span className="text-[12.5px] font-medium text-ink">Proposed preview cleanup</span>
-          {settled && !accepted && <span className="text-[11px] text-ink-3">Click changed rows to toggle</span>}
+          {settled && !accepted && (
+            <span className="text-[11px] text-ink-3">Click changed rows to toggle</span>
+          )}
         </div>
 
         <table className="w-full table-fixed border-collapse text-left">
@@ -115,7 +118,7 @@ export default function DiffTable({
           </colgroup>
           <thead>
             <tr className="border-b border-line">
-              {["Project", "Kind", "Owner"].map((h) => (
+              {['Project', 'Kind', 'Owner'].map((h) => (
                 <th key={h} className="px-3 py-2.5 text-[12px] font-medium text-ink-3">
                   {h}
                 </th>
@@ -124,8 +127,8 @@ export default function DiffTable({
           </thead>
           <tbody>
             {rows.map((row) => {
-              const out = row.removed && tinted && edits[row.key];
-              const interactive = row.removed && settled && !accepted;
+              const out = row.removed && tinted && edits[row.key]
+              const interactive = row.removed && settled && !accepted
               return (
                 <tr
                   key={row.key}
@@ -135,21 +138,21 @@ export default function DiffTable({
                   onKeyDown={
                     interactive
                       ? (event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            toggleEdit(row.key);
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            toggleEdit(row.key)
                           }
                         }
                       : undefined
                   }
-                  className={`border-b border-line transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent ${
-                    interactive ? "cursor-pointer hover:brightness-[0.985]" : ""
+                  className={`border-b border-line transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
+                    interactive ? 'cursor-pointer hover:brightness-[0.985]' : ''
                   }`}
-                  style={{ background: out ? "var(--red-tint)" : undefined }}
+                  style={{ background: out ? 'var(--red-tint)' : undefined }}
                 >
                   <td
                     className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
-                    style={{ color: out ? "var(--red)" : "var(--ink)" }}
+                    style={{ color: out ? 'var(--red)' : 'var(--ink)' }}
                   >
                     {row.id}
                   </td>
@@ -166,18 +169,20 @@ export default function DiffTable({
                   <td
                     className="px-3 py-2.5 text-[12.5px] whitespace-nowrap transition-colors duration-200"
                     style={{
-                      color: out ? "var(--red)" : "var(--ink-2)",
-                      textDecorationLine: out ? "line-through" : "none",
-                      textDecorationColor: "color-mix(in srgb, var(--red) 50%, transparent)",
+                      color: out ? 'var(--red)' : 'var(--ink-2)',
+                      textDecorationLine: out ? 'line-through' : 'none',
+                      textDecorationColor: 'color-mix(in srgb, var(--red) 50%, transparent)',
                     }}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate">{row.email}</span>
-                      {row.removed && settled && <IncludedMark included={edits[row.key]} tone="red" />}
+                      {row.removed && settled && (
+                        <IncludedMark included={edits[row.key]} tone="red" />
+                      )}
                     </span>
                   </td>
                 </tr>
-              );
+              )
             })}
             {/* added row */}
             <tr>
@@ -186,9 +191,9 @@ export default function DiffTable({
                 <div
                   className="grid transition-[grid-template-rows,opacity] duration-200"
                   style={{
-                    gridTemplateRows: showAdded ? "1fr" : "0fr",
+                    gridTemplateRows: showAdded ? '1fr' : '0fr',
                     opacity: showAdded ? 1 : 0,
-                    transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+                    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
                   }}
                 >
                   <div className="overflow-hidden">
@@ -202,20 +207,20 @@ export default function DiffTable({
                         accepted
                           ? undefined
                           : (event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                toggleEdit(ADDED.key);
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault()
+                                toggleEdit(ADDED.key)
                               }
                             }
                       }
-                      className={`grid grid-cols-[34%_30%_36%] items-center border-t border-line transition-[background-color,filter,opacity] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent ${
-                        accepted ? "" : "cursor-pointer hover:brightness-[0.985]"
+                      className={`grid grid-cols-[34%_30%_36%] items-center border-t border-line transition-[background-color,filter,opacity] duration-150 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
+                        accepted ? '' : 'cursor-pointer hover:brightness-[0.985]'
                       }`}
-                      style={{ background: edits[ADDED.key] ? "var(--green-tint)" : undefined }}
+                      style={{ background: edits[ADDED.key] ? 'var(--green-tint)' : undefined }}
                     >
                       <span
                         className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
-                        style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}
+                        style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
                       >
                         {ADDED.id}
                       </span>
@@ -227,7 +232,7 @@ export default function DiffTable({
                       </span>
                       <span
                         className="px-3 py-2.5 text-[13px] transition-colors duration-200"
-                        style={{ color: edits[ADDED.key] ? "var(--green)" : "var(--ink-3)" }}
+                        style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
                       >
                         <span className="flex items-center justify-between gap-2">
                           <span className="min-w-0 truncate">{ADDED.email}</span>
@@ -246,12 +251,12 @@ export default function DiffTable({
         {settled && (
           <div
             className="flex min-h-11 items-center justify-between border-t border-line p-2.5"
-            style={{ animation: "fade-up 180ms cubic-bezier(0.23,1,0.32,1) both" }}
+            style={{ animation: 'fade-up 180ms cubic-bezier(0.23,1,0.32,1) both' }}
           >
             {accepted ? (
               <span
                 className="inline-flex items-center gap-1.5 rounded-full bg-green-tint py-1 pr-2.5 pl-1 text-[12.5px] font-medium text-green"
-                style={{ animation: "pop-in 180ms cubic-bezier(0.23,1,0.32,1) both" }}
+                style={{ animation: 'pop-in 180ms cubic-bezier(0.23,1,0.32,1) both' }}
               >
                 <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-white">
                   <svg
@@ -267,13 +272,13 @@ export default function DiffTable({
                     <path d="M20 6L9 17l-5-5" />
                   </svg>
                 </span>
-                {removals + additions} {removals + additions === 1 ? "edit" : "edits"} applied
+                {removals + additions} {removals + additions === 1 ? 'edit' : 'edits'} applied
               </span>
             ) : (
               <>
-                <span className="text-[11.5px] tabular-nums text-ink-3">
-                  {removals} {removals === 1 ? "removal" : "removals"} · {additions}{" "}
-                  {additions === 1 ? "addition" : "additions"}
+                <span className="text-[11.5px] text-ink-3 tabular-nums">
+                  {removals} {removals === 1 ? 'removal' : 'removals'} · {additions}{' '}
+                  {additions === 1 ? 'addition' : 'additions'}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Button
@@ -281,11 +286,11 @@ export default function DiffTable({
                     size="sm"
                     disabled={removals + additions === 0}
                     onClick={() => {
-                      setAccepted(true);
+                      setAccepted(true)
                     }}
                     className="text-[12px]"
                   >
-                    Apply {removals + additions} {removals + additions === 1 ? "change" : "changes"}
+                    Apply {removals + additions} {removals + additions === 1 ? 'change' : 'changes'}
                   </Button>
                 </span>
               </>
@@ -294,5 +299,5 @@ export default function DiffTable({
         )}
       </div>
     </div>
-  );
+  )
 }

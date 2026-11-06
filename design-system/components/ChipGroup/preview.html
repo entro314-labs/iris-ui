@@ -32,55 +32,55 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       var TYPES = [
-        { value: "page", label: "Page" },
-        { value: "task", label: "Task" },
-        { value: "decision", label: "Decision" },
-        { value: "spec", label: "Spec" },
-        { value: "meeting", label: "Meeting" },
-        { value: "launch", label: "Launch" },
-        { value: "runbook", label: "Runbook" },
-        { value: "postmortem", label: "Postmortem" },
-        { value: "release", label: "Release" },
-        { value: "experiment", label: "Experiment" },
-        { value: "brief", label: "Brief" },
-      ];
+        { value: 'page', label: 'Page' },
+        { value: 'task', label: 'Task' },
+        { value: 'decision', label: 'Decision' },
+        { value: 'spec', label: 'Spec' },
+        { value: 'meeting', label: 'Meeting' },
+        { value: 'launch', label: 'Launch' },
+        { value: 'runbook', label: 'Runbook' },
+        { value: 'postmortem', label: 'Postmortem' },
+        { value: 'release', label: 'Release' },
+        { value: 'experiment', label: 'Experiment' },
+        { value: 'brief', label: 'Brief' },
+      ]
       var STATUS = [
-        { value: "proposed", label: "Proposed" },
-        { value: "accepted", label: "Accepted" },
-        { value: "rejected", label: "Rejected" },
-        { value: "superseded", label: "Superseded" },
-      ];
+        { value: 'proposed', label: 'Proposed' },
+        { value: 'accepted', label: 'Accepted' },
+        { value: 'rejected', label: 'Rejected' },
+        { value: 'superseded', label: 'Superseded' },
+      ]
       function Demo() {
-        var a = useState(["task", "decision"]),
+        var a = useState(['task', 'decision']),
           types = a[0],
-          setTypes = a[1];
-        var b = useState(["accepted"]),
+          setTypes = a[1]
+        var b = useState(['accepted']),
           status = b[0],
-          setStatus = b[1];
-        var c = useState(["spec"]),
+          setStatus = b[1]
+        var c = useState(['spec']),
           folded = c[0],
-          setFolded = c[1];
+          setFolded = c[1]
         return h(
           React.Fragment,
           null,
           group(
-            "Multiple",
+            'Multiple',
             h(A.ChipGroup, {
-              label: "Document types",
+              label: 'Document types',
               options: TYPES.slice(0, 7),
               value: types,
               onValueChange: setTypes,
             }),
           ),
           group(
-            "Single choice",
+            'Single choice',
             h(A.ChipGroup, {
-              label: "Decision status",
+              label: 'Decision status',
               multiple: false,
               options: STATUS,
               value: status,
@@ -88,18 +88,18 @@
             }),
           ),
           group(
-            "Folded with maxVisible",
+            'Folded with maxVisible',
             h(A.ChipGroup, {
-              label: "All document types",
+              label: 'All document types',
               maxVisible: 5,
               options: TYPES,
               value: folded,
               onValueChange: setFolded,
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

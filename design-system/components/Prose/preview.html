@@ -20,27 +20,27 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       var html = [
-        "<h2>Connect an agent</h2>",
+        '<h2>Connect an agent</h2>',
         "<p>Pages, tasks and decisions in notdocs are markdown files in your repository. People edit them in the web UI and coding agents edit the same files over MCP or the CLI, so <mark>nothing syncs</mark> and there is one history. See <a href='#'>project tokens</a> for access.</p>",
-        "<h3>Before you start</h3>",
-        "<ul><li>A project, which is one repository.</li><li>A project token, kept out of the repository.</li><li>A name for the agent, such as <code>claude-code@agent</code>.</li></ul>",
+        '<h3>Before you start</h3>',
+        '<ul><li>A project, which is one repository.</li><li>A project token, kept out of the repository.</li><li>A name for the agent, such as <code>claude-code@agent</code>.</li></ul>',
         "<blockquote><p>Agents show in a page's history by name, beside the people who edited it.</p></blockquote>",
-        "<pre><code>---\ntype: task\nstatus: doing\npriority: p1\n---\n# Add login</code></pre>",
-        "<table><thead><tr><th>Document</th><th>Type</th><th>Status</th></tr></thead><tbody><tr><td>Add login</td><td>task</td><td>doing</td></tr><tr><td>Seat-based pricing</td><td>decision</td><td>accepted</td></tr><tr><td>Search</td><td>spec</td><td>draft</td></tr></tbody></table>",
-      ].join("");
+        '<pre><code>---\ntype: task\nstatus: doing\npriority: p1\n---\n# Add login</code></pre>',
+        '<table><thead><tr><th>Document</th><th>Type</th><th>Status</th></tr></thead><tbody><tr><td>Add login</td><td>task</td><td>doing</td></tr><tr><td>Seat-based pricing</td><td>decision</td><td>accepted</td></tr><tr><td>Search</td><td>spec</td><td>draft</td></tr></tbody></table>',
+      ].join('')
 
       function Demo() {
         return h(
-          "div",
-          { className: "ax-wrap" },
-          h(A.Prose, { as: "article", dangerouslySetInnerHTML: { __html: html } }),
-        );
+          'div',
+          { className: 'ax-wrap' },
+          h(A.Prose, { as: 'article', dangerouslySetInnerHTML: { __html: html } }),
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

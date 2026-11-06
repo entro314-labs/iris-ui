@@ -11,23 +11,23 @@ Related actions joined into one surface with hairline dividers: a hover highligh
 ## Usage
 
 ```jsx
-const { ButtonGroup } = window.Iris;
+const { ButtonGroup } = window.Iris
 
-<ButtonGroup
+;<ButtonGroup
   label="Document actions"
   items={[
-    { id: "comment", label: "Comment", icon: <MessageIcon /> },
-    { id: "share", label: copied ? "Copied" : "Share", reserve: ["Copied"], icon: <ShareIcon />, onSelect: copyLink },
-    { id: "export", label: "Export", icon: <DownloadIcon /> },
+    { id: 'comment', label: 'Comment', icon: <MessageIcon /> },
+    { id: 'share', label: copied ? 'Copied' : 'Share', reserve: ['Copied'], icon: <ShareIcon />, onSelect: copyLink },
+    { id: 'export', label: 'Export', icon: <DownloadIcon /> },
   ]}
   menu={{
-    label: "More actions",
+    label: 'More actions',
     items: [
-      { id: "duplicate", label: "Duplicate", onSelect: duplicate },
-      { id: "delete", label: "Delete document", destructive: true, onSelect: remove },
+      { id: 'duplicate', label: 'Duplicate', onSelect: duplicate },
+      { id: 'delete', label: 'Delete document', destructive: true, onSelect: remove },
     ],
   }}
-/>;
+/>
 ```
 
 ## Props

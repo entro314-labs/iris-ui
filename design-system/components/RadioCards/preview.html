@@ -35,105 +35,113 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function ic(ds) {
         return h(
-          "svg",
+          'svg',
           {
             width: 18,
             height: 18,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var USER = ["M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"];
+      var USER = [
+        'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2',
+        'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      ]
       var TEAM = [
-        "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
-        "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-        "M22 21v-2a4 4 0 0 0-3-3.87",
-        "M16 3.13a4 4 0 0 1 0 7.75",
-      ];
-      var ORG = ["M3 21h18", "M5 21V7l7-4 7 4v14", "M9 21v-4h6v4", "M9 10h.01", "M15 10h.01"];
+        'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2',
+        'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+        'M22 21v-2a4 4 0 0 0-3-3.87',
+        'M16 3.13a4 4 0 0 1 0 7.75',
+      ]
+      var ORG = ['M3 21h18', 'M5 21V7l7-4 7 4v14', 'M9 21v-4h6v4', 'M9 10h.01', 'M15 10h.01']
       function group(label, kid) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), kid);
+        return h('div', { className: 'ax-group' }, h('span', { className: 'ax-label' }, label), kid)
       }
       function Demo() {
-        var a = useState("ship"),
+        var a = useState('ship'),
           plan = a[0],
-          setPlan = a[1];
+          setPlan = a[1]
         return h(
           React.Fragment,
           null,
           group(
-            "Grid with icons and prices",
+            'Grid with icons and prices',
             h(A.RadioCards, {
-              "aria-label": "Plan",
-              name: "plan",
+              'aria-label': 'Plan',
+              name: 'plan',
               value: plan,
               onValueChange: setPlan,
               options: [
                 {
-                  value: "vibe",
-                  label: "Vibe",
-                  description: "1 project, 2 GiB storage, 15 connections",
-                  meta: "$3.99/mo",
+                  value: 'vibe',
+                  label: 'Vibe',
+                  description: '1 project, 2 GiB storage, 15 connections',
+                  meta: '$3.99/mo',
                   icon: ic(USER),
                 },
                 {
-                  value: "ship",
-                  label: "Ship",
-                  description: "3 projects, 10 GiB, 5 previews",
-                  meta: "$15.99/mo",
+                  value: 'ship',
+                  label: 'Ship',
+                  description: '3 projects, 10 GiB, 5 previews',
+                  meta: '$15.99/mo',
                   icon: ic(TEAM),
                 },
                 {
-                  value: "business",
-                  label: "Business",
-                  description: "Unlimited projects, 3 vCPU",
-                  meta: "Contact us",
+                  value: 'business',
+                  label: 'Business',
+                  description: 'Unlimited projects, 3 vCPU',
+                  meta: 'Contact us',
                   icon: ic(ORG),
                 },
               ],
             }),
           ),
           group(
-            "List layout with a disabled option",
+            'List layout with a disabled option',
             h(A.RadioCards, {
-              className: "ax-list",
-              "aria-label": "Verification method",
-              name: "method",
-              layout: "list",
-              defaultValue: "contact",
+              className: 'ax-list',
+              'aria-label': 'Verification method',
+              name: 'method',
+              layout: 'list',
+              defaultValue: 'contact',
               options: [
                 {
-                  value: "contact",
-                  label: "Email and phone",
-                  description: "One-time code, valid for 10 min",
-                  meta: "Level 0",
+                  value: 'contact',
+                  label: 'Email and phone',
+                  description: 'One-time code, valid for 10 min',
+                  meta: 'Level 0',
                 },
-                { value: "eid", label: "National eID", description: "Name checked against the eID", meta: "Level 1" },
                 {
-                  value: "document",
-                  label: "ID document and selfie",
-                  meta: "Level 2",
+                  value: 'eid',
+                  label: 'National eID',
+                  description: 'Name checked against the eID',
+                  meta: 'Level 1',
+                },
+                {
+                  value: 'document',
+                  label: 'ID document and selfie',
+                  meta: 'Level 2',
                   disabled: true,
-                  disabledReason: "Not enabled for Rentals GR",
+                  disabledReason: 'Not enabled for Rentals GR',
                 },
               ],
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

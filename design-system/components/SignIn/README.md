@@ -12,12 +12,12 @@ A compact sign in card that morphs from an email field to a six digit code to a 
 ## Usage
 
 ```js
-const { SignIn } = window.Iris;
+const { SignIn } = window.Iris
 
 h(SignIn, {
-  demoCode: "123456",
+  demoCode: '123456',
   onSignIn: (account, method) => console.log(account.email, method), // method: "Email code" | "Passkey" | "Google" | "Apple" | "GitHub"
-});
+})
 ```
 
 ## Props

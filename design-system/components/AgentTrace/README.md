@@ -11,24 +11,24 @@ One agent run as an expandable trace of reasoning and tool calls, driven by your
 ## Usage
 
 ```js
-const { AgentTrace } = window.Iris;
-const docs = { one: "document", other: "documents" };
+const { AgentTrace } = window.Iris
+const docs = { one: 'document', other: 'documents' }
 
 h(AgentTrace, {
   items: [
-    { kind: "reasoning", id: "r1", text: "The Search spec is still a draft. I should read it first." },
-    { kind: "tool", id: "t1", verb: "Searched", chip: "hosted index", status: "done", durationMs: 412 },
+    { kind: 'reasoning', id: 'r1', text: 'The Search spec is still a draft. I should read it first.' },
+    { kind: 'tool', id: 't1', verb: 'Searched', chip: 'hosted index', status: 'done', durationMs: 412 },
     {
-      kind: "tool",
-      id: "t2",
-      verb: "Read",
-      activeLabel: "Reading a document",
-      chip: "docs/specs/search.md",
+      kind: 'tool',
+      id: 't2',
+      verb: 'Read',
+      activeLabel: 'Reading a document',
+      chip: 'docs/specs/search.md',
       noun: docs,
-      status: "running",
+      status: 'running',
     },
   ],
-});
+})
 ```
 
 Map each event of your agent stream to one item and re-render as it changes; the trace works out the header, the step numbers and the fold.

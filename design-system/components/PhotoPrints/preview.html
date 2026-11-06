@@ -29,13 +29,13 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       // Flat placeholder rooms: a wall, a floor, a window and a bed or desk, in muted blue-grey tones.
       function room(w, hgt, shapes) {
         var svg =
           "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " +
           w +
-          " " +
+          ' ' +
           hgt +
           "'><rect width='" +
           w +
@@ -43,72 +43,72 @@
           hgt +
           "' fill='#e3e7ee'/>" +
           shapes +
-          "</svg>";
-        return "data:image/svg+xml," + encodeURIComponent(svg);
+          '</svg>'
+        return 'data:image/svg+xml,' + encodeURIComponent(svg)
       }
       var pangrati = room(
         300,
         400,
         "<rect y='270' width='300' height='130' fill='#d3d9e3'/><rect x='170' y='60' width='90' height='120' rx='4' fill='#c4ccd9'/><rect x='30' y='220' width='170' height='80' rx='8' fill='#cbd2de'/><rect x='30' y='200' width='60' height='30' rx='6' fill='#bcc5d3'/>",
-      );
+      )
       var exarchia = room(
         300,
         400,
         "<rect y='290' width='300' height='110' fill='#d3d9e3'/><rect x='40' y='70' width='120' height='90' rx='4' fill='#c4ccd9'/><rect x='170' y='200' width='100' height='12' fill='#bcc5d3'/><rect x='180' y='212' width='8' height='88' fill='#bcc5d3'/><rect x='254' y='212' width='8' height='88' fill='#bcc5d3'/><circle cx='80' cy='250' r='26' fill='#cbd2de'/>",
-      );
+      )
       var kypseli = room(
         300,
         400,
         "<rect y='260' width='300' height='140' fill='#d3d9e3'/><rect x='110' y='50' width='80' height='150' rx='4' fill='#c4ccd9'/><rect x='110' y='200' width='80' height='10' fill='#bcc5d3'/><rect x='20' y='230' width='70' height='90' rx='6' fill='#cbd2de'/><rect x='200' y='240' width='80' height='70' rx='6' fill='#cbd2de'/>",
-      );
+      )
       var listing = [
         {
           src: pangrati,
-          alt: "A bright double room with a bed under the window",
+          alt: 'A bright double room with a bed under the window',
           width: 300,
           height: 400,
-          caption: "Pangrati · €420/month",
+          caption: 'Pangrati · €420/month',
         },
         {
           src: exarchia,
-          alt: "A studio with a desk and a round chair by the window",
+          alt: 'A studio with a desk and a round chair by the window',
           width: 300,
           height: 400,
-          caption: "Exarchia · €560/month",
+          caption: 'Exarchia · €560/month',
         },
         {
           src: kypseli,
-          alt: "A room with a balcony door and two armchairs",
+          alt: 'A room with a balcony door and two armchairs',
           width: 300,
           height: 400,
-          caption: "Kypseli · €390/month",
+          caption: 'Kypseli · €390/month',
         },
-      ];
+      ]
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Three prints with captions"),
-            h(A.PhotoPrints, { photos: listing, size: 150, label: "Rooms on MyRoomie" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Three prints with captions'),
+            h(A.PhotoPrints, { photos: listing, size: 150, label: 'Rooms on MyRoomie' }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Two prints, no captions"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Two prints, no captions'),
             h(A.PhotoPrints, {
               photos: listing.slice(0, 2).map(function (p) {
-                return { src: p.src, alt: p.alt, width: p.width, height: p.height };
+                return { src: p.src, alt: p.alt, width: p.width, height: p.height }
               }),
               size: 120,
-              label: "Room in Pangrati",
+              label: 'Room in Pangrati',
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -1,21 +1,25 @@
-import { ProvidedLink } from "@/lib/provider";
-import { cn } from "@/lib/utils";
+import { ProvidedLink } from '@/lib/provider'
+import { cn } from '@/lib/utils'
 
 export interface PullQuoteProps {
   /** The quote, without quotation marks; the component sets hanging ones. */
-  quote: string;
+  quote: string
   /** Who said it. */
-  authorName: string;
+  authorName: string
   /** Their role or what they are known for, set after the name. */
-  authorTagline?: string;
-  /** Where the quote comes from: the person's page, the post or the review. The whole quote becomes the link. */
-  url?: string;
-  className?: string;
+  authorTagline?: string
+  /**
+   * Where the quote comes from: the person's page, the post or the review. The whole quote becomes
+   * the link.
+   */
+  url?: string
+  className?: string
 }
 
 /**
- * One standout quote set large with hanging quotation marks, and its author on a hairline below. With a `url`, the whole
- * figure is one link to the source, so the quote reads as a citation rather than a card of buttons.
+ * One standout quote set large with hanging quotation marks, and its author on a hairline below.
+ * With a `url`, the whole figure is one link to the source, so the quote reads as a citation rather
+ * than a card of buttons.
  */
 export function PullQuote({ quote, authorName, authorTagline, url, className }: PullQuoteProps) {
   const name = url ? (
@@ -29,11 +33,11 @@ export function PullQuote({ quote, authorName, authorTagline, url, className }: 
     </ProvidedLink>
   ) : (
     authorName
-  );
+  )
   return (
     <figure
       className={cn(
-        "relative m-0 flex max-w-[34rem] flex-col gap-6 pl-3 has-[a:focus-visible]:rounded-control has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent",
+        'relative m-0 flex max-w-[34rem] flex-col gap-6 pl-3 has-[a:focus-visible]:rounded-control has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent',
         className,
       )}
     >
@@ -60,7 +64,7 @@ export function PullQuote({ quote, authorName, authorTagline, url, className }: 
         </span>
       </figcaption>
     </figure>
-  );
+  )
 }
 
-export default PullQuote;
+export default PullQuote

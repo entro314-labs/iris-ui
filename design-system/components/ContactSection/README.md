@@ -12,30 +12,30 @@ A contact page section in three forms: a validated message form that morphs into
 ## Usage
 
 ```js
-const { ContactSection } = window.Iris;
+const { ContactSection } = window.Iris
 
 h(ContactSection, {
-  variant: "form",
-  title: "Talk to the OpsisID team",
-  description: "Pricing is by quote. Tell us your purposes, countries and monthly sessions.",
-  topics: ["Sales", "Support", "Compliance", "Partnerships"],
+  variant: 'form',
+  title: 'Talk to the OpsisID team',
+  description: 'Pricing is by quote. Tell us your purposes, countries and monthly sessions.',
+  topics: ['Sales', 'Support', 'Compliance', 'Partnerships'],
   onSubmit: async ({ name, email, topic, message }) => {
-    await api.contact({ name, email, topic, message });
+    await api.contact({ name, email, topic, message })
   },
-});
+})
 
 h(ContactSection, {
-  variant: "offices",
+  variant: 'offices',
   offices: [
     {
-      city: "Athens",
-      timeZone: "Europe/Athens",
-      address: ["10 Sample Street, 4th floor", "106 00 Athens, Greece"],
-      email: "athens@opsisid.example",
+      city: 'Athens',
+      timeZone: 'Europe/Athens',
+      address: ['10 Sample Street, 4th floor', '106 00 Athens, Greece'],
+      email: 'athens@opsisid.example',
       hours: [9, 18],
     },
   ],
-});
+})
 ```
 
 ## Props

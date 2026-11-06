@@ -11,18 +11,18 @@ A focused list of actions anchored to a labelled trigger, with one highlight tha
 ## Usage
 
 ```jsx
-const { DropdownMenu } = window.Iris;
+const { DropdownMenu } = window.Iris
 
-<DropdownMenu
+;<DropdownMenu
   label={sort}
   icon={<SortIcon size={15} />}
   items={[
-    { label: "Newest first", onSelect: () => setSort("Newest first") },
-    { label: "Largest first", onSelect: () => setSort("Largest first") },
-    { label: "Show archived", separatorBefore: true, disabled: true },
-    { label: "Clear all filters", destructive: true, onSelect: clearFilters },
+    { label: 'Newest first', onSelect: () => setSort('Newest first') },
+    { label: 'Largest first', onSelect: () => setSort('Largest first') },
+    { label: 'Show archived', separatorBefore: true, disabled: true },
+    { label: 'Clear all filters', destructive: true, onSelect: clearFilters },
   ]}
-/>;
+/>
 ```
 
 ## Props

@@ -12,9 +12,9 @@ A project page header with breadcrumb, status, team and actions that folds into 
 ## Usage
 
 ```js
-const { PageHeader } = window.Iris;
+const { PageHeader } = window.Iris
 
-h(PageHeader);
+h(PageHeader)
 ```
 
 ## Props

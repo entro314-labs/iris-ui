@@ -11,12 +11,12 @@ A small rounded pill with an optional leading dot or icon that labels the state 
 ## Usage
 
 ```js
-const { StatusPill } = window.Iris;
+const { StatusPill } = window.Iris
 
-h(StatusPill, { tone: "green" }, "Ready");
-h(StatusPill, { tone: "red" }, "Failed");
-h(StatusPill, { tone: "neutral", dot: false }, "18 of 30 connections");
-h(StatusPill, { tone: "orange", icon: h(ClockIcon) }, "Verification pending");
+h(StatusPill, { tone: 'green' }, 'Ready')
+h(StatusPill, { tone: 'red' }, 'Failed')
+h(StatusPill, { tone: 'neutral', dot: false }, '18 of 30 connections')
+h(StatusPill, { tone: 'orange', icon: h(ClockIcon) }, 'Verification pending')
 ```
 
 ## Props

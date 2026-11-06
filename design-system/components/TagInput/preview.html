@@ -38,34 +38,37 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
-        var s = useState(["focus", "reading", "garden"]);
+        var s = useState(['focus', 'reading', 'garden'])
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "With tags"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'With tags'),
             h(A.TagInput, {
-              label: "Tags",
+              label: 'Tags',
               value: s[0],
               onValueChange: s[1],
-              description: "Press Enter or comma to add a tag.",
+              description: 'Press Enter or comma to add a tag.',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Empty"),
-            h(A.TagInput, { label: "Tags for Morning pages", placeholder: "Add a tag and press Enter" }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Empty'),
+            h(A.TagInput, {
+              label: 'Tags for Morning pages',
+              placeholder: 'Add a tag and press Enter',
+            }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

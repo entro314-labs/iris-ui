@@ -10,18 +10,18 @@ A fieldset of card-style radio rows where one highlight glides to the chosen opt
 ## Usage
 
 ```js
-const { RadioGroup } = window.Iris;
+const { RadioGroup } = window.Iris
 function Plan() {
-  const [plan, setPlan] = React.useState("ship");
+  const [plan, setPlan] = React.useState('ship')
   return h(RadioGroup, {
-    label: "Plan",
+    label: 'Plan',
     value: plan,
     onValueChange: setPlan,
     options: [
-      { value: "vibe", label: "Vibe", description: "$3.99/mo, one project, 2 GiB of storage." },
-      { value: "ship", label: "Ship", description: "$15.99/mo, 3 projects, 7-day restore." },
+      { value: 'vibe', label: 'Vibe', description: '$3.99/mo, one project, 2 GiB of storage.' },
+      { value: 'ship', label: 'Ship', description: '$15.99/mo, 3 projects, 7-day restore.' },
     ],
-  });
+  })
 }
 ```
 

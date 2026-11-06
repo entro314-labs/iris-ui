@@ -42,56 +42,61 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function Panel(props) {
         return h(
           A.TabsContent,
           { value: props.value },
-          h("div", { className: "ax-panel" }, h("h4", null, props.title), h("p", null, props.children)),
-        );
+          h(
+            'div',
+            { className: 'ax-panel' },
+            h('h4', null, props.title),
+            h('p', null, props.children),
+          ),
+        )
       }
       function Demo() {
-        var s = useState("overview"),
+        var s = useState('overview'),
           tab = s[0],
-          setTab = s[1];
+          setTab = s[1]
         return h(
-          "div",
-          { className: "ax-wrap" },
+          'div',
+          { className: 'ax-wrap' },
           h(
             A.Tabs,
             { value: tab, onValueChange: setTab },
             h(
               A.TabsList,
-              { "aria-label": "Website settings" },
-              h(A.TabsTrigger, { value: "overview" }, "Overview"),
-              h(A.TabsTrigger, { value: "usage" }, "Funnels"),
-              h(A.TabsTrigger, { value: "limits" }, "Plan"),
-              h(A.TabsTrigger, { value: "logs" }, "Webhooks"),
+              { 'aria-label': 'Website settings' },
+              h(A.TabsTrigger, { value: 'overview' }, 'Overview'),
+              h(A.TabsTrigger, { value: 'usage' }, 'Funnels'),
+              h(A.TabsTrigger, { value: 'limits' }, 'Plan'),
+              h(A.TabsTrigger, { value: 'logs' }, 'Webhooks'),
             ),
             h(
               Panel,
-              { value: "overview", title: "capydb.dev" },
-              "18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.",
+              { value: 'overview', title: 'capydb.dev' },
+              '18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.',
             ),
             h(
               Panel,
-              { value: "usage", title: "Signup funnel" },
-              "Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.",
+              { value: 'usage', title: 'Signup funnel' },
+              'Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.',
             ),
             h(
               Panel,
-              { value: "limits", title: "Pro plan" },
-              "250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.",
+              { value: 'limits', title: 'Pro plan' },
+              '250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.',
             ),
             h(
               Panel,
-              { value: "logs", title: "Signing secrets" },
-              "Webhook signing secrets are shown once and can be rotated.",
+              { value: 'logs', title: 'Signing secrets' },
+              'Webhook signing secrets are shown once and can be rotated.',
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

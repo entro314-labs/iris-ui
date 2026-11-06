@@ -11,13 +11,13 @@ A share button whose menu copies the link, posts it to X or LinkedIn, or opens t
 ## Usage
 
 ```js
-const { ShareMenu } = window.Iris;
+const { ShareMenu } = window.Iris
 
 h(ShareMenu, {
-  title: "Comments live in the repository",
-  url: "/changelog/comments-in-the-repository",
-  label: "Share this post",
-});
+  title: 'Comments live in the repository',
+  url: '/changelog/comments-in-the-repository',
+  label: 'Share this post',
+})
 ```
 
 ## Props

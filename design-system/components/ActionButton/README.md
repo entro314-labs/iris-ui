@@ -11,15 +11,15 @@ A compact button for frequent actions that runs async work and confirms in place
 ## Usage
 
 ```jsx
-const { ActionButton } = window.Iris;
+const { ActionButton } = window.Iris
 
-<ActionButton
+;<ActionButton
   label="Create preview"
   pendingLabel="Creating"
   successLabel="Created"
-  onAction={() => api.createPreview("shop")}
-  onActionError={(error) => toast.error("Could not create the preview database")}
-/>;
+  onAction={() => api.createPreview('shop')}
+  onActionError={(error) => toast.error('Could not create the preview database')}
+/>
 ```
 
 ## Props

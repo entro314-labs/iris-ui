@@ -11,15 +11,15 @@ Typesetting for rendered Markdown and articles: headings, links, lists, quotes, 
 ## Usage
 
 ```js
-const { Prose } = window.Iris;
+const { Prose } = window.Iris
 
-h(Prose, { as: "article", dangerouslySetInnerHTML: { __html: renderMarkdown(page.body) } });
+h(Prose, { as: 'article', dangerouslySetInnerHTML: { __html: renderMarkdown(page.body) } })
 h(
   Prose,
-  { size: "sm" },
-  h("h3", null, "Before you start"),
-  h("ul", null, h("li", null, "A project, which is one repository.")),
-);
+  { size: 'sm' },
+  h('h3', null, 'Before you start'),
+  h('ul', null, h('li', null, 'A project, which is one repository.')),
+)
 ```
 
 ## Props

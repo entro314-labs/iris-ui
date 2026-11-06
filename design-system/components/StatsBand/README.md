@@ -12,38 +12,38 @@ A band of three or four headline numbers that count up when scrolled into view, 
 ## Usage
 
 ```js
-const { StatsBand } = window.Iris;
+const { StatsBand } = window.Iris
 
 h(StatsBand, {
-  layout: "divided",
-  title: "Verification at a glance",
-  description: "Rentals GR workspace, sessions from 1 to 22 Oct 2026.",
+  layout: 'divided',
+  title: 'Verification at a glance',
+  description: 'Rentals GR workspace, sessions from 1 to 22 Oct 2026.',
   stats: [
     {
       value: 1284,
-      label: "Sessions this month",
-      detail: "Rentals GR workspace",
-      context: "Up from 1,090 in September",
-      visual: { kind: "trend", values: [612, 701, 820, 958, 1090, 1284] },
+      label: 'Sessions this month',
+      detail: 'Rentals GR workspace',
+      context: 'Up from 1,090 in September',
+      visual: { kind: 'trend', values: [612, 701, 820, 958, 1090, 1284] },
     },
     {
       value: 99.9,
       decimals: 1,
-      suffix: "%",
-      label: "Webhook deliveries on the first try",
-      visual: { kind: "uptime", days: ninetyDays },
+      suffix: '%',
+      label: 'Webhook deliveries on the first try',
+      visual: { kind: 'uptime', days: ninetyDays },
     },
     {
       value: 6,
-      suffix: "min",
-      label: "Median time to decision",
-      visual: { kind: "distribution", bins: [4, 12, 19, 16, 11, 8, 6], max: 14, marker: 6 },
+      suffix: 'min',
+      label: 'Median time to decision',
+      visual: { kind: 'distribution', bins: [4, 12, 19, 16, 11, 8, 6], max: 14, marker: 6 },
     },
     {
       value: 7,
-      label: "Countries verified",
+      label: 'Countries verified',
       visual: {
-        kind: "map",
+        kind: 'map',
         points: [
           [23.7, 38],
           [21, 52.2],
@@ -52,7 +52,7 @@ h(StatsBand, {
       },
     },
   ],
-});
+})
 ```
 
 ## Props

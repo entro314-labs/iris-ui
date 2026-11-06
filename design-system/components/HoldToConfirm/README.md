@@ -11,16 +11,16 @@ A button that commits only after it is held: a fill tracks the hold, letting go 
 ## Usage
 
 ```jsx
-const { HoldToConfirm } = window.Iris;
+const { HoldToConfirm } = window.Iris
 
-<HoldToConfirm
+;<HoldToConfirm
   label="Hold to delete project"
   confirmedLabel="Project deleted"
   tone="danger"
   duration={1200}
   onConfirm={() => api.deleteProject(id)}
-  onHoldChange={(holding) => setHint(holding ? "Keep holding" : "")}
-/>;
+  onHoldChange={(holding) => setHint(holding ? 'Keep holding' : '')}
+/>
 ```
 
 ## Props

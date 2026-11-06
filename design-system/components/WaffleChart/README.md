@@ -11,19 +11,19 @@ A ten by ten unit chart where every cell is one percent of a whole, with a legen
 ## Usage
 
 ```js
-const { WaffleChart } = window.Iris;
+const { WaffleChart } = window.Iris
 
 h(WaffleChart, {
-  label: "Duplicate pairs by outcome, September 2026",
-  unit: "pairs",
+  label: 'Duplicate pairs by outcome, September 2026',
+  unit: 'pairs',
   data: [
-    { key: "auto", label: "Auto merged", value: 418 },
-    { key: "merged", label: "Merged after review", value: 101 },
-    { key: "rejected", label: "Rejected", value: 59 },
-    { key: "pending", label: "Pending review", value: 23 },
-    { key: "unmerged", label: "Unmerged", value: 11 },
+    { key: 'auto', label: 'Auto merged', value: 418 },
+    { key: 'merged', label: 'Merged after review', value: 101 },
+    { key: 'rejected', label: 'Rejected', value: 59 },
+    { key: 'pending', label: 'Pending review', value: 23 },
+    { key: 'unmerged', label: 'Unmerged', value: 11 },
   ],
-});
+})
 ```
 
 ## Props

@@ -11,16 +11,16 @@ A collapsible JSON tree with type-coloured values, search that opens matching br
 ## Usage
 
 ```js
-const { JsonViewer } = window.Iris;
+const { JsonViewer } = window.Iris
 
 h(JsonViewer, {
   data: session,
-  rootName: "session",
-  label: "OpsisID session payload",
-  defaultExpanded: ["session", "session.checks"],
+  rootName: 'session',
+  label: 'OpsisID session payload',
+  defaultExpanded: ['session', 'session.checks'],
   maxHeight: 320,
   onCopy: ({ kind, path }) => toast(`Copied ${kind} of ${path}`),
-});
+})
 ```
 
 ## Props

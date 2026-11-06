@@ -3,12 +3,12 @@ export function TextRow({
   label,
   value,
   meta,
-  className = "",
+  className = '',
 }: {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  meta?: React.ReactNode;
-  className?: string;
+  label: React.ReactNode
+  value: React.ReactNode
+  meta?: React.ReactNode
+  className?: string
 }) {
   return (
     <div className={`flex min-h-11 items-center justify-between gap-4 py-2 ${className}`}>
@@ -18,5 +18,5 @@ export function TextRow({
         {meta && <span className="text-[13px] text-ink-3">{meta}</span>}
       </span>
     </div>
-  );
+  )
 }

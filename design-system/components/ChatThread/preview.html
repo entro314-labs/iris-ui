@@ -25,7 +25,7 @@
         background: var(--surface);
       }
       /* In dark mode incoming bubbles sit on the surface colour; seat the thread on the page colour there so they stand out. */
-      :root[data-theme="dark"] .ax-frame {
+      :root[data-theme='dark'] .ax-frame {
         background: var(--page);
       }
     </style>
@@ -34,65 +34,65 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
-      var NOW = Date.now();
-      var min = 60 * 1000;
+        h = React.createElement
+      var NOW = Date.now()
+      var min = 60 * 1000
       var participants = [
-        { id: "me", name: "Giulia Ferri" },
-        { id: "katerina", name: "Katerina Vlachou" },
-        { id: "noor", name: "Noor Haddad" },
-      ];
+        { id: 'me', name: 'Giulia Ferri' },
+        { id: 'katerina', name: 'Katerina Vlachou' },
+        { id: 'noor', name: 'Noor Haddad' },
+      ]
       var messages = [
         {
-          id: "m1",
-          authorId: "katerina",
-          text: "The Q3 launch post for LinkedIn is in review.",
+          id: 'm1',
+          authorId: 'katerina',
+          text: 'The Q3 launch post for LinkedIn is in review.',
           createdAt: NOW - 42 * min,
         },
         {
-          id: "m2",
-          authorId: "katerina",
+          id: 'm2',
+          authorId: 'katerina',
           text: 'Voice score 82. Polaris flagged one claim: "the fastest platform on the market", no source.',
           createdAt: NOW - 41 * min,
         },
         {
-          id: "m3",
-          authorId: "me",
-          text: "Reading it now. Does the Q3 launch announcement back that claim anywhere?",
+          id: 'm3',
+          authorId: 'me',
+          text: 'Reading it now. Does the Q3 launch announcement back that claim anywhere?',
           createdAt: NOW - 30 * min,
-          status: "read",
+          status: 'read',
         },
         {
-          id: "m4",
-          authorId: "noor",
-          text: "It does not. I can drop the line and keep the rest as written.",
+          id: 'm4',
+          authorId: 'noor',
+          text: 'It does not. I can drop the line and keep the rest as written.',
           createdAt: NOW - 12 * min,
         },
         {
-          id: "m5",
-          authorId: "me",
-          text: "Drop it, then send the draft back for approval.",
+          id: 'm5',
+          authorId: 'me',
+          text: 'Drop it, then send the draft back for approval.',
           createdAt: NOW - 3 * min,
-          status: "delivered",
+          status: 'delivered',
         },
-      ];
+      ]
       function Demo() {
         return h(
-          "div",
-          { className: "ax-frame" },
+          'div',
+          { className: 'ax-frame' },
           h(A.ChatThread, {
             participants: participants,
-            currentUserId: "me",
+            currentUserId: 'me',
             defaultMessages: messages,
-            readBy: { katerina: "m3", noor: "m5" },
-            typing: ["katerina"],
-            placeholder: "Message the launch desk",
-            label: "Launch desk thread",
-            locale: "en-GB",
+            readBy: { katerina: 'm3', noor: 'm5' },
+            typing: ['katerina'],
+            placeholder: 'Message the launch desk',
+            label: 'Launch desk thread',
+            locale: 'en-GB',
           }),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

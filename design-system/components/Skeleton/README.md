@@ -11,12 +11,12 @@ Placeholder lines (and an optional avatar circle) that reserve space while conte
 ## Usage
 
 ```js
-const { Skeleton } = window.Iris;
+const { Skeleton } = window.Iris
 
-h(Skeleton, { avatar: true, lines: 2, label: "Loading profile" });
+h(Skeleton, { avatar: true, lines: 2, label: 'Loading profile' })
 
 // Crossfade into content when it arrives
-h(Skeleton, { avatar: true, lines: 2, loading: !profile }, profile && h(ProfileRow, profile));
+h(Skeleton, { avatar: true, lines: 2, loading: !profile }, profile && h(ProfileRow, profile))
 ```
 
 ## Props

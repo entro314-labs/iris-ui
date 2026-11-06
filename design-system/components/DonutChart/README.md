@@ -11,21 +11,21 @@ A donut for a few parts of one whole, with a synced legend, small parts grouped 
 ## Usage
 
 ```js
-const { DonutChart } = window.Iris;
+const { DonutChart } = window.Iris
 
 h(DonutChart, {
-  label: "Storage by project, CapyDB",
-  unit: "GiB",
-  totalLabel: "Storage",
+  label: 'Storage by project, CapyDB',
+  unit: 'GiB',
+  totalLabel: 'Storage',
   formatValue: (v) => v.toFixed(1),
   data: [
-    { key: "myroomie", label: "myroomie", value: 6.8 },
-    { key: "entrolytics", label: "entrolytics", value: 5.5 },
-    { key: "shop", label: "shop", value: 4.2 },
-    { key: "notdocs", label: "notdocs", value: 3.1 },
-    { key: "api", label: "api", value: 2.6 },
+    { key: 'myroomie', label: 'myroomie', value: 6.8 },
+    { key: 'entrolytics', label: 'entrolytics', value: 5.5 },
+    { key: 'shop', label: 'shop', value: 4.2 },
+    { key: 'notdocs', label: 'notdocs', value: 3.1 },
+    { key: 'api', label: 'api', value: 2.6 },
   ],
-});
+})
 ```
 
 ## Props

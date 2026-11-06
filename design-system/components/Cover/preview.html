@@ -87,7 +87,9 @@
       scales: space-2 8 · space-4 16 · space-6 24 · radius-card 10 · radius-window 14 · radius-pill
     -->
         <defs>
-          <clipPath id="wellclip"><rect x="712" y="104" width="224" height="116" rx="10" ry="10" /></clipPath>
+          <clipPath id="wellclip">
+            <rect x="712" y="104" width="224" height="116" rx="10" ry="10" />
+          </clipPath>
         </defs>
         <rect class="ink r-window" x="520" y="24" width="176" height="252" />
         <rect class="accent r-pill-64" x="712" y="24" width="224" height="64" />
@@ -101,16 +103,16 @@
     </div>
     <script>
       // 1px diagonal stripes, 8px pitch (space-2), clipped to the well: 43 lines.
-      var g = document.getElementById("stripes"),
-        ns = "http://www.w3.org/2000/svg";
+      var g = document.getElementById('stripes'),
+        ns = 'http://www.w3.org/2000/svg'
       for (var x = 712 - 116; x <= 936; x += 8) {
-        var l = document.createElementNS(ns, "line");
-        l.setAttribute("class", "rule");
-        l.setAttribute("x1", x);
-        l.setAttribute("y1", 220);
-        l.setAttribute("x2", x + 116);
-        l.setAttribute("y2", 104);
-        g.appendChild(l);
+        var l = document.createElementNS(ns, 'line')
+        l.setAttribute('class', 'rule')
+        l.setAttribute('x1', x)
+        l.setAttribute('y1', 220)
+        l.setAttribute('x2', x + 116)
+        l.setAttribute('y2', 104)
+        g.appendChild(l)
       }
     </script>
   </body>

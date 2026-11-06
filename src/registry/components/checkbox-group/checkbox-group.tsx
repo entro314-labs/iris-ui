@@ -1,81 +1,87 @@
-"use client";
+'use client'
 
-import { useId, useState } from "react";
-import type { ReactNode } from "react";
-import { Checkbox } from "@/registry/components/checkbox/checkbox";
-import { cn } from "@/lib/utils";
+import { useId, useState } from 'react'
+import type { ReactNode } from 'react'
+
+import { cn } from '@/lib/utils'
+import { Checkbox } from '@/registry/components/checkbox/checkbox'
 
 export interface CheckboxGroupOption {
-  value: string;
-  label: string;
-  description?: string;
-  disabled?: boolean;
+  value: string
+  label: string
+  description?: string
+  disabled?: boolean
 }
 
 export interface CheckboxGroupProps {
   /** The question the group answers, shown as its legend. */
-  label: string;
+  label: string
   /** A line under the legend that helps answer it. */
-  description?: ReactNode;
-  options: CheckboxGroupOption[];
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
+  description?: ReactNode
+  options: CheckboxGroupOption[]
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
   /** Stack the options, or set them in a wrapping row. */
-  orientation?: "vertical" | "horizontal";
-  /** Adds a parent checkbox above the options that checks or clears every open one, and shows a dash when some are. Pass a string to name it. */
-  selectAll?: boolean | string;
+  orientation?: 'vertical' | 'horizontal'
+  /**
+   * Adds a parent checkbox above the options that checks or clears every open one, and shows a dash
+   * when some are. Pass a string to name it.
+   */
+  selectAll?: boolean | string
   /** Form field name: each checked option submits its value under it. */
-  name?: string;
-  disabled?: boolean;
+  name?: string
+  disabled?: boolean
   /** An error message: shown under the options in red, and the group is marked invalid. */
-  error?: string;
-  className?: string;
+  error?: string
+  className?: string
 }
 
+const DEFAULT_DEFAULT_VALUE: NonNullable<CheckboxGroupProps['defaultValue']> = []
+
 /**
- * Several related checkboxes under one legend, holding the checked values as one list. Option order is kept in the
- * value whatever order they are checked in.
+ * Several related checkboxes under one legend, holding the checked values as one list. Option order
+ * is kept in the value whatever order they are checked in.
  */
 export function CheckboxGroup({
   label,
   description,
   options,
   value,
-  defaultValue = [],
+  defaultValue = DEFAULT_DEFAULT_VALUE,
   onValueChange,
-  orientation = "vertical",
+  orientation = 'vertical',
   selectAll = false,
   name,
   disabled = false,
   error,
   className,
 }: CheckboxGroupProps) {
-  const id = useId();
-  const [internal, setInternal] = useState(defaultValue);
-  const checked = new Set(value ?? internal);
+  const id = useId()
+  const [internal, setInternal] = useState(defaultValue)
+  const checked = new Set(value ?? internal)
   const commit = (next: Set<string>) => {
-    const list = options.filter((option) => next.has(option.value)).map((option) => option.value);
-    if (value === undefined) setInternal(list);
-    onValueChange?.(list);
-  };
+    const list = options.filter((option) => next.has(option.value)).map((option) => option.value)
+    if (value === undefined) setInternal(list)
+    onValueChange?.(list)
+  }
   const toggle = (option: string, on: boolean) => {
-    const next = new Set(checked);
-    if (on) next.add(option);
-    else next.delete(option);
-    commit(next);
-  };
+    const next = new Set(checked)
+    if (on) next.add(option)
+    else next.delete(option)
+    commit(next)
+  }
   // Select all leaves disabled options as they are: it only checks or clears the ones a person can change.
-  const open = options.filter((option) => !option.disabled && !disabled);
-  const openChecked = open.filter((option) => checked.has(option.value)).length;
-  const parent = openChecked === 0 ? false : openChecked === open.length ? true : "indeterminate";
+  const open = options.filter((option) => !option.disabled && !disabled)
+  const openChecked = open.filter((option) => checked.has(option.value)).length
+  const parent = openChecked === 0 ? false : openChecked === open.length ? true : 'indeterminate'
   const describedBy = [description ? `${id}-description` : null, error ? `${id}-error` : null]
     .filter(Boolean)
-    .join(" ");
+    .join(' ')
 
   return (
     <fieldset
-      className={cn("m-0 min-w-0 border-0 p-0", className)}
+      className={cn('m-0 min-w-0 border-0 p-0', className)}
       aria-describedby={describedBy || undefined}
       aria-invalid={error ? true : undefined}
       disabled={disabled}
@@ -90,17 +96,17 @@ export function CheckboxGroup({
         {selectAll ? (
           <div className="mb-0.5 border-b border-line-soft pb-0.5 [&>*]:-ml-(--inset)">
             <Checkbox
-              label={typeof selectAll === "string" ? selectAll : "Select all"}
+              label={typeof selectAll === 'string' ? selectAll : 'Select all'}
               checked={parent}
               disabled={disabled || open.length === 0}
-              aria-controls={options.map((option) => `${id}-${option.value}`).join(" ")}
+              aria-controls={options.map((option) => `${id}-${option.value}`).join(' ')}
               onCheckedChange={() => {
-                const next = new Set(checked);
+                const next = new Set(checked)
                 for (const option of open) {
-                  if (parent === true) next.delete(option.value);
-                  else next.add(option.value);
+                  if (parent === true) next.delete(option.value)
+                  else next.add(option.value)
                 }
-                commit(next);
+                commit(next)
               }}
             />
           </div>
@@ -108,9 +114,9 @@ export function CheckboxGroup({
         <div
           className={cn(
             // Pulled back by the checkbox's hit-area inset, so the squares line up with the legend.
-            "-ml-(--inset)",
-            orientation === "horizontal" ? "flex flex-wrap gap-x-5" : "grid",
-            selectAll && orientation === "vertical" && "pl-4",
+            '-ml-(--inset)',
+            orientation === 'horizontal' ? 'flex flex-wrap gap-x-5' : 'grid',
+            selectAll && orientation === 'vertical' && 'pl-4',
           )}
         >
           {options.map((option) => (
@@ -134,7 +140,7 @@ export function CheckboxGroup({
         </p>
       ) : null}
     </fieldset>
-  );
+  )
 }
 
-export default CheckboxGroup;
+export default CheckboxGroup

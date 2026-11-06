@@ -51,46 +51,55 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function group(label, child) {
-        return h("div", { className: "ax-group" }, h("span", { className: "ax-label" }, label), child);
+        return h(
+          'div',
+          { className: 'ax-group' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
       }
       function Demo() {
         return h(
           React.Fragment,
           null,
           group(
-            "In a field, icon only",
+            'In a field, icon only',
             h(
-              "div",
-              { className: "ax-field" },
-              h("span", { className: "ax-code" }, "whsec_4f9a2c81e7d3"),
+              'div',
+              { className: 'ax-field' },
+              h('span', { className: 'ax-code' }, 'whsec_4f9a2c81e7d3'),
               h(A.CopyButton, {
-                value: "whsec_4f9a2c81e7d3",
-                label: "Copy signing secret",
+                value: 'whsec_4f9a2c81e7d3',
+                label: 'Copy signing secret',
                 iconOnly: true,
-                variant: "plain",
+                variant: 'plain',
               }),
             ),
           ),
           group(
-            "Outline and plain, with label",
+            'Outline and plain, with label',
             h(
-              "div",
-              { className: "ax-row" },
-              h(A.CopyButton, { value: "npx shadcn@latest add @iris/copy-button", label: "Copy" }),
-              h(A.CopyButton, { value: "https://notdocs.dev/invite/7Hq2", label: "Copy link", variant: "plain" }),
+              'div',
+              { className: 'ax-row' },
+              h(A.CopyButton, { value: 'npx shadcn@latest add @iris/copy-button', label: 'Copy' }),
               h(A.CopyButton, {
-                value: "npx shadcn@latest add @iris/copy-button",
-                iconOnly: true,
-                label: "Copy command",
+                value: 'https://notdocs.dev/invite/7Hq2',
+                label: 'Copy link',
+                variant: 'plain',
               }),
-              h(A.CopyButton, { value: "", label: "Copy", disabled: true }),
+              h(A.CopyButton, {
+                value: 'npx shadcn@latest add @iris/copy-button',
+                iconOnly: true,
+                label: 'Copy command',
+              }),
+              h(A.CopyButton, { value: '', label: 'Copy', disabled: true }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

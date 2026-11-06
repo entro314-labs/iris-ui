@@ -11,16 +11,16 @@ A month grid that shows items on their dates, with prev, next and today controls
 ## Usage
 
 ```js
-const { EventCalendar } = window.Iris;
+const { EventCalendar } = window.Iris
 
 h(EventCalendar, {
-  label: "notdocs launches and meetings",
+  label: 'notdocs launches and meetings',
   items: [
-    { id: "e1", date: "2026-10-20", title: "Release 1.6.0", tone: "green" },
-    { id: "e2", date: "2026-10-21", title: "Weekly sync", tone: "accent" },
-    { id: "e3", title: "Retro for 1.6.0" }, // no date: counted under the grid
+    { id: 'e1', date: '2026-10-20', title: 'Release 1.6.0', tone: 'green' },
+    { id: 'e2', date: '2026-10-21', title: 'Weekly sync', tone: 'accent' },
+    { id: 'e3', title: 'Retro for 1.6.0' }, // no date: counted under the grid
   ],
-});
+})
 ```
 
 ## Props

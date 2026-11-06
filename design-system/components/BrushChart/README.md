@@ -12,22 +12,22 @@ A dense time series with an overview strip: drag a window to zoom, resize it by 
 ## Usage
 
 ```js
-const { BrushChart } = window.Iris;
+const { BrushChart } = window.Iris
 
 function ActiveUsers({ days }) {
   // [{ date: epochMs, value: 3240 }, ...] ascending
-  const last = days[days.length - 1].date;
-  const [range, setRange] = React.useState([days[days.length - 90].date, last]);
+  const last = days[days.length - 1].date
+  const [range, setRange] = React.useState([days[days.length - 90].date, last])
   return h(BrushChart, {
     data: days,
-    label: "MyRoomie daily active users",
-    unit: "users",
+    label: 'MyRoomie daily active users',
+    unit: 'users',
     range,
     onRangeChange: setRange,
     annotations: [
-      { date: Date.UTC(2026, 2, 24), label: "Profile Boost", description: "Profile Boost from €2.99/week" },
+      { date: Date.UTC(2026, 2, 24), label: 'Profile Boost', description: 'Profile Boost from €2.99/week' },
     ],
-  });
+  })
 }
 ```
 

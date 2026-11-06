@@ -12,15 +12,15 @@ A full-page, passkey-first login screen: a centered card on a quiet ring backdro
 ## Usage
 
 ```js
-const { LoginCentered } = window.Iris;
+const { LoginCentered } = window.Iris
 
 h(LoginCentered, {
-  demoEmail: "katerina@studio.example",
-  demoCode: "482913",
-  termsHref: "/terms",
-  privacyHref: "/privacy",
+  demoEmail: 'katerina@studio.example',
+  demoCode: '482913',
+  termsHref: '/terms',
+  privacyHref: '/privacy',
   onSignIn: (email, method, mode) => console.log(email, method, mode), // mode: "sign-in" | "sign-up"
-});
+})
 ```
 
 ## Props

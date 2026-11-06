@@ -39,28 +39,28 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function Cell(label, child) {
         return h(
-          "div",
-          { className: "ax-cell" },
-          h("div", { className: "ax-label" }, label),
-          h("div", { className: "ax-frame" }, child),
-        );
+          'div',
+          { className: 'ax-cell' },
+          h('div', { className: 'ax-label' }, label),
+          h('div', { className: 'ax-frame' }, child),
+        )
       }
 
       function Demo() {
         return h(
           React.Fragment,
           null,
-          Cell("Steps", h(A.ThinkingState, { variant: "Steps" })),
-          Cell("Reasoning", h(A.ThinkingState, { variant: "Reasoning" })),
-          Cell("Search", h(A.ThinkingState, { variant: "Search" })),
-          Cell("Coding", h(A.ThinkingState, { variant: "Coding" })),
-        );
+          Cell('Steps', h(A.ThinkingState, { variant: 'Steps' })),
+          Cell('Reasoning', h(A.ThinkingState, { variant: 'Reasoning' })),
+          Cell('Search', h(A.ThinkingState, { variant: 'Search' })),
+          Cell('Coding', h(A.ThinkingState, { variant: 'Coding' })),
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

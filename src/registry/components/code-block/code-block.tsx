@@ -1,121 +1,151 @@
-"use client";
+'use client'
 
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { ChevronDown, FileCode2 } from "lucide-react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
-import { motionTokens } from "@/lib/motion-tokens";
-import { CopyButton } from "../copy-button/copy-button";
+import { ChevronDown, FileCode2 } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+
+import { CopyButton } from '../copy-button/copy-button'
 
 /** A run of code within a diff row; `change` gives it the word-level add or delete highlight. */
-export type CodePiece = { text: string; change?: "add" | "del" };
+export interface CodePiece {
+  text: string
+  change?: 'add' | 'del'
+}
 /** One row of a unified diff: old and new line numbers, its kind, and its pieces. */
-export type DiffRow = {
-  old: number | null;
-  cur: number | null;
-  type: "ctx" | "add" | "del";
-  pieces: CodePiece[];
-};
+export interface DiffRow {
+  old: number | null
+  cur: number | null
+  type: 'ctx' | 'add' | 'del'
+  pieces: CodePiece[]
+}
 /** Text on the copy action, before and after copying. */
-export type CodeBlockLabels = { copy: string; copied: string };
+export interface CodeBlockLabels {
+  copy: string
+  copied: string
+}
 
 export interface CodeBlockProps {
   /** Source shown in the block and copied by the action. */
-  code?: string;
+  code?: string
   /** The source as lines, when it is not one string. Ignored when `code` is set. */
-  lines?: string[];
-  /** Unified-diff rows. When set, the block shows the diff (with old and new line numbers) instead of the plain source. */
-  diff?: DiffRow[];
+  lines?: string[]
+  /**
+   * Unified-diff rows. When set, the block shows the diff (with old and new line numbers) instead
+   * of the plain source.
+   */
+  diff?: DiffRow[]
   /** File name displayed in the header. */
-  filename?: string;
+  filename?: string
   /** Used for the header label and lightweight syntax highlighting. */
-  language?: string;
+  language?: string
   /** Collapse longer sources to this many lines, with a toggle that expands the rest in place. */
-  maxLines?: number;
+  maxLines?: number
   /** Numbers each line of the source in a gutter. Diffs always number their lines. */
-  lineNumbers?: boolean;
+  lineNumbers?: boolean
   /** Lines to mark with an accent bar and tint, 1-based; `[from, to]` marks a range. */
-  highlightLines?: (number | [number, number])[];
+  highlightLines?: Array<number | [number, number]>
   /** Text on the copy action. */
-  labels?: Partial<CodeBlockLabels>;
+  labels?: Partial<CodeBlockLabels>
   /** Called with the copied text after a successful copy. */
-  onCopy?: (text: string) => void;
+  onCopy?: (text: string) => void
 }
 
-type TokenKind = "comment" | "string" | "number" | "keyword" | "type" | "function" | "property" | "tag" | "punctuation";
+type TokenKind =
+  | 'comment'
+  | 'string'
+  | 'number'
+  | 'keyword'
+  | 'type'
+  | 'function'
+  | 'property'
+  | 'tag'
+  | 'punctuation'
 
 const keywordPattern =
-  /^(?:abstract|as|async|await|break|case|catch|class|const|continue|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|of|private|protected|public|readonly|return|set|static|switch|throw|try|type|typeof|var|void|while|with|yield|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE)$/;
-const literalPattern = /^(?:true|false|null|undefined|NaN|Infinity)$/;
+  /^(?:abstract|as|async|await|break|case|catch|class|const|continue|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|of|private|protected|public|readonly|return|set|static|switch|throw|try|type|typeof|var|void|while|with|yield|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE)$/
+const literalPattern = /^(?:true|false|null|undefined|NaN|Infinity)$/
 const typePattern =
-  /^(?:Array|Boolean|Date|Error|Map|Number|Promise|Record|Set|String|ReactNode|HTMLElement|HTMLButtonElement|Event|unknown|never|void|any|boolean|number|string|object)$/;
+  /^(?:Array|Boolean|Date|Error|Map|Number|Promise|Record|Set|String|ReactNode|HTMLElement|HTMLButtonElement|Event|unknown|never|void|any|boolean|number|string|object)$/
 const tokenPattern =
-  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$-]*\b|[{}[\]();,.<>:=+*/!?|&-]/g;
+  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$-]*\b|[{}[\]();,.<>:=+*/!?|&-]/g
 
 /* Each role has contrast in both themes; color supports, but never replaces, source text. */
 const tokenClasses: Record<TokenKind, string> = {
-  comment: "text-ink-3 italic",
-  string: "text-[oklch(46%_.13_150)] dark:text-[oklch(77%_.15_150)]",
-  number: "text-[oklch(50%_.14_55)] dark:text-[oklch(80%_.14_75)]",
-  keyword: "text-[oklch(48%_.15_285)] dark:text-[oklch(78%_.16_285)]",
-  type: "text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]",
-  function: "text-[oklch(43%_.12_25)] dark:text-[oklch(80%_.13_25)]",
-  property: "text-[oklch(44%_.12_85)] dark:text-[oklch(79%_.12_85)]",
-  tag: "text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]",
-  punctuation: "text-ink-2",
-};
+  comment: 'text-ink-3 italic',
+  string: 'text-[oklch(46%_.13_150)] dark:text-[oklch(77%_.15_150)]',
+  number: 'text-[oklch(50%_.14_55)] dark:text-[oklch(80%_.14_75)]',
+  keyword: 'text-[oklch(48%_.15_285)] dark:text-[oklch(78%_.16_285)]',
+  type: 'text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]',
+  function: 'text-[oklch(43%_.12_25)] dark:text-[oklch(80%_.13_25)]',
+  property: 'text-[oklch(44%_.12_85)] dark:text-[oklch(79%_.12_85)]',
+  tag: 'text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]',
+  punctuation: 'text-ink-2',
+}
 
 /* Deleted rows carry a hatched bar, so the change still reads without colour. */
-const hatch = "repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)";
-const mono = "[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]";
+const hatch =
+  'repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)'
+const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
 
 function normaliseLanguage(language: string) {
-  return language.toLowerCase().replace(/^\./, "");
+  return language.toLowerCase().replace(/^\./, '')
 }
 
-function tokenKind(value: string, source: string, index: number, language: string): TokenKind | undefined {
-  if (value.startsWith("//") || value.startsWith("/*") || value.startsWith("<!--")) return "comment";
-  if (value.startsWith('"') || value.startsWith("'") || value.startsWith("`")) {
-    return language === "json" && /^\s*:/.test(source.slice(index + value.length)) ? "property" : "string";
+function tokenKind(
+  value: string,
+  source: string,
+  index: number,
+  language: string,
+): TokenKind | undefined {
+  if (value.startsWith('//') || value.startsWith('/*') || value.startsWith('<!--')) return 'comment'
+  if (value.startsWith('"') || value.startsWith("'") || value.startsWith('`')) {
+    return language === 'json' && /^\s*:/.test(source.slice(index + value.length))
+      ? 'property'
+      : 'string'
   }
-  if (/^\d/.test(value)) return "number";
-  if (keywordPattern.test(value) || literalPattern.test(value)) return "keyword";
-  if (typePattern.test(value)) return "type";
-  if (/^[{}[\]();,.<>:=+*/!?|&-]$/.test(value)) return "punctuation";
+  if (/^\d/.test(value)) return 'number'
+  if (keywordPattern.test(value) || literalPattern.test(value)) return 'keyword'
+  if (typePattern.test(value)) return 'type'
+  if (/^[{}[\]();,.<>:=+*/!?|&-]$/.test(value)) return 'punctuation'
 
-  const before = source.slice(0, index);
-  const after = source.slice(index + value.length);
-  if ((language === "tsx" || language === "jsx" || language === "html" || language === "vue") && /<\/?$/.test(before))
-    return "tag";
-  if (/^\s*\(/.test(after) && language !== "json") return "function";
-  if ((language === "css" || language === "tsx" || language === "jsx") && /^\s*[:=]/.test(after)) return "property";
-  return undefined;
+  const before = source.slice(0, index)
+  const after = source.slice(index + value.length)
+  if (
+    (language === 'tsx' || language === 'jsx' || language === 'html' || language === 'vue') &&
+    /<\/?$/.test(before)
+  )
+    return 'tag'
+  if (/^\s*\(/.test(after) && language !== 'json') return 'function'
+  if ((language === 'css' || language === 'tsx' || language === 'jsx') && /^\s*[:=]/.test(after))
+    return 'property'
+  return undefined
 }
 
-type Token = { text: string; kind?: TokenKind };
+interface Token {
+  text: string
+  kind?: TokenKind
+}
 
-/** The source as coloured runs: each match of the token pattern with its role, and the text between them plain. */
+/**
+ * The source as coloured runs: each match of the token pattern with its role, and the text between
+ * them plain.
+ */
 function tokenize(code: string, language: string): Token[] {
-  const tokens: Token[] = [];
-  let cursor = 0;
+  const tokens: Token[] = []
+  let cursor = 0
   for (const match of code.matchAll(tokenPattern)) {
-    const value = match[0];
-    const index = match.index ?? 0;
-    if (cursor < index) tokens.push({ text: code.slice(cursor, index) });
-    tokens.push({ text: value, kind: tokenKind(value, code, index, language) });
-    cursor = index + value.length;
+    const value = match[0]
+    const index = match.index ?? 0
+    if (cursor < index) tokens.push({ text: code.slice(cursor, index) })
+    tokens.push({ text: value, kind: tokenKind(value, code, index, language) })
+    cursor = index + value.length
   }
-  if (cursor < code.length) tokens.push({ text: code.slice(cursor) });
-  return tokens;
+  if (cursor < code.length) tokens.push({ text: code.slice(cursor) })
+  return tokens
 }
 
 function renderTokens(tokens: Token[]): ReactNode[] {
@@ -127,117 +157,133 @@ function renderTokens(tokens: Token[]): ReactNode[] {
     ) : (
       <Fragment key={index}>{token.text}</Fragment>
     ),
-  );
+  )
 }
 
 function highlight(code: string, language: string): ReactNode[] {
-  return renderTokens(tokenize(code, language));
+  return renderTokens(tokenize(code, language))
 }
 
-/** The coloured runs split into lines. Tokenising the whole source first keeps a block comment or template string coloured across its lines. */
+/**
+ * The coloured runs split into lines. Tokenising the whole source first keeps a block comment or
+ * template string coloured across its lines.
+ */
 function tokenLines(code: string, language: string): Token[][] {
-  let line: Token[] = [];
-  const lines = [line];
+  let line: Token[] = []
+  const lines = [line]
   for (const token of tokenize(code, language)) {
-    token.text.split("\n").forEach((text, index) => {
-      if (index > 0) lines.push((line = []));
-      if (text) line.push({ text, kind: token.kind });
-    });
+    token.text.split('\n').forEach((text, index) => {
+      if (index > 0) lines.push((line = []))
+      if (text) line.push({ text, kind: token.kind })
+    })
   }
-  return lines;
+  return lines
 }
 
-/** Lines as rows, for line numbers and marked lines: a gutter of numbers and an accent bar and tint on the marked ones. */
+/**
+ * Lines as rows, for line numbers and marked lines: a gutter of numbers and an accent bar and tint
+ * on the marked ones.
+ */
 function SourceRows({
   source,
   language,
   numbers,
   marked,
 }: {
-  source: string;
-  language: string;
-  numbers: boolean;
-  marked: Set<number>;
+  source: string
+  language: string
+  numbers: boolean
+  marked: Set<number>
 }) {
   return (
     <span className="block w-max min-w-full">
       {tokenLines(source, language).map((line, index) => {
-        const on = marked.has(index + 1);
+        const on = marked.has(index + 1)
         return (
           <span
             key={index}
             className={cn(
-              "relative grid pr-5",
-              numbers ? "grid-cols-[3rem_minmax(0,1fr)]" : "pl-5 max-[420px]:pl-4",
-              on && "bg-accent-tint",
+              'relative grid pr-5',
+              numbers ? 'grid-cols-[3rem_minmax(0,1fr)]' : 'pl-5 max-[420px]:pl-4',
+              on && 'bg-accent-tint',
             )}
             data-marked={on || undefined}
           >
-            {on ? <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" /> : null}
+            {on ? (
+              <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />
+            ) : null}
             {numbers ? (
               <span
-                className={cn("pr-4 text-right select-none", on ? "text-accent-ink" : "text-ink-3")}
+                className={cn('pr-4 text-right select-none', on ? 'text-accent-ink' : 'text-ink-3')}
                 aria-hidden="true"
               >
                 {index + 1}
               </span>
             ) : null}
             {/* An empty line keeps its height with a zero-width space. */}
-            <span>{line.length ? renderTokens(line) : "\u200b"}</span>
+            <span>{line.length ? renderTokens(line) : '\u200B'}</span>
           </span>
-        );
+        )
       })}
     </span>
-  );
+  )
 }
 
 /** The new side of a diff as plain text: context and added rows, in order. */
 function diffSource(rows: DiffRow[]) {
   return rows
-    .filter((row) => row.type !== "del")
-    .map((row) => row.pieces.map((piece) => piece.text).join(""))
-    .join("\n");
+    .filter((row) => row.type !== 'del')
+    .map((row) => row.pieces.map((piece) => piece.text).join(''))
+    .join('\n')
 }
 
-/** The word-level highlight on a changed piece of a diff row. Shared with DiffViewer so both diffs mark words alike. */
-export function diffPieceClass(change: "add" | "del") {
+/**
+ * The word-level highlight on a changed piece of a diff row. Shared with DiffViewer so both diffs
+ * mark words alike.
+ */
+export function diffPieceClass(change: 'add' | 'del') {
   return cn(
-    "-mx-px rounded-[3px] px-0.5 [box-decoration-break:clone]",
-    change === "add"
-      ? "bg-[color-mix(in_srgb,var(--green)_18%,transparent)]"
-      : "bg-[color-mix(in_srgb,var(--red)_18%,transparent)]",
-  );
+    '-mx-px rounded-[3px] [box-decoration-break:clone] px-0.5',
+    change === 'add'
+      ? 'bg-[color-mix(in_srgb,var(--green)_18%,transparent)]'
+      : 'bg-[color-mix(in_srgb,var(--red)_18%,transparent)]',
+  )
 }
 
-/** A unified diff: one gutter (removals keep the old number, everything else shows the new one), a green or hatched red bar and row tint,
- *  and word-level highlights on the pieces that changed. */
+/**
+ * A unified diff: one gutter (removals keep the old number, everything else shows the new one), a
+ * green or hatched red bar and row tint, and word-level highlights on the pieces that changed.
+ */
 function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
   return (
     <span className="block w-max min-w-full">
       {rows.map((row, index) => {
-        const add = row.type === "add",
-          del = row.type === "del";
+        const add = row.type === 'add',
+          del = row.type === 'del'
         return (
           <span
             key={index}
             className={cn(
-              "relative grid grid-cols-[3rem_minmax(0,1fr)] pr-5",
-              add && "bg-green-tint",
-              del && "bg-red-tint",
+              'relative grid grid-cols-[3rem_minmax(0,1fr)] pr-5',
+              add && 'bg-green-tint',
+              del && 'bg-red-tint',
             )}
           >
             {add || del ? (
               <span
                 className="absolute inset-y-0 left-0 w-[3px]"
-                style={{ background: add ? "var(--green)" : hatch }}
+                style={{ background: add ? 'var(--green)' : hatch }}
                 aria-hidden="true"
               />
             ) : null}
             <span
-              className={cn("pr-4 text-right select-none", add ? "text-green" : del ? "text-red" : "text-ink-3")}
+              className={cn(
+                'pr-4 text-right select-none',
+                add ? 'text-green' : del ? 'text-red' : 'text-ink-3',
+              )}
               aria-hidden="true"
             >
-              {(del ? row.old : row.cur) ?? ""}
+              {(del ? row.old : row.cur) ?? ''}
             </span>
             <span>
               {row.pieces.map((piece, at) =>
@@ -251,70 +297,93 @@ function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
               )}
             </span>
           </span>
-        );
+        )
       })}
     </span>
-  );
+  )
 }
 
-const textEnter = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } as const;
-const textExit = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } as const;
+const textEnter = {
+  duration: motionTokens.duration.standard,
+  ease: [...motionTokens.ease.enter],
+} as const
+const textExit = {
+  duration: motionTokens.duration.instant,
+  ease: [...motionTokens.ease.standard],
+} as const
 
-/** Text that changes in place: the new words rise in with a soft blur while the old ones leave upward, faster. */
+/**
+ * Text that changes in place: the new words rise in with a soft blur while the old ones leave
+ * upward, faster.
+ */
 function SwapText({ value, reduced }: { value: string; reduced: boolean }) {
   return (
     <AnimatePresence initial={false}>
       <motion.span
         key={value}
         className="block overflow-hidden text-ellipsis"
-        initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={
+          reduced ? false : { opacity: 0, y: '0.3em', filter: `blur(${motionTokens.blur.soft}px)` }
+        }
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         exit={
           reduced
             ? { opacity: 0, transition: { duration: 0 } }
-            : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: textExit }
+            : {
+                opacity: 0,
+                y: '-0.3em',
+                filter: `blur(${motionTokens.blur.subtle}px)`,
+                transition: textExit,
+              }
         }
         transition={reduced ? { duration: 0 } : textEnter}
       >
         {value}
       </motion.span>
     </AnimatePresence>
-  );
+  )
 }
 
 /* Changing text stacks old and new words in one cell; reserve spans hold the widest label so the cell never snaps. */
-const swap = "inline-grid min-w-0 whitespace-nowrap [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0";
-const swapStack = "grid min-w-0 [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0";
+const swap =
+  'inline-grid min-w-0 whitespace-nowrap [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0'
+const swapStack = 'grid min-w-0 [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:min-w-0'
 
-/** A new file name swaps in while its box follows the new width on a spring, then returns to auto so it can still truncate. */
+/**
+ * A new file name swaps in while its box follows the new width on a spring, then returns to auto so
+ * it can still truncate.
+ */
 function FileName({ name, reduced }: { name: string; reduced: boolean }) {
-  const sizer = useRef<HTMLSpanElement>(null);
-  const rest = useRef(0);
-  const width = useMotionValue<number | "auto">("auto");
+  const sizer = useRef<HTMLSpanElement>(null)
+  const rest = useRef(0)
+  const width = useMotionValue<number | 'auto'>('auto')
   useEffect(() => {
-    const node = sizer.current;
-    if (!node) return;
+    const node = sizer.current
+    if (!node) return
     const observer = new ResizeObserver(() => {
-      rest.current = node.offsetWidth;
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+      rest.current = node.offsetWidth
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   useLayoutEffect(() => {
     const moving = width.get(),
-      to = sizer.current?.offsetWidth ?? 0;
-    const from = typeof moving === "number" ? moving : rest.current;
-    rest.current = to;
+      to = sizer.current?.offsetWidth ?? 0
+    const from = typeof moving === 'number' ? moving : rest.current
+    rest.current = to
     if (reduced || !from || !to || Math.abs(from - to) < 1) {
-      width.jump("auto");
-      return;
+      width.jump('auto')
+      return
     }
-    width.jump(from);
-    const controls = animate(width, to, { ...motionTokens.spring.morph, onComplete: () => width.jump("auto") });
-    return () => controls.stop();
-  }, [name, reduced, width]);
+    width.jump(from)
+    const controls = animate(width, to, {
+      ...motionTokens.spring.morph,
+      onComplete: () => width.jump('auto'),
+    })
+    return () => controls.stop()
+  }, [name, reduced, width])
   return (
-    <motion.span className={cn(swap, "relative overflow-hidden text-ink")} style={{ width }}>
+    <motion.span className={cn(swap, 'relative overflow-hidden text-ink')} style={{ width }}>
       <span
         ref={sizer}
         className="pointer-events-none invisible absolute top-0 left-0 whitespace-nowrap"
@@ -327,7 +396,7 @@ function FileName({ name, reduced }: { name: string; reduced: boolean }) {
       </span>
       <span className="sr-only">{name}</span>
     </motion.span>
-  );
+  )
 }
 
 export function CodeBlock({
@@ -335,87 +404,94 @@ export function CodeBlock({
   lines,
   diff,
   filename,
-  language = "tsx",
+  language = 'tsx',
   maxLines,
   lineNumbers = false,
   highlightLines,
   labels,
   onCopy,
 }: CodeBlockProps) {
-  const displayLanguage = normaliseLanguage(language);
-  const reduced = useReducedMotion() ?? false;
-  const preId = useId();
-  const source = code ?? (lines ? lines.join("\n") : diff ? diffSource(diff) : "");
-  const lineCount = diff ? diff.length : source.split("\n").length;
-  const collapsible = maxLines != null && maxLines > 0 && lineCount > maxLines;
-  const [expanded, setExpanded] = useState(false);
-  const open = !collapsible || expanded;
-  const preRef = useRef<HTMLPreElement>(null);
-  const measured = useRef<{ full: number; collapsed: number } | null>(null);
+  const displayLanguage = normaliseLanguage(language)
+  const reduced = useReducedMotion() ?? false
+  const preId = useId()
+  const source = code ?? (lines ? lines.join('\n') : diff ? diffSource(diff) : '')
+  const lineCount = diff ? diff.length : source.split('\n').length
+  const collapsible = maxLines != null && maxLines > 0 && lineCount > maxLines
+  const [expanded, setExpanded] = useState(false)
+  const open = !collapsible || expanded
+  const preRef = useRef<HTMLPreElement>(null)
+  const measured = useRef<{ full: number; collapsed: number } | null>(null)
   // Before the first measurement the clip height comes from CSS, so the server render is already collapsed.
-  const height = useMotionValue<number | string>(open ? "auto" : "var(--code-collapsed)");
-  const target = useRef({ open, reduced });
-  const settleRef = useRef<(instant: boolean) => void>(() => {});
-  const added = diff?.filter((row) => row.type === "add").length ?? 0;
-  const removed = diff?.filter((row) => row.type === "del").length ?? 0;
+  const height = useMotionValue<number | string>(open ? 'auto' : 'var(--code-collapsed)')
+  const target = useRef({ open, reduced })
+  const settleRef = useRef<(instant: boolean) => void>(() => {})
+  const added = diff?.filter((row) => row.type === 'add').length ?? 0
+  const removed = diff?.filter((row) => row.type === 'del').length ?? 0
   const marked = new Set(
     (highlightLines ?? []).flatMap((entry) =>
-      typeof entry === "number"
+      typeof entry === 'number'
         ? [entry]
-        : Array.from({ length: Math.max(0, entry[1] - entry[0] + 1) }, (_, index) => entry[0] + index),
+        : Array.from(
+            { length: Math.max(0, entry[1] - entry[0] + 1) },
+            (_, index) => entry[0] + index,
+          ),
     ),
-  );
-  const rows = !diff && (lineNumbers || marked.size > 0);
+  )
+  const rows = !diff && (lineNumbers || marked.size > 0)
 
   // The source area follows its content on a spring: expanding, collapsing, and new code all resize smoothly.
   useLayoutEffect(() => {
-    const pre = preRef.current;
-    if (!pre) return;
+    const pre = preRef.current
+    if (!pre) return
     const settle = (instant: boolean) => {
-      const sizes = measured.current;
-      if (!sizes) return;
-      const next = target.current.open ? sizes.full : sizes.collapsed;
-      if (instant || target.current.reduced || typeof height.get() !== "number") height.jump(next);
-      else animate(height, next, motionTokens.spring.smooth);
-    };
+      const sizes = measured.current
+      if (!sizes) return
+      const next = target.current.open ? sizes.full : sizes.collapsed
+      if (instant || target.current.reduced || typeof height.get() !== 'number') height.jump(next)
+      else animate(height, next, motionTokens.spring.smooth)
+    }
     const observer = new ResizeObserver(() => {
-      const style = getComputedStyle(pre);
-      const full = pre.offsetHeight;
+      const style = getComputedStyle(pre)
+      const full = pre.offsetHeight
       const collapsed = maxLines
         ? Math.min(
             full,
             Math.round(
-              maxLines * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
+              maxLines * Number.parseFloat(style.lineHeight) +
+                Number.parseFloat(style.paddingTop) +
+                Number.parseFloat(style.paddingBottom),
             ),
           )
-        : full;
-      const first = !measured.current;
-      measured.current = { full, collapsed };
-      settle(first);
-    });
-    observer.observe(pre);
-    settleRef.current = settle;
-    return () => observer.disconnect();
-  }, [height, maxLines]);
+        : full
+      const first = !measured.current
+      measured.current = { full, collapsed }
+      settle(first)
+    })
+    observer.observe(pre)
+    settleRef.current = settle
+    return () => observer.disconnect()
+  }, [height, maxLines])
   useLayoutEffect(() => {
-    target.current = { open, reduced };
-    settleRef.current(false);
-  }, [open, reduced]);
-  const expandLabels = [`Show all ${lineCount} lines`, "Show fewer lines"] as const;
-  const contentKey = diff ? JSON.stringify(diff) : `${source}\u0000${lineNumbers}\u0000${[...marked].join()}`;
+    target.current = { open, reduced }
+    settleRef.current(false)
+  }, [open, reduced])
+  const expandLabels = [`Show all ${lineCount} lines`, 'Show fewer lines'] as const
+  const contentKey = diff
+    ? JSON.stringify(diff)
+    : `${source}\u0000${lineNumbers}\u0000${[...marked].join()}`
 
   return (
     <section
       className="w-full max-w-full min-w-0 overflow-hidden rounded-panel border border-line bg-surface"
       aria-label={filename ? `${filename} source code` : `${displayLanguage} source code`}
-      style={maxLines ? ({ "--code-lines": maxLines } as CSSProperties) : undefined}
+      style={maxLines ? ({ '--code-lines': maxLines } as CSSProperties) : undefined}
     >
       {/* On narrow screens the copy action collapses to its icon. */}
       <header className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line-soft bg-surface py-2 pr-3 pl-4 max-[420px]:pl-3 max-[420px]:[&_button]:w-control-sm max-[420px]:[&_button]:px-0 max-[420px]:[&_button>span:last-of-type]:hidden">
         {/* Baseline alignment keeps the smaller mono language label on the file name's baseline; the icon centres on its own. */}
         <div className="flex min-w-0 items-baseline gap-2 font-body text-sm leading-body font-medium tracking-body text-ink-2 [&>svg]:flex-none [&>svg]:self-center [&>svg]:text-ink-3">
           <FileCode2 size={16} strokeWidth={1.75} aria-hidden="true" />
-          <FileName name={filename ?? "Source code"} reduced={reduced} />
+          <FileName name={filename ?? 'Source code'} reduced={reduced} />
           <span
             className={cn(
               mono,
@@ -428,7 +504,7 @@ export function CodeBlock({
         <div className="flex flex-none items-center gap-3">
           {diff ? (
             <span
-              className={cn(mono, "inline-flex items-center gap-2 text-xs tabular-nums")}
+              className={cn(mono, 'inline-flex items-center gap-2 text-xs tabular-nums')}
               aria-label={`${added} added, ${removed} removed`}
             >
               <span className="text-green" aria-hidden="true">
@@ -441,7 +517,7 @@ export function CodeBlock({
           ) : null}
           <CopyButton
             value={source}
-            label={labels?.copy ?? "Copy code"}
+            label={labels?.copy ?? 'Copy code'}
             copiedLabel={labels?.copied}
             onCopied={onCopy ? () => onCopy(source) : undefined}
           />
@@ -456,8 +532,8 @@ export function CodeBlock({
           ref={preRef}
           id={preId}
           className={cn(
-            "relative m-0 overflow-auto p-5 text-sm/[1.7] whitespace-pre text-ink [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] [font-variant-ligatures:none] [tab-size:2] max-[420px]:p-4 max-[420px]:text-xs/[1.7]",
-            (diff || rows) && "px-0 max-[420px]:px-0",
+            'relative m-0 overflow-auto p-5 [font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] text-sm/[1.7] whitespace-pre [tab-size:2] text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/[1.7]',
+            (diff || rows) && 'px-0 max-[420px]:px-0',
           )}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it
           tabIndex={0}
@@ -470,13 +546,22 @@ export function CodeBlock({
               className="block"
               initial={reduced ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: { duration: 0 } }
+                  : { opacity: 0, transition: textExit }
+              }
               transition={reduced ? { duration: 0 } : textEnter}
             >
               {diff ? (
                 <DiffRows rows={diff} language={displayLanguage} />
               ) : rows ? (
-                <SourceRows source={source} language={displayLanguage} numbers={lineNumbers} marked={marked} />
+                <SourceRows
+                  source={source}
+                  language={displayLanguage}
+                  numbers={lineNumbers}
+                  marked={marked}
+                />
               ) : (
                 highlight(source, displayLanguage)
               )}
@@ -516,5 +601,5 @@ export function CodeBlock({
         </button>
       )}
     </section>
-  );
+  )
 }

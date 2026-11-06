@@ -38,52 +38,52 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
-        var a = useState(4);
+        var a = useState(4)
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Interactive, with words"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Interactive, with words'),
             h(A.Rating, {
-              label: "How was the viewing",
+              label: 'How was the viewing',
               value: a[0],
               onChange: a[1],
-              description: "Choose the same star again to clear it.",
+              description: 'Choose the same star again to clear it.',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Read-only average, small"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Read-only average, small'),
             h(A.Rating, {
-              label: "Average across 6 viewings",
+              label: 'Average across 6 viewings',
               readOnly: true,
               allowHalf: true,
               defaultValue: 4.5,
-              size: "sm",
+              size: 'sm',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Half stars, large"),
-            h(A.Rating, { label: "Draft quality", allowHalf: true, defaultValue: 3.5, size: "lg" }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Half stars, large'),
+            h(A.Rating, { label: 'Draft quality', allowHalf: true, defaultValue: 3.5, size: 'lg' }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Disabled"),
-            h(A.Rating, { label: "Building upkeep", defaultValue: 2, size: "sm", disabled: true }),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
+            h(A.Rating, { label: 'Building upkeep', defaultValue: 2, size: 'sm', disabled: true }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

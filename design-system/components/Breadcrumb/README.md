@@ -11,15 +11,15 @@ A trail of links that shows where the current page sits in a hierarchy and lets 
 ## Usage
 
 ```js
-const { Breadcrumb } = window.Iris;
+const { Breadcrumb } = window.Iris
 
 h(Breadcrumb, {
   items: [
-    { label: "Projects", href: "/projects" },
-    { label: "notdocs", href: "/projects/notdocs" },
-    { label: "Seat-based pricing" },
+    { label: 'Projects', href: '/projects' },
+    { label: 'notdocs', href: '/projects/notdocs' },
+    { label: 'Seat-based pricing' },
   ],
-});
+})
 ```
 
 ## Props

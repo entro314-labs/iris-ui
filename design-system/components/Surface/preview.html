@@ -38,49 +38,49 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function tile(variant, name, meta) {
         return h(
-          "div",
+          'div',
           { key: variant },
-          h("div", { className: "ax-label" }, variant),
+          h('div', { className: 'ax-label' }, variant),
           h(
             A.Surface,
             { variant: variant, padding: 4 },
-            h("div", { className: "ax-name" }, name),
-            h("div", { className: "ax-meta" }, meta),
+            h('div', { className: 'ax-name' }, name),
+            h('div', { className: 'ax-meta' }, meta),
           ),
-        );
+        )
       }
 
       function Demo() {
         return h(
           React.Fragment,
           null,
-          tile("card", "Bright double room in Pangrati", "€420/month · 14 m²"),
-          tile("flat", "Studio in Exarchia", "€560/month · 28 m²"),
-          tile("raised", "Room with balcony in Kypseli", "€390/month · 13 m²"),
-          tile("overlay", "Viewing on Thursday", "18:30 · confirmed by the owner"),
-          tile("canvas", "Drafts", "Nothing saved in this canvas yet."),
+          tile('card', 'Bright double room in Pangrati', '€420/month · 14 m²'),
+          tile('flat', 'Studio in Exarchia', '€560/month · 28 m²'),
+          tile('raised', 'Room with balcony in Kypseli', '€390/month · 13 m²'),
+          tile('overlay', 'Viewing on Thursday', '18:30 · confirmed by the owner'),
+          tile('canvas', 'Drafts', 'Nothing saved in this canvas yet.'),
           h(
-            "div",
-            { key: "inset" },
-            h("div", { className: "ax-label" }, "inset, inside a card"),
+            'div',
+            { key: 'inset' },
+            h('div', { className: 'ax-label' }, 'inset, inside a card'),
             h(
               A.Surface,
               { padding: 3 },
               h(
                 A.Surface,
-                { variant: "inset", radius: "control", padding: 3 },
-                h("div", { className: "ax-code" }, "region: eu-north-1"),
+                { variant: 'inset', radius: 'control', padding: 3 },
+                h('div', { className: 'ax-code' }, 'region: eu-north-1'),
               ),
             ),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -11,13 +11,13 @@ A summary card whose header button grows the card in width and height to reveal 
 ## Usage
 
 ```js
-const { ExpandableCard } = window.Iris;
+const { ExpandableCard } = window.Iris
 
 h(
   ExpandableCard,
-  { title: "Webhook deliveries", description: "Healthy · last delivery 3 min ago", width: 400, expandedWidth: 520 },
-  h("p", null, "Decisions go back by signed webhook, with an Opsisid-Signature header on every delivery."),
-);
+  { title: 'Webhook deliveries', description: 'Healthy · last delivery 3 min ago', width: 400, expandedWidth: 520 },
+  h('p', null, 'Decisions go back by signed webhook, with an Opsisid-Signature header on every delivery.'),
+)
 ```
 
 ## Props

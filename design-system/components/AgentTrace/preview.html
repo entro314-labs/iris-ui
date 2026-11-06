@@ -66,151 +66,157 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
-      var docs = { one: "document", other: "documents" };
+        useState = React.useState
+      var docs = { one: 'document', other: 'documents' }
       function hits(rows) {
         return h(
-          "ul",
-          { className: "ax-hits" },
+          'ul',
+          { className: 'ax-hits' },
           rows.map(function (r) {
-            return h("li", { key: r[0] }, r[0], h("small", null, r[1]));
+            return h('li', { key: r[0] }, r[0], h('small', null, r[1]))
           }),
-        );
+        )
       }
       var think = {
-        kind: "reasoning",
-        id: "r1",
-        text: "The Search spec is still a draft. I should read it and the decision on the hosted index before I write the indexing section.",
-      };
+        kind: 'reasoning',
+        id: 'r1',
+        text: 'The Search spec is still a draft. I should read it and the decision on the hosted index before I write the indexing section.',
+      }
       var search = {
-        kind: "tool",
-        id: "t1",
-        verb: "Searched",
-        activeLabel: "Searching the branch",
-        chip: "hosted index",
-        status: "done",
+        kind: 'tool',
+        id: 't1',
+        verb: 'Searched',
+        activeLabel: 'Searching the branch',
+        chip: 'hosted index',
+        status: 'done',
         durationMs: 412,
         detail: hits([
-          ["Search", "docs/specs/search.md"],
-          ["Use CapyDB for the hosted index", "docs/decisions/hosted-index.md"],
+          ['Search', 'docs/specs/search.md'],
+          ['Use CapyDB for the hosted index', 'docs/decisions/hosted-index.md'],
         ]),
-      };
+      }
       function read(id, path, status, extra) {
         return Object.assign(
           {
-            kind: "tool",
+            kind: 'tool',
             id: id,
-            verb: "Read",
-            activeLabel: "Reading a document",
+            verb: 'Read',
+            activeLabel: 'Reading a document',
             chip: path,
             noun: docs,
             status: status,
           },
           extra,
-        );
+        )
       }
       // The running run, one step at a time: each press of "Next step" settles the step in flight.
       var script = [
-        [think, Object.assign({}, search, { status: "running" })],
-        [think, search, read("t2", "docs/specs/search.md", "running")],
+        [think, Object.assign({}, search, { status: 'running' })],
+        [think, search, read('t2', 'docs/specs/search.md', 'running')],
         [
           think,
           search,
-          read("t2", "docs/specs/search.md", "done", { durationMs: 96 }),
-          read("t3", "docs/decisions/hosted-index.md", "running"),
+          read('t2', 'docs/specs/search.md', 'done', { durationMs: 96 }),
+          read('t3', 'docs/decisions/hosted-index.md', 'running'),
         ],
         [
           think,
           search,
-          read("t2", "docs/specs/search.md", "done", { durationMs: 96 }),
-          read("t3", "docs/decisions/hosted-index.md", "done", { durationMs: 88 }),
+          read('t2', 'docs/specs/search.md', 'done', { durationMs: 96 }),
+          read('t3', 'docs/decisions/hosted-index.md', 'done', { durationMs: 88 }),
         ],
-      ];
+      ]
       var finished = [
         {
-          kind: "reasoning",
-          id: "f0",
-          text: "The spec says the index lives next to the documents, and the decision says the hosted index runs on CapyDB. I will add an indexing section that names the cell, how a push re-indexes the changed files, and what a reader sees while it catches up. The rest of the spec stays as it is.",
+          kind: 'reasoning',
+          id: 'f0',
+          text: 'The spec says the index lives next to the documents, and the decision says the hosted index runs on CapyDB. I will add an indexing section that names the cell, how a push re-indexes the changed files, and what a reader sees while it catches up. The rest of the spec stays as it is.',
         },
-        Object.assign({}, search, { id: "f1", tokens: 640 }),
-        read("f2", "docs/specs/search.md", "done", { durationMs: 96 }),
-        read("f3", "docs/decisions/hosted-index.md", "done", { durationMs: 88 }),
+        Object.assign({}, search, { id: 'f1', tokens: 640 }),
+        read('f2', 'docs/specs/search.md', 'done', { durationMs: 96 }),
+        read('f3', 'docs/decisions/hosted-index.md', 'done', { durationMs: 88 }),
         {
-          kind: "tool",
-          id: "f4",
-          verb: "Updated",
-          activeLabel: "Updating a document",
-          chip: "docs/specs/search.md",
+          kind: 'tool',
+          id: 'f4',
+          verb: 'Updated',
+          activeLabel: 'Updating a document',
+          chip: 'docs/specs/search.md',
           noun: docs,
-          status: "failed",
-          error: "The document changed on main after it was read. Read it again before writing.",
+          status: 'failed',
+          error: 'The document changed on main after it was read. Read it again before writing.',
           durationMs: 210,
         },
-        read("f5", "docs/specs/search.md", "done", { durationMs: 74 }),
+        read('f5', 'docs/specs/search.md', 'done', { durationMs: 74 }),
         {
-          kind: "tool",
-          id: "f6",
-          verb: "Updated",
-          activeLabel: "Updating a document",
-          chip: "docs/specs/search.md",
+          kind: 'tool',
+          id: 'f6',
+          verb: 'Updated',
+          activeLabel: 'Updating a document',
+          chip: 'docs/specs/search.md',
           noun: docs,
-          status: "done",
+          status: 'done',
           durationMs: 1400,
           tokens: 2310,
-          detail: "Added an “Indexing” section, 38 lines, after “Ranking”.",
+          detail: 'Added an “Indexing” section, 38 lines, after “Ranking”.',
         },
-      ];
+      ]
       function Ask(props) {
-        return h("p", { className: "ax-ask" }, h("b", null, "claude-code@agent"), " · ", props.children);
+        return h(
+          'p',
+          { className: 'ax-ask' },
+          h('b', null, 'claude-code@agent'),
+          ' · ',
+          props.children,
+        )
       }
       function Demo() {
         var s = useState(2),
           step = s[0],
-          setStep = s[1];
-        var last = step === script.length - 1;
+          setStep = s[1]
+        var last = step === script.length - 1
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Running · opens itself, header shimmers"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Running · opens itself, header shimmers'),
             h(
-              "div",
-              { className: "ax-panel" },
-              h(Ask, null, "Write the indexing section of the Search spec."),
+              'div',
+              { className: 'ax-panel' },
+              h(Ask, null, 'Write the indexing section of the Search spec.'),
               h(A.AgentTrace, { items: script[step] }),
               h(
-                "div",
-                { className: "ax-actions" },
+                'div',
+                { className: 'ax-actions' },
                 h(
                   A.Button,
                   {
-                    size: "xs",
-                    variant: "secondary",
+                    size: 'xs',
+                    variant: 'secondary',
                     onClick: function () {
-                      setStep(last ? 0 : step + 1);
+                      setStep(last ? 0 : step + 1)
                     },
                   },
-                  last ? "Run again" : "Next step",
+                  last ? 'Run again' : 'Next step',
                 ),
               ),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Finished with a failed step · opened by hand"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Finished with a failed step · opened by hand'),
             h(
-              "div",
-              { className: "ax-panel" },
-              h(Ask, null, "Update the Search spec with the hosted index."),
+              'div',
+              { className: 'ax-panel' },
+              h(Ask, null, 'Update the Search spec with the hosted index.'),
               h(A.AgentTrace, { items: finished, defaultOpen: true }),
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

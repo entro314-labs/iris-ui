@@ -11,19 +11,19 @@ A contribution-style calendar with one square per day, weeks as columns and four
 ## Usage
 
 ```js
-const { ActivityHeatmap } = window.Iris;
+const { ActivityHeatmap } = window.Iris
 
 function DocumentChanges({ days }) {
-  const [selected, setSelected] = React.useState(null);
+  const [selected, setSelected] = React.useState(null)
   return h(ActivityHeatmap, {
     days, // [{ date: '2026-10-21', count: 7 }, ...] oldest first
-    label: "Document changes in notdocs, last 12 months",
-    period: "the last year",
-    unit: { one: "change", other: "changes" },
+    label: 'Document changes in notdocs, last 12 months',
+    period: 'the last year',
+    unit: { one: 'change', other: 'changes' },
     weekStartsOn: 1,
     selectedDate: selected,
     onSelectDate: setSelected,
-  });
+  })
 }
 ```
 

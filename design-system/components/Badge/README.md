@@ -12,10 +12,10 @@ A small pill label for status, category or metadata, in five semantic tones and 
 ## Usage
 
 ```js
-const { Badge } = window.Iris;
+const { Badge } = window.Iris
 
-h(Badge, { tone: "success" }, "Ready");
-h(Badge, { tone: "danger", size: "sm", icon: h(AlertIcon) }, "2 failed");
+h(Badge, { tone: 'success' }, 'Ready')
+h(Badge, { tone: 'danger', size: 'sm', icon: h(AlertIcon) }, '2 failed')
 ```
 
 ## Props

@@ -1,51 +1,54 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import GlideMenu from "@/registry/components/glide-menu/glide-menu";
+import { useState } from 'react'
+
+import GlideMenu from '@/registry/components/glide-menu/glide-menu'
 
 /* ─────────────────────────────────────────────────────────
  * SEARCH — command search with live filtering.
  * The field, clear action, and results are directly usable.
  * ───────────────────────────────────────────────────────── */
 
-export type SearchItem = string;
+export type SearchItem = string
 
-export type SearchListLabels = {
-  placeholder: string;
-  ariaLabel: string;
-  emptyTitle: string;
-  emptyHint: string;
-};
+export interface SearchListLabels {
+  placeholder: string
+  ariaLabel: string
+  emptyTitle: string
+  emptyHint: string
+}
 
 /* notdocs: documents and actions in one workspace */
 const ITEMS: SearchItem[] = [
-  "Open the roadmap",
-  "Write the first spec",
-  "Connect an agent",
-  "Show tasks in doing",
-  "List accepted decisions",
-  "View page history",
-  "Create a project token",
-];
+  'Open the roadmap',
+  'Write the first spec',
+  'Connect an agent',
+  'Show tasks in doing',
+  'List accepted decisions',
+  'View page history',
+  'Create a project token',
+]
 
 const LABELS: SearchListLabels = {
-  placeholder: "Search documents…",
-  ariaLabel: "Search documents",
-  emptyTitle: "No results found",
-  emptyHint: "Adjust your search to try again",
-};
+  placeholder: 'Search documents…',
+  ariaLabel: 'Search documents',
+  emptyTitle: 'No results found',
+  emptyHint: 'Adjust your search to try again',
+}
 
 export default function SearchList({
   items = ITEMS,
   labels = LABELS,
 }: {
-  items?: SearchItem[];
-  labels?: SearchListLabels;
-  variant?: string;
+  items?: SearchItem[]
+  labels?: SearchListLabels
+  variant?: string
 } = {}) {
-  const [query, setQuery] = useState("");
-  const results = query ? items.filter((i) => i.toLowerCase().includes(query.toLowerCase())) : items.slice(0, 5);
-  const empty = query.length > 2 && results.length === 0;
+  const [query, setQuery] = useState('')
+  const results = query
+    ? items.filter((i) => i.toLowerCase().includes(query.toLowerCase()))
+    : items.slice(0, 5)
+  const empty = query.length > 2 && results.length === 0
 
   return (
     <div className="flex min-h-[248px] w-full max-w-72 flex-col items-stretch">
@@ -76,9 +79,8 @@ export default function SearchList({
             <button
               aria-label="Clear search"
               type="button"
-              onClick={() => setQuery("")}
-              className="flex size-6 items-center justify-center rounded-button text-ink-3
-                animate-search-list-clear-in transition-colors duration-100 hover:bg-line/70 hover:text-ink"
+              onClick={() => setQuery('')}
+              className="flex size-6 animate-search-list-clear-in items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink"
             >
               <svg
                 width="11"
@@ -117,7 +119,10 @@ export default function SearchList({
           </div>
         ) : (
           <div className="p-1">
-            <GlideMenu className="flex flex-col gap-px" highlightClassName="inset-x-0 rounded-[6px] bg-hover">
+            <GlideMenu
+              className="flex flex-col gap-px"
+              highlightClassName="inset-x-0 rounded-[6px] bg-hover"
+            >
               {results.map((item) => (
                 <button
                   key={item}
@@ -134,5 +139,5 @@ export default function SearchList({
         )}
       </div>
     </div>
-  );
+  )
 }

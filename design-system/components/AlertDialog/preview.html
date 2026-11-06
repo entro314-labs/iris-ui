@@ -21,12 +21,12 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       function wait(ms) {
         return new Promise(function (resolve) {
-          setTimeout(resolve, ms);
-        });
+          setTimeout(resolve, ms)
+        })
       }
 
       function Demo() {
@@ -35,30 +35,30 @@
           null,
           h(A.AlertDialog, {
             defaultOpen: true,
-            tone: "danger",
-            trigger: h(A.Button, { variant: "danger" }, "Delete cell"),
-            title: "Delete the cell capy-eu-3?",
+            tone: 'danger',
+            trigger: h(A.Button, { variant: 'danger' }, 'Delete cell'),
+            title: 'Delete the cell capy-eu-3?',
             description:
-              "Its 2 nodes and 41.7 GiB of data are removed. Backups are kept for 14 days, then deleted too.",
-            confirmLabel: "Delete cell",
+              'Its 2 nodes and 41.7 GiB of data are removed. Backups are kept for 14 days, then deleted too.',
+            confirmLabel: 'Delete cell',
             onConfirm: function () {
-              return wait(1200);
+              return wait(1200)
             },
           }),
           h(A.AlertDialog, {
-            tone: "warning",
-            trigger: h(A.Button, { variant: "secondary" }, "Restart the pooler"),
-            title: "Restart the pooler on node 3?",
-            description: "Open connections drop for about 4 seconds while it restarts.",
-            confirmLabel: "Restart pooler",
+            tone: 'warning',
+            trigger: h(A.Button, { variant: 'secondary' }, 'Restart the pooler'),
+            title: 'Restart the pooler on node 3?',
+            description: 'Open connections drop for about 4 seconds while it restarts.',
+            confirmLabel: 'Restart pooler',
             onConfirm: function () {
-              return wait(900);
+              return wait(900)
             },
           }),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

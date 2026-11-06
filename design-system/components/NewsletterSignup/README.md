@@ -12,25 +12,25 @@ An email signup framed by a stack of recent issues; subscribing drops the next i
 ## Usage
 
 ```js
-const { NewsletterSignup } = window.Iris;
+const { NewsletterSignup } = window.Iris
 
 h(NewsletterSignup, {
-  variant: "inline",
-  title: "Five minutes on humane work design, every Friday",
-  description: "One short essay and three notes.",
+  variant: 'inline',
+  title: 'Five minutes on humane work design, every Friday',
+  description: 'One short essay and three notes.',
   readers: { count: 1240, faces: [] },
   publication: {
-    name: "Kumbatio notes",
+    name: 'Kumbatio notes',
     upcoming: {
       number: 42,
-      date: "Friday, 23 Oct",
-      subject: "Rest is empty, never an alarm",
-      stories: [{ title: "Deferral as a strategy", image: "/thumbs/1.png", minutes: 4 }],
+      date: 'Friday, 23 Oct',
+      subject: 'Rest is empty, never an alarm',
+      stories: [{ title: 'Deferral as a strategy', image: '/thumbs/1.png', minutes: 4 }],
     },
     recent: [/* newest first; the first three form the stack */],
   },
   onSubscribe: (email) => api.subscribe(email), // reject to show an error and keep the email
-});
+})
 ```
 
 ## Props

@@ -11,9 +11,9 @@ A decorative band of three thin swells drifting past each other at different spe
 ## Usage
 
 ```js
-const { WaveDivider } = window.Iris;
+const { WaveDivider } = window.Iris
 
-h(React.Fragment, null, h(SectionOne), h(WaveDivider, { height: 80 }), h(SectionTwo));
+h(React.Fragment, null, h(SectionOne), h(WaveDivider, { height: 80 }), h(SectionTwo))
 ```
 
 ## Props

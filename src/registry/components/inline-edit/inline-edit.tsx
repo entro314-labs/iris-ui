@@ -1,71 +1,98 @@
-"use client";
+'use client'
 
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Check, CircleAlert, Pencil, X } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import type { TargetAndTransition, Variants } from 'motion/react'
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type {
   ChangeEvent,
   FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactNode,
-} from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import type { TargetAndTransition, Variants } from "motion/react";
-import { Check, CircleAlert, Pencil, X } from "lucide-react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+} from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 /**
- * Click-to-edit text for names and short fields that are read far more often than they change, such as a project name or its description.
- * The text turns into a field in place with the same metrics, so nothing around it moves, and the box grows with what you type. Enter saves
- * optimistically and a check draws once the save lands; Escape rolls the text back. A failed save restores the last saved value and says why.
- * Use a regular form when several fields must be saved together.
+ * Click-to-edit text for names and short fields that are read far more often than they change, such
+ * as a project name or its description. The text turns into a field in place with the same metrics,
+ * so nothing around it moves, and the box grows with what you type. Enter saves optimistically and
+ * a check draws once the save lands; Escape rolls the text back. A failed save restores the last
+ * saved value and says why. Use a regular form when several fields must be saved together.
  */
 export interface InlineEditProps {
   /** The saved value. A new value from outside replaces the text while it is not being edited. */
-  value: string;
+  value: string
   /** Persists the new value. Return a promise to show the saving state, and reject it to roll back. */
-  onSave: (next: string) => void | Promise<unknown>;
+  onSave: (next: string) => void | Promise<unknown>
   /** Accessible name, for example “Project name”. */
-  label: string;
+  label: string
   /** Returns a message when the draft cannot be saved. */
-  validate?: (next: string) => string | null | undefined;
+  validate?: (next: string) => string | null | undefined
   /** Shown when the value is empty. */
-  placeholder?: string;
+  placeholder?: string
   /** Wraps onto several lines and grows in height. Enter still saves; Shift+Enter adds a line break. */
-  multiline?: boolean;
+  multiline?: boolean
   /** `title` for names and headings, `body` for descriptions. */
-  variant?: "title" | "body";
+  variant?: 'title' | 'body'
   /** The element that holds the text, so a title can stay a heading. */
-  as?: "span" | "p" | "h1" | "h2" | "h3";
-  className?: string;
+  as?: 'span' | 'p' | 'h1' | 'h2' | 'h3'
+  className?: string
 }
 
-type Phase = "idle" | "saving" | "saved" | "failed";
+type Phase = 'idle' | 'saving' | 'saved' | 'failed'
 
-const enter = [...motionTokens.ease.enter] as [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as [number, number, number, number];
-const blur = (px: number) => `blur(${px}px)`;
-const noop = () => () => {};
-/** Typing retargets many times a second, so the frame follows on a quicker spring without overshoot and keeps up with a fast typist. */
-const typingSpring = { ...motionTokens.spring.snappy, visualDuration: motionTokens.duration.fast, bounce: 0 };
+const enter = [...motionTokens.ease.enter] as [number, number, number, number]
+const standard = [...motionTokens.ease.standard] as [number, number, number, number]
+const blur = (px: number) => `blur(${px}px)`
+const noop = () => () => {}
+/**
+ * Typing retargets many times a second, so the frame follows on a quicker spring without overshoot
+ * and keeps up with a fast typist.
+ */
+const typingSpring = {
+  ...motionTokens.spring.snappy,
+  visualDuration: motionTokens.duration.fast,
+  bounce: 0,
+}
 
-/** Reduced motion only counts after hydration, so the server and the first client render always agree. */
+/**
+ * Reduced motion only counts after hydration, so the server and the first client render always
+ * agree.
+ */
 function useReduced() {
   const hydrated = useSyncExternalStore(
     noop,
     () => true,
     () => false,
-  );
-  const reduced = useReducedMotion() ?? false;
-  return hydrated && reduced;
+  )
+  const reduced = useReducedMotion() ?? false
+  return hydrated && reduced
 }
 
-/** Text rises in from a soft blur. A rollback runs the other way, dropping the old words down and the saved ones in from above. */
+/**
+ * Text rises in from a soft blur. A rollback runs the other way, dropping the old words down and
+ * the saved ones in from above.
+ */
 const textMotion: Variants = {
-  enter: (direction: number) => ({ opacity: 0, y: `${direction * 0.3}em`, filter: blur(motionTokens.blur.soft) }),
+  enter: (direction: number) => ({
+    opacity: 0,
+    y: `${direction * 0.3}em`,
+    filter: blur(motionTokens.blur.soft),
+  }),
   rest: {
     opacity: 1,
-    y: "0em",
+    y: '0em',
     filter: blur(0),
     transition: { duration: motionTokens.duration.standard, ease: enter },
   },
@@ -75,28 +102,35 @@ const textMotion: Variants = {
     filter: blur(motionTokens.blur.subtle),
     transition: { duration: motionTokens.duration.fast, ease: standard },
   }),
-};
+}
 const textFade: Variants = {
   enter: { opacity: 0 },
   rest: { opacity: 1, transition: { duration: motionTokens.duration.fast } },
   exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
-};
-const rest: TargetAndTransition = { opacity: 1, scale: 1, filter: blur(0) };
-const iconIn: TargetAndTransition = { opacity: 0, scale: 0.6, filter: blur(motionTokens.blur.subtle) };
+}
+const rest: TargetAndTransition = { opacity: 1, scale: 1, filter: blur(0) }
+const iconIn: TargetAndTransition = {
+  opacity: 0,
+  scale: 0.6,
+  filter: blur(motionTokens.blur.subtle),
+}
 const iconOut: TargetAndTransition = {
   ...iconIn,
   transition: { duration: motionTokens.duration.fast, ease: standard },
-};
-const fadeIn: TargetAndTransition = { opacity: 0 };
-const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
+}
+const fadeIn: TargetAndTransition = { opacity: 0 }
+const fadeOut: TargetAndTransition = {
+  opacity: 0,
+  transition: { duration: motionTokens.duration.instant },
+}
 /** Scale rides the spring; opacity and blur tween so the blur never overshoots below zero. */
 const iconEnter = {
   ...motionTokens.spring.snappy,
   opacity: { duration: motionTokens.duration.fast, ease: enter },
   filter: { duration: motionTokens.duration.fast, ease: enter },
-};
+}
 const actionButton =
-  "grid size-7 flex-none cursor-pointer place-items-center rounded-button border border-transparent p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-96 motion-reduce:transition-none";
+  'grid size-7 flex-none cursor-pointer place-items-center rounded-button border border-transparent p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-96 motion-reduce:transition-none'
 
 /** The tick draws itself from its short stroke, the way a hand would write it. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {
@@ -122,41 +156,44 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
         }}
       />
     </svg>
-  );
+  )
 }
 
-/** A message row that opens and closes its height on a spring while the words rise in, so an error never pushes the page in one frame. */
+/**
+ * A message row that opens and closes its height on a spring while the words rise in, so an error
+ * never pushes the page in one frame.
+ */
 function Reveal({
   id,
   message,
   reduced,
 }: {
-  id: string;
-  message: { key: string; tone: "error" | "failed"; node: ReactNode } | null;
-  reduced: boolean;
+  id: string
+  message: { key: string; tone: 'error' | 'failed'; node: ReactNode } | null
+  reduced: boolean
 }) {
-  const inner = useRef<HTMLSpanElement>(null);
-  const height = useMotionValue(0);
+  const inner = useRef<HTMLSpanElement>(null)
+  const height = useMotionValue(0)
   useEffect(() => {
-    const node = inner.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let measured = false;
+    const node = inner.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    let measured = false
     const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const next = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight;
+      if (!entry) return
+      const next = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight
       if (!measured || reduced) {
-        measured = true;
-        height.jump(next);
-        return;
+        measured = true
+        height.jump(next)
+        return
       }
-      animate(height, next, motionTokens.spring.smooth);
-    });
-    observer.observe(node, { box: "border-box" });
+      animate(height, next, motionTokens.spring.smooth)
+    })
+    observer.observe(node, { box: 'border-box' })
     return () => {
-      observer.disconnect();
-      height.stop();
-    };
-  }, [height, reduced]);
+      observer.disconnect()
+      height.stop()
+    }
+  }, [height, reduced])
   return (
     <motion.span className="block overflow-hidden" style={{ height }}>
       <span ref={inner} id={id} className="relative block" aria-live="polite">
@@ -165,8 +202,8 @@ function Reveal({
             <motion.span
               key={message.key}
               className={cn(
-                "flex items-start gap-1.5 pt-1.5 pr-(--pad-x) pb-1 pl-[calc(var(--pad-x)+1px)] text-xs leading-body font-normal",
-                message.tone === "error" ? "text-red" : "text-ink-2",
+                'flex items-start gap-1.5 pt-1.5 pr-(--pad-x) pb-1 pl-[calc(var(--pad-x)+1px)] text-xs leading-body font-normal',
+                message.tone === 'error' ? 'text-red' : 'text-ink-2',
               )}
               data-tone={message.tone}
               custom={1}
@@ -181,271 +218,284 @@ function Reveal({
         </AnimatePresence>
       </span>
     </motion.span>
-  );
+  )
 }
 
 type CaretDocument = Document & {
-  caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-  caretRangeFromPoint?: (x: number, y: number) => Range | null;
-};
+  caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
+  caretRangeFromPoint?: (x: number, y: number) => Range | null
+}
 
 export function InlineEdit({
   value,
   onSave,
   label,
   validate,
-  placeholder = "",
+  placeholder = '',
   multiline = false,
-  variant = "title",
-  as: Tag = "span",
+  variant = 'title',
+  as: Tag = 'span',
   className,
 }: InlineEditProps) {
-  const reduced = useReduced();
-  const ids = useId();
+  const reduced = useReduced()
+  const ids = useId()
   const displayHintId = `${ids}-display`,
     editHintId = `${ids}-edit`,
-    messageId = `${ids}-message`;
-  const [committed, setCommitted] = useState(value);
-  const [shown, setShown] = useState(value);
-  const [seen, setSeen] = useState(value);
-  const [layer, setLayer] = useState({ key: 0, direction: 1 });
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [flash, setFlash] = useState<"on" | "off" | null>(null);
-  const [announcement, setAnnouncement] = useState("");
-  const root = useRef<HTMLDivElement>(null);
-  const display = useRef<HTMLButtonElement>(null);
-  const control = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
-  const selection = useRef<number | "all" | null>(null);
-  const focusDisplay = useRef(false);
-  const saveRun = useRef(0);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const frame = useRef<HTMLSpanElement>(null);
-  const box = useRef<HTMLSpanElement>(null);
+    messageId = `${ids}-message`
+  const [committed, setCommitted] = useState(value)
+  const [shown, setShown] = useState(value)
+  const [seen, setSeen] = useState(value)
+  const [layer, setLayer] = useState({ key: 0, direction: 1 })
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(value)
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [error, setError] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [flash, setFlash] = useState<'on' | 'off' | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const root = useRef<HTMLDivElement>(null)
+  const display = useRef<HTMLButtonElement>(null)
+  const control = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
+  const selection = useRef<number | 'all' | null>(null)
+  const focusDisplay = useRef(false)
+  const saveRun = useRef(0)
+  const timers = useRef<Array<ReturnType<typeof setTimeout>>>([])
+  const frame = useRef<HTMLSpanElement>(null)
+  const box = useRef<HTMLSpanElement>(null)
   // Single line: the layout box and the input take a new width at once, so the input never scrolls, while the visible frame springs after it.
   // Multiline: the box's height springs, so content below glides, while the textarea already has the room its text needs.
   // Both start at their natural size ("100%", "auto"), so the server markup is already right before any script runs.
-  const frameWidth = useMotionValue<number | string>("100%");
-  const boxHeight = useMotionValue<number | string>("auto");
-  const size = useRef(0);
-  const wasEditing = useRef(false);
+  const frameWidth = useMotionValue<number | string>('100%')
+  const boxHeight = useMotionValue<number | string>('auto')
+  const size = useRef(0)
+  const wasEditing = useRef(false)
 
   // A new value from outside replaces the text, unless the person is typing or a save is still in flight.
   if (value !== seen) {
-    setSeen(value);
+    setSeen(value)
     if (value !== committed) {
-      setCommitted(value);
-      if (!editing && phase !== "saving" && value !== shown) {
-        setShown(value);
-        setLayer((current) => ({ key: current.key + 1, direction: 1 }));
+      setCommitted(value)
+      if (!editing && phase !== 'saving' && value !== shown) {
+        setShown(value)
+        setLayer((current) => ({ key: current.key + 1, direction: 1 }))
       }
     }
   }
 
-  const layerText = editing ? draft : shown;
-  const saving = phase === "saving";
+  const layerText = editing ? draft : shown
+  const saving = phase === 'saving'
   const later = (fn: () => void, ms: number) => {
-    timers.current.push(setTimeout(fn, ms));
-  };
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+    timers.current.push(setTimeout(fn, ms))
+  }
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   const naturalSize = () => {
-    const node = display.current;
-    return node ? parseFloat(getComputedStyle(node)[multiline ? "height" : "width"]) : 0;
-  };
-  /** Written straight to the DOM before paint, because a motion value only reaches the style on its next frame, and one frame at the wrong size shows. */
+    const node = display.current
+    return node ? Number.parseFloat(getComputedStyle(node)[multiline ? 'height' : 'width']) : 0
+  }
+  /**
+   * Written straight to the DOM before paint, because a motion value only reaches the style on its
+   * next frame, and one frame at the wrong size shows.
+   */
   const snap = (next: number) => {
-    const field = control.current;
+    const field = control.current
     if (multiline && field) {
-      field.style.height = `${next}px`;
-      field.scrollTop = 0;
+      field.style.height = `${next}px`
+      field.scrollTop = 0
     }
-    const surface = multiline ? box.current : frame.current;
-    if (surface) surface.style[multiline ? "height" : "width"] = `${next}px`;
-    (multiline ? boxHeight : frameWidth).jump(next);
-  };
+    const surface = multiline ? box.current : frame.current
+    if (surface) surface.style[multiline ? 'height' : 'width'] = `${next}px`
+    ;(multiline ? boxHeight : frameWidth).jump(next)
+  }
 
   // Changes the person caused (typing, switching modes, a rollback) spring from the size on screen. Measured in a layout effect, so no frame shows the new size early.
   const onContentChange = useEffectEvent(() => {
-    const next = naturalSize();
-    const previous = size.current;
-    const typing = editing && wasEditing.current;
-    size.current = next;
-    wasEditing.current = editing;
-    if (!next) return;
-    const field = control.current;
+    const next = naturalSize()
+    const previous = size.current
+    const typing = editing && wasEditing.current
+    size.current = next
+    wasEditing.current = editing
+    if (!next) return
+    const field = control.current
     if (multiline && field) {
-      field.style.height = `${next}px`;
-      field.scrollTop = 0;
+      field.style.height = `${next}px`
+      field.scrollTop = 0
     }
-    const target = multiline ? boxHeight : frameWidth;
-    if (!previous || reduced || typeof target.get() !== "number") {
-      snap(next);
-      return;
+    const target = multiline ? boxHeight : frameWidth
+    if (!previous || reduced || typeof target.get() !== 'number') {
+      snap(next)
+      return
     }
-    if (Math.abs(next - previous) < 0.1) return;
-    animate(target, next, multiline ? motionTokens.spring.smooth : typing ? typingSpring : motionTokens.spring.morph);
-  });
+    if (Math.abs(next - previous) < 0.1) return
+    animate(
+      target,
+      next,
+      multiline ? motionTokens.spring.smooth : typing ? typingSpring : motionTokens.spring.morph,
+    )
+  })
   useLayoutEffect(() => {
-    onContentChange();
-  }, [layerText, editing, multiline, reduced]);
+    onContentChange()
+  }, [layerText, editing, multiline, reduced])
 
   // A late web font or a resized container follows at once instead of animating.
   const onResize = useEffectEvent(() => {
-    const next = naturalSize();
-    if (!next || Math.abs(next - size.current) < 0.1) return;
-    size.current = next;
-    snap(next);
-  });
+    const next = naturalSize()
+    if (!next || Math.abs(next - size.current) < 0.1) return
+    size.current = next
+    snap(next)
+  })
   useEffect(() => {
-    const node = display.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
+    const node = display.current
+    if (!node || typeof ResizeObserver === 'undefined') return
     // Border box, so the room added while editing (padding, not content) is noticed too.
-    const observer = new ResizeObserver(() => onResize());
-    observer.observe(node, { box: "border-box" });
-    return () => observer.disconnect();
-  }, []);
+    const observer = new ResizeObserver(() => onResize())
+    observer.observe(node, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [])
 
   // Focus follows the mode: into the field with the caret where the text was clicked, and back to the text after Enter or Escape.
   useLayoutEffect(() => {
-    const field = control.current;
+    const field = control.current
     if (editing && field && selection.current !== null) {
-      const at = selection.current;
-      selection.current = null;
-      field.focus({ preventScroll: true });
-      if (at === "all") field.select();
-      else field.setSelectionRange(at, at);
+      const at = selection.current
+      selection.current = null
+      field.focus({ preventScroll: true })
+      if (at === 'all') field.select()
+      else field.setSelectionRange(at, at)
     }
     if (!editing && focusDisplay.current) {
-      focusDisplay.current = false;
-      display.current?.focus({ preventScroll: true });
+      focusDisplay.current = false
+      display.current?.focus({ preventScroll: true })
     }
-  });
+  })
 
-  function startEdit(at: number | "all", text = shown) {
-    if (editing || saving) return;
-    setDraft(text);
-    setEditing(true);
-    setError(null);
-    setFailed(null);
-    setFlash(null);
-    if (phase !== "idle") setPhase("idle");
-    selection.current = at;
+  function startEdit(at: number | 'all', text = shown) {
+    if (editing || saving) return
+    setDraft(text)
+    setEditing(true)
+    setError(null)
+    setFailed(null)
+    setFlash(null)
+    if (phase !== 'idle') setPhase('idle')
+    selection.current = at
   }
 
   /** The caret lands on the character that was clicked, the way it would in a text field. */
   function caretAt(x: number, y: number) {
-    const node = display.current?.querySelector(`[data-layer="${layer.key}"]`)?.firstChild;
-    if (!node || !shown) return shown.length;
-    const doc = document as CaretDocument;
-    const position = doc.caretPositionFromPoint?.(x, y);
-    if (position) return position.offsetNode === node ? Math.min(position.offset, shown.length) : shown.length;
-    const range = doc.caretRangeFromPoint?.(x, y);
-    return range && range.startContainer === node ? Math.min(range.startOffset, shown.length) : shown.length;
+    const node = display.current?.querySelector(`[data-layer="${layer.key}"]`)?.firstChild
+    if (!node || !shown) return shown.length
+    const doc = document as CaretDocument
+    const position = doc.caretPositionFromPoint?.(x, y)
+    if (position)
+      return position.offsetNode === node ? Math.min(position.offset, shown.length) : shown.length
+    const range = doc.caretRangeFromPoint?.(x, y)
+    return range?.startContainer === node ? Math.min(range.startOffset, shown.length) : shown.length
   }
 
   function onDisplayClick(event: ReactMouseEvent<HTMLButtonElement>) {
-    if (saving) return;
+    if (saving) return
     // A keyboard activation selects everything, ready to retype; a click puts the caret where it landed.
-    startEdit(event.detail === 0 ? "all" : caretAt(event.clientX, event.clientY));
+    startEdit(event.detail === 0 ? 'all' : caretAt(event.clientX, event.clientY))
   }
 
-  const clean = (text: string) => (multiline ? text.trim() : text.replace(/\s+/g, " ").trim());
+  const clean = (text: string) => (multiline ? text.trim() : text.replace(/\s+/g, ' ').trim())
 
-  function submit(source: "key" | "button" | "blur") {
-    const next = clean(draft);
-    const problem = validate?.(next) || null;
+  function submit(source: 'key' | 'button' | 'blur') {
+    const next = clean(draft)
+    const problem = validate?.(next) || null
     if (problem) {
-      setError(problem);
-      if (source !== "blur") control.current?.focus();
-      return;
+      setError(problem)
+      if (source !== 'blur') control.current?.focus()
+      return
     }
-    setEditing(false);
-    setError(null);
-    if (source !== "blur") focusDisplay.current = true;
+    setEditing(false)
+    setError(null)
+    if (source !== 'blur') focusDisplay.current = true
     // Trimmed spaces would shift the text in one frame, so a cleaned value arrives with the text motion instead.
-    if (next !== draft) setLayer((current) => ({ key: current.key + 1, direction: 1 }));
-    if (next === shown) return;
-    const previous = committed;
-    const run = ++saveRun.current;
-    setShown(next);
-    setPhase("saving");
-    setAnnouncement(`Saving ${label.toLowerCase()}`);
+    if (next !== draft) setLayer((current) => ({ key: current.key + 1, direction: 1 }))
+    if (next === shown) return
+    const previous = committed
+    const run = ++saveRun.current
+    setShown(next)
+    setPhase('saving')
+    setAnnouncement(`Saving ${label.toLowerCase()}`)
     Promise.resolve()
       .then(() => onSave(next))
       .then(
         () => {
-          if (run !== saveRun.current) return;
-          setCommitted(next);
-          setPhase("saved");
-          setAnnouncement(`${label} saved`);
-          later(() => setPhase((current) => (current === "saved" ? "idle" : current)), 1800);
+          if (run !== saveRun.current) return
+          setCommitted(next)
+          setPhase('saved')
+          setAnnouncement(`${label} saved`)
+          later(() => setPhase((current) => (current === 'saved' ? 'idle' : current)), 1800)
         },
         () => {
-          if (run !== saveRun.current) return;
-          setShown(previous);
-          setLayer((current) => ({ key: current.key + 1, direction: -1 }));
-          setPhase("failed");
-          setFailed(next);
-          setFlash("on");
-          setAnnouncement("");
-          later(() => setFlash((current) => (current === "on" ? "off" : current)), 1400);
-          later(() => setFlash((current) => (current === "off" ? null : current)), 2000);
+          if (run !== saveRun.current) return
+          setShown(previous)
+          setLayer((current) => ({ key: current.key + 1, direction: -1 }))
+          setPhase('failed')
+          setFailed(next)
+          setFlash('on')
+          setAnnouncement('')
+          later(() => setFlash((current) => (current === 'on' ? 'off' : current)), 1400)
+          later(() => setFlash((current) => (current === 'off' ? null : current)), 2000)
         },
-      );
+      )
   }
 
   function cancel() {
-    setEditing(false);
-    setError(null);
-    focusDisplay.current = true;
-    if (draft !== shown) setLayer((current) => ({ key: current.key + 1, direction: -1 }));
+    setEditing(false)
+    setError(null)
+    focusDisplay.current = true
+    if (draft !== shown) setLayer((current) => ({ key: current.key + 1, direction: -1 }))
   }
 
   function retry() {
-    if (!failed) return;
-    startEdit(failed.length, failed);
+    if (!failed) return
+    startEdit(failed.length, failed)
   }
 
   function onChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const next = event.target.value;
-    setDraft(next);
-    if (error) setError(validate?.(clean(next)) || null);
+    const next = event.target.value
+    setDraft(next)
+    if (error) setError(validate?.(clean(next)) || null)
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      cancel();
-      return;
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      cancel()
+      return
     }
-    if (event.key === "Enter" && !event.nativeEvent.isComposing && !(multiline && event.shiftKey)) {
-      event.preventDefault();
-      submit("key");
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing && !(multiline && event.shiftKey)) {
+      event.preventDefault()
+      submit('key')
     }
   }
 
   // Leaving the component saves, the way a rename does; switching windows does not.
   function onBlur(event: ReactFocusEvent<HTMLDivElement>) {
-    if (!editing) return;
-    const next = event.relatedTarget as Node | null;
-    if (next && root.current?.contains(next)) return;
-    if (!next && !document.hasFocus()) return;
-    submit("blur");
+    if (!editing) return
+    const next = event.relatedTarget as Node | null
+    if (next && root.current?.contains(next)) return
+    if (!next && !document.hasFocus()) return
+    submit('blur')
   }
 
-  const noun = label.toLowerCase();
+  const noun = label.toLowerCase()
   const message = error
     ? {
         key: `error:${error}`,
-        tone: "error" as const,
+        tone: 'error' as const,
         node: (
           <>
-            <CircleAlert className="mt-0.5 flex-none text-red" size={14} strokeWidth={2} aria-hidden="true" />
+            <CircleAlert
+              className="mt-0.5 flex-none text-red"
+              size={14}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
             <span>{error}</span>
           </>
         ),
@@ -453,12 +503,17 @@ export function InlineEdit({
     : failed && !editing
       ? {
           key: `failed:${failed}`,
-          tone: "failed" as const,
+          tone: 'failed' as const,
           node: (
             <>
-              <CircleAlert className="mt-0.5 flex-none text-red" size={14} strokeWidth={2} aria-hidden="true" />
+              <CircleAlert
+                className="mt-0.5 flex-none text-red"
+                size={14}
+                strokeWidth={2}
+                aria-hidden="true"
+              />
               <span>
-                {`Couldn’t save “${failed}”, so the last saved ${noun} is back.`}{" "}
+                {`Couldn’t save “${failed}”, so the last saved ${noun} is back.`}{' '}
                 <button
                   type="button"
                   className="ml-0.5 cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 hover:decoration-current"
@@ -470,24 +525,24 @@ export function InlineEdit({
             </>
           ),
         }
-      : null;
-  const slot = editing ? "edit" : phase;
-  const describedBy = (hint: string) => [hint, message ? messageId : null].filter(Boolean).join(" ");
+      : null
+  const slot = editing ? 'edit' : phase
+  const describedBy = (hint: string) => [hint, message ? messageId : null].filter(Boolean).join(' ')
   const fieldProps = {
     className: cn(
-      "absolute top-0 left-0 z-2 m-0 box-border size-full resize-none overflow-hidden rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left leading-(--leading) [word-spacing:inherit] normal-case indent-0 caret-ink outline-none [-webkit-tap-highlight-color:transparent] placeholder:text-ink-3 placeholder:opacity-100 focus-visible:outline-none",
-      multiline && "whitespace-pre-wrap [overflow-wrap:break-word]",
+      'absolute top-0 left-0 z-2 m-0 box-border size-full resize-none overflow-hidden rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left indent-0 leading-(--leading) normal-case caret-ink outline-none [-webkit-tap-highlight-color:transparent] [word-spacing:inherit] placeholder:text-ink-3 placeholder:opacity-100 focus-visible:outline-none',
+      multiline && '[overflow-wrap:break-word] whitespace-pre-wrap',
     ),
     value: draft,
     onChange,
     onKeyDown,
     placeholder,
-    "aria-label": label,
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": describedBy(editHintId),
-    autoComplete: "off",
-    spellCheck: variant === "body",
-  };
+    'aria-label': label,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': describedBy(editHintId),
+    autoComplete: 'off',
+    spellCheck: variant === 'body',
+  }
 
   // The box sits a border and padding outside the text, so the text lines up with the content around it and the hover surface reaches past it.
   // Whole-pixel line heights: an input centres its text by rounding, so a fractional line would sit the field a pixel below the display.
@@ -495,31 +550,34 @@ export function InlineEdit({
     <div
       ref={root}
       className={cn(
-        "relative grid min-w-0 ms-[calc(-1*(var(--pad-x)+1px))] font-body tracking-body [--pad-x:8px]",
-        variant === "title"
-          ? "[--leading:round(var(--text-xl)*1.3,2px)] [--pad-y:3px]"
-          : "[--leading:round(var(--text-sm)*1.5,1px)] [--pad-y:5px]",
+        'relative ms-[calc(-1*(var(--pad-x)+1px))] grid min-w-0 font-body tracking-body [--pad-x:8px]',
+        variant === 'title'
+          ? '[--leading:round(var(--text-xl)*1.3,2px)] [--pad-y:3px]'
+          : '[--leading:round(var(--text-sm)*1.5,1px)] [--pad-y:5px]',
         className,
       )}
       data-variant={variant}
       data-multiline={multiline || undefined}
       data-editing={editing || undefined}
       data-phase={phase}
-      data-invalid={error ? "" : undefined}
+      data-invalid={error ? '' : undefined}
       data-flash={flash ?? undefined}
       onBlur={onBlur}
     >
       {/* Room for the actions is reserved in every state, so the text never rewraps when editing starts. Inter at every size here: a heading host keeps its semantics but not the display face. */}
       <Tag
         className={cn(
-          "m-0 block min-w-0 font-body leading-(--leading) tracking-body",
-          multiline ? "pe-[38px]" : "pe-[66px]",
-          variant === "title" ? "text-xl font-medium text-ink" : "text-sm font-normal text-ink-2",
+          'm-0 block min-w-0 font-body leading-(--leading) tracking-body',
+          multiline ? 'pe-[38px]' : 'pe-[66px]',
+          variant === 'title' ? 'text-xl font-medium text-ink' : 'text-sm font-normal text-ink-2',
         )}
       >
         <motion.span
           ref={box}
-          className={cn("group/box relative max-w-full align-top", multiline ? "block" : "inline-block")}
+          className={cn(
+            'group/box relative max-w-full align-top',
+            multiline ? 'block' : 'inline-block',
+          )}
           style={multiline ? { height: boxHeight } : undefined}
         >
           {/* The text stays in flow while editing, hidden and mirroring the draft, so it sizes the box and can roll back with motion on Escape. Display and field share every metric: border, padding, font, and line height. */}
@@ -528,11 +586,11 @@ export function InlineEdit({
             type="button"
             data-display=""
             className={cn(
-              "peer relative z-1 m-0 box-border block max-w-full cursor-text rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left leading-(--leading) [word-spacing:inherit] normal-case indent-0 [-webkit-tap-highlight-color:transparent] aria-disabled:cursor-progress",
-              multiline && "w-full",
-              editing && "invisible",
+              'peer relative z-1 m-0 box-border block max-w-full cursor-text rounded-control border border-transparent bg-transparent px-(--pad-x) py-(--pad-y) text-left indent-0 leading-(--leading) normal-case [-webkit-tap-highlight-color:transparent] [word-spacing:inherit] aria-disabled:cursor-progress',
+              multiline && 'w-full',
+              editing && 'invisible',
               // While editing, a single line keeps a little extra room, so the next character never has to wait for the box.
-              editing && !multiline && "min-w-[5em] pe-[calc(var(--pad-x)+16px)]",
+              editing && !multiline && 'min-w-[5em] pe-[calc(var(--pad-x)+16px)]',
             )}
             onClick={onDisplayClick}
             tabIndex={editing ? -1 : undefined}
@@ -543,21 +601,21 @@ export function InlineEdit({
             {/* An optimistic save shows the new text at once, a little quieter until the save lands; then it settles to full strength. */}
             <span
               className={cn(
-                "relative block transition-opacity duration-standard ease-standard motion-reduce:transition-none",
-                !layerText && "text-ink-3",
-                saving && "opacity-50 duration-fast",
+                'relative block transition-opacity duration-standard ease-standard motion-reduce:transition-none',
+                !layerText && 'text-ink-3',
+                saving && 'opacity-50 duration-fast',
               )}
-              data-empty={layerText ? undefined : ""}
+              data-empty={layerText ? undefined : ''}
             >
               <AnimatePresence mode="popLayout" initial={false} custom={layer.direction}>
                 <motion.span
                   key={layer.key}
                   data-layer={layer.key}
                   className={cn(
-                    "block",
+                    'block',
                     multiline
-                      ? "overflow-visible whitespace-pre-wrap [overflow-wrap:break-word]"
-                      : "overflow-hidden text-ellipsis whitespace-pre",
+                      ? 'overflow-visible [overflow-wrap:break-word] whitespace-pre-wrap'
+                      : 'overflow-hidden text-ellipsis whitespace-pre',
                   )}
                   custom={layer.direction}
                   variants={reduced ? textFade : textMotion}
@@ -566,7 +624,7 @@ export function InlineEdit({
                   exit="exit"
                 >
                   {/* A zero-width space keeps the line box, so an empty field never collapses. */}
-                  {(layerText || placeholder || "\u200b") + (multiline && editing ? "\u200b" : "")}
+                  {(layerText || placeholder || '\u200B') + (multiline && editing ? '\u200B' : '')}
                 </motion.span>
               </AnimatePresence>
             </span>
@@ -575,7 +633,7 @@ export function InlineEdit({
             (multiline ? (
               <textarea
                 ref={(node) => {
-                  control.current = node;
+                  control.current = node
                 }}
                 {...fieldProps}
                 rows={1}
@@ -584,7 +642,7 @@ export function InlineEdit({
             ) : (
               <input
                 ref={(node) => {
-                  control.current = node;
+                  control.current = node
                 }}
                 {...fieldProps}
                 type="text"
@@ -595,27 +653,27 @@ export function InlineEdit({
           <motion.span
             ref={frame}
             className={cn(
-              "pointer-events-none absolute top-0 bottom-0 left-0 z-0 box-border rounded-control border border-transparent bg-transparent [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)]",
-              multiline && "right-0",
-              !saving && "peer-hover:bg-hover",
+              'pointer-events-none absolute top-0 bottom-0 left-0 z-0 box-border rounded-control border border-transparent bg-transparent [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)]',
+              multiline && 'right-0',
+              !saving && 'peer-hover:bg-hover',
               editing &&
                 (error
-                  ? "border-red bg-surface shadow-[0_0_0_3px_color-mix(in_oklab,var(--red)_24%,transparent)]"
-                  : "border-ink bg-surface shadow-[0_0_0_3px_var(--focus-ring)]"),
-              flash === "on" &&
-                "border-[color-mix(in_oklab,var(--red)_30%,transparent)] bg-[color-mix(in_oklab,var(--red)_9%,transparent)]",
-              flash === "off" &&
-                "[transition:background-color_var(--duration-considered)_var(--ease-standard),border-color_var(--duration-considered)_var(--ease-standard),box-shadow_var(--duration-considered)_var(--ease-standard)]",
+                  ? 'border-red bg-surface shadow-[0_0_0_3px_color-mix(in_oklab,var(--red)_24%,transparent)]'
+                  : 'border-ink bg-surface shadow-[0_0_0_3px_var(--focus-ring)]'),
+              flash === 'on' &&
+                'border-[color-mix(in_oklab,var(--red)_30%,transparent)] bg-[color-mix(in_oklab,var(--red)_9%,transparent)]',
+              flash === 'off' &&
+                '[transition:background-color_var(--duration-considered)_var(--ease-standard),border-color_var(--duration-considered)_var(--ease-standard),box-shadow_var(--duration-considered)_var(--ease-standard)]',
             )}
             style={multiline ? undefined : { width: frameWidth }}
           >
             {/* The slot rides on the frame's edge, so it follows the width morph instead of jumping to the new width. */}
             <span
               className={cn(
-                "pointer-events-auto absolute grid min-h-7",
+                'pointer-events-auto absolute grid min-h-7',
                 multiline
-                  ? "top-0 left-[calc(100%+8px)] mt-[calc(var(--pad-y)+var(--leading)/2-13px)]"
-                  : "top-1/2 left-[calc(100%+6px)] -mt-3.5",
+                  ? 'top-0 left-[calc(100%+8px)] mt-[calc(var(--pad-y)+var(--leading)/2-13px)]'
+                  : 'top-1/2 left-[calc(100%+6px)] -mt-3.5',
               )}
             >
               <AnimatePresence initial={false}>
@@ -627,17 +685,17 @@ export function InlineEdit({
                   exit={reduced ? fadeOut : iconOut}
                   transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}
                 >
-                  {slot === "edit" ? (
-                    <span className={cn("flex gap-1", multiline && "flex-col")}>
+                  {slot === 'edit' ? (
+                    <span className={cn('flex gap-1', multiline && 'flex-col')}>
                       <button
                         type="button"
                         className={cn(
                           actionButton,
-                          "bg-ink text-page hover:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))]",
+                          'bg-ink text-page hover:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))]',
                         )}
                         aria-label={`Save ${noun}`}
                         onPointerDown={(event) => event.preventDefault()}
-                        onClick={() => submit("button")}
+                        onClick={() => submit('button')}
                       >
                         <Check size={15} strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -645,7 +703,7 @@ export function InlineEdit({
                         type="button"
                         className={cn(
                           actionButton,
-                          "border-line bg-surface text-ink-2 hover:border-line-strong hover:bg-hover hover:text-ink",
+                          'border-line bg-surface text-ink-2 hover:border-line-strong hover:bg-hover hover:text-ink',
                         )}
                         aria-label="Cancel editing"
                         onPointerDown={(event) => event.preventDefault()}
@@ -654,20 +712,25 @@ export function InlineEdit({
                         <X size={15} strokeWidth={2} aria-hidden="true" />
                       </button>
                     </span>
-                  ) : slot === "saving" ? (
+                  ) : slot === 'saving' ? (
                     <span
                       className="ml-0.5 block size-3.5 animate-inline-edit-spin rounded-full border-[1.5px] border-ink-3 border-r-transparent motion-reduce:animate-none motion-reduce:border-t-transparent motion-reduce:border-r-ink-3"
                       aria-hidden="true"
                     />
-                  ) : slot === "saved" ? (
+                  ) : slot === 'saved' ? (
                     <span className="ml-px grid place-items-center text-green" aria-hidden="true">
                       <DrawnCheck reduced={reduced} />
                     </span>
-                  ) : slot === "failed" ? (
-                    <CircleAlert className="ml-px text-red" size={16} strokeWidth={1.75} aria-hidden="true" />
+                  ) : slot === 'failed' ? (
+                    <CircleAlert
+                      className="ml-px text-red"
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   ) : (
                     <Pencil
-                      className="ml-0.5 cursor-pointer text-ink-3 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-fast pointer-fine:ease-standard motion-reduce:transition-none pointer-fine:group-has-[[data-display]:hover]/box:opacity-100 pointer-fine:group-has-[[data-display]:focus-visible]/box:opacity-100 pointer-fine:hover:opacity-100"
+                      className="ml-0.5 cursor-pointer text-ink-3 motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-fast pointer-fine:ease-standard pointer-fine:group-has-[[data-display]:focus-visible]/box:opacity-100 pointer-fine:group-has-[[data-display]:hover]/box:opacity-100 pointer-fine:hover:opacity-100"
                       size={14}
                       strokeWidth={1.75}
                       aria-hidden="true"
@@ -685,11 +748,13 @@ export function InlineEdit({
         Activate to edit.
       </span>
       <span id={editHintId} className="sr-only">
-        {multiline ? "Enter saves, Shift+Enter adds a line break, Escape cancels." : "Enter saves, Escape cancels."}
+        {multiline
+          ? 'Enter saves, Shift+Enter adds a line break, Escape cancels.'
+          : 'Enter saves, Escape cancels.'}
       </span>
       <output className="sr-only">{announcement}</output>
     </div>
-  );
+  )
 }
 
-export default InlineEdit;
+export default InlineEdit

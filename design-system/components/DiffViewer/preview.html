@@ -37,66 +37,66 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       var before = [
-        "# Roadmap",
-        "",
-        "## Now",
-        "- Add login",
-        "- Print preview",
-        "",
-        "## Next",
-        "- Custom domains",
-        "- Seat-based pricing",
-        "",
-        "## Later",
-        "- Public site",
-      ].join("\n");
+        '# Roadmap',
+        '',
+        '## Now',
+        '- Add login',
+        '- Print preview',
+        '',
+        '## Next',
+        '- Custom domains',
+        '- Seat-based pricing',
+        '',
+        '## Later',
+        '- Public site',
+      ].join('\n')
       var after = [
-        "# Roadmap",
-        "",
-        "## Now",
-        "- Add login",
-        "- Seat-based pricing",
-        "",
-        "## Next",
-        "- Custom domains",
-        "- Search across documents",
-        "",
-        "## Later",
-        "- Public site",
-        "- Semantic search",
-      ].join("\n");
+        '# Roadmap',
+        '',
+        '## Now',
+        '- Add login',
+        '- Seat-based pricing',
+        '',
+        '## Next',
+        '- Custom domains',
+        '- Search across documents',
+        '',
+        '## Later',
+        '- Public site',
+        '- Semantic search',
+      ].join('\n')
       function Demo() {
         var s = useState([0, 2]),
           kept = s[0],
-          setKept = s[1];
+          setKept = s[1]
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Folded context"),
-            h(A.DiffViewer, { title: "docs/specs/search.md" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Folded context'),
+            h(A.DiffViewer, { title: 'docs/specs/search.md' }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Per-change toggles"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Per-change toggles'),
             h(A.DiffViewer, {
-              title: "Roadmap.md",
+              title: 'Roadmap.md',
               before: before,
               after: after,
               selectable: true,
               kept: kept,
               onSelectionChange: setKept,
             }),
-            h("span", { className: "ax-note" }, kept.length + " of 3 changes kept"),
+            h('span', { className: 'ax-note' }, kept.length + ' of 3 changes kept'),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

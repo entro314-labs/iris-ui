@@ -11,32 +11,32 @@ A vertical activity feed grouped by day, newest first, with pinned day labels, e
 ## Usage
 
 ```js
-const { Timeline } = window.Iris;
+const { Timeline } = window.Iris
 
 h(Timeline, {
-  label: "CapyDB project activity",
+  label: 'CapyDB project activity',
   now: Date.now(),
   maxHeight: 420,
   events: [
     {
-      id: "e1",
-      at: "2026-10-22T15:18:00Z",
-      actor: "Stelios Antoniou",
-      title: "created preview database pr-142 from shop",
-      meta: "Clone · 1.0 GiB",
+      id: 'e1',
+      at: '2026-10-22T15:18:00Z',
+      actor: 'Stelios Antoniou',
+      title: 'created preview database pr-142 from shop',
+      meta: 'Clone · 1.0 GiB',
       icon: h(BranchIcon),
-      detail: h("p", null, "The preview expires in 18 h."),
+      detail: h('p', null, 'The preview expires in 18 h.'),
     },
     {
-      id: "e2",
-      at: "2026-10-22T14:50:00Z",
-      title: "Backup verified for notdocs",
-      meta: "Nightly · 3.1 GiB",
-      tone: "success",
+      id: 'e2',
+      at: '2026-10-22T14:50:00Z',
+      title: 'Backup verified for notdocs',
+      meta: 'Nightly · 3.1 GiB',
+      tone: 'success',
       icon: h(CheckIcon),
     },
   ],
-});
+})
 ```
 
 ## Props

@@ -11,11 +11,11 @@ Text set in one of the type roles from the brand book (display, title, heading, 
 ## Usage
 
 ```js
-const { Text } = window.Iris;
+const { Text } = window.Iris
 
-h(Text, { variant: "title" }, "Bright double room in Pangrati");
-h(Text, { tone: "muted", maxLines: 2 }, listing.description);
-h(Text, { variant: "label", numeric: true }, "€420/month");
+h(Text, { variant: 'title' }, 'Bright double room in Pangrati')
+h(Text, { tone: 'muted', maxLines: 2 }, listing.description)
+h(Text, { variant: 'label', numeric: true }, '€420/month')
 ```
 
 ## Props

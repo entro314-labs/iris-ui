@@ -11,16 +11,16 @@ A range picker whose trigger grows into two months with presets, a stretching ra
 ## Usage
 
 ```js
-const { DateRangePicker } = window.Iris;
+const { DateRangePicker } = window.Iris
 
-const [range, setRange] = useState(null);
+const [range, setRange] = useState(null)
 h(DateRangePicker, {
-  label: "Visitors report period",
+  label: 'Visitors report period',
   value: range, // { start: Date, end: Date } or null
   onChange: setRange, // called on Apply
   weekStartsOn: 1,
   maxDate: new Date(),
-});
+})
 ```
 
 ## Props

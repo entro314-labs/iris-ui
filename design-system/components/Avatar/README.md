@@ -12,10 +12,10 @@ A compact, circular identity marker that shows a person's photo or their initial
 ## Usage
 
 ```js
-const { Avatar } = window.Iris;
+const { Avatar } = window.Iris
 
-h(Avatar, { name: "Katerina Vlachou", size: "md", status: "online" });
-h(Avatar, { name: "Stelios Antoniou", src: member.photoUrl, size: "lg" });
+h(Avatar, { name: 'Katerina Vlachou', size: 'md', status: 'online' })
+h(Avatar, { name: 'Stelios Antoniou', src: member.photoUrl, size: 'lg' })
 ```
 
 ## Props

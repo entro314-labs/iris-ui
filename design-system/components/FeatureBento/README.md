@@ -11,22 +11,22 @@ A feature grid of cards in four sizes, each with an eyebrow, a title, a line of 
 ## Usage
 
 ```js
-const { FeatureBento, StatusPill } = window.Iris;
+const { FeatureBento, StatusPill } = window.Iris
 
 h(FeatureBento, {
-  eyebrow: "Features",
-  title: "Managed Postgres, one cell per project",
+  eyebrow: 'Features',
+  title: 'Managed Postgres, one cell per project',
   items: [
-    { size: "large", eyebrow: "Cells", title: "Every project in its own cell", text: "…", visual: h(ProjectList) },
+    { size: 'large', eyebrow: 'Cells', title: 'Every project in its own cell', text: '…', visual: h(ProjectList) },
     {
-      size: "small",
-      eyebrow: "Backups",
-      title: "Restore to any second",
-      text: "…",
-      visual: h(StatusPill, { tone: "green" }, "Verified"),
+      size: 'small',
+      eyebrow: 'Backups',
+      title: 'Restore to any second',
+      text: '…',
+      visual: h(StatusPill, { tone: 'green' }, 'Verified'),
     },
   ],
-});
+})
 ```
 
 ## Props

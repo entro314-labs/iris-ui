@@ -12,33 +12,33 @@ A framed code sample with a file header, lightweight syntax colouring and a copy
 ## Usage
 
 ```js
-const { CodeBlock } = window.Iris;
+const { CodeBlock } = window.Iris
 
 h(CodeBlock, {
-  filename: "fairrent-score.json",
-  language: "json",
+  filename: 'fairrent-score.json',
+  language: 'json',
   maxLines: 6,
   code: JSON.stringify(score, null, 2),
-});
+})
 
 h(CodeBlock, {
-  filename: "db.ts",
-  language: "ts",
+  filename: 'db.ts',
+  language: 'ts',
   diff: [
     {
       old: 3,
       cur: null,
-      type: "del",
-      pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "DIRECT", change: "del" }, { text: "_URL," }],
+      type: 'del',
+      pieces: [{ text: '  url: process.env.CAPYDB_' }, { text: 'DIRECT', change: 'del' }, { text: '_URL,' }],
     },
     {
       old: null,
       cur: 3,
-      type: "add",
-      pieces: [{ text: "  url: process.env.CAPYDB_" }, { text: "POOLED", change: "add" }, { text: "_URL," }],
+      type: 'add',
+      pieces: [{ text: '  url: process.env.CAPYDB_' }, { text: 'POOLED', change: 'add' }, { text: '_URL,' }],
     },
   ],
-});
+})
 ```
 
 ## Props

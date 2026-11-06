@@ -11,10 +11,10 @@ A small automation canvas with a Trigger step and an If/Else condition step on a
 ## Usage
 
 ```js
-const { Flowchart } = window.Iris;
+const { Flowchart } = window.Iris
 
 // Renders the built-in identity-review example (Trigger → If/Else) and fills its parent's width.
-h("div", { style: { width: 480 } }, h(Flowchart));
+h('div', { style: { width: 480 } }, h(Flowchart))
 ```
 
 ## Props

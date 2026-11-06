@@ -48,78 +48,84 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function Demo() {
         var s = useState(3),
           seats = s[0],
-          setSeats = s[1];
+          setSeats = s[1]
         var b = useState(420),
           rent = b[0],
-          setRent = b[1];
+          setRent = b[1]
         var t = useState(13.9),
           price = t[0],
-          setPrice = t[1];
+          setPrice = t[1]
         return h(
-          "div",
-          { className: "ax-row" },
+          'div',
+          { className: 'ax-row' },
           h(
-            "div",
-            { className: "ax-cell ax-md" },
-            h("span", { className: "ax-label" }, "Suffix, scrub the label"),
+            'div',
+            { className: 'ax-cell ax-md' },
+            h('span', { className: 'ax-label' }, 'Suffix, scrub the label'),
             h(A.NumberField, {
-              label: "Seats",
+              label: 'Seats',
               value: seats,
               onValueChange: setSeats,
               min: 1,
               max: 10,
               scrub: true,
               suffix: function (n) {
-                return n === 1 ? " seat" : " seats";
+                return n === 1 ? ' seat' : ' seats'
               },
-              description: "notdocs Team includes 10 seats.",
+              description: 'notdocs Team includes 10 seats.',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell ax-lg" },
-            h("span", { className: "ax-label" }, "Prefix, large"),
+            'div',
+            { className: 'ax-cell ax-lg' },
+            h('span', { className: 'ax-label' }, 'Prefix, large'),
             h(A.NumberField, {
-              label: "Monthly rent",
-              size: "lg",
+              label: 'Monthly rent',
+              size: 'lg',
               value: rent,
               onValueChange: setRent,
               min: 200,
               max: 2000,
               step: 10,
-              prefix: "€",
+              prefix: '€',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell ax-sm" },
-            h("span", { className: "ax-label" }, "Decimal step, small"),
+            'div',
+            { className: 'ax-cell ax-sm' },
+            h('span', { className: 'ax-label' }, 'Decimal step, small'),
             h(A.NumberField, {
-              label: "Price per m²",
-              size: "sm",
+              label: 'Price per m²',
+              size: 'sm',
               value: price,
               onValueChange: setPrice,
               min: 0,
               max: 50,
               step: 0.1,
-              prefix: "€",
+              prefix: '€',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell ax-sm" },
-            h("span", { className: "ax-label" }, "Disabled"),
-            h(A.NumberField, { label: "Publish attempts", size: "sm", defaultValue: 3, max: 3, disabled: true }),
+            'div',
+            { className: 'ax-cell ax-sm' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
+            h(A.NumberField, {
+              label: 'Publish attempts',
+              size: 'sm',
+              defaultValue: 3,
+              max: 3,
+              disabled: true,
+            }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

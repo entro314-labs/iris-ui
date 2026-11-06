@@ -11,17 +11,17 @@ A branching diagram: one goal at the top, several parallel paths beneath it and 
 ## Usage
 
 ```js
-const { PathDiagram } = window.Iris;
+const { PathDiagram } = window.Iris
 
 h(PathDiagram, {
-  goal: { eyebrow: "Peak", title: "Public launch", description: "One goal, three ways up" },
+  goal: { eyebrow: 'Peak', title: 'Public launch', description: 'One goal, three ways up' },
   paths: [
-    { id: "deep-focus", title: "Deep focus", tone: "accent", items: ["Draft pricing page copy", "Launch notes"] },
-    { id: "steady", title: "Steady", tone: "green", items: ["Publish legal information pages", "Beta invites"] },
-    { id: "light-work", title: "Light work", tone: "neutral", items: ["Review cookie notice"] },
+    { id: 'deep-focus', title: 'Deep focus', tone: 'accent', items: ['Draft pricing page copy', 'Launch notes'] },
+    { id: 'steady', title: 'Steady', tone: 'green', items: ['Publish legal information pages', 'Beta invites'] },
+    { id: 'light-work', title: 'Light work', tone: 'neutral', items: ['Review cookie notice'] },
   ],
-  start: { eyebrow: "Base Camp", title: "North ridge team" },
-});
+  start: { eyebrow: 'Base Camp', title: 'North ridge team' },
+})
 ```
 
 ## Props

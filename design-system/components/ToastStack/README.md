@@ -11,24 +11,24 @@ A queue of short, typed toasts that rise from the bottom edge, tuck behind each 
 ## Usage
 
 ```js
-const { ToastStackProvider, ToastStack, useToastStack } = window.Iris;
+const { ToastStackProvider, ToastStack, useToastStack } = window.Iris
 
 // Any component rendered under ToastStackProvider can raise toasts.
 function SaveButton() {
-  const { toast, update } = useToastStack();
+  const { toast, update } = useToastStack()
   return h(
-    "button",
+    'button',
     {
       onClick: () => {
-        const id = toast({ type: "loading", title: "Exporting 2,980 pageviews" });
-        exportCsv().then(() => update(id, { type: "success", title: "Export ready" }));
+        const id = toast({ type: 'loading', title: 'Exporting 2,980 pageviews' })
+        exportCsv().then(() => update(id, { type: 'success', title: 'Export ready' }))
       },
     },
-    "Export CSV",
-  );
+    'Export CSV',
+  )
 }
 
-h(ToastStackProvider, { duration: 5000 }, h(SaveButton), h(ToastStack, { position: "bottom-right" }));
+h(ToastStackProvider, { duration: 5000 }, h(SaveButton), h(ToastStack, { position: 'bottom-right' }))
 ```
 
 ## Props

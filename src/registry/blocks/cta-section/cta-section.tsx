@@ -1,100 +1,125 @@
-"use client";
+'use client'
 
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactNode } from "react";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, X } from "lucide-react";
-import { Button } from "@/registry/components/button/button";
-import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
-import { ctaCopy, ctaFaces, ctaSetup, type CtaAction } from "./cta-section-data";
+import { ArrowRight, Check, X } from 'lucide-react'
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+} from 'motion/react'
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import type { ReactNode } from 'react'
 
-export type { CtaAction } from "./cta-section-data";
-export type CtaVariant = "centered" | "split" | "banner" | "horizon";
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
+
+import { ctaCopy, ctaFaces, ctaSetup } from './cta-section-data'
+import type { CtaAction } from './cta-section-data'
+
+export type { CtaAction } from './cta-section-data'
+export type CtaVariant = 'centered' | 'split' | 'banner' | 'horizon'
 
 export interface CtaSectionProps {
   /**
-   * `centered` is a closing section, `split` sits beside a product visual, `banner` is one dismissible line, and
-   * `horizon` is a closing band that stays dark in both themes, over an arc drawn across its foot.
+   * `centered` is a closing section, `split` sits beside a product visual, `banner` is one
+   * dismissible line, and `horizon` is a closing band that stays dark in both themes, over an arc
+   * drawn across its foot.
    */
-  variant?: CtaVariant;
+  variant?: CtaVariant
   /** Horizon only: a short sentence-case label above the title. */
-  eyebrow?: string;
-  title?: string;
-  description?: string;
-  primaryAction?: CtaAction;
+  eyebrow?: string
+  title?: string
+  description?: string
+  primaryAction?: CtaAction
   /** Not shown in the banner variant. Pass null to hide it. */
-  secondaryAction?: CtaAction | null;
+  secondaryAction?: CtaAction | null
   /** Small print under the actions in the centered variant, such as "No credit card required". */
-  note?: string;
+  note?: string
   /** Faces beside the note in the centered variant. Pass an empty array to hide them. */
-  faces?: string[];
+  faces?: string[]
   /** Short benefit lines in the split variant. */
-  points?: string[];
+  points?: string[]
   /** Replaces the split variant's setup card. */
-  visual?: ReactNode;
+  visual?: ReactNode
   /** Banner only: shows a dismiss button and calls this after it closes. */
-  onDismiss?: () => void;
-  className?: string;
+  onDismiss?: () => void
+  className?: string
 }
 
-type Bezier = [number, number, number, number];
-const enter = [...motionTokens.ease.enter] as Bezier;
-const standard = [...motionTokens.ease.standard] as Bezier;
+type Bezier = [number, number, number, number]
+const enter = [...motionTokens.ease.enter] as Bezier
+const standard = [...motionTokens.ease.standard] as Bezier
 
 /* Container breakpoints of the `cta` container, matching the old 860 px and 560 px steps. */
 const title =
-  "m-0 font-display text-[length:clamp(1.875rem,1rem_+_3.4cqi,var(--text-4xl))] font-medium leading-display tracking-display text-balance";
-const description = "m-0 text-lg leading-body text-ink-2 text-pretty @max-[560px]/cta:text-base";
-const actions = "flex flex-wrap gap-3 @max-[560px]/cta:w-full @max-[560px]/cta:flex-col @max-[560px]/cta:*:w-full";
+  'm-0 font-display text-[length:clamp(1.875rem,1rem_+_3.4cqi,var(--text-4xl))] font-medium leading-display tracking-display text-balance'
+const description = 'm-0 text-lg leading-body text-ink-2 text-pretty @max-[560px]/cta:text-base'
+const actions =
+  'flex flex-wrap gap-3 @max-[560px]/cta:w-full @max-[560px]/cta:flex-col @max-[560px]/cta:*:w-full'
 /** The arrow leans forward while its action is hovered. */
 const arrowClass =
-  "transition-transform duration-fast ease-standard group-hover/action:translate-x-[3px] motion-reduce:transition-none";
+  'transition-transform duration-fast ease-standard group-hover/action:translate-x-[3px] motion-reduce:transition-none'
 /** Faces overlap a little and sit on a ring of the surface they rest on. */
-const faceImage = "-ml-1.5 block rounded-full border-2 border-surface object-cover";
+const faceImage = '-ml-1.5 block rounded-full border-2 border-surface object-cover'
 
-/** A link, a callback, or (with neither) a button that confirms in place, so previews always answer a click. */
+/**
+ * A link, a callback, or (with neither) a button that confirms in place, so previews always answer
+ * a click.
+ */
 function Action({
   action,
   variant,
-  size = "lg",
+  size = 'lg',
   arrow,
 }: {
-  action: CtaAction;
-  variant: "primary" | "secondary";
-  size?: "sm" | "md" | "lg";
-  arrow?: boolean;
+  action: CtaAction
+  variant: 'primary' | 'secondary'
+  size?: 'sm' | 'md' | 'lg'
+  arrow?: boolean
 }) {
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmed, setConfirmed] = useState(false)
   if (action.href) {
     return (
       <a
         className={cn(
-          "group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-button border border-transparent px-5 text-sm/[inherit] font-medium no-underline",
-          "[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]",
-          size === "sm" && "h-control-sm px-3.5",
-          variant === "primary" ? "bg-ink text-page" : "border-line bg-surface text-ink",
+          'group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-button border border-transparent px-5 text-sm/[inherit] font-medium no-underline',
+          '[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:[transform:scale(.97)]',
+          size === 'sm' && 'h-control-sm px-3.5',
+          variant === 'primary' ? 'bg-ink text-page' : 'border-line bg-surface text-ink',
         )}
         data-variant={variant}
         data-size={size}
         href={action.href}
       >
         {action.label}
-        {arrow && <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />}
+        {arrow && (
+          <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />
+        )}
       </a>
-    );
+    )
   }
-  const simulated = !action.onClick;
+  const simulated = !action.onClick
   return (
     <Button
       className="group/action"
       variant={variant}
       size={size}
-      aria-live={simulated ? "polite" : undefined}
+      aria-live={simulated ? 'polite' : undefined}
       onClick={() => {
-        if (action.onClick) action.onClick();
-        else setConfirmed((value) => !value);
+        if (action.onClick) action.onClick()
+        else setConfirmed((value) => !value)
       }}
     >
       {confirmed ? (
@@ -105,41 +130,47 @@ function Action({
       ) : (
         <>
           {action.label}
-          {arrow && <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />}
+          {arrow && (
+            <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />
+          )}
         </>
       )}
     </Button>
-  );
+  )
 }
 
 /** The setup card's two status words share one grid cell and cross-fade with a small rise. */
 const status = (on: boolean) =>
   cn(
-    "[grid-area:1/1] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-enter),filter_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none",
-    on ? "opacity-100 [filter:blur(0)] [transform:none]" : "opacity-0 [filter:blur(2px)] [transform:translateY(4px)]",
-  );
+    '[grid-area:1/1] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-enter),filter_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+    on
+      ? '[transform:none] opacity-100 [filter:blur(0)]'
+      : '[transform:translateY(4px)] opacity-0 [filter:blur(2px)]',
+  )
 
 /** A setup card that ticks through its steps once it scrolls into view. */
 function SetupVisual({ reduced }: { reduced: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-  const total = ctaSetup.steps.length;
-  const [step, setStep] = useState(0);
-  const shown = reduced ? total : step;
-  const ready = shown === total;
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const total = ctaSetup.steps.length
+  const [step, setStep] = useState(0)
+  const shown = reduced ? total : step
+  const ready = shown === total
 
   useEffect(() => {
-    if (!inView || reduced) return;
-    const timers = ctaSetup.steps.map((_, index) => window.setTimeout(() => setStep(index + 1), 520 + index * 620));
-    return () => timers.forEach(window.clearTimeout);
-  }, [inView, reduced]);
+    if (!inView || reduced) return
+    const timers = ctaSetup.steps.map((_, index) =>
+      window.setTimeout(() => setStep(index + 1), 520 + index * 620),
+    )
+    return () => timers.forEach(window.clearTimeout)
+  }, [inView, reduced])
 
   return (
     <div
       ref={ref}
       className="w-[min(100%,360px)] overflow-hidden rounded-panel border border-line bg-surface shadow-raised"
       aria-hidden="true"
-      data-done={ready ? "" : undefined}
+      data-done={ready ? '' : undefined}
     >
       <div className="flex items-center gap-2.5 px-[18px] pt-4 pb-3.5">
         <span className="grid size-7 flex-none place-items-center rounded-control bg-ink text-sm/[inherit] font-medium text-page">
@@ -147,10 +178,13 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
         </span>
         <span className="text-sm/[inherit] font-medium">{ctaSetup.workspace}</span>
         <span className="ml-auto inline-grid justify-items-end text-xs/[inherit] text-ink-3">
-          <span className={status(!ready)} data-shown={!ready ? "" : undefined}>
+          <span className={status(!ready)} data-shown={!ready ? '' : undefined}>
             Setting up
           </span>
-          <span className={cn(status(ready), ready && "font-medium text-green")} data-shown={ready ? "" : undefined}>
+          <span
+            className={cn(status(ready), ready && 'font-medium text-green')}
+            data-shown={ready ? '' : undefined}
+          >
             Ready
           </span>
         </span>
@@ -163,32 +197,32 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
       </div>
       <ol className="m-0 grid list-none gap-0.5 px-2 pt-2.5 pb-3">
         {ctaSetup.steps.map((label, index) => {
-          const done = index < shown;
-          const active = index === shown;
+          const done = index < shown
+          const active = index === shown
           return (
             <li
               key={label}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-[14px] px-2.5 text-sm/[inherit] transition-[color,background-color] duration-standard ease-standard motion-reduce:transition-none",
-                active ? "bg-hover text-ink" : done ? "text-ink" : "text-ink-3",
+                'flex min-h-11 items-center gap-3 rounded-[14px] px-2.5 text-sm/[inherit] transition-[color,background-color] duration-standard ease-standard motion-reduce:transition-none',
+                active ? 'bg-hover text-ink' : done ? 'text-ink' : 'text-ink-3',
               )}
-              data-done={done ? "" : undefined}
-              data-active={active ? "" : undefined}
+              data-done={done ? '' : undefined}
+              data-active={active ? '' : undefined}
             >
               <span
                 className={cn(
-                  "relative grid size-5 flex-none place-items-center rounded-full border-[1.5px] transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:transition-none",
+                  'relative grid size-5 flex-none place-items-center rounded-full border-[1.5px] transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:transition-none',
                   done
-                    ? "border-solid border-green bg-green text-page"
+                    ? 'border-solid border-green bg-green text-page'
                     : active
-                      ? "border-solid border-ink-3 text-transparent"
-                      : "border-dashed border-line-strong text-transparent",
+                      ? 'border-solid border-ink-3 text-transparent'
+                      : 'border-dashed border-line-strong text-transparent',
                 )}
               >
                 <Check
                   className={cn(
-                    "[transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none",
-                    done ? "opacity-100 [transform:scale(1)]" : "opacity-0 [transform:scale(.5)]",
+                    '[transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                    done ? '[transform:scale(1)] opacity-100' : '[transform:scale(.5)] opacity-0',
                   )}
                   size={12}
                   strokeWidth={2.75}
@@ -203,10 +237,10 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
                       key={src}
                       className={cn(
                         faceImage,
-                        "size-[22px] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none",
+                        'size-[22px] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none',
                         done || active
-                          ? "opacity-100 [transform:none]"
-                          : "opacity-0 [transform:translateX(-6px)_scale(.9)]",
+                          ? '[transform:none] opacity-100'
+                          : '[transform:translateX(-6px)_scale(.9)] opacity-0',
                       )}
                       src={src}
                       alt=""
@@ -218,37 +252,47 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
                 </span>
               )}
             </li>
-          );
+          )
         })}
       </ol>
     </div>
-  );
+  )
 }
 
-const subscribeHydration = () => () => {};
-/** Matches the delay of the stylesheet fallback: scripts that arrive later find the horizon drawn and leave it. */
-const FALLBACK_MS = 2400;
-const lateBoot = typeof window !== "undefined" && performance.now() > FALLBACK_MS;
-/** Server rendered horizons start undrawn; if scripts are late, the stylesheet draws them after 2.4s. Dropped on hydration. */
-const PENDING = "animate-cta-section-settle motion-reduce:animate-none";
+const subscribeHydration = () => () => {}
+/**
+ * Matches the delay of the stylesheet fallback: scripts that arrive later find the horizon drawn
+ * and leave it.
+ */
+const FALLBACK_MS = 2400
+const lateBoot = typeof window !== 'undefined' && performance.now() > FALLBACK_MS
+/**
+ * Server rendered horizons start undrawn; if scripts are late, the stylesheet draws them after
+ * 2.4s. Dropped on hydration.
+ */
+const PENDING = 'animate-cta-section-settle motion-reduce:animate-none'
 
 /**
- * The horizon variant's backdrop: a soft accent glow rising from the foot of the band, an arc across it that draws itself
- * the first time it scrolls into view, and a small dot that rises above the arc once it is drawn. Decorative only.
+ * The horizon variant's backdrop: a soft accent glow rising from the foot of the band, an arc
+ * across it that draws itself the first time it scrolls into view, and a small dot that rises above
+ * the arc once it is drawn. Decorative only.
  */
 function HorizonArt({ reduced }: { reduced: boolean }) {
-  const ref = useRef<SVGSVGElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const ref = useRef<SVGSVGElement>(null)
+  const inView = useInView(ref, { once: true, amount: 0.4 })
   const hydrated = useSyncExternalStore(
     subscribeHydration,
     () => true,
     () => false,
-  );
-  const [serverRendered] = useState(!hydrated);
-  const instant = hydrated && (reduced || (serverRendered && lateBoot));
-  const shown = instant || inView;
+  )
+  const [serverRendered] = useState(!hydrated)
+  const instant = hydrated && (reduced || (serverRendered && lateBoot))
+  const shown = instant || inView
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-72 @max-[560px]/cta:h-48">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-72 @max-[560px]/cta:h-48"
+    >
       <div className="absolute inset-0 bg-[radial-gradient(60%_100%_at_50%_100%,color-mix(in_oklab,var(--accent)_22%,transparent),transparent)]" />
       <svg
         ref={ref}
@@ -262,7 +306,10 @@ function HorizonArt({ reduced }: { reduced: boolean }) {
           pathLength={1}
           strokeDasharray="1 2"
           vectorEffect="non-scaling-stroke"
-          className={cn("stroke-accent [stroke-width:2] motion-reduce:[stroke-dashoffset:0]!", !hydrated && PENDING)}
+          className={cn(
+            'stroke-accent [stroke-width:2] motion-reduce:[stroke-dashoffset:0]!',
+            !hydrated && PENDING,
+          )}
           initial={false}
           animate={{ strokeDashoffset: shown ? 0 : 1 }}
           transition={instant ? { duration: 0 } : { duration: 1.4, delay: 0.1, ease: enter }}
@@ -271,36 +318,46 @@ function HorizonArt({ reduced }: { reduced: boolean }) {
           cx={600}
           cy={172}
           r={5}
-          className={cn("fill-ink motion-reduce:transform-none! motion-reduce:opacity-100!", !hydrated && PENDING)}
+          className={cn(
+            'fill-ink motion-reduce:transform-none! motion-reduce:opacity-100!',
+            !hydrated && PENDING,
+          )}
           initial={false}
           animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
           transition={instant ? { duration: 0 } : { duration: 0.9, delay: 1, ease: enter }}
         />
       </svg>
     </div>
-  );
+  )
 }
 
 function Faces({ faces }: { faces: string[] }) {
-  if (!faces.length) return null;
+  if (!faces.length) return null
   return (
     <span className="flex pl-1.5" aria-hidden="true">
       {faces.slice(0, 4).map((src) => (
         // oxlint-disable-next-line nextjs/no-img-element -- avatar URLs come from the consumer and may be on any origin, which next/image would reject
-        <img key={src} className={cn(faceImage, "size-[26px]")} src={src} alt="" width={26} height={26} />
+        <img
+          key={src}
+          className={cn(faceImage, 'size-[26px]')}
+          src={src}
+          alt=""
+          width={26}
+          height={26}
+        />
       ))}
     </span>
-  );
+  )
 }
 
 /**
- * A call to action in four shapes: a centered closing section, a split layout beside a setup card that completes
- * itself in view, a compact banner that closes its gap when dismissed, and a closing band that stays dark in both themes
- * over a horizon arc that draws itself in view.
+ * A call to action in four shapes: a centered closing section, a split layout beside a setup card
+ * that completes itself in view, a compact banner that closes its gap when dismissed, and a closing
+ * band that stays dark in both themes over a horizon arc that draws itself in view.
  */
 export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaSection(
   {
-    variant = "centered",
+    variant = 'centered',
     eyebrow,
     title: titleProp,
     description: descriptionProp,
@@ -315,18 +372,20 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
   },
   ref,
 ) {
-  const id = useId();
-  const reduced = !!useReducedMotion();
-  const [open, setOpen] = useState(true);
-  const copy = ctaCopy[variant];
-  const heading = titleProp ?? copy.title;
-  const text = descriptionProp ?? copy.description;
-  const primary = primaryAction ?? copy.primary;
+  const id = useId()
+  const reduced = !!useReducedMotion()
+  const [open, setOpen] = useState(true)
+  const copy = ctaCopy[variant]
+  const heading = titleProp ?? copy.title
+  const text = descriptionProp ?? copy.description
+  const primary = primaryAction ?? copy.primary
   const secondary =
-    secondaryAction === null ? null : (secondaryAction ?? ("secondary" in copy ? copy.secondary : undefined));
-  const classes = cn("@container/cta bg-page font-body tracking-body text-ink", className);
+    secondaryAction === null
+      ? null
+      : (secondaryAction ?? ('secondary' in copy ? copy.secondary : undefined))
+  const classes = cn('@container/cta bg-page font-body tracking-body text-ink', className)
 
-  if (variant === "banner") {
+  if (variant === 'banner') {
     return (
       <section ref={ref} className={classes} data-variant="banner" aria-labelledby={`${id}-title`}>
         <AnimatePresence initial={false} onExitComplete={onDismiss}>
@@ -374,16 +433,16 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
           )}
         </AnimatePresence>
       </section>
-    );
+    )
   }
 
-  if (variant === "horizon") {
-    const label = eyebrow ?? ctaCopy.horizon.eyebrow;
+  if (variant === 'horizon') {
+    const label = eyebrow ?? ctaCopy.horizon.eyebrow
     return (
       <section
         ref={ref}
         data-theme="dark"
-        className={cn(classes, "relative overflow-hidden")}
+        className={cn(classes, 'relative overflow-hidden')}
         data-variant="horizon"
         aria-labelledby={`${id}-title`}
       >
@@ -391,22 +450,22 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
         <div className="relative mx-auto max-w-[1120px] px-8 pt-28 pb-44 @max-[560px]/cta:px-4 @max-[560px]/cta:pt-16 @max-[560px]/cta:pb-32">
           <div className="grid max-w-[40rem] justify-items-start gap-4">
             {label && <p className="m-0 text-sm leading-body text-ink-2">{label}</p>}
-            <h2 id={`${id}-title`} className={cn(title, "max-w-[18ch]")}>
+            <h2 id={`${id}-title`} className={cn(title, 'max-w-[18ch]')}>
               {heading}
             </h2>
-            <p className={cn(description, "max-w-[34rem]")}>{text}</p>
-            <div className={cn(actions, "mt-4")}>
+            <p className={cn(description, 'max-w-[34rem]')}>{text}</p>
+            <div className={cn(actions, 'mt-4')}>
               <Action action={primary} variant="primary" arrow />
               {secondary && <Action action={secondary} variant="secondary" />}
             </div>
           </div>
         </div>
       </section>
-    );
+    )
   }
 
-  if (variant === "split") {
-    const list = points ?? ctaCopy.split.points;
+  if (variant === 'split') {
+    const list = points ?? ctaCopy.split.points
     return (
       <section ref={ref} className={classes} data-variant="split" aria-labelledby={`${id}-title`}>
         <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-16 px-8 py-24 @max-[860px]/cta:grid-cols-[minmax(0,1fr)] @max-[860px]/cta:gap-10 @max-[860px]/cta:py-16 @max-[560px]/cta:px-4 @max-[560px]/cta:py-12">
@@ -419,13 +478,18 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
               <ul className="mt-2 mb-0 grid list-none gap-2 p-0">
                 {list.map((point) => (
                   <li key={point} className="flex items-center gap-3 text-sm/[inherit] text-ink-2">
-                    <Check className="flex-none text-green" size={16} strokeWidth={2} aria-hidden="true" />
+                    <Check
+                      className="flex-none text-green"
+                      size={16}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
                     {point}
                   </li>
                 ))}
               </ul>
             )}
-            <div className={cn(actions, "mt-4")}>
+            <div className={cn(actions, 'mt-4')}>
               <Action action={primary} variant="primary" arrow />
               {secondary && <Action action={secondary} variant="secondary" />}
             </div>
@@ -441,19 +505,19 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
           </motion.div>
         </div>
       </section>
-    );
+    )
   }
 
-  const small = note ?? ctaCopy.centered.note;
+  const small = note ?? ctaCopy.centered.note
   return (
     <section ref={ref} className={classes} data-variant="centered" aria-labelledby={`${id}-title`}>
       <div className="mx-auto max-w-[1120px] px-8 py-16 @max-[560px]/cta:px-4 @max-[560px]/cta:py-10">
         <div className="grid justify-items-center gap-4 rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_45%,var(--surface))] px-8 py-24 text-center @max-[560px]/cta:rounded-[28px] @max-[560px]/cta:px-5 @max-[560px]/cta:py-16">
-          <h2 id={`${id}-title`} className={cn(title, "max-w-[18ch]")}>
+          <h2 id={`${id}-title`} className={cn(title, 'max-w-[18ch]')}>
             {heading}
           </h2>
-          <p className={cn(description, "max-w-[34rem]")}>{text}</p>
-          <div className={cn(actions, "mt-4 justify-center")}>
+          <p className={cn(description, 'max-w-[34rem]')}>{text}</p>
+          <div className={cn(actions, 'mt-4 justify-center')}>
             <Action action={primary} variant="primary" arrow />
             {secondary && <Action action={secondary} variant="secondary" />}
           </div>
@@ -466,59 +530,62 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
         </div>
       </div>
     </section>
-  );
-});
+  )
+})
 
-CtaSection.displayName = "CtaSection";
+CtaSection.displayName = 'CtaSection'
 
 const variantOptions = [
-  { value: "centered", label: "Centered" },
-  { value: "split", label: "Split" },
-  { value: "banner", label: "Banner" },
-  { value: "horizon", label: "Horizon" },
-];
+  { value: 'centered', label: 'Centered' },
+  { value: 'split', label: 'Split' },
+  { value: 'banner', label: 'Banner' },
+  { value: 'horizon', label: 'Horizon' },
+]
 
-/** Springs the frame to its content's height after a discrete change (a new layout, a dismissed banner), so the preview never snaps.
- *  Other resizes, such as the banner's own collapse or a parent reflow, follow at once so nothing lags. */
+/**
+ * Springs the frame to its content's height after a discrete change (a new layout, a dismissed
+ * banner), so the preview never snaps. Other resizes, such as the banner's own collapse or a parent
+ * reflow, follow at once so nothing lags.
+ */
 function useFrameHeight(key: string, reduced: boolean) {
-  const content = useRef<HTMLDivElement>(null);
-  const height = useMotionValue<number | "auto">("auto");
+  const content = useRef<HTMLDivElement>(null)
+  const height = useMotionValue<number | 'auto'>('auto')
   const lastKey = useRef(key),
-    armedUntil = useRef(0);
+    armedUntil = useRef(0)
   useLayoutEffect(() => {
-    if (lastKey.current === key) return;
-    lastKey.current = key;
-    armedUntil.current = performance.now() + 700;
-  }, [key]);
+    if (lastKey.current === key) return
+    lastKey.current = key
+    armedUntil.current = performance.now() + 700
+  }, [key])
   useEffect(() => {
-    const node = content.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let measured = false;
+    const node = content.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    let measured = false
     const observer = new ResizeObserver(() => {
-      const next = node.offsetHeight;
+      const next = node.offsetHeight
       if (!measured || reduced || performance.now() > armedUntil.current) {
-        measured = next > 0;
-        height.jump(next || "auto");
-        return;
+        measured = next > 0
+        height.jump(next || 'auto')
+        return
       }
-      animate(height, next, motionTokens.spring.smooth);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [height, reduced]);
-  return { content, height };
+      animate(height, next, motionTokens.spring.smooth)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [height, reduced])
+  return { content, height }
 }
 
 /** Preview: all four shapes. Buttons confirm in place; nothing is sent. */
 export function CtaSectionBlock() {
-  const reduced = !!useReducedMotion();
-  const [variant, setVariant] = useState<CtaVariant>("centered");
-  const [dismissed, setDismissed] = useState(false);
-  const showRestore = variant === "banner" && dismissed;
-  const view = showRestore ? "restore" : variant;
-  const { content, height } = useFrameHeight(view, reduced);
+  const reduced = !!useReducedMotion()
+  const [variant, setVariant] = useState<CtaVariant>('centered')
+  const [dismissed, setDismissed] = useState(false)
+  const showRestore = variant === 'banner' && dismissed
+  const view = showRestore ? 'restore' : variant
+  const { content, height } = useFrameHeight(view, reduced)
   // The first layout appears as is; later layouts fade in while the frame springs to their height.
-  const [changed, setChanged] = useState(false);
+  const [changed, setChanged] = useState(false)
   return (
     <div className="grid w-full justify-items-center gap-4">
       <SegmentedControl
@@ -526,12 +593,15 @@ export function CtaSectionBlock() {
         options={variantOptions}
         value={variant}
         onValueChange={(next) => {
-          setChanged(true);
-          setVariant(next as CtaVariant);
-          setDismissed(false);
+          setChanged(true)
+          setVariant(next as CtaVariant)
+          setDismissed(false)
         }}
       />
-      <motion.div className="w-full overflow-hidden rounded-[20px] border border-line bg-page" style={{ height }}>
+      <motion.div
+        className="w-full overflow-hidden rounded-[20px] border border-line bg-page"
+        style={{ height }}
+      >
         <div ref={content}>
           <motion.div
             key={view}
@@ -549,10 +619,10 @@ export function CtaSectionBlock() {
               <CtaSection
                 variant={variant}
                 onDismiss={
-                  variant === "banner"
+                  variant === 'banner'
                     ? () => {
-                        setChanged(true);
-                        setDismissed(true);
+                        setChanged(true)
+                        setDismissed(true)
                       }
                     : undefined
                 }
@@ -562,7 +632,7 @@ export function CtaSectionBlock() {
         </div>
       </motion.div>
     </div>
-  );
+  )
 }
 
-export default CtaSectionBlock;
+export default CtaSectionBlock

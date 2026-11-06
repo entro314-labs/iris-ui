@@ -1,56 +1,71 @@
-"use client";
+'use client'
 
-import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ComponentPropsWithoutRef, RefObject } from "react";
-import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from "lucide-react";
-import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from "motion/react";
-import type { AnimationPlaybackControls, Variants } from "motion/react";
-import { motionTokens } from "@/lib/motion-tokens";
-import { cn, focusFromPointer } from "@/lib/utils";
+import * as TabsPrimitive from '@radix-ui/react-tabs'
+import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from 'lucide-react'
+import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from 'motion/react'
+import type { AnimationPlaybackControls, Variants } from 'motion/react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import type { ComponentPropsWithoutRef, RefObject } from 'react'
 
-type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>;
-/** `direction` is +1 when the new tab sits after the old one; `panelHeightRef` holds the visible panel height so the next panel can morph from it; `leavingRectRef` pins the outgoing panel where it was on screen. */
+import { motionTokens } from '@/lib/motion-tokens'
+import { cn, focusFromPointer } from '@/lib/utils'
+
+type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
+/**
+ * `direction` is +1 when the new tab sits after the old one; `panelHeightRef` holds the visible
+ * panel height so the next panel can morph from it; `leavingRectRef` pins the outgoing panel where
+ * it was on screen.
+ */
 const TabsContext = createContext<{
-  active: string;
-  layoutId: string;
-  direction: number;
-  panelHeightRef: RefObject<number | null>;
-  leavingRectRef: RefObject<DOMRect | null>;
+  active: string
+  layoutId: string
+  direction: number
+  panelHeightRef: RefObject<number | null>
+  leavingRectRef: RefObject<DOMRect | null>
 }>({
-  active: "",
-  layoutId: "tabs",
+  active: '',
+  layoutId: 'tabs',
   direction: 1,
   panelHeightRef: { current: null },
   leavingRectRef: { current: null },
-});
+})
 
 export function Tabs({ value, defaultValue, onValueChange, className, ...props }: RootProps) {
-  const [internal, setInternal] = useState(defaultValue ?? "");
-  const [direction, setDirection] = useState(1);
-  const active = value ?? internal;
-  const layoutId = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const panelHeightRef = useRef<number | null>(null);
-  const leavingRectRef = useRef<DOMRect | null>(null);
+  const [internal, setInternal] = useState(defaultValue ?? '')
+  const [direction, setDirection] = useState(1)
+  const active = value ?? internal
+  const layoutId = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const panelHeightRef = useRef<number | null>(null)
+  const leavingRectRef = useRef<DOMRect | null>(null)
   function handleChange(next: string) {
-    const frame = root.current;
+    const frame = root.current
     leavingRectRef.current =
-      frame?.querySelector(':scope > [role="tabpanel"][data-state="active"]')?.getBoundingClientRect() ?? null;
+      frame
+        ?.querySelector(':scope > [role="tabpanel"][data-state="active"]')
+        ?.getBoundingClientRect() ?? null
     // Tabs inside one of this set's own panels belong to a nested set, so they stay out of the order.
     const order = frame
       ? Array.from(frame.querySelectorAll<HTMLElement>('[role="tab"][data-value]'))
           .filter((tab) => {
-            const panel = tab.closest('[role="tabpanel"]');
-            return !panel || !frame.contains(panel);
+            const panel = tab.closest('[role="tabpanel"]')
+            return !panel || !frame.contains(panel)
           })
           .map((tab) => tab.dataset.value)
-      : [];
+      : []
     const from = order.indexOf(active),
-      to = order.indexOf(next);
-    if (from >= 0 && to >= 0 && from !== to) setDirection(to > from ? 1 : -1);
-    if (value === undefined) setInternal(next);
-    onValueChange?.(next);
+      to = order.indexOf(next)
+    if (from !== -1 && to !== -1 && from !== to) setDirection(to > from ? 1 : -1)
+    if (value === undefined) setInternal(next)
+    onValueChange?.(next)
   }
   // Positioned so an outgoing panel pops out exactly where it was while the next one takes its place.
   return (
@@ -59,88 +74,94 @@ export function Tabs({ value, defaultValue, onValueChange, className, ...props }
         <TabsPrimitive.Root
           {...props}
           ref={root}
-          className={cn("relative", className)}
+          className={cn('relative', className)}
           value={active}
           onValueChange={handleChange}
         />
       </LayoutGroup>
     </TabsContext.Provider>
-  );
+  )
 }
 
 const scrollButton =
-  "absolute inset-y-0 z-2 grid w-[33px] place-items-center border-0 bg-hover text-ink focus-visible:[--focus-outline-offset:-3px] disabled:pointer-events-none disabled:opacity-0";
+  'absolute inset-y-0 z-2 grid w-[33px] place-items-center border-0 bg-hover text-ink focus-visible:[--focus-outline-offset:-3px] disabled:pointer-events-none disabled:opacity-0'
 
-export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  const { active } = useContext(TabsContext);
-  const reduced = useReducedMotion();
-  const shell = useRef<HTMLDivElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ overflow: false, left: false, right: false });
+export function TabsList({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
+  const { active } = useContext(TabsContext)
+  const reduced = useReducedMotion()
+  const shell = useRef<HTMLDivElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ overflow: false, left: false, right: false })
   const update = useCallback(() => {
-    const frame = shell.current;
-    const scroll = viewport.current;
-    if (!frame || !scroll) return;
-    const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
+    const frame = shell.current
+    const scroll = viewport.current
+    if (!frame || !scroll) return
+    const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth)
     const next = {
       overflow: scroll.scrollWidth > frame.clientWidth + 1,
       left: scroll.scrollLeft > 1,
       right: scroll.scrollLeft < max - 1,
-    };
+    }
     setEdges((previous) =>
-      previous.overflow === next.overflow && previous.left === next.left && previous.right === next.right
+      previous.overflow === next.overflow &&
+      previous.left === next.left &&
+      previous.right === next.right
         ? previous
         : next,
-    );
-  }, []);
+    )
+  }, [])
   const reveal = useCallback(
     (tab: HTMLElement | null) => {
-      const scroll = viewport.current;
-      if (!scroll || !tab) return;
-      const frame = scroll.getBoundingClientRect();
-      const item = tab.getBoundingClientRect();
-      const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
-      const left = frame.left + (scroll.scrollLeft > 1 ? 34 : 0);
-      const right = frame.right - (scroll.scrollLeft < max - 1 ? 34 : 0);
-      const delta = item.left < left ? item.left - left : item.right > right ? item.right - right : 0;
-      if (delta) scroll.scrollBy({ left: delta, behavior: reduced ? "instant" : "smooth" });
+      const scroll = viewport.current
+      if (!scroll || !tab) return
+      const frame = scroll.getBoundingClientRect()
+      const item = tab.getBoundingClientRect()
+      const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth)
+      const left = frame.left + (scroll.scrollLeft > 1 ? 34 : 0)
+      const right = frame.right - (scroll.scrollLeft < max - 1 ? 34 : 0)
+      const delta =
+        item.left < left ? item.left - left : item.right > right ? item.right - right : 0
+      if (delta) scroll.scrollBy({ left: delta, behavior: reduced ? 'instant' : 'smooth' })
     },
     [reduced],
-  );
+  )
   useLayoutEffect(() => {
-    const frame = shell.current;
-    const scroll = viewport.current;
-    const content = list.current;
-    if (!frame || !scroll || !content) return;
-    const observer = new ResizeObserver(update);
-    observer.observe(frame);
-    observer.observe(scroll);
-    observer.observe(content);
-    scroll.addEventListener("scroll", update, { passive: true });
-    update();
+    const frame = shell.current
+    const scroll = viewport.current
+    const content = list.current
+    if (!frame || !scroll || !content) return
+    const observer = new ResizeObserver(update)
+    observer.observe(frame)
+    observer.observe(scroll)
+    observer.observe(content)
+    scroll.addEventListener('scroll', update, { passive: true })
+    update()
     return () => {
-      observer.disconnect();
-      scroll.removeEventListener("scroll", update);
-    };
-  }, [update]);
+      observer.disconnect()
+      scroll.removeEventListener('scroll', update)
+    }
+  }, [update])
   useLayoutEffect(() => {
-    reveal(list.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]') ?? null);
-  }, [active, reveal]);
+    reveal(list.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]') ?? null)
+  }, [active, reveal])
   // The viewport fades out under the edge it can still scroll toward.
   const mask =
     edges.left && edges.right
-      ? "[mask-image:linear-gradient(to_right,transparent,black_35px,black_calc(100%_-_35px),transparent)]"
+      ? '[mask-image:linear-gradient(to_right,transparent,black_35px,black_calc(100%_-_35px),transparent)]'
       : edges.left
-        ? "[mask-image:linear-gradient(to_right,transparent,black_35px,black)]"
+        ? '[mask-image:linear-gradient(to_right,transparent,black_35px,black)]'
         : edges.right
-          ? "[mask-image:linear-gradient(to_right,black,black_calc(100%_-_35px),transparent)]"
-          : undefined;
+          ? '[mask-image:linear-gradient(to_right,black,black_calc(100%_-_35px),transparent)]'
+          : undefined
   const scrollTabs = (direction: number) =>
     viewport.current?.scrollBy({
       left: direction * (viewport.current?.clientWidth ?? 0) * 0.75,
-      behavior: reduced ? "instant" : "smooth",
-    });
+      behavior: reduced ? 'instant' : 'smooth',
+    })
   return (
     <div
       ref={shell}
@@ -152,7 +173,7 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
       {edges.overflow && (
         <button
           type="button"
-          className={cn(scrollButton, "left-0 rounded-l-button")}
+          className={cn(scrollButton, 'left-0 rounded-l-button')}
           aria-label="Scroll tabs left"
           disabled={!edges.left}
           onClick={() => scrollTabs(-1)}
@@ -164,24 +185,25 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
         ref={viewport}
         layoutScroll
         className={cn(
-          "min-w-0 overflow-x-auto rounded-[inherit] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          'min-w-0 [scrollbar-width:none] overflow-x-auto rounded-[inherit] [&::-webkit-scrollbar]:hidden',
           mask,
         )}
         onFocusCapture={(event) => {
-          if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "tab") reveal(event.target);
+          if (event.target instanceof HTMLElement && event.target.getAttribute('role') === 'tab')
+            reveal(event.target)
         }}
       >
         {/* The list owns the stacking context so the gliding highlight passes under every label, not over earlier ones. */}
         <TabsPrimitive.List
           {...props}
           ref={list}
-          className={cn("isolate inline-flex w-max items-center gap-1 p-1", className)}
+          className={cn('isolate inline-flex w-max items-center gap-1 p-1', className)}
         />
       </motion.div>
       {edges.overflow && (
         <button
           type="button"
-          className={cn(scrollButton, "right-0 rounded-r-button")}
+          className={cn(scrollButton, 'right-0 rounded-r-button')}
           aria-label="Scroll tabs right"
           disabled={!edges.right}
           onClick={() => scrollTabs(1)}
@@ -190,7 +212,7 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
         </button>
       )}
     </div>
-  );
+  )
 }
 
 export function TabsTrigger({
@@ -200,8 +222,8 @@ export function TabsTrigger({
   onPointerDown,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
-  const { active } = useContext(TabsContext);
-  const reduced = useReducedMotion();
+  const { active } = useContext(TabsContext)
+  const reduced = useReducedMotion()
   // The LayoutGroup in Tabs scopes the highlight to this instance, so it glides between triggers but never flies in from another tab set.
   return (
     <TabsPrimitive.Trigger
@@ -209,11 +231,11 @@ export function TabsTrigger({
       value={value}
       data-value={value}
       onPointerDown={(event) => {
-        onPointerDown?.(event);
-        focusFromPointer(event);
+        onPointerDown?.(event)
+        focusFromPointer(event)
       }}
       className={cn(
-        "relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none",
+        'relative inline-grid min-h-control-sm min-w-[5.5rem] flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none',
         className,
       )}
     >
@@ -228,7 +250,7 @@ export function TabsTrigger({
       )}
       <span className="relative z-1">{children}</span>
     </TabsPrimitive.Trigger>
-  );
+  )
 }
 
 const panelMotion: Variants = {
@@ -246,13 +268,16 @@ const panelMotion: Variants = {
     x: direction * -6,
     transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
   }),
-};
-/** Reduced motion: a short crossfade in place. Keys match panelMotion so server and client render identical styles. */
+}
+/**
+ * Reduced motion: a short crossfade in place. Keys match panelMotion so server and client render
+ * identical styles.
+ */
 const panelFade: Variants = {
   enter: { opacity: 0, x: 0 },
   center: { opacity: 1, x: 0, transition: { duration: motionTokens.duration.instant } },
   exit: { opacity: 0, x: 0, transition: { duration: 0.1 } },
-};
+}
 
 export function TabsContent({
   className,
@@ -261,57 +286,61 @@ export function TabsContent({
   children,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
-  const { active, direction, panelHeightRef, leavingRectRef } = useContext(TabsContext);
-  const reduced = useReducedMotion();
-  const panel = useRef<HTMLDivElement>(null);
-  const selected = active === value;
+  const { active, direction, panelHeightRef, leavingRectRef } = useContext(TabsContext)
+  const reduced = useReducedMotion()
+  const panel = useRef<HTMLDivElement>(null)
+  const selected = active === value
   // An outgoing panel is lifted out of flow by the presence animation (data-motion-pop-id); it drops its margin so it stays in place and ignores stray clicks.
   const classes = cn(
-    "mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[state=inactive]:pointer-events-none",
+    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[state=inactive]:pointer-events-none',
     className,
-  );
+  )
   // The incoming panel starts at the outgoing panel's height and settles at its own, so content below glides instead of jumping.
   useLayoutEffect(() => {
-    const node = panel.current;
-    if (!node || forceMount) return;
+    const node = panel.current
+    if (!node || forceMount) return
     // Outgoing: the tab root may have changed size around it, so pin the panel to where it was while it fades.
     if (!selected) {
-      const before = leavingRectRef.current;
-      const now = node.getBoundingClientRect();
-      if (before) node.style.translate = `${before.left - now.left}px ${before.top - now.top}px`;
-      node.inert = true;
-      return;
+      const before = leavingRectRef.current
+      const now = node.getBoundingClientRect()
+      if (before) node.style.translate = `${before.left - now.left}px ${before.top - now.top}px`
+      node.inert = true
+      return
     }
-    node.style.translate = "";
-    node.inert = false;
-    const from = panelHeightRef.current;
-    const to = node.offsetHeight;
-    let controls: AnimationPlaybackControls | undefined;
+    node.style.translate = ''
+    node.inert = false
+    const from = panelHeightRef.current
+    const to = node.offsetHeight
+    let controls: AnimationPlaybackControls | undefined
     const release = () => {
-      node.style.height = "";
-      node.style.overflow = "";
-    };
-    if (from !== null && Math.abs(from - to) > 1 && !reduced) {
-      if (to > from) node.style.overflow = "clip";
-      controls = animate(node, { height: [from, to] }, { ...motionTokens.spring.smooth, onComplete: release });
+      node.style.height = ''
+      node.style.overflow = ''
     }
-    panelHeightRef.current = controls && from !== null ? from : to;
+    if (from !== null && Math.abs(from - to) > 1 && !reduced) {
+      if (to > from) node.style.overflow = 'clip'
+      controls = animate(
+        node,
+        { height: [from, to] },
+        { ...motionTokens.spring.smooth, onComplete: release },
+      )
+    }
+    panelHeightRef.current = controls && from !== null ? from : to
     const observer = new ResizeObserver(() => {
-      panelHeightRef.current = node.offsetHeight;
-    });
-    observer.observe(node);
+      panelHeightRef.current = node.offsetHeight
+    })
+    observer.observe(node)
     return () => {
-      observer.disconnect();
-      controls?.stop();
-      release();
-    };
-  }, [selected, reduced, forceMount, panelHeightRef, leavingRectRef]);
+      observer.disconnect()
+      controls?.stop()
+      release()
+    }
+  }, [selected, reduced, forceMount, panelHeightRef, leavingRectRef])
   if (forceMount)
     return (
       <TabsPrimitive.Content {...props} value={value} forceMount className={classes}>
         {children}
       </TabsPrimitive.Content>
-    );
+    )
   return (
     <AnimatePresence initial={false} mode="popLayout" custom={direction}>
       {selected && (
@@ -330,5 +359,5 @@ export function TabsContent({
         </TabsPrimitive.Content>
       )}
     </AnimatePresence>
-  );
+  )
 }

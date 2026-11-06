@@ -38,48 +38,48 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
-      var MAX = 280;
+      var MAX = 280
       function Demo() {
         var s = useState(
-            "Write a LinkedIn post about the FairRent API launch. Use only approved brand facts and flag any claim our material cannot back.",
+            'Write a LinkedIn post about the FairRent API launch. Use only approved brand facts and flag any claim our material cannot back.',
           ),
           text = s[0],
-          setText = s[1];
+          setText = s[1]
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Live character count"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Live character count'),
             h(A.Textarea, {
-              label: "Brief",
+              label: 'Brief',
               rows: 4,
               maxLength: MAX,
               value: text,
               onChange: function (ev) {
-                setText(ev.target.value);
+                setText(ev.target.value)
               },
-              description: MAX - text.length + " characters left",
+              description: MAX - text.length + ' characters left',
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Error"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Error'),
             h(A.Textarea, {
-              label: "Changelog entry",
+              label: 'Changelog entry',
               rows: 4,
-              placeholder: "What changed, then what it did before",
-              error: "Add a short summary before publishing",
+              placeholder: 'What changed, then what it did before',
+              error: 'Add a short summary before publishing',
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -42,45 +42,45 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Default monogram, custom colour, custom glyph"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Default monogram, custom colour, custom glyph'),
             h(
-              "div",
-              { className: "ax-row" },
-              h(A.EntityChip, { name: "Il Mercato Quotidiano" }),
-              h(A.EntityChip, { name: "Wirtschaftsbrief", color: "var(--accent)" }),
-              h(A.EntityChip, { name: "Myrto Lekka", color: "var(--green)", monogram: "ML" }),
-              h(A.EntityChip, { name: "Campaign 14", color: "var(--ink-3)", monogram: "#" }),
+              'div',
+              { className: 'ax-row' },
+              h(A.EntityChip, { name: 'Il Mercato Quotidiano' }),
+              h(A.EntityChip, { name: 'Wirtschaftsbrief', color: 'var(--accent)' }),
+              h(A.EntityChip, { name: 'Myrto Lekka', color: 'var(--green)', monogram: 'ML' }),
+              h(A.EntityChip, { name: 'Campaign 14', color: 'var(--ink-3)', monogram: '#' }),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Inline in an agent summary"),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Inline in an agent summary'),
             h(
-              "p",
-              { className: "ax-prose" },
-              "Three outlets have not opened the release yet. ",
-              h(A.EntityChip, { name: "Il Mercato Quotidiano" }),
-              " and ",
-              h(A.EntityChip, { name: "Wirtschaftsbrief", color: "var(--accent)" }),
-              " were sent in wave 1 at 08:00; ",
-              h(A.EntityChip, { name: "Agora Business Review", color: "var(--red)" }),
-              " bounced twice and owner ",
-              h(A.EntityChip, { name: "Myrto Lekka", color: "var(--green)", monogram: "ML" }),
-              " has been notified.",
+              'p',
+              { className: 'ax-prose' },
+              'Three outlets have not opened the release yet. ',
+              h(A.EntityChip, { name: 'Il Mercato Quotidiano' }),
+              ' and ',
+              h(A.EntityChip, { name: 'Wirtschaftsbrief', color: 'var(--accent)' }),
+              ' were sent in wave 1 at 08:00; ',
+              h(A.EntityChip, { name: 'Agora Business Review', color: 'var(--red)' }),
+              ' bounced twice and owner ',
+              h(A.EntityChip, { name: 'Myrto Lekka', color: 'var(--green)', monogram: 'ML' }),
+              ' has been notified.',
             ),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

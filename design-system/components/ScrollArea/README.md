@@ -11,11 +11,11 @@ A native scroll container with thin overlay scrollbars and edge fades that appea
 ## Usage
 
 ```js
-const { ScrollArea } = window.Iris;
+const { ScrollArea } = window.Iris
 
-h(ScrollArea, { maxHeight: 240, label: "Project log" }, rows);
+h(ScrollArea, { maxHeight: 240, label: 'Project log' }, rows)
 
-h(ScrollArea, { orientation: "horizontal", snap: "x mandatory", label: "Collections" }, chips);
+h(ScrollArea, { orientation: 'horizontal', snap: 'x mandatory', label: 'Collections' }, chips)
 ```
 
 ## Props

@@ -37,55 +37,55 @@
     <script>
       var A = window.Iris,
         h = React.createElement,
-        useState = React.useState;
+        useState = React.useState
       function ic(ds, s) {
-        s = s || 16;
+        s = s || 16
         return h(
-          "svg",
+          'svg',
           {
             width: s,
             height: s,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
           },
           ds.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var BELL = ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"];
+      var BELL = ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0']
       var INBOX = [
-        "M22 12h-6l-2 3h-4l-2-3H2",
-        "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
-      ];
+        'M22 12h-6l-2 3h-4l-2-3H2',
+        'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+      ]
 
       function Demo() {
-        var n = useState(3);
+        var n = useState(3)
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Count on an icon button (press to add)"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Count on an icon button (press to add)'),
             h(
-              "div",
-              { className: "ax-row" },
+              'div',
+              { className: 'ax-row' },
               h(
                 A.Indicator,
-                { count: n[0], label: n[0] + " unread notifications" },
+                { count: n[0], label: n[0] + ' unread notifications' },
                 h(
                   A.Button,
                   {
-                    variant: "secondary",
-                    "aria-label": "Notifications",
+                    variant: 'secondary',
+                    'aria-label': 'Notifications',
                     onClick: function () {
-                      n[1](n[0] + 1);
+                      n[1](n[0] + 1)
                     },
                   },
                   ic(BELL),
@@ -93,39 +93,45 @@
               ),
               h(
                 A.Indicator,
-                { count: 128, tone: "accent", label: "128 new viewings" },
-                h(A.Button, { variant: "secondary", "aria-label": "Viewings" }, ic(INBOX)),
+                { count: 128, tone: 'accent', label: '128 new viewings' },
+                h(A.Button, { variant: 'secondary', 'aria-label': 'Viewings' }, ic(INBOX)),
               ),
             ),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "On round avatars"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'On round avatars'),
             h(
-              "div",
-              { className: "ax-row" },
+              'div',
+              { className: 'ax-row' },
               h(
                 A.Indicator,
-                { count: 2, shape: "circle", label: "2 new matches" },
-                h(A.Avatar, { name: "Dafni Rokka", size: "lg" }),
+                { count: 2, shape: 'circle', label: '2 new matches' },
+                h(A.Avatar, { name: 'Dafni Rokka', size: 'lg' }),
               ),
               h(
                 A.Indicator,
-                { shape: "circle", tone: "success", pulse: true, placement: "bottom-end", label: "Live now" },
-                h(A.Avatar, { name: "Thanos Galanis", size: "lg" }),
+                {
+                  shape: 'circle',
+                  tone: 'success',
+                  pulse: true,
+                  placement: 'bottom-end',
+                  label: 'Live now',
+                },
+                h(A.Avatar, { name: 'Thanos Galanis', size: 'lg' }),
               ),
               h(
                 A.Indicator,
-                { shape: "circle", tone: "neutral", placement: "top-start" },
-                h(A.Avatar, { name: "Clara Weiss", size: "lg" }),
+                { shape: 'circle', tone: 'neutral', placement: 'top-start' },
+                h(A.Avatar, { name: 'Clara Weiss', size: 'lg' }),
               ),
             ),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

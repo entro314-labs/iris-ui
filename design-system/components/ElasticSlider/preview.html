@@ -38,95 +38,95 @@
         h = React.createElement,
         useState = React.useState,
         useEffect = React.useEffect,
-        useRef = React.useRef;
+        useRef = React.useRef
 
       function icon(paths) {
         return h(
-          "svg",
+          'svg',
           {
             width: 16,
             height: 16,
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
             strokeWidth: 1.75,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": true,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': true,
           },
           paths.map(function (d, i) {
-            return h("path", { key: i, d: d });
+            return h('path', { key: i, d: d })
           }),
-        );
+        )
       }
-      var flag = ["M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", "M4 22v-7"];
+      var flag = ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7']
       var badge = [
-        "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z",
-        "m9 12 2 2 4-4",
-      ];
-      var levels = ["Rest", "Low", "Steady", "Active", "Peak"];
+        'M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z',
+        'm9 12 2 2 4-4',
+      ]
+      var levels = ['Rest', 'Low', 'Steady', 'Active', 'Peak']
       function Demo() {
         var v = useState(70),
-          c = useState(50);
+          c = useState(50)
         return h(
-          "div",
-          { className: "ax-grid" },
+          'div',
+          { className: 'ax-grid' },
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Icons and a detent"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Icons and a detent'),
             h(A.ElasticSlider, {
-              label: "Minimum voice score",
+              label: 'Minimum voice score',
               value: v[0],
               onValueChange: v[1],
               format: function (x) {
-                return x + "/100";
+                return x + '/100'
               },
-              marks: [0, { value: 70, label: "70" }, 100],
+              marks: [0, { value: 70, label: '70' }, 100],
               startIcon: icon(flag),
               endIcon: icon(badge),
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Labelled detents"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Labelled detents'),
             h(A.ElasticSlider, {
-              label: "Energy level",
+              label: 'Energy level',
               value: c[0],
               onValueChange: c[1],
               step: 25,
               format: function (x) {
-                return levels[x / 25] + " · " + x;
+                return levels[x / 25] + ' · ' + x
               },
               marks: [
-                { value: 0, label: "Rest" },
-                { value: 25, label: "Low" },
-                { value: 50, label: "Steady" },
-                { value: 75, label: "Active" },
-                { value: 100, label: "Peak" },
+                { value: 0, label: 'Rest' },
+                { value: 25, label: 'Low' },
+                { value: 50, label: 'Steady' },
+                { value: 75, label: 'Active' },
+                { value: 100, label: 'Peak' },
               ],
             }),
           ),
           h(
-            "div",
-            { className: "ax-cell" },
-            h("span", { className: "ax-label" }, "Disabled"),
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
             h(A.ElasticSlider, {
-              label: "Pause when idle after",
+              label: 'Pause when idle after',
               min: 1,
               max: 30,
               defaultValue: 5,
               disabled: true,
               format: function (x) {
-                return x + " min";
+                return x + ' min'
               },
             }),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

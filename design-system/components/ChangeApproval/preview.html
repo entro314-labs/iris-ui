@@ -37,44 +37,50 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-col" },
-            h("span", { className: "ax-label" }, "Waiting for an answer"),
-            h(A.ChangeApproval, { key: "ask" }),
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Waiting for an answer'),
+            h(A.ChangeApproval, { key: 'ask' }),
           ),
           h(
-            "div",
-            { className: "ax-side" },
-            h("span", { className: "ax-label" }, "Properties only · approved"),
+            'div',
+            { className: 'ax-side' },
+            h('span', { className: 'ax-label' }, 'Properties only · approved'),
             h(A.ChangeApproval, {
-              title: "Accept Seat-based pricing",
-              actor: "docs-bot@agent",
-              path: "decisions/seat-based-pricing.md",
-              before: "",
-              after: "",
-              properties: [{ key: "status", from: "proposed", to: "accepted" }],
-              status: "approved",
+              title: 'Accept Seat-based pricing',
+              actor: 'docs-bot@agent',
+              path: 'decisions/seat-based-pricing.md',
+              before: '',
+              after: '',
+              properties: [{ key: 'status', from: 'proposed', to: 'accepted' }],
+              status: 'approved',
             }),
-            h("span", { className: "ax-label", style: { marginTop: 16 } }, "The file changed underneath"),
+            h(
+              'span',
+              { className: 'ax-label', style: { marginTop: 16 } },
+              'The file changed underneath',
+            ),
             h(A.ChangeApproval, {
-              title: "Update Weekly sync",
-              actor: "claude-code@agent",
-              path: "meetings/weekly-sync.md",
-              before: "",
-              after: "",
-              properties: [{ key: "attendees", from: "katerina, stelios", to: "katerina, stelios, nefeli" }],
-              status: "stale",
+              title: 'Update Weekly sync',
+              actor: 'claude-code@agent',
+              path: 'meetings/weekly-sync.md',
+              before: '',
+              after: '',
+              properties: [
+                { key: 'attendees', from: 'katerina, stelios', to: 'katerina, stelios, nefeli' },
+              ],
+              status: 'stale',
             }),
           ),
-        );
+        )
       }
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

@@ -48,71 +48,71 @@
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement;
+        h = React.createElement
 
       var ladder = [
-        ["display-2", "Home happens here"],
-        ["display-4", "Find a room in Athens"],
-        ["title", "Bright double room in Pangrati"],
-        ["heading", "Viewing on Thursday"],
-        ["body-lg", "A quiet room on the second floor, five minutes from the metro."],
-        ["body", "Rent includes water and heating. Deposit is one month."],
-        ["label", "Monthly rent"],
-        ["small", "Listed 22 Oct 2026 by Thanos Galanis"],
-        ["caption", "FairRent B+"],
-        ["code", "listing_id: lst_4f2a9c"],
-      ];
+        ['display-2', 'Home happens here'],
+        ['display-4', 'Find a room in Athens'],
+        ['title', 'Bright double room in Pangrati'],
+        ['heading', 'Viewing on Thursday'],
+        ['body-lg', 'A quiet room on the second floor, five minutes from the metro.'],
+        ['body', 'Rent includes water and heating. Deposit is one month.'],
+        ['label', 'Monthly rent'],
+        ['small', 'Listed 22 Oct 2026 by Thanos Galanis'],
+        ['caption', 'FairRent B+'],
+        ['code', 'listing_id: lst_4f2a9c'],
+      ]
 
       function Demo() {
         return h(
           React.Fragment,
           null,
           h(
-            "div",
-            { className: "ax-ladder" },
+            'div',
+            { className: 'ax-ladder' },
             ladder.map(function (row) {
               return [
-                h("span", { key: row[0] + "-r", className: "ax-role" }, row[0]),
-                h(A.Text, { key: row[0], variant: row[0], as: "div" }, row[1]),
-              ];
+                h('span', { key: row[0] + '-r', className: 'ax-role' }, row[0]),
+                h(A.Text, { key: row[0], variant: row[0], as: 'div' }, row[1]),
+              ]
             }),
           ),
           h(
-            "div",
-            { className: "ax-col" },
-            h("div", { className: "ax-label" }, "Tones"),
-            h(A.Text, { variant: "label" }, "€420/month"),
-            h(A.Text, { variant: "label", tone: "muted" }, "14 m² · second floor"),
-            h(A.Text, { variant: "label", tone: "subtle" }, "Updated 2 hours ago"),
-            h(A.Text, { variant: "label", tone: "success" }, "Verified listing"),
-            h(A.Text, { variant: "label", tone: "danger" }, "Viewing cancelled"),
-            h("div", { className: "ax-label" }, "maxLines: 2"),
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Tones'),
+            h(A.Text, { variant: 'label' }, '€420/month'),
+            h(A.Text, { variant: 'label', tone: 'muted' }, '14 m² · second floor'),
+            h(A.Text, { variant: 'label', tone: 'subtle' }, 'Updated 2 hours ago'),
+            h(A.Text, { variant: 'label', tone: 'success' }, 'Verified listing'),
+            h(A.Text, { variant: 'label', tone: 'danger' }, 'Viewing cancelled'),
+            h('div', { className: 'ax-label' }, 'maxLines: 2'),
             h(
-              "div",
-              { className: "ax-box" },
+              'div',
+              { className: 'ax-box' },
               h(
                 A.Text,
-                { maxLines: 2, tone: "muted" },
-                "Shared flat with two students from Aristotle University. The kitchen and balcony are shared, the room has its own desk and a wardrobe.",
+                { maxLines: 2, tone: 'muted' },
+                'Shared flat with two students from Aristotle University. The kitchen and balcony are shared, the room has its own desk and a wardrobe.',
               ),
             ),
-            h("div", { className: "ax-label" }, "maxLines: 1, on a label"),
+            h('div', { className: 'ax-label' }, 'maxLines: 1, on a label'),
             h(
-              "div",
-              { className: "ax-box" },
+              'div',
+              { className: 'ax-box' },
               h(
                 A.Text,
-                { variant: "label", maxLines: 1 },
-                "Room in a 3-bed flat near Aristotle University, Thessaloniki",
+                { variant: 'label', maxLines: 1 },
+                'Room in a 3-bed flat near Aristotle University, Thessaloniki',
               ),
             ),
-            h("div", { className: "ax-label" }, "Tabular figures"),
-            h(A.Text, { variant: "title", numeric: true, as: "div" }, "15,775 users"),
+            h('div', { className: 'ax-label' }, 'Tabular figures'),
+            h(A.Text, { variant: 'title', numeric: true, as: 'div' }, '15,775 users'),
           ),
-        );
+        )
       }
 
-      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>
   </body>
 </html>

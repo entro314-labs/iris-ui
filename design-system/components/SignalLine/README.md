@@ -11,24 +11,24 @@ A decorative waveform, a calm line with a few spikes and a faded area beneath, t
 ## Usage
 
 ```js
-const { SignalLine } = window.Iris;
+const { SignalLine } = window.Iris
 
 // Behind a heading: size the box, the line fills it.
-h("div", { style: { position: "absolute", inset: "auto 0 0 0", height: 110 } }, h(SignalLine));
+h('div', { style: { position: 'absolute', inset: 'auto 0 0 0', height: 110 } }, h(SignalLine))
 
 // As a separator
 h(
-  "div",
+  'div',
   { style: { height: 24 } },
   h(SignalLine, {
-    tone: "neutral",
+    tone: 'neutral',
     strokeWidth: 1.5,
     spikes: [
       { x: 0.3, height: 0.5 },
       { x: 0.62, height: 0.8 },
     ],
   }),
-);
+)
 ```
 
 ## Props

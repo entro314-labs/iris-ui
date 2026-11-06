@@ -11,30 +11,30 @@ A list whose rows reveal actions with a horizontal swipe — a long swipe commit
 ## Usage
 
 ```jsx
-const { SwipeActions, SwipeActionsRow } = window.Iris;
+const { SwipeActions, SwipeActionsRow } = window.Iris
 
-<SwipeActions label="Inbox">
+;<SwipeActions label="Inbox">
   {messages.map((message) => (
     <SwipeActionsRow
       key={message.id}
       label={message.subject}
       leading={[
         {
-          label: "Unread",
+          label: 'Unread',
           icon: <MailOpenIcon size={18} />,
-          tone: "accent",
+          tone: 'accent',
           keepRow: true,
           onSelect: () => markUnread(message.id),
         },
       ]}
       trailing={[
-        { label: "Archive", icon: <ArchiveIcon size={18} />, tone: "danger", onSelect: () => archive(message.id) },
+        { label: 'Archive', icon: <ArchiveIcon size={18} />, tone: 'danger', onSelect: () => archive(message.id) },
       ]}
     >
       <MessagePreview message={message} />
     </SwipeActionsRow>
   ))}
-</SwipeActions>;
+</SwipeActions>
 ```
 
 ## Props

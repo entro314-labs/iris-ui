@@ -11,18 +11,18 @@ A primary action joined to a chevron that opens a menu of nearby alternatives, s
 ## Usage
 
 ```jsx
-const { SplitButton } = window.Iris;
+const { SplitButton } = window.Iris
 
-<SplitButton
+;<SplitButton
   label="Publish"
   icon={<SendIcon size={16} />}
   onClick={publish}
   actions={[
-    { label: "Schedule for 14:00", icon: <ClockIcon size={16} />, onSelect: schedule },
-    { label: "Send back to review", onSelect: sendToReview },
-    { label: "Discard draft", destructive: true, onSelect: discard },
+    { label: 'Schedule for 14:00', icon: <ClockIcon size={16} />, onSelect: schedule },
+    { label: 'Send back to review', onSelect: sendToReview },
+    { label: 'Discard draft', destructive: true, onSelect: discard },
   ]}
-/>;
+/>
 ```
 
 ## Props

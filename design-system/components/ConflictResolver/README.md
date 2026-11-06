@@ -11,24 +11,24 @@ Resolves two versions of the same text that collided, yours and theirs on disk, 
 ## Usage
 
 ```js
-const { Dialog, DialogContent, ConflictResolver } = window.Iris;
+const { Dialog, DialogContent, ConflictResolver } = window.Iris
 
 h(
   Dialog,
   { open, onOpenChange: setOpen },
   h(
     DialogContent,
-    { title: "This document changed while you were editing", style: { width: "min(calc(100vw - 32px), 600px)" } },
+    { title: 'This document changed while you were editing', style: { width: 'min(calc(100vw - 32px), 600px)' } },
     h(ConflictResolver, {
       theirs: onDisk,
       yours: editorText,
-      path: "docs/roadmap.md",
+      path: 'docs/roadmap.md',
       onKeepMine: () => save(editorText, { force: true }),
       onTakeTheirs: () => reload(onDisk),
       onKeepEditing: () => setOpen(false),
     }),
   ),
-);
+)
 ```
 
 ## Props

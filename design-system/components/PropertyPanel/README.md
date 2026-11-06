@@ -11,27 +11,27 @@ A record's properties as a compact row of pills that expands to a read-only card
 ## Usage
 
 ```js
-const { PropertyPanel } = window.Iris;
+const { PropertyPanel } = window.Iris
 
 const fields = [
   {
-    key: "status",
-    label: "Status",
-    type: "select",
+    key: 'status',
+    label: 'Status',
+    type: 'select',
     options: [
-      { value: "todo", tone: "neutral" },
-      { value: "doing", tone: "accent" },
-      { value: "done", tone: "green" },
+      { value: 'todo', tone: 'neutral' },
+      { value: 'doing', tone: 'accent' },
+      { value: 'done', tone: 'green' },
     ],
   },
-  { key: "owner", label: "Owner", type: "text" },
-  { key: "due", label: "Due", type: "date" },
-  { key: "tags", label: "Tags", type: "tags" },
-];
+  { key: 'owner', label: 'Owner', type: 'text' },
+  { key: 'due', label: 'Due', type: 'date' },
+  { key: 'tags', label: 'Tags', type: 'tags' },
+]
 
 function Task() {
-  const [values, setValues] = React.useState({ status: "doing", owner: "katerina", due: "2026-09-22", tags: ["auth"] });
-  return h(PropertyPanel, { fields, values, onChange: setValues, summary: ["status", "due", "tags"] });
+  const [values, setValues] = React.useState({ status: 'doing', owner: 'katerina', due: '2026-09-22', tags: ['auth'] })
+  return h(PropertyPanel, { fields, values, onChange: setValues, summary: ['status', 'due', 'tags'] })
 }
 ```
 

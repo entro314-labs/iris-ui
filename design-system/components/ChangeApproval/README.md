@@ -11,19 +11,19 @@ Approves an agent's write before it happens, showing the change itself: the prop
 ## Usage
 
 ```js
-const { ChangeApproval } = window.Iris;
+const { ChangeApproval } = window.Iris
 
 h(ChangeApproval, {
-  title: "Update Add login",
-  actor: "claude-code@agent",
-  path: "tasks/add-login.md",
+  title: 'Update Add login',
+  actor: 'claude-code@agent',
+  path: 'tasks/add-login.md',
   before: lastRead,
   after: proposed,
-  properties: [{ key: "status", from: "doing", to: "review" }],
+  properties: [{ key: 'status', from: 'doing', to: 'review' }],
   status, // leave it out to let the card show the outcome of the press
   onApprove: (kept, body) => write(body),
-  onDeny: () => tellAgent("denied"),
-});
+  onDeny: () => tellAgent('denied'),
+})
 ```
 
 ## Props
