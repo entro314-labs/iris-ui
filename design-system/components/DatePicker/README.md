@@ -38,6 +38,7 @@ function MoveIn() {
 | `minDate / maxDate / disabledDates` | `Date / Date / (date: Date) => boolean`   | –                                                             | Passed to the calendar.                                              |
 | `locale / format`                   | `string / Intl.DateTimeFormatOptions`     | "en-US" / { month: "short", day: "numeric", year: "numeric" } | Value formatting.                                                    |
 | `showToday`                         | `boolean`                                 | –                                                             | Adds a Today button to the calendar header.                          |
+| `weekStartsOn`                      | `0 \| 1`                                  | `0`                                                           | First column of the calendar's week: Sunday or Monday.               |
 | `...props`                          | `ButtonHTMLAttributes<HTMLButtonElement>` | –                                                             | Forwarded to the trigger (id, disabled, className goes on the root). |
 
 ## Notes

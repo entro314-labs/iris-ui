@@ -35,6 +35,7 @@ function ViewingDay() {
 | `disabledDates`         | `(date: Date) => boolean`      | –       | Extra blocked days, such as weekends.                                  |
 | `locale`                | `string`                       | "en-US" | Month, weekday and aria-label formatting.                              |
 | `showToday`             | `boolean`                      | false   | Adds a Today button that slides back and selects today when allowed.   |
+| `weekStartsOn`          | `0 \| 1`                       | `0`     | First column of the week: Sunday or Monday. Home and End follow it.    |
 | `className`             | `string`                       | –       | Extra class on the root section.                                       |
 
 ## Notes

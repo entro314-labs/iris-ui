@@ -696,7 +696,9 @@
         "kind": "component",
         "group": "Inputs",
         "export": "Calendar",
-        "tags": ["date", "field"]
+        "tags": ["date", "field"],
+        "status": "updated",
+        "changes": "Takes weekStartsOn to start weeks on Monday; Home and End follow it."
       },
       "dir": "src/registry/components/calendar"
     },
@@ -727,7 +729,9 @@
         "kind": "component",
         "group": "Inputs",
         "export": "DatePicker",
-        "tags": ["date", "field"]
+        "tags": ["date", "field"],
+        "status": "updated",
+        "changes": "Takes weekStartsOn and passes it to its calendar."
       },
       "dir": "src/registry/components/date-picker"
     },

@@ -75,6 +75,7 @@
 - `Text`: text set in one of the brand book's type roles (display, title, heading, body, label, caption, code), rendered as the matching element, with a tone, alignment, a line clamp, balanced or pretty wrapping and tabular figures.
 - `Prose`: typesetting for rendered Markdown and articles in two sizes. Headings, links, lists, quotes, inline and block code, keys, marks, tables, images and rules take the system's type and colours at zero specificity, and `.not-prose` opts a subtree out. The styles are also available as the `iris-prose` utility.
 - `Gantt`: tasks as bars over days, weeks or months beside a list of their names, with groups, progress fills, today's line, weekend shading and dated markers. With `onTaskChange`, bars move by drag and resize from either end with a date tooltip, and from the keyboard (← → move a day, Shift changes the end) with the new dates announced.
+- `Calendar` and `DatePicker` take `weekStartsOn` (`0` Sunday, `1` Monday), as `DateRangePicker` already did; Home and End move to the ends of that week.
 
 ### Changed
 

@@ -23,6 +23,8 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   format?: Intl.DateTimeFormatOptions;
   /** Adds a Today button to the calendar header. */
   showToday?: boolean;
+  /** First column of the calendar's week: 0 for Sunday, 1 for Monday. */
+  weekStartsOn?: 0 | 1;
 }
 
 /* The trigger anchors the calendar, so press feedback stays in colour; it never scales. */
@@ -79,6 +81,7 @@ export function DatePicker({
   locale = "en-US",
   format = { month: "short", day: "numeric", year: "numeric" },
   showToday,
+  weekStartsOn = 0,
   id,
   className,
   disabled,
@@ -292,6 +295,7 @@ export function DatePicker({
                 disabledDates={disabledDates}
                 locale={locale}
                 showToday={showToday}
+                weekStartsOn={weekStartsOn}
               />
               <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-line-soft pt-[11px] text-(length:--text-xs) text-ink-3">
                 <button type="button" className={footerButton} onClick={() => selectDate(undefined)} disabled={!value}>

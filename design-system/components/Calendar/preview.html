@@ -63,8 +63,15 @@
           h(
             "div",
             { className: "ax-cell ax-cal" },
-            h("span", { className: "ax-label" }, "Weekdays only, from Nov 3"),
-            h(A.Calendar, { value: b[0], onChange: b[1], minDate: new Date(2026, 10, 3), disabledDates: isWeekend }),
+            h("span", { className: "ax-label" }, "Weekdays only, from Nov 3, weeks from Monday"),
+            h(A.Calendar, {
+              value: b[0],
+              onChange: b[1],
+              minDate: new Date(2026, 10, 3),
+              disabledDates: isWeekend,
+              weekStartsOn: 1,
+              locale: "en-GB",
+            }),
           ),
         );
       }
