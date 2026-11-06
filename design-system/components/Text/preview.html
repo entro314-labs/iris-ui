@@ -1,0 +1,108 @@
+<!-- @dsCard group="Text & motion" height=400 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Text — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 32px;
+      }
+      @media (max-width: 640px) {
+        .ax-stage {
+          grid-template-columns: 1fr;
+        }
+      }
+      .ax-ladder {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr);
+        gap: 10px 16px;
+        align-items: baseline;
+      }
+      .ax-role {
+        font: 400 11px/1.4 var(--font-code);
+        color: var(--ink-3);
+      }
+      .ax-col {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-top: 8px;
+      }
+      .ax-box {
+        max-width: 260px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement;
+
+      var ladder = [
+        ["display-2", "Home happens here"],
+        ["display-4", "Find a room in Athens"],
+        ["title", "Bright double room in Pangrati"],
+        ["heading", "Viewing on Thursday"],
+        ["body-lg", "A quiet room on the second floor, five minutes from the metro."],
+        ["body", "Rent includes water and heating. Deposit is one month."],
+        ["label", "Monthly rent"],
+        ["small", "Listed 22 Oct 2026 by Thanos Galanis"],
+        ["caption", "FairRent B+"],
+        ["code", "listing_id: lst_4f2a9c"],
+      ];
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "ax-ladder" },
+            ladder.map(function (row) {
+              return [
+                h("span", { key: row[0] + "-r", className: "ax-role" }, row[0]),
+                h(A.Text, { key: row[0], variant: row[0], as: "div" }, row[1]),
+              ];
+            }),
+          ),
+          h(
+            "div",
+            { className: "ax-col" },
+            h("div", { className: "ax-label" }, "Tones"),
+            h(A.Text, { variant: "label" }, "€420/month"),
+            h(A.Text, { variant: "label", tone: "muted" }, "14 m² · second floor"),
+            h(A.Text, { variant: "label", tone: "subtle" }, "Updated 2 hours ago"),
+            h(A.Text, { variant: "label", tone: "success" }, "Verified listing"),
+            h(A.Text, { variant: "label", tone: "danger" }, "Viewing cancelled"),
+            h("div", { className: "ax-label" }, "maxLines: 2"),
+            h(
+              "div",
+              { className: "ax-box" },
+              h(
+                A.Text,
+                { maxLines: 2, tone: "muted" },
+                "Shared flat with two students from Aristotle University. The kitchen and balcony are shared, the room has its own desk and a wardrobe.",
+              ),
+            ),
+            h("div", { className: "ax-label" }, "Tabular figures"),
+            h(A.Text, { variant: "title", numeric: true, as: "div" }, "15,775 users"),
+          ),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

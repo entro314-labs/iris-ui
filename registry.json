@@ -1342,6 +1342,22 @@
       "dir": "src/registry/components/section-header"
     },
     {
+      "name": "text",
+      "type": "registry:ui",
+      "title": "Text",
+      "description": "Text set in one of the type roles from the brand book (display, title, heading, body, label, caption, code) with a tone, alignment, line clamp, balanced wrapping and tabular figures.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "Text",
+        "tags": ["typography", "text", "heading"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/text"
+    },
+    {
       "name": "text-morph",
       "type": "registry:ui",
       "title": "Text morph",

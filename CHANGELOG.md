@@ -72,6 +72,7 @@
 - `Toolbar`, with `ToolbarGroup`, `ToolbarSeparator` and `ToolbarButton`: a row or column of any controls that is one tab stop. Arrow keys move and wrap between enabled controls (flipped in right-to-left layouts), Home and End jump to the ends, focus returns to the control used last, and tool buttons can be toggles.
 - `AlertDialog`: a modal question that has to be answered, with a toned icon, the decision, its consequences and a named confirm button. It ignores presses outside, Escape cancels, focus starts on Cancel, and a promise from `onConfirm` keeps the button busy, closing on success and showing the error on failure.
 - `Indicator`: a dot or a count pinned to a corner of an avatar, icon button or tab, cut out by a ring. Counts roll to their new value and cap at `max+`, the indicator scales in and out as it appears and goes, `shape="circle"` seats it on a round anchor's edge, and `pulse` marks something live.
+- `Text`: text set in one of the brand book's type roles (display, title, heading, body, label, caption, code), rendered as the matching element, with a tone, alignment, a line clamp, balanced or pretty wrapping and tabular figures.
 
 ### Changed
 
