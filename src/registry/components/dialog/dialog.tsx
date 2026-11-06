@@ -15,7 +15,7 @@ const overlayClass =
   "fixed inset-0 z-50 bg-[oklch(10%_0_0/.46)] backdrop-blur-[7px] data-[state=closed]:pointer-events-none!";
 /* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
 const contentClass =
-  "fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh_-_var(--space-8))] w-[min(calc(100vw_-_var(--space-8)),440px)] overflow-auto rounded-surface border border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!";
+  "fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh_-_var(--space-8))] w-[min(calc(100vw_-_var(--space-8)),var(--dialog-width))] overflow-auto rounded-surface border border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!";
 /* Motion animates both layers. These keyframes only run when DialogContent sits under a bare Radix root. */
 const overlayKeyframes =
   "data-[state=closed]:animate-dialog-overlay-out data-[state=open]:animate-dialog-overlay-in motion-reduce:data-[state=closed]:animate-dialog-overlay-fade-out motion-reduce:data-[state=open]:animate-dialog-fade-in";
@@ -50,11 +50,23 @@ export function Dialog({
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
+export type DialogSize = "sm" | "md" | "lg" | "xl";
+
 export interface DialogContentProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   title: string;
   description?: string;
+  /** Width: 360px for a short question, 440px by default, 560px for a form, 720px for a table or a preview. */
+  size?: DialogSize;
   children: ReactNode;
 }
+
+/** Each size sets the width the panel grows to; below it the panel keeps a margin from the screen edges. */
+const sizes: Record<DialogSize, string> = {
+  sm: "[--dialog-width:360px]",
+  md: "[--dialog-width:440px]",
+  lg: "[--dialog-width:560px]",
+  xl: "[--dialog-width:720px]",
+};
 
 const fade: Transition = { duration: motionTokens.duration.instant };
 const leave: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
@@ -90,6 +102,7 @@ function SwapText({ text, className }: { text: string; className?: string }) {
 export function DialogContent({
   title,
   description,
+  size = "md",
   children,
   className,
   onPointerDownOutside,
@@ -109,7 +122,7 @@ export function DialogContent({
     if (open !== null && (!change.current.open || event.detail.originalEvent.timeStamp < change.current.at))
       event.preventDefault();
   };
-  const classes = cn(contentClass, className);
+  const classes = cn(contentClass, sizes[size], className);
   const inner = (
     <>
       <div className="flex items-start justify-between gap-5 border-b border-line p-6">

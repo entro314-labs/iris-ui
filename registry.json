@@ -791,7 +791,9 @@
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Dialog",
-        "tags": ["modal", "overlay"]
+        "tags": ["modal", "overlay"],
+        "status": "updated",
+        "changes": "DialogContent takes size: sm, md, lg or xl widths."
       },
       "dir": "src/registry/components/dialog"
     },

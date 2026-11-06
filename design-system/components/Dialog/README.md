@@ -39,12 +39,13 @@ h(
 
 **DialogContent**
 
-| Prop                 | Type        | Default | Description                                                     |
-| -------------------- | ----------- | ------- | --------------------------------------------------------------- |
-| `title`              | `string`    | —       | Required. Dialog heading; a changed title cross-fades in place. |
-| `description`        | `string`    | —       | Optional supporting text, linked via `aria-describedby`.        |
-| `children`           | `ReactNode` | —       | Body: fields and the action row.                                |
-| …Radix Content props |             |         | e.g. `onOpenAutoFocus`, `onEscapeKeyDown`, `className`.         |
+| Prop                 | Type                           | Default | Description                                                                |
+| -------------------- | ------------------------------ | ------- | -------------------------------------------------------------------------- |
+| `title`              | `string`                       | —       | Required. Dialog heading; a changed title cross-fades in place.            |
+| `description`        | `string`                       | —       | Optional supporting text, linked via `aria-describedby`.                   |
+| `size`               | `"sm" \| "md" \| "lg" \| "xl"` | `"md"`  | Width: 360, 440, 560 or 720px, always with a margin from the screen edges. |
+| `children`           | `ReactNode`                    | —       | Body: fields and the action row.                                           |
+| …Radix Content props |                                |         | e.g. `onOpenAutoFocus`, `onEscapeKeyDown`, `className`.                    |
 
 `DialogTrigger` and `DialogClose` are the Radix primitives; use `asChild` with your own button.
 

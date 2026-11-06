@@ -43,28 +43,53 @@
           name = s[0],
           setName = s[1];
         return h(
-          A.Dialog,
-          { defaultOpen: true },
-          h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Delete project")),
+          React.Fragment,
+          null,
           h(
-            A.DialogContent,
-            { title: "Delete project “blog”?", description: "Deleting removes the project and its database cell." },
+            A.Dialog,
+            { defaultOpen: true },
+            h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Delete project")),
             h(
-              "div",
-              { className: "ax-body" },
-              h(A.Input, {
-                label: "Type the project name to confirm",
-                placeholder: "blog",
-                value: name,
-                onChange: function (e) {
-                  setName(e.target.value);
-                },
-              }),
+              A.DialogContent,
+              { title: "Delete project “blog”?", description: "Deleting removes the project and its database cell." },
               h(
                 "div",
-                { className: "ax-actions" },
-                h(A.DialogClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
-                h(A.Button, { variant: "danger", disabled: name !== "blog" }, "Delete project"),
+                { className: "ax-body" },
+                h(A.Input, {
+                  label: "Type the project name to confirm",
+                  placeholder: "blog",
+                  value: name,
+                  onChange: function (e) {
+                    setName(e.target.value);
+                  },
+                }),
+                h(
+                  "div",
+                  { className: "ax-actions" },
+                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
+                  h(A.Button, { variant: "danger", disabled: name !== "blog" }, "Delete project"),
+                ),
+              ),
+            ),
+          ),
+          h(
+            A.Dialog,
+            null,
+            h(A.DialogTrigger, { asChild: true }, h(A.Button, { variant: "secondary" }, "Edit listing (lg)")),
+            h(
+              A.DialogContent,
+              { size: "lg", title: "Edit listing", description: "Bright double room in Pangrati" },
+              h(
+                "div",
+                { className: "ax-body" },
+                h(A.Input, { label: "Title", defaultValue: "Bright double room in Pangrati" }),
+                h(A.Input, { label: "Rent per month", defaultValue: "€420" }),
+                h(
+                  "div",
+                  { className: "ax-actions" },
+                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: "ghost" }, "Cancel")),
+                  h(A.Button, null, "Save listing"),
+                ),
               ),
             ),
           ),
