@@ -471,9 +471,7 @@
     "unicorn/prefer-array-flat": "error",
     "unicorn/prefer-array-flat-map": "error",
     "unicorn/prefer-array-some": "error",
-    // Off: without noUncheckedIndexedAccess, `list[list.length - 1]` types as T while `list.at(-1)` types as
-    // T | undefined, so the rewrite only moves the assumption into a non-null assertion.
-    "unicorn/prefer-at": "off",
+    "unicorn/prefer-at": "error",
     // Off: charCodeAt is used where UTF-16 code units are the point - string hashes and \u escapes.
     "unicorn/prefer-code-point": "off",
     "unicorn/prefer-date-now": "error",
