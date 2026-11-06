@@ -2,8 +2,6 @@
 
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type {
-  AnchorHTMLAttributes,
-  ButtonHTMLAttributes,
   HTMLAttributes,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
