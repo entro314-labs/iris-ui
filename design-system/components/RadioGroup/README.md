@@ -27,13 +27,15 @@ function Plan() {
 
 ## Props
 
-| Prop            | Type                                                       | Default   | Description                               |
-| --------------- | ---------------------------------------------------------- | --------- | ----------------------------------------- |
-| `label`         | `string`                                                   | required  | Rendered as the fieldset `legend`.        |
-| `options`       | `{ value: string; label: string; description?: string }[]` | required  | The rows.                                 |
-| `value`         | `string`                                                   | required  | Selected value (controlled).              |
-| `onValueChange` | `(value: string) => void`                                  | required  | Called with the new value.                |
-| `name`          | `string`                                                   | generated | Native radio `name`, for form submission. |
+| Prop            | Type                                                                           | Default   | Description                                         |
+| --------------- | ------------------------------------------------------------------------------ | --------- | --------------------------------------------------- |
+| `label`         | `string`                                                                       | required  | Rendered as the fieldset `legend`.                  |
+| `options`       | `{ value: string; label: string; description?: string; disabled?: boolean }[]` | required  | The rows; a disabled row dims and cannot be chosen. |
+| `value`         | `string`                                                                       | –         | Selected value (controlled).                        |
+| `defaultValue`  | `string`                                                                       | –         | Selected value at first, when not controlled.       |
+| `onValueChange` | `(value: string) => void`                                                      | –         | Called with the new value.                          |
+| `disabled`      | `boolean`                                                                      | `false`   | Disables the whole group.                           |
+| `name`          | `string`                                                                       | generated | Native radio `name`, for form submission.           |
 
 ## Notes
 

@@ -77,6 +77,7 @@
 - `Gantt`: tasks as bars over days, weeks or months beside a list of their names, with groups, progress fills, today's line, weekend shading and dated markers. With `onTaskChange`, bars move by drag and resize from either end with a date tooltip, and from the keyboard (← → move a day, Shift changes the end) with the new dates announced.
 - `Calendar` and `DatePicker` take `weekStartsOn` (`0` Sunday, `1` Monday), as `DateRangePicker` already did; Home and End move to the ends of that week.
 - `DialogContent` takes `size`: `sm`, `md` (the default), `lg` or `xl` for 360, 440, 560 or 720px, keeping its margin from the screen edges.
+- `RadioGroup` works uncontrolled with `defaultValue` (`value` and `onValueChange` are now optional) and takes `disabled` on the group or on single options.
 
 ### Changed
 

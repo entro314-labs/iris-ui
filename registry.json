@@ -650,7 +650,9 @@
         "kind": "component",
         "group": "Inputs",
         "export": "RadioGroup",
-        "tags": ["field", "choice"]
+        "tags": ["field", "choice"],
+        "status": "updated",
+        "changes": "Works uncontrolled with defaultValue, and takes disabled on the group or on single options."
       },
       "dir": "src/registry/components/radio-group"
     },

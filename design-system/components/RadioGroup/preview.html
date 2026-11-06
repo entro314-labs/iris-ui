@@ -48,8 +48,7 @@
         useRef = React.useRef;
 
       function Demo() {
-        var p = useState("ship"),
-          l = useState("medium");
+        var p = useState("ship");
         return h(
           "div",
           { className: "ax-row" },
@@ -71,15 +70,14 @@
           h(
             "div",
             { className: "ax-cell ax-w2" },
-            h("span", { className: "ax-label" }, "Labels only"),
+            h("span", { className: "ax-label" }, "Uncontrolled, one option disabled"),
             h(A.RadioGroup, {
               label: "Draft length",
-              value: l[0],
-              onValueChange: l[1],
+              defaultValue: "medium",
               options: [
                 { value: "short", label: "Short" },
                 { value: "medium", label: "Medium" },
-                { value: "long", label: "Long" },
+                { value: "long", label: "Long", disabled: true },
               ],
             }),
           ),

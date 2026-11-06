@@ -1,13 +1,19 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 export interface RadioGroupProps {
   label: string;
-  options: { value: string; label: string; description?: string }[];
-  value: string;
-  onValueChange: (value: string) => void;
+  options: { value: string; label: string; description?: string; disabled?: boolean }[];
+  /** The chosen option (controlled). */
+  value?: string;
+  /** The option chosen at first when `value` is not controlled. */
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   name?: string;
+  /** Disables every option. */
+  disabled?: boolean;
 }
 
 /** Sizes the highlight to the chosen row. A new choice glides on the morph spring; the first paint and resizes place it at once. */
@@ -54,7 +60,21 @@ const mark = [
 ].join(" ");
 
 /** One highlight travels to the chosen row while the new dot springs in and the old one shrinks away, so a change reads as a single physical move. Arrow keys take the same path. Rows and text never resize. */
-export function RadioGroup({ label, options, value, onValueChange, name }: RadioGroupProps) {
+export function RadioGroup({
+  label,
+  options,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  name,
+  disabled = false,
+}: RadioGroupProps) {
+  const [internal, setInternal] = useState(defaultValue);
+  const value = valueProp ?? internal;
+  const choose = (next: string) => {
+    if (valueProp === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
   const id = useId();
   const reduced = useReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
@@ -85,7 +105,7 @@ export function RadioGroup({ label, options, value, onValueChange, name }: Radio
   }, [options.length]);
   // One highlight travels between the rows: above their borders and fills, below their text, so it never crosses a label.
   return (
-    <fieldset className="m-0 grid min-w-0 border-0 p-0">
+    <fieldset className="m-0 grid min-w-0 border-0 p-0" disabled={disabled}>
       <legend className="mb-2 p-0 text-sm/[inherit] font-medium">{label}</legend>
       <div ref={listRef} className="relative grid gap-2">
         <span
@@ -95,9 +115,13 @@ export function RadioGroup({ label, options, value, onValueChange, name }: Radio
         />
         {options.map((option, index) => {
           const checked = value === option.value;
+          const off = disabled || option.disabled;
           return (
             <label
-              className={rowClass}
+              className={cn(
+                rowClass,
+                off && "cursor-not-allowed opacity-50 hover:bg-transparent active:bg-transparent",
+              )}
               key={option.value}
               ref={(node) => {
                 rows.current[index] = node;
@@ -109,7 +133,8 @@ export function RadioGroup({ label, options, value, onValueChange, name }: Radio
                 name={name ?? id}
                 value={option.value}
                 checked={checked}
-                onChange={() => onValueChange(option.value)}
+                disabled={off}
+                onChange={() => choose(option.value)}
               />
               <span className={mark} aria-hidden="true">
                 <motion.span
