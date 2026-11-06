@@ -486,6 +486,22 @@
       "dir": "src/registry/components/checkbox"
     },
     {
+      "name": "checkbox-group",
+      "type": "registry:ui",
+      "title": "Checkbox group",
+      "description": "Several related checkboxes under one legend, holding the checked values as one list, with an optional select-all parent, a horizontal layout and an error message.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "CheckboxGroup",
+        "tags": ["checkbox", "form", "multiple"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/checkbox-group"
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",

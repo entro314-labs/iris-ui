@@ -1,0 +1,65 @@
+<!-- @dsCard group="Inputs" height=270 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CheckboxGroup — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState;
+
+      function Demo() {
+        var alerts = useState(["matches", "viewings"]);
+        var rooms = useState([]);
+        return h(
+          React.Fragment,
+          null,
+          h(A.CheckboxGroup, {
+            label: "Email me about",
+            selectAll: "All MyRoomie emails",
+            value: alerts[0],
+            onValueChange: alerts[1],
+            options: [
+              { value: "matches", label: "New matches", description: "When a match passes 80% compatibility." },
+              { value: "viewings", label: "Viewing requests" },
+              { value: "prices", label: "Price drops in saved areas" },
+              { value: "billing", label: "Billing receipts", disabled: true },
+            ],
+          }),
+          h(A.CheckboxGroup, {
+            label: "Room must have",
+            description: "Only listings with every ticked feature are shown.",
+            orientation: "horizontal",
+            value: rooms[0],
+            onValueChange: rooms[1],
+            error: rooms[0].length ? undefined : "Pick at least one feature to filter by.",
+            options: [
+              { value: "balcony", label: "Balcony" },
+              { value: "furnished", label: "Furnished" },
+              { value: "pets", label: "Pets allowed" },
+              { value: "lift", label: "Lift" },
+            ],
+          }),
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+    </script>
+  </body>
+</html>

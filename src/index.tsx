@@ -20,6 +20,7 @@ export { Textarea } from "./registry/components/textarea/textarea";
 export { Select } from "./registry/components/select/select";
 export { Combobox } from "./registry/components/combobox/combobox";
 export { Checkbox } from "./registry/components/checkbox/checkbox";
+export { CheckboxGroup } from "./registry/components/checkbox-group/checkbox-group";
 export { Switch } from "./registry/components/switch/switch";
 export { MultiSelect } from "./registry/components/multi-select/multi-select";
 export { NumberField } from "./registry/components/number-field/number-field";
