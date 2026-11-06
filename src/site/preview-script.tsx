@@ -18,6 +18,7 @@ export function PreviewScript({ code }: { code: string }) {
     if (ran.current) return; // the card mounts its own React root; run it once, also under Strict Mode
     ran.current = true;
     Object.assign(window, { React, ReactDOM: { ...ReactDOM, ...ReactDOMClient }, Iris });
+    // oxlint-disable-next-line typescript/no-implied-eval -- runs the card's own preview script, read from the repo at build time, as a classic script would
     new Function(code)();
   }, [code]);
   return null;
