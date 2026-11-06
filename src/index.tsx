@@ -44,6 +44,7 @@ export { WheelPickerGroupProvider } from "./registry/components/wheel-picker/con
 export { WheelPickerWrapper, WheelPicker } from "./registry/components/wheel-picker/wheel-picker";
 export { Accordion } from "./registry/components/accordion/accordion";
 export { Dialog, DialogTrigger, DialogClose, DialogContent } from "./registry/components/dialog/dialog";
+export { AlertDialog } from "./registry/components/alert-dialog/alert-dialog";
 export { Popover, PopoverClose, PopoverTrigger, PopoverContent } from "./registry/components/popover/popover";
 export { Tooltip } from "./registry/components/tooltip/tooltip";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./registry/components/tabs/tabs";

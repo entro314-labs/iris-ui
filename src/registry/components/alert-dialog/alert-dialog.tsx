@@ -1,0 +1,207 @@
+"use client";
+
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { Transition } from "motion/react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { Button } from "@/registry/components/button/button";
+import { motionTokens } from "@/lib/motion-tokens";
+import { usePointerFocus } from "@/lib/use-pointer-focus";
+import { cn } from "@/lib/utils";
+
+export type AlertDialogTone = "neutral" | "info" | "success" | "warning" | "danger";
+
+export interface AlertDialogProps {
+  /** The element that opens it, usually a `Button`. Optional when `open` is controlled. */
+  trigger?: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Colours the icon and, for `danger`, the confirm button. */
+  tone?: AlertDialogTone;
+  /** Replaces the tone's icon; `false` leaves the icon out. */
+  icon?: ReactNode | false;
+  /** The question, phrased as the decision: "Delete the cell capy-eu-3?" */
+  title: string;
+  /** What happens if they confirm, and whether it can be undone. */
+  description?: ReactNode;
+  /** Extra content between the description and the buttons, such as the items affected. */
+  children?: ReactNode;
+  /** Name the action on the button: "Delete cell", not "OK". */
+  confirmLabel: string;
+  cancelLabel?: string;
+  /** Runs on confirm. A returned promise keeps the dialog open with the button busy until it settles; a rejection stays open and shows its message. */
+  onConfirm: () => void | Promise<void>;
+  onCancel?: () => void;
+}
+
+const tones: Record<AlertDialogTone, { icon: ReactNode; className: string }> = {
+  neutral: { icon: <Info />, className: "bg-inset text-ink-2" },
+  info: { icon: <Info />, className: "bg-accent-tint text-accent-ink" },
+  success: { icon: <CircleCheck />, className: "bg-green-tint text-green" },
+  warning: { icon: <TriangleAlert />, className: "bg-orange-tint text-orange" },
+  danger: { icon: <CircleAlert />, className: "bg-red-tint text-red" },
+};
+
+const fade: Transition = { duration: motionTokens.duration.instant };
+const leave: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
+
+/**
+ * A modal question that interrupts until it is answered: confirm or cancel. Unlike `Dialog` it has no close button
+ * and a press outside does nothing; Escape cancels. Focus starts on Cancel, the safe answer.
+ */
+export function AlertDialog({
+  trigger,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  tone = "neutral",
+  icon,
+  title,
+  description,
+  children,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  onConfirm,
+  onCancel,
+}: AlertDialogProps) {
+  const reduced = useReducedMotion();
+  const [uncontrolled, setUncontrolled] = useState(defaultOpen);
+  const open = openProp ?? uncontrolled;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const pointerFocus = usePointerFocus(triggerRef);
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setUncontrolled(next);
+    if (next) setError(null);
+    onOpenChange?.(next);
+  };
+  const cancel = () => {
+    if (busy) return;
+    onCancel?.();
+    setOpen(false);
+  };
+  const fail = (reason: unknown) =>
+    setError(reason instanceof Error && reason.message ? reason.message : "That did not work. Try again.");
+  const confirm = async () => {
+    setError(null);
+    let result: void | Promise<void>;
+    try {
+      result = onConfirm();
+    } catch (reason) {
+      return fail(reason);
+    }
+    // Synchronous work closes at once; only a promise shows the busy button.
+    if (!(result instanceof Promise)) return setOpen(false);
+    setBusy(true);
+    try {
+      await result;
+      setOpen(false);
+    } catch (reason) {
+      fail(reason);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const glyph = icon === false ? null : (icon ?? tones[tone].icon);
+
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={(next) => (next ? setOpen(true) : cancel())}>
+      {trigger ? (
+        <DialogPrimitive.Trigger ref={triggerRef} asChild>
+          {trigger}
+        </DialogPrimitive.Trigger>
+      ) : null}
+      <AnimatePresence>
+        {open && (
+          <DialogPrimitive.Portal key="alert" forceMount>
+            <DialogPrimitive.Overlay asChild forceMount>
+              <motion.div
+                className="fixed inset-0 z-50 bg-[oklch(10%_0_0/.46)] backdrop-blur-[7px] data-[state=closed]:pointer-events-none!"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: reduced ? fade : leave }}
+                transition={
+                  reduced ? fade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
+                }
+              />
+            </DialogPrimitive.Overlay>
+            <DialogPrimitive.Content
+              asChild
+              forceMount
+              role="alertdialog"
+              // An answer is required: a press outside does nothing, Escape is the same as Cancel.
+              onPointerDownOutside={(event) => event.preventDefault()}
+              onInteractOutside={(event) => event.preventDefault()}
+              onEscapeKeyDown={(event) => {
+                if (busy) event.preventDefault();
+              }}
+              // Without a description the dialog is named by its title alone, so it points at no description.
+              {...(description ? {} : { "aria-describedby": undefined })}
+              onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                pointerFocus.focus(cancelRef.current);
+              }}
+              onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
+            >
+              <motion.div
+                className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh_-_var(--space-8))] w-[min(calc(100vw_-_var(--space-8)),400px)] overflow-auto rounded-surface border border-line bg-surface p-6 text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!"
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduced ? { opacity: 0, transition: fade } : { opacity: 0, y: 4, scale: 0.98, transition: leave }}
+                transition={
+                  reduced
+                    ? fade
+                    : {
+                        default: motionTokens.spring.smooth,
+                        opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+                      }
+                }
+              >
+                {glyph ? (
+                  <span
+                    className={cn(
+                      "mb-4 grid size-10 place-items-center rounded-full [&_svg]:size-5 [&_svg]:stroke-[1.75]",
+                      tones[tone].className,
+                    )}
+                    aria-hidden="true"
+                  >
+                    {glyph}
+                  </span>
+                ) : null}
+                <DialogPrimitive.Title className="m-0 font-body text-lg leading-body font-medium tracking-body text-balance [overflow-wrap:anywhere]">
+                  {title}
+                </DialogPrimitive.Title>
+                {description ? (
+                  <DialogPrimitive.Description className="mt-1.5 mb-0 text-sm leading-body text-pretty text-ink-2">
+                    {description}
+                  </DialogPrimitive.Description>
+                ) : null}
+                {children ? <div className="mt-4 text-sm leading-body">{children}</div> : null}
+                {error ? (
+                  <p role="alert" className="mt-4 mb-0 text-sm leading-body text-red">
+                    {error}
+                  </p>
+                ) : null}
+                <div className="mt-6 flex flex-wrap justify-end gap-2 max-[420px]:flex-col-reverse max-[420px]:[&>*]:w-full">
+                  <Button ref={cancelRef} variant="secondary" disabled={busy} onClick={cancel}>
+                    {cancelLabel}
+                  </Button>
+                  <Button variant={tone === "danger" ? "danger" : "primary"} loading={busy} onClick={confirm}>
+                    {confirmLabel}
+                  </Button>
+                </div>
+              </motion.div>
+            </DialogPrimitive.Content>
+          </DialogPrimitive.Portal>
+        )}
+      </AnimatePresence>
+    </DialogPrimitive.Root>
+  );
+}
+
+export default AlertDialog;

@@ -792,6 +792,22 @@
       "dir": "src/registry/components/dialog"
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "A modal question that has to be answered: a toned icon, the decision, its consequences and a named confirm that stays busy while async work runs; Escape cancels and focus starts on Cancel.",
+      "categories": ["overlays"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "AlertDialog",
+        "tags": ["dialog", "confirm", "destructive"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/alert-dialog"
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",

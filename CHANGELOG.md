@@ -70,6 +70,7 @@
 - `Switch` takes `size` (`sm`, `md`, `lg`), any content as `label`, and a `description` line under the label that describes the switch to screen readers.
 - `CheckboxGroup`: several related checkboxes under one legend that hold their checked values as one list in option order, with a select-all parent that shows a dash when only some are checked and skips disabled options, a horizontal layout, a description and an error message, and form submission by `name`.
 - `Toolbar`, with `ToolbarGroup`, `ToolbarSeparator` and `ToolbarButton`: a row or column of any controls that is one tab stop. Arrow keys move and wrap between enabled controls (flipped in right-to-left layouts), Home and End jump to the ends, focus returns to the control used last, and tool buttons can be toggles.
+- `AlertDialog`: a modal question that has to be answered, with a toned icon, the decision, its consequences and a named confirm button. It ignores presses outside, Escape cancels, focus starts on Cancel, and a promise from `onConfirm` keeps the button busy, closing on success and showing the error on failure.
 
 ### Changed
 
