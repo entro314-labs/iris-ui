@@ -344,7 +344,7 @@ function positionAfter(text: string, count: number, decimal: string) {
   if (count <= 0) return 0;
   let seen = 0;
   for (let index = 0; index < text.length; index++)
-    if (isSignificant(text[index]!, decimal) && ++seen === count) return index + 1;
+    if (isSignificant(text[index], decimal) && ++seen === count) return index + 1;
   return text.length;
 }
 
@@ -467,7 +467,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
       before = 0,
       dot = false;
     for (let index = 0; index < raw.length; index++) {
-      const char = raw[index]!;
+      const char = raw[index];
       let kept = "";
       if (/\d/.test(char)) kept = char;
       else if ((char === symbols.decimal || (char === "." && symbols.group !== ".")) && info.digits > 0 && !dot) {
@@ -479,7 +479,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
       if (index < caret) before++;
     }
     const pieces = out.split(".");
-    let whole = pieces[0]!;
+    let whole = pieces[0];
     const fraction = pieces[1];
     const stripped = whole.length - whole.replace(/^0+/, "").length;
     whole = whole.replace(/^0+/, "");
@@ -536,7 +536,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     const moves: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 };
     if (event.key in moves) {
       event.preventDefault();
-      const amount = moves[event.key]! * step * (event.shiftKey && Math.abs(moves[event.key]!) === 1 ? 10 : 1);
+      const amount = moves[event.key] * step * (event.shiftKey && Math.abs(moves[event.key]) === 1 ? 10 : 1);
       nudge(amount, "key");
       return;
     }
@@ -700,7 +700,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     const at = options.findIndex((option) => option.code === activeCode);
     const go = (index: number) => {
       event.preventDefault();
-      setActiveCode(options[Math.max(0, Math.min(options.length - 1, index))]!.code);
+      setActiveCode(options[Math.max(0, Math.min(options.length - 1, index))].code);
     };
     switch (event.key) {
       case "ArrowDown":

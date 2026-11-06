@@ -218,7 +218,7 @@ function TopicPicker({
     if (!delta) return;
     event.preventDefault();
     const next = (topics.indexOf(value) + delta + topics.length) % topics.length;
-    onChange(topics[next]!);
+    onChange(topics[next]);
     refs.current[next]?.focus();
   }
   return (
@@ -331,7 +331,7 @@ function ContactForm({
     const payload = { name: values.name.trim(), email: values.email.trim(), topic, message: values.message.trim() };
     try {
       await (onSubmit ? onSubmit(payload) : new Promise((resolve) => setTimeout(resolve, 1100)));
-      setSentTo({ name: payload.name.split(/\s+/)[0]!, email: payload.email });
+      setSentTo({ name: payload.name.split(/\s+/)[0], email: payload.email });
       setPhase("sent");
     } catch {
       setPhase("editing");
@@ -751,7 +751,7 @@ function Channels({
   const id = useId();
   const [direction, setDirection] = useState(1);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const active = channels.find((channel) => channel.value === value) ?? channels[0]!;
+  const active = channels.find((channel) => channel.value === value) ?? channels[0];
   const choose = (next: string) => {
     if (next === active.value) return;
     setDirection(Math.sign(channels.findIndex((channel) => channel.value === next) - channels.indexOf(active)) || 1);
@@ -768,7 +768,7 @@ function Channels({
     if (!delta && edge < 0) return;
     event.preventDefault();
     const next = edge >= 0 ? edge : (channels.indexOf(active) + delta + channels.length) % channels.length;
-    choose(channels[next]!.value);
+    choose(channels[next].value);
     refs.current[next]?.focus();
   }
   return (

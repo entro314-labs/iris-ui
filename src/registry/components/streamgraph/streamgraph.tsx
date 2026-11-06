@@ -117,22 +117,22 @@ function resample(raw: number[]): number[] {
   const values = raw.map((value) => Math.max(0, value || 0));
   const out = Array.from({ length: N }, () => 0);
   if (!values.length) return out.fill(0);
-  if (values.length === 1) return out.fill(values[0]!);
+  if (values.length === 1) return out.fill(values[0]);
   const last = values.length - 1;
-  const slopes = values.slice(1).map((value, index) => value - values[index]!);
+  const slopes = values.slice(1).map((value, index) => value - values[index]);
   const tangents = values.map((_, index) =>
     index === 0 || index === last
       ? 0
-      : (Math.sign(slopes[index - 1]!) + Math.sign(slopes[index]!)) *
+      : (Math.sign(slopes[index - 1]) + Math.sign(slopes[index])) *
           Math.min(
-            Math.abs(slopes[index - 1]!),
-            Math.abs(slopes[index]!),
-            Math.abs(slopes[index - 1]! + slopes[index]!) / 4,
+            Math.abs(slopes[index - 1]),
+            Math.abs(slopes[index]),
+            Math.abs(slopes[index - 1] + slopes[index]) / 4,
           ) || 0,
   );
   if (last > 1) {
-    tangents[0] = (3 * slopes[0]! - tangents[1]!) / 2;
-    tangents[last] = (3 * slopes[last - 1]! - tangents[last - 1]!) / 2;
+    tangents[0] = (3 * slopes[0] - tangents[1]) / 2;
+    tangents[last] = (3 * slopes[last - 1] - tangents[last - 1]) / 2;
   } else {
     tangents[0] = tangents[1] = slopes[0]!;
   }
@@ -142,13 +142,13 @@ function resample(raw: number[]): number[] {
       t = at - seg,
       t2 = t * t,
       t3 = t2 * t;
-    const a = values[seg]!,
-      b = values[seg + 1]!;
+    const a = values[seg],
+      b = values[seg + 1];
     const value =
       (2 * t3 - 3 * t2 + 1) * a +
-      (t3 - 2 * t2 + t) * tangents[seg]! +
+      (t3 - 2 * t2 + t) * tangents[seg] +
       (3 * t2 - 2 * t3) * b +
-      (t3 - t2) * tangents[seg + 1]!;
+      (t3 - t2) * tangents[seg + 1];
     out[k] = clamp(value, Math.min(a, b), Math.max(a, b));
   }
   return out;
@@ -157,7 +157,7 @@ function resample(raw: number[]): number[] {
 /** The baseline under the stack. Wiggle follows Byron and Wattenberg, then removes its linear drift so the stream stays level. */
 function baseline(layers: number[][], mode: StreamgraphProps["offset"]): number[] {
   const g = Array.from({ length: N }, () => 0);
-  const totals = g.map((_, j) => layers.reduce((sum, layer) => sum + layer[j]!, 0));
+  const totals = g.map((_, j) => layers.reduce((sum, layer) => sum + layer[j], 0));
   if (mode === "zero" || !layers.length) return g;
   if (mode === "silhouette") return totals.map((total) => -total / 2);
   for (let j = 1; j < N; j++) {
@@ -165,15 +165,15 @@ function baseline(layers: number[][], mode: StreamgraphProps["offset"]): number[
       s2 = 0,
       below = 0;
     for (const layer of layers) {
-      const change = layer[j]! - layer[j - 1]!;
-      s1 += layer[j]!;
-      s2 += (below + change / 2) * layer[j]!;
+      const change = layer[j] - layer[j - 1];
+      s1 += layer[j];
+      s2 += (below + change / 2) * layer[j];
       below += change;
     }
-    g[j] = g[j - 1]! - (s1 ? s2 / s1 : 0);
+    g[j] = g[j - 1] - (s1 ? s2 / s1 : 0);
   }
   // Least squares line through the centre of the stream, subtracted so it never tilts off the plot.
-  const centers = g.map((value, j) => value + totals[j]! / 2);
+  const centers = g.map((value, j) => value + totals[j] / 2);
   const mx = (N - 1) / 2,
     my = centers.reduce((sum, value) => sum + value, 0) / N;
   let num = 0,
@@ -289,23 +289,23 @@ export function Streamgraph({
     });
     const stack = stackOrder(order.length, mode);
     const g = baseline(
-      stack.map((i) => layers[i]!),
+      stack.map((i) => layers[i]),
       mode,
     );
     const lower = Array.from({ length: order.length }, (): number[] => []),
       upper = Array.from({ length: order.length }, (): number[] => []);
     let running = g.slice();
     for (const i of stack) {
-      const layer = layers[i]!;
+      const layer = layers[i];
       lower[i] = running;
-      running = running.map((value, j) => value + layer[j]!);
+      running = running.map((value, j) => value + layer[j]);
       upper[i] = running;
     }
     let lo = Infinity,
       hi = -Infinity;
     for (let j = 0; j < N; j++) {
-      lo = Math.min(lo, g[j]!);
-      hi = Math.max(hi, running[j]!);
+      lo = Math.min(lo, g[j]);
+      hi = Math.max(hi, running[j]);
     }
     if (!Number.isFinite(lo) || hi - lo < 1e-9) {
       lo = -1;
@@ -313,34 +313,34 @@ export function Streamgraph({
     }
     const span = hi - lo,
       s = grow.get();
-    const center = g.map((value, j) => (value + running[j]!) / 2);
+    const center = g.map((value, j) => (value + running[j]) / 2);
     const toY = (value: number) => PAD + (1 - (value - lo) / span) * (height - PAD * 2);
-    const yAt = (value: number, j: number) => toY(center[j]! + (value - center[j]!) * s);
+    const yAt = (value: number, j: number) => toY(center[j] + (value - center[j]) * s);
     frame.current = { lower, upper, toY, center };
     const xs = Array.from({ length: N }, (_, j) => (j / (N - 1)) * w);
     order.forEach((line, i) => {
-      const top = upper[i]!,
-        bottom = lower[i]!;
+      const top = upper[i],
+        bottom = lower[i];
       const node = paths.current.get(line.key);
       if (node) {
         let d = "";
-        for (let j = 0; j < N; j++) d += `${j ? "L" : "M"}${xs[j]!.toFixed(1)},${yAt(top[j]!, j).toFixed(1)}`;
-        for (let j = N - 1; j >= 0; j--) d += `L${xs[j]!.toFixed(1)},${yAt(bottom[j]!, j).toFixed(1)}`;
+        for (let j = 0; j < N; j++) d += `${j ? "L" : "M"}${xs[j].toFixed(1)},${yAt(top[j], j).toFixed(1)}`;
+        for (let j = N - 1; j >= 0; j--) d += `L${xs[j].toFixed(1)},${yAt(bottom[j], j).toFixed(1)}`;
         node.setAttribute("d", `${d}Z`);
       }
       // The label sits where its layer is thickest, and holds its spot until another stretch is clearly thicker.
       const text = labels.current.get(line.key);
       if (!text) return;
       let best = 4;
-      for (let j = 4; j < N - 4; j++) if (top[j]! - bottom[j]! > top[best]! - bottom[best]!) best = j;
+      for (let j = 4; j < N - 4; j++) if (top[j] - bottom[j] > top[best] - bottom[best]) best = j;
       const held = spots.current.get(line.key);
-      const j = held !== undefined && top[held]! - bottom[held]! >= (top[best]! - bottom[best]!) * 0.8 ? held : best;
+      const j = held !== undefined && top[held] - bottom[held] >= (top[best] - bottom[best]) * 0.8 ? held : best;
       spots.current.set(line.key, j);
-      const thickness = ((top[j]! - bottom[j]!) / span) * (height - PAD * 2) * s;
+      const thickness = ((top[j] - bottom[j]) / span) * (height - PAD * 2) * s;
       const room = text.getComputedTextLength?.() ?? 60;
-      const x = clamp(xs[j]!, room / 2 + 6, w - room / 2 - 6);
+      const x = clamp(xs[j], room / 2 + 6, w - room / 2 - 6);
       text.setAttribute("x", x.toFixed(1));
-      text.setAttribute("y", yAt((top[j]! + bottom[j]!) / 2, j).toFixed(1));
+      text.setAttribute("y", yAt((top[j] + bottom[j]) / 2, j).toFixed(1));
       text.style.opacity = thickness >= 19 && room + 16 < w ? "1" : "0";
     });
   }, [grow, height]);
@@ -384,7 +384,7 @@ export function Streamgraph({
         for (const move of moves)
           shapes.current.set(
             move.key,
-            move.from.map((value, j) => value + (move.to[j]! - value) * t),
+            move.from.map((value, j) => value + (move.to[j] - value) * t),
           );
         paint();
       },
@@ -459,7 +459,7 @@ export function Streamgraph({
     if (y === null && f && activeKey) {
       const i = series.findIndex((line) => line.key === activeKey),
         j = Math.round((x / w) * (N - 1));
-      if (i >= 0) y = f.toY((f.upper[i]![j]! + f.lower[i]![j]!) / 2);
+      if (i >= 0) y = f.toY((f.upper[i][j] + f.lower[i][j]) / 2);
     }
     const tw = bubble.offsetWidth,
       th = bubble.offsetHeight;
@@ -499,8 +499,8 @@ export function Streamgraph({
     if (f)
       series.forEach((line, i) => {
         if (hidden.includes(line.key)) return;
-        const top = f.toY(f.upper[i]![j]!),
-          bottom = f.toY(f.lower[i]![j]!);
+        const top = f.toY(f.upper[i][j]),
+          bottom = f.toY(f.lower[i][j]);
         if (y >= top - 1 && y <= bottom + 1) key = line.key;
       });
     return { index: at, key, y };
@@ -560,7 +560,7 @@ export function Streamgraph({
     : "";
   const summary = empty
     ? `${label}. ${emptyLabel}.`
-    : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map((line) => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join(". ")}.`;
+    : `${label}, ${data[0].label} to ${data[last].label}. ${visible.map((line) => `${line.label}, latest ${format(data[last].values[line.key] ?? 0, line)}`).join(". ")}.`;
   const picks = axisPicks(data, plotWidth);
   const tipLeft = reduced ? tipX : tipSpringX,
     tipTop = reduced ? tipY : tipSpringY;
@@ -724,7 +724,7 @@ export function Streamgraph({
             </p>
             {stackOrder(series.length, offset)
               .reverse()
-              .map((at) => series[at]!)
+              .map((at) => series[at])
               .filter((line) => !hidden.includes(line.key))
               .map((line) => (
                 <p
@@ -757,7 +757,7 @@ export function Streamgraph({
           {/* New labels fade in from their starting style while the stream morphs to a new range, instead of popping in a single frame. */}
           {picks.map((at) => {
             const share = last > 0 ? at / last : 0.5;
-            const item = data[at]!;
+            const item = data[at];
             return (
               <span
                 key={`${item.key}`}

@@ -88,7 +88,7 @@ function halfPlane(w: number, h: number, center: [number, number], angle: number
   ];
   const points: [number, number][] = [];
   corners.forEach((corner, index) => {
-    const next = corners[(index + 1) % 4]!,
+    const next = corners[(index + 1) % 4],
       a = side(corner),
       b = side(next);
     if (a >= 0) points.push(corner);
@@ -362,7 +362,7 @@ export function ImageCompare({
     let next: number;
     if (event.key === "Home") next = 100;
     else if (event.key === "End") next = 0;
-    else if (event.key in toward) next = Math.round(latest.current) + toward[event.key]!;
+    else if (event.key in toward) next = Math.round(latest.current) + toward[event.key];
     else return;
     event.preventDefault();
     setQuiet(false);

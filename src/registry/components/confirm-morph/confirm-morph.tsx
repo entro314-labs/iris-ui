@@ -379,7 +379,7 @@ export function ConfirmMorph({
         setAnnouncement(errorLabel);
         return;
       }
-      if (result && typeof (result as Promise<unknown>).then === "function") {
+      if (result && typeof result.then === "function") {
         go("pending");
         setAnnouncement(kind === "confirm" ? pendingLabel : undoingLabel);
         try {

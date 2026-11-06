@@ -313,7 +313,7 @@ function MenuList({
   }
   function onBlur(event: FocusEvent<HTMLDivElement>) {
     // The highlight fades where it is; it keeps its place so the fade is visible.
-    if (!list.current?.contains(event.relatedTarget as Node | null))
+    if (!list.current?.contains(event.relatedTarget))
       setHighlight((previous) => previous && { ...previous, glide: false, ring: false, shown: false });
   }
   return (
@@ -503,7 +503,7 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
       const token = (run.current += 1);
       setPhase("closing");
       // Focus returns to the trigger; its ring shows only when the menu was closed from the keyboard.
-      if (restore) button.focus({ preventScroll: true, focusVisible: restore === "keyboard" } as FocusOptions);
+      if (restore) button.focus({ preventScroll: true, focusVisible: restore === "keyboard" });
       // Closing is quicker than opening: the snappy spring lands the shape back on the button.
       const transition = reduced ? still : motionTokens.spring.snappy;
       animate(left, 0, transition);
@@ -570,7 +570,7 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
         window.setTimeout(() => {
           const focused = document.activeElement;
           if (!focused || focused === document.body || node.contains(focused))
-            trigger.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+            trigger.current?.focus({ preventScroll: true, focusVisible: false });
         }, 0);
     };
     document.addEventListener("pointerdown", onPointerDown, true);

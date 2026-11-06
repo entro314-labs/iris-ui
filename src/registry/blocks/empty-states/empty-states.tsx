@@ -104,7 +104,7 @@ const NUDGE = [0.03, 0.015, 0, 0.02, 0.035, 0.05, 0.02, 0.04, 0.05, 0.07];
 const DRIFT = 2.5;
 
 const first = FRAMES.search.idle;
-const INITIAL = first.prims.map((p, i) => ({ ...shapePath(KINDS[i]!, p.geo, p.fx[1], 0, 0), o: String(p.fx[0]) }));
+const INITIAL = first.prims.map((p, i) => ({ ...shapePath(KINDS[i], p.geo, p.fx[1], 0, 0), o: String(p.fx[0]) }));
 
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
@@ -138,7 +138,7 @@ const channel = (values: number[], spring: { k: number; c: number }): Channel =>
 
 /** Integrates one spring vector. A new target keeps the current velocity, so shapes retarget mid-flight without a hitch. */
 function advance(ch: Channel, now: number, dt: number) {
-  while (ch.queue.length && ch.queue[0]!.at <= now) {
+  while (ch.queue.length && ch.queue[0].at <= now) {
     const next = ch.queue.shift();
     if (next) {
       ch.target.set(next.values);
@@ -151,12 +151,12 @@ function advance(ch: Channel, now: number, dt: number) {
       { pos, vel, target, k, c } = ch;
     for (let s = 0; s < steps; s++)
       for (let i = 0; i < pos.length; i++) {
-        vel[i]! += (-k * (pos[i]! - target[i]!) - c * vel[i]!) * h;
-        pos[i]! += vel[i]! * h;
+        vel[i] += (-k * (pos[i] - target[i]) - c * vel[i]) * h;
+        pos[i] += vel[i] * h;
       }
     let settled = true;
     for (let i = 0; i < pos.length; i++)
-      if (Math.abs(pos[i]! - target[i]!) > 0.004 || Math.abs(vel[i]!) > 0.02) {
+      if (Math.abs(pos[i] - target[i]) > 0.004 || Math.abs(vel[i]) > 0.02) {
         settled = false;
         break;
       }
@@ -183,14 +183,14 @@ function createEngine(nodes: Nodes, start: Frame) {
     parallax = false;
 
   const paint = () => {
-    const ox = sway.pos[0]! * DRIFT,
-      oy = sway.pos[1]! * DRIFT;
+    const ox = sway.pos[0] * DRIFT,
+      oy = sway.pos[1] * DRIFT;
     nodes.paths.forEach((node, i) => {
-      const g = geo[i]!.pos,
-        f = fx[i]!.pos,
-        w = written[i]!;
-      const { d, dash } = shapePath(KINDS[i]!, g, f[1]!, ox, oy);
-      const o = String(Math.round(Math.min(1, Math.max(0, f[0]!)) * 1000) / 1000);
+      const g = geo[i].pos,
+        f = fx[i].pos,
+        w = written[i];
+      const { d, dash } = shapePath(KINDS[i], g, f[1], ox, oy);
+      const o = String(Math.round(Math.min(1, Math.max(0, f[0])) * 1000) / 1000);
       if (d !== w.d) {
         node.setAttribute("d", d);
         w.d = d;
@@ -211,8 +211,8 @@ function createEngine(nodes: Nodes, start: Frame) {
       dt = last ? Math.min(0.034, Math.max(0, now - last)) : 1 / 60;
     last = now;
     let busy = advance(sway, now, dt);
-    for (let i = 0; i < geo.length; i++) busy = advance(geo[i]!, now, dt) || busy;
-    for (let i = 0; i < fx.length; i++) busy = advance(fx[i]!, now, dt) || busy;
+    for (let i = 0; i < geo.length; i++) busy = advance(geo[i], now, dt) || busy;
+    for (let i = 0; i < fx.length; i++) busy = advance(fx[i], now, dt) || busy;
     paint();
     if (busy) raf = requestAnimationFrame(tick);
     else last = 0;
@@ -234,16 +234,16 @@ function createEngine(nodes: Nodes, start: Frame) {
       if (reduced) {
         // Crossfade without travel: freeze the old drawing in a ghost layer, snap to the new one, and fade between them.
         nodes.paths.forEach((node, i) => {
-          const ghost = nodes.ghosts[i]!;
+          const ghost = nodes.ghosts[i];
           ghost.setAttribute("d", node.getAttribute("d") ?? "");
           ghost.setAttribute("opacity", node.getAttribute("opacity") ?? "1");
           ghost.setAttribute("stroke-dasharray", node.getAttribute("stroke-dasharray") ?? "none");
-          ghost.dataset.tone = frame.prims[i]!.tone;
+          ghost.dataset.tone = frame.prims[i].tone;
         });
         next.prims.forEach((p, i) => {
           for (const [ch, values] of [
-            [geo[i]!, p.geo],
-            [fx[i]!, p.fx],
+            [geo[i], p.geo],
+            [fx[i], p.fx],
           ] as const) {
             ch.queue = [];
             ch.target.set(values);
@@ -261,15 +261,15 @@ function createEngine(nodes: Nodes, start: Frame) {
       const now = performance.now() / 1000,
         delays = sceneChanged ? DELAY : NUDGE;
       next.prims.forEach((p, i) => {
-        const delay = delays[i]!,
-          f = fx[i]!;
-        geo[i]!.queue = [{ at: now + delay, values: p.geo }];
+        const delay = delays[i],
+          f = fx[i];
+        geo[i].queue = [{ at: now + delay, values: p.geo }];
         if (sceneChanged && p.redraw)
           f.queue = [
             { at: now, values: [p.fx[0], 0] },
             { at: now + delay + 0.18, values: p.fx },
           ];
-        else f.queue = [{ at: now + delay + (p.fx[1] > f.target[1]! + 0.01 ? 0.12 : 0), values: p.fx }];
+        else f.queue = [{ at: now + delay + (p.fx[1] > f.target[1] + 0.01 ? 0.12 : 0), values: p.fx }];
       });
       frame = next;
       kick();
@@ -404,7 +404,7 @@ export function EmptyStates() {
               : -1;
     if (next < 0) return;
     event.preventDefault();
-    choose(SCENES[next]!.id);
+    choose(SCENES[next].id);
     tabs.current[next]?.focus();
   }
 
@@ -511,9 +511,9 @@ export function EmptyStates() {
                     ref={(node) => {
                       paths.current[i] = node;
                     }}
-                    className={shapeClass(KINDS[i]!)}
+                    className={shapeClass(KINDS[i])}
                     data-kind={KINDS[i]}
-                    data-tone={frame.prims[i]!.tone}
+                    data-tone={frame.prims[i].tone}
                     d={item.d}
                     opacity={item.o}
                     strokeDasharray={item.dash}

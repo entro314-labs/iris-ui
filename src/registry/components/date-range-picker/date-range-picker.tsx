@@ -87,7 +87,7 @@ const keyOf = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const fromKey = (key: string) => {
   const [year, month, day] = key.split("-").map(Number);
-  return new Date(year!, month! - 1, day!);
+  return new Date(year, month - 1, day);
 };
 const ordered = (a: Date, b: Date): DateRange => (dayDiff(a, b) <= 0 ? { start: a, end: b } : { start: b, end: a });
 const sameRange = (a?: DateRange | null, b?: DateRange | null) =>
@@ -368,8 +368,8 @@ function Month({
     return rows.map((row) => {
       const days = row.filter((date) => monthDiff(date, month) === 0);
       if (!days.length) return null;
-      const rowFirst = days[0]!,
-        rowLast = days[days.length - 1]!;
+      const rowFirst = days[0],
+        rowLast = days[days.length - 1];
       const from = dayDiff(start, rowFirst) > 0 ? start : rowFirst,
         to = dayDiff(end, rowLast) < 0 ? end : rowLast;
       if (dayDiff(from, to) <= 0) {
@@ -398,7 +398,7 @@ function Month({
       </p>
       <div role="grid" aria-labelledby={titleId} className="grid">
         <div role="row" className={cn(weekGrid, "h-7 items-center text-center text-(length:--text-xs) text-ink-3")}>
-          {rows[0]!.map((date) => (
+          {rows[0].map((date) => (
             <span key={date.getDay()} role="columnheader" aria-label={formatters.weekdayLong.format(date)}>
               {formatters.weekday.format(date).slice(0, 2)}
             </span>
@@ -839,7 +839,7 @@ export function DateRangePicker({
     const onScreen = (date: Date) => visible.some((month) => monthDiff(date, month) === 0);
     if (focusKey && onScreen(fromKey(focusKey))) return focusKey;
     if (shown && onScreen(shown.start)) return keyOf(shown.start);
-    return keyOf(visible[0]!);
+    return keyOf(visible[0]);
   }, [focusKey, shown, visible]);
 
   /* ---------- Preset highlight glides between presets ---------- */

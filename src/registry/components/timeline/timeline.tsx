@@ -483,7 +483,7 @@ export function Timeline({
     return [...byDay].map(([day, rows]) => ({
       day,
       rows,
-      label: day === today ? "Today" : day === yesterday ? "Yesterday" : heading.format(new Date(rows[0]!.time)),
+      label: day === today ? "Today" : day === yesterday ? "Yesterday" : heading.format(new Date(rows[0].time)),
     }));
   }, [events, now, timeZone, locale]);
   const formats = useMemo(

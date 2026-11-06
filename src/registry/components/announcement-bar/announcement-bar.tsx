@@ -500,7 +500,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
           onPointerLeave={() => setHovered(false)}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
           }}
         >
           <div

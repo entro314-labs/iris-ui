@@ -90,7 +90,7 @@ export function toEpoch(target: Date | number | string, timeZone?: string) {
   if (target instanceof Date) return target.getTime();
   const wall = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/.exec(target.trim());
   if (!wall) return Date.parse(target);
-  const utc = Date.UTC(+wall[1]!, +wall[2]! - 1, +wall[3]!, +(wall[4] ?? 0), +(wall[5] ?? 0), +(wall[6] ?? 0));
+  const utc = Date.UTC(+wall[1], +wall[2] - 1, +wall[3], +(wall[4] ?? 0), +(wall[5] ?? 0), +(wall[6] ?? 0));
   if (!timeZone) return utc;
   // Two passes settle the offset across a daylight saving change.
   const guess = utc - zoneOffset(utc, timeZone);
@@ -396,7 +396,7 @@ export function Countdown({
                               <Wheel
                                 key={`${part.unit}${text.length - index}`}
                                 digit={Number(char)}
-                                base={bases[index]!}
+                                base={bases[index]}
                                 delay={Math.min((group * 2 + index) * stagger.item, 0.3)}
                                 reduced={reduced}
                               />

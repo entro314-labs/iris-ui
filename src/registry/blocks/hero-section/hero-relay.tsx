@@ -214,7 +214,7 @@ export function HeroRelay({
     setRun((current) => ({ index: (current.index + 1) % EVENTS.length, count: current.count + 1, phase: 1 }));
 
   const layout = LAYOUTS[mode];
-  const event = EVENTS[run.index]!;
+  const event = EVENTS[run.index];
   // Reduced motion: every event is shown as its finished run; the button moves to the next one at once.
   const phase = reduced ? DONE : run.phase;
   const status = (id: NodeId) => statusOf(id, phase, event);
@@ -319,7 +319,7 @@ export function HeroRelay({
                           transition={
                             lit && !reduced
                               ? {
-                                  pathLength: { duration: PHASES[edge.phase]! / 1000, ease: ease.inOut },
+                                  pathLength: { duration: PHASES[edge.phase] / 1000, ease: ease.inOut },
                                   opacity: { duration: 0.08 },
                                 }
                               : { duration: 0 }

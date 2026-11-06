@@ -329,7 +329,7 @@ function fittingLabels(data: BarChartDatum[], width: number, sizes: Record<strin
     const picked = labels.filter((_, rank) => rank % stride === 0);
     if (
       stride === labels.length ||
-      picked.every((label, rank) => rank === 0 || label.left + label.size + 10 <= picked[rank - 1]!.left)
+      picked.every((label, rank) => rank === 0 || label.left + label.size + 10 <= picked[rank - 1].left)
     ) {
       picked.forEach((label) => fitting.set(label.key, label.left - label.natural));
       break;
@@ -501,7 +501,7 @@ export function BarChart({
   const revealStep = Math.min(stagger.item, 0.36 / count);
   const index = active === null ? null : Math.min(active, last);
   const scrubbing = index !== null && last >= 0;
-  const shownValue = scrubbing ? data[index]!.value : average;
+  const shownValue = scrubbing ? data[index].value : average;
   // Headline copy moves the way the data did: a larger value rises from below, a later day arrives from below too.
   const [trend, setTrend] = useState({ value: shownValue, index, valueWay: 1, indexWay: 1 });
   if (trend.value !== shownValue || trend.index !== index)
@@ -659,7 +659,7 @@ export function BarChart({
         </span>
         <span className="flex min-w-0 items-baseline gap-[6px] font-display text-3xl leading-display font-medium tracking-display tabular-nums">
           <Roll
-            text={formatValue(scrubbing ? data[index]!.value : Math.round(average))}
+            text={formatValue(scrubbing ? data[index].value : Math.round(average))}
             direction={trend.valueWay}
             reduced={reduced}
           />

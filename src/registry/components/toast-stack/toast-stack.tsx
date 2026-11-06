@@ -190,16 +190,16 @@ const focusVisible = (element: Element) => {
  * The list is the hover target and is sized to cover the gaps, so moving between open toasts never collapses the stack.
  */
 function layoutStack(toasts: ToastRecord[], heights: Record<string, number>, expanded: boolean, visibleToasts: number) {
-  const front = toasts.length ? (heights[toasts[0]!.id] ?? 0) : 0;
+  const front = toasts.length ? (heights[toasts[0].id] ?? 0) : 0;
   const tops = toasts.reduce<number[]>(
-    (sum, item, index) => [...sum, sum[index]! + (index < visibleToasts ? (heights[item.id] ?? 0) + GAP : 0)],
+    (sum, item, index) => [...sum, sum[index] + (index < visibleToasts ? (heights[item.id] ?? 0) + GAP : 0)],
     [0],
   );
   const targets = toasts.map((item, index): Target => {
     const visible = index < visibleToasts;
     const depth = Math.min(index, visibleToasts);
     return expanded
-      ? { y: -tops[index]!, scale: 1, height: heights[item.id] ?? 0, opacity: visible ? 1 : 0, content: 1 }
+      ? { y: -tops[index], scale: 1, height: heights[item.id] ?? 0, opacity: visible ? 1 : 0, content: 1 }
       : {
           y: -PEEK * depth,
           scale: 1 - STEP * depth,
@@ -211,7 +211,7 @@ function layoutStack(toasts: ToastRecord[], heights: Record<string, number>, exp
   const listHeight = !toasts.length
     ? 0
     : expanded
-      ? tops[toasts.length]! - GAP
+      ? tops[toasts.length] - GAP
       : front + PEEK * (Math.min(toasts.length, visibleToasts) - 1);
   return { targets, listHeight };
 }
@@ -506,7 +506,7 @@ function ToastItem({
     // Right follows the finger 1:1; left is the wrong way, so it resists like an overscroll.
     x.set(raw >= 0 ? raw : -rubberBand(-raw, event.currentTarget.offsetWidth));
     current.samples.push({ t: event.timeStamp, x: raw });
-    while (current.samples.length > 2 && event.timeStamp - current.samples[0]!.t > 100) current.samples.shift();
+    while (current.samples.length > 2 && event.timeStamp - current.samples[0].t > 100) current.samples.shift();
   }
 
   function onPointerEnd(event: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) {
@@ -719,7 +719,7 @@ export function ToastStack({
           store
             .getSnapshot()
             .filter((item) => item.id in current)
-            .map((item) => [item.id, current[item.id]!]),
+            .map((item) => [item.id, current[item.id]]),
         ),
       ),
     [store],
@@ -746,7 +746,7 @@ export function ToastStack({
       if (!target) return;
       event.preventDefault();
       // Browsers skip the focus ring after a modifier shortcut, so the hotkey asks for it and opens the stack itself.
-      target.focus({ focusVisible: true } as FocusOptions);
+      target.focus({ focusVisible: true });
       setFocused(true);
     };
     document.addEventListener("keydown", onKey);
@@ -815,7 +815,7 @@ export function ToastStack({
             <ToastItem
               key={item.id}
               toast={item}
-              target={targets[index]!}
+              target={targets[index]}
               expanded={expanded}
               front={index === 0}
               hidden={index >= visibleToasts}

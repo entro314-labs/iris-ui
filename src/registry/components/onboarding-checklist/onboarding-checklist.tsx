@@ -132,9 +132,8 @@ function reducer(state: State, action: Action): State {
         const order = action.steps.map((step) => step.id),
           start = order.indexOf(action.id);
         expanded =
-          order
-            .map((_, offset) => order[(start + offset + 1) % order.length]!)
-            .find((id) => !state.done.includes(id)) ?? null;
+          order.map((_, offset) => order[(start + offset + 1) % order.length]).find((id) => !state.done.includes(id)) ??
+          null;
       }
       return { ...state, settled: ordered([...state.settled, action.id], action.steps), expanded };
     }

@@ -345,7 +345,7 @@ export function FloatingButtonGroup({
     else if (event.key === next || event.key === previous) {
       const step = event.key === next ? 1 : -1;
       for (let offset = 1; offset <= all.length; offset += 1) {
-        const candidate = all[(index + step * offset + all.length * offset) % all.length]!;
+        const candidate = all[(index + step * offset + all.length * offset) % all.length];
         if (usable(candidate)) {
           target = candidate;
           break;
@@ -360,7 +360,7 @@ export function FloatingButtonGroup({
   };
 
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (tray.current?.contains(event.relatedTarget as Node | null)) return;
+    if (tray.current?.contains(event.relatedTarget)) return;
     setFocusId(null);
     setPressing(false);
   };

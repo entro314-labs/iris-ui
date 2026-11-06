@@ -324,12 +324,12 @@ export function BackgroundsVisual() {
 function curvePath(value: string): string | null {
   const bezier = /cubic-bezier\(([^)]+)\)/.exec(value);
   if (bezier) {
-    const [x1, y1, x2, y2] = bezier[1]!.split(",").map(Number) as [number, number, number, number];
+    const [x1, y1, x2, y2] = bezier[1].split(",").map(Number) as [number, number, number, number];
     return `M0,100 C${x1 * 100},${100 - y1 * 100} ${x2 * 100},${100 - y2 * 100} 100,0`;
   }
   const linear = /linear\(([^)]+)\)/.exec(value);
   if (linear) {
-    const stops = linear[1]!.split(",").map((s) => Number.parseFloat(s));
+    const stops = linear[1].split(",").map((s) => Number.parseFloat(s));
     return stops.map((y, i) => `${i ? "L" : "M"}${(i / (stops.length - 1)) * 100},${100 - y * 100}`).join(" ");
   }
   return null;

@@ -654,7 +654,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
           <tbody role="rowgroup" className={"max-[620px]:block max-[620px]:w-full"}>
             {sortedRows.length ? (
               sortedRows.map((row, index) => {
-                const key = keys[index]!;
+                const key = keys[index];
                 const selected = selectable && selection.has(key);
                 return (
                   <motion.tr
@@ -690,7 +690,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                       >
                         <SelectBox
                           checked={selected}
-                          label={`Select ${text(row[columns[0]?.key as string] ?? key)}`}
+                          label={`Select ${text(row[columns[0]?.key] ?? key)}`}
                           nav="row"
                           reduced={reduced}
                           onToggle={(extend) => toggleRow(key, extend)}

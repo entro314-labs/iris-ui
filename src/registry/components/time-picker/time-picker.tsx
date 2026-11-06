@@ -147,7 +147,7 @@ export function TimePicker({
     }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      if (open && activeIndex >= 0) choose(options[activeIndex]!);
+      if (open && activeIndex >= 0) choose(options[activeIndex]);
       else openMenu();
       return;
     }

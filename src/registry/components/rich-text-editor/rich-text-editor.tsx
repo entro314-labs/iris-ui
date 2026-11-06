@@ -87,12 +87,12 @@ function inlineMarkdown(text: string) {
 function listMarkdown(lines: string[]) {
   const items = lines.map((line) => {
     const match = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line)!;
-    return { indent: match[1]!.replace(/\t/g, "  ").length, tag: /\d/.test(match[2]!) ? "ol" : "ul", text: match[3]! };
+    return { indent: match[1].replace(/\t/g, "  ").length, tag: /\d/.test(match[2]) ? "ol" : "ul", text: match[3] };
   });
   let html = "";
   const stack: { indent: number; tag: string }[] = [];
   for (const item of items) {
-    while (stack.length > 1 && item.indent < stack[stack.length - 1]!.indent) html += `</li></${stack.pop()!.tag}>`;
+    while (stack.length > 1 && item.indent < stack[stack.length - 1].indent) html += `</li></${stack.pop()!.tag}>`;
     const top = stack[stack.length - 1];
     if (!top || item.indent > top.indent) {
       html += `<${item.tag}><li>`;
@@ -120,12 +120,12 @@ export function markdownToHtml(markdown: string) {
   };
   const isItem = (line: string) => /^\s*([-*+]|\d+[.)])\s+/.test(line);
   for (let index = 0; index < lines.length;) {
-    const line = lines[index]!;
+    const line = lines[index];
     if (/^\s*```/.test(line)) {
       flush();
       const code: string[] = [];
       index++;
-      while (index < lines.length && !/^\s*```/.test(lines[index]!)) code.push(lines[index++]!);
+      while (index < lines.length && !/^\s*```/.test(lines[index])) code.push(lines[index++]);
       index++;
       out.push(`<pre>${escapeHtml(code.join("\n")) || "<br>"}</pre>`);
       continue;
@@ -138,8 +138,8 @@ export function markdownToHtml(markdown: string) {
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
     if (heading) {
       flush();
-      const level = Math.min(3, heading[1]!.length);
-      out.push(`<h${level}>${inlineMarkdown(heading[2]!)}</h${level}>`);
+      const level = Math.min(3, heading[1].length);
+      out.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
       index++;
       continue;
     }
@@ -152,14 +152,14 @@ export function markdownToHtml(markdown: string) {
     if (/^\s*>/.test(line)) {
       flush();
       const quote: string[] = [];
-      while (index < lines.length && /^\s*>/.test(lines[index]!)) quote.push(lines[index++]!.replace(/^\s*>\s?/, ""));
+      while (index < lines.length && /^\s*>/.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ""));
       out.push(`<blockquote>${quote.map(inlineMarkdown).join("<br>")}</blockquote>`);
       continue;
     }
     if (isItem(line)) {
       flush();
       const items: string[] = [];
-      while (index < lines.length && isItem(lines[index]!)) items.push(lines[index++]!);
+      while (index < lines.length && isItem(lines[index])) items.push(lines[index++]);
       out.push(listMarkdown(items));
       continue;
     }
@@ -450,7 +450,7 @@ function pointToOffset(root: Node, container: Node, offset: number) {
         found = count;
         return;
       }
-      visit(children[index]!);
+      visit(children[index]);
       if (found >= 0) return;
     }
     if (node === container) found = count;
@@ -1145,7 +1145,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     if (state.index <= 0) return;
     state.index -= 1;
     setSlash(null);
-    restore(state.stack[state.index]!);
+    restore(state.stack[state.index]);
     setAnnounce("Undone");
   }, [restore]);
   const redo = useCallback(() => {
@@ -1153,7 +1153,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     if (state.index >= state.stack.length - 1) return;
     state.index += 1;
     setSlash(null);
-    restore(state.stack[state.index]!);
+    restore(state.stack[state.index]);
     setAnnounce("Redone");
   }, [restore]);
 
@@ -1164,7 +1164,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     if (!editor || !root || busy.current) return;
     const selection = window.getSelection();
     const inside = !!selection?.rangeCount && editor.contains(selection.anchorNode);
-    const range = inside ? selection!.getRangeAt(0) : null;
+    const range = inside ? selection.getRangeAt(0) : null;
 
     const block = range ? blockAt(editor, range.startContainer) : null;
     const hint = range?.collapsed && block && !visibleText(block) && block.nodeName !== "PRE" ? block : null;
@@ -1217,7 +1217,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       return;
     }
     const rects = range.getClientRects();
-    const rect = rects.length ? rects[0]! : range.getBoundingClientRect();
+    const rect = rects.length ? rects[0] : range.getBoundingClientRect();
     const whole = range.getBoundingClientRect();
     const box = root.getBoundingClientRect();
     const below = rect.top - clipBand(root).top < 60;
@@ -1352,8 +1352,8 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     for (const [pattern, tag] of inline) {
       const match = pattern.exec(text);
       if (!match) continue;
-      const whole = tag === "em" ? match[1]! : match[0];
-      const inner = tag === "em" ? match[2]! : tag === "code" ? match[1]! : tag === "s" ? match[1]! : match[2]!;
+      const whole = tag === "em" ? match[1] : match[0];
+      const inner = tag === "em" ? match[2] : tag === "code" ? match[1] : tag === "s" ? match[1] : match[2];
       const from = range.startOffset - whole.length;
       node.splitText(range.startOffset);
       const middle = node.splitText(from);
@@ -1378,7 +1378,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     const node = range.startContainer;
     if (!range.collapsed || !isText(node) || node.parentElement?.closest("pre, code")) return;
     const offset = range.startOffset - 1;
-    if (node.data[offset] !== "/" || (offset > 0 && !/[\s\u00a0\u200b]/.test(node.data[offset - 1]!))) return;
+    if (node.data[offset] !== "/" || (offset > 0 && !/[\s\u00a0\u200b]/.test(node.data[offset - 1]))) return;
     const mark = document.createRange();
     mark.setStart(node, offset);
     mark.setEnd(node, offset + 1);

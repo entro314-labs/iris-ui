@@ -933,7 +933,7 @@ export default function RecordsTable({
   }, [prop, addOpen, tableMenuOpen]);
 
   const openProp = (col: string) => (event: React.MouseEvent) => {
-    const th = (event.currentTarget as Element).closest("th");
+    const th = event.currentTarget.closest("th");
     if (!th) return;
     setAddOpen(null);
     setTableMenuOpen(null);

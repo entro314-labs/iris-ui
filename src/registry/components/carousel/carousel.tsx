@@ -109,9 +109,9 @@ const iconEnter = {
 
 function velocityOf(samples: [number, number][], now: number) {
   const recent = samples.filter(([time]) => now - time <= 90);
-  if (recent.length < 2 || now - recent[recent.length - 1]![0] > 50) return 0;
-  const [firstTime, firstX] = recent[0]!,
-    [lastTime, lastX] = recent[recent.length - 1]!;
+  if (recent.length < 2 || now - recent[recent.length - 1][0] > 50) return 0;
+  const [firstTime, firstX] = recent[0],
+    [lastTime, lastX] = recent[recent.length - 1];
   return lastTime > firstTime ? (lastX - firstX) / ((lastTime - firstTime) / 1000) : 0;
 }
 
@@ -466,7 +466,7 @@ export function Carousel({
       onKeyDown={onKeyDown}
       onFocus={(event) => setFocusPaused(event.target !== playRef.current && event.target.matches(":focus-visible"))}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusPaused(false);
       }}
     >
       {/* Only the horizontal axis clips, so focus rings inside the active slide are never cut off at the top or bottom. */}
@@ -554,7 +554,7 @@ export function Carousel({
                 index={i}
                 last={last}
                 progress={progress}
-                drain={drains[i]!}
+                drain={drains[i]}
                 selected={i === index}
                 label={slideLabel(i, count)}
                 controls={`${id}-slide-${i}`}

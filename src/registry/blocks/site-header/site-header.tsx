@@ -268,11 +268,11 @@ type DestinationProps = Omit<HTMLAttributes<HTMLElement>, "onClick" | "children"
 /** Renders an anchor when the destination has an href and a button otherwise, so demos and real sites share one path. */
 function Destination({ link, onChoose, children, ...rest }: DestinationProps) {
   return link.href ? (
-    <a {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)} href={link.href} onClick={onChoose}>
+    <a {...rest} href={link.href} onClick={onChoose}>
       {children}
     </a>
   ) : (
-    <button {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} type="button" onClick={onChoose}>
+    <button {...rest} type="button" onClick={onChoose}>
       {children}
     </button>
   );
@@ -465,7 +465,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     if (index < 0) return;
     event.preventDefault();
     const nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + triggers.length) % triggers.length;
-    triggers[nextIndex]!.focus();
+    triggers[nextIndex].focus();
     if (open) {
       const item = items[nextIndex];
       openPanel(item && hasPanels && item.links?.length ? item.value : null);

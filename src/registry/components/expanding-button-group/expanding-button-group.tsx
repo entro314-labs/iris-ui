@@ -393,7 +393,7 @@ export function ExpandingButtonGroup({
   };
 
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (root.current?.contains(event.relatedTarget as Node | null)) return;
+    if (root.current?.contains(event.relatedTarget)) return;
     keyFocus.current = null;
     touchOpen.current = null;
     setIntent(pointerOver.current ?? doneRef.current);
@@ -447,7 +447,7 @@ export function ExpandingButtonGroup({
               : -1;
     if (target < 0) return;
     event.preventDefault();
-    list[target]!.focus();
+    list[target].focus();
   };
 
   const m = metrics[size];

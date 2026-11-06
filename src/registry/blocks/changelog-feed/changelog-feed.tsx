@@ -824,13 +824,13 @@ export function ChangelogFeed({
     const scroller = scrollRef.current;
     if (!scroller || groups.length === 0) return;
     const line = scroller.getBoundingClientRect().top + 28;
-    let key = groups[0]!.key;
+    let key = groups[0].key;
     for (const group of groups) {
       const element = groupRefs.current.get(group.key);
       if (element && element.getBoundingClientRect().top <= line) key = group.key;
     }
     if (scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2)
-      key = groups[groups.length - 1]!.key;
+      key = groups[groups.length - 1].key;
     setActive((previous) =>
       previous.key === key ? previous : { key, direction: monthOrder(key) > monthOrder(previous.key) ? 1 : -1 },
     );

@@ -160,7 +160,7 @@ export default function ToolChips({
     bottom?: number;
   } | null>(null);
   const openPreview = (file: string) => (event: React.SyntheticEvent) => {
-    const rect = (event.currentTarget as Element).closest("[data-diffchip]")!.getBoundingClientRect();
+    const rect = event.currentTarget.closest("[data-diffchip]")!.getBoundingClientRect();
     const previewHeight = 38 + (diffLines[file]?.length ?? 0) * 19;
     const fitsBelow = rect.bottom + 6 + previewHeight <= window.innerHeight - 12;
     setPreview({

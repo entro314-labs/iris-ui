@@ -284,7 +284,7 @@ function Picker({
     const count = options.length;
     const next =
       event.key in steps
-        ? (focusIndex + steps[event.key]! + count) % count
+        ? (focusIndex + steps[event.key] + count) % count
         : event.key === "Home"
           ? 0
           : event.key === "End"

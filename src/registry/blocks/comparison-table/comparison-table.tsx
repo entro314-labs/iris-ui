@@ -163,7 +163,7 @@ export function ComparisonTable({
     defaultDifferencesOnly,
     onDifferencesOnlyChange,
   );
-  const own = columns.find((column) => column.highlight) ?? columns[0]!;
+  const own = columns.find((column) => column.highlight) ?? columns[0];
   const others = columns.filter((column) => column !== own);
   const [compareWith, setCompareWith] = useControllable(compareProp, others[0]?.id ?? own.id, onCompareWithChange);
   const [ctaDone, setCtaDone] = useState(false);

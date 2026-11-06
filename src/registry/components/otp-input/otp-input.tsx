@@ -269,7 +269,7 @@ export function OtpInput({
     setRing((current) => ({ x: slot.offsetLeft, width: slot.offsetWidth, shown: true, glide: current.shown }));
   };
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    if (!scope.current?.contains(event.relatedTarget as Node | null))
+    if (!scope.current?.contains(event.relatedTarget))
       setRing((current) => ({ ...current, shown: false, glide: false }));
   };
   const glyphTransition = (index: number): Transition =>

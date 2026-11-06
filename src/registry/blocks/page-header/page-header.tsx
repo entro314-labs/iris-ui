@@ -684,7 +684,7 @@ export function PageHeader() {
           date: "Just now",
           tone: "success",
           status: "On track",
-          body: draftUpdates[index % draftUpdates.length]!,
+          body: draftUpdates[index % draftUpdates.length],
           fresh: true,
         },
         ...list,
@@ -702,7 +702,7 @@ export function PageHeader() {
     const index = counters.current.issue++;
     const issue: Issue = {
       id: `PL-${39 + index}`,
-      title: draftIssues[index % draftIssues.length]!,
+      title: draftIssues[index % draftIssues.length],
       owner: "tomasz",
       label: "Triage",
       fresh: true,

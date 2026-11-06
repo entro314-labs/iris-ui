@@ -130,9 +130,9 @@ const THREAD_LABELS: Omit<Required<ChatThreadLabels>, "today" | "yesterday"> = {
   readBy: (names) => `Read by ${names.join(", ")}`,
   typing: (names) =>
     names.length === 1
-      ? `${firstName(names[0]!)} is typing`
+      ? `${firstName(names[0])} is typing`
       : names.length === 2
-        ? `${firstName(names[0]!)} and ${firstName(names[1]!)} are typing`
+        ? `${firstName(names[0])} and ${firstName(names[1])} are typing`
         : "Several people are typing",
   newMessages: (count) => `${count} new ${count === 1 ? "message" : "messages"}`,
   jumpToLatest: "Jump to latest",
@@ -727,7 +727,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
   }, [messages, receipts]);
   const lastMine = useMemo(() => {
     for (let index = messages.length - 1; index >= 0; index--)
-      if (messages[index]!.authorId === currentUserId) return index;
+      if (messages[index].authorId === currentUserId) return index;
     return -1;
   }, [currentUserId, messages]);
 
@@ -1158,7 +1158,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                       <div className={cn(stackClass, "items-start")}>
                         <div className={lineClass}>
                           <span className={faceClass}>
-                            <Avatar person={typers[0]!} size={28} />
+                            <Avatar person={typers[0]} size={28} />
                           </span>
                           <div
                             className={cn(

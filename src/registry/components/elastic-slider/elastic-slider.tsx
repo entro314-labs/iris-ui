@@ -154,7 +154,7 @@ export function ElasticSlider({
   const snap = (input: number) =>
     clamp(Number((min + Math.round((input - min) / step) * step).toFixed(decimals)), min, max);
   const markList = (marks ?? [])
-    .map((mark) => (typeof mark === "number" ? ({ value: mark } as ElasticSliderMark) : mark))
+    .map((mark) => (typeof mark === "number" ? { value: mark } : mark))
     .filter((mark) => mark.value >= min && mark.value <= max);
 
   const trackRef = useRef<HTMLDivElement>(null);
@@ -322,7 +322,7 @@ export function ElasticSlider({
       last = samples[samples.length - 1];
     const elapsed = last && first ? (last.t - first.t) / 1000 : 0;
     const velocity =
-      (elapsed > 0.008 && event.timeStamp - last!.t < 60 ? (last!.p - first!.p) / elapsed : 0) + lag.getVelocity();
+      (elapsed > 0.008 && event.timeStamp - last.t < 60 ? (last.p - first.p) / elapsed : 0) + lag.getVelocity();
     const next = state.detent ?? snap(valueAt(state.edge));
     const from = pos.get() + lag.get(),
       target = pct(next);
@@ -363,7 +363,7 @@ export function ElasticSlider({
     else if (event.key in moves)
       wanted =
         now +
-        (event.shiftKey && event.key.startsWith("Arrow") ? Math.sign(moves[event.key]!) * large : moves[event.key]!);
+        (event.shiftKey && event.key.startsWith("Arrow") ? Math.sign(moves[event.key]) * large : moves[event.key]);
     else return;
     event.preventDefault();
     setKeyed(true);

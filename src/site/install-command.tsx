@@ -48,7 +48,7 @@ const choose = (manager: Manager) => {
  * page and is remembered in this browser; the server renders npm.
  */
 export function InstallCommand({ url, className }: { url: string; className?: string }) {
-  const manager = useSyncExternalStore(subscribe, read, () => "npm" as Manager);
+  const manager = useSyncExternalStore(subscribe, read, () => "npm");
   const run = MANAGERS.find((entry) => entry.id === manager)?.run ?? "npx";
   const command = `${run} shadcn@latest add ${url}`;
   return (

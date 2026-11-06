@@ -230,8 +230,8 @@ export function SlopeChart({
     item,
     y0: yOf(item.start),
     y1: yOf(item.end),
-    l0: l0[i]!,
-    l1: l1[i]!,
+    l0: l0[i],
+    l1: l1[i],
     rank0: r0(item),
     rank1: r1(item),
     order: 0,
@@ -324,7 +324,7 @@ export function SlopeChart({
     };
     if (!(event.key in moves)) return;
     event.preventDefault();
-    setActive(byEnd[clamp(moves[event.key]!, 0, byEnd.length - 1)]!.item.key);
+    setActive(byEnd[clamp(moves[event.key], 0, byEnd.length - 1)].item.key);
   };
 
   const format = (value: number) => (formatValue ? formatValue(value) : grouped.format(value));
@@ -380,7 +380,7 @@ export function SlopeChart({
         onKeyDown={onKeyDown}
         onBlur={() => setActive(null)}
         onFocus={(event) => {
-          if (event.currentTarget.matches(":focus-visible") && !empty && !active) setActive(byEnd[0]!.item.key);
+          if (event.currentTarget.matches(":focus-visible") && !empty && !active) setActive(byEnd[0].item.key);
         }}
       >
         {width > 0 && (

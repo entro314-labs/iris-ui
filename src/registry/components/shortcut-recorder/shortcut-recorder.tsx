@@ -209,7 +209,7 @@ const detectPlatform = (): Platform => {
 };
 /** The viewer's platform. Server renders assume a Mac and settle on the first client render. */
 export function usePlatform(override?: Platform): Platform {
-  const detected = useSyncExternalStore(subscribe, detectPlatform, () => "mac" as Platform);
+  const detected = useSyncExternalStore<Platform>(subscribe, detectPlatform, () => "mac");
   return override ?? detected;
 }
 

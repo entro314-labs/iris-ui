@@ -48,7 +48,7 @@ function sections() {
     intro: marked.parse(intro, { async: false }),
     parts: rest.map((chunk, i) => {
       const [heading = "", ...body] = chunk.split("\n");
-      return { ...BRAND_SECTIONS[i]!, heading, html: marked.parse(body.join("\n"), { async: false }) };
+      return { ...BRAND_SECTIONS[i], heading, html: marked.parse(body.join("\n"), { async: false }) };
     }),
   };
 }

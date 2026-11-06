@@ -450,7 +450,7 @@ function Composer({
 
   const readQuery = (value: string, caret: number) => {
     const match = /(^|\s)@([\p{L}]*)$/u.exec(value.slice(0, caret));
-    setQuery(match ? { start: caret - match[2]!.length - 1, term: match[2]! } : null);
+    setQuery(match ? { start: caret - match[2].length - 1, term: match[2] } : null);
     setActive(0);
   };
 
@@ -485,7 +485,7 @@ function Composer({
       }
       if (event.key === "Enter" || event.key === "Tab") {
         event.preventDefault();
-        insert(suggestions[active]!);
+        insert(suggestions[active]);
         return;
       }
       if (event.key === "Escape") {
@@ -686,7 +686,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
     const next = parentId
       ? mapTree(list, parentId, (parent) => ({ ...parent, replies: [...(parent.replies ?? []), comment] }))
       : [...list, comment];
-    if (parentId) setUi((current) => ({ ...current, collapsed: { ...current.collapsed, [parentId!]: false } }));
+    if (parentId) setUi((current) => ({ ...current, collapsed: { ...current.collapsed, [parentId]: false } }));
     commit(next, { type: "reply", comment, parentId });
     setReplyTo(null);
   };
