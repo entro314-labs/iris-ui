@@ -42,7 +42,7 @@ h(DataGrid, {
 | `onCellChange` | `(rowKey, columnKey, value) => void` | –       | Called when an edit is kept; numbers for numeric columns. Rows stay controlled. |
 | `overscan`     | `number`                             | `6`     | Rows rendered beyond each edge of the view.                                     |
 
-**Columns**: `key`, `label`, `width` (px, 160 by default), `minWidth` (72), `pinned` (pinned columns come first), `sortable` (true), `numeric`, `editable`, `render(row)`.
+**Columns**: `key`, `label`, `hint` (a short mono note after the label, such as a type), `width` (px, 160 by default), `minWidth` (72), `pinned` (pinned columns come first), `sortable` (true), `numeric`, `editable`, `render(row)`.
 
 ## Notes
 

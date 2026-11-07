@@ -10,6 +10,8 @@ import { ColumnResizer } from '@/registry/components/sortable-data-table/sortabl
 export interface DataGridColumn<T> {
   key: string
   label: string
+  /** A short note after the label, such as the column's type. */
+  hint?: string
   /** Width in pixels. */
   width?: number
   /** The narrowest a resize can make the column, in pixels. */
@@ -300,6 +302,11 @@ export function DataGrid<T extends Record<string, unknown>>({
                   )}
                 >
                   <span className="truncate">{column.label}</span>
+                  {column.hint ? (
+                    <span className="flex-none font-mono text-[11px] font-normal text-ink-2">
+                      {column.hint}
+                    </span>
+                  ) : null}
                   <ArrowUp
                     size={14}
                     strokeWidth={2}
