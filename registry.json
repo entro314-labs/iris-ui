@@ -335,6 +335,22 @@
       "dir": "src/registry/components/input"
     },
     {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input group",
+      "description": "A text field or textarea with addons around it (a unit, an icon, a key hint, a button, a toolbar row) sharing one frame that answers focus, error and disabled.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "InputGroup",
+        "tags": ["input", "addon", "field"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/input-group"
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",

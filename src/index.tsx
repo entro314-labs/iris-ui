@@ -17,6 +17,7 @@ export { ThemeSwitch } from "./registry/components/theme-switch/theme-switch";
 export { Avatar } from "./registry/components/avatar/avatar";
 export { AvatarGroup } from "./registry/components/avatar-group/avatar-group";
 export { Input } from "./registry/components/input/input";
+export { InputGroup, InputGroupInput, InputGroupTextarea, InputGroupAddon, InputGroupButton } from "./registry/components/input-group/input-group";
 export { Textarea } from "./registry/components/textarea/textarea";
 export { Select } from "./registry/components/select/select";
 export { Combobox } from "./registry/components/combobox/combobox";

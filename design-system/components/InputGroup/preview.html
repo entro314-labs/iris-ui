@@ -1,0 +1,136 @@
+<!-- @dsCard group="Inputs" height=300 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>InputGroup — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px 32px;
+        align-items: start;
+      }
+      .ax-kbd {
+        font: 500 11px/1 var(--font-body);
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: var(--radius-chip);
+        padding: 2px 5px;
+        color: var(--ink-2);
+      }
+      .ax-count {
+        margin-left: auto;
+        font: 400 12px/1 var(--font-body);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function ic(d) {
+        return h(
+          'svg',
+          {
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          },
+          d.map(function (p, i) {
+            return h('path', { key: i, d: p })
+          }),
+        )
+      }
+      var SEARCH = ['M21 21l-4.3-4.3', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z']
+
+      function Demo() {
+        var rent = useState('420')
+        var note = useState('Bright double room, five minutes from the metro.')
+        var slug = useState('design studio')
+        var bad = /\s/.test(slug[0])
+        return h(
+          React.Fragment,
+          null,
+          h(
+            A.InputGroup,
+            { label: 'Monthly rent', description: 'Greek listings range from €200 to €2,000.' },
+            h(A.InputGroupAddon, null, '€'),
+            h(A.InputGroupInput, {
+              inputMode: 'numeric',
+              value: rent[0],
+              onChange: function (e) {
+                rent[1](e.target.value)
+              },
+            }),
+            h(A.InputGroupAddon, { align: 'end' }, '/month'),
+          ),
+          h(
+            A.InputGroup,
+            { label: 'Search listings' },
+            h(A.InputGroupAddon, null, ic(SEARCH)),
+            h(A.InputGroupInput, { placeholder: 'Pangrati, Koukaki, Exarchia' }),
+            h(A.InputGroupAddon, { align: 'end' }, h('span', { className: 'ax-kbd' }, '⌘K')),
+          ),
+          h(
+            A.InputGroup,
+            {
+              label: 'Organization address',
+              error: bad ? 'Use letters, numbers and dashes only.' : undefined,
+            },
+            h(A.InputGroupInput, {
+              value: slug[0],
+              onChange: function (e) {
+                slug[1](e.target.value)
+              },
+            }),
+            h(
+              A.InputGroupAddon,
+              { align: 'end' },
+              '.notdocs.dev',
+              h(
+                A.InputGroupButton,
+                {
+                  onClick: function () {
+                    slug[1](slug[0].trim().replace(/\s+/g, '-'))
+                  },
+                },
+                'Fix',
+              ),
+            ),
+          ),
+          h(
+            A.InputGroup,
+            { label: 'Listing description' },
+            h(A.InputGroupTextarea, {
+              value: note[0],
+              onChange: function (e) {
+                note[1](e.target.value)
+              },
+            }),
+            h(
+              A.InputGroupAddon,
+              { align: 'block-end' },
+              h(A.InputGroupButton, null, 'Ask ErmisAI'),
+              h('span', { className: 'ax-count' }, note[0].length + ' / 500'),
+            ),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

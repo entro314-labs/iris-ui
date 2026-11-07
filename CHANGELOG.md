@@ -83,6 +83,7 @@
 - `PackageCommand`: a command line with a pnpm, npm, yarn and bun switch and a copy button. The choice changes every package command on the page, follows across tabs and is remembered; `convertNpmCommand` turns an npm command into each manager's form. The site's install commands now use it.
 - `TextSwap`: a few short phrases that take turns in one place, dropping in through a short blur on a timer, holding while pointed at or focused, and crossfading under reduced motion.
 - `CircularText`: text set around a circle that turns slowly, sized from its own length in CSS, with a slot for a mark in the middle; it holds still under reduced motion and screen readers get the text once.
+- `InputGroup`, with `InputGroupAddon`, `InputGroupInput`, `InputGroupTextarea` and `InputGroupButton`: a text field or growing textarea with addons beside it or in a row above or below, in one frame that answers focus, error and disabled, with a label, description and error. A press on an addon's text focuses the field.
 
 ### Changed
 
