@@ -1,0 +1,51 @@
+<!-- @dsCard group="AI interface" height=430 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PromptDiff — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 880px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // A Polaris brief run through two prompt versions; the flagged claim is the product's own.
+      var v1 =
+        'You write LinkedIn posts for the brand.\nUse the approved brand facts.\nKeep it under 120 words.\nEnd with a question.'
+      var v2 =
+        'You write LinkedIn posts for the brand.\nUse only the approved brand facts and documents.\nFlag any claim the material cannot back.\nKeep it under 120 words.'
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.PromptDiff, {
+          title: 'LinkedIn post prompt',
+          input: 'Write a LinkedIn post about our Q3 launch.',
+          before: {
+            label: 'v3',
+            prompt: v1,
+            meta: '96 words',
+            output:
+              'Our Q3 launch is live, and it is the fastest platform on the market. What would you build with it?',
+          },
+          after: {
+            label: 'v4',
+            prompt: v2,
+            meta: '88 words · 1 flag',
+            output:
+              'Our Q3 launch is live. Claims traced to source, voice check passed.\nFlag: "the fastest platform on the market", no source.',
+          },
+        }),
+      )
+    </script>
+  </body>
+</html>
