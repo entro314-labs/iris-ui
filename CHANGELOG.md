@@ -120,6 +120,7 @@
 - `Select` takes `size="sm"` for dense rows and `labelHidden` to keep its label for screen readers only.
 - `EventCalendar` has week and day views: timed items on an hour scale, an all-day row, overlaps side by side and a line at the current time.
 - `ChatThread` takes replies (a quote that scrolls to the original and a reply preview in the composer), a New messages divider and long messages folded behind Show more.
+- `SortableDataTable` takes `resizable`: drag or arrow-key a handle on each column edge to change its width.
 
 ### Fixed
 

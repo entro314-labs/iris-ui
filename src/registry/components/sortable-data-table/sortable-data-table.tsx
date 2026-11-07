@@ -45,6 +45,80 @@ export interface SortableDataTableProps<T extends Record<string, unknown>> {
   onSelectionChange?: (keys: string[]) => void
   /** Noun for the count line, as in "6 projects". */
   itemName?: { one: string; other: string }
+  /**
+   * Adds a handle on each column's right edge to drag, or move with ← and →, to change its width;
+   * the next column gives or takes the difference. Columns with a fixed `width` keep it.
+   */
+  resizable?: boolean
+}
+
+/** No column narrower than this share of the table, so a drag can never hide one. */
+const MIN_COLUMN = 6
+
+/**
+ * The handle on a column's right edge. It reports changes as a share of the table's width, so the
+ * columns keep their proportions when the table itself resizes.
+ */
+function ColumnResizer({
+  label,
+  value,
+  tableRef,
+  onResize,
+}: {
+  label: string
+  value: number
+  tableRef: RefObject<HTMLTableElement | null>
+  onResize: (delta: number) => void
+}) {
+  const last = useRef<number | null>(null)
+  const [dragging, setDragging] = useState(false)
+  return (
+    <span
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={`Resize ${label}`}
+      aria-valuenow={Math.round(value)}
+      aria-valuemin={MIN_COLUMN}
+      aria-valuemax={100 - MIN_COLUMN}
+      tabIndex={0}
+      data-dragging={dragging || undefined}
+      className="group/resize absolute inset-y-0 -right-1.5 z-2 flex w-3 cursor-col-resize touch-none justify-center outline-offset-[-2px] max-[620px]:hidden"
+      onClick={(event) => event.stopPropagation()}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        event.currentTarget.setPointerCapture(event.pointerId)
+        last.current = event.clientX
+        setDragging(true)
+      }}
+      onPointerMove={(event) => {
+        const total = tableRef.current?.getBoundingClientRect().width
+        if (last.current === null || !total) return
+        onResize(((event.clientX - last.current) / total) * 100)
+        last.current = event.clientX
+      }}
+      onPointerUp={() => {
+        last.current = null
+        setDragging(false)
+      }}
+      onPointerCancel={() => {
+        last.current = null
+        setDragging(false)
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        // The table moves focus between header controls with the arrows; here they resize instead.
+        event.stopPropagation()
+        onResize(event.key === 'ArrowRight' ? 2 : -2)
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className="h-full w-px bg-transparent transition-[background-color] duration-fast ease-standard group-hover/resize:bg-line-strong group-data-dragging/resize:bg-accent motion-reduce:transition-none"
+      />
+    </span>
+  )
 }
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
@@ -324,6 +398,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
   defaultSelectedKeys,
   onSelectionChange,
   itemName = DEFAULT_ITEM_NAME,
+  resizable = false,
 }: SortableDataTableProps<T>) {
   const reduced = useReducedMotion() ?? false
   const tableRef = useRef<HTMLTableElement>(null)
@@ -407,6 +482,24 @@ export function SortableDataTable<T extends Record<string, unknown>>({
     observer.observe(table)
     return () => observer.disconnect()
   }, [signature, widths])
+
+  // A drag moves the edge between a column and the next one: one grows by what the other gives up.
+  const resize = (index: number, delta: number) => {
+    setLocked((current) => {
+      const a = columns[index]?.key
+      const b = columns[index + 1]?.key
+      if (!current || current.signature !== signature || a === undefined || b === undefined)
+        return current
+      const left = current.widths[a] ?? 0
+      const right = current.widths[b] ?? 0
+      const shift = Math.min(Math.max(delta, MIN_COLUMN - left), right - MIN_COLUMN)
+      if (!shift) return current
+      return {
+        signature,
+        widths: { ...current.widths, [a]: left + shift, [b]: right - shift },
+      }
+    })
+  }
 
   // A still tint under the sorted column fills the gaps that open while rows pass each other.
   const [band, setBand] = useState<{ left: number; width: number } | null>(null)
@@ -673,6 +766,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                       sortable && 'p-0',
                       isNumeric && numericCell,
                       selectable && index === 0 && !sortable && 'pl-2',
+                      resizable && 'relative',
                     )}
                     data-key={column.key}
                     data-primary={index === 0 || undefined}
@@ -721,6 +815,18 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                     ) : (
                       column.label
                     )}
+                    {resizable &&
+                    widths &&
+                    column.width === undefined &&
+                    columns[index + 1] &&
+                    columns[index + 1]?.width === undefined ? (
+                      <ColumnResizer
+                        label={column.label}
+                        value={widths[column.key] ?? 0}
+                        tableRef={tableRef}
+                        onResize={(delta) => resize(index, delta)}
+                      />
+                    ) : null}
                   </th>
                 )
               })}

@@ -1119,7 +1119,9 @@
         "kind": "component",
         "group": "Data display",
         "export": "SortableDataTable",
-        "tags": ["data", "table"]
+        "tags": ["data", "table"],
+        "status": "updated",
+        "changes": "resizable adds a drag and arrow-key handle on each column edge; the next column gives or takes the difference."
       },
       "dir": "src/registry/components/sortable-data-table"
     },

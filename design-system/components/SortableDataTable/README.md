@@ -41,9 +41,11 @@ h(SortableDataTable, {
 | `selectable`                                                 | `boolean`                                                | `false`                         | Adds a checkbox column, row-click selection and a count line with "Clear selection".                                                                                                                                                                             |
 | `selectedKeys` / `defaultSelectedKeys` / `onSelectionChange` | `string[]` / `string[]` / `(keys) => void`               | —                               | Controlled or uncontrolled selection.                                                                                                                                                                                                                            |
 | `itemName`                                                   | `{ one: string; other: string }`                         | `{ one: "row", other: "rows" }` | Noun for the count line.                                                                                                                                                                                                                                         |
+| `resizable`                                                  | `boolean`                                                | `false`                         | A handle on each column's right edge: drag it, or focus it and press ← →, to change the width; the next column gives or takes the difference. Columns with a fixed `width` keep it.                                                                              |
 
 ## Notes
 
+- Resizing: widths are shares of the table, so they hold when the table itself resizes; no column goes below 6%. The handle is a focusable `separator` named "Resize Plan" with its share as its value, shows a hairline on hover and an accent line while dragging, and hides in the folded phone layout.
 - Headers are buttons with `aria-sort`; the new sort is announced. Arrow keys move between header controls and row checkboxes, Shift-click selects a range, Escape clears the selection.
 - Columns are measured once and held, so sorting never reflows widths; set `width` to fix a column.
 - Rows animate to their new position on sort; instant under reduced motion.
