@@ -25,19 +25,21 @@ h(AlertDialog, {
 
 ## Props
 
-| Prop                                | Type                                                        | Default     | Description                                                                                         |
-| ----------------------------------- | ----------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `title`                             | `string`                                                    | –           | The decision as a question.                                                                         |
-| `description`                       | `ReactNode`                                                 | –           | What confirming does and whether it can be undone.                                                  |
-| `confirmLabel`                      | `string`                                                    | –           | The action named on its button ("Delete cell", not "OK").                                           |
-| `onConfirm`                         | `() => void \| Promise<void>`                               | –           | A promise keeps the dialog open with the button busy; a rejection stays open and shows its message. |
-| `cancelLabel`                       | `string`                                                    | `"Cancel"`  | The safe answer, focused when the dialog opens.                                                     |
-| `onCancel`                          | `() => void`                                                | –           | Called on Cancel or Escape.                                                                         |
-| `tone`                              | `"neutral" \| "info" \| "success" \| "warning" \| "danger"` | `"neutral"` | Icon colour; `danger` also makes the confirm button the danger button.                              |
-| `icon`                              | `ReactNode \| false`                                        | tone icon   | Replaces the icon, or `false` to leave it out.                                                      |
-| `trigger`                           | `ReactNode`                                                 | –           | The element that opens it.                                                                          |
-| `open / defaultOpen / onOpenChange` | `boolean` / `(open) => void`                                | –           | Controlled or initial open state.                                                                   |
-| `children`                          | `ReactNode`                                                 | –           | Extra content above the buttons, such as the items affected.                                        |
+| Prop                                | Type                                                        | Default             | Description                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `title`                             | `string`                                                    | –                   | The decision as a question.                                                                                             |
+| `description`                       | `ReactNode`                                                 | –                   | What confirming does and whether it can be undone.                                                                      |
+| `confirmLabel`                      | `string`                                                    | –                   | The action named on its button ("Delete cell", not "OK").                                                               |
+| `onConfirm`                         | `() => void \| Promise<void>`                               | –                   | A promise keeps the dialog open with the button busy; a rejection stays open and shows its message.                     |
+| `cancelLabel`                       | `string`                                                    | `"Cancel"`          | The safe answer, focused when the dialog opens.                                                                         |
+| `onCancel`                          | `() => void`                                                | –                   | Called on Cancel or Escape.                                                                                             |
+| `confirmPhrase`                     | `string`                                                    | –                   | Text to type before the confirm button turns on, such as the cell's name; matched exactly. Enter in the field confirms. |
+| `confirmPhraseLabel`                | `string`                                                    | `Type … to confirm` | Label of that field.                                                                                                    |
+| `tone`                              | `"neutral" \| "info" \| "success" \| "warning" \| "danger"` | `"neutral"`         | Icon colour; `danger` also makes the confirm button the danger button.                                                  |
+| `icon`                              | `ReactNode \| false`                                        | tone icon           | Replaces the icon, or `false` to leave it out.                                                                          |
+| `trigger`                           | `ReactNode`                                                 | –                   | The element that opens it.                                                                                              |
+| `open / defaultOpen / onOpenChange` | `boolean` / `(open) => void`                                | –                   | Controlled or initial open state.                                                                                       |
+| `children`                          | `ReactNode`                                                 | –                   | Extra content above the buttons, such as the items affected.                                                            |
 
 ## Notes
 

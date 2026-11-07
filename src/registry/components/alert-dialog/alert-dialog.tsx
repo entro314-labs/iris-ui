@@ -11,6 +11,7 @@ import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import { Input } from '@/registry/components/input/input'
 
 export type AlertDialogTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
 
@@ -39,6 +40,13 @@ export interface AlertDialogProps {
    */
   onConfirm: () => void | Promise<void>
   onCancel?: () => void
+  /**
+   * Text people must type before the confirm button turns on, such as the name of the cell being
+   * deleted. Matched exactly, case included.
+   */
+  confirmPhrase?: string
+  /** Label of the field for `confirmPhrase`. */
+  confirmPhraseLabel?: string
 }
 
 const tones: Record<AlertDialogTone, { icon: ReactNode; className: string }> = {
@@ -72,6 +80,8 @@ export function AlertDialog({
   children,
   confirmLabel,
   cancelLabel = 'Cancel',
+  confirmPhrase,
+  confirmPhraseLabel,
   onConfirm,
   onCancel,
 }: AlertDialogProps) {
@@ -79,13 +89,18 @@ export function AlertDialog({
   const [uncontrolled, setUncontrolled] = useState(defaultOpen)
   const open = openProp ?? uncontrolled
   const [busy, setBusy] = useState(false)
+  const [typed, setTyped] = useState('')
+  const locked = confirmPhrase !== undefined && typed !== confirmPhrase
   const [error, setError] = useState<string | null>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const pointerFocus = usePointerFocus(triggerRef)
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setUncontrolled(next)
-    if (next) setError(null)
+    if (next) {
+      setError(null)
+      setTyped('')
+    }
     onOpenChange?.(next)
   }
   const cancel = () => {
@@ -208,6 +223,26 @@ export function AlertDialog({
                   </DialogPrimitive.Description>
                 ) : null}
                 {children ? <div className="mt-4 text-sm leading-body">{children}</div> : null}
+                {confirmPhrase === undefined ? null : (
+                  <div className="mt-4">
+                    <Input
+                      label={confirmPhraseLabel ?? `Type ${confirmPhrase} to confirm`}
+                      value={typed}
+                      disabled={busy}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      onChange={(event) => setTyped(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !locked && !busy) {
+                          event.preventDefault()
+                          void confirm()
+                        }
+                      }}
+                    />
+                  </div>
+                )}
                 {error ? (
                   <p role="alert" className="mt-4 mb-0 text-sm leading-body text-red">
                     {error}
@@ -220,6 +255,7 @@ export function AlertDialog({
                   <Button
                     variant={tone === 'danger' ? 'danger' : 'primary'}
                     loading={busy}
+                    disabled={locked}
                     onClick={confirm}
                   >
                     {confirmLabel}
