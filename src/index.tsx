@@ -84,7 +84,7 @@ export { SortableDataTable } from "./registry/components/sortable-data-table/sor
 export { Table, TableHead, TableBody, TableFoot, TableRow, TableCell, TableHeading } from "./registry/components/table/table";
 export { moveItem, dropIndex } from "./registry/components/kanban-board/kanban-board";
 export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";
-export { isDay, monthOf, shiftMonth, monthGrid, initialMonth } from "./registry/components/event-calendar/event-calendar";
+export { isDay, monthOf, shiftMonth, monthGrid, initialMonth, weekOf, layoutDay } from "./registry/components/event-calendar/event-calendar";
 export { EventCalendar } from "./registry/components/event-calendar/event-calendar";
 export { Gantt } from "./registry/components/gantt/gantt";
 export { Sparkline } from "./registry/components/sparkline/sparkline";

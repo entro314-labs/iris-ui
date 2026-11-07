@@ -118,6 +118,7 @@
 - Placeholder pictures in the demos switch to dark tones in dark mode.
 - Docs pages (catalogue, component pages, brand book) drop the site footer where the sidebar shows; below the `lg` breakpoint, where the sidebar is a drawer, the footer stays.
 - `Select` takes `size="sm"` for dense rows and `labelHidden` to keep its label for screen readers only.
+- `EventCalendar` has week and day views: timed items on an hour scale, an all-day row, overlaps side by side and a line at the current time.
 
 ### Fixed
 

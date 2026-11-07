@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=704 -->
+<!-- @dsCard group="Data display" height=1360 -->
 <!doctype html>
 <html>
   <head>
@@ -10,6 +10,11 @@
       }
       .ax-stage {
         padding: 24px;
+      }
+      .ax-label {
+        margin: 40px 0 12px;
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-legend {
         display: flex;
@@ -66,11 +71,38 @@
       var items = rows.map(function (row, i) {
         return { id: 'e' + i, date: row[0], title: row[1], tone: kinds[row[2]].tone }
       })
+      var timed = [
+        ['2026-10-19', 'Pricing page review', 'meeting', '09:30', '10:15'],
+        ['2026-10-20', 'Release 1.6.0', 'launch'],
+        ['2026-10-21', 'Weekly sync', 'meeting', '10:00', '10:30'],
+        ['2026-10-22', 'Plans in EUR', 'decision'],
+        ['2026-10-22', 'Activation experiment readout', 'meeting', '11:00', '12:00'],
+        ['2026-10-22', 'Design review', 'meeting', '11:30', '12:30'],
+        ['2026-10-22', 'Public site launch', 'launch', '16:00', '16:30'],
+        ['2026-10-23', 'Retro for 1.6.0', 'meeting', '15:00', '16:00'],
+        ['2026-10-23', 'API outage follow-up', 'postmortem', '13:00', '14:00'],
+      ].map(function (row, i) {
+        return {
+          id: 't' + i,
+          date: row[0],
+          title: row[1],
+          tone: kinds[row[2]].tone,
+          start: row[3],
+          end: row[4],
+        }
+      })
       function Demo() {
         return h(
           'div',
           null,
           h(A.EventCalendar, { items: items, label: 'notdocs launches, meetings and decisions' }),
+          h('div', { className: 'ax-label' }, 'views, week first, with times'),
+          h(A.EventCalendar, {
+            items: timed,
+            views: ['week', 'day', 'month'],
+            hours: [9, 18],
+            label: 'notdocs week',
+          }),
           h(
             'div',
             { className: 'ax-legend' },

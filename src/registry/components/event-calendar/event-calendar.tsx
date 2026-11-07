@@ -2,13 +2,14 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { useToday } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
 export type EventCalendarTone = 'neutral' | 'accent' | 'green' | 'orange' | 'red'
 
@@ -20,7 +21,13 @@ export interface EventCalendarItem {
   title: string
   /** Colour of the dot and tint before the title. The title says what it is; the tone is a cue. */
   tone?: EventCalendarTone
+  /** Start time as `HH:MM`, for the week and day views. Without one the item lasts all day. */
+  start?: string
+  /** End time as `HH:MM`. Without one a timed item lasts 30 minutes. */
+  end?: string
 }
+
+export type EventCalendarView = 'month' | 'week' | 'day'
 
 export interface EventCalendarProps<T extends EventCalendarItem = EventCalendarItem> {
   items: T[]
@@ -35,6 +42,15 @@ export interface EventCalendarProps<T extends EventCalendarItem = EventCalendarI
   defaultMonth?: string
   /** Called with the month shown, as `YYYY-MM`, after the person changes it. */
   onMonthChange?: (month: string) => void
+  /** The views offered; with more than one, a switch sits in the header. */
+  views?: EventCalendarView[]
+  /** The view shown, controlled. */
+  view?: EventCalendarView
+  /** The view on first render; the first of `views` by default. */
+  defaultView?: EventCalendarView
+  onViewChange?: (view: EventCalendarView) => void
+  /** The hours the week and day views show, as `[first, last]` on a 24-hour clock. */
+  hours?: [number, number]
   /** Names the calendar for assistive technology, such as “Launches and meetings”. */
   label?: string
   /** Locale for the month and weekday names. */
@@ -125,12 +141,24 @@ export function initialMonth(
   return best ?? current
 }
 
+/** The seven `YYYY-MM-DD` days, Monday to Sunday, of the week holding `day`. */
+export function weekOf(day: string): string[] {
+  const time = asUtc(day).getTime()
+  const monday = time - ((new Date(time).getUTCDay() + 6) % 7) * DAY
+  return Array.from({ length: 7 }, (_, index) => utcDay(monday + index * DAY))
+}
+
+const monthOnly: EventCalendarView[] = ['month']
+const workingHours: [number, number] = [8, 20]
+const viewLabels: Record<EventCalendarView, string> = { month: 'Month', week: 'Week', day: 'Day' }
+
 /**
  * Items on a month grid, each on its day: a real table with weekday headers, prev, next and today
  * controls, today marked, and a day that holds more than it can show folding the rest behind “+N
  * more”. It opens on today's month, or on the month with the most items when today's has none;
- * items without a date are counted under the grid rather than dropped. To pick a date, use
- * `Calendar` or `DatePicker` instead.
+ * items without a date are counted under the grid rather than dropped. With `views`, week and day
+ * views set items with a `start` time on an hour scale. To pick a date, use `Calendar` or
+ * `DatePicker` instead.
  */
 export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
   items,
@@ -138,6 +166,11 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
   maxPerDay = 3,
   defaultMonth,
   onMonthChange,
+  views = monthOnly,
+  view: viewProp,
+  defaultView,
+  onViewChange,
+  hours = workingHours,
   label = 'Calendar',
   locale = 'en-GB',
   className,
@@ -166,18 +199,45 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
   const [chosen, setChosen] = useState<string | null>(defaultMonth ?? null)
   const [direction, setDirection] = useState(0)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  const [innerView, setInnerView] = useState<EventCalendarView>(defaultView ?? views[0] ?? 'month')
+  const view = viewProp ?? innerView
+  // The day the week and day views are built around; until the person moves, it follows the month.
+  const [anchor, setAnchor] = useState<string | null>(null)
   // With no items, no default month and no today yet (on the server), no month is known: the grid keeps its shape from
   // a stand-in month but shows no month name or day numbers, so a wrong month never flashes before hydration.
   const known = chosen ?? initialMonth(todayKey, [...byDay.keys()])
   const month = known ?? utcDay(MONDAY).slice(0, 7)
   const weeks = monthGrid(month)
   const max = Math.max(1, Math.round(maxPerDay))
+  const anchorDay =
+    anchor ??
+    (todayKey && monthOf(todayKey) === month
+      ? todayKey
+      : ([...byDay.keys()].toSorted().find((day) => monthOf(day) === month) ?? `${month}-01`))
+  const shownDays = view === 'day' ? [anchorDay] : weekOf(anchorDay)
 
   const monthName = known
     ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
         asUtc(`${month}-01`),
       )
     : ''
+  const title =
+    view === 'month' || !known
+      ? monthName
+      : view === 'day'
+        ? new Intl.DateTimeFormat(locale, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).format(asUtc(anchorDay))
+        : new Intl.DateTimeFormat(locale, {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).formatRange(asUtc(shownDays[0] ?? anchorDay), asUtc(shownDays.at(-1) ?? anchorDay))
   const weekdays = useMemo(() => {
     const short = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
     const long = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
@@ -194,7 +254,28 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
     setExpanded(new Set())
     onMonthChange?.(next)
   }
-  const onTodaysMonth = !todayKey || monthOf(todayKey) === month
+  // Week and day steps move the anchor and keep the month in step, so the month view opens where they left off.
+  const goDay = (next: string) => {
+    if (next === anchorDay) return
+    setDirection(next > anchorDay ? 1 : -1)
+    setAnchor(next)
+    if (monthOf(next) !== month) {
+      setChosen(monthOf(next))
+      onMonthChange?.(monthOf(next))
+    }
+  }
+  const step = (delta: number) => {
+    if (view === 'month') go(shiftMonth(month, delta))
+    else goDay(utcDay(asUtc(anchorDay).getTime() + delta * (view === 'week' ? 7 : 1) * DAY))
+  }
+  const onToday =
+    !todayKey ||
+    (view === 'month'
+      ? monthOf(todayKey) === month
+      : view === 'day'
+        ? todayKey === anchorDay
+        : shownDays.includes(todayKey))
+  const unit = view === 'month' ? 'month' : view
 
   return (
     <section
@@ -204,133 +285,418 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
       <div className="mb-3 flex min-h-control-sm items-center gap-1">
         <h2 id={`${uid}-title`} className="m-0 mr-auto text-base leading-body font-medium">
           <span className="sr-only">{label}, </span>
-          {monthName || '\u00A0'}
+          {title || '\u00A0'}
         </h2>
+        {views.length > 1 ? (
+          <SegmentedControl
+            label="View"
+            className="mr-2"
+            options={views.map((item) => ({ value: item, label: viewLabels[item] }))}
+            value={view}
+            onValueChange={(next) => {
+              const chosenView = views.find((item) => item === next)
+              if (!chosenView) return
+              setDirection(0)
+              if (viewProp === undefined) setInnerView(chosenView)
+              onViewChange?.(chosenView)
+            }}
+          />
+        ) : null}
         <Button
           variant="ghost"
           size="sm"
-          disabled={onTodaysMonth}
-          onClick={() => todayKey && go(monthOf(todayKey))}
+          disabled={onToday}
+          onClick={() => {
+            if (!todayKey) return
+            if (view === 'month') go(monthOf(todayKey))
+            else goDay(todayKey)
+          }}
         >
           Today
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label="Previous month"
-          onClick={() => go(shiftMonth(month, -1))}
-        >
+        <Button variant="ghost" size="sm" aria-label={`Previous ${unit}`} onClick={() => step(-1)}>
           <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label="Next month"
-          onClick={() => go(shiftMonth(month, 1))}
-        >
+        <Button variant="ghost" size="sm" aria-label={`Next ${unit}`} onClick={() => step(1)}>
           <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </Button>
       </div>
       <span role="status" className="sr-only">
-        {direction ? monthName : ''}
+        {direction ? title : ''}
       </span>
-      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-        <table className="w-full table-fixed border-separate border-spacing-0 text-left">
-          <caption className="sr-only">
-            {label}, {monthName}
-          </caption>
-          <thead>
-            <tr>
-              {weekdays.map((day) => (
-                <th
-                  key={day.long}
-                  scope="col"
-                  abbr={day.long}
-                  className="h-9 border-b border-line-soft px-2 text-xs font-medium text-ink-3"
-                >
-                  {day.short}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          {/* A new month slides in from the side it came from; the first render and reduced motion are at rest. */}
-          <motion.tbody
-            key={month}
-            initial={direction && !reduced ? { opacity: 0, x: direction * 12 } : false}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{
-              duration: motionTokens.duration.standard,
-              ease: [...motionTokens.ease.enter],
-            }}
-          >
-            {weeks.map((week, row) => (
-              <tr key={week[0]}>
-                {week.map((day) => {
-                  const inMonth = !known || monthOf(day) === month
-                  const isToday = day === todayKey
-                  const entries = byDay.get(day) ?? []
-                  const open = expanded.has(day)
-                  const folds = entries.length > max
-                  const shown = folds && !open ? entries.slice(0, max - 1) : entries
-                  return (
-                    <td
-                      key={day}
-                      aria-current={isToday ? 'date' : undefined}
-                      className={cn(
-                        'h-[104px] border-r border-line-soft p-1.5 align-top last:border-r-0',
-                        row < weeks.length - 1 && 'border-b',
-                        !inMonth && 'bg-[color-mix(in_oklab,var(--inset)_60%,var(--surface))]',
-                      )}
-                    >
-                      <span
+      {view !== 'month' ? (
+        <TimeGrid
+          key={shownDays[0]}
+          days={shownDays}
+          byDay={byDay}
+          hours={hours}
+          todayKey={todayKey}
+          locale={locale}
+          direction={direction}
+          renderItem={renderItem}
+        />
+      ) : (
+        <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+          <table className="w-full table-fixed border-separate border-spacing-0 text-left">
+            <caption className="sr-only">
+              {label}, {monthName}
+            </caption>
+            <thead>
+              <tr>
+                {weekdays.map((day) => (
+                  <th
+                    key={day.long}
+                    scope="col"
+                    abbr={day.long}
+                    className="h-9 border-b border-line-soft px-2 text-xs font-medium text-ink-3"
+                  >
+                    {day.short}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {/* A new month slides in from the side it came from; the first render and reduced motion are at rest. */}
+            <motion.tbody
+              key={month}
+              initial={direction && !reduced ? { opacity: 0, x: direction * 12 } : false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: motionTokens.duration.standard,
+                ease: [...motionTokens.ease.enter],
+              }}
+            >
+              {weeks.map((week, row) => (
+                <tr key={week[0]}>
+                  {week.map((day) => {
+                    const inMonth = !known || monthOf(day) === month
+                    const isToday = day === todayKey
+                    const entries = byDay.get(day) ?? []
+                    const open = expanded.has(day)
+                    const folds = entries.length > max
+                    const shown = folds && !open ? entries.slice(0, max - 1) : entries
+                    return (
+                      <td
+                        key={day}
+                        aria-current={isToday ? 'date' : undefined}
                         className={cn(
-                          'grid size-6 place-items-center rounded-full text-xs tabular-nums',
-                          isToday
-                            ? 'bg-accent font-medium text-on-accent'
-                            : inMonth
-                              ? 'text-ink-2'
-                              : 'text-ink-3',
+                          'h-[104px] border-r border-line-soft p-1.5 align-top last:border-r-0',
+                          row < weeks.length - 1 && 'border-b',
+                          !inMonth && 'bg-[color-mix(in_oklab,var(--inset)_60%,var(--surface))]',
                         )}
                       >
-                        {known && Number(day.slice(8))}
-                        {isToday && <span className="sr-only">, today</span>}
-                      </span>
-                      {entries.length > 0 && (
-                        <ul className="m-0 mt-1 grid list-none gap-0.5 p-0">
-                          {shown.map((item) => (
-                            <li key={item.id} className="min-w-0">
-                              {renderItem ? renderItem(item) : <DayItem item={item} />}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {folds && (
-                        <button
-                          type="button"
-                          aria-expanded={open}
-                          onClick={() =>
-                            setExpanded((current) => {
-                              const next = new Set(current)
-                              if (open) next.delete(day)
-                              else next.add(day)
-                              return next
-                            })
-                          }
-                          className="mt-0.5 h-5 rounded-chip px-1 text-xs font-medium text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
+                        <span
+                          className={cn(
+                            'grid size-6 place-items-center rounded-full text-xs tabular-nums',
+                            isToday
+                              ? 'bg-accent font-medium text-on-accent'
+                              : inMonth
+                                ? 'text-ink-2'
+                                : 'text-ink-3',
+                          )}
                         >
-                          {open ? 'Show less' : `+${entries.length - shown.length} more`}
-                        </button>
-                      )}
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </motion.tbody>
-        </table>
-      </div>
+                          {known && Number(day.slice(8))}
+                          {isToday && <span className="sr-only">, today</span>}
+                        </span>
+                        {entries.length > 0 && (
+                          <ul className="m-0 mt-1 grid list-none gap-0.5 p-0">
+                            {shown.map((item) => (
+                              <li key={item.id} className="min-w-0">
+                                {renderItem ? renderItem(item) : <DayItem item={item} />}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {folds && (
+                          <button
+                            type="button"
+                            aria-expanded={open}
+                            onClick={() =>
+                              setExpanded((current) => {
+                                const next = new Set(current)
+                                if (open) next.delete(day)
+                                else next.add(day)
+                                return next
+                              })
+                            }
+                            className="mt-0.5 h-5 rounded-chip px-1 text-xs font-medium text-ink-3 transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
+                          >
+                            {open ? 'Show less' : `+${entries.length - shown.length} more`}
+                          </button>
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </motion.tbody>
+          </table>
+        </div>
+      )}
       {undated > 0 && <p className="m-0 mt-2 text-xs text-ink-3">{undated} without a date</p>}
     </section>
+  )
+}
+
+const HOUR_HEIGHT = 48
+const minutesOf = (time: string | undefined): number | null => {
+  if (!time || !/^\d{2}:\d{2}$/.test(time)) return null
+  const [hour = 0, minute = 0] = time.split(':').map(Number)
+  return hour * 60 + minute
+}
+const clock = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
+
+interface Placed<T> {
+  item: T
+  start: number
+  end: number
+  lane: number
+  lanes: number
+}
+
+/**
+ * Places a day's timed items side by side where they overlap: items are taken in start order, each
+ * goes into the first lane free by its start, and every item in a run of overlapping items shares
+ * that run's lane count, so they split the column evenly.
+ */
+export function layoutDay<T extends EventCalendarItem>(items: T[]): Array<Placed<T>> {
+  const timed = items
+    .flatMap((item) => {
+      const start = minutesOf(item.start)
+      if (start === null) return []
+      const end = Math.max(start + 15, minutesOf(item.end) ?? start + 30)
+      return [{ item, start, end }]
+    })
+    .toSorted((a, b) => a.start - b.start || b.end - a.end)
+  const placed: Array<Placed<T>> = []
+  let run: Array<Placed<T>> = []
+  let runEnd = -1
+  const laneEnds: number[] = []
+  const close = () => {
+    const lanes = Math.max(1, ...run.map((entry) => entry.lane + 1))
+    for (const entry of run) placed.push({ ...entry, lanes })
+    run = []
+    laneEnds.length = 0
+  }
+  for (const entry of timed) {
+    if (run.length && entry.start >= runEnd) close()
+    let lane = laneEnds.findIndex((end) => end <= entry.start)
+    if (lane === -1) lane = laneEnds.push(entry.end) - 1
+    else laneEnds[lane] = entry.end
+    run.push({ ...entry, lane, lanes: 1 })
+    runEnd = run.length === 1 ? entry.end : Math.max(runEnd, entry.end)
+  }
+  close()
+  return placed
+}
+
+/** Minutes since local midnight, read after hydration and once a minute after that. */
+function useNowMinutes() {
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    const read = () => {
+      const date = new Date()
+      setNow(date.getHours() * 60 + date.getMinutes())
+    }
+    read()
+    const timer = window.setInterval(read, 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
+}
+
+interface TimeGridProps<T extends EventCalendarItem> {
+  days: string[]
+  byDay: Map<string, T[]>
+  hours: [number, number]
+  todayKey: string | undefined
+  locale: string
+  direction: number
+  renderItem?: (item: T) => ReactNode
+}
+
+/**
+ * The week and day views: a column per day on an hour scale, all-day items in a row above, timed
+ * items placed by their start and end and split side by side where they overlap, and a line at the
+ * current time on today.
+ */
+function TimeGrid<T extends EventCalendarItem>({
+  days,
+  byDay,
+  hours,
+  todayKey,
+  locale,
+  direction,
+  renderItem,
+}: TimeGridProps<T>) {
+  const reduced = useReducedMotion() ?? false
+  const now = useNowMinutes()
+  const first = Math.max(0, Math.min(23, Math.floor(hours[0])))
+  const last = Math.max(first + 1, Math.min(24, Math.ceil(hours[1])))
+  const rows = Array.from({ length: last - first }, (_, index) => first + index)
+  const top = (minutes: number) =>
+    ((Math.min(Math.max(minutes, first * 60), last * 60) - first * 60) / 60) * HOUR_HEIGHT
+  const allDay = days.map((day) =>
+    (byDay.get(day) ?? []).filter((item) => minutesOf(item.start) === null),
+  )
+  const anyAllDay = allDay.some((list) => list.length > 0)
+  const columns = { gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))` }
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+  const long = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+
+  return (
+    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div className="max-h-[520px] overflow-y-auto overscroll-contain">
+        <div className="sticky top-0 z-2 grid bg-surface" style={columns}>
+          <span className="border-b border-line-soft" aria-hidden="true" />
+          {days.map((day) => {
+            const isToday = day === todayKey
+            return (
+              <div
+                key={day}
+                aria-hidden="true"
+                className="flex h-11 items-center gap-1.5 border-b border-l border-line-soft px-2 text-xs font-medium text-ink-2"
+              >
+                {weekday.format(asUtc(day))}
+                <span
+                  className={cn(
+                    'grid size-6 place-items-center rounded-full tabular-nums',
+                    isToday ? 'bg-accent text-on-accent' : 'text-ink',
+                  )}
+                >
+                  {Number(day.slice(8))}
+                </span>
+              </div>
+            )
+          })}
+          {anyAllDay ? (
+            <>
+              <span className="border-b border-line-soft px-2 pt-1.5 text-right text-[11px] text-ink-2">
+                All day
+              </span>
+              {allDay.map((list, index) => (
+                <ul
+                  key={days[index]}
+                  className="m-0 grid list-none content-start gap-0.5 border-b border-l border-line-soft p-1"
+                >
+                  {list.map((item) => (
+                    <li key={item.id} className="min-w-0">
+                      {renderItem ? renderItem(item) : <DayItem item={item} />}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </>
+          ) : null}
+        </div>
+        <motion.div
+          className="relative grid"
+          style={{ ...columns, height: rows.length * HOUR_HEIGHT }}
+          initial={direction && !reduced ? { opacity: 0, x: direction * 12 } : false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            duration: motionTokens.duration.standard,
+            ease: [...motionTokens.ease.enter],
+          }}
+        >
+          <div className="relative" aria-hidden="true">
+            {rows.map((hour, index) => (
+              <span
+                key={hour}
+                className="absolute right-2 -translate-y-1/2 text-[11px] text-ink-2 tabular-nums"
+                style={{ top: index * HOUR_HEIGHT }}
+              >
+                {index === 0 ? null : `${pad(hour)}:00`}
+              </span>
+            ))}
+          </div>
+          {days.map((day) => {
+            const placed = layoutDay(byDay.get(day) ?? [])
+            const isToday = day === todayKey
+            return (
+              <section
+                key={day}
+                aria-label={long.format(asUtc(day))}
+                className="relative border-l border-line-soft"
+                style={{
+                  backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_HEIGHT - 1}px, var(--line-soft) ${HOUR_HEIGHT - 1}px, var(--line-soft) ${HOUR_HEIGHT}px)`,
+                }}
+              >
+                <ol className="m-0 list-none p-0">
+                  {placed.map(({ item, start, end, lane, lanes }) => {
+                    const y = top(start)
+                    const height = Math.max(20, top(end) - y - 2)
+                    return (
+                      <li
+                        key={item.id}
+                        className="absolute px-0.5"
+                        style={{
+                          top: y + 1,
+                          height,
+                          left: `${(lane / lanes) * 100}%`,
+                          width: `${100 / lanes}%`,
+                        }}
+                      >
+                        {renderItem ? (
+                          renderItem(item)
+                        ) : (
+                          <TimedItem item={item} start={start} end={end} compact={height < 40} />
+                        )}
+                      </li>
+                    )
+                  })}
+                </ol>
+                {isToday && now !== null && now >= first * 60 && now <= last * 60 ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 z-1 h-0.5 bg-accent before:absolute before:-top-[3px] before:-left-1 before:size-2 before:rounded-full before:bg-accent"
+                    style={{ top: top(now) - 1 }}
+                  />
+                ) : null}
+              </section>
+            )
+          })}
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+
+function TimedItem({
+  item,
+  start,
+  end,
+  compact,
+}: {
+  item: EventCalendarItem
+  start: number
+  end: number
+  compact: boolean
+}) {
+  const tone = tones[item.tone ?? 'neutral']
+  const time = `${clock(start)}–${clock(end)}`
+  return (
+    <span
+      title={`${item.title}, ${time}`}
+      className={cn(
+        'flex size-full min-w-0 gap-1.5 overflow-hidden rounded-chip px-1.5 text-xs leading-tight text-ink',
+        compact ? 'items-center' : 'flex-col justify-start py-1',
+        tone.fill,
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span aria-hidden="true" className={cn('size-1.5 flex-none rounded-full', tone.dot)} />
+        <span className="truncate font-medium">{item.title}</span>
+      </span>
+      {/* A short item keeps one line, so it shows only its start; the full span is in the title. */}
+      <span className={cn('truncate text-ink-2 tabular-nums', compact ? 'flex-none' : 'pl-3')}>
+        {compact ? clock(start) : time}
+      </span>
+    </span>
   )
 }
 

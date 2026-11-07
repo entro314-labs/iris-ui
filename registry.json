@@ -1153,10 +1153,16 @@
       "name": "event-calendar",
       "type": "registry:ui",
       "title": "Event calendar",
-      "description": "A month grid with items on their dates, a +N more fold for busy days, prev, next and today controls, and undated items counted below.",
+      "description": "A month grid with items on their dates, a +N more fold for busy days, prev, next and today controls, and undated items counted below; week and day views set timed items on an hour scale.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "EventCalendar", "status": "new" },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "EventCalendar",
+        "status": "updated",
+        "changes": "Week and day views: timed items on an hour scale, an all-day row, overlaps side by side and a line at the current time; a view switch in the header."
+      },
       "dir": "src/registry/components/event-calendar"
     },
     {
