@@ -477,15 +477,16 @@
   --animate-ridgeline-tick-in: ridgeline-tick-in var(--duration-standard) var(--ease-standard);
 }
 
-/* ── logo-marquee ── */
-/* The track holds two copies of the list, so moving it by half its width loops without a seam. Reduced motion stops it. */
-@keyframes logo-marquee-travel {
+/* ── marquee ── */
+/* The track holds two runs of the content, so moving it by half its width loops without a seam. Marquee (and LogoMarquee
+ * through it) stops it under reduced motion. */
+@keyframes marquee-travel {
   to {
     transform: translateX(-50%);
   }
 }
 @theme {
-  --animate-logo-marquee-travel: logo-marquee-travel 39s linear infinite;
+  --animate-marquee-travel: marquee-travel var(--marquee-duration, 40s) linear infinite;
 }
 
 /* ── user-menu ── */

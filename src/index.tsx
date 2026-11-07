@@ -95,6 +95,7 @@ export { Text } from "./registry/components/text/text";
 export { Prose } from "./registry/components/prose/prose";
 export { TextMorph } from "./registry/components/text-morph/text-morph";
 export { TextSwap } from "./registry/components/text-swap/text-swap";
+export { Marquee } from "./registry/components/marquee/marquee";
 export { CircularText } from "./registry/components/circular-text/circular-text";
 export { TextShimmer } from "./registry/components/text-shimmer/text-shimmer";
 export { SignalLine } from "./registry/components/signal-line/signal-line";

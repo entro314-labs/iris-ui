@@ -1265,6 +1265,22 @@
       "dir": "src/registry/components/text-swap"
     },
     {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "A row of any content travelling sideways in a seamless loop, either way, holding on hover, fading into its edges, and standing still with the items wrapped under reduced motion.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "Marquee",
+        "tags": ["marquee", "loop", "testimonials"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/marquee"
+    },
+    {
       "name": "circular-text",
       "type": "registry:ui",
       "title": "Circular text",
@@ -2200,7 +2216,7 @@
         "group": "Blocks",
         "export": "LogoMarquee",
         "status": "updated",
-        "changes": "New variant prop: carousel, flip and swap cycle the brands through four slots. Under reduced motion the marquee row now wraps instead of clipping."
+        "changes": "New variant prop: carousel, flip and swap cycle the brands through four slots. Under reduced motion the marquee row now wraps instead of clipping. The scrolling row now runs on Marquee."
       },
       "dir": "src/registry/blocks/logo-marquee"
     },

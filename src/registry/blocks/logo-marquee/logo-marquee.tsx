@@ -5,6 +5,7 @@ import { useId, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import { Marquee } from '@/registry/components/marquee/marquee'
 
 import { LogoCarousel, LogoFlip, LogoSwap } from './logo-cycles'
 
@@ -72,10 +73,7 @@ function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarquee
   }
   return (
     <span
-      className={cn(
-        markClass,
-        'bg-current mask-contain mask-center mask-no-repeat',
-      )}
+      className={cn(markClass, 'bg-current mask-contain mask-center mask-no-repeat')}
       style={{
         maskImage: `url("${brand.icon}")`,
         WebkitMaskImage: `url("${brand.icon}")`,
@@ -97,25 +95,21 @@ const nameClass =
 function BrandList({
   brands,
   tone,
-  duplicate = false,
   className,
 }: {
   brands: LogoMarqueeBrand[]
   tone: LogoMarqueeTone
-  duplicate?: boolean
   className?: string
 }) {
   return (
-    // Under reduced motion the row stops, so the copy that closes the loop goes away and the names wrap and centre.
+    // Under reduced motion the row stops and the names wrap and centre.
     <ul
       className={cn(
         'm-0 flex flex-none list-none items-center gap-x-14 p-0 pr-14 @max-[640px]/logos:gap-x-10 @max-[640px]/logos:pr-10',
         'motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-5 motion-reduce:px-6',
-        duplicate && 'motion-reduce:hidden',
         className,
       )}
-      aria-label={duplicate ? undefined : 'Brands'}
-      aria-hidden={duplicate || undefined}
+      aria-label="Brands"
     >
       {brands.map((brand, index) => (
         // In color tone the marks carry the brand color and the names read at full contrast.
@@ -168,21 +162,14 @@ export function LogoMarquee({
       </div>
 
       <section
-        className="group/marquee relative overflow-hidden border-y border-line-soft mask-[linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] py-8 @max-[640px]/logos:py-6"
+        className="relative overflow-hidden border-y border-line-soft mask-[linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] py-8 @max-[640px]/logos:py-6"
         aria-label="Brands"
       >
         {variant === 'marquee' ? (
-          // Hovering the row holds it still, so a name can be read.
-          <div
-            className={cn(
-              'flex w-max animate-logo-marquee-travel will-change-transform group-hover/marquee:[animation-play-state:paused]',
-              'motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center motion-reduce:will-change-auto',
-              paused && '[animation-play-state:paused]',
-            )}
-          >
+          // Hovering the row holds it still, so a name can be read. The list spaces itself, so the runs add no gap.
+          <Marquee duration={39} paused={paused} fade={false} gap={0}>
             <BrandList brands={brands} tone={tone} />
-            <BrandList brands={brands} tone={tone} duplicate />
-          </div>
+          </Marquee>
         ) : (
           // The cycle shows a few logos at a time, so the full list stays for assistive technology, and under reduced
           // motion it replaces the cycle as the wrapped, centred row.
