@@ -1,0 +1,168 @@
+<!-- @dsCard group="Data display" height=480 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MapPins — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .ax-list {
+        display: grid;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .ax-row {
+        display: grid;
+        gap: 2px;
+        padding: 8px 10px;
+        border-radius: var(--radius-control);
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink);
+        cursor: default;
+      }
+      .ax-row[data-active] {
+        background: var(--hover);
+      }
+      .ax-row small {
+        color: var(--ink-2);
+        font-size: 12px;
+      }
+      .ax-map {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // MyRoomie listings in Athens, placed by their neighbourhood. The map is a flat drawing.
+      var pins = [
+        {
+          id: 'pangrati',
+          lat: 37.968,
+          lng: 23.743,
+          label: '€420',
+          title: 'Bright double room in Pangrati',
+        },
+        {
+          id: 'pangrati-2',
+          lat: 37.9686,
+          lng: 23.7441,
+          label: '€450',
+          title: 'Room near the stadium, Pangrati',
+        },
+        {
+          id: 'pangrati-3',
+          lat: 37.9674,
+          lng: 23.7437,
+          label: '€395',
+          title: 'Small room in Pangrati',
+        },
+        { id: 'exarchia', lat: 37.986, lng: 23.735, label: '€560', title: 'Studio in Exarchia' },
+        {
+          id: 'kypseli',
+          lat: 38.003,
+          lng: 23.739,
+          label: '€390',
+          title: 'Room with balcony in Kypseli',
+        },
+        {
+          id: 'koukaki',
+          lat: 37.964,
+          lng: 23.722,
+          label: '€470',
+          title: 'Furnished room near Koukaki metro',
+        },
+      ]
+      var bounds = { north: 38.016, south: 37.955, west: 23.705, east: 23.76 }
+      var map = h(
+        'svg',
+        {
+          className: 'ax-map iris-placeholder',
+          viewBox: '0 0 600 420',
+          preserveAspectRatio: 'none',
+          'aria-hidden': true,
+        },
+        h('rect', { width: 600, height: 420, fill: 'var(--inset)' }),
+        h('path', {
+          d: 'M0 300 C160 260 300 330 600 250',
+          stroke: 'var(--line-strong)',
+          strokeWidth: 10,
+          fill: 'none',
+        }),
+        h('path', {
+          d: 'M180 0 L240 420 M420 0 L380 420 M0 140 L600 170',
+          stroke: 'var(--line)',
+          strokeWidth: 6,
+          fill: 'none',
+        }),
+        h('rect', { x: 430, y: 300, width: 110, height: 70, rx: 10, fill: 'var(--green-tint)' }),
+      )
+
+      function Demo() {
+        var s = useState(null),
+          active = s[0],
+          setActive = s[1]
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'ul',
+            { className: 'ax-list', 'aria-label': 'Listings' },
+            pins.map(function (pin) {
+              return h(
+                'li',
+                {
+                  key: pin.id,
+                  className: 'ax-row',
+                  'data-active': active === pin.id ? '' : undefined,
+                  onPointerEnter: function () {
+                    setActive(pin.id)
+                  },
+                  onPointerLeave: function () {
+                    setActive(null)
+                  },
+                },
+                h('span', null, pin.title),
+                h('small', null, pin.label + ' / month'),
+              )
+            }),
+          ),
+          h(
+            A.MapPins,
+            {
+              label: 'Listings in Athens',
+              pins: pins,
+              bounds: bounds,
+              activeId: active,
+              onActiveChange: setActive,
+              onSearchArea: function () {},
+              height: 420,
+            },
+            map,
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
