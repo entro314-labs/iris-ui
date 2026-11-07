@@ -1,4 +1,4 @@
-<!-- @dsCard group="Overlays & disclosure" height=200 -->
+<!-- @dsCard group="Overlays & disclosure" height=560 -->
 <!doctype html>
 <html>
   <head>
@@ -10,10 +10,9 @@
       }
       .ax-stage {
         padding: 24px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        align-items: flex-start;
+        display: grid;
+        gap: 0;
+        justify-items: start;
       }
       .ax-wrap {
         width: 100%;
@@ -34,6 +33,11 @@
         margin: 0;
         font: 400 14px/1.55 var(--font-body);
         color: var(--ink-2);
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin: 28px 0 8px;
       }
     </style>
   </head>
@@ -60,38 +64,97 @@
           tab = s[0],
           setTab = s[1]
         return h(
-          'div',
-          { className: 'ax-wrap' },
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Pill (default)'),
           h(
-            A.Tabs,
-            { value: tab, onValueChange: setTab },
+            'div',
+            { className: 'ax-wrap' },
             h(
-              A.TabsList,
-              { 'aria-label': 'Website settings' },
-              h(A.TabsTrigger, { value: 'overview' }, 'Overview'),
-              h(A.TabsTrigger, { value: 'usage' }, 'Funnels'),
-              h(A.TabsTrigger, { value: 'limits' }, 'Plan'),
-              h(A.TabsTrigger, { value: 'logs' }, 'Webhooks'),
+              A.Tabs,
+              { value: tab, onValueChange: setTab },
+              h(
+                A.TabsList,
+                { 'aria-label': 'Website settings' },
+                h(A.TabsTrigger, { value: 'overview' }, 'Overview'),
+                h(A.TabsTrigger, { value: 'usage' }, 'Funnels'),
+                h(A.TabsTrigger, { value: 'limits' }, 'Plan'),
+                h(A.TabsTrigger, { value: 'logs' }, 'Webhooks'),
+              ),
+              h(
+                Panel,
+                { value: 'overview', title: 'capydb.dev' },
+                '18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.',
+              ),
+              h(
+                Panel,
+                { value: 'usage', title: 'Signup funnel' },
+                'Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.',
+              ),
+              h(
+                Panel,
+                { value: 'limits', title: 'Pro plan' },
+                '250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.',
+              ),
+              h(
+                Panel,
+                { value: 'logs', title: 'Signing secrets' },
+                'Webhook signing secrets are shown once and can be rotated.',
+              ),
             ),
+          ),
+          h('div', { className: 'ax-label' }, 'variant="underline"'),
+          h(
+            'div',
+            { className: 'ax-wrap' },
             h(
-              Panel,
-              { value: 'overview', title: 'capydb.dev' },
-              '18,240 visitors a week, a bounce rate of 41 % and a median visit of 1 min 48 s. No cookies and no consent banner.',
+              A.Tabs,
+              { defaultValue: 'specs', variant: 'underline' },
+              h(
+                A.TabsList,
+                { 'aria-label': 'Documents' },
+                h(A.TabsTrigger, { value: 'specs' }, 'Specs'),
+                h(A.TabsTrigger, { value: 'tasks' }, 'Tasks'),
+                h(A.TabsTrigger, { value: 'decisions' }, 'Decisions'),
+              ),
+              h(Panel, { value: 'specs', title: 'Search' }, 'Draft, owned by stelios.'),
+              h(Panel, { value: 'tasks', title: 'Add login' }, 'Doing, p1, due 22 Sep 2026.'),
+              h(
+                Panel,
+                { value: 'decisions', title: 'Seat-based pricing' },
+                'Accepted on 15 Sep 2026.',
+              ),
             ),
+          ),
+          h('div', { className: 'ax-label' }, 'orientation="vertical", underline'),
+          h(
+            'div',
+            { className: 'ax-wrap' },
             h(
-              Panel,
-              { value: 'usage', title: 'Signup funnel' },
-              'Visitors 12,847, signups 4,521, activated 2,103 and converted 847 this month.',
-            ),
-            h(
-              Panel,
-              { value: 'limits', title: 'Pro plan' },
-              '250,000 pageviews a month, 365 days of retention, 5 seats and 10 websites.',
-            ),
-            h(
-              Panel,
-              { value: 'logs', title: 'Signing secrets' },
-              'Webhook signing secrets are shown once and can be rotated.',
+              A.Tabs,
+              { defaultValue: 'general', orientation: 'vertical', variant: 'underline' },
+              h(
+                A.TabsList,
+                { 'aria-label': 'Project settings' },
+                h(A.TabsTrigger, { value: 'general' }, 'General'),
+                h(A.TabsTrigger, { value: 'members' }, 'Members'),
+                h(A.TabsTrigger, { value: 'tokens' }, 'Project tokens'),
+              ),
+              h(
+                Panel,
+                { value: 'general', title: 'notdocs' },
+                'One repository, linked to the design studio organization.',
+              ),
+              h(
+                Panel,
+                { value: 'members', title: '4 members' },
+                'katerina, stelios, nefeli and tomasz can edit.',
+              ),
+              h(
+                Panel,
+                { value: 'tokens', title: '2 tokens' },
+                'claude-code@agent and docs-bot@agent.',
+              ),
             ),
           ),
         )

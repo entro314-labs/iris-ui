@@ -96,6 +96,7 @@
 - `Breadcrumb` takes `maxItems`: a longer path keeps its first crumb and its tail and folds the middle behind an ellipsis button that opens it in place, the crumbs sliding in as they do when a path grows.
 - `Textarea` takes `autoGrow` and `maxRows`: it grows with its text from its minimum height up to that many lines, then scrolls.
 - `Progress` takes `value={null}` for work whose share is not known yet: a segment sweeps the track, the bar is `aria-busy` with no value announced, and reduced motion shows a still bar that breathes.
+- `Tabs` takes `variant="underline"` (tabs on a hairline with an accent rule gliding under the selected one) and `orientation="vertical"` (a column of tabs beside the panel, as a tray or with the rule on its edge).
 
 ### Changed
 

@@ -18,7 +18,14 @@ import type { ComponentPropsWithoutRef, RefObject } from 'react'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn, focusFromPointer } from '@/lib/utils'
 
-type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
+export type TabsVariant = 'pill' | 'underline'
+type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root> & {
+  /**
+   * `pill` sets the tabs in a tray with a lifted selection; `underline` marks the selected tab with
+   * an accent rule.
+   */
+  variant?: TabsVariant
+}
 /**
  * `direction` is +1 when the new tab sits after the old one; `panelHeightRef` holds the visible
  * panel height so the next panel can morph from it; `leavingRectRef` pins the outgoing panel where
@@ -27,18 +34,30 @@ type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
 const TabsContext = createContext<{
   active: string
   layoutId: string
+  variant: TabsVariant
+  vertical: boolean
   direction: number
   panelHeightRef: RefObject<number | null>
   leavingRectRef: RefObject<DOMRect | null>
 }>({
   active: '',
   layoutId: 'tabs',
+  variant: 'pill',
+  vertical: false,
   direction: 1,
   panelHeightRef: { current: null },
   leavingRectRef: { current: null },
 })
 
-export function Tabs({ value, defaultValue, onValueChange, className, ...props }: RootProps) {
+export function Tabs({
+  value,
+  defaultValue,
+  onValueChange,
+  variant = 'pill',
+  className,
+  ...props
+}: RootProps) {
+  const vertical = props.orientation === 'vertical'
   const [internal, setInternal] = useState(defaultValue ?? '')
   const [direction, setDirection] = useState(1)
   const active = value ?? internal
@@ -69,12 +88,15 @@ export function Tabs({ value, defaultValue, onValueChange, className, ...props }
   }
   // Positioned so an outgoing panel pops out exactly where it was while the next one takes its place.
   return (
-    <TabsContext.Provider value={{ active, layoutId, direction, panelHeightRef, leavingRectRef }}>
+    <TabsContext.Provider
+      value={{ active, layoutId, variant, vertical, direction, panelHeightRef, leavingRectRef }}
+    >
       <LayoutGroup id={layoutId}>
         <TabsPrimitive.Root
           {...props}
           ref={root}
-          className={cn('relative', className)}
+          // Vertical tabs sit beside their panel.
+          className={cn('relative', vertical && 'flex items-start gap-6', className)}
           value={active}
           onValueChange={handleChange}
         />
@@ -90,7 +112,7 @@ export function TabsList({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  const { active } = useContext(TabsContext)
+  const { active, variant, vertical } = useContext(TabsContext)
   const reduced = useReducedMotion()
   const shell = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -157,6 +179,20 @@ export function TabsList({
         : edges.right
           ? 'mask-[linear-gradient(to_right,black,black_calc(100%-35px),transparent)]'
           : undefined
+  // A vertical list stacks its tabs and never scrolls sideways, so it skips the overflow controls.
+  if (vertical)
+    return (
+      <TabsPrimitive.List
+        {...props}
+        className={cn(
+          'isolate flex w-48 flex-none flex-col items-stretch',
+          variant === 'pill'
+            ? 'gap-0.5 rounded-card border border-line bg-hover p-1'
+            : 'gap-0.5 border-l border-line',
+          className,
+        )}
+      />
+    )
   const scrollTabs = (direction: number) =>
     viewport.current?.scrollBy({
       left: direction * (viewport.current?.clientWidth ?? 0) * 0.75,
@@ -165,7 +201,11 @@ export function TabsList({
   return (
     <div
       ref={shell}
-      className="relative isolate inline-flex max-w-full min-w-0 items-center rounded-button border border-line bg-hover"
+      className={cn(
+        'relative isolate inline-flex max-w-full min-w-0 items-center',
+        // Underline tabs run on a hairline; pill tabs sit in the tray.
+        variant === 'pill' ? 'rounded-button border border-line bg-hover' : 'border-b border-line',
+      )}
       data-overflow={edges.overflow}
       data-left={edges.left}
       data-right={edges.right}
@@ -173,7 +213,11 @@ export function TabsList({
       {edges.overflow && (
         <button
           type="button"
-          className={cn(scrollButton, 'left-0 rounded-l-button')}
+          className={cn(
+            scrollButton,
+            'left-0 rounded-l-button',
+            variant === 'underline' && 'bg-page',
+          )}
           aria-label="Scroll tabs left"
           disabled={!edges.left}
           onClick={() => scrollTabs(-1)}
@@ -197,13 +241,21 @@ export function TabsList({
         <TabsPrimitive.List
           {...props}
           ref={list}
-          className={cn('isolate inline-flex w-max items-center gap-1 p-1', className)}
+          className={cn(
+            'isolate inline-flex w-max items-center',
+            variant === 'pill' ? 'gap-1 p-1' : 'gap-4',
+            className,
+          )}
         />
       </motion.div>
       {edges.overflow && (
         <button
           type="button"
-          className={cn(scrollButton, 'right-0 rounded-r-button')}
+          className={cn(
+            scrollButton,
+            'right-0 rounded-r-button',
+            variant === 'underline' && 'bg-page',
+          )}
           aria-label="Scroll tabs right"
           disabled={!edges.right}
           onClick={() => scrollTabs(1)}
@@ -222,8 +274,9 @@ export function TabsTrigger({
   onPointerDown,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
-  const { active } = useContext(TabsContext)
+  const { active, variant, vertical } = useContext(TabsContext)
   const reduced = useReducedMotion()
+  const underline = variant === 'underline'
   // The LayoutGroup in Tabs scopes the highlight to this instance, so it glides between triggers but never flies in from another tab set.
   return (
     <TabsPrimitive.Trigger
@@ -235,13 +288,31 @@ export function TabsTrigger({
         focusFromPointer(event)
       }}
       className={cn(
-        'relative inline-grid min-h-control-sm min-w-22 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none',
+        'relative inline-grid min-h-control-sm flex-none cursor-pointer place-items-center border-0 bg-transparent text-(length:--text-sm) font-medium whitespace-nowrap transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none',
+        underline ? 'text-ink-2' : 'text-ink-3',
+        vertical
+          ? // Vertical tabs read as a list: full width, text at the start.
+            cn(
+              'w-full justify-items-start px-3',
+              underline ? 'min-h-control-md' : 'rounded-[calc(var(--radius-card)-5px)]',
+            )
+          : underline
+            ? 'min-h-control-md px-0.5'
+            : 'min-w-22 rounded-button px-3',
         className,
       )}
     >
       {active === value && (
         <motion.span
-          className="absolute inset-0 -z-1 rounded-[inherit] border border-line bg-surface shadow-resting will-change-transform"
+          className={cn(
+            'absolute -z-1 will-change-transform',
+            underline
+              ? // The accent rule sits on the list's hairline: under the tab, or beside it when vertical.
+                vertical
+                ? 'inset-y-1.5 -left-px w-0.5 rounded-full bg-accent'
+                : 'inset-x-0 -bottom-px h-0.5 rounded-full bg-accent'
+              : 'inset-0 rounded-[inherit] border border-line bg-surface shadow-resting',
+          )}
           layoutId="selection"
           layoutDependency={active}
           transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
@@ -292,7 +363,7 @@ export function TabsContent({
   const selected = active === value
   // An outgoing panel is lifted out of flow by the presence animation (data-motion-pop-id); it drops its margin so it stays in place and ignores stray clicks.
   const classes = cn(
-    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[state=inactive]:pointer-events-none',
+    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[orientation=vertical]:mt-0 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-1 data-[state=inactive]:pointer-events-none',
     className,
   )
   // The incoming panel starts at the outgoing panel's height and settles at its own, so content below glides instead of jumping.
