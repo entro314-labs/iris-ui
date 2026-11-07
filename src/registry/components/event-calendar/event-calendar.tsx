@@ -2,8 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useId, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { useToday } from '@/lib/use-today'
@@ -27,7 +27,14 @@ export interface EventCalendarItem {
   end?: string
 }
 
-export type EventCalendarView = 'month' | 'week' | 'day'
+export type EventCalendarView = 'month' | 'week' | 'day' | 'agenda'
+
+/** Where an item was moved: its new day, and its new times when it has them. */
+export interface EventCalendarChange {
+  date: string
+  start?: string
+  end?: string
+}
 
 export interface EventCalendarProps<T extends EventCalendarItem = EventCalendarItem> {
   items: T[]
@@ -51,6 +58,11 @@ export interface EventCalendarProps<T extends EventCalendarItem = EventCalendarI
   onViewChange?: (view: EventCalendarView) => void
   /** The hours the week and day views show, as `[first, last]` on a 24-hour clock. */
   hours?: [number, number]
+  /**
+   * Makes items movable: by dragging to another day or time, or by focusing one and pressing the
+   * arrow keys. Items are controlled, so apply the change to `items` here.
+   */
+  onItemChange?: (item: T, change: EventCalendarChange) => void
   /** Names the calendar for assistive technology, such as “Launches and meetings”. */
   label?: string
   /** Locale for the month and weekday names. */
@@ -150,7 +162,12 @@ export function weekOf(day: string): string[] {
 
 const monthOnly: EventCalendarView[] = ['month']
 const workingHours: [number, number] = [8, 20]
-const viewLabels: Record<EventCalendarView, string> = { month: 'Month', week: 'Week', day: 'Day' }
+const viewLabels: Record<EventCalendarView, string> = {
+  month: 'Month',
+  week: 'Week',
+  day: 'Day',
+  agenda: 'Agenda',
+}
 
 /**
  * Items on a month grid, each on its day: a real table with weekday headers, prev, next and today
@@ -171,6 +188,7 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
   defaultView,
   onViewChange,
   hours = workingHours,
+  onItemChange,
   label = 'Calendar',
   locale = 'en-GB',
   className,
@@ -215,6 +233,8 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
       ? todayKey
       : ([...byDay.keys()].toSorted().find((day) => monthOf(day) === month) ?? `${month}-01`))
   const shownDays = view === 'day' ? [anchorDay] : weekOf(anchorDay)
+  // The agenda lists the month the month view shows, so both step by month.
+  const monthly = view === 'month' || view === 'agenda'
 
   const monthName = known
     ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
@@ -222,7 +242,7 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
       )
     : ''
   const title =
-    view === 'month' || !known
+    monthly || !known
       ? monthName
       : view === 'day'
         ? new Intl.DateTimeFormat(locale, {
@@ -265,17 +285,56 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
     }
   }
   const step = (delta: number) => {
-    if (view === 'month') go(shiftMonth(month, delta))
+    if (monthly) go(shiftMonth(month, delta))
     else goDay(utcDay(asUtc(anchorDay).getTime() + delta * (view === 'week' ? 7 : 1) * DAY))
   }
   const onToday =
     !todayKey ||
-    (view === 'month'
+    (monthly
       ? monthOf(todayKey) === month
       : view === 'day'
         ? todayKey === anchorDay
         : shownDays.includes(todayKey))
-  const unit = view === 'month' ? 'month' : view
+  const unit = monthly ? 'month' : view
+
+  /* Moving items. A move reports the change, announces the new slot, keeps focus on the moved item
+     and follows it when it leaves the shown range. */
+  const [announcement, setAnnouncement] = useState('')
+  const [refocus, setRefocus] = useState<string | null>(null)
+  const [over, setOver] = useState<string | null>(null)
+  const spoken = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  const move = (item: T, change: EventCalendarChange) => {
+    if (!onItemChange) return
+    onItemChange(item, change)
+    setRefocus(item.id)
+    setAnnouncement(
+      `${item.title}, ${spoken.format(asUtc(change.date))}${change.start ? `, ${change.start}–${change.end ?? ''}` : ''}`,
+    )
+    if (monthly ? monthOf(change.date) !== month : !shownDays.includes(change.date)) {
+      if (monthly) go(monthOf(change.date))
+      else goDay(change.date)
+    }
+  }
+  const movable = (item: T, child: ReactNode, extra?: string): ReactElement =>
+    onItemChange ? (
+      <Movable
+        item={item}
+        refocus={refocus === item.id}
+        onRefocused={() => setRefocus(null)}
+        onOver={setOver}
+        onMove={(change) => move(item, change)}
+        className={extra}
+      >
+        {child}
+      </Movable>
+    ) : (
+      <>{child}</>
+    )
 
   return (
     <section
@@ -308,7 +367,7 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
           disabled={onToday}
           onClick={() => {
             if (!todayKey) return
-            if (view === 'month') go(monthOf(todayKey))
+            if (monthly) go(monthOf(todayKey))
             else goDay(todayKey)
           }}
         >
@@ -324,7 +383,19 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
       <span role="status" className="sr-only">
         {direction ? title : ''}
       </span>
-      {view !== 'month' ? (
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
+      {view === 'agenda' ? (
+        <Agenda
+          days={[...byDay.keys()].filter((day) => monthOf(day) === month).toSorted()}
+          byDay={byDay}
+          todayKey={todayKey}
+          locale={locale}
+          empty={monthName}
+          renderItem={renderItem}
+        />
+      ) : view !== 'month' ? (
         <TimeGrid
           key={shownDays[0]}
           days={shownDays}
@@ -334,6 +405,8 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
           locale={locale}
           direction={direction}
           renderItem={renderItem}
+          movable={movable}
+          over={over}
         />
       ) : (
         <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
@@ -378,10 +451,12 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
                       <td
                         key={day}
                         aria-current={isToday ? 'date' : undefined}
+                        data-drop-day={onItemChange ? day : undefined}
                         className={cn(
                           'h-[104px] border-r border-line-soft p-1.5 align-top last:border-r-0',
                           row < weeks.length - 1 && 'border-b',
                           !inMonth && 'bg-[color-mix(in_oklab,var(--inset)_60%,var(--surface))]',
+                          over === day && 'bg-accent-tint',
                         )}
                       >
                         <span
@@ -401,7 +476,10 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
                           <ul className="m-0 mt-1 grid list-none gap-0.5 p-0">
                             {shown.map((item) => (
                               <li key={item.id} className="min-w-0">
-                                {renderItem ? renderItem(item) : <DayItem item={item} />}
+                                {movable(
+                                  item,
+                                  renderItem ? renderItem(item) : <DayItem item={item} />,
+                                )}
                               </li>
                             ))}
                           </ul>
@@ -512,6 +590,10 @@ interface TimeGridProps<T extends EventCalendarItem> {
   locale: string
   direction: number
   renderItem?: (item: T) => ReactNode
+  /** Wraps an item so it can be dragged and moved with the keys, when the calendar allows it. */
+  movable: (item: T, child: ReactNode, className?: string) => ReactElement
+  /** The day under a dragged item, tinted as the drop target. */
+  over: string | null
 }
 
 /**
@@ -527,6 +609,8 @@ function TimeGrid<T extends EventCalendarItem>({
   locale,
   direction,
   renderItem,
+  movable,
+  over,
 }: TimeGridProps<T>) {
   const reduced = useReducedMotion() ?? false
   const now = useNowMinutes()
@@ -581,11 +665,16 @@ function TimeGrid<T extends EventCalendarItem>({
               {allDay.map((list, index) => (
                 <ul
                   key={days[index]}
-                  className="m-0 grid list-none content-start gap-0.5 border-b border-l border-line-soft p-1"
+                  data-drop-day={days[index]}
+                  data-all-day=""
+                  className={cn(
+                    'm-0 grid list-none content-start gap-0.5 border-b border-l border-line-soft p-1',
+                    over === days[index] && 'bg-accent-tint',
+                  )}
                 >
                   {list.map((item) => (
                     <li key={item.id} className="min-w-0">
-                      {renderItem ? renderItem(item) : <DayItem item={item} />}
+                      {movable(item, renderItem ? renderItem(item) : <DayItem item={item} />)}
                     </li>
                   ))}
                 </ul>
@@ -621,7 +710,12 @@ function TimeGrid<T extends EventCalendarItem>({
               <section
                 key={day}
                 aria-label={long.format(asUtc(day))}
-                className="relative border-l border-line-soft"
+                data-drop-column={day}
+                data-first-hour={first}
+                className={cn(
+                  'relative border-l border-line-soft',
+                  over === day && 'bg-[color-mix(in_oklab,var(--accent)_5%,transparent)]',
+                )}
                 style={{
                   backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_HEIGHT - 1}px, var(--line-soft) ${HOUR_HEIGHT - 1}px, var(--line-soft) ${HOUR_HEIGHT}px)`,
                 }}
@@ -641,10 +735,14 @@ function TimeGrid<T extends EventCalendarItem>({
                           width: `${100 / lanes}%`,
                         }}
                       >
-                        {renderItem ? (
-                          renderItem(item)
-                        ) : (
-                          <TimedItem item={item} start={start} end={end} compact={height < 40} />
+                        {movable(
+                          item,
+                          renderItem ? (
+                            renderItem(item)
+                          ) : (
+                            <TimedItem item={item} start={start} end={end} compact={height < 40} />
+                          ),
+                          'size-full',
                         )}
                       </li>
                     )
@@ -662,6 +760,234 @@ function TimeGrid<T extends EventCalendarItem>({
           })}
         </motion.div>
       </div>
+    </div>
+  )
+}
+
+const SNAP = 15
+const DRAG_THRESHOLD = 4
+const shiftDay = (day: string, delta: number) => utcDay(asUtc(day).getTime() + delta * DAY)
+
+/**
+ * Where a drop lands: the drop target under the pointer, read with the dragged item set aside. A
+ * month day keeps the item's times, the all-day row clears them, and an hour column gives a start
+ * snapped to 15 minutes that keeps the item's length.
+ */
+function dropAt(
+  item: EventCalendarItem,
+  x: number,
+  y: number,
+  grabY: number,
+): EventCalendarChange | null {
+  const start = minutesOf(item.start)
+  const length = start === null ? 30 : Math.max(SNAP, (minutesOf(item.end) ?? start + 30) - start)
+  for (const element of document.elementsFromPoint(x, y)) {
+    const day = element.closest<HTMLElement>('[data-drop-day]')
+    if (day?.dataset.dropDay) {
+      if (day.dataset.allDay !== undefined) return { date: day.dataset.dropDay }
+      return { date: day.dataset.dropDay, start: item.start, end: item.end }
+    }
+    const column = element.closest<HTMLElement>('[data-drop-column]')
+    if (column?.dataset.dropColumn) {
+      const first = Number(column.dataset.firstHour ?? 0)
+      const top = y - grabY - column.getBoundingClientRect().top
+      const minutes = Math.round(((top / HOUR_HEIGHT) * 60 + first * 60) / SNAP) * SNAP
+      const next = Math.min(Math.max(0, minutes), 24 * 60 - length)
+      return { date: column.dataset.dropColumn, start: clock(next), end: clock(next + length) }
+    }
+  }
+  return null
+}
+
+/** What the arrow keys do to an item: a day either way, a week or 15 minutes up and down. */
+function keyMove(item: EventCalendarItem, key: string): EventCalendarChange | null {
+  if (!isDay(item.date)) return null
+  const start = minutesOf(item.start)
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const date = shiftDay(item.date, key === 'ArrowRight' ? 1 : -1)
+    return start === null ? { date } : { date, start: item.start, end: item.end }
+  }
+  if (key !== 'ArrowUp' && key !== 'ArrowDown') return null
+  if (start === null) return { date: shiftDay(item.date, key === 'ArrowDown' ? 7 : -7) }
+  const end = minutesOf(item.end) ?? start + 30
+  const shift = key === 'ArrowDown' ? SNAP : -SNAP
+  if (start + shift < 0 || end + shift > 24 * 60) return null
+  return { date: item.date, start: clock(start + shift), end: clock(end + shift) }
+}
+
+/**
+ * An item that moves: a button that follows the pointer while dragged and lands where it is
+ * dropped, and that takes the arrow keys while focused.
+ */
+function Movable({
+  item,
+  refocus,
+  onRefocused,
+  onOver,
+  onMove,
+  className,
+  children,
+}: {
+  item: EventCalendarItem
+  refocus: boolean
+  onRefocused: () => void
+  onOver: (day: string | null) => void
+  onMove: (change: EventCalendarChange) => void
+  className?: string
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const drag = useRef<{ x: number; y: number; grabY: number; moved: boolean } | null>(null)
+  const [offset, setOffset] = useState<{ x: number; y: number } | null>(null)
+
+  // A moved item mounts again in its new cell; focus follows it there.
+  useLayoutEffect(() => {
+    if (!refocus) return
+    ref.current?.focus()
+    onRefocused()
+  }, [refocus, onRefocused])
+
+  const end = () => {
+    drag.current = null
+    setOffset(null)
+    onOver(null)
+  }
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-roledescription="movable item"
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+      className={cn(
+        'relative block w-full min-w-0 cursor-grab touch-none rounded-chip border-0 bg-transparent p-0 text-left',
+        offset && 'pointer-events-none z-10 cursor-grabbing opacity-90 shadow-floating',
+        className,
+      )}
+      style={offset ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : undefined}
+      onKeyDown={(event) => {
+        const change = keyMove(item, event.key)
+        if (!change) return
+        event.preventDefault()
+        onMove(change)
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        drag.current = {
+          x: event.clientX,
+          y: event.clientY,
+          grabY: event.clientY - event.currentTarget.getBoundingClientRect().top,
+          moved: false,
+        }
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current
+        if (!start) return
+        const x = event.clientX - start.x
+        const y = event.clientY - start.y
+        if (!start.moved && Math.hypot(x, y) < DRAG_THRESHOLD) return
+        start.moved = true
+        setOffset({ x, y })
+        onOver(dropAt(item, event.clientX, event.clientY, start.grabY)?.date ?? null)
+      }}
+      onPointerUp={(event) => {
+        const start = drag.current
+        if (start?.moved) {
+          const change = dropAt(item, event.clientX, event.clientY, start.grabY)
+          if (
+            change &&
+            (change.date !== item.date || change.start !== item.start || change.end !== item.end)
+          )
+            onMove(change)
+        }
+        end()
+      }}
+      onPointerCancel={end}
+    >
+      {children}
+    </button>
+  )
+}
+
+/**
+ * The agenda: the month's days that hold items, in order, each with its items listed by time and
+ * all-day items first.
+ */
+function Agenda<T extends EventCalendarItem>({
+  days,
+  byDay,
+  todayKey,
+  locale,
+  empty,
+  renderItem,
+}: {
+  days: string[]
+  byDay: Map<string, T[]>
+  todayKey: string | undefined
+  locale: string
+  /** The month's name, for the line shown when it holds nothing. */
+  empty: string
+  renderItem?: (item: T) => ReactNode
+}) {
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+  const monthShort = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
+  return (
+    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      {days.length === 0 ? (
+        <p className="m-0 px-4 py-6 text-sm text-ink-2">Nothing in {empty || 'this month'}.</p>
+      ) : (
+        <ol className="m-0 list-none p-0">
+          {days.map((day) => {
+            const isToday = day === todayKey
+            const entries = (byDay.get(day) ?? []).toSorted(
+              (a, b) => (minutesOf(a.start) ?? -1) - (minutesOf(b.start) ?? -1),
+            )
+            return (
+              <li
+                key={day}
+                aria-current={isToday ? 'date' : undefined}
+                className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 border-b border-line-soft px-4 py-3 last:border-b-0 max-sm:grid-cols-1 max-sm:gap-2"
+              >
+                <h3 className="m-0 flex h-6 items-center gap-1.5 text-sm font-medium text-ink-2">
+                  {weekday.format(asUtc(day))}
+                  <span
+                    className={cn(
+                      'grid size-6 place-items-center rounded-full tabular-nums',
+                      isToday ? 'bg-accent text-on-accent' : 'text-ink',
+                    )}
+                  >
+                    {Number(day.slice(8))}
+                  </span>
+                  {monthShort.format(asUtc(day))}
+                  {isToday ? <span className="sr-only">, today</span> : null}
+                </h3>
+                <ul className="m-0 grid list-none gap-1.5 p-0">
+                  {entries.map((item) => {
+                    const start = minutesOf(item.start)
+                    return (
+                      <li
+                        key={item.id}
+                        className="grid min-h-6 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3"
+                      >
+                        <span className="text-xs text-ink-2 tabular-nums">
+                          {start === null
+                            ? 'All day'
+                            : `${clock(start)}–${clock(minutesOf(item.end) ?? start + 30)}`}
+                        </span>
+                        {/* A flex row sizes the chip to its title instead of the whole line. */}
+                        <span className="flex min-w-0">
+                          {renderItem ? renderItem(item) : <DayItem item={item} />}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </li>
+            )
+          })}
+        </ol>
+      )}
     </div>
   )
 }

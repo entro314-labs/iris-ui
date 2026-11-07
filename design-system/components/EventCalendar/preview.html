@@ -92,14 +92,28 @@
         }
       })
       function Demo() {
+        var state = React.useState(timed),
+          week = state[0],
+          setWeek = state[1]
         return h(
           'div',
           null,
           h(A.EventCalendar, { items: items, label: 'notdocs launches, meetings and decisions' }),
-          h('div', { className: 'ax-label' }, 'views, week first, with times'),
+          h(
+            'div',
+            { className: 'ax-label' },
+            'views, week first, with times; drag or use the arrow keys to move an item',
+          ),
           h(A.EventCalendar, {
-            items: timed,
-            views: ['week', 'day', 'month'],
+            items: week,
+            views: ['week', 'day', 'month', 'agenda'],
+            onItemChange: function (item, change) {
+              setWeek(
+                week.map(function (entry) {
+                  return entry.id === item.id ? Object.assign({}, entry, change) : entry
+                }),
+              )
+            },
             hours: [9, 18],
             label: 'notdocs week',
           }),
