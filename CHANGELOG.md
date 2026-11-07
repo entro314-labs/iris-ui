@@ -113,6 +113,7 @@
 - `SourceCitations`: numbered citations in streamed answers, with a source card on hover and links between the text and the source list.
 - `ModelPicker`: choose an AI model by context window, price per million tokens, speed and capabilities, with a compare table.
 - `LogStream`: a virtualized live log tail with level filters, text or regex search, pause on scroll and request pick-out.
+- `QueryConsole`: a SQL editor with highlighting, a typed result grid with row count and timing, CSV export and errors marked on their line.
 
 ### Changed
 
@@ -129,6 +130,8 @@
 - `ChatThread` takes replies (a quote that scrolls to the original and a reply preview in the composer), a New messages divider and long messages folded behind Show more.
 - `SortableDataTable` takes `resizable`: drag or arrow-key a handle on each column edge to change its width.
 - `SiteHeader` is built on `NavigationMenu`; its item and destination types are now `NavigationMenuItem` and `NavigationDestination`.
+- `CodeBlock` highlights SQL keywords in any case and `--` comments.
+- `DataGrid` columns take a `hint`, shown after the label.
 
 ### Fixed
 

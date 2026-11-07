@@ -1175,6 +1175,22 @@
       "dir": "src/registry/components/log-stream"
     },
     {
+      "name": "query-console",
+      "type": "registry:ui",
+      "title": "Query console",
+      "description": "A SQL console: an editor with line numbers and highlighting, Run on ⌘ Enter, the result in a grid with column types, row count and timing, CSV export, and failed queries marked on their line.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "QueryConsole",
+        "tags": ["sql", "developer", "database"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/query-console"
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",

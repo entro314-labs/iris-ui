@@ -85,6 +85,7 @@ export { ColumnResizer, SortableDataTable } from "./registry/components/sortable
 export { virtualRange } from "./registry/components/data-grid/data-grid";
 export { DataGrid } from "./registry/components/data-grid/data-grid";
 export { LogStream } from "./registry/components/log-stream/log-stream";
+export { QueryConsole } from "./registry/components/query-console/query-console";
 export { Table, TableHead, TableBody, TableFoot, TableRow, TableCell, TableHeading } from "./registry/components/table/table";
 export { moveItem, dropIndex } from "./registry/components/kanban-board/kanban-board";
 export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";
@@ -257,7 +258,7 @@ export { ChangeApproval } from "./registry/components/change-approval/change-app
 export { recommendResolution } from "./registry/components/conflict-resolver/conflict-resolver";
 export { ConflictResolver } from "./registry/components/conflict-resolver/conflict-resolver";
 export { default as ChatPanel } from "./registry/components/chat-panel/chat-panel";
-export { diffPieceClass } from "./registry/components/code-block/code-block";
+export { highlightCode, diffPieceClass } from "./registry/components/code-block/code-block";
 export { CodeBlock } from "./registry/components/code-block/code-block";
 export { packageManagers, convertNpmCommand } from "./registry/components/package-command/package-command";
 export { PackageCommand } from "./registry/components/package-command/package-command";

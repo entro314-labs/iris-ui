@@ -1,0 +1,78 @@
+<!-- @dsCard group="Data display" height=480 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>QueryConsole — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // CapyDB's shop project, Postgres 17. Composed rows.
+      var query =
+        "-- Orders by status this week\nSELECT status, count(*) AS orders, sum(total) AS revenue\nFROM orders\nWHERE created_at > now() - interval '7 days'\nGROUP BY status\nORDER BY orders DESC;"
+      var result = {
+        durationMs: 9,
+        columns: [
+          { name: 'status', type: 'text' },
+          { name: 'orders', type: 'int8' },
+          { name: 'revenue', type: 'numeric' },
+        ],
+        rows: [
+          { status: 'paid', orders: 1284, revenue: 48210.5 },
+          { status: 'shipped', orders: 912, revenue: 35104.2 },
+          { status: 'pending', orders: 76, revenue: 2890 },
+          { status: 'refunded', orders: 18, revenue: 640.75 },
+        ],
+      }
+      function run(sql) {
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            var lines = sql.split('\n')
+            var bad = lines.findIndex(function (line) {
+              return /\bpayment\b/i.test(line)
+            })
+            if (bad >= 0) reject({ message: 'relation "payment" does not exist', line: bad + 1 })
+            else
+              resolve(Object.assign({}, result, { durationMs: 7 + Math.round(Math.random() * 6) }))
+          }, 400)
+        })
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'shop · Postgres 17'),
+          h(A.QueryConsole, {
+            label: 'Query for shop',
+            defaultQuery: query,
+            defaultResult: result,
+            onRun: run,
+            resultHeight: 200,
+            exportName: 'shop-orders-by-status',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
