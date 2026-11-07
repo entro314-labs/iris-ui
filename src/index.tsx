@@ -92,6 +92,7 @@ export { Gantt } from "./registry/components/gantt/gantt";
 export { Sparkline } from "./registry/components/sparkline/sparkline";
 export { Gauge } from "./registry/components/gauge/gauge";
 export { CompatibilityScore } from "./registry/components/compatibility-score/compatibility-score";
+export { ListingCard } from "./registry/components/listing-card/listing-card";
 export { AnimatedCounter } from "./registry/components/animated-counter/animated-counter";
 export { ReorderableList } from "./registry/components/reorderable-list/reorderable-list";
 export { TextReveal } from "./registry/components/text-reveal/text-reveal";

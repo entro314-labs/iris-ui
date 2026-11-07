@@ -1,0 +1,123 @@
+<!-- @dsCard group="Data display" height=440 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ListingCard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // Flat room pictures: a wall, a floor, a window and a bed, shifted per photo.
+      function room(shift, tint) {
+        var svg =
+          "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'>" +
+          "<rect width='400' height='300' fill='" +
+          tint +
+          "'/>" +
+          "<rect y='210' width='400' height='90' fill='#d3d9e3'/>" +
+          "<rect x='" +
+          (60 + shift) +
+          "' y='60' width='110' height='90' rx='6' fill='#f3f5f8' stroke='#b7c3d6' stroke-width='4'/>" +
+          "<rect x='" +
+          (200 - shift / 2) +
+          "' y='165' width='150' height='70' rx='8' fill='#b7c3d6'/>" +
+          "<rect x='" +
+          (210 - shift / 2) +
+          "' y='155' width='50' height='22' rx='6' fill='#eef2f7'/></svg>"
+        return 'data:image/svg+xml,' + encodeURIComponent(svg)
+      }
+      function photos(title) {
+        return [0, 40, 80].map(function (shift, i) {
+          return {
+            src: room(shift, i === 1 ? '#e7ebf1' : '#e3e7ee'),
+            alt: title + ', photo ' + (i + 1),
+          }
+        })
+      }
+      var listings = [
+        {
+          title: 'Bright double room in Pangrati',
+          location: 'Pangrati, Athens',
+          price: 420,
+          area: 14,
+          rooms: 3,
+          availableFrom: '2026-11-01',
+          match: 84,
+          status: { label: 'verified', tone: 'success' },
+        },
+        {
+          title: 'Studio in Exarchia',
+          location: 'Exarchia, Athens',
+          price: 560,
+          area: 28,
+          rooms: 1,
+          availableFrom: '2026-12-01',
+          match: 72,
+          status: { label: 'available' },
+        },
+        {
+          title: 'Room with balcony in Kypseli',
+          location: 'Kypseli, Athens',
+          price: 390,
+          area: 13,
+          rooms: 2,
+          availableFrom: '2026-11-15',
+          status: { label: 'pending', tone: 'warning' },
+        },
+      ]
+
+      function Demo() {
+        var s = useState({ 'Bright double room in Pangrati': true }),
+          saved = s[0],
+          setSaved = s[1]
+        var c = useState({ 'Studio in Exarchia': true }),
+          compared = c[0],
+          setCompared = c[1]
+        return listings.map(function (listing) {
+          return h(
+            A.ListingCard,
+            Object.assign({}, listing, {
+              key: listing.title,
+              photos: photos(listing.title),
+              href: '#',
+              onOpen: function (event) {
+                event.preventDefault()
+              },
+              saved: !!saved[listing.title],
+              onSavedChange: function (next) {
+                var copy = Object.assign({}, saved)
+                copy[listing.title] = next
+                setSaved(copy)
+              },
+              compared: !!compared[listing.title],
+              onComparedChange: function (next) {
+                var copy = Object.assign({}, compared)
+                copy[listing.title] = next
+                setCompared(copy)
+              },
+            }),
+          )
+        })
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

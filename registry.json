@@ -1247,6 +1247,22 @@
       "dir": "src/registry/components/compatibility-score"
     },
     {
+      "name": "listing-card",
+      "type": "registry:ui",
+      "title": "Listing card",
+      "description": "A rental listing: a photo strip to swipe or step through, rent per month, area, rooms and move-in date, a compatibility match, and save and compare toggles; the title opens the listing from anywhere on the card.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "ListingCard",
+        "tags": ["listing", "rental", "card"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/listing-card"
+    },
+    {
       "name": "animated-counter",
       "type": "registry:ui",
       "title": "Animated counter",

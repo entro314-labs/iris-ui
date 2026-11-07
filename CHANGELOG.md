@@ -108,6 +108,7 @@
 - `EmojiPicker`: search, categories, recent emoji and a keyboard grid over a bundled set of about 550 emoji.
 - `DataGrid`: a virtualized grid for long lists with pinned columns, sorting, resizing, cell-by-cell keyboard navigation and editing in place.
 - `NavigationMenu`: top level destinations with springy panels of links, a gliding current indicator and a hover pill, usable in any header.
+- `ListingCard`: a rental listing with a photo strip, rent, area, rooms, move-in date, a match badge and save and compare toggles.
 
 ### Changed
 
