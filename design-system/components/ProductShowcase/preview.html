@@ -1,0 +1,113 @@
+<!-- @dsCard group="Blocks" width=1200 height=820 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ProductShowcase — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // CapyDB's landing: the database's own tools, live. Rows and lines are composed.
+      var result = {
+        durationMs: 9,
+        columns: [
+          { name: 'status', type: 'text' },
+          { name: 'orders', type: 'int8' },
+        ],
+        rows: [
+          { status: 'paid', orders: 1284 },
+          { status: 'shipped', orders: 912 },
+          { status: 'pending', orders: 76 },
+        ],
+      }
+      var lines = Array.from({ length: 60 }, function (_, i) {
+        var kinds = [
+          ['info', 'GET /api/cart 200 in 14 ms'],
+          ['info', 'POST /api/checkout 201 in 42 ms'],
+          ['warn', 'slow query 912 ms: SELECT * FROM orders WHERE status = $1'],
+          ['info', 'cell woke from idle in 308 ms'],
+        ]
+        var k = kinds[i % kinds.length]
+        return {
+          id: 'l' + i,
+          time: new Date(2026, 9, 22, 9, 40, i),
+          level: k[0],
+          message: k[1],
+          requestId: 'req_' + (4200 + i),
+        }
+      })
+      var end = Date.UTC(2026, 9, 22)
+      function days(bad) {
+        return Array.from({ length: 90 }, function (_, i) {
+          var date = new Date(end - (89 - i) * 864e5).toISOString().slice(0, 10)
+          return i === bad
+            ? {
+                date: date,
+                status: 'degraded',
+                uptime: 99.4,
+                incidents: [
+                  { title: 'Slow wakes for some cells', status: 'resolved', minutes: 38 },
+                ],
+              }
+            : { date: date, status: 'operational', uptime: 100 }
+        })
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.ProductShowcase, {
+          eyebrow: 'CapyDB',
+          title: 'Postgres in its own cell, with the tools beside it',
+          description:
+            'Every project runs in its own database cell, with previews, backups and point-in-time restore.',
+          actions: [
+            h(A.Button, { key: 'start' }, 'Create a project'),
+            h(A.Button, { key: 'docs', variant: 'secondary' }, 'Read the docs'),
+          ],
+          tabs: [
+            {
+              value: 'query',
+              label: 'Query',
+              description: 'Run SQL against any project and export the result.',
+              content: h(A.QueryConsole, {
+                label: 'Query for shop',
+                defaultQuery: 'SELECT status, count(*) AS orders\nFROM orders\nGROUP BY status;',
+                defaultResult: result,
+                resultHeight: 150,
+                onRun: function () {
+                  return Promise.resolve(result)
+                },
+              }),
+            },
+            {
+              value: 'logs',
+              label: 'Logs',
+              description: 'Tail the logs live and pick out one request.',
+              content: h(A.LogStream, { label: 'shop logs', lines: lines, height: 260 }),
+            },
+            {
+              value: 'status',
+              label: 'Status',
+              description: 'Ninety days of uptime, in public.',
+              content: h(A.StatusTimeline, {
+                label: 'CapyDB status',
+                services: [
+                  { name: 'Database cells', days: days(61) },
+                  { name: 'Backups and restore', days: days(-1) },
+                ],
+              }),
+            },
+          ],
+        }),
+      )
+    </script>
+  </body>
+</html>
