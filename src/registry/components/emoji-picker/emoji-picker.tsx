@@ -226,13 +226,12 @@ export function EmojiPicker({
         onScroll={onScroll}
         className="relative h-64 overflow-y-auto overscroll-contain"
       >
-        {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- the cells carry focus; the grid only routes arrow keys */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys delegated from the emoji buttons inside */}
         <div
           ref={grid}
           id={`${baseId}-grid`}
-          role="grid"
+          role="group"
           aria-label="Emoji"
-          aria-colcount={columns}
           onKeyDown={onGridKeyDown}
         >
           {sections.map((section, sectionIndex) => {
@@ -242,7 +241,7 @@ export function EmojiPicker({
               (_, row) => section.emoji.slice(row * columns, row * columns + columns),
             )
             return (
-              <div key={section.id} role="rowgroup" aria-label={section.label}>
+              <div key={section.id} role="group" aria-label={section.label}>
                 <div
                   data-section={section.id}
                   className="sticky top-0 z-1 bg-surface px-1 pt-1 pb-1 text-xs font-medium text-ink-2"
@@ -256,14 +255,13 @@ export function EmojiPicker({
                   </p>
                 ) : null}
                 {rows.map((row, rowIndex) => (
-                  <div key={row.map((e) => e.emoji).join('')} role="row" className="flex px-0.5">
+                  <div key={row.map((e) => e.emoji).join('')} className="flex px-0.5">
                     {row.map((emoji, column) => {
                       const index = start + rowIndex * columns + column
                       return (
                         <button
                           key={emoji.emoji}
                           type="button"
-                          role="gridcell"
                           data-index={index}
                           tabIndex={index === cursor ? 0 : -1}
                           aria-label={emoji.name}
