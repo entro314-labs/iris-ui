@@ -1,6 +1,6 @@
 # QueryConsole
 
-A SQL console: an editor with line numbers and highlighting, Run on ⌘ Enter, the result in a grid with column types, row count and timing, CSV export, and failed queries marked on their line.
+A SQL console: an editor with line numbers and highlighting, run from the keyboard, the result in a grid with column types, row count and timing, CSV export, and failed queries marked on their line.
 
 ## When to use
 
