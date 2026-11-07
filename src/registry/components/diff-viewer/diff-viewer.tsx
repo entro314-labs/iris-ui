@@ -2,7 +2,8 @@
 
 import { Check, FileText } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -320,11 +321,17 @@ function Row({
   kept,
   toggle,
   pieces,
+  onComment,
+  side,
 }: {
   line: DiffLine
   kept: boolean
   toggle: boolean
   pieces?: readonly CodePiece[]
+  /** Shows a comment button in the gutter, on hover or focus. */
+  onComment?: (line: DiffLine) => void
+  /** In split view, which column the row sits in, so the number follows that side. */
+  side?: 'old' | 'new'
 }) {
   const add = line.type === 'add'
   const del = line.type === 'del'
@@ -332,7 +339,7 @@ function Row({
   return (
     <span
       className={cn(
-        'relative grid grid-cols-[3rem_minmax(0,1fr)]',
+        'group/row relative grid grid-cols-[3rem_minmax(0,1fr)]',
         toggle ? 'pr-11' : 'pr-4',
         tinted && (add ? 'bg-green-tint' : 'bg-red-tint'),
       )}
@@ -351,8 +358,18 @@ function Row({
         )}
         aria-hidden="true"
       >
-        {(del ? line.old : line.cur) ?? ''}
+        {(side === 'old' ? line.old : side === 'new' ? line.cur : del ? line.old : line.cur) ?? ''}
       </span>
+      {onComment ? (
+        <button
+          type="button"
+          aria-label={`Comment on ${del || side === 'old' ? 'old' : 'new'} line ${(del || side === 'old' ? line.old : line.cur) ?? ''}`}
+          onClick={() => onComment(line)}
+          className="absolute top-0.5 left-1 grid size-[18px] cursor-pointer place-items-center rounded-chip border-0 bg-accent p-0 font-body text-xs leading-none text-on-accent opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
+        >
+          +
+        </button>
+      ) : null}
       <span
         className={cn(
           'min-w-0 wrap-anywhere whitespace-pre-wrap',
@@ -374,6 +391,14 @@ function Row({
       </span>
     </span>
   )
+}
+
+/** A note anchored under a line: `side` says whether `line` counts in the old or the new text. */
+export interface DiffComment {
+  id: string
+  side: 'old' | 'new'
+  line: number
+  content: ReactNode
 }
 
 /** Text the viewer shows. `unchanged` and `hide` receive the line count. */
@@ -445,6 +470,15 @@ export interface DiffViewerProps {
   onSelectionChange?: (kept: number[]) => void
   /** Height at which the lines scroll. */
   maxHeight?: number | string
+  /** `unified` shows one column; `split` shows the old text on the left and the new on the right. */
+  view?: 'unified' | 'split'
+  /**
+   * Shows a comment button in each line's gutter on hover or focus. Not with `selectable`, whose
+   * changes are buttons themselves.
+   */
+  onLineComment?: (line: DiffLine) => void
+  /** Notes shown under the lines they belong to: `line` is the old or new line number. */
+  comments?: DiffComment[]
   labels?: Partial<DiffViewerLabels>
   className?: string
 }
@@ -466,6 +500,9 @@ export function DiffViewer({
   kept,
   onSelectionChange,
   maxHeight,
+  view = 'unified',
+  onLineComment,
+  comments,
   labels,
   className,
 }: DiffViewerProps) {
@@ -495,6 +532,102 @@ export function DiffViewer({
       else next.add(from)
       return next
     })
+  const commentable = selectable ? undefined : onLineComment
+  const notes = useMemo(() => {
+    const map = new Map<string, DiffComment[]>()
+    for (const comment of comments ?? []) {
+      const key = `${comment.side}:${comment.line}`
+      map.set(key, [...(map.get(key) ?? []), comment])
+    }
+    return map
+  }, [comments])
+  const notesOn = (side: 'old' | 'new', number: number | null) =>
+    number === null ? [] : (notes.get(`${side}:${number}`) ?? [])
+  const note = (comment: DiffComment) => (
+    <div
+      key={comment.id}
+      className="mx-4 my-1.5 ml-12 rounded-control border border-line bg-surface p-3 font-body text-sm leading-body shadow-resting"
+    >
+      {comment.content}
+    </div>
+  )
+
+  /**
+   * Lines as rows for the current view. Split view pairs the n-th removed line of a run with its
+   * n-th added line, and leaves a blank cell where one side has fewer.
+   */
+  const renderLines = (
+    slice: readonly DiffLine[],
+    offset: number,
+    keptRows: boolean,
+    asToggle: boolean,
+  ) => {
+    if (view === 'unified')
+      return slice.map((line, k) => (
+        <Fragment key={offset + k}>
+          <Row
+            line={line}
+            kept={keptRows}
+            toggle={asToggle}
+            pieces={words.get(offset + k)}
+            onComment={commentable}
+          />
+          {line.type === 'add' ? null : notesOn('old', line.old).map(note)}
+          {line.type === 'del' ? null : notesOn('new', line.cur).map(note)}
+        </Fragment>
+      ))
+    const pairs: Array<{ left?: number; right?: number }> = []
+    let k = 0
+    while (k < slice.length) {
+      if (slice[k]!.type === 'ctx') {
+        pairs.push({ left: k, right: k })
+        k += 1
+        continue
+      }
+      const dels: number[] = []
+      const adds: number[] = []
+      while (k < slice.length && slice[k]!.type !== 'ctx') {
+        ;(slice[k]!.type === 'del' ? dels : adds).push(k)
+        k += 1
+      }
+      for (let n = 0; n < Math.max(dels.length, adds.length); n += 1)
+        pairs.push({ left: dels[n], right: adds[n] })
+    }
+    const cell = (at: number | undefined, side: 'old' | 'new') =>
+      at === undefined ? (
+        <span className="block bg-inset" aria-hidden="true" />
+      ) : (
+        <Row
+          line={slice[at]!}
+          kept={keptRows}
+          toggle={asToggle && side === 'new'}
+          pieces={words.get(offset + at)}
+          onComment={commentable}
+          side={side}
+        />
+      )
+    return pairs.map((pair) => {
+      const left = pair.left === undefined ? undefined : slice[pair.left]
+      const right = pair.right === undefined ? undefined : slice[pair.right]
+      const leftNotes = left ? notesOn('old', left.old) : []
+      const rightNotes = right ? notesOn('new', right.cur) : []
+      return (
+        <Fragment key={`${offset}-${pair.left ?? 'x'}-${pair.right ?? 'x'}`}>
+          <span className="grid grid-cols-2 divide-x divide-line-soft">
+            {cell(pair.left, 'old')}
+            {cell(pair.right, 'new')}
+          </span>
+          {leftNotes.length || rightNotes.length ? (
+            <span className="grid grid-cols-2">
+              <span>{leftNotes.map(note)}</span>
+              <span>{rightNotes.map(note)}</span>
+            </span>
+          ) : null}
+        </Fragment>
+      )
+    })
+  }
+
   const reveal = reduced
     ? { duration: 0 }
     : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }
@@ -548,7 +681,11 @@ export function DiffViewer({
         ) : null}
         {segments.map((segment) => {
           if (segment.kind === 'line') {
-            return <Row key={segment.at} line={lines[segment.at]!} kept toggle={false} />
+            return (
+              <Fragment key={segment.at}>
+                {renderLines(lines.slice(segment.at, segment.at + 1), segment.at, true, false)}
+              </Fragment>
+            )
           }
           if (segment.kind === 'fold') {
             const count = segment.to - segment.from
@@ -574,9 +711,12 @@ export function DiffViewer({
                       exit={{ height: 0, opacity: 0 }}
                       transition={reveal}
                     >
-                      {lines.slice(segment.from, segment.to).map((line, k) => (
-                        <Row key={segment.from + k} line={line} kept toggle={false} />
-                      ))}
+                      {renderLines(
+                        lines.slice(segment.from, segment.to),
+                        segment.from,
+                        true,
+                        false,
+                      )}
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
@@ -585,17 +725,7 @@ export function DiffViewer({
           }
           const { hunk } = segment
           const on = isKept(hunk.index)
-          const rows = lines
-            .slice(hunk.start, hunk.end)
-            .map((line, k) => (
-              <Row
-                key={hunk.start + k}
-                line={line}
-                kept={on}
-                toggle={selectable}
-                pieces={words.get(hunk.start + k)}
-              />
-            ))
+          const rows = renderLines(lines.slice(hunk.start, hunk.end), hunk.start, on, selectable)
           if (!selectable) {
             return (
               <div key={`hunk-${hunk.start}`} className={cn(!on && 'opacity-55')}>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=460 -->
+<!-- @dsCard group="Data display" height=880 -->
 <!doctype html>
 <html>
   <head>
@@ -20,6 +20,9 @@
         gap: 8px;
         width: 444px;
         max-width: 100%;
+      }
+      .ax-wide {
+        width: 912px;
       }
       .ax-label {
         font: 500 11.5px/1.4 var(--font-body);
@@ -71,6 +74,17 @@
         var s = useState([0, 2]),
           kept = s[0],
           setKept = s[1]
+        var c = useState([
+            {
+              id: 'c1',
+              side: 'new',
+              line: 12,
+              content:
+                'Stelios Antoniou: 150 ms holds for 10,000 documents only with the hosted index.',
+            },
+          ]),
+          comments = c[0],
+          setComments = c[1]
         return h(
           React.Fragment,
           null,
@@ -93,6 +107,28 @@
               onSelectionChange: setKept,
             }),
             h('span', { className: 'ax-note' }, kept.length + ' of 3 changes kept'),
+          ),
+          h(
+            'div',
+            { className: 'ax-col ax-wide' },
+            h('span', { className: 'ax-label' }, 'view="split", with a comment'),
+            h(A.DiffViewer, {
+              title: 'docs/specs/search.md',
+              view: 'split',
+              comments: comments,
+              onLineComment: function (line) {
+                setComments(
+                  comments.concat([
+                    {
+                      id: 'c' + (comments.length + 1),
+                      side: line.type === 'del' ? 'old' : 'new',
+                      line: line.type === 'del' ? line.old : line.cur,
+                      content: 'Katerina Vlachou: noted.',
+                    },
+                  ]),
+                )
+              },
+            }),
           ),
         )
       }

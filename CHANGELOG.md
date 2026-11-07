@@ -147,6 +147,7 @@
 - `SiteHeader` is built on `NavigationMenu`; its item and destination types are now `NavigationMenuItem` and `NavigationDestination`.
 - `CodeBlock` highlights SQL keywords in any case and `--` comments.
 - `DataGrid` columns take a `hint`, shown after the label.
+- `DiffViewer` has a split view and comment anchors: a + in the gutter and notes under their lines.
 
 ### Fixed
 

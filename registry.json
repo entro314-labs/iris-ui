@@ -2101,7 +2101,13 @@
       "description": "A unified diff of two texts with folded unchanged lines, a +N −M count and optional per-change toggles that keep or leave out each change.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "DiffViewer", "status": "new" },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "DiffViewer",
+        "status": "updated",
+        "changes": "A split view with the old text beside the new, and comment anchors: a + in the gutter and notes under their lines."
+      },
       "dir": "src/registry/components/diff-viewer"
     },
     {
