@@ -53,10 +53,11 @@
           h(
             'div',
             { className: 'ax-cell' },
-            h('span', { className: 'ax-label' }, 'Live character count'),
+            h('span', { className: 'ax-label' }, 'Grows with its text · live character count'),
             h(A.Textarea, {
               label: 'Brief',
-              rows: 4,
+              autoGrow: true,
+              maxRows: 8,
               maxLength: MAX,
               value: text,
               onChange: function (ev) {

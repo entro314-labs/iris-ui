@@ -28,12 +28,14 @@ function PromptField() {
 
 ## Props
 
-| Prop          | Type                                          | Default  | Description                                                                |
-| ------------- | --------------------------------------------- | -------- | -------------------------------------------------------------------------- |
-| `label`       | `string`                                      | required | Visible label tied to the textarea.                                        |
-| `description` | `string`                                      | –        | Helper copy under the field, linked through `aria-describedby`.            |
-| `error`       | `string`                                      | –        | Error copy; sets `aria-invalid` and renders in a `role="alert"` row.       |
-| `...props`    | `TextareaHTMLAttributes<HTMLTextAreaElement>` | –        | Forwarded to the native textarea (ref, rows, value, onChange, maxLength…). |
+| Prop          | Type                                          | Default  | Description                                                                                                                                                              |
+| ------------- | --------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`       | `string`                                      | required | Visible label tied to the textarea.                                                                                                                                      |
+| `description` | `string`                                      | –        | Helper copy under the field, linked through `aria-describedby`.                                                                                                          |
+| `error`       | `string`                                      | –        | Error copy; sets `aria-invalid` and renders in a `role="alert"` row.                                                                                                     |
+| `autoGrow`    | `boolean`                                     | `false`  | Grows with its text from its minimum height (110px) instead of scrolling; turns off manual resizing. Browsers without `field-sizing` keep the minimum height and scroll. |
+| `maxRows`     | `number`                                      | `12`     | With `autoGrow`, the most lines it grows to before it scrolls.                                                                                                           |
+| `...props`    | `TextareaHTMLAttributes<HTMLTextAreaElement>` | –        | Forwarded to the native textarea (ref, rows, value, onChange, maxLength…).                                                                                               |
 
 ## Notes
 

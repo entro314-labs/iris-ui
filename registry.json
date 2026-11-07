@@ -373,7 +373,14 @@
       "description": "A multiline field for notes, descriptions, and longer text.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "Textarea", "tags": ["field", "form"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "Textarea",
+        "tags": ["field", "form"],
+        "status": "updated",
+        "changes": "Takes autoGrow and maxRows: it grows with its text up to a number of lines."
+      },
       "dir": "src/registry/components/textarea"
     },
     {
