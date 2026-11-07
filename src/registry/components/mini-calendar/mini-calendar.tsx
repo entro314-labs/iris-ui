@@ -201,7 +201,7 @@ export function MiniCalendar({
   return (
     <div
       className={cn(
-        'inline-flex max-w-full items-center gap-1 rounded-card border border-line bg-surface p-1.5 text-ink shadow-resting',
+        'inline-flex max-w-full items-center gap-1 rounded-card bg-surface p-1.5 text-ink shadow-card',
         className,
       )}
     >

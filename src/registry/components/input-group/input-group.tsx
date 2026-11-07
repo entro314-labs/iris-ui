@@ -177,7 +177,7 @@ export function InputGroupAddon({ align = 'start', className, ...props }: InputG
       {...props}
       data-align={align}
       className={cn(
-        'flex flex-none cursor-text items-center gap-1.5 text-ink-3 select-none [&_svg]:size-4 [&_svg]:flex-none',
+        'flex flex-none cursor-text items-center gap-1.5 text-ink-2 select-none [&_svg]:size-4 [&_svg]:flex-none [&_svg]:text-ink-3',
         block ? 'basis-full px-3 py-2' : 'px-3',
         align === 'start' && 'order-first pr-0',
         // A button at the end sits closer to the edge than text does.

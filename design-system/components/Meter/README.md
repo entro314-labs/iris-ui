@@ -26,18 +26,20 @@ h(Meter, {
 
 ## Props
 
-| Prop         | Type                          | Default    | Description                                                                       |
-| ------------ | ----------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| `label`      | `string`                      | –          | What is measured; also the accessible name.                                       |
-| `value`      | `number`                      | –          | The reading, clamped to the range.                                                |
-| `min / max`  | `number`                      | `0 / 100`  | The scale.                                                                        |
-| `low / high` | `number`                      | –          | Region bounds. Without either the bar stays accent.                               |
-| `optimum`    | `number`                      | middle     | Where a good reading sits; its region is green, the next orange, the far one red. |
-| `format`     | `(value, min, max) => string` | percentage | Text shown and announced (`aria-valuetext`).                                      |
-| `showValue`  | `boolean`                     | `true`     | Shows the formatted value beside the label.                                       |
-| `size`       | `"sm" \| "md"`                | `"md"`     | Bar height, 4 or 6px.                                                             |
+| Prop           | Type                          | Default              | Description                                                                                               |
+| -------------- | ----------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `label`        | `string`                      | –                    | What is measured; also the accessible name.                                                               |
+| `value`        | `number`                      | –                    | The reading, clamped to the range.                                                                        |
+| `min / max`    | `number`                      | `0 / 100`            | The scale.                                                                                                |
+| `low / high`   | `number`                      | –                    | Region bounds. Without either the bar stays accent.                                                       |
+| `optimum`      | `number`                      | middle               | Where a good reading sits; its region is green, the next orange, the far one red.                         |
+| `format`       | `(value, min, max) => string` | percentage           | Text shown and announced (`aria-valuetext`).                                                              |
+| `showValue`    | `boolean`                     | `true`               | Shows the formatted value beside the label.                                                               |
+| `statusLabels` | `{ good?, fair?, poor? }`     | `Good / Fair / Poor` | The word beside a coloured reading, such as Healthy, Busy and Saturated; colour is never the only signal. |
+| `size`         | `"sm" \| "md"`                | `"md"`               | Bar height, 4 or 6px.                                                                                     |
 
 ## Notes
 
-- `role="meter"` with `aria-valuenow`, `-min`, `-max` and `-valuetext`, named by its label.
+- `role="meter"` with `aria-valuenow`, `-min`, `-max` and `-valuetext` (which includes the status word), named by its label.
+- The track matches `Progress`: 7px, a hairline edge on the `hover` ground.
 - The bar moves on the `smooth` spring and changes colour with a short transition; reduced motion moves it at once.

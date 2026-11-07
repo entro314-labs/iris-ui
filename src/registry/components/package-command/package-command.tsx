@@ -121,7 +121,7 @@ export function PackageCommand({
   return (
     <div
       className={cn(
-        'min-w-0 overflow-hidden rounded-card border border-line bg-surface text-ink',
+        'min-w-0 overflow-hidden rounded-panel border border-line bg-surface text-ink',
         className,
       )}
     >
@@ -158,14 +158,14 @@ export function PackageCommand({
                   }}
                   data-manager={entry}
                   className={cn(
-                    'relative h-7 cursor-pointer rounded-control border-0 bg-transparent px-2.5 font-code text-xs transition-colors duration-fast ease-standard motion-reduce:transition-none',
-                    on ? 'text-ink' : 'text-ink-3 hover:text-ink',
+                    'relative h-7 cursor-pointer rounded-button border-0 bg-transparent px-2.5 font-code text-xs transition-colors duration-fast ease-standard motion-reduce:transition-none',
+                    on ? 'text-ink' : 'text-ink-2 hover:text-ink',
                   )}
                 >
                   {on ? (
                     <motion.span
                       layoutId="manager"
-                      className="absolute inset-0 rounded-[inherit] bg-inset shadow-hairline"
+                      className="absolute inset-0 rounded-[inherit] bg-hover"
                       transition={reduced ? { duration: 0 } : spring.morph}
                       aria-hidden="true"
                     />

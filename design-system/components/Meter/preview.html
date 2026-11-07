@@ -39,6 +39,7 @@
             high: 8.5,
             optimum: 0,
             format: gib,
+            statusLabels: { good: 'Plenty left', fair: 'Filling up', poor: 'Nearly full' },
           }),
           h(A.Meter, {
             label: 'CapyDB pooler connections',
@@ -46,6 +47,7 @@
             low: 60,
             high: 80,
             optimum: 0,
+            statusLabels: { good: 'Healthy', fair: 'Busy', poor: 'Saturated' },
           }),
           h(A.Meter, {
             label: 'Profile completeness',
@@ -68,6 +70,7 @@
             high: 85,
             optimum: 0,
             size: 'sm',
+            statusLabels: { poor: 'Nearly full' },
           }),
         )
       }

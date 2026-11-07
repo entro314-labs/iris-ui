@@ -99,7 +99,7 @@ export function Toolbar({
           orientation === 'horizontal'
             ? 'flex-row flex-wrap items-center'
             : 'flex-col items-stretch',
-          framed && 'rounded-panel bg-surface p-1 shadow-card',
+          framed && 'rounded-button bg-surface p-1 shadow-card',
           className,
         )}
       >
@@ -170,9 +170,11 @@ export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
         aria-label={iconOnly ? label : props['aria-label']}
         title={iconOnly ? (props.title ?? label) : props.title}
         className={cn(
-          'inline-flex h-8 min-w-8 flex-none cursor-pointer items-center justify-center gap-1.5 rounded-control border-0 bg-transparent text-sm font-medium text-ink-2 transition-[background-color,color,scale] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] enabled:hover:bg-hover enabled:hover:text-ink enabled:active:scale-[.96] disabled:cursor-default disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-4 [&_svg]:flex-none',
+          'inline-flex h-8 min-w-8 flex-none cursor-pointer items-center justify-center gap-1.5 rounded-button border-0 bg-transparent text-sm font-medium text-ink-2 transition-[background-color,color,scale] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] enabled:hover:bg-hover enabled:hover:text-ink enabled:active:scale-[.96] disabled:cursor-default disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-4 [&_svg]:flex-none',
           iconOnly ? 'w-8 px-0' : 'px-2.5',
-          pressed && 'bg-inset text-ink enabled:hover:bg-inset',
+          // The pressed tint every Iris toggle shares: the control colour at 12%, so on reads apart from hover.
+          pressed &&
+            'bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)] text-ink enabled:hover:bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)]',
           className,
         )}
       >

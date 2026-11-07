@@ -56,10 +56,10 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle
       className={cn(
         base,
         sizes[size],
-        'rounded-control',
+        'rounded-button',
         variant === 'outline'
-          ? 'border border-line bg-surface enabled:hover:bg-hover aria-pressed:border-line-strong aria-pressed:bg-inset aria-pressed:shadow-inset-field'
-          : 'border-0 bg-transparent enabled:hover:bg-hover aria-pressed:bg-inset',
+          ? 'border border-line bg-surface enabled:hover:bg-hover aria-pressed:border-line-strong aria-pressed:bg-[color-mix(in_oklab,var(--control-on)_12%,var(--surface))]'
+          : 'border-0 bg-transparent enabled:hover:bg-hover aria-pressed:bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)]',
         className,
       )}
     />
@@ -183,9 +183,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
       className={cn(
         'inline-flex max-w-full',
         orientation === 'vertical' ? 'flex-col' : 'flex-row',
-        variant === 'outline'
-          ? 'rounded-control border border-line bg-surface p-0.5 shadow-btn'
-          : 'gap-0.5',
+        variant === 'outline' ? 'rounded-button border border-line bg-hover p-[3px]' : 'gap-0.5',
         className,
       )}
     >
@@ -211,14 +209,19 @@ export function ToggleGroup(props: ToggleGroupProps) {
             className={cn(
               base,
               sizes[size],
-              'rounded-[calc(var(--radius-control)-3px)] border-0 bg-transparent enabled:hover:bg-hover aria-pressed:bg-inset aria-pressed:shadow-hairline',
-              // Inside the outline frame the buttons sit 2px in, so they are 4px shorter than a control.
-              variant === 'outline' && (size === 'sm' ? 'h-7 min-w-7' : 'h-8 min-w-8'),
+              'rounded-button border',
+              variant === 'outline'
+                ? // Pressed segments lift onto the surface like SegmentedControl's highlight.
+                  'border-transparent bg-transparent aria-pressed:border-line aria-pressed:bg-surface aria-pressed:shadow-resting'
+                : 'border-transparent bg-transparent enabled:hover:bg-hover aria-pressed:bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)]',
+              // Inside the outline tray the buttons sit 3px in, so they are 6px shorter than a control.
+              variant === 'outline' &&
+                (size === 'sm' ? 'h-[26px] min-w-[26px]' : 'h-[30px] min-w-[30px]'),
               iconOnly &&
                 (variant === 'outline'
                   ? size === 'sm'
-                    ? 'w-7 px-0'
-                    : 'w-8 px-0'
+                    ? 'w-[26px] px-0'
+                    : 'w-[30px] px-0'
                   : size === 'sm'
                     ? 'w-control-sm px-0'
                     : 'w-control-md px-0'),

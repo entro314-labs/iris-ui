@@ -23,10 +23,17 @@ export interface MeterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   format?: (value: number, min: number, max: number) => string
   /** Shows the formatted value beside the label. */
   showValue?: boolean
+  /**
+   * The word set beside a coloured reading, so the colour is never the only signal: what good, fair
+   * and poor mean for this measure, such as "Healthy", "Busy" and "Saturated".
+   */
+  statusLabels?: Partial<Record<'good' | 'fair' | 'poor', string>>
   size?: 'sm' | 'md'
 }
 
 type Region = 'low' | 'middle' | 'high'
+
+const STATUS = { good: 'Good', fair: 'Fair', poor: 'Poor' }
 type Tone = 'neutral' | 'good' | 'fair' | 'poor'
 
 const tones: Record<Tone, string> = {
@@ -34,6 +41,13 @@ const tones: Record<Tone, string> = {
   good: 'bg-green',
   fair: 'bg-orange',
   poor: 'bg-red',
+}
+/** Status words in their colour at 13px medium, as the brand book sets status labels. */
+const words: Record<Tone, string> = {
+  neutral: 'text-ink-2',
+  good: 'text-green',
+  fair: 'text-orange',
+  poor: 'text-red',
 }
 
 /**
@@ -76,6 +90,7 @@ export function Meter({
   optimum,
   format = percent,
   showValue = true,
+  statusLabels,
   size = 'md',
   className,
   ...props
@@ -86,6 +101,7 @@ export function Meter({
   const share = ((clamped - min) / (max - min || 1)) * 100
   const text = format(clamped, min, max)
   const tone = toneOf(clamped, min, max, low, high, optimum)
+  const status = tone === 'neutral' ? undefined : { ...STATUS, ...statusLabels }[tone]
   return (
     <div
       {...props}
@@ -94,24 +110,29 @@ export function Meter({
       aria-valuenow={clamped}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuetext={text}
+      aria-valuetext={status ? `${text}, ${status}` : text}
       className={cn('grid min-w-0 gap-2', className)}
     >
       <div className="flex items-baseline justify-between gap-3 text-sm leading-body">
         <span id={`${id}-label`} className="font-medium text-ink">
           {label}
         </span>
-        {showValue ? <span className="text-ink-2 tabular-nums">{text}</span> : null}
+        <span className="flex items-baseline gap-2">
+          {status ? (
+            <span className={cn('text-[13px] font-medium', words[tone])}>{status}</span>
+          ) : null}
+          {showValue ? <span className="text-ink-2 tabular-nums">{text}</span> : null}
+        </span>
       </div>
       <div
         className={cn(
-          'overflow-hidden rounded-full bg-control-track',
-          size === 'sm' ? 'h-1' : 'h-1.5',
+          'overflow-hidden rounded-full border border-line bg-hover',
+          size === 'sm' ? 'h-[5px]' : 'h-[7px]',
         )}
       >
         <motion.div
           className={cn(
-            'h-full rounded-full transition-colors duration-standard ease-standard motion-reduce:transition-none',
+            'h-full rounded-[inherit] transition-colors duration-standard ease-standard motion-reduce:transition-none',
             tones[tone],
           )}
           initial={false}
