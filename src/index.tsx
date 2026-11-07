@@ -234,6 +234,8 @@ export { ConflictResolver } from "./registry/components/conflict-resolver/confli
 export { default as ChatPanel } from "./registry/components/chat-panel/chat-panel";
 export { diffPieceClass } from "./registry/components/code-block/code-block";
 export { CodeBlock } from "./registry/components/code-block/code-block";
+export { packageManagers, convertNpmCommand } from "./registry/components/package-command/package-command";
+export { PackageCommand } from "./registry/components/package-command/package-command";
 export { default as ContextCards } from "./registry/components/context-cards/context-cards";
 export { default as DiffTable } from "./registry/components/diff-table/diff-table";
 export { default as FilterTable } from "./registry/components/filter-table/filter-table";

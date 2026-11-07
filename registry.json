@@ -2503,6 +2503,22 @@
       "dir": "src/registry/components/code-block"
     },
     {
+      "name": "package-command",
+      "type": "registry:ui",
+      "title": "Package command",
+      "description": "A command line with a pnpm, npm, yarn and bun switch and a copy button; the choice changes every package command on the page and is remembered.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "PackageCommand",
+        "tags": ["install", "command", "copy"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/package-command"
+    },
+    {
       "name": "context-cards",
       "type": "registry:component",
       "title": "Context cards",

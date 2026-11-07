@@ -29,8 +29,6 @@ export const ui = {
   grid: 'grid grid-cols-3 gap-3 max-[900px]:grid-cols-2 max-sm:grid-cols-1',
   steps:
     'm-0 grid list-decimal gap-4 pl-5 text-[14px] leading-[1.55] text-ink [&>li]:min-w-0 [&_p]:mb-2',
-  command:
-    'flex items-center gap-3 rounded-control bg-inset py-2 pr-2 pl-3.5 shadow-hairline [&>code]:min-w-0 [&>code]:flex-1 [&>code]:overflow-x-auto [&>code]:font-code [&>code]:text-[12.5px] [&>code]:leading-5 [&>code]:whitespace-nowrap [&>code]:text-ink',
   code: 'm-0 overflow-x-auto rounded-control bg-inset px-3.5 py-3 font-code text-[12.5px] leading-5 text-ink shadow-hairline',
   meta: 'mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] leading-[1.45] text-ink-2 [&_a]:text-accent-ink',
   frames: 'grid gap-4',
