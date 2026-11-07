@@ -41,7 +41,7 @@ h(SiteHeader, {
 | ---------------------------- | ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `variant`                    | `"simple" \| "centered" \| "mega"`   | `"mega"`                                                | `simple` puts links beside the brand, `centered` centers them in a capsule, `mega` opens panels for items with `links`.                                         |
 | `brand`                      | `{ name, href?, mark? }`             | `{ name: "Iris UI" }`                                   | Brand link. Without `mark` the name is set in plain type; pass `mark` (a ReactNode) to put a logo before it.                                                    |
-| `items`                      | `SiteHeaderItem[]`                   | `siteHeaderExampleItems` (Iris UI's library and guides) | `{ value, label, href?, links?, feature? }`. `links` are `{ label, description?, icon?, href? }`; `feature` is a card `{ title, description?, href?, image? }`. |
+| `items`                      | `NavigationMenuItem[]`               | `siteHeaderExampleItems` (Iris UI's library and guides) | `{ value, label, href?, links?, feature? }`. `links` are `{ label, description?, icon?, href? }`; `feature` is a card `{ title, description?, href?, image? }`. |
 | `current` / `defaultCurrent` | `string`                             | none                                                    | Value of the item that holds the current page (controlled / uncontrolled).                                                                                      |
 | `onCurrentChange`            | `(value) => void`                    | none                                                    | Called when a destination inside an item is chosen.                                                                                                             |
 | `onNavigate`                 | `(destination) => void`              | none                                                    | Called for every destination: items, panel links, the brand and actions with an href.                                                                           |
@@ -56,6 +56,7 @@ h(SiteHeader, {
 ## Notes
 
 - The defaults describe Iris UI's own site: an "Iris UI" plain-type wordmark, Library and Guides panels, and Install and Browse components actions. Pass your own `brand`, `items` and actions for another site. The default Library panel's feature card uses a flat placeholder image; the preview's feature card has none.
+- The desktop navigation is `NavigationMenu`; `items` are `NavigationMenuItem`s and `onNavigate` receives a `NavigationDestination`. Use `NavigationMenu` on its own inside a header of your own.
 - Destinations render as links when they have an `href` and as buttons otherwise.
 - Mega panels open on hover (with a short intent delay) or click, slide in from the side you moved toward, and close on Escape or an outside press. Triggers carry `aria-expanded`.
 - Below 760 px of container width the links fold into a menu button that opens a sheet; groups expand inline.

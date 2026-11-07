@@ -1,0 +1,123 @@
+<!-- @dsCard group="Overlays & disclosure" height=500 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>NavigationMenu — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      /* The panel spans the nearest positioned ancestor, so the frame is positioned. */
+      .ax-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 56px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+        background: var(--page);
+      }
+      .ax-tall {
+        height: 250px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef
+
+      // notdocs.dev: the product, its plans and its changelog.
+      var items = [
+        {
+          value: 'product',
+          label: 'Product',
+          links: [
+            { label: 'Pages', description: 'Markdown files in your repository' },
+            { label: 'Tasks', description: 'todo, doing, blocked, review, done' },
+            { label: 'Decisions', description: 'Proposed, accepted or superseded' },
+            { label: 'Agents', description: 'Edit the same files over MCP and a CLI' },
+          ],
+          feature: {
+            title: 'The workspace fits a phone.',
+            description: 'From the 1.5.0 changelog.',
+          },
+        },
+        {
+          value: 'docs',
+          label: 'Docs',
+          links: [
+            { label: 'Documents', description: 'Every type and its fields' },
+            { label: 'Editing together', description: 'People and agents on one history' },
+            { label: 'Hosted', description: 'Organizations, subdomains and custom domains' },
+          ],
+        },
+        { value: 'pricing', label: 'Pricing' },
+        { value: 'changelog', label: 'Changelog' },
+      ]
+
+      function Demo() {
+        var s = useState('product'),
+          current = s[0],
+          setCurrent = s[1]
+        var ref = useRef(null)
+        // Opens the Product panel once, so the preview shows it.
+        useEffect(function () {
+          var t = setTimeout(function () {
+            var trigger = ref.current && ref.current.querySelector('button[aria-expanded]')
+            if (trigger) trigger.click()
+          }, 400)
+          return function () {
+            clearTimeout(t)
+          }
+        }, [])
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'Panels, Product open'),
+          h(
+            'div',
+            { className: 'ax-bar', ref: ref },
+            h(A.NavigationMenu, {
+              items: items,
+              current: current,
+              onCurrentChange: setCurrent,
+              label: 'notdocs',
+              panelClassName: 'inset-x-2',
+            }),
+          ),
+          h('div', { className: 'ax-tall' }),
+          h('span', { className: 'ax-label' }, 'appearance="capsule", no panels'),
+          h(
+            'div',
+            { className: 'ax-bar' },
+            h(A.NavigationMenu, {
+              items: items,
+              defaultCurrent: 'pricing',
+              panels: false,
+              appearance: 'capsule',
+              label: 'notdocs, compact',
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

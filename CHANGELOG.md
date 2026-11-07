@@ -107,6 +107,7 @@
 - `FilterBuilder`: rows of field, operator and value conditions joined by and or or, with nested groups under their own and or or (`maxDepth`).
 - `EmojiPicker`: search, categories, recent emoji and a keyboard grid over a bundled set of about 550 emoji.
 - `DataGrid`: a virtualized grid for long lists with pinned columns, sorting, resizing, cell-by-cell keyboard navigation and editing in place.
+- `NavigationMenu`: top level destinations with springy panels of links, a gliding current indicator and a hover pill, usable in any header.
 
 ### Changed
 
@@ -122,6 +123,7 @@
 - `EventCalendar` has week, day and agenda views: timed items on an hour scale, an all-day row, overlaps side by side and a line at the current time. With `onItemChange`, items move by drag or with the arrow keys.
 - `ChatThread` takes replies (a quote that scrolls to the original and a reply preview in the composer), a New messages divider and long messages folded behind Show more.
 - `SortableDataTable` takes `resizable`: drag or arrow-key a handle on each column edge to change its width.
+- `SiteHeader` is built on `NavigationMenu`; its item and destination types are now `NavigationMenuItem` and `NavigationDestination`.
 
 ### Fixed
 

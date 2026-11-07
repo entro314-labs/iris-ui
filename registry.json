@@ -209,6 +209,22 @@
       "dir": "src/registry/components/dropdown-menu"
     },
     {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation menu",
+      "description": "A row of top level destinations whose items open panels of links: a current indicator that glides between items, a hover pill, and a panel that springs open and slides its content in from the side you moved toward.",
+      "categories": ["navigation"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "NavigationMenu",
+        "tags": ["navigation", "menu", "header"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/navigation-menu"
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
@@ -2507,7 +2523,13 @@
       "description": "A sticky website header that turns solid on scroll, with a gliding active link, mega menu panels, and a mobile sheet.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "SiteHeader" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "SiteHeader",
+        "status": "updated",
+        "changes": "Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
+      },
       "dir": "src/registry/blocks/site-header"
     },
     {
