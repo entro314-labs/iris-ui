@@ -99,15 +99,9 @@ export default function FilterTable({
       >
         <div className="min-w-[420px]">
           <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.95fr)_minmax(0,0.9fr)] border-b border-(--grid-line) text-[12.5px] font-medium text-ink-2">
-            <span className="border-r border-(--grid-line) px-3 py-2">
-              {labels.columns.task}
-            </span>
-            <span className="border-r border-(--grid-line) px-3 py-2">
-              {labels.columns.date}
-            </span>
-            <span className="border-r border-(--grid-line) px-3 py-2">
-              {labels.columns.status}
-            </span>
+            <span className="border-r border-(--grid-line) px-3 py-2">{labels.columns.task}</span>
+            <span className="border-r border-(--grid-line) px-3 py-2">{labels.columns.date}</span>
+            <span className="border-r border-(--grid-line) px-3 py-2">{labels.columns.status}</span>
             <span className="px-3 py-2">{labels.columns.owner}</span>
           </div>
           {rows.map((row) => {

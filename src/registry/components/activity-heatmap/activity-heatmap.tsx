@@ -726,10 +726,7 @@ export function ActivityHeatmap({
           className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi-var(--label)-var(--gap)*53)/53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)+var(--gap))] [direction:ltr]"
           style={{ '--weeks': model.weeks } as CSSProperties}
         >
-          <div
-            className="relative col-2 row-1 h-4 text-xs leading-4 text-ink-3"
-            aria-hidden="true"
-          >
+          <div className="relative col-2 row-1 h-4 text-xs leading-4 text-ink-3" aria-hidden="true">
             {model.months.map((month, order) => (
               <span
                 key={`${month.month % 12}-${model.months.findIndex((item) => item.month % 12 === month.month % 12) === order ? 0 : 1}`}

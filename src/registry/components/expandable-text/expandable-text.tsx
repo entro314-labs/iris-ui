@@ -231,10 +231,7 @@ export function ExpandableText({
           className="pointer-events-none invisible absolute top-0 left-0 h-[calc(var(--expandable-text-lines)*1lh)] w-0"
           aria-hidden="true"
         />
-        <div
-          ref={inner}
-          className="[&_p]:m-0 [&_p]:mb-[.75em] *:first:mt-0 *:last:mb-0"
-        >
+        <div ref={inner} className="*:first:mt-0 *:last:mb-0 [&_p]:m-0 [&_p]:mb-[.75em]">
           {children}
         </div>
       </motion.div>

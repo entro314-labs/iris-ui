@@ -81,11 +81,7 @@ export function HeroCadence({
         >
           <motion.h1
             variants={item}
-            className={cn(
-              'text-[clamp(2.75rem,1rem+7cqi,7rem)]',
-              heroTitle,
-              'row-2 max-w-[14ch]',
-            )}
+            className={cn('text-[clamp(2.75rem,1rem+7cqi,7rem)]', heroTitle, 'row-2 max-w-[14ch]')}
           >
             Your notes, in plain Markdown
           </motion.h1>

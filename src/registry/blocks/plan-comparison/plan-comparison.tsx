@@ -112,9 +112,7 @@ export function PlanComparison() {
   const compact = size !== 'lg'
   const narrow = size === 'sm' || size === 'xs'
   const xs = size === 'xs'
-  const columns = narrow
-    ? 'grid-cols-2'
-    : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]'
+  const columns = narrow ? 'grid-cols-2' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]'
 
   return (
     <section

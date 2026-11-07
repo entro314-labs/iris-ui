@@ -306,10 +306,7 @@ export function BlogGrid({
           <h3
             className={
               isFeatured
-                ? cn(
-                    'text-[clamp(var(--text-2xl),1rem+2.2cqi,var(--text-3xl))]',
-                    displayTitle,
-                  )
+                ? cn('text-[clamp(var(--text-2xl),1rem+2.2cqi,var(--text-3xl))]', displayTitle)
                 : 'm-0 text-lg/[1.3] font-medium text-balance transition-[color] duration-fast ease-standard group-hover/card:text-ink-2'
             }
           >
@@ -447,10 +444,7 @@ export function BlogGrid({
               >
                 <motion.header className="grid max-w-[600px] gap-3" {...enterFade(back)}>
                   <h2
-                    className={cn(
-                      'text-[clamp(1.75rem,1rem+3cqi,var(--text-4xl))]',
-                      displayTitle,
-                    )}
+                    className={cn('text-[clamp(1.75rem,1rem+3cqi,var(--text-4xl))]', displayTitle)}
                   >
                     {title}
                   </h2>

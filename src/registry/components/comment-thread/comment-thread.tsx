@@ -191,8 +191,7 @@ const iconActionClass = cn(actionClass, 'w-7 p-0')
 const pillButtonClass =
   'inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:transform-[scale(.97)] motion-reduce:transition-none'
 /** Overlapping avatars, each cut out of the surface by a ring. */
-const stackClass =
-  'inline-flex flex-none pl-1 *:ml-[-5px] *:shadow-[0_0_0_2px_var(--surface)]'
+const stackClass = 'inline-flex flex-none pl-1 *:ml-[-5px] *:shadow-[0_0_0_2px_var(--surface)]'
 const DEFAULT_REACTIONS = ['👍', '❤️', '🎉', '👀', '🚀', '✅']
 
 const subscribe = () => () => {}

@@ -287,11 +287,7 @@ export function HeroRelay({
           >
             <motion.h1
               variants={item}
-              className={cn(
-                'text-[clamp(2.5rem,1.2rem+4.6cqi,4.5rem)]',
-                heroTitle,
-                'max-w-[12ch]',
-              )}
+              className={cn('text-[clamp(2.5rem,1.2rem+4.6cqi,4.5rem)]', heroTitle, 'max-w-[12ch]')}
             >
               Identity checks, decided by your policy
             </motion.h1>

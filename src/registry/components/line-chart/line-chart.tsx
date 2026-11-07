@@ -845,9 +845,7 @@ export function LineChart({
                     }}
                     className={cn(
                       'fill-none stroke-(--series) transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
-                      line.dashed
-                        ? 'stroke-[1.75] [stroke-dasharray:4_5]'
-                        : 'stroke-2',
+                      line.dashed ? 'stroke-[1.75] [stroke-dasharray:4_5]' : 'stroke-2',
                     )}
                     data-dashed={line.dashed || undefined}
                   />

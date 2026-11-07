@@ -74,8 +74,7 @@ const srOnly = 'absolute m-0 size-px overflow-hidden whitespace-nowrap p-0 [clip
 /** The same visually hidden box, applied once a horizontal stepper is narrower than 30rem. */
 const srOnlyNarrow =
   '@max-[30rem]/stepper:absolute @max-[30rem]/stepper:m-0 @max-[30rem]/stepper:size-px @max-[30rem]/stepper:overflow-hidden @max-[30rem]/stepper:whitespace-nowrap @max-[30rem]/stepper:p-0 @max-[30rem]/stepper:[clip-path:inset(50%)]'
-const detailText =
-  'block pt-0.5 text-(length:--text-xs) leading-body font-normal wrap-break-word'
+const detailText = 'block pt-0.5 text-(length:--text-xs) leading-body font-normal wrap-break-word'
 const descriptionText = cn(detailText, 'text-ink-3')
 const errorText = cn(detailText, 'text-red')
 const discTone: Record<StepperStatus, string> = {
