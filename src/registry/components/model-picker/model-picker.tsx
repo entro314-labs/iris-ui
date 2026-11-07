@@ -1,0 +1,391 @@
+'use client'
+
+import * as PopoverPrimitive from '@radix-ui/react-popover'
+import { ArrowLeft, Check, ChevronDown, Columns3, Search } from 'lucide-react'
+import { useId, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
+
+import { usePointerFocus } from '@/lib/use-pointer-focus'
+import { cn } from '@/lib/utils'
+
+export type ModelSpeed = 'fast' | 'balanced' | 'slow'
+
+export interface ModelOption {
+  id: string
+  name: string
+  /** Context window in tokens. */
+  context: number
+  /** Price per million input tokens. */
+  inputPrice: number
+  /** Price per million output tokens. */
+  outputPrice: number
+  speed: ModelSpeed
+  /** Capabilities such as "vision", "tools" or "reasoning". */
+  tags?: string[]
+  /** One line on what it is good at. */
+  description?: string
+  disabled?: boolean
+}
+
+export interface ModelPickerProps {
+  models: ModelOption[]
+  value?: string
+  defaultValue?: string
+  onValueChange?: (id: string, model: ModelOption) => void
+  label?: string
+  /** Currency of the prices. */
+  currency?: string
+  /** Opens the panel on first render. */
+  defaultOpen?: boolean
+  locale?: string
+  className?: string
+}
+
+const speedLevel: Record<ModelSpeed, number> = { slow: 1, balanced: 2, fast: 3 }
+
+/** Context sizes read as 128k or 1M. */
+function tokens(count: number) {
+  if (count >= 1_000_000) return `${Number((count / 1_000_000).toFixed(1))}M`
+  return `${Math.round(count / 1000)}k`
+}
+
+/** Three bars, filled to the speed, beside the word, so it never rests on the bars alone. */
+function Speed({ speed }: { speed: ModelSpeed }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-ink-2">
+      <span className="inline-flex items-end gap-px" aria-hidden="true">
+        {[1, 2, 3].map((bar) => (
+          <span
+            key={bar}
+            className={cn(
+              'w-[3px] rounded-[1px]',
+              bar <= speedLevel[speed] ? 'bg-ink-2' : 'bg-line',
+            )}
+            style={{ height: 4 + bar * 3 }}
+          />
+        ))}
+      </span>
+      {speed}
+    </span>
+  )
+}
+
+/**
+ * A picker for an AI model that shows what matters when choosing one: the context window, the price
+ * per million tokens in and out, the speed and what it can do. Search narrows the list; Compare
+ * swaps the list for a table of every model side by side.
+ */
+export function ModelPicker({
+  models,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  label = 'Model',
+  currency = 'USD',
+  defaultOpen = false,
+  locale = 'en-US',
+  className,
+}: ModelPickerProps) {
+  const uid = useId()
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const pointerFocus = usePointerFocus(trigger)
+  const [open, setOpen] = useState(defaultOpen)
+  const [inner, setInner] = useState(defaultValue ?? models[0]?.id)
+  const value = valueProp ?? inner
+  const current = models.find((model) => model.id === value)
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState<'list' | 'compare'>('list')
+  // The highlight starts on the chosen model.
+  const [active, setActive] = useState(() =>
+    Math.max(
+      0,
+      models.findIndex((model) => model.id === (valueProp ?? defaultValue)),
+    ),
+  )
+
+  const price = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [locale, currency],
+  )
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const shown = models.filter((model) =>
+    words.every((word) =>
+      [model.name, model.speed, ...(model.tags ?? [])].some((text) =>
+        text.toLowerCase().includes(word),
+      ),
+    ),
+  )
+
+  const choose = (model: ModelOption) => {
+    if (model.disabled) return
+    if (valueProp === undefined) setInner(model.id)
+    onValueChange?.(model.id, model)
+    setOpen(false)
+  }
+
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const enabled = shown.filter((model) => !model.disabled)
+    if (!enabled.length) return
+    const at = Math.max(0, enabled.indexOf(shown[active] ?? enabled[0]!))
+    const next = (index: number) => {
+      event.preventDefault()
+      const model = enabled[(index + enabled.length) % enabled.length]
+      if (!model) return
+      const position = shown.indexOf(model)
+      setActive(position)
+      document.getElementById(`${uid}-option-${position}`)?.scrollIntoView({ block: 'nearest' })
+    }
+    if (event.key === 'ArrowDown') next(at + 1)
+    else if (event.key === 'ArrowUp') next(at - 1)
+    else if (event.key === 'Home') next(0)
+    else if (event.key === 'End') next(enabled.length - 1)
+    else if (event.key === 'Enter') {
+      event.preventDefault()
+      const model = shown[active]
+      if (model) choose(model)
+    }
+  }
+
+  return (
+    <div className={cn('grid min-w-0 gap-2', className)}>
+      <label className="text-sm/[inherit] font-medium" htmlFor={`${uid}-trigger`}>
+        {label}
+      </label>
+      <PopoverPrimitive.Root
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (next) {
+            setQuery('')
+            setView('list')
+            setActive(
+              Math.max(
+                0,
+                models.findIndex((model) => model.id === value),
+              ),
+            )
+          }
+        }}
+      >
+        <PopoverPrimitive.Trigger
+          ref={trigger}
+          id={`${uid}-trigger`}
+          type="button"
+          aria-haspopup="listbox"
+          className="group/model relative box-border flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-line bg-surface px-3 text-left text-sm/[inherit] text-ink transition-[border-color,background-color] duration-fast ease-standard hover:border-line-strong hover:bg-hover data-[state=open]:border-line-strong data-[state=open]:bg-hover motion-reduce:transition-none"
+        >
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate font-medium">{current?.name ?? 'Choose a model'}</span>
+            {current ? (
+              <span className="truncate text-xs text-ink-2 tabular-nums">
+                {tokens(current.context)} context
+              </span>
+            ) : null}
+          </span>
+          <ChevronDown
+            size={16}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-[state=open]/model:rotate-180 motion-reduce:transition-none"
+          />
+        </PopoverPrimitive.Trigger>
+        <PopoverPrimitive.Portal>
+          <PopoverPrimitive.Content
+            align="start"
+            sideOffset={6}
+            collisionPadding={12}
+            onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
+            className="z-1000 grid w-[min(28rem,calc(100vw-24px))] origin-(--radix-popover-content-transform-origin) animate-select-in gap-1 rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-[side=top]:[--menu-y:6px] data-[state=closed]:animate-select-out motion-reduce:animate-select-fade-in motion-reduce:data-[state=closed]:animate-select-fade-out"
+          >
+            {view === 'list' ? (
+              <>
+                <div className="flex items-center gap-2 border-b border-line-soft px-2.5 pt-1 pb-1.5">
+                  <Search
+                    size={15}
+                    strokeWidth={1.8}
+                    className="flex-none text-ink-2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    // The panel opens to search, as a combobox does.
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus
+                    autoFocus
+                    role="combobox"
+                    aria-expanded
+                    aria-controls={`${uid}-list`}
+                    aria-activedescendant={shown.length ? `${uid}-option-${active}` : undefined}
+                    aria-label={`Search ${label.toLowerCase()}s`}
+                    value={query}
+                    placeholder="Search by name or capability"
+                    onChange={(event) => {
+                      setQuery(event.target.value)
+                      setActive(0)
+                    }}
+                    onKeyDown={onSearchKeyDown}
+                    className="h-8 w-full min-w-0 border-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+                  />
+                </div>
+                <div
+                  id={`${uid}-list`}
+                  role="listbox"
+                  aria-label={label}
+                  className="max-h-[min(320px,45vh)] overflow-y-auto overscroll-contain"
+                >
+                  {shown.length === 0 ? (
+                    <p className="m-0 px-3 py-5 text-center text-sm text-ink-2">
+                      No model matches “{query.trim()}”.
+                    </p>
+                  ) : null}
+                  {shown.map((model, index) => {
+                    const selected = model.id === value
+                    return (
+                      // The search field drives the list by aria-activedescendant; options take the pointer only.
+                      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
+                      <div
+                        key={model.id}
+                        id={`${uid}-option-${index}`}
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={selected}
+                        aria-disabled={model.disabled || undefined}
+                        onPointerMove={() => setActive(index)}
+                        onClick={() => choose(model)}
+                        className={cn(
+                          'grid cursor-default grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-[calc(var(--radius-panel)-6px)] px-2.5 py-2',
+                          index === active && 'bg-hover',
+                          model.disabled && 'opacity-45',
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                          <span className="truncate">{model.name}</span>
+                          {selected ? (
+                            <Check
+                              size={15}
+                              strokeWidth={2}
+                              aria-hidden="true"
+                              className="flex-none"
+                            />
+                          ) : null}
+                        </span>
+                        <span className="text-right text-xs text-ink-2 tabular-nums">
+                          {tokens(model.context)} context
+                        </span>
+                        {model.description ? (
+                          <span className="col-span-2 text-xs text-ink-2">{model.description}</span>
+                        ) : null}
+                        <span className="flex min-w-0 flex-wrap items-center gap-1">
+                          {(model.tags ?? []).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-chip border border-line px-1.5 py-px text-[11px] text-ink-2"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </span>
+                        <span className="flex items-center justify-end gap-3 text-xs tabular-nums">
+                          <span className="text-ink-2">
+                            {price.format(model.inputPrice)} / {price.format(model.outputPrice)}
+                          </span>
+                          <Speed speed={model.speed} />
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="flex items-center justify-between border-t border-line-soft px-2.5 pt-1.5 pb-0.5 text-[11px] text-ink-2">
+                  <span>Prices per 1M tokens, in / out</span>
+                  <button
+                    type="button"
+                    onClick={() => setView('compare')}
+                    className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-button border-0 bg-transparent px-2 text-xs font-medium text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
+                  >
+                    <Columns3 size={14} strokeWidth={1.8} aria-hidden="true" />
+                    Compare
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="grid gap-1">
+                <div className="flex items-center gap-1 px-1 pt-0.5">
+                  <button
+                    type="button"
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- the view swaps under the pointer, so focus moves with it
+                    autoFocus
+                    aria-label="Back to the list"
+                    onClick={() => setView('list')}
+                    className="grid size-7 cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
+                  >
+                    <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                  <span className="text-sm font-medium">Compare models</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-separate border-spacing-0 text-left text-xs">
+                    <caption className="sr-only">Models side by side</caption>
+                    <thead>
+                      <tr className="text-ink-2">
+                        {['Model', 'Context', 'In', 'Out', 'Speed'].map((head, index) => (
+                          <th
+                            key={head}
+                            scope="col"
+                            className={cn(
+                              'h-8 border-b border-line-soft px-2.5 font-medium',
+                              index > 0 && index < 4 && 'text-right',
+                            )}
+                          >
+                            {head}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {models.map((model) => {
+                        const selected = model.id === value
+                        return (
+                          <tr key={model.id} className={cn(selected && 'bg-accent-tint')}>
+                            <th scope="row" className="h-9 px-2.5 font-medium">
+                              <button
+                                type="button"
+                                disabled={model.disabled}
+                                aria-pressed={selected}
+                                onClick={() => choose(model)}
+                                className="cursor-pointer border-0 bg-transparent p-0 text-left text-xs font-medium text-ink hover:underline disabled:cursor-default disabled:opacity-45"
+                              >
+                                {model.name}
+                              </button>
+                            </th>
+                            <td className="px-2.5 text-right tabular-nums">
+                              {tokens(model.context)}
+                            </td>
+                            <td className="px-2.5 text-right tabular-nums">
+                              {price.format(model.inputPrice)}
+                            </td>
+                            <td className="px-2.5 text-right tabular-nums">
+                              {price.format(model.outputPrice)}
+                            </td>
+                            <td className="px-2.5">
+                              <Speed speed={model.speed} />
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </PopoverPrimitive.Content>
+        </PopoverPrimitive.Portal>
+      </PopoverPrimitive.Root>
+    </div>
+  )
+}
+
+export default ModelPicker

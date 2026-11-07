@@ -3135,6 +3135,22 @@
         "status": "new"
       },
       "dir": "src/registry/components/source-citations"
+    },
+    {
+      "name": "model-picker",
+      "type": "registry:ui",
+      "title": "Model picker",
+      "description": "A searchable picker for an AI model that shows each one's context window, price per million tokens in and out, speed and capabilities, with a table that compares them side by side.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ModelPicker",
+        "tags": ["ai", "model", "select"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/model-picker"
     }
   ]
 }
