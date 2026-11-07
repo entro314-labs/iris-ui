@@ -1,0 +1,136 @@
+<!-- @dsCard group="Blocks" width=1200 height=520 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SpotlightTour — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-app {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        min-height: 520px;
+        font: 400 14px/1.5 var(--font-body);
+        color: var(--ink);
+        background: var(--page);
+      }
+      .ax-side {
+        border-right: 1px solid var(--line);
+        padding: 20px 14px;
+        display: grid;
+        align-content: start;
+        gap: 6px;
+      }
+      .ax-side span {
+        padding: 6px 10px;
+        border-radius: var(--radius-control);
+        color: var(--ink-2);
+      }
+      .ax-main {
+        padding: 24px 32px;
+        display: grid;
+        align-content: start;
+        gap: 16px;
+      }
+      .ax-bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .ax-search {
+        flex: 1;
+        max-width: 360px;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-control);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        color: var(--ink-3);
+        background: var(--surface);
+      }
+      .ax-doc {
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+        padding: 16px;
+        display: grid;
+        gap: 6px;
+        max-width: 560px;
+      }
+      .ax-doc small {
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // notdocs onboarding: the starter tasks are the product's own.
+      function Demo() {
+        return h(
+          'div',
+          { className: 'ax-app' },
+          h(
+            'nav',
+            { className: 'ax-side', 'aria-label': 'Project' },
+            h('span', null, 'Roadmap'),
+            h('span', { 'data-tour': 'tasks' }, 'Tasks'),
+            h('span', null, 'Decisions'),
+            h('span', null, 'Specs'),
+          ),
+          h(
+            'main',
+            { className: 'ax-main' },
+            h(
+              'div',
+              { className: 'ax-bar' },
+              h('div', { className: 'ax-search', 'data-tour': 'search' }, 'Search documents'),
+              h('span', { 'data-tour': 'new' }, h(A.Button, { size: 'sm' }, 'New page')),
+            ),
+            h(
+              'div',
+              { className: 'ax-doc', 'data-tour': 'first-spec' },
+              h('strong', null, 'Write the first spec'),
+              h('small', null, 'task · todo'),
+            ),
+            h(
+              'div',
+              { className: 'ax-doc' },
+              h('strong', null, 'Connect an agent'),
+              h('small', null, 'task · todo'),
+            ),
+          ),
+          h(A.SpotlightTour, {
+            defaultOpen: true,
+            defaultStep: 1,
+            steps: [
+              {
+                target: '[data-tour="search"]',
+                title: 'Search everything',
+                body: 'Pages, tasks and decisions are all markdown files, so search finds them all.',
+              },
+              {
+                target: '[data-tour="first-spec"]',
+                title: 'Write the first spec',
+                body: 'Specs are documents with a status. Start with what you are building next.',
+              },
+              {
+                target: '[data-tour="new"]',
+                title: 'Add a page',
+                body: 'A new page is a new file in your repository; agents can edit it too.',
+              },
+            ],
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
