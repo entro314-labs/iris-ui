@@ -1,0 +1,70 @@
+<!-- @dsCard group="Blocks" width=1200 height=560 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PricingCalculator — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // CapyDB's published plans and limits, in USD.
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.PricingCalculator, {
+          title: 'Find your CapyDB plan',
+          description: 'Set what you expect to use. The first month is free on every plan.',
+          metrics: [
+            {
+              id: 'storage',
+              label: 'Storage',
+              min: 1,
+              max: 30,
+              defaultValue: 6,
+              format: function (v) {
+                return v + ' GiB'
+              },
+            },
+            { id: 'connections', label: 'Connections', min: 5, max: 80, step: 5, defaultValue: 20 },
+            { id: 'projects', label: 'Projects', min: 1, max: 10, defaultValue: 2 },
+            { id: 'previews', label: 'Preview databases', min: 0, max: 10, defaultValue: 3 },
+          ],
+          plans: [
+            {
+              id: 'vibe',
+              name: 'Vibe',
+              price: 3.99,
+              limits: { storage: 2, connections: 15, projects: 1, previews: 1 },
+            },
+            {
+              id: 'ship',
+              name: 'Ship',
+              price: 15.99,
+              limits: { storage: 10, connections: 30, projects: 3, previews: 5 },
+            },
+            {
+              id: 'business',
+              name: 'Business',
+              priceLabel: 'Contact us',
+              limits: { storage: 25, connections: 60 },
+            },
+          ],
+          action: function (plan) {
+            return h(
+              A.Button,
+              null,
+              plan.price === undefined ? 'Talk to us' : 'Start with ' + plan.name,
+            )
+          },
+        }),
+      )
+    </script>
+  </body>
+</html>
