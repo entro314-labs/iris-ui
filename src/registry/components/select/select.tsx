@@ -4,7 +4,7 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { Variants } from 'motion/react'
-import { forwardRef, useId, useRef, useState } from 'react'
+import { Fragment, forwardRef, useId, useRef, useState } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
@@ -20,7 +20,8 @@ export interface SelectProps extends Omit<
   placeholder?: string
   id?: string
   className?: string
-  options: Array<{ value: string; label: string; disabled?: boolean }>
+  /** The choices; consecutive options with the same `group` sit under its heading. */
+  options: Array<{ value: string; label: string; disabled?: boolean; group?: string }>
 }
 
 /**
@@ -83,6 +84,16 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const reduceMotion = useReducedMotion()
   const [uncontrolledValue, setUncontrolledValue] = useState(rootProps.defaultValue ?? '')
   const currentValue = rootProps.value ?? uncontrolledValue
+  // Runs of options that share a group become one labelled group, in the order they appear.
+  const groups = options.reduce<Array<{ label?: string; options: typeof options }>>(
+    (runs, option) => {
+      const last = runs.at(-1)
+      if (last && last.label === option.group) last.options.push(option)
+      else runs.push({ label: option.group, options: [option] })
+      return runs
+    },
+    [],
+  )
   const index = options.findIndex((option) => option.value === currentValue)
   const shown = currentValue ? (options[index]?.label ?? '') : placeholder
   const [previousIndex, setPreviousIndex] = useState(index)
@@ -160,19 +171,36 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
             </SelectPrimitive.ScrollUpButton>
             <SelectPrimitive.Viewport className="py-0.5">
-              {options.map((option) => (
-                <SelectPrimitive.Item
-                  key={option.value}
-                  value={option.value}
-                  disabled={option.disabled}
-                  className="relative flex min-h-9 cursor-default items-center rounded-[calc(var(--radius-control)-4px)] pr-[34px] pl-[11px] text-sm/[inherit] text-ink transition-[background-color,color] duration-instant ease-standard outline-none select-none data-disabled:opacity-45 data-highlighted:bg-hover motion-reduce:transition-none"
-                >
-                  <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                  <SelectPrimitive.ItemIndicator className="absolute right-2.5 inline-flex animate-select-indicator-in items-center text-ink motion-reduce:animate-none">
-                    <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </SelectPrimitive.ItemIndicator>
-                </SelectPrimitive.Item>
-              ))}
+              {groups.map((group, index) => {
+                const rows = group.options.map((option) => (
+                  <SelectPrimitive.Item
+                    key={option.value}
+                    value={option.value}
+                    disabled={option.disabled}
+                    className="relative flex min-h-9 cursor-default items-center rounded-[calc(var(--radius-control)-4px)] pr-[34px] pl-[11px] text-sm/[inherit] text-ink transition-[background-color,color] duration-instant ease-standard outline-none select-none data-disabled:opacity-45 data-highlighted:bg-hover motion-reduce:transition-none"
+                  >
+                    <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                    <SelectPrimitive.ItemIndicator className="absolute right-2.5 inline-flex animate-select-indicator-in items-center text-ink motion-reduce:animate-none">
+                      <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </SelectPrimitive.ItemIndicator>
+                  </SelectPrimitive.Item>
+                ))
+                if (group.label === undefined)
+                  return <Fragment key={`loose-${index}`}>{rows}</Fragment>
+                return (
+                  <Fragment key={`${group.label}-${index}`}>
+                    {index > 0 ? (
+                      <SelectPrimitive.Separator className="mx-[11px] my-1 h-px bg-line-soft" />
+                    ) : null}
+                    <SelectPrimitive.Group>
+                      <SelectPrimitive.Label className="px-[11px] pt-1.5 pb-1 text-xs font-medium text-ink-2">
+                        {group.label}
+                      </SelectPrimitive.Label>
+                      {rows}
+                    </SelectPrimitive.Group>
+                  </Fragment>
+                )
+              })}
             </SelectPrimitive.Viewport>
             <SelectPrimitive.ScrollDownButton className="grid h-7 place-items-center text-ink-3">
               <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />

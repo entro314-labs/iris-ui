@@ -390,7 +390,14 @@
       "description": "A compact choice field with a keyboard friendly menu.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "Select", "tags": ["field", "form"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "Select",
+        "tags": ["field", "form"],
+        "status": "updated",
+        "changes": "Options take a group: runs of the same group sit under a heading."
+      },
       "dir": "src/registry/components/select"
     },
     {

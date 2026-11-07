@@ -27,17 +27,17 @@ h(Select, {
 
 ## Props
 
-| Prop                                | Type                                                     | Default            | Description                                            |
-| ----------------------------------- | -------------------------------------------------------- | ------------------ | ------------------------------------------------------ |
-| `label`                             | `string`                                                 | required           | Visible label for the trigger.                         |
-| `options`                           | `{ value: string; label: string; disabled?: boolean }[]` | required           | The choices, in order.                                 |
-| `value / defaultValue`              | `string`                                                 | –                  | Controlled or initial value (Radix Select root props). |
-| `onValueChange`                     | `(value: string) => void`                                | –                  | Called with the chosen option's value.                 |
-| `placeholder`                       | `string`                                                 | "Select an option" | Shown when nothing is selected.                        |
-| `description`                       | `string`                                                 | –                  | Helper copy under the trigger.                         |
-| `disabled`                          | `boolean`                                                | –                  | Disables the trigger.                                  |
-| `open / defaultOpen / onOpenChange` | `Radix Select root props`                                | –                  | Control the menu's open state.                         |
-| `id / className`                    | `string`                                                 | –                  | Trigger id and extra class on the trigger.             |
+| Prop                                | Type                                                                     | Default            | Description                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `label`                             | `string`                                                                 | required           | Visible label for the trigger.                                                                            |
+| `options`                           | `{ value: string; label: string; disabled?: boolean; group?: string }[]` | required           | Choices; consecutive options with the same `group` sit under its heading, with a hairline between groups. |
+| `value / defaultValue`              | `string`                                                                 | –                  | Controlled or initial value (Radix Select root props).                                                    |
+| `onValueChange`                     | `(value: string) => void`                                                | –                  | Called with the chosen option's value.                                                                    |
+| `placeholder`                       | `string`                                                                 | "Select an option" | Shown when nothing is selected.                                                                           |
+| `description`                       | `string`                                                                 | –                  | Helper copy under the trigger.                                                                            |
+| `disabled`                          | `boolean`                                                                | –                  | Disables the trigger.                                                                                     |
+| `open / defaultOpen / onOpenChange` | `Radix Select root props`                                                | –                  | Control the menu's open state.                                                                            |
+| `id / className`                    | `string`                                                                 | –                  | Trigger id and extra class on the trigger.                                                                |
 
 ## Notes
 

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=300 -->
+<!-- @dsCard group="Inputs" height=380 -->
 <!doctype html>
 <html>
   <head>
@@ -41,10 +41,11 @@
         useRef = React.useRef
 
       var formats = [
-        { value: 'brief', label: 'Quick brief' },
-        { value: 'story', label: 'Full story' },
-        { value: 'script', label: 'Broadcast script' },
-        { value: 'digest', label: 'Digest block' },
+        { value: 'brief', label: 'Quick brief', group: 'Written' },
+        { value: 'story', label: 'Full story', group: 'Written' },
+        { value: 'digest', label: 'Digest block', group: 'Written' },
+        { value: 'script', label: 'Broadcast script', group: 'Spoken' },
+        { value: 'podcast', label: 'Podcast notes', group: 'Spoken' },
       ]
       var purposes = [
         { value: 'rental_seeker', label: 'Rental seeker' },
@@ -61,7 +62,7 @@
           h(
             'div',
             { className: 'ax-cell' },
-            h('span', { className: 'ax-label' }, 'Open'),
+            h('span', { className: 'ax-label' }, 'Open, grouped'),
             h(A.Select, {
               label: 'Format',
               options: formats,
