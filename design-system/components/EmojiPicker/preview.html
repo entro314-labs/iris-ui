@@ -1,0 +1,67 @@
+<!-- @dsCard group="Inputs" height=460 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>EmojiPicker — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: flex-start;
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-picked {
+        font: 400 13px/1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function Demo() {
+        var r = useState(['👍', '🎉', '✅', '👀', '🚀', '❤️', '🙏', '🔥']),
+          recent = r[0],
+          setRecent = r[1]
+        return h(
+          'div',
+          { className: 'ax-cell' },
+          h('span', { className: 'ax-label' }, 'With recent emoji'),
+          h(A.EmojiPicker, {
+            recent: recent,
+            onSelect: function (emoji) {
+              setRecent(
+                [emoji.emoji]
+                  .concat(
+                    recent.filter(function (char) {
+                      return char !== emoji.emoji
+                    }),
+                  )
+                  .slice(0, 16),
+              )
+            },
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

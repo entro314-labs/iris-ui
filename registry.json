@@ -1583,6 +1583,22 @@
       "dir": "src/registry/components/reactions"
     },
     {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji picker",
+      "description": "A panel for choosing an emoji: search over names and words, categories that scroll the grid and follow it, recent emoji first, and arrow keys across the grid; the emoji set ships with it.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "EmojiPicker",
+        "tags": ["emoji", "picker", "reactions"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/emoji-picker"
+    },
+    {
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",

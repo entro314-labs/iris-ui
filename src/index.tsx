@@ -114,6 +114,7 @@ export { HoldToConfirm } from "./registry/components/hold-to-confirm/hold-to-con
 export { SlideToConfirm } from "./registry/components/slide-to-confirm/slide-to-confirm";
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
 export { Reactions } from "./registry/components/reactions/reactions";
+export { EmojiPicker } from "./registry/components/emoji-picker/emoji-picker";
 export { Slider } from "./registry/components/slider/slider";
 export { ElasticSlider } from "./registry/components/elastic-slider/elastic-slider";
 export { InlineEdit } from "./registry/components/inline-edit/inline-edit";
