@@ -1015,7 +1015,14 @@
       "description": "Move through a long collection with clear bounds.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "Pagination", "tags": ["data", "navigation"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Pagination",
+        "tags": ["data", "navigation"],
+        "status": "updated",
+        "changes": "Takes showEdges: the first and last pages beside the sliding window, with an ellipsis for the gap."
+      },
       "dir": "src/registry/components/pagination"
     },
     {

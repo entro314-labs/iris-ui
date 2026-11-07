@@ -32,6 +32,8 @@ export interface PaginationProps {
   pageCount: number
   onPageChange: (page: number) => void
   label?: string
+  /** Keeps the first and last pages in reach beside the window, with an ellipsis for the gap. */
+  showEdges?: boolean
 }
 /**
  * When the five page window shifts, numbers travel like a belt: each one moves by the same number
@@ -55,6 +57,7 @@ export function Pagination({
   pageCount,
   onPageChange,
   label = 'Pagination',
+  showEdges = false,
 }: PaginationProps) {
   const reduced = useReducedMotion() ?? false
   const navRef = useRef<HTMLElement>(null)
@@ -70,6 +73,24 @@ export function Pagination({
     setPreviousStart(start)
   }
   const visible = Array.from({ length: Math.min(safePageCount, 5) }, (_, index) => start + index)
+  const end = start + visible.length - 1
+  // Edge pages sit outside the moving window and stay put; an ellipsis marks pages skipped between.
+  const edge = (number: number) => (
+    <button
+      type="button"
+      className={pageButton}
+      onClick={() => onPageChange(number)}
+      aria-label={`Page ${number}`}
+      aria-current={currentPage === number ? 'page' : undefined}
+    >
+      {number}
+    </button>
+  )
+  const gap = (
+    <span aria-hidden="true" className="grid size-control-sm place-items-center text-xs text-ink-2">
+      …
+    </span>
+  )
 
   // One mark travels to the current page's final slot. Until it has measured once (and during server render),
   // the current button draws its own border so nothing flashes before hydration.
@@ -119,6 +140,8 @@ export function Pagination({
       >
         <NavArrowLeft width={16} height={16} aria-hidden="true" />
       </button>
+      {showEdges && start > 1 ? edge(1) : null}
+      {showEdges && start > 2 ? gap : null}
       <motion.span
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 box-border size-control-sm rounded-button border border-line bg-surface opacity-0 shadow-resting group-data-mark-ready/pagination:opacity-100"
@@ -157,6 +180,8 @@ export function Pagination({
           </motion.button>
         ))}
       </AnimatePresence>
+      {showEdges && end < safePageCount - 1 ? gap : null}
+      {showEdges && end < safePageCount ? edge(safePageCount) : null}
       <button
         type="button"
         className={stepButton}

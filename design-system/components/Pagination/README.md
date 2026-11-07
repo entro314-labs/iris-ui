@@ -19,12 +19,13 @@ h(Pagination, { page, pageCount: 21, onPageChange: setPage, label: 'Matching fir
 
 ## Props
 
-| Prop           | Type                     | Default        | Description                                        |
-| -------------- | ------------------------ | -------------- | -------------------------------------------------- |
-| `page`         | `number`                 | — (required)   | Current page, 1-based. Clamped to `1…pageCount`.   |
-| `pageCount`    | `number`                 | — (required)   | Total pages. `0` renders an empty `nav`.           |
-| `onPageChange` | `(page: number) => void` | — (required)   | Called with the requested page. Always controlled. |
-| `label`        | `string`                 | `"Pagination"` | Accessible name of the `nav` landmark.             |
+| Prop           | Type                     | Default        | Description                                                                                                                  |
+| -------------- | ------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `page`         | `number`                 | — (required)   | Current page, 1-based. Clamped to `1…pageCount`.                                                                             |
+| `pageCount`    | `number`                 | — (required)   | Total pages. `0` renders an empty `nav`.                                                                                     |
+| `onPageChange` | `(page: number) => void` | — (required)   | Called with the requested page. Always controlled.                                                                           |
+| `label`        | `string`                 | `"Pagination"` | Accessible name of the `nav` landmark.                                                                                       |
+| `showEdges`    | `boolean`                | `false`        | Keeps the first and last pages beside the window, with an ellipsis for skipped pages; they stay put while the window slides. |
 
 ## Notes
 

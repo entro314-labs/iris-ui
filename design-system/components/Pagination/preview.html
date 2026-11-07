@@ -52,13 +52,14 @@
             h(
               'span',
               { className: 'ax-label' },
-              '21 pages, a window of five that slides as you move',
+              '21 pages, a sliding window of five with the first and last in reach',
             ),
             h(A.Pagination, {
               page: page,
               pageCount: 21,
               onPageChange: setPage,
               label: 'Matching firms',
+              showEdges: true,
             }),
             h(
               'span',
