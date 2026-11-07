@@ -1391,6 +1391,22 @@
       "dir": "src/registry/components/hold-to-confirm"
     },
     {
+      "name": "slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Slide to confirm",
+      "description": "A pill track with a handle to drag to its end for a deliberate step; short of the end it springs back, and arrow keys, End or Enter drive it from the keyboard.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "SlideToConfirm",
+        "tags": ["confirm", "slider", "destructive"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/slide-to-confirm"
+    },
+    {
       "name": "swipe-actions",
       "type": "registry:ui",
       "title": "Swipe actions",

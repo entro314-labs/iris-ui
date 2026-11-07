@@ -89,6 +89,7 @@
 - `Item`, with `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter` and `ItemGroup`: a list row with media, a title and description, actions and optional header and footer rows, plain, outlined or muted. With `href` the whole row is a link named by its title while its actions stay pressable.
 - `FileType`: a page with a folded corner and the extension on a band tinted by its family (document, spreadsheet, image, archive, code, data and more), read from a file name, path, URL or MIME type and named for screen readers; `fileTypeOf` is exported.
 - `CopyField`: a read-only value in a well with a copy button, for tokens, IDs, connection strings and webhook URLs. `masked` hides it behind dots with a Show value toggle that hides it again after `revealFor` seconds, and copying always copies the real value.
+- `SlideToConfirm`: a pill track with a handle to drag to its end for a deliberate step, springing back when released short, with a shimmering instruction that fades as the handle passes, a done state, neutral, accent and danger tones, and slider keyboard control (arrow keys, Home, End, Enter).
 
 ### Changed
 
