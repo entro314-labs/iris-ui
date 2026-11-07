@@ -1,0 +1,80 @@
+<!-- @dsCard group="AI interface" height=340 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>EvalScorecard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 880px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // ErmisAI compose checks across three prompt versions. Cases follow the product's compose
+      // rules (lengths, sources attached, the article language); results are composed.
+      var versions = [
+        { id: 'v12', label: 'compose v12' },
+        { id: 'v13', label: 'compose v13' },
+        { id: 'v14', label: 'compose v14' },
+      ]
+      function r(status, extra) {
+        return Object.assign({ status: status }, extra || {})
+      }
+      var cases = [
+        {
+          id: 'brief',
+          name: 'Quick brief stays within 80–160 words',
+          results: { v12: r('pass'), v13: r('pass'), v14: r('pass') },
+        },
+        {
+          id: 'sources',
+          name: 'Every claim keeps its source attached',
+          results: {
+            v12: r('fail', {
+              note: 'The yield figure lost its source in the second paragraph.',
+              expected:
+                'Yields touched an 18-month low [1].\nTwo desks read the move differently [1][2].',
+              actual: 'Yields touched an 18-month low [1].\nTwo desks read the move differently.',
+            }),
+            v13: r('pass'),
+            v14: r('pass'),
+          },
+        },
+        {
+          id: 'greek',
+          name: 'Greek desk drafts in el',
+          results: {
+            v12: r('pass'),
+            v13: r('error', { note: 'Timed out after 30 s.' }),
+            v14: r('pass'),
+          },
+        },
+        {
+          id: 'conflict',
+          name: 'Conflicting sources are flagged, not merged',
+          results: { v12: r('fail'), v13: r('fail'), v14: r('pass') },
+        },
+        {
+          id: 'sensitive',
+          name: 'Sensitive stories wait for a person',
+          results: { v12: r('pass'), v13: r('pass'), v14: r('pass') },
+        },
+      ]
+
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.EvalScorecard, { label: 'ErmisAI compose evals', versions: versions, cases: cases }),
+      )
+    </script>
+  </body>
+</html>
