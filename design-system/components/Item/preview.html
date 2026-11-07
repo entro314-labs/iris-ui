@@ -1,0 +1,137 @@
+<!-- @dsCard group="Data display" height=320 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Item — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px 32px;
+        align-items: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      function ic(ds, s) {
+        s = s || 16
+        return h(
+          'svg',
+          {
+            width: s,
+            height: s,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          },
+          ds.map(function (d, i) {
+            return h('path', { key: i, d: d })
+          }),
+        )
+      }
+      var DB = [
+        'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z',
+        'M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6',
+        'M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+      ]
+      var KEY = ['M7 11V7a5 5 0 0 1 10 0v4', 'M5 11h14v10H5z']
+
+      function cell(name, region, state, tone) {
+        return h(
+          A.Item,
+          { key: name, as: 'li', href: '#' + name, size: 'sm' },
+          h(A.ItemMedia, { variant: 'icon' }, ic(DB)),
+          h(
+            A.ItemContent,
+            null,
+            h(A.ItemTitle, null, h('span', null, name)),
+            h(A.ItemDescription, null, region),
+          ),
+          h(A.ItemActions, null, h(A.StatusPill, { tone: tone }, state)),
+        )
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            null,
+            h('div', { className: 'ax-label' }, 'Group of linked rows, divided'),
+            h(
+              A.ItemGroup,
+              { divided: true },
+              cell('capy-eu-1', 'EU North · 3 nodes', 'Healthy', 'green'),
+              cell('capy-eu-2', 'EU North · 3 nodes', 'Healthy', 'green'),
+              cell('capy-eu-3', 'EU West · 2 nodes', 'Degraded', 'orange'),
+            ),
+          ),
+          h(
+            'div',
+            { style: { display: 'grid', gap: 12 } },
+            h(
+              'div',
+              { className: 'ax-label', style: { marginBottom: 0 } },
+              'Outlined, with a header row',
+            ),
+            h(
+              A.Item,
+              { variant: 'outline' },
+              h(
+                A.ItemHeader,
+                null,
+                h('span', null, 'Project token'),
+                h(A.Badge, { size: 'sm' }, 'Read only'),
+              ),
+              h(A.ItemMedia, { variant: 'icon' }, ic(KEY)),
+              h(
+                A.ItemContent,
+                null,
+                h(A.ItemTitle, null, h('span', null, 'docs-bot@agent')),
+                h(
+                  A.ItemDescription,
+                  null,
+                  'Reads specs and opens tasks in the notdocs project. Created 22 Oct 2026.',
+                ),
+              ),
+              h(A.ItemActions, null, h(A.Button, { variant: 'secondary', size: 'sm' }, 'Revoke')),
+            ),
+            h('div', { className: 'ax-label', style: { marginBottom: 0 } }, 'Muted'),
+            h(
+              A.Item,
+              { variant: 'muted', size: 'sm' },
+              h(A.ItemMedia, null, h(A.Avatar, { name: 'Katerina Vlachou', size: 'sm' })),
+              h(
+                A.ItemContent,
+                null,
+                h(A.ItemTitle, null, h('span', null, 'Katerina Vlachou')),
+                h(A.ItemDescription, null, 'Product lead · owns the notdocs roadmap'),
+              ),
+            ),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -929,6 +929,22 @@
       "dir": "src/registry/components/card"
     },
     {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item",
+      "description": "A row in a list of things: media, a title and description, actions, and optional header and footer rows, plain, outlined or muted, with the whole row as a link when given an href.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Item",
+        "tags": ["list", "row", "layout"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/item"
+    },
+    {
       "name": "metric-card",
       "type": "registry:ui",
       "title": "Metric card",

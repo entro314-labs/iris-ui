@@ -86,6 +86,7 @@
 - `InputGroup`, with `InputGroupAddon`, `InputGroupInput`, `InputGroupTextarea` and `InputGroupButton`: a text field or growing textarea with addons beside it or in a row above or below, in one frame that answers focus, error and disabled, with a label, description and error. A press on an addon's text focuses the field.
 - `Meter`: a reading on a known scale with its label and formatted value, as `role="meter"`. With `low`, `high` and `optimum` the bar turns green, orange or red by region as a native meter does, always with a status word beside it (`statusLabels`), and it moves on a spring as the value changes.
 - `ToggleGroup` and `Toggle`: toggle buttons joined into one control, with one value at most (optionally required) or any number pressed, labels or icons alone, outline or ghost, horizontal or vertical, one tab stop and arrow keys; `Toggle` is a single pressed-or-not button.
+- `Item`, with `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter` and `ItemGroup`: a list row with media, a title and description, actions and optional header and footer rows, plain, outlined or muted. With `href` the whole row is a link named by its title while its actions stay pressable.
 
 ### Changed
 
