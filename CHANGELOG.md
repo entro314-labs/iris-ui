@@ -115,6 +115,20 @@
 - `LogStream`: a virtualized live log tail with level filters, text or regex search, pause on scroll and request pick-out.
 - `QueryConsole`: a SQL editor with highlighting, a typed result grid with row count and timing, CSV export and errors marked on their line.
 - `StatusTimeline`: 90 days of uptime bars per service with incident marks and a card per day.
+- `GhostSuggestion`: an inline completion dimmed after the cursor, taken whole or word by word with Tab and turned down with Escape.
+- `TokenMeter`: how full a model's context window is, by prompt, history, tools and reply, with a warning before older messages drop.
+- `VoiceInput`: push to talk with a live waveform, a timer, a cancel gesture and the transcript underneath.
+- `KeyValueEditor`: environment variables and secrets with hold-to-reveal, `.env` paste and checks for empty, invalid and repeated keys.
+- `ApiKeyField`: a new key shown once with a reveal timer and copy, then its prefix, scopes and a confirmed Revoke.
+- `WebhookLog`: delivery attempts with status, latency, the payload in `JsonViewer` and Replay.
+- `FloorPlan`: a plan drawn from rooms in metres with selectable rooms, measured areas and door and furniture layers.
+- `MapPins`: price pins over any map with clusters, list sync and Search this area.
+- `RentSplit`: a shared bill split equally, by room size or by hand, adding up to the cent.
+- `ReviewSummary`: the average rating, a star histogram that filters the reviews, and aspect scores.
+- `DocumentChecklist`: required documents with their state, expiry warnings, reviewer notes and upload in place.
+- `ProductShowcase` block: a landing hero over tabs of live component demos.
+- `PricingCalculator` block: usage sliders that recommend the cheapest plan that fits.
+- `SpotlightTour` block: an onboarding tour with a gliding cutout and a step card.
 
 ### Changed
 

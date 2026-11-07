@@ -1207,6 +1207,86 @@
       "dir": "src/registry/components/status-timeline"
     },
     {
+      "name": "webhook-log",
+      "type": "registry:ui",
+      "title": "Webhook log",
+      "description": "Webhook deliveries to one endpoint with status, latency and time, and the chosen one opened beside the list with its payload, the response and a Replay button.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "WebhookLog",
+        "tags": ["webhooks", "developer", "log"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/webhook-log"
+    },
+    {
+      "name": "floor-plan",
+      "type": "registry:ui",
+      "title": "Floor plan",
+      "description": "A floor plan drawn from rooms in metres: each room shows its name and area and can be selected, with door and furniture layers switched on and off and the indoor total underneath.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "FloorPlan",
+        "tags": ["property", "plan", "svg"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/floor-plan"
+    },
+    {
+      "name": "map-pins",
+      "type": "registry:ui",
+      "title": "Map pins",
+      "description": "Price pins over any map you pass in: crowded pins join a counted cluster, the pin shared with a list lifts with it, and a Search this area button can sit on top.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "MapPins",
+        "tags": ["map", "pins", "listings"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/map-pins"
+    },
+    {
+      "name": "review-summary",
+      "type": "registry:ui",
+      "title": "Review summary",
+      "description": "The average rating with its stars, a histogram that filters the reviews by star, average scores per aspect, and the review snippets.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "ReviewSummary",
+        "tags": ["reviews", "rating", "summary"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/review-summary"
+    },
+    {
+      "name": "document-checklist",
+      "type": "registry:ui",
+      "title": "Document checklist",
+      "description": "The documents a process needs, each missing, uploaded, in review, verified or rejected, with expiry warnings, reviewer notes and upload in place.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "DocumentChecklist",
+        "tags": ["documents", "checklist", "upload"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/document-checklist"
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
@@ -2101,6 +2181,54 @@
       "dir": "src/registry/components/availability-calendar"
     },
     {
+      "name": "key-value-editor",
+      "type": "registry:ui",
+      "title": "Key value editor",
+      "description": "Environment variables and secrets as key and value rows: secrets masked until held to reveal, a pasted .env file split into rows, and empty, invalid or repeated keys called out.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "KeyValueEditor",
+        "tags": ["env", "secrets", "developer"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/key-value-editor"
+    },
+    {
+      "name": "api-key-field",
+      "type": "registry:ui",
+      "title": "API key field",
+      "description": "An API key shown once after creation with a reveal timer and copy, then only its prefix with scopes, dates and a Revoke button that confirms first.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "ApiKeyField",
+        "tags": ["api", "keys", "developer"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/api-key-field"
+    },
+    {
+      "name": "rent-split",
+      "type": "registry:ui",
+      "title": "Rent split",
+      "description": "Splits a shared bill between flatmates equally, by room size or by typed amounts, with shares that add up to the cent and what is left to assign.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "RentSplit",
+        "tags": ["money", "split", "flatshare"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/rent-split"
+    },
+    {
       "name": "color-picker",
       "type": "registry:ui",
       "title": "Color picker",
@@ -2755,6 +2883,36 @@
       "dir": "src/registry/blocks/newsletter-signup"
     },
     {
+      "name": "product-showcase",
+      "type": "registry:block",
+      "title": "Product showcase",
+      "description": "A landing hero over tabs that switch a framed stage between live demos built from real components.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "ProductShowcase", "status": "new" },
+      "dir": "src/registry/blocks/product-showcase"
+    },
+    {
+      "name": "pricing-calculator",
+      "type": "registry:block",
+      "title": "Pricing calculator",
+      "description": "Usage sliders that recommend the cheapest plan whose limits cover them, with its monthly price, and say which limit each other plan misses.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "PricingCalculator", "status": "new" },
+      "dir": "src/registry/blocks/pricing-calculator"
+    },
+    {
+      "name": "spotlight-tour",
+      "type": "registry:block",
+      "title": "Spotlight tour",
+      "description": "An onboarding tour that dims the page, lights each target with a cutout that glides between them, and explains it in a card with Back, Next and Skip.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "SpotlightTour", "status": "new" },
+      "dir": "src/registry/blocks/spotlight-tour"
+    },
+    {
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
@@ -3199,6 +3357,54 @@
         "status": "new"
       },
       "dir": "src/registry/components/model-picker"
+    },
+    {
+      "name": "ghost-suggestion",
+      "type": "registry:ui",
+      "title": "Ghost suggestion",
+      "description": "A text field that shows an inline completion dimmed after the cursor: Tab takes it, or one word of it in word mode, Escape turns it down, and Tab only stays in the field while a suggestion shows.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "GhostSuggestion",
+        "tags": ["ai", "completion", "input"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/ghost-suggestion"
+    },
+    {
+      "name": "token-meter",
+      "type": "registry:ui",
+      "title": "Token meter",
+      "description": "How full a model's context window is: prompt, history, tools and the room held for the reply, with a warning in words before older messages are dropped.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "TokenMeter",
+        "tags": ["ai", "tokens", "context"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/token-meter"
+    },
+    {
+      "name": "voice-input",
+      "type": "registry:ui",
+      "title": "Voice input",
+      "description": "Push to talk: hold to record with a live waveform and timer, release to send, slide left or press Escape to cancel, and the transcript shown underneath; a level bar under reduced motion.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "VoiceInput",
+        "tags": ["voice", "audio", "input"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/voice-input"
     }
   ]
 }
