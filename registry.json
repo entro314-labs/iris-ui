@@ -1153,6 +1153,22 @@
       "dir": "src/registry/components/text-morph"
     },
     {
+      "name": "text-swap",
+      "type": "registry:ui",
+      "title": "Text swap",
+      "description": "A few short phrases that take turns in one place, dropping in through a short blur, holding while pointed at, with a crossfade under reduced motion.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TextSwap",
+        "tags": ["text", "rotate", "headline"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/text-swap"
+    },
+    {
       "name": "text-shimmer",
       "type": "registry:ui",
       "title": "Text shimmer",
