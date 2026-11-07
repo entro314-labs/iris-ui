@@ -501,6 +501,22 @@
       "dir": "src/registry/components/file-dropzone"
     },
     {
+      "name": "file-type",
+      "type": "registry:ui",
+      "title": "File type",
+      "description": "A page with a folded corner and the file extension on a band tinted by its family, read from a name, path, URL or MIME type; fileTypeOf returns the extension and family.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "FileType",
+        "tags": ["file", "icon", "attachment"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/file-type"
+    },
+    {
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio group",

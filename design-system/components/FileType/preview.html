@@ -1,0 +1,101 @@
+<!-- @dsCard group="Data display" height=280 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>FileType — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 22px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 22px;
+        align-items: flex-end;
+        padding-left: 6px;
+      }
+      .ax-list {
+        display: grid;
+        gap: 12px;
+        max-width: 420px;
+        padding-left: 6px;
+      }
+      .ax-file {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font: 400 13.5px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-meta {
+        color: var(--ink-2);
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      var families = [
+        'brief.pdf',
+        'budget.xlsx',
+        'kickoff.key',
+        'floor-plan.png',
+        'walkthrough.mov',
+        'voice-note.m4a',
+        'documents.zip',
+        'migrate.ts',
+        'schema.sql',
+        'Dockerfile',
+      ]
+      var files = [
+        ['employment-contract.pdf', '412 KB'],
+        ['relocation-budget.csv', '18 KB'],
+        ['apartment-photo.heic', '3.1 MB'],
+      ]
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Families, md'),
+          h(
+            'div',
+            { className: 'ax-row' },
+            families.map(function (name) {
+              return h(A.FileType, { key: name, type: name })
+            }),
+          ),
+          h('div', { className: 'ax-label' }, 'In a list, sm · Ana Ferreira, Lisbon to Athens'),
+          h(
+            'div',
+            { className: 'ax-list' },
+            files.map(function (f) {
+              return h(
+                'div',
+                { key: f[0], className: 'ax-file' },
+                h(A.FileType, { type: f[0], size: 'sm' }),
+                h('span', null, f[0], ' ', h('span', { className: 'ax-meta' }, '· ' + f[1])),
+              )
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
