@@ -209,6 +209,22 @@
       "dir": "src/registry/components/dropdown-menu"
     },
     {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "A row of menus as at the top of an editor: arrow keys move between names, an open menu hands over to its neighbour on hover or ← →, and menus hold actions with key hints, checkboxes, radio groups and submenus.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation", "dropdown-menu"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "Menubar",
+        "tags": ["menu", "menubar", "navigation"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/menubar"
+    },
+    {
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context menu",

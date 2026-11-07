@@ -1,0 +1,111 @@
+<!-- @dsCard group="Actions" height=420 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Menubar — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+        justify-items: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function Demo() {
+        var hs = useState(true),
+          history = hs[0],
+          setHistory = hs[1]
+        var cs = useState(false),
+          comments = cs[0],
+          setComments = cs[1]
+        var vs = useState('board'),
+          view = vs[0],
+          setView = vs[1]
+        var menus = [
+          {
+            label: 'File',
+            items: [
+              { label: 'New page', shortcut: '⌘N' },
+              {
+                type: 'submenu',
+                label: 'New document',
+                items: [
+                  { label: 'Task' },
+                  { label: 'Decision' },
+                  { label: 'Spec' },
+                  { label: 'Runbook' },
+                ],
+              },
+              { type: 'separator' },
+              { label: 'Print preview', shortcut: '⌘P' },
+            ],
+          },
+          {
+            label: 'Edit',
+            items: [
+              { label: 'Undo', shortcut: '⌘Z' },
+              { label: 'Redo', shortcut: '⇧⌘Z' },
+              { type: 'separator' },
+              { label: 'Copy link', shortcut: '⌥⌘C' },
+              { label: 'Delete page', destructive: true },
+            ],
+          },
+          {
+            label: 'View',
+            items: [
+              { type: 'checkbox', label: 'History', checked: history, onCheckedChange: setHistory },
+              {
+                type: 'checkbox',
+                label: 'Comments',
+                checked: comments,
+                onCheckedChange: setComments,
+              },
+              { type: 'separator' },
+              {
+                type: 'radio',
+                label: 'Query view',
+                value: view,
+                onValueChange: setView,
+                options: [
+                  { value: 'board', label: 'Board' },
+                  { value: 'table', label: 'Table' },
+                  { value: 'list', label: 'List' },
+                  { value: 'calendar', label: 'Calendar' },
+                  { value: 'gallery', label: 'Gallery' },
+                ],
+              },
+            ],
+          },
+          {
+            label: 'Help',
+            items: [{ label: 'Keyboard shortcuts', shortcut: '⌘/' }, { label: 'Changelog' }],
+          },
+        ]
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'framed, View open'),
+          h(A.Menubar, { menus: menus, label: 'Roadmap', framed: true, defaultOpen: 'View' }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

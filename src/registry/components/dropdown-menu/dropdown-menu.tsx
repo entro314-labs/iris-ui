@@ -42,7 +42,7 @@ const triggerClass =
 /* The menu grows from the trigger edge: offset toward the trigger, scale from the Radix origin, fade quickly. Transitions instead
    of keyframes, so a close that interrupts the open (or a reopen during the close) reverses from where it is. Radix unmounts when
    the exit animation ends, so a no-op keyframe (dropdown-menu-exit) times the exit while the transition does the visual work. */
-const menuClass =
+export const menuPanelClass =
   'group/menu relative z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(12rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-dropdown-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_130ms_var(--ease-standard),transform_130ms_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
 /**
  * The icon-only trigger: a borderless circle that shows its surface only on hover, focus or while
@@ -50,7 +50,7 @@ const menuClass =
  */
 const iconOnlyClass =
   'size-7 min-h-7 justify-center gap-0 border-transparent bg-transparent px-0 hover:border-transparent hover:shadow-none active:border-transparent data-[state=open]:border-transparent'
-const itemClass =
+export const menuItemClass =
   'relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-ink outline-none [transition:color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] focus-visible:outline-none data-disabled:cursor-default data-disabled:opacity-45 group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
 
 /**
@@ -191,7 +191,7 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
       </DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal>
         <DropdownPrimitive.Content
-          className={menuClass}
+          className={menuPanelClass}
           sideOffset={6}
           align="end"
           collisionPadding={12}
@@ -227,7 +227,7 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
                 <DropdownPrimitive.Separator className="-mx-1 my-1 h-px bg-line-soft" />
               )}
               <DropdownPrimitive.Item
-                className={cn(itemClass, item.destructive && 'text-red')}
+                className={cn(menuItemClass, item.destructive && 'text-red')}
                 data-tone={item.destructive ? 'danger' : undefined}
                 style={{ '--i': index } as CSSProperties}
                 disabled={item.disabled}

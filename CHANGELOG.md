@@ -102,6 +102,7 @@
 - `Frame` and `FramePanel`: a recessed tray holding one or more raised panels, with a title, description, actions and footer on the tray. The tray's radius minus its padding is the panel radius, so the corners nest.
 - `Bookshelf`: a row of books that turn in 3D to show their covers, one open at a time.
 - `Wallet`: a pocket of cards that pull out to show their detail, scaling with its width.
+- `Menubar`: a row of menus with key hints, checkboxes, radio groups and submenus; an open menu hands over to its neighbour on hover or ← →.
 
 ### Changed
 
