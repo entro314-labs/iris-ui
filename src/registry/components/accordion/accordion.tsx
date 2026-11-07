@@ -13,10 +13,18 @@ import { cn } from '@/lib/utils'
 export interface AccordionItem {
   title: string
   content: ReactNode
+  /** Keeps the item shut and out of the tab order. */
+  disabled?: boolean
 }
 export interface AccordionProps {
   items: AccordionItem[]
-  defaultOpen?: number
+  /** The item (or, with `multiple`, items) open at first; -1 or [] opens none. */
+  defaultOpen?: number | number[]
+  /** Lets several items stay open at once; by default opening one closes the other. */
+  multiple?: boolean
+  /** The open items (controlled), by index. */
+  open?: number[]
+  onOpenChange?: (open: number[]) => void
   /** "lg" suits page-level FAQs: questions at the large text size, answers at body size. */
   size?: 'md' | 'lg'
 }
@@ -97,68 +105,99 @@ const sizes = {
   },
 } as const
 
-export function Accordion({ items, defaultOpen = 0, size = 'md' }: AccordionProps) {
-  const initialValue = defaultOpen >= 0 && defaultOpen < items.length ? String(defaultOpen) : ''
-  const [openValue, setOpenValue] = useState(initialValue)
+export function Accordion({
+  items,
+  defaultOpen = 0,
+  multiple = false,
+  open: openProp,
+  onOpenChange,
+  size = 'md',
+}: AccordionProps) {
+  const [inner, setInner] = useState(() =>
+    (Array.isArray(defaultOpen) ? defaultOpen : [defaultOpen])
+      .filter((index) => index >= 0 && index < items.length)
+      .slice(0, multiple ? undefined : 1),
+  )
+  const openList = openProp ?? inner
+  const values = openList.map(String)
+  const change = (next: string[]) => {
+    const indices = next.map(Number)
+    if (openProp === undefined) setInner(indices)
+    onOpenChange?.(indices)
+  }
   const reduced = useReducedMotion()
   const sized = sizes[size]
-  return (
+  const rootClass = 'w-full border-t border-line'
+  const list = items.map((item, index) => {
+    const open = values.includes(String(index))
+    return (
+      <AccordionPrimitive.Item
+        className="border-b border-line"
+        value={String(index)}
+        disabled={item.disabled}
+        key={`${item.title}-${index}`}
+      >
+        <AccordionPrimitive.Header className="m-0">
+          <AccordionPrimitive.Trigger
+            className={cn(
+              'group/trigger flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-0 text-left font-medium text-ink [-webkit-tap-highlight-color:transparent] hover:text-ink-2 disabled:cursor-not-allowed disabled:text-ink-3 disabled:hover:text-ink-3',
+              fade,
+              sized.trigger,
+            )}
+          >
+            <span>{item.title}</span>
+            <motion.span
+              className={cn(
+                'inline-flex flex-none text-ink-3 group-hover/trigger:text-ink group-data-[state=open]/trigger:text-ink',
+                fade,
+              )}
+              initial={false}
+              animate={{ rotate: open ? 180 : 0 }}
+              transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
+            >
+              <ChevronDown width={17} height={17} aria-hidden="true" />
+            </motion.span>
+          </AccordionPrimitive.Trigger>
+        </AccordionPrimitive.Header>
+        {/* Radix keeps semantics and ids; motion owns the height so a toggle mid-flight retargets instead of restarting. */}
+        <AccordionPrimitive.Content forceMount asChild>
+          <motion.div
+            className={cn('overflow-hidden text-ink-2', sized.panel)}
+            initial={false}
+            animate={open ? 'open' : 'closed'}
+            variants={reduced ? panelStill : panelMotion}
+          >
+            <motion.div
+              className={cn('wrap-anywhere', sized.inner)}
+              variants={reduced ? contentStill : contentMotion}
+            >
+              {item.content}
+            </motion.div>
+          </motion.div>
+        </AccordionPrimitive.Content>
+      </AccordionPrimitive.Item>
+    )
+  })
+
+  // Radix types single and multiple roots apart; both are driven from the same list of open indices.
+  return multiple ? (
     <AccordionPrimitive.Root
-      className="w-full border-t border-line"
+      className={rootClass}
+      type="multiple"
+      value={values}
+      onValueChange={change}
+    >
+      {list}
+    </AccordionPrimitive.Root>
+  ) : (
+    <AccordionPrimitive.Root
+      className={rootClass}
       type="single"
       collapsible
-      value={openValue}
-      onValueChange={setOpenValue}
+      value={values[0] ?? ''}
+      onValueChange={(next) => change(next ? [next] : [])}
     >
-      {items.map((item, index) => {
-        const open = openValue === String(index)
-        return (
-          <AccordionPrimitive.Item
-            className="border-b border-line"
-            value={String(index)}
-            key={`${item.title}-${index}`}
-          >
-            <AccordionPrimitive.Header className="m-0">
-              <AccordionPrimitive.Trigger
-                className={cn(
-                  'group/trigger flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-0 text-left font-medium text-ink [-webkit-tap-highlight-color:transparent] hover:text-ink-2',
-                  fade,
-                  sized.trigger,
-                )}
-              >
-                <span>{item.title}</span>
-                <motion.span
-                  className={cn(
-                    'inline-flex flex-none text-ink-3 group-hover/trigger:text-ink group-data-[state=open]/trigger:text-ink',
-                    fade,
-                  )}
-                  initial={false}
-                  animate={{ rotate: open ? 180 : 0 }}
-                  transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
-                >
-                  <ChevronDown width={17} height={17} aria-hidden="true" />
-                </motion.span>
-              </AccordionPrimitive.Trigger>
-            </AccordionPrimitive.Header>
-            {/* Radix keeps semantics and ids; motion owns the height so a toggle mid-flight retargets instead of restarting. */}
-            <AccordionPrimitive.Content forceMount asChild>
-              <motion.div
-                className={cn('overflow-hidden text-ink-2', sized.panel)}
-                initial={false}
-                animate={open ? 'open' : 'closed'}
-                variants={reduced ? panelStill : panelMotion}
-              >
-                <motion.div
-                  className={cn('wrap-anywhere', sized.inner)}
-                  variants={reduced ? contentStill : contentMotion}
-                >
-                  {item.content}
-                </motion.div>
-              </motion.div>
-            </AccordionPrimitive.Content>
-          </AccordionPrimitive.Item>
-        )
-      })}
+      {list}
     </AccordionPrimitive.Root>
   )
 }

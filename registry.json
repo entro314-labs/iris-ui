@@ -672,7 +672,9 @@
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Accordion",
-        "tags": ["disclosure", "layout"]
+        "tags": ["disclosure", "layout"],
+        "status": "updated",
+        "changes": "Takes multiple, controlled open and onOpenChange, and disabled items."
       },
       "dir": "src/registry/components/accordion"
     },

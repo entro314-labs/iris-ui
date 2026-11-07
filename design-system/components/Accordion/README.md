@@ -25,11 +25,14 @@ h(Accordion, {
 
 ## Props
 
-| Prop          | Type                                      | Default | Description                                                                                         |
-| ------------- | ----------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `items`       | `{ title: string; content: ReactNode }[]` | —       | Required. One entry per section.                                                                    |
-| `defaultOpen` | `number`                                  | `0`     | Index of the section open on mount. Pass `-1` (or any out-of-range index) to start with all closed. |
-| `size`        | `"md" \| "lg"`                            | `"md"`  | `"lg"` sets questions at the large text size for page-level FAQs.                                   |
+| Prop           | Type                                                          | Default | Description                                                                          |
+| -------------- | ------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `items`        | `{ title: string; content: ReactNode; disabled?: boolean }[]` | —       | Required. One entry per section; a disabled one stays shut and out of the tab order. |
+| `defaultOpen`  | `number \| number[]`                                          | `0`     | Section(s) open on mount; `-1` or `[]` starts with all closed.                       |
+| `multiple`     | `boolean`                                                     | `false` | Several sections stay open at once; by default opening one closes the other.         |
+| `open`         | `number[]`                                                    | —       | Open sections by index (controlled).                                                 |
+| `onOpenChange` | `(open: number[]) => void`                                    | —       | Called with the open sections after each toggle.                                     |
+| `size`         | `"md" \| "lg"`                                                | `"md"`  | `"lg"` sets questions at the large text size for page-level FAQs.                    |
 
 ## Notes
 
