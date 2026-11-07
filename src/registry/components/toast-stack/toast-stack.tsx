@@ -85,10 +85,19 @@ export interface ToastStackProviderProps {
  * stack fans it out into a list. Toasts pause while the stack is open or the tab is hidden, and
  * swipe right to dismiss.
  */
+export type ToastStackPosition =
+  | 'bottom-right'
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'top-right'
+  | 'top-center'
+  | 'top-left'
+
 export interface ToastStackProps {
   /** Accessible name of the notification region. */
   label?: string
-  position?: 'bottom-right' | 'bottom-center' | 'bottom-left'
+  /** Bottom positions stack upward from the bottom edge; top positions mirror it and stack downward. */
+  position?: ToastStackPosition
   /**
    * Pins the stack inside the nearest positioned ancestor instead of the window, for panels and
    * previews.
@@ -158,11 +167,17 @@ const viewportAt = {
     'bottom-right': 'right-6',
     'bottom-left': 'left-6',
     'bottom-center': 'inset-x-0 mx-auto',
+    'top-right': 'right-6',
+    'top-left': 'left-6',
+    'top-center': 'inset-x-0 mx-auto',
   },
   contained: {
     'bottom-right': 'right-4',
     'bottom-left': 'left-4',
     'bottom-center': 'inset-x-0 mx-auto',
+    'top-right': 'right-4',
+    'top-left': 'left-4',
+    'top-center': 'inset-x-0 mx-auto',
   },
 } as const
 
@@ -242,6 +257,7 @@ function layoutStack(
   heights: Record<string, number>,
   expanded: boolean,
   visibleToasts: number,
+  side: 1 | -1,
 ) {
   const front = toasts.length ? (heights[toasts[0]!.id] ?? 0) : 0
   const tops = toasts.reduce<number[]>(
@@ -256,14 +272,14 @@ function layoutStack(
     const depth = Math.min(index, visibleToasts)
     return expanded
       ? {
-          y: -tops[index]!,
+          y: -side * tops[index]!,
           scale: 1,
           height: heights[item.id] ?? 0,
           opacity: visible ? 1 : 0,
           content: 1,
         }
       : {
-          y: -PEEK * depth,
+          y: -side * PEEK * depth,
           scale: 1 - STEP * depth,
           height: index === 0 ? (heights[item.id] ?? 0) : front,
           opacity: visible ? 1 : 0,
@@ -408,6 +424,8 @@ interface ToastItemProps {
   onDragChange: (dragging: boolean) => void
   onTap: () => void
   onHandOff: (leaving: HTMLElement, keyboard: boolean) => void
+  /** 1 when the stack grows up from the bottom edge, -1 when it grows down from the top. */
+  side: 1 | -1
 }
 
 function ToastItem({
@@ -423,6 +441,7 @@ function ToastItem({
   onDragChange,
   onTap,
   onHandOff,
+  side,
 }: ToastItemProps) {
   const { id } = toast
   const [isPresent, safeToRemove] = usePresence()
@@ -475,7 +494,7 @@ function ToastItem({
       return
     }
     if (entering) {
-      y.jump(target.y + target.height)
+      y.jump(target.y + side * target.height)
       scale.jump(target.scale)
       height.jump(target.height)
       contentOpacity.jump(target.content)
@@ -533,7 +552,7 @@ function ToastItem({
       return
     }
     if (!swiped.current) {
-      animate(y, y.get() + 10, motionTokens.spring.smooth)
+      animate(y, y.get() + side * 10, motionTokens.spring.smooth)
       animate(scale, scale.get() * 0.96, motionTokens.spring.smooth)
     }
     void animate(opacity, 0, {
@@ -654,7 +673,11 @@ function ToastItem({
   return (
     <motion.li
       ref={itemRef}
-      className="absolute right-0 bottom-0 left-0 origin-top"
+      // Older toasts tuck behind the front one toward the far side, so the scale anchors there.
+      className={cn(
+        'absolute right-0 left-0',
+        side === 1 ? 'bottom-0 origin-top' : 'top-0 origin-bottom',
+      )}
       style={{ y, scale, height, opacity, zIndex: toast.seq }}
       data-front={front}
       data-expanded={expanded}
@@ -854,7 +877,8 @@ export function ToastStack({
     return () => document.removeEventListener('pointerdown', onDown)
   }, [tapped])
 
-  const { targets, listHeight } = layoutStack(toasts, heights, expanded, visibleToasts)
+  const side = position.startsWith('top') ? -1 : 1
+  const { targets, listHeight } = layoutStack(toasts, heights, expanded, visibleToasts, side)
 
   function onFocus(event: FocusEvent<HTMLElement>) {
     const from = event.relatedTarget
@@ -879,8 +903,11 @@ export function ToastStack({
       className={cn(
         'pointer-events-none w-[min(22.5rem,calc(100%-var(--space-8)))]',
         contained
-          ? 'absolute bottom-4 z-2'
-          : 'fixed bottom-6 z-60 max-[30rem]:right-0 max-[30rem]:bottom-4 max-[30rem]:left-0 max-[30rem]:mx-auto',
+          ? cn('absolute z-2', side === 1 ? 'bottom-4' : 'top-4')
+          : cn(
+              'fixed z-60 max-[30rem]:right-0 max-[30rem]:left-0 max-[30rem]:mx-auto',
+              side === 1 ? 'bottom-6 max-[30rem]:bottom-4' : 'top-6 max-[30rem]:top-4',
+            ),
         viewportAt[contained ? 'contained' : 'window'][position],
         className,
       )}
@@ -919,6 +946,7 @@ export function ToastStack({
               reduce={reduce}
               store={store}
               onMeasure={measure}
+              side={side}
               onDragChange={setDragging}
               onTap={toggleTap}
               onHandOff={handOff}

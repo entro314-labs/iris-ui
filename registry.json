@@ -1633,7 +1633,9 @@
         "kind": "component",
         "group": "Feedback",
         "export": "ToastStack",
-        "tags": ["toast", "notification", "sonner"]
+        "tags": ["toast", "notification", "sonner"],
+        "status": "updated",
+        "changes": "Takes top-right, top-center and top-left positions, mirroring the stack from the top edge."
       },
       "dir": "src/registry/components/toast-stack"
     },

@@ -1,6 +1,6 @@
 # ToastStack
 
-A queue of short, typed toasts that rise from the bottom edge, tuck behind each other, and fan out into a list on hover or focus.
+A queue of short, typed toasts that rise from the bottom edge (or drop from the top), tuck behind each other, and fan out into a list on hover or focus.
 
 ## When to use
 
@@ -43,14 +43,14 @@ h(ToastStackProvider, { duration: 5000 }, h(SaveButton), h(ToastStack, { positio
 
 **ToastStack** (render once inside the provider)
 
-| Prop            | Type                                                 | Default           | Description                                                                  |
-| --------------- | ---------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `position`      | `"bottom-right" \| "bottom-center" \| "bottom-left"` | `"bottom-right"`  | Corner of the window (or container).                                         |
-| `contained`     | `boolean`                                            | `false`           | Pins the stack inside the nearest positioned ancestor instead of the window. |
-| `visibleToasts` | `number`                                             | `3`               | How many show at once; older ones wait behind.                               |
-| `hotkey`        | `boolean`                                            | `true`            | Alt+T moves focus into the stack.                                            |
-| `label`         | `string`                                             | `"Notifications"` | Accessible name of the region.                                               |
-| `className`     | `string`                                             | —                 | Extra class.                                                                 |
+| Prop            | Type                                                                                              | Default           | Description                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position`      | `"bottom-right" \| "bottom-center" \| "bottom-left" \| "top-right" \| "top-center" \| "top-left"` | `"bottom-right"`  | Edge and corner of the window (or container). Top positions mirror the stack: new toasts drop in from the top edge and older ones tuck below. |
+| `contained`     | `boolean`                                                                                         | `false`           | Pins the stack inside the nearest positioned ancestor instead of the window.                                                                  |
+| `visibleToasts` | `number`                                                                                          | `3`               | How many show at once; older ones wait behind.                                                                                                |
+| `hotkey`        | `boolean`                                                                                         | `true`            | Alt+T moves focus into the stack.                                                                                                             |
+| `label`         | `string`                                                                                          | `"Notifications"` | Accessible name of the region.                                                                                                                |
+| `className`     | `string`                                                                                          | —                 | Extra class.                                                                                                                                  |
 
 **useToastStack()** returns `{ toast, update, dismiss, count }` and must be called inside a `ToastStackProvider`; `count` is how many toasts are queued.
 

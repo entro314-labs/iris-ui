@@ -97,6 +97,7 @@
 - `Textarea` takes `autoGrow` and `maxRows`: it grows with its text from its minimum height up to that many lines, then scrolls.
 - `Progress` takes `value={null}` for work whose share is not known yet: a segment sweeps the track, the bar is `aria-busy` with no value announced, and reduced motion shows a still bar that breathes.
 - `Tabs` takes `variant="underline"` (tabs on a hairline with an accent rule gliding under the selected one) and `orientation="vertical"` (a column of tabs beside the panel, as a tray or with the rule on its edge).
+- `ToastStack` takes `top-right`, `top-center` and `top-left` positions: the stack mirrors, so new toasts drop in from the top edge, older ones tuck below and the list fans out downward.
 
 ### Changed
 
