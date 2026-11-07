@@ -1,0 +1,85 @@
+<!-- @dsCard group="Blocks" width=1200 height=760 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CaseStudyGrid — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 1200px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // Facts the products publish about themselves, not quotes.
+      var stories = [
+        {
+          id: 'myroomie',
+          metric: '1,851',
+          metricLabel: 'listings in Greece',
+          title: 'MyRoomie grows in Greece',
+          summary: '15,775 registered users, 11 agency partners and 300+ managed properties.',
+          tags: ['MyRoomie', 'Rentals'],
+        },
+        {
+          id: 'pilot',
+          metric: '28 %',
+          metricLabel: 'lower costs in an enterprise pilot',
+          title: 'Move for Work, piloted',
+          summary: 'One enterprise pilot of MyRoomie for relocating staff.',
+          tags: ['MyRoomie', 'Relocation'],
+        },
+        {
+          id: 'capydb',
+          metric: '308 ms',
+          metricLabel: 'median wake from idle',
+          title: 'CapyDB publishes its benchmarks',
+          summary: 'Previews in 10.2 s for 256 MB, and 2,301 transactions a second at 32 clients.',
+          tags: ['CapyDB', 'Databases'],
+        },
+        {
+          id: 'opsisid',
+          metric: '14 Oct',
+          metricLabel: 'MyRoomie live on OpsisID, 2026',
+          title: 'Verified rentals with OpsisID',
+          summary: 'MyRoomie is the first partner workspace, deciding sessions by policy table.',
+          tags: ['OpsisID', 'Rentals'],
+        },
+        {
+          id: 'ermis',
+          metric: '10',
+          metricLabel: 'article languages',
+          title: 'ErmisAI drafts in ten languages',
+          summary:
+            'From signal to a draft on the desk in about two minutes; the desk decides what runs.',
+          tags: ['ErmisAI', 'Newsrooms'],
+        },
+        {
+          id: 'fairrent',
+          metric: '27',
+          metricLabel: 'EU countries scored',
+          title: 'FairRent scores rents across the EU',
+          summary: 'One model per country, calibrated with capital-city rent anchors.',
+          tags: ['FairRent', 'Rentals'],
+        },
+      ]
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.CaseStudyGrid, {
+          title: 'What the products do',
+          description: 'Numbers each product publishes about itself.',
+          stories: stories,
+        }),
+      )
+    </script>
+  </body>
+</html>
