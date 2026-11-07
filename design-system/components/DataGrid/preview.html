@@ -1,0 +1,159 @@
+<!-- @dsCard group="Data display" height=520 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>DataGrid — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-outcome {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .ax-outcome i {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        flex: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // OpsisID sessions this month: 1,284, as on the overview. Rows are composed from the product's own
+      // purposes, countries, levels and outcomes, picked by a fixed sequence so the card never changes.
+      var purposes = [
+        'rental_seeker',
+        'rental_lister',
+        'age_check',
+        'aml_cdd',
+        'identity_proofing',
+        'employment_screening',
+      ]
+      var countries = ['GR', 'PL', 'IT', 'DE', 'NL', 'PT', 'GR']
+      var outcomes = [
+        'approved',
+        'approved',
+        'approved',
+        'review',
+        'approved',
+        'rejected',
+        'approved',
+        'incomplete',
+      ]
+      var tones = {
+        approved: 'var(--green)',
+        review: 'var(--orange)',
+        rejected: 'var(--red)',
+        incomplete: 'var(--ink-3)',
+      }
+      // A fixed hash of the row and a salt, so each column varies on its own.
+      function pick(i, salt, size) {
+        var x = Math.imul(i + 1, 2654435761) ^ Math.imul(salt, 40503)
+        x = Math.imul(x ^ (x >>> 15), 2246822507)
+        return ((x ^ (x >>> 13)) >>> 0) % size
+      }
+      var rows = Array.from({ length: 1284 }, function (_, i) {
+        var n = pick(i, 1, 1284)
+        var day = 1 + (n % 22)
+        var outcome = outcomes[pick(i, 2, outcomes.length)]
+        return {
+          id: 'ses_' + String(1284 - i).padStart(4, '0'),
+          purpose: purposes[pick(i, 3, purposes.length)],
+          country: countries[pick(i, 4, countries.length)],
+          level: pick(i, 5, 3),
+          outcome: outcome,
+          started:
+            '2026-10-' +
+            String(day).padStart(2, '0') +
+            ' ' +
+            String(8 + (n % 10)).padStart(2, '0') +
+            ':' +
+            String((n * 7) % 60).padStart(2, '0'),
+          reviewer: outcome === 'review' || outcome === 'rejected' ? 'Ioanna Sarri' : '',
+          note:
+            outcome === 'review'
+              ? 'Property link running'
+              : outcome === 'rejected'
+                ? 'Face match failed'
+                : '',
+        }
+      })
+
+      var columns = [
+        { key: 'id', label: 'Session', width: 120, pinned: true },
+        { key: 'purpose', label: 'Purpose', width: 190 },
+        { key: 'country', label: 'Country', width: 112 },
+        { key: 'level', label: 'Level', width: 84, numeric: true },
+        {
+          key: 'outcome',
+          label: 'Outcome',
+          width: 130,
+          render: function (row) {
+            return h(
+              'span',
+              { className: 'ax-outcome' },
+              h('i', { style: { background: tones[row.outcome] } }),
+              row.outcome,
+            )
+          },
+        },
+        { key: 'started', label: 'Started', width: 160 },
+        { key: 'reviewer', label: 'Reviewer', width: 150, editable: true },
+        { key: 'note', label: 'Note', width: 260, editable: true, sortable: false },
+      ]
+
+      function Demo() {
+        var s = useState(rows),
+          data = s[0],
+          setData = s[1]
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'span',
+            { className: 'ax-label' },
+            '1,284 rows, Session pinned; Reviewer and Note editable',
+          ),
+          h(A.DataGrid, {
+            label: 'OpsisID sessions, October 2026',
+            rows: data,
+            columns: columns,
+            rowKey: 'id',
+            height: 420,
+            defaultSort: { key: 'started', direction: 'desc' },
+            onCellChange: function (key, column, value) {
+              setData(
+                data.map(function (row) {
+                  if (row.id !== key) return row
+                  var next = Object.assign({}, row)
+                  next[column] = value
+                  return next
+                }),
+              )
+            },
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

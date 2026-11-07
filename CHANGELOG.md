@@ -106,6 +106,7 @@
 - `Cascader`: a select for a choice inside a hierarchy, one column per level.
 - `FilterBuilder`: rows of field, operator and value conditions joined by and or or, with nested groups under their own and or or (`maxDepth`).
 - `EmojiPicker`: search, categories, recent emoji and a keyboard grid over a bundled set of about 550 emoji.
+- `DataGrid`: a virtualized grid for long lists with pinned columns, sorting, resizing, cell-by-cell keyboard navigation and editing in place.
 
 ### Changed
 

@@ -1127,6 +1127,22 @@
       "dir": "src/registry/components/sortable-data-table"
     },
     {
+      "name": "data-grid",
+      "type": "registry:ui",
+      "title": "Data grid",
+      "description": "A spreadsheet-like grid for long lists: only the rows in view render, leading columns pin while the rest scroll sideways, columns sort and resize, and editable cells take typing in place, with the arrow keys moving between cells.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "DataGrid",
+        "tags": ["data", "table", "grid", "virtual"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/data-grid"
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
