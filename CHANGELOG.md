@@ -104,7 +104,7 @@
 - `Wallet`: a pocket of cards that pull out to show their detail, scaling with its width.
 - `Menubar`: a row of menus with key hints, checkboxes, radio groups and submenus; an open menu hands over to its neighbour on hover or ← →.
 - `Cascader`: a select for a choice inside a hierarchy, one column per level.
-- `FilterBuilder`: rows of field, operator and value conditions joined by and or or.
+- `FilterBuilder`: rows of field, operator and value conditions joined by and or or, with nested groups under their own and or or (`maxDepth`).
 - `EmojiPicker`: search, categories, recent emoji and a keyboard grid over a bundled set of about 550 emoji.
 
 ### Changed

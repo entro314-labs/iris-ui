@@ -1096,7 +1096,7 @@
       "name": "filter-builder",
       "type": "registry:ui",
       "title": "Filter builder",
-      "description": "Conditions on a set of records, one row each: a field, an operator that fits its type and a value, joined by and or or; operators such as is empty hide the value.",
+      "description": "Conditions on a set of records, one row each: a field, an operator that fits its type and a value, joined by and or or, with nested groups under their own and or or; operators such as is empty hide the value.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -1104,7 +1104,8 @@
         "group": "Data display",
         "export": "FilterBuilder",
         "tags": ["filter", "query", "conditions"],
-        "status": "new"
+        "status": "new",
+        "changes": "Groups: conditions bracketed under their own and or or, nested up to maxDepth."
       },
       "dir": "src/registry/components/filter-builder"
     },

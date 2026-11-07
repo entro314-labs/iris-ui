@@ -78,6 +78,7 @@ export { EmptyState } from "./registry/components/empty-state/empty-state";
 export { TreeView } from "./registry/components/tree-view/tree-view";
 export { Pagination } from "./registry/components/pagination/pagination";
 export { FilterMenu, FilterToolbar } from "./registry/components/filter-toolbar/filter-toolbar";
+export { isFilterGroup } from "./registry/components/filter-builder/filter-builder";
 export { FilterBuilder } from "./registry/components/filter-builder/filter-builder";
 export { SortableDataTable } from "./registry/components/sortable-data-table/sortable-data-table";
 export { Table, TableHead, TableBody, TableFoot, TableRow, TableCell, TableHeading } from "./registry/components/table/table";

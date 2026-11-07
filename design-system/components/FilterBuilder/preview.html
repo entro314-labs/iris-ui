@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=240 -->
+<!-- @dsCard group="Inputs" height=300 -->
 <!doctype html>
 <html>
   <head>
@@ -56,7 +56,14 @@
             combinator: 'and',
             conditions: [
               { id: 'a', field: 'status', operator: 'is_not', value: 'done' },
-              { id: 'b', field: 'due', operator: 'before', value: '2026-09-30' },
+              {
+                id: 'g',
+                combinator: 'or',
+                conditions: [
+                  { id: 'g1', field: 'priority', operator: 'is', value: 'p0' },
+                  { id: 'g2', field: 'due', operator: 'before', value: '2026-09-30' },
+                ],
+              },
               { id: 'c', field: 'owner', operator: 'not_empty', value: '' },
             ],
           }),
