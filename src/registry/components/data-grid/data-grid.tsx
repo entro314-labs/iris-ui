@@ -69,6 +69,24 @@ function compare(a: unknown, b: unknown) {
   return collator.compare(text(a), text(b))
 }
 
+/**
+ * The rows to render for a scroll position: the ones in view plus `overscan` on each side. Shared
+ * by DataGrid and LogStream, so both window their rows the same way.
+ */
+export function virtualRange(
+  count: number,
+  rowHeight: number,
+  scrollTop: number,
+  viewport: number,
+  overscan: number,
+): { first: number; last: number } {
+  const top = Math.max(0, scrollTop)
+  return {
+    first: Math.max(0, Math.floor(top / rowHeight) - overscan),
+    last: Math.min(count - 1, Math.ceil((top + viewport) / rowHeight) + overscan),
+  }
+}
+
 interface Active {
   row: number
   column: number
@@ -125,9 +143,13 @@ export function DataGrid<T extends Record<string, unknown>>({
   const lastPinned = columns.reduce((last, column, index) => (column.pinned ? index : last), -1)
 
   // The window of rows to render, plus the active row so focus survives a scroll away from it.
-  const bodyTop = Math.max(0, scrollTop - HEADER)
-  const first = Math.max(0, Math.floor(bodyTop / rowHeight) - overscan)
-  const last = Math.min(sorted.length - 1, Math.ceil((bodyTop + height) / rowHeight) + overscan)
+  const { first, last } = virtualRange(
+    sorted.length,
+    rowHeight,
+    scrollTop - HEADER,
+    height,
+    overscan,
+  )
   const indices = Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i)
   if (active.row < sorted.length && (active.row < first || active.row > last))
     indices.push(active.row)
