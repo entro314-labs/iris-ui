@@ -528,6 +528,22 @@
       "dir": "src/registry/components/segmented-control"
     },
     {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle group",
+      "description": "Toggle buttons joined into one control, with one or any number pressed, icons or labels, one tab stop and arrow keys; Toggle is a single pressed-or-not button.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "ToggleGroup",
+        "tags": ["toggle", "filter", "pressed"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/toggle-group"
+    },
+    {
       "name": "level-dial",
       "type": "registry:ui",
       "title": "Level dial",

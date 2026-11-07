@@ -35,6 +35,7 @@ export { formatFileSize } from "./registry/components/file-dropzone/file-dropzon
 export { FileDropzone } from "./registry/components/file-dropzone/file-dropzone";
 export { RadioGroup } from "./registry/components/radio-group/radio-group";
 export { default as SegmentedControl } from "./registry/components/segmented-control/segmented-control";
+export { Toggle, ToggleGroup } from "./registry/components/toggle-group/toggle-group";
 export { LevelDial } from "./registry/components/level-dial/level-dial";
 export { Calendar } from "./registry/components/calendar/calendar";
 export { MiniCalendar } from "./registry/components/mini-calendar/mini-calendar";

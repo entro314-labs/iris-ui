@@ -1,0 +1,132 @@
+<!-- @dsCard group="Actions" height=130 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ToggleGroup — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px 36px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        justify-items: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      function ic(ds, s) {
+        s = s || 16
+        return h(
+          'svg',
+          {
+            width: s,
+            height: s,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          },
+          ds.map(function (d, i) {
+            return h('path', { key: i, d: d })
+          }),
+        )
+      }
+      var LEFT = ['M3 6h18', 'M3 12h12', 'M3 18h16']
+      var CENTER = ['M3 6h18', 'M6 12h12', 'M4 18h16']
+      var RIGHT = ['M3 6h18', 'M9 12h12', 'M5 18h16']
+      var GRID = ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z']
+      var LIST = ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01']
+
+      function Demo() {
+        var amen = useState(['furnished'])
+        var view = useState('grid')
+        var archived = useState(false)
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Multiple: room must have'),
+            h(A.ToggleGroup, {
+              type: 'multiple',
+              label: 'Room must have',
+              value: amen[0],
+              onValueChange: amen[1],
+              items: [
+                { value: 'balcony', label: 'Balcony' },
+                { value: 'furnished', label: 'Furnished' },
+                { value: 'pets', label: 'Pets allowed' },
+                { value: 'lift', label: 'Lift', disabled: true },
+              ],
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Single, required, icons only'),
+            h(A.ToggleGroup, {
+              type: 'single',
+              required: true,
+              iconOnly: true,
+              label: 'Listing view',
+              value: view[0],
+              onValueChange: view[1],
+              items: [
+                { value: 'grid', label: 'Grid', icon: ic(GRID) },
+                { value: 'list', label: 'List', icon: ic(LIST) },
+              ],
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Ghost, small'),
+            h(A.ToggleGroup, {
+              type: 'single',
+              variant: 'ghost',
+              size: 'sm',
+              iconOnly: true,
+              label: 'Text alignment',
+              defaultValue: 'left',
+              items: [
+                { value: 'left', label: 'Align left', icon: ic(LEFT) },
+                { value: 'center', label: 'Align centre', icon: ic(CENTER) },
+                { value: 'right', label: 'Align right', icon: ic(RIGHT) },
+              ],
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Toggle'),
+            h(A.Toggle, { pressed: archived[0], onPressedChange: archived[1] }, 'Show archived'),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
