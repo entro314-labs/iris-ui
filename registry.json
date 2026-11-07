@@ -2037,6 +2037,22 @@
       "dir": "src/registry/components/date-range-picker"
     },
     {
+      "name": "availability-calendar",
+      "type": "registry:ui",
+      "title": "Availability calendar",
+      "description": "Months of nights that are available, booked or pending, each with its price, for choosing a stay: check-in, then check-out, never across a taken night, with the total underneath.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "AvailabilityCalendar",
+        "tags": ["calendar", "booking", "range"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/availability-calendar"
+    },
+    {
       "name": "color-picker",
       "type": "registry:ui",
       "title": "Color picker",

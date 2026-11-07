@@ -109,6 +109,7 @@
 - `DataGrid`: a virtualized grid for long lists with pinned columns, sorting, resizing, cell-by-cell keyboard navigation and editing in place.
 - `NavigationMenu`: top level destinations with springy panels of links, a gliding current indicator and a hover pill, usable in any header.
 - `ListingCard`: a rental listing with a photo strip, rent, area, rooms, move-in date, a match badge and save and compare toggles.
+- `AvailabilityCalendar`: nights that are available, booked or pending with their prices, for choosing a stay that never crosses a taken night.
 
 ### Changed
 

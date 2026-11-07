@@ -1,0 +1,69 @@
+<!-- @dsCard group="Inputs" height=540 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AvailabilityCalendar — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+        max-width: 760px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // ReloFly temporary housing for Ana Ferreira's move to Athens: 14 nights at €70, as in the
+      // relocation's expense "Temporary housing, 14 nights, €980". Other nights are composed.
+      var nights = {
+        '2026-11-17': { status: 'booked' },
+        '2026-11-18': { status: 'booked' },
+        '2026-11-19': { status: 'booked' },
+        '2026-11-26': { status: 'pending' },
+        '2026-11-27': { status: 'pending' },
+        '2026-12-05': { status: 'available', price: 80 },
+        '2026-12-06': { status: 'available', price: 80 },
+        '2026-12-12': { status: 'available', price: 80 },
+        '2026-12-13': { status: 'available', price: 80 },
+        '2026-12-24': { status: 'booked' },
+        '2026-12-25': { status: 'booked' },
+        '2026-12-31': { status: 'booked' },
+      }
+
+      function Demo() {
+        var s = useState({ checkIn: '2026-11-02', checkOut: '2026-11-16' }),
+          stay = s[0],
+          setStay = s[1]
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'Temporary housing, Athens · 14 nights chosen'),
+          h(A.AvailabilityCalendar, {
+            label: 'Temporary housing in Athens',
+            nights: nights,
+            price: 70,
+            value: stay,
+            onChange: setStay,
+            defaultMonth: '2026-11',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -154,6 +154,7 @@ export { SignaturePad } from "./registry/components/signature-pad/signature-pad"
 export { MenuIcon, PlayPauseIcon, PlusCheckIcon, CopyCheckIcon, SunMoonIcon, ChevronIcon, BellIcon, HeartIcon, IconMorph } from "./registry/components/icon-morph/icon-morph";
 export { defaultDateRangePresets } from "./registry/components/date-range-picker/date-range-picker";
 export { DateRangePicker } from "./registry/components/date-range-picker/date-range-picker";
+export { AvailabilityCalendar } from "./registry/components/availability-calendar/availability-calendar";
 export { toHex, parseColor } from "./registry/components/color-picker/color-picker";
 export { ColorPicker } from "./registry/components/color-picker/color-picker";
 export { MorphSelect } from "./registry/components/morph-select/morph-select";
