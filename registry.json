@@ -2235,6 +2235,54 @@
       "dir": "src/registry/components/rent-split"
     },
     {
+      "name": "cron-builder",
+      "type": "registry:ui",
+      "title": "Cron builder",
+      "description": "A schedule picker that keeps hourly, daily, weekly and monthly settings in step with a cron expression and lists the next runs in the viewer's time zone.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "CronBuilder",
+        "tags": ["cron", "schedule", "developer"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/cron-builder"
+    },
+    {
+      "name": "permissions-matrix",
+      "type": "registry:ui",
+      "title": "Permissions matrix",
+      "description": "Roles by capabilities: grants that show when they come from an inherited role, row and column bulk toggles, and the pending changes listed for review before Save.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "PermissionsMatrix",
+        "tags": ["roles", "permissions", "admin"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/permissions-matrix"
+    },
+    {
+      "name": "locale-switch",
+      "type": "registry:ui",
+      "title": "Locale switch",
+      "description": "A language and region switch, each option named in its own language, with a preview of how dates, numbers and prices are written.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "LocaleSwitch",
+        "tags": ["locale", "language", "i18n"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/locale-switch"
+    },
+    {
       "name": "color-picker",
       "type": "registry:ui",
       "title": "Color picker",
@@ -2919,6 +2967,26 @@
       "dir": "src/registry/blocks/spotlight-tour"
     },
     {
+      "name": "case-study-grid",
+      "type": "registry:block",
+      "title": "Case study grid",
+      "description": "Story cards that lead with a number, tagged by product, with a filter by tag.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "CaseStudyGrid", "status": "new" },
+      "dir": "src/registry/blocks/case-study-grid"
+    },
+    {
+      "name": "shortcut-sheet",
+      "type": "registry:block",
+      "title": "Shortcut sheet",
+      "description": "Every keyboard shortcut in one searchable sheet, grouped by section from a single shortcut map, opened with ?.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "ShortcutSheet", "status": "new" },
+      "dir": "src/registry/blocks/shortcut-sheet"
+    },
+    {
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
@@ -3411,6 +3479,38 @@
         "status": "new"
       },
       "dir": "src/registry/components/voice-input"
+    },
+    {
+      "name": "eval-scorecard",
+      "type": "registry:ui",
+      "title": "Eval scorecard",
+      "description": "Eval cases across model or prompt versions as pass, fail or error cells with their words, pass rates per version, and a diff of expected and actual output for any cell.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "EvalScorecard",
+        "tags": ["ai", "evals", "testing"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/eval-scorecard"
+    },
+    {
+      "name": "prompt-diff",
+      "type": "registry:ui",
+      "title": "Prompt diff",
+      "description": "Two versions of a prompt side by side as a diff, with what each produced for the same input underneath.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "PromptDiff",
+        "tags": ["ai", "prompt", "diff"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/prompt-diff"
     }
   ]
 }

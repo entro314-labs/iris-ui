@@ -129,6 +129,13 @@
 - `ProductShowcase` block: a landing hero over tabs of live component demos.
 - `PricingCalculator` block: usage sliders that recommend the cheapest plan that fits.
 - `SpotlightTour` block: an onboarding tour with a gliding cutout and a step card.
+- `EvalScorecard`: eval cases across versions with pass, fail and error words, pass rates and an expected-versus-actual diff per cell.
+- `PromptDiff`: two prompt versions as a split diff with what each produced for the same input.
+- `CronBuilder`: a schedule picker in step with a cron expression, listing the next runs in the viewer's time zone.
+- `PermissionsMatrix`: roles by capabilities with inherited grants, bulk toggles and a review of pending changes before Save.
+- `LocaleSwitch`: a language and region switch named in each language, previewing dates, numbers and prices.
+- `CaseStudyGrid` block: story cards led by a number, filtered by product tag.
+- `ShortcutSheet` block: every shortcut in one searchable sheet from a single shortcut map, opened with ?.
 
 ### Changed
 

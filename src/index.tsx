@@ -170,6 +170,11 @@ export { KeyValueEditor } from "./registry/components/key-value-editor/key-value
 export { ApiKeyField } from "./registry/components/api-key-field/api-key-field";
 export { splitCents } from "./registry/components/rent-split/rent-split";
 export { RentSplit } from "./registry/components/rent-split/rent-split";
+export { parseCron, nextRuns } from "./registry/components/cron-builder/cron-builder";
+export { CronBuilder } from "./registry/components/cron-builder/cron-builder";
+export { effectiveGrant } from "./registry/components/permissions-matrix/permissions-matrix";
+export { PermissionsMatrix } from "./registry/components/permissions-matrix/permissions-matrix";
+export { LocaleSwitch } from "./registry/components/locale-switch/locale-switch";
 export { toHex, parseColor } from "./registry/components/color-picker/color-picker";
 export { ColorPicker } from "./registry/components/color-picker/color-picker";
 export { MorphSelect } from "./registry/components/morph-select/morph-select";
@@ -256,6 +261,8 @@ export { NewsletterSignup, NewsletterSignupBlock } from "./registry/blocks/newsl
 export { ProductShowcase } from "./registry/blocks/product-showcase/product-showcase";
 export { PricingCalculator } from "./registry/blocks/pricing-calculator/pricing-calculator";
 export { SpotlightTour } from "./registry/blocks/spotlight-tour/spotlight-tour";
+export { CaseStudyGrid } from "./registry/blocks/case-study-grid/case-study-grid";
+export { ShortcutSheet } from "./registry/blocks/shortcut-sheet/shortcut-sheet";
 export { Chip } from "./registry/components/chip/chip";
 export { fitChips } from "./registry/components/chip-row/chip-row";
 export { ChipRow } from "./registry/components/chip-row/chip-row";
@@ -302,3 +309,5 @@ export { ModelPicker } from "./registry/components/model-picker/model-picker";
 export { GhostSuggestion } from "./registry/components/ghost-suggestion/ghost-suggestion";
 export { TokenMeter } from "./registry/components/token-meter/token-meter";
 export { VoiceInput } from "./registry/components/voice-input/voice-input";
+export { EvalScorecard } from "./registry/components/eval-scorecard/eval-scorecard";
+export { PromptDiff } from "./registry/components/prompt-diff/prompt-diff";
