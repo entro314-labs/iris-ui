@@ -16,6 +16,10 @@ export interface SelectProps extends Omit<
   'children'
 > {
   label: string
+  /** Keeps the label for screen readers only, for a select whose row already says what it is. */
+  labelHidden?: boolean
+  /** `sm` sits on the 32px control height, for toolbars and dense rows. */
+  size?: 'sm' | 'md'
   description?: string
   placeholder?: string
   id?: string
@@ -65,6 +69,8 @@ const valueFade: Variants = {
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
   {
     label,
+    labelHidden = false,
+    size = 'md',
     description,
     placeholder = 'Select an option',
     options,
@@ -105,7 +111,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 
   return (
     <div className="grid min-w-0 gap-2">
-      <label className="text-sm/[inherit] font-medium" htmlFor={controlId}>
+      <label
+        className={labelHidden ? 'sr-only' : 'text-sm/[inherit] font-medium'}
+        htmlFor={controlId}
+      >
         {label}
       </label>
       <SelectPrimitive.Root
@@ -127,7 +136,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           onPointerDown={focusFromPointer}
           // The trigger anchors the floating menu. Radix opens on pointerdown and measures this box, so it never scales: press feedback is color only.
           className={cn(
-            'group/select relative box-border flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-line bg-surface px-3 text-left text-sm/[inherit] text-ink transition-[border-color,background-color,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
+            'group/select relative box-border flex w-full cursor-pointer items-center justify-between rounded-control border border-line bg-surface text-left text-sm/[inherit] text-ink transition-[border-color,background-color,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
+            size === 'sm' ? 'min-h-control-sm gap-2 pr-2 pl-2.5' : 'min-h-control-md gap-3 px-3',
             'hover:not-data-disabled:border-line-strong hover:not-data-disabled:bg-hover focus-visible:border-line-strong active:not-data-disabled:border-line-strong active:not-data-disabled:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-50 data-[state=open]:border-line-strong data-[state=open]:bg-hover',
             className,
           )}
@@ -171,7 +181,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
             </SelectPrimitive.ScrollUpButton>
             <SelectPrimitive.Viewport className="py-0.5">
-              {groups.map((group, index) => {
+              {groups.map((group, groupIndex) => {
                 const rows = group.options.map((option) => (
                   <SelectPrimitive.Item
                     key={option.value}
@@ -186,10 +196,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                   </SelectPrimitive.Item>
                 ))
                 if (group.label === undefined)
-                  return <Fragment key={`loose-${index}`}>{rows}</Fragment>
+                  return <Fragment key={`loose-${groupIndex}`}>{rows}</Fragment>
                 return (
-                  <Fragment key={`${group.label}-${index}`}>
-                    {index > 0 ? (
+                  <Fragment key={`${group.label}-${groupIndex}`}>
+                    {groupIndex > 0 ? (
                       <SelectPrimitive.Separator className="mx-[11px] my-1 h-px bg-line-soft" />
                     ) : null}
                     <SelectPrimitive.Group>

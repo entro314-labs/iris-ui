@@ -115,6 +115,7 @@
 - Everything pressable is pill-shaped: buttons, calls to action, tabs, segmented controls, toggle and filter chips, pagination and icon buttons (icon-only buttons are circles; `Button` sizes itself square when its only child is an icon). The shape comes from one new token, `radius-button` (`rounded-button`); fields, menus, cards and panels keep their radii.
 - Placeholder pictures in the demos switch to dark tones in dark mode.
 - Docs pages (catalogue, component pages, brand book) drop the site footer where the sidebar shows; below the `lg` breakpoint, where the sidebar is a drawer, the footer stays.
+- `Select` takes `size="sm"` for dense rows and `labelHidden` to keep its label for screen readers only.
 
 ### Fixed
 
