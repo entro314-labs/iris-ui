@@ -1,0 +1,92 @@
+<!-- @dsCard group="Data display" height=500 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>DocumentChecklist — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 620px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // Ana Ferreira's relocation from Lisbon to Athens in ReloFly, visa in progress. Dates and
+      // notes are composed; the tax number task is the product's own.
+      function Demo() {
+        var s = useState([
+            {
+              id: 'passport',
+              name: 'Passport',
+              status: 'verified',
+              file: { name: 'passport-ana-ferreira.pdf', size: '1.2 MB' },
+              expires: '2029-03-18',
+            },
+            {
+              id: 'insurance',
+              name: 'Health insurance certificate',
+              status: 'verified',
+              file: { name: 'insurance-2026.pdf', size: '340 KB' },
+              expires: '2026-11-11',
+            },
+            {
+              id: 'contract',
+              name: 'Employment contract',
+              description: 'Signed by both sides',
+              status: 'in_review',
+              file: { name: 'contract-signed.pdf', size: '820 KB' },
+            },
+            {
+              id: 'address',
+              name: 'Proof of address',
+              description: 'A utility bill or bank statement from the last 3 months',
+              status: 'rejected',
+              file: { name: 'bill-june.pdf', size: '210 KB' },
+              comment: {
+                author: 'Henrik Aas',
+                text: 'This bill is from June. Please upload one from the last 3 months.',
+              },
+            },
+            {
+              id: 'afm',
+              name: 'Tax number (AFM)',
+              description: 'Register for a tax number, then upload the confirmation',
+              status: 'missing',
+            },
+          ]),
+          documents = s[0],
+          setDocuments = s[1]
+        return h(A.DocumentChecklist, {
+          label: 'Lisbon to Athens · Documents',
+          documents: documents,
+          accept: '.pdf,image/*',
+          onUpload: function (id, files) {
+            setDocuments(
+              documents.map(function (doc) {
+                return doc.id === id
+                  ? Object.assign({}, doc, {
+                      status: 'uploaded',
+                      file: { name: files[0].name },
+                      comment: undefined,
+                    })
+                  : doc
+              }),
+            )
+          },
+        })
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
