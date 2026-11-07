@@ -114,6 +114,7 @@
 - `ModelPicker`: choose an AI model by context window, price per million tokens, speed and capabilities, with a compare table.
 - `LogStream`: a virtualized live log tail with level filters, text or regex search, pause on scroll and request pick-out.
 - `QueryConsole`: a SQL editor with highlighting, a typed result grid with row count and timing, CSV export and errors marked on their line.
+- `StatusTimeline`: 90 days of uptime bars per service with incident marks and a card per day.
 
 ### Changed
 

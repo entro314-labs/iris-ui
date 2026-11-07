@@ -1191,6 +1191,22 @@
       "dir": "src/registry/components/query-console"
     },
     {
+      "name": "status-timeline",
+      "type": "registry:ui",
+      "title": "Status timeline",
+      "description": "Ninety days of uptime bars per service, coloured by each day's status and marked where incidents happened, with a card per day for its uptime and incidents; each status is named in the legend.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "StatusTimeline",
+        "tags": ["status", "uptime", "incidents"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/status-timeline"
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",

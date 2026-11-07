@@ -86,6 +86,7 @@ export { virtualRange } from "./registry/components/data-grid/data-grid";
 export { DataGrid } from "./registry/components/data-grid/data-grid";
 export { LogStream } from "./registry/components/log-stream/log-stream";
 export { QueryConsole } from "./registry/components/query-console/query-console";
+export { StatusTimeline } from "./registry/components/status-timeline/status-timeline";
 export { Table, TableHead, TableBody, TableFoot, TableRow, TableCell, TableHeading } from "./registry/components/table/table";
 export { moveItem, dropIndex } from "./registry/components/kanban-board/kanban-board";
 export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";
