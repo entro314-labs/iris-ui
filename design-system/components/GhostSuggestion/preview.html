@@ -1,0 +1,89 @@
+<!-- @dsCard group="AI interface" height=260 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GhostSuggestion — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // A notdocs decision being written, with the rest of the sentence offered. A demo stands in
+      // for the model: it completes known openings and nothing else.
+      var completions = {
+        'We chose seat-based pricing because':
+          ' it follows how teams grow, and the Free plan stays one seat with two projects.',
+        'Use CapyDB for the hosted index, since':
+          ' every project gets its own database cell and previews come with it.',
+      }
+      function suggest(text) {
+        for (var key in completions) {
+          var full = key + completions[key]
+          if (full.indexOf(text) === 0 && text.length >= key.length && text.length < full.length)
+            return full.slice(text.length)
+        }
+        return ''
+      }
+
+      function Field(props) {
+        var s = useState(props.start),
+          text = s[0],
+          setText = s[1]
+        var r = useState(false),
+          rejected = r[0],
+          setRejected = r[1]
+        return h(A.GhostSuggestion, {
+          label: props.label,
+          value: text,
+          onValueChange: function (next) {
+            setRejected(false)
+            setText(next)
+          },
+          suggestion: rejected ? '' : suggest(text),
+          onReject: function () {
+            setRejected(true)
+          },
+          acceptMode: props.mode,
+          description: props.description,
+        })
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(Field, {
+            label: 'Decision: Seat-based pricing',
+            start: 'We chose seat-based pricing because',
+            mode: 'all',
+            description: 'Tab takes the whole suggestion.',
+          }),
+          h(Field, {
+            label: 'Decision: hosted index',
+            start: 'Use CapyDB for the hosted index, since',
+            mode: 'word',
+            description: 'acceptMode="word": Tab takes one word.',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
