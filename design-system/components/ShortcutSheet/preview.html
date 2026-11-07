@@ -1,0 +1,51 @@
+<!-- @dsCard group="Blocks" width=1200 height=640 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ShortcutSheet — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 1200px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // A document editor's shortcuts, written once and shown here. Press ? to open it again.
+      var sections = [
+        {
+          title: 'Editing',
+          shortcuts: [
+            { keys: ['⌘', 'B'], label: 'Bold' },
+            { keys: ['⌘', 'I'], label: 'Italic' },
+            { keys: ['⌘', 'K'], label: 'Add a link' },
+            { keys: ['⌘', 'Z'], label: 'Undo' },
+            { keys: ['⇧', '⌘', 'Z'], label: 'Redo' },
+          ],
+        },
+        {
+          title: 'Navigation',
+          shortcuts: [
+            { keys: ['⌘', 'P'], label: 'Go to a page' },
+            { keys: ['G', 'T'], label: 'Go to tasks' },
+            { keys: ['G', 'D'], label: 'Go to decisions' },
+            { keys: ['?'], label: 'Show shortcuts' },
+          ],
+        },
+      ]
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.ShortcutSheet, { sections: sections, defaultOpen: true }),
+      )
+    </script>
+  </body>
+</html>
