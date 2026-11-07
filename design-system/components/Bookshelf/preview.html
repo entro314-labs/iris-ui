@@ -1,0 +1,166 @@
+<!-- @dsCard group="Data display" height=340 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Bookshelf — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 32px 24px 24px;
+        display: grid;
+        justify-items: center;
+      }
+      .ax-shelf {
+        padding: 0 4px;
+        border-bottom: 4px solid var(--ink);
+      }
+      .ax-spine {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 4px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+      }
+      .ax-spine-title {
+        max-height: 100%;
+        writing-mode: vertical-rl;
+        text-align: center;
+        text-wrap: balance;
+        font: 500 12px/1.25 var(--font-body);
+      }
+      .ax-cover {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 16px;
+        text-align: left;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+      }
+      .ax-type {
+        font: 500 10.5px/1 var(--font-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.8;
+      }
+      .ax-cover-title {
+        font: 600 18px/1.2 var(--font-body);
+        text-wrap: balance;
+      }
+      .ax-meta {
+        font: 400 12px/1.4 var(--font-body);
+        opacity: 0.85;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      var light = { background: 'var(--surface)', color: 'var(--ink)' }
+      var books = [
+        {
+          title: 'Roadmap',
+          type: 'page',
+          meta: 'notdocs',
+          height: 232,
+          tone: { background: 'var(--series-2)', color: '#fff' },
+        },
+        {
+          title: 'Search',
+          type: 'spec',
+          meta: 'draft · stelios',
+          height: 214,
+          tone: { background: 'var(--series-4)', color: '#fff' },
+        },
+        {
+          title: 'Seat-based pricing',
+          type: 'decision',
+          meta: 'accepted · 15 Sep 2026',
+          height: 252,
+          tone: { background: 'var(--series-3)', color: '#000' },
+        },
+        {
+          title: 'API outage',
+          type: 'postmortem',
+          meta: 'draft · 16 Sep 2026',
+          height: 222,
+          tone: { background: 'var(--ink)', color: 'var(--page)' },
+        },
+        {
+          title: 'Use CapyDB for the hosted index',
+          type: 'decision',
+          meta: 'accepted',
+          height: 262,
+          tone: { background: 'var(--accent)', color: 'var(--on-accent)' },
+        },
+        {
+          title: 'Weekly sync',
+          type: 'meeting',
+          meta: 'katerina, stelios · 16 Sep 2026',
+          height: 206,
+          tone: light,
+        },
+        {
+          title: 'Changelog launch',
+          type: 'launch',
+          meta: 'ready · 22 Sep 2026',
+          height: 244,
+          tone: { background: 'var(--series-4)', color: '#fff' },
+        },
+        {
+          title: 'Activation experiment',
+          type: 'experiment',
+          meta: 'running · katerina',
+          height: 228,
+          tone: { background: 'var(--series-2)', color: '#fff' },
+        },
+      ]
+
+      function Demo() {
+        return h(
+          A.Bookshelf,
+          {
+            className: 'ax-shelf',
+            defaultValue: 'Seat-based pricing',
+            'aria-label': 'notdocs documents',
+          },
+          books.map(function (book) {
+            return h(
+              A.BookshelfItem,
+              {
+                key: book.title,
+                value: book.title,
+                spineWidth: 40,
+                coverWidth: Math.round(book.height * 0.7),
+                style: { height: book.height },
+              },
+              h(
+                A.BookshelfTrigger,
+                null,
+                h(
+                  A.BookshelfSpine,
+                  { className: 'ax-spine', style: book.tone },
+                  h('span', { className: 'ax-spine-title' }, book.title),
+                ),
+                h(
+                  A.BookshelfCover,
+                  { className: 'ax-cover', style: book.tone },
+                  h('span', { className: 'ax-type' }, book.type),
+                  h('span', { className: 'ax-cover-title' }, book.title),
+                  h('span', { className: 'ax-meta' }, book.meta),
+                ),
+              ),
+            )
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

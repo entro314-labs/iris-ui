@@ -1442,6 +1442,22 @@
       "dir": "src/registry/components/frame"
     },
     {
+      "name": "bookshelf",
+      "type": "registry:ui",
+      "title": "Bookshelf",
+      "description": "A row of books on their spines that turn in 3D to show a cover, pushing their neighbours aside, one open at a time; the book lifts on hover and focus, and snaps with a fade under reduced motion.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Bookshelf",
+        "tags": ["showcase", "collection", "3d"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/bookshelf"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",
