@@ -1,0 +1,66 @@
+<!-- @dsCard group="AI interface" height=300 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>VoiceInput — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+        margin-bottom: 10px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // A Nami check-in spoken aloud. The second field shows a recording in progress with levels
+      // and a transcript passed in, as an app with its own audio pipeline would.
+      var levels = Array.from({ length: 32 }, function (_, i) {
+        return 0.15 + 0.7 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21))
+      })
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            null,
+            h('span', { className: 'ax-label' }, 'Ready'),
+            h(A.VoiceInput, { label: 'Hold to talk to Nami' }),
+          ),
+          h(
+            'div',
+            null,
+            h('span', { className: 'ax-label' }, 'Recording, with a live transcript'),
+            h(A.VoiceInput, {
+              label: 'Hold to talk to Nami',
+              recording: true,
+              elapsed: 4,
+              levels: levels,
+              transcript: 'I keep not booking the dentist. It has been three months.',
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
