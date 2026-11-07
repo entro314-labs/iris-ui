@@ -101,6 +101,7 @@
 - `Select` options take a `group`: runs of options in the same group sit under a heading, with a hairline between groups.
 - `Frame` and `FramePanel`: a recessed tray holding one or more raised panels, with a title, description, actions and footer on the tray. The tray's radius minus its padding is the panel radius, so the corners nest.
 - `Bookshelf`: a row of books that turn in 3D to show their covers, one open at a time.
+- `Wallet`: a pocket of cards that pull out to show their detail, scaling with its width.
 
 ### Changed
 

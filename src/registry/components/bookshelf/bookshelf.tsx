@@ -117,8 +117,10 @@ export function Bookshelf({
 
   return (
     <BookshelfContext value={context}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape delegated from the book buttons inside */}
       <div
         {...props}
+        role="group"
         data-slot="bookshelf"
         className={cn('flex items-end justify-center gap-1', className)}
         onKeyDown={(event) => {

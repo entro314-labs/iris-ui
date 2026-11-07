@@ -1458,6 +1458,22 @@
       "dir": "src/registry/components/bookshelf"
     },
     {
+      "name": "wallet",
+      "type": "registry:ui",
+      "title": "Wallet",
+      "description": "A pocket holding a short stack of cards with their tops showing: hovering raises a card, choosing it pulls it out to show its content, and the whole wallet scales with its width; still under reduced motion.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Wallet",
+        "tags": ["showcase", "cards", "stack"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/wallet"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",

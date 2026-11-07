@@ -1,0 +1,99 @@
+<!-- @dsCard group="Data display" height=500 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Wallet — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        justify-items: center;
+      }
+      .ax-detail {
+        display: grid;
+        gap: 4px;
+        font: 400 13px/1.45 var(--font-body);
+      }
+      .ax-detail strong {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .ax-detail span {
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // OpsisID levels, lowest at the back. Validity periods are the product's own.
+      var checks = [
+        {
+          title: 'Contact verified',
+          level: 'Level 0',
+          passed: 'Email and phone passed',
+          valid: 'Valid 1 year · from 14 Oct 2026',
+          tone: { background: 'var(--series-4)', color: '#fff' },
+        },
+        {
+          title: 'Name verified',
+          level: 'Level 1',
+          passed: 'Name passed by eID',
+          valid: 'Valid 2 years · from 14 Oct 2026',
+          tone: { background: 'var(--ink)', color: 'var(--page)' },
+        },
+        {
+          title: 'ID verified',
+          level: 'Level 2',
+          passed: 'Identity and face match passed',
+          valid: 'Valid 3 years · from 14 Oct 2026',
+          tone: { background: 'var(--accent)', color: 'var(--on-accent)' },
+        },
+      ]
+
+      function Demo() {
+        return h(
+          A.Wallet,
+          { 'aria-label': 'Verified checks for Dafni Rokka' },
+          h(
+            A.WalletCards,
+            null,
+            checks.map(function (check) {
+              return h(
+                A.WalletCard,
+                { key: check.title, style: check.tone },
+                h(
+                  A.WalletCardHeader,
+                  null,
+                  h(A.WalletCardTitle, null, check.title),
+                  h(A.WalletCardDescription, null, check.level),
+                ),
+                h(
+                  A.WalletCardContent,
+                  null,
+                  h(
+                    'div',
+                    { className: 'ax-detail' },
+                    h('strong', null, 'Dafni Rokka'),
+                    h('span', null, check.passed),
+                    h('span', null, check.valid),
+                  ),
+                ),
+              )
+            }),
+          ),
+          h(A.WalletPocket, null, h(A.WalletLabel, null, 'OpsisID')),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

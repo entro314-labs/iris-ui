@@ -105,6 +105,7 @@ export { View } from "./registry/components/view/view";
 export { Surface } from "./registry/components/surface/surface";
 export { Frame, FramePanel } from "./registry/components/frame/frame";
 export { Bookshelf, BookshelfItem, BookshelfTrigger, BookshelfSpine, BookshelfCover } from "./registry/components/bookshelf/bookshelf";
+export { Wallet, WalletCards, WalletCard, WalletCardHeader, WalletCardTitle, WalletCardDescription, WalletCardContent, WalletPocket, WalletLabel } from "./registry/components/wallet/wallet";
 export { HoldToConfirm } from "./registry/components/hold-to-confirm/hold-to-confirm";
 export { SlideToConfirm } from "./registry/components/slide-to-confirm/slide-to-confirm";
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
