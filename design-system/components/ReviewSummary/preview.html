@@ -1,0 +1,102 @@
+<!-- @dsCard group="Data display" height=460 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ReviewSummary — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 760px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // Flatmates reviewing Pangrati house, a MyRoomie building. The reviews are composed.
+      var named = [
+        [
+          'Dafni Rokka',
+          5,
+          'Sep 2026',
+          'Quiet room, fast replies from the manager, and the metro is a short walk.',
+          5,
+          5,
+          4,
+          5,
+        ],
+        [
+          'Ana Ferreira',
+          5,
+          'Aug 2026',
+          'Moved in two days after the viewing. The boiler was fixed the same week.',
+          4,
+          5,
+          4,
+          5,
+        ],
+        [
+          'Clara Weiss',
+          4,
+          'Aug 2026',
+          'Good light and a working desk. The kitchen gets busy in the evening.',
+          4,
+          5,
+          4,
+          4,
+        ],
+        [
+          'Tomasz Wrona',
+          4,
+          'Jul 2026',
+          'Fair rent for the area. Thin walls between the two front rooms.',
+          4,
+          4,
+          5,
+          4,
+        ],
+        [
+          'Noor Haddad',
+          3,
+          'Jun 2026',
+          'Fine for a few months. The heating took a while to sort out.',
+          3,
+          5,
+          3,
+          3,
+        ],
+        [
+          'Henrik Aas',
+          5,
+          'May 2026',
+          'Clean, central and the house rules are clear from day one.',
+          5,
+          5,
+          4,
+          5,
+        ],
+      ]
+      var reviews = named.map(function (row, i) {
+        return {
+          id: 'r' + i,
+          author: row[0],
+          rating: row[1],
+          date: row[2],
+          text: row[3],
+          aspects: { Cleanliness: row[4], Location: row[5], Value: row[6], Landlord: row[7] },
+        }
+      })
+
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.ReviewSummary, { label: 'Pangrati house', reviews: reviews }),
+      )
+    </script>
+  </body>
+</html>
