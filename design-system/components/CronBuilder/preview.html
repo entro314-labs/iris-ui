@@ -1,0 +1,34 @@
+<!-- @dsCard group="Inputs" height=410 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CronBuilder — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 560px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // CapyDB's nightly backup at 02:00.
+      function Demo() {
+        var s = useState('0 2 * * *'),
+          cron = s[0],
+          setCron = s[1]
+        return h(A.CronBuilder, { label: 'Backup schedule · shop', value: cron, onChange: setCron })
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
