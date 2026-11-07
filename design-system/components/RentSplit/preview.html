@@ -1,0 +1,38 @@
+<!-- @dsCard group="Inputs" height=360 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>RentSplit — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 420px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // A shared flat in Pangrati house splitting a composed electricity bill by room size.
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(A.RentSplit, {
+          label: 'Electricity, October · Pangrati house',
+          total: 186.4,
+          defaultMode: 'size',
+          people: [
+            { id: 'dafni', name: 'Dafni Rokka', roomSize: 14 },
+            { id: 'ana', name: 'Ana Ferreira', roomSize: 13 },
+            { id: 'clara', name: 'Clara Weiss', roomSize: 12 },
+          ],
+        }),
+      )
+    </script>
+  </body>
+</html>
