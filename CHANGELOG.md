@@ -93,6 +93,7 @@
 - `Marquee`: a row of any content travelling sideways in a seamless loop, either way, holding on hover or when `paused`, fading into its edges, with the repeat hidden from screen readers and the keyboard, and the items wrapped and still under reduced motion. `LogoMarquee` now runs on it.
 - `Accordion` takes `multiple` to keep several sections open, controlled `open` with `onOpenChange`, a list for `defaultOpen`, and `disabled` items that stay shut and out of the tab order.
 - `Pagination` takes `showEdges`: the first and last pages stay beside the sliding window of five, with an ellipsis for the pages skipped between.
+- `Breadcrumb` takes `maxItems`: a longer path keeps its first crumb and its tail and folds the middle behind an ellipsis button that opens it in place, the crumbs sliding in as they do when a path grows.
 
 ### Changed
 

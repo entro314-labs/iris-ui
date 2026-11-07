@@ -798,7 +798,9 @@
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Breadcrumb",
-        "tags": ["navigation", "wayfinding"]
+        "tags": ["navigation", "wayfinding"],
+        "status": "updated",
+        "changes": "Takes maxItems: long paths fold their middle behind an ellipsis that opens them in place."
       },
       "dir": "src/registry/components/breadcrumb"
     },

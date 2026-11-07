@@ -1,6 +1,7 @@
 'use client'
 import { ChevronRight as NavArrowRight } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useState } from 'react'
 import type { MouseEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
@@ -18,6 +19,11 @@ export interface BreadcrumbItem {
 export interface BreadcrumbProps {
   items: BreadcrumbItem[]
   ariaLabel?: string
+  /**
+   * Longer paths fold their middle crumbs behind an ellipsis button that opens them in place,
+   * keeping the first crumb and the last `maxItems - 1`.
+   */
+  maxItems?: number
 }
 /**
  * Each crumb reserves the width of its medium weight label (a hidden copy in ::after), so becoming
@@ -32,9 +38,19 @@ const link = cn(
   'text-ink-2 underline decoration-transparent decoration-1 underline-offset-4 transition-[color,text-decoration-color] hover:text-accent-ink hover:decoration-[color-mix(in_oklab,currentColor_45%,transparent)]',
 )
 /** Crumbs present on first render stay still; crumbs added later slide in from the path before them. */
-export function Breadcrumb({ items, ariaLabel = 'Breadcrumb' }: BreadcrumbProps) {
+export function Breadcrumb({
+  items: allItems,
+  ariaLabel = 'Breadcrumb',
+  maxItems,
+}: BreadcrumbProps) {
   const reduced = useReducedMotion() ?? false
+  const [expanded, setExpanded] = useState(false)
   const still = { duration: 0 }
+  const keep = maxItems === undefined ? allItems.length : Math.max(2, Math.floor(maxItems))
+  const folded = !expanded && allItems.length > keep
+  const hidden = folded ? allItems.length - keep : 0
+  // Folded paths keep the first crumb and the tail; the ellipsis stands in for the middle and opens it.
+  const items = folded ? [allItems[0]!, ...allItems.slice(allItems.length - keep + 1)] : allItems
   const path = items.map((item) => item.label).join('/')
   return (
     <nav aria-label={ariaLabel}>
@@ -86,6 +102,27 @@ export function Breadcrumb({ items, ariaLabel = 'Breadcrumb' }: BreadcrumbProps)
                     aria-hidden="true"
                   />
                 )}
+                {folded && index === 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      className={cn(
+                        link,
+                        'm-0 cursor-pointer border-0 bg-none px-1.5 no-underline',
+                      )}
+                      aria-label={`Show ${hidden} more ${hidden === 1 ? 'level' : 'levels'}`}
+                      onClick={() => setExpanded(true)}
+                    >
+                      …
+                    </button>
+                    <NavArrowRight
+                      className="size-4 flex-none stroke-[1.75] text-line-strong"
+                      width={14}
+                      height={14}
+                      aria-hidden="true"
+                    />
+                  </>
+                ) : null}
                 {!current && item.href ? (
                   <ProvidedLink
                     className={link}

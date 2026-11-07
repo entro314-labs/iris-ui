@@ -1,4 +1,4 @@
-<!-- @dsCard group="Overlays & disclosure" height=220 -->
+<!-- @dsCard group="Overlays & disclosure" height=280 -->
 <!doctype html>
 <html>
   <head>
@@ -93,6 +93,25 @@
                 { label: 'notdocs', href: '#' },
                 { label: 'Decisions', href: '#' },
                 { label: 'Seat-based pricing' },
+              ],
+            }),
+          ),
+          h(
+            'div',
+            null,
+            h(
+              'div',
+              { className: 'ax-label' },
+              'maxItems 3 · the ellipsis opens the folded crumbs',
+            ),
+            h(A.Breadcrumb, {
+              maxItems: 3,
+              items: [
+                { label: 'Design studio', href: '#' },
+                { label: 'Projects', href: '#' },
+                { label: 'notdocs', href: '#' },
+                { label: 'Specs', href: '#' },
+                { label: 'Search' },
               ],
             }),
           ),

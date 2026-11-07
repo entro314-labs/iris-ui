@@ -24,10 +24,11 @@ h(Breadcrumb, {
 
 ## Props
 
-| Prop        | Type                                                            | Default        | Description                                                                      |
-| ----------- | --------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `items`     | `{ label: string; href?: string; onClick?: (event) => void }[]` | —              | Required. In order from root to current page. The last item is the current page. |
-| `ariaLabel` | `string`                                                        | `"Breadcrumb"` | Name of the wrapping `nav` landmark.                                             |
+| Prop        | Type                                                            | Default        | Description                                                                                                                                     |
+| ----------- | --------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`     | `{ label: string; href?: string; onClick?: (event) => void }[]` | —              | Required. In order from root to current page. The last item is the current page.                                                                |
+| `ariaLabel` | `string`                                                        | `"Breadcrumb"` | Name of the wrapping `nav` landmark.                                                                                                            |
+| `maxItems`  | `number`                                                        | –              | Folds the middle crumbs of a longer path behind an ellipsis button that opens them in place; keeps the first crumb and the last `maxItems - 1`. |
 
 Each non-final crumb renders as a link when it has `href`, as a button when it has only `onClick`, and as plain text otherwise.
 
