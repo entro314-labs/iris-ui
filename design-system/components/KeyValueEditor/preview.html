@@ -1,0 +1,55 @@
+<!-- @dsCard group="Inputs" height=320 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>KeyValueEditor — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 680px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // The shop project's variables, with CapyDB's direct and pooled connection strings. Hosts are
+      // on .example, and the repeated key shows the row check.
+      function Demo() {
+        var s = useState([
+            {
+              id: 'a',
+              key: 'DATABASE_URL',
+              value: 'postgres://shop:k8f2Qx@pooled.shop.capydb.example:6543/shop',
+              secret: true,
+            },
+            {
+              id: 'b',
+              key: 'DIRECT_URL',
+              value: 'postgres://shop:k8f2Qx@direct.shop.capydb.example:5432/shop',
+              secret: true,
+            },
+            { id: 'c', key: 'NODE_ENV', value: 'production', secret: false },
+            { id: 'd', key: 'NODE_ENV', value: 'preview', secret: false },
+          ]),
+          entries = s[0],
+          setEntries = s[1]
+        return h(A.KeyValueEditor, {
+          label: 'shop · Environment variables',
+          value: entries,
+          onChange: setEntries,
+        })
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
