@@ -82,7 +82,9 @@ export { FilterMenu, FilterToolbar } from "./registry/components/filter-toolbar/
 export { isFilterGroup } from "./registry/components/filter-builder/filter-builder";
 export { FilterBuilder } from "./registry/components/filter-builder/filter-builder";
 export { ColumnResizer, SortableDataTable } from "./registry/components/sortable-data-table/sortable-data-table";
+export { virtualRange } from "./registry/components/data-grid/data-grid";
 export { DataGrid } from "./registry/components/data-grid/data-grid";
+export { LogStream } from "./registry/components/log-stream/log-stream";
 export { Table, TableHead, TableBody, TableFoot, TableRow, TableCell, TableHeading } from "./registry/components/table/table";
 export { moveItem, dropIndex } from "./registry/components/kanban-board/kanban-board";
 export { KanbanBoard } from "./registry/components/kanban-board/kanban-board";

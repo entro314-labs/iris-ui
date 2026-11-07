@@ -112,6 +112,7 @@
 - `AvailabilityCalendar`: nights that are available, booked or pending with their prices, for choosing a stay that never crosses a taken night.
 - `SourceCitations`: numbered citations in streamed answers, with a source card on hover and links between the text and the source list.
 - `ModelPicker`: choose an AI model by context window, price per million tokens, speed and capabilities, with a compare table.
+- `LogStream`: a virtualized live log tail with level filters, text or regex search, pause on scroll and request pick-out.
 
 ### Changed
 

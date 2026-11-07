@@ -1159,6 +1159,22 @@
       "dir": "src/registry/components/data-grid"
     },
     {
+      "name": "log-stream",
+      "type": "registry:ui",
+      "title": "Log stream",
+      "description": "A live log tail that renders only the lines in view, follows new lines at the bottom and holds still when you scroll up, with level filters, text or regex search, and a request id that picks out its lines.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "LogStream",
+        "tags": ["logs", "developer", "virtual"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/log-stream"
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",

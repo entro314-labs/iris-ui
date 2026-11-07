@@ -1,0 +1,91 @@
+<!-- @dsCard group="Data display" height=520 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>LogStream — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect
+
+      // CapyDB's shop project: queries, a wake from idle, the nightly backup. Composed lines.
+      var start = new Date(2026, 9, 22, 9, 40, 2, 118).getTime()
+      var templates = [
+        ['info', 'GET /api/cart 200 in 14 ms'],
+        ['debug', 'pool: 18 of 30 connections in use'],
+        ['info', 'POST /api/checkout 201 in 42 ms'],
+        ['warn', 'slow query 912 ms: SELECT * FROM orders WHERE status = $1'],
+        ['info', 'GET /api/products 200 in 9 ms'],
+        ['error', 'insert into payments failed: duplicate key value violates unique constraint'],
+        ['info', 'cell woke from idle in 308 ms'],
+        ['debug', 'backup: nightly snapshot verified, 3.1 GiB'],
+      ]
+      function line(i) {
+        var t = templates[(i * 5 + (i >> 2)) % templates.length]
+        return {
+          id: 'l' + i,
+          time: start + i * 173,
+          level: t[0],
+          message: t[1],
+          requestId:
+            t[0] === 'debug' ? undefined : 'req_' + (4000 + Math.floor(i / 3)).toString(16),
+        }
+      }
+
+      function Demo() {
+        var s = useState(function () {
+            return Array.from({ length: 420 }, function (_, i) {
+              return line(i)
+            })
+          }),
+          lines = s[0],
+          setLines = s[1]
+        // New lines arrive every few hundred milliseconds unless reduced motion is on.
+        useEffect(
+          function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+            var t = setTimeout(function () {
+              setLines(lines.concat([line(lines.length)]))
+            }, 600)
+            return function () {
+              clearTimeout(t)
+            }
+          },
+          [lines],
+        )
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'shop · live tail'),
+          h(A.LogStream, {
+            label: 'shop logs',
+            lines: lines,
+            height: 340,
+            defaultRequestId: 'req_1029',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
