@@ -412,7 +412,7 @@
         "export": "Select",
         "tags": ["field", "form"],
         "status": "updated",
-        "changes": "Options take a group: runs of the same group sit under a heading."
+        "changes": "Options take a group: runs of the same group sit under a heading. size=\"sm\" and labelHidden fit it into dense rows."
       },
       "dir": "src/registry/components/select"
     },
@@ -1091,6 +1091,22 @@
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "Data display", "export": "FilterToolbar", "tags": ["data", "filter"] },
       "dir": "src/registry/components/filter-toolbar"
+    },
+    {
+      "name": "filter-builder",
+      "type": "registry:ui",
+      "title": "Filter builder",
+      "description": "Conditions on a set of records, one row each: a field, an operator that fits its type and a value, joined by and or or; operators such as is empty hide the value.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "FilterBuilder",
+        "tags": ["filter", "query", "conditions"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/filter-builder"
     },
     {
       "name": "sortable-data-table",
