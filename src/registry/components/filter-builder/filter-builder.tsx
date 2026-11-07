@@ -208,7 +208,7 @@ function RuleGroup({
                 }
                 transition={spring.snappy}
                 aria-label={rowLabel}
-                className={cn(rowClass, group && 'items-start [&>:first-child]:mt-3')}
+                className={cn(rowClass, group && 'items-start *:first:mt-3')}
               >
                 {lead}
                 {group ? (

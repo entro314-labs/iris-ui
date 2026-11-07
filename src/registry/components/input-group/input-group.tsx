@@ -96,7 +96,7 @@ export function InputGroup({
           data-disabled={disabled ? '' : undefined}
           className={cn(
             'flex w-full min-w-0 flex-wrap items-stretch overflow-hidden rounded-control border border-line-strong bg-surface text-sm leading-body text-ink transition-[border-color,background-color] duration-fast ease-standard motion-reduce:transition-none',
-            'hover:not-data-disabled:not-data-invalid:border-ink has-[:focus-visible]:border-ink',
+            'hover:not-data-disabled:not-data-invalid:border-ink has-focus-visible:border-ink',
             'data-disabled:cursor-not-allowed data-disabled:bg-hover data-disabled:opacity-50 data-invalid:border-red',
             heights[size],
           )}
@@ -156,7 +156,7 @@ export const InputGroupTextarea = forwardRef<
       aria-describedby={
         [props['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined
       }
-      className={cn(control, '[field-sizing:content] basis-full resize-none py-2.5', className)}
+      className={cn(control, 'field-sizing-content basis-full resize-none py-2.5', className)}
     />
   )
 })
@@ -183,7 +183,7 @@ export function InputGroupAddon({ align = 'start', className, ...props }: InputG
         // A button at the end sits closer to the edge than text does.
         align === 'end' && 'order-last pl-0 has-[button]:pr-1',
         align === 'block-start' && 'order-[-10000] border-b border-line-soft',
-        align === 'block-end' && 'order-[10000] border-t border-line-soft',
+        align === 'block-end' && 'order-10000 border-t border-line-soft',
         className,
       )}
     />

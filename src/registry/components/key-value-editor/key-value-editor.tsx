@@ -132,7 +132,7 @@ export function KeyValueEditor({
       >
         <span>Key</span>
         <span>Value</span>
-        <span className="w-[4.75rem]" />
+        <span className="w-19" />
       </div>
       <ul ref={list} aria-labelledby={`${uid}-label`} className="m-0 grid list-none gap-2 p-0">
         {entries.map((entry, index) => {

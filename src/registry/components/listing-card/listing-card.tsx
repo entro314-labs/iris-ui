@@ -117,7 +117,7 @@ export function ListingCard({
         <ul
           ref={strip}
           aria-label={`Photos of ${title}`}
-          className="m-0 flex size-full snap-x snap-mandatory [scrollbar-width:none] list-none overflow-x-auto overscroll-x-contain p-0 [&::-webkit-scrollbar]:hidden"
+          className="m-0 flex size-full snap-x snap-mandatory scrollbar-none list-none overflow-x-auto overscroll-x-contain p-0 [&::-webkit-scrollbar]:hidden"
           onScroll={(event) => {
             const node = event.currentTarget
             setIndex(Math.round(node.scrollLeft / Math.max(1, node.clientWidth)))

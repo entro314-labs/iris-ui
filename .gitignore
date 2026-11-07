@@ -14,3 +14,4 @@ design-system/components/index.d.ts
 design-system/components/lib/
 .env*
 docs/demo-world.md
+AGENTS.md

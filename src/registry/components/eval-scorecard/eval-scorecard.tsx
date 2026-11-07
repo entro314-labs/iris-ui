@@ -138,7 +138,7 @@ export function EvalScorecard({ versions, cases, label = 'Evals', className }: E
                           }
                           onKeyDown={(event) => move(event, row, column)}
                           className={cn(
-                            'inline-flex h-7 min-w-16 cursor-pointer items-center justify-center gap-1 rounded-chip border-0 px-2 text-xs font-medium transition-[box-shadow] duration-fast ease-standard motion-reduce:transition-none',
+                            'inline-flex h-7 min-w-16 cursor-pointer items-center justify-center gap-1 rounded-chip border-0 px-2 text-xs font-medium transition-shadow duration-fast ease-standard motion-reduce:transition-none',
                             statusInfo[result.status].cell,
                             isOpen && 'shadow-[0_0_0_2px_var(--accent)]',
                           )}

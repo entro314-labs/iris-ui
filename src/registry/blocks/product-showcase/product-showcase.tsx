@@ -86,7 +86,7 @@ export function ProductShowcase({
           <div
             role="region"
             aria-label={current ? `${current.label} demo` : undefined}
-            className="relative grid min-h-[22rem]"
+            className="relative grid min-h-88"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div

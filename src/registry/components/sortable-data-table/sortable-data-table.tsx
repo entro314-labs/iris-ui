@@ -85,7 +85,7 @@ export function ColumnResizer({
       aria-valuemax={max}
       tabIndex={0}
       data-dragging={dragging || undefined}
-      className="group/resize absolute inset-y-0 -right-1.5 z-2 flex w-3 cursor-col-resize touch-none justify-center outline-offset-[-2px] max-[620px]:hidden"
+      className="group/resize absolute inset-y-0 -right-1.5 z-2 flex w-3 cursor-col-resize touch-none justify-center -outline-offset-2 max-[620px]:hidden"
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => {
         if (event.button !== 0) return

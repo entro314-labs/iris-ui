@@ -751,7 +751,7 @@ function TimeGrid<T extends EventCalendarItem>({
                 {isToday && now !== null && now >= first * 60 && now <= last * 60 ? (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 z-1 h-0.5 bg-accent before:absolute before:-top-[3px] before:-left-1 before:size-2 before:rounded-full before:bg-accent"
+                    className="pointer-events-none absolute inset-x-0 z-1 h-0.5 bg-accent before:absolute before:top-[-3px] before:-left-1 before:size-2 before:rounded-full before:bg-accent"
                     style={{ top: top(now) - 1 }}
                   />
                 ) : null}

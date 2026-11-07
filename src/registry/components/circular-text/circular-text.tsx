@@ -59,7 +59,7 @@ export function CircularText({
           'relative text-(length:--ct-size) leading-none',
           spin && 'animate-circular-text-spin motion-reduce:animate-none',
           '*:absolute *:top-1/2 *:left-1/2 *:inline-block',
-          '*:[transform:translate(-50%,-50%)_rotate(calc(var(--ct-angle)*var(--ct-index)))_translateY(var(--ct-radius))]',
+          '*:transform-[translate(-50%,-50%)_rotate(calc(var(--ct-angle)*var(--ct-index)))_translateY(var(--ct-radius))]',
         )}
         aria-hidden="true"
       >

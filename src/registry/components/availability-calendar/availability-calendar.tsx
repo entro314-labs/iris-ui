@@ -203,7 +203,7 @@ export function AvailabilityCalendar({
       </h2>
       <div ref={grid} className="flex flex-wrap gap-6">
         {shown.map((month, index) => (
-          <div key={month} className="grid min-w-[17rem] flex-1 content-start gap-2">
+          <div key={month} className="grid min-w-68 flex-1 content-start gap-2">
             <div className="flex h-8 items-center justify-between">
               {index === 0 ? (
                 <Button

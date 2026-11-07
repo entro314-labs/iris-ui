@@ -32,7 +32,7 @@ function nextWord(text: string) {
   return match ? match[0] : text
 }
 
-const field = 'p-3 text-sm leading-body break-words whitespace-pre-wrap'
+const field = 'p-3 text-sm leading-body wrap-break-word whitespace-pre-wrap'
 
 /**
  * A text field that shows an inline completion: the suggested rest of the text, dimmed after the
