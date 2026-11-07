@@ -1,0 +1,60 @@
+<!-- @dsCard group="Inputs" height=570 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PermissionsMatrix — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 760px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // OpsisID workspace roles: admin, reviewer, viewer. Reviewer starts from viewer; admin from
+      // reviewer. Capabilities use the product's own nouns.
+      var roles = [
+        { id: 'viewer', label: 'Viewer' },
+        { id: 'reviewer', label: 'Reviewer', inherits: 'viewer' },
+        { id: 'admin', label: 'Admin', inherits: 'reviewer' },
+      ]
+      var capabilities = [
+        { id: 'sessions', label: 'View sessions', group: 'Sessions' },
+        { id: 'audit', label: 'View the audit trail', group: 'Sessions' },
+        { id: 'cases', label: 'Work the review queue', group: 'Cases' },
+        { id: 'decide', label: 'Decide cases', group: 'Cases' },
+        { id: 'policy', label: 'Edit the policy table', group: 'Workspace' },
+        { id: 'webhooks', label: 'Manage webhooks', group: 'Workspace' },
+        { id: 'members', label: 'Invite members', group: 'Workspace' },
+      ]
+      var saved = {
+        viewer: { sessions: true },
+        reviewer: { cases: true, decide: true, audit: true },
+        admin: { policy: true, webhooks: true, members: true },
+      }
+      function Demo() {
+        var s = useState(saved),
+          grants = s[0],
+          setGrants = s[1]
+        return h(A.PermissionsMatrix, {
+          label: 'Rentals GR · Roles',
+          roles: roles,
+          capabilities: capabilities,
+          value: grants,
+          onSave: setGrants,
+        })
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
