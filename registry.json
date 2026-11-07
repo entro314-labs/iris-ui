@@ -229,6 +229,22 @@
       "dir": "src/registry/components/copy-button"
     },
     {
+      "name": "copy-field",
+      "type": "registry:ui",
+      "title": "Copy field",
+      "description": "A read-only value in a well with a copy button, such as a token, an ID or a connection string; masked values reveal on request and hide again on their own.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "CopyField",
+        "tags": ["copy", "secret", "token"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/copy-field"
+    },
+    {
       "name": "share-menu",
       "type": "registry:ui",
       "title": "Share menu",

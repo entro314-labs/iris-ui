@@ -1,0 +1,51 @@
+<!-- @dsCard group="Inputs" height=160 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CopyField — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px 32px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(A.CopyField, {
+            label: 'Project token',
+            value: 'nd_live_7Kq2vX9pLm4Rt8Wc3Yh6Jd1Fb5Gs0Nz',
+            masked: true,
+            description: 'Keep it out of the repository. It hides again after 20 seconds.',
+          }),
+          h(A.CopyField, {
+            label: 'Pooler connection string',
+            value: 'postgres://app@capy-eu-1.pooler.eu-north-1:6432/notdocs',
+          }),
+          h(A.CopyField, {
+            label: 'Webhook signature header',
+            value: 'Opsisid-Signature',
+            size: 'sm',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

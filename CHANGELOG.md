@@ -88,6 +88,7 @@
 - `ToggleGroup` and `Toggle`: toggle buttons joined into one control, with one value at most (optionally required) or any number pressed, labels or icons alone, outline or ghost, horizontal or vertical, one tab stop and arrow keys; `Toggle` is a single pressed-or-not button.
 - `Item`, with `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter` and `ItemGroup`: a list row with media, a title and description, actions and optional header and footer rows, plain, outlined or muted. With `href` the whole row is a link named by its title while its actions stay pressable.
 - `FileType`: a page with a folded corner and the extension on a band tinted by its family (document, spreadsheet, image, archive, code, data and more), read from a file name, path, URL or MIME type and named for screen readers; `fileTypeOf` is exported.
+- `CopyField`: a read-only value in a well with a copy button, for tokens, IDs, connection strings and webhook URLs. `masked` hides it behind dots with a Show value toggle that hides it again after `revealFor` seconds, and copying always copies the real value.
 
 ### Changed
 

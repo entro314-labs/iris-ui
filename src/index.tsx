@@ -9,6 +9,7 @@ export { DropdownMenu } from "./registry/components/dropdown-menu/dropdown-menu"
 export { contextMenuExampleItems } from "./registry/components/context-menu/context-menu";
 export { ContextMenu } from "./registry/components/context-menu/context-menu";
 export { CopyButton } from "./registry/components/copy-button/copy-button";
+export { CopyField } from "./registry/components/copy-field/copy-field";
 export { ShareMenu } from "./registry/components/share-menu/share-menu";
 export { StatusButton } from "./registry/components/status-button/status-button";
 export { useDrawerItem } from "./registry/components/drawer/drawer";
