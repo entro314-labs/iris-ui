@@ -1169,6 +1169,22 @@
       "dir": "src/registry/components/text-swap"
     },
     {
+      "name": "circular-text",
+      "type": "registry:ui",
+      "title": "Circular text",
+      "description": "Text set around a circle that turns slowly, sized from its own length, with room for a mark in the middle; still under reduced motion.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "CircularText",
+        "tags": ["text", "badge", "decorative"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/circular-text"
+    },
+    {
       "name": "text-shimmer",
       "type": "registry:ui",
       "title": "Text shimmer",

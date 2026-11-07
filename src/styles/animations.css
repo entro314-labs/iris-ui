@@ -1553,3 +1553,14 @@
     }
   }
 }
+
+/* ── circular-text ── */
+/* One slow counter-clockwise turn per --ct-duration; CircularText drops it under reduced motion. */
+@keyframes circular-text-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@theme {
+  --animate-circular-text-spin: circular-text-spin var(--ct-duration, 16s) linear infinite;
+}

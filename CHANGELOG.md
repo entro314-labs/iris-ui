@@ -82,6 +82,7 @@
 - `CodeBlock` takes `lineNumbers` to number the source in a gutter and `highlightLines` (single lines or `[from, to]` ranges) to mark lines with an accent bar and tint, in the same row layout as its diffs; block comments and template strings stay coloured across the lines they span.
 - `PackageCommand`: a command line with a pnpm, npm, yarn and bun switch and a copy button. The choice changes every package command on the page, follows across tabs and is remembered; `convertNpmCommand` turns an npm command into each manager's form. The site's install commands now use it.
 - `TextSwap`: a few short phrases that take turns in one place, dropping in through a short blur on a timer, holding while pointed at or focused, and crossfading under reduced motion.
+- `CircularText`: text set around a circle that turns slowly, sized from its own length in CSS, with a slot for a mark in the middle; it holds still under reduced motion and screen readers get the text once.
 
 ### Changed
 

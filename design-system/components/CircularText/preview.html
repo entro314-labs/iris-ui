@@ -1,0 +1,74 @@
+<!-- @dsCard group="Text & motion" height=180 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CircularText — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        align-items: center;
+      }
+      .ax-mark {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: 600 15px/1 var(--font-body);
+      }
+      .ax-arrow {
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(A.CircularText, {
+            text: 'Home happens here · MyRoomie · ',
+            center: h('span', { className: 'ax-mark', 'aria-hidden': 'true' }, 'MR'),
+          }),
+          h(A.CircularText, {
+            text: 'Scroll to explore · Scroll to explore · ',
+            fontSize: '0.75rem',
+            duration: 24,
+            center: h(
+              'svg',
+              {
+                className: 'ax-arrow',
+                width: 22,
+                height: 22,
+                viewBox: '0 0 24 24',
+                fill: 'none',
+                stroke: 'currentColor',
+                strokeWidth: 1.75,
+                strokeLinecap: 'round',
+                'aria-hidden': 'true',
+              },
+              h('path', { d: 'M12 5v14M5 12l7 7 7-7' }),
+            ),
+          }),
+          h(A.CircularText, { text: 'Built on CapyDB · ', spin: false, fontSize: '0.75rem' }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
