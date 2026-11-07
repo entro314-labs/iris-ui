@@ -1,0 +1,69 @@
+<!-- @dsCard group="Data display" height=560 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>FloorPlan — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 640px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // The two-bedroom flat in Kypseli, with the room on the balcony side selected. Sizes are
+      // composed to match the listing's 13 m² room.
+      var rooms = [
+        { id: 'bed1', name: 'Bedroom', x: 0, y: 0, width: 3.6, height: 3.6 },
+        { id: 'balcony', name: 'Balcony', x: 0, y: 3.6, width: 3.6, height: 1.4, outdoor: true },
+        { id: 'living', name: 'Living room', x: 3.6, y: 0, width: 5, height: 4 },
+        { id: 'hall', name: 'Hall', x: 3.6, y: 4, width: 2, height: 2.4 },
+        { id: 'bath', name: 'Bathroom', x: 5.6, y: 4, width: 2, height: 2.4 },
+        { id: 'kitchen', name: 'Kitchen', x: 7.6, y: 4, width: 2.6, height: 2.4 },
+        { id: 'bed2', name: 'Bedroom', x: 8.6, y: 0, width: 3.2, height: 4 },
+      ]
+      var doors = [
+        { x: 3.6, y: 1.2, wall: 'vertical', swing: -1 },
+        { x: 0.6, y: 3.6, wall: 'horizontal', width: 1.2, swing: -1 },
+        { x: 4.2, y: 4, wall: 'horizontal', swing: 1 },
+        { x: 5.6, y: 4.8, wall: 'vertical', swing: 1, width: 0.7 },
+        { x: 7.6, y: 4.8, wall: 'vertical', swing: -1 },
+        { x: 8.6, y: 2.4, wall: 'vertical', swing: 1 },
+      ]
+      var furniture = [
+        { label: 'Bed', x: 0.3, y: 0.3, width: 1.4, height: 2 },
+        { label: 'Desk', x: 2.4, y: 0.2, width: 1, height: 0.6 },
+        { label: 'Sofa', x: 4, y: 2.9, width: 2.2, height: 0.8 },
+        { label: 'Table', x: 6.6, y: 0.8, width: 1.4, height: 0.9 },
+        { label: 'Bed', x: 10, y: 0.3, width: 1.5, height: 2 },
+        { label: 'Counter', x: 9.6, y: 5.75, width: 0.6, height: 0.6 },
+      ]
+
+      function Demo() {
+        var s = useState('bed1'),
+          room = s[0],
+          setRoom = s[1]
+        return h(A.FloorPlan, {
+          label: 'Two-bedroom flat in Kypseli',
+          rooms: rooms,
+          doors: doors,
+          furniture: furniture,
+          value: room,
+          onValueChange: setRoom,
+        })
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
