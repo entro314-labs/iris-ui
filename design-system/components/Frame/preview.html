@@ -1,0 +1,116 @@
+<!-- @dsCard group="Layout" height=310 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Frame — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      .ax-stack {
+        display: grid;
+        gap: 16px;
+      }
+      .ax-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font: 400 13.5px/1.5 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-muted {
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            A.Frame,
+            {
+              title: 'Ship plan',
+              description: 'notdocs production · renews 1 Dec 2026',
+              actions: h(A.Button, { variant: 'secondary', size: 'sm' }, 'Change plan'),
+              footer: 'Usage resets on the 1st of each month.',
+            },
+            h(
+              A.FramePanel,
+              null,
+              h(
+                'div',
+                { className: 'ax-stack' },
+                h(A.Meter, {
+                  label: 'Storage',
+                  value: 3.1,
+                  max: 10,
+                  format: function (v) {
+                    return v + ' of 10 GiB'
+                  },
+                }),
+                h(A.Meter, {
+                  label: 'Projects',
+                  value: 12,
+                  max: 30,
+                  format: function (v) {
+                    return v + ' of 30'
+                  },
+                }),
+              ),
+            ),
+            h(
+              A.FramePanel,
+              { padding: 'sm' },
+              h(
+                'div',
+                { className: 'ax-row' },
+                h('span', null, 'Ship plan'),
+                h('span', { className: 'ax-muted' }, '$15.99/mo'),
+              ),
+            ),
+          ),
+          h(
+            A.Frame,
+            {
+              title: 'Email me about',
+              description: 'MyRoomie sends these to dafni@studio.example.',
+            },
+            h(
+              A.FramePanel,
+              { padding: 'sm' },
+              h(
+                'div',
+                { className: 'ax-stack' },
+                h(A.Switch, {
+                  label: 'New matches',
+                  description: 'When a match passes 80% compatibility.',
+                  defaultChecked: true,
+                }),
+                h(A.Switch, { label: 'Viewing requests', defaultChecked: true }),
+                h(A.Switch, { label: 'Price drops in saved areas' }),
+              ),
+            ),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

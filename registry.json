@@ -1426,6 +1426,22 @@
       "dir": "src/registry/components/surface"
     },
     {
+      "name": "frame",
+      "type": "registry:ui",
+      "title": "Frame",
+      "description": "A recessed tray holding one or more raised panels, with a header (title, description, actions) and a footer on the tray, its corners nested so the panels sit concentric.",
+      "categories": ["layout"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Layout",
+        "export": "Frame",
+        "tags": ["layout", "card", "panel"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/frame"
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to confirm",
