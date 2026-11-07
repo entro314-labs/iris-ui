@@ -2212,7 +2212,14 @@
       "description": "A chat thread with grouped messages, reactions, read receipts, typing, and a composer with attachments.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "ChatThread", "tags": ["data", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "ChatThread",
+        "tags": ["data", "new"],
+        "status": "updated",
+        "changes": "Replies with a quote that scrolls to the original and a reply preview in the composer, a New messages divider (unreadFrom), and long messages folded behind Show more (collapseAfter)."
+      },
       "dir": "src/registry/components/chat-thread"
     },
     {

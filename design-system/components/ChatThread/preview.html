@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=560 -->
+<!-- @dsCard group="Data display" height=680 -->
 <!doctype html>
 <html>
   <head>
@@ -18,7 +18,7 @@
       .ax-frame {
         width: 520px;
         max-width: 100%;
-        height: 500px;
+        height: 620px;
         overflow: hidden;
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
@@ -67,13 +67,20 @@
           authorId: 'noor',
           text: 'It does not. I can drop the line and keep the rest as written.',
           createdAt: NOW - 12 * min,
+          replyTo: 'm2',
         },
         {
           id: 'm5',
           authorId: 'me',
           text: 'Drop it, then send the draft back for approval.',
-          createdAt: NOW - 3 * min,
+          createdAt: NOW - 9 * min,
           status: 'delivered',
+        },
+        {
+          id: 'm6',
+          authorId: 'noor',
+          text: 'Done. The draft is back in the approval queue without the claim. I also left a comment on the second paragraph: the post and the announcement still give different launch dates, so one of them needs to change before it goes out. Can you confirm which one is right before the 14:00 update?',
+          createdAt: NOW - 2 * min,
         },
       ]
       function Demo() {
@@ -85,6 +92,8 @@
             currentUserId: 'me',
             defaultMessages: messages,
             readBy: { katerina: 'm3', noor: 'm5' },
+            unreadFrom: 'm6',
+            collapseAfter: 3,
             typing: ['katerina'],
             placeholder: 'Message the launch desk',
             label: 'Launch desk thread',

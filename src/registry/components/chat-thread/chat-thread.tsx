@@ -1,6 +1,15 @@
 'use client'
 
-import { ArrowDown, ArrowUp, FileText, Paperclip, RotateCw, SmilePlus, X } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  FileText,
+  Paperclip,
+  Reply,
+  RotateCw,
+  SmilePlus,
+  X,
+} from 'lucide-react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import type { Transition } from 'motion/react'
 import {
@@ -25,6 +34,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { ExpandableText } from '@/registry/components/expandable-text/expandable-text'
 
 export interface ChatParticipant {
   id: string
@@ -64,11 +74,21 @@ export interface ChatMessage {
   reactions?: ChatReaction[]
   /** Delivery state of the current user's own messages. */
   status?: ChatMessageStatus
+  /** The id of the message this one answers. It shows as a quote above the text. */
+  replyTo?: string
 }
 
 export interface ChatDraft {
   text: string
   files: File[]
+  /** The id of the message being answered, when the person chose Reply. */
+  replyTo?: string
+}
+
+/** The message a composer is answering, shown above the field. */
+export interface ChatReplyPreview {
+  author: string
+  text: string
 }
 
 /** Words the composer shows or announces. Each has an English default. */
@@ -81,6 +101,10 @@ export interface ChatComposerLabels {
   attachments?: string
   /** Accessible name of the button that takes a file back out. */
   removeFile?: (name: string) => string
+  /** The line above the field while answering a message. */
+  replyingTo?: (name: string) => string
+  /** Accessible name of the button that stops answering. */
+  cancelReply?: string
 }
 
 /**
@@ -116,6 +140,17 @@ export interface ChatThreadLabels extends ChatComposerLabels {
   reactWith?: (emoji: string) => string
   /** Accessible name of a reaction under a message. */
   reactionCount?: (emoji: string, count: number, includesYou: boolean) => string
+  /** Accessible name of the reply button beside a message. */
+  reply?: string
+  /** Accessible name of a quote, which scrolls to the message it quotes. */
+  quoted?: (name: string) => string
+  /** Shown for a quote whose message is not in the thread. */
+  quoteMissing?: string
+  /** The divider before the first unread message. */
+  unread?: string
+  /** Toggle labels of a long message folded by `collapseAfter`. */
+  showMore?: string
+  showLess?: string
 }
 
 const COMPOSER_LABELS: Required<ChatComposerLabels> = {
@@ -123,6 +158,8 @@ const COMPOSER_LABELS: Required<ChatComposerLabels> = {
   attach: 'Attach files',
   attachments: 'Attachments',
   removeFile: (name) => `Remove ${name}`,
+  replyingTo: (name) => `Replying to ${name}`,
+  cancelReply: 'Cancel reply',
 }
 
 const firstName = (name: string) => name.split(' ')[0]
@@ -149,6 +186,12 @@ const THREAD_LABELS: Omit<Required<ChatThreadLabels>, 'today' | 'yesterday'> = {
   reactWith: (emoji) => `React with ${emoji}`,
   reactionCount: (emoji, count, includesYou) =>
     `${emoji} ${count}${includesYou ? ', including you' : ''}`,
+  reply: 'Reply',
+  quoted: (name) => `Reply to ${name}, show message`,
+  quoteMissing: 'Message not loaded',
+  unread: 'New messages',
+  showMore: 'Show more',
+  showLess: 'Show less',
 }
 
 /** A key passed as undefined keeps its default too. */
@@ -201,6 +244,10 @@ export interface ChatThreadProps {
    * minutes.
    */
   groupWindow?: number
+  /** The id of the first unread message; a divider sits above it. */
+  unreadFrom?: string
+  /** Folds a message's text after this many lines behind Show more. Off when left out. */
+  collapseAfter?: number
   locale?: string
   /** Accessible name of the message log. */
   label?: string
@@ -211,6 +258,7 @@ export interface ChatThreadProps {
 
 type Row =
   | { type: 'day'; key: string; label: string }
+  | { type: 'unread'; key: string }
   | {
       type: 'message'
       key: string
@@ -431,6 +479,9 @@ export interface ChatComposerProps {
   allowAttachments?: boolean
   accept?: string
   disabled?: boolean
+  /** The message being answered; it shows above the field with a button to stop. */
+  replyTo?: ChatReplyPreview
+  onCancelReply?: () => void
   /** Words for localization. Leave out any key to keep its English default. */
   labels?: ChatComposerLabels
   className?: string
@@ -445,7 +496,17 @@ export interface ChatComposerHandle {
  * button that morphs when there is something to send.
  */
 export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(function ChatComposer(
-  { onSend, placeholder = 'Message', allowAttachments = true, accept, disabled, labels, className },
+  {
+    onSend,
+    placeholder = 'Message',
+    allowAttachments = true,
+    accept,
+    disabled,
+    replyTo,
+    onCancelReply,
+    labels,
+    className,
+  },
   ref,
 ) {
   const t = withDefaults(COMPOSER_LABELS, labels)
@@ -505,6 +566,9 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
       send()
+    } else if (event.key === 'Escape' && replyTo && onCancelReply) {
+      event.preventDefault()
+      onCancelReply()
     }
   }
   const onPaste = (event: ReactClipboardEvent<HTMLTextAreaElement>) => {
@@ -542,6 +606,48 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       }}
       onDrop={onDrop}
     >
+      <AnimatePresence initial={false}>
+        {replyTo && (
+          <motion.div
+            key="reply"
+            className="overflow-hidden"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={
+              reduced ? { duration: 0 } : { height: GROW, opacity: { duration: duration.fast } }
+            }
+          >
+            <div className="mb-2 ml-1 flex items-center gap-2.5 border-l-2 border-accent py-0.5 pl-2.5">
+              <Reply
+                size={15}
+                strokeWidth={1.75}
+                className="flex-none text-ink-2"
+                aria-hidden="true"
+              />
+              <span className="grid min-w-0 flex-1">
+                <span className="truncate text-(length:--text-xs) font-medium text-ink">
+                  {t.replyingTo(replyTo.author)}
+                </span>
+                <span className="truncate text-(length:--text-xs) text-ink-2">{replyTo.text}</span>
+              </span>
+              {onCancelReply && (
+                <button
+                  type="button"
+                  className="grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink"
+                  aria-label={t.cancelReply}
+                  onClick={() => {
+                    onCancelReply()
+                    areaRef.current?.focus()
+                  }}
+                >
+                  <X size={14} strokeWidth={2} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence initial={false}>
         {files.length > 0 && (
           <motion.div
@@ -728,6 +834,8 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
     allowAttachments = true,
     accept,
     groupWindow = 5 * 60_000,
+    unreadFrom,
+    collapseAfter,
     locale = 'en-US',
     label = 'Conversation',
     labels,
@@ -769,6 +877,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
         })
         lastDay = key
       }
+      if (message.id === unreadFrom) out.push({ type: 'unread', key: 'unread' })
       const joins = (other: ChatMessage | undefined) =>
         !!other &&
         other.authorId === message.authorId &&
@@ -781,12 +890,36 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
         index,
         author: people.get(message.authorId) ?? { id: message.authorId, name: t.unknownAuthor },
         mine: message.authorId === currentUserId,
-        first: !joins(messages[index - 1]),
+        // The unread divider starts a new group, so the first unread message shows its author.
+        first: !joins(messages[index - 1]) || message.id === unreadFrom,
         last: !joins(messages[index + 1]),
       })
     })
     return out
-  }, [currentUserId, groupWindow, hydrated, locale, messages, people, t])
+  }, [currentUserId, groupWindow, hydrated, locale, messages, people, t, unreadFrom])
+  const byId = useMemo(() => new Map(messages.map((message) => [message.id, message])), [messages])
+
+  /* Replies. Reply sets the message being answered; the next send carries its id. */
+  const [replying, setReplying] = useState<string | null>(null)
+  const replyingTo = replying ? byId.get(replying) : undefined
+  const preview = (message: ChatMessage) => ({
+    author: people.get(message.authorId)?.name ?? t.unknownAuthor,
+    text: message.text ?? message.attachments?.map((entry) => entry.name).join(', ') ?? '',
+  })
+  // A quote scrolls to the message it quotes and tints it for a moment.
+  const showMessage = (id: string) => {
+    const row = scrollRef.current?.querySelector<HTMLElement>(
+      `[data-message-id="${CSS.escape(id)}"]`,
+    )
+    if (!row) return
+    row.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })
+    row
+      .querySelector<HTMLElement>('[data-bubble]')
+      ?.animate(
+        [{ boxShadow: '0 0 0 3px var(--accent-tint)' }, { boxShadow: '0 0 0 3px transparent' }],
+        { duration: 1200, easing: 'ease-out' },
+      )
+  }
 
   const receipts = useMemo(() => {
     const map = new Map<string, ChatParticipant[]>()
@@ -917,8 +1050,10 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
   }
 
   const counter = useRef(0)
-  const send = (draft: ChatDraft) => {
+  const send = (composed: ChatDraft) => {
     stick.current = true
+    const draft = replying ? { ...composed, replyTo: replying } : composed
+    setReplying(null)
     const result = onSend?.(draft)
     if (controlled) return result
     const attachments: ChatAttachment[] = draft.files.map((file, index) => ({
@@ -937,6 +1072,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
         attachments,
         createdAt: new Date(),
         status: 'sent',
+        replyTo: draft.replyTo,
       },
     ])
   }
@@ -992,7 +1128,19 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                           <span suppressHydrationWarning>{row.label || '\u00A0'}</span>
                         </li>
                       )
+                    if (row.type === 'unread')
+                      return (
+                        <li
+                          key={row.key}
+                          className="flex items-center gap-3 px-1 pt-5 pb-1 text-(length:--text-xs) font-medium text-accent-ink after:h-px after:flex-1 after:bg-accent after:content-[''] first:pt-1"
+                          data-day=""
+                          data-unread=""
+                        >
+                          {t.unread}
+                        </li>
+                      )
                     const { message, author, mine, first, last, index } = row
+                    const quoted = message.replyTo ? byId.get(message.replyTo) : undefined
                     const date = toDate(message.createdAt)
                     const seenBy = receipts.get(message.id) ?? []
                     const showStatus = index === lastMine && mine
@@ -1016,6 +1164,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                         key={row.key}
                         className={cn(rowClass, first ? 'mt-3.5' : 'mt-0.5', mine && 'justify-end')}
                         data-chat-row=""
+                        data-message-id={message.id}
                         data-mine={mine || undefined}
                         data-first={first || undefined}
                         data-last={last || undefined}
@@ -1058,6 +1207,32 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                 mine ? 'items-end' : 'items-start',
                               )}
                             >
+                              {message.replyTo && (
+                                <button
+                                  type="button"
+                                  disabled={!quoted}
+                                  aria-label={
+                                    quoted ? t.quoted(preview(quoted).author) : t.quoteMissing
+                                  }
+                                  onClick={() => message.replyTo && showMessage(message.replyTo)}
+                                  className={cn(
+                                    'grid max-w-full min-w-0 cursor-pointer gap-px rounded-chip border-0 border-l-2 border-line-strong bg-transparent py-0.5 pr-2 pl-2.5 text-left text-(length:--text-xs) transition-[background-color] duration-fast ease-standard enabled:hover:bg-hover disabled:cursor-default',
+                                  )}
+                                >
+                                  {quoted ? (
+                                    <>
+                                      <span className="truncate font-medium text-ink-2">
+                                        {preview(quoted).author}
+                                      </span>
+                                      <span className="line-clamp-2 text-ink-2">
+                                        {preview(quoted).text}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <span className="text-ink-3">{t.quoteMissing}</span>
+                                  )}
+                                </button>
+                              )}
                               {images.length > 0 && (
                                 <div
                                   className={cn(
@@ -1132,7 +1307,11 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                     bubbleClass(mine, first, last),
                                     'pt-2 pr-[13px] pb-[9px] pl-[13px]',
                                     message.status === 'failed' && 'opacity-60',
+                                    // A folded message's toggle takes the bubble's own text colour.
+                                    collapseAfter &&
+                                      '[&_button[aria-expanded]]:text-current [&_button[aria-expanded]]:hover:opacity-80',
                                   )}
+                                  data-bubble=""
                                   title={
                                     hydrated
                                       ? date.toLocaleString(locale, {
@@ -1142,10 +1321,38 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                       : undefined
                                   }
                                 >
-                                  {message.text}
+                                  {collapseAfter ? (
+                                    <ExpandableText
+                                      className="gap-1 text-current"
+                                      lines={collapseAfter}
+                                      moreLabel={t.showMore}
+                                      lessLabel={t.showLess}
+                                    >
+                                      {message.text}
+                                    </ExpandableText>
+                                  ) : (
+                                    message.text
+                                  )}
                                 </div>
                               )}
                             </div>
+                            {composer && (
+                              <button
+                                type="button"
+                                className={cn(
+                                  'grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-3 opacity-0 transition-[opacity,background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:bg-hover hover:text-ink [@media(hover:none)]:[[data-chat-row]:not(:focus-within)_&]:opacity-70',
+                                  replying === message.id && 'bg-hover text-ink opacity-100',
+                                )}
+                                aria-label={t.reply}
+                                aria-pressed={replying === message.id}
+                                onClick={() => {
+                                  setReplying(message.id)
+                                  composerRef.current?.focus()
+                                }}
+                              >
+                                <Reply size={16} strokeWidth={1.75} aria-hidden="true" />
+                              </button>
+                            )}
                             <ReactionPicker
                               open={picker === message.id}
                               mine={mine}
@@ -1386,6 +1593,8 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
           placeholder={placeholder}
           allowAttachments={allowAttachments}
           accept={accept}
+          replyTo={replyingTo ? preview(replyingTo) : undefined}
+          onCancelReply={() => setReplying(null)}
           labels={t}
         />
       )}
