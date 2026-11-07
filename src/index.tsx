@@ -23,6 +23,7 @@ export { Input } from "./registry/components/input/input";
 export { InputGroup, InputGroupInput, InputGroupTextarea, InputGroupAddon, InputGroupButton } from "./registry/components/input-group/input-group";
 export { Textarea } from "./registry/components/textarea/textarea";
 export { Select } from "./registry/components/select/select";
+export { Cascader } from "./registry/components/cascader/cascader";
 export { Combobox } from "./registry/components/combobox/combobox";
 export { Checkbox } from "./registry/components/checkbox/checkbox";
 export { CheckboxGroup } from "./registry/components/checkbox-group/checkbox-group";

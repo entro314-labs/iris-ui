@@ -214,7 +214,7 @@
       "title": "Menubar",
       "description": "A row of menus as at the top of an editor: arrow keys move between names, an open menu hands over to its neighbour on hover or ← →, and menus hold actions with key hints, checkboxes, radio groups and submenus.",
       "categories": ["actions"],
-      "registryDependencies": ["foundation", "dropdown-menu"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Actions",
@@ -415,6 +415,22 @@
         "changes": "Options take a group: runs of the same group sit under a heading."
       },
       "dir": "src/registry/components/select"
+    },
+    {
+      "name": "cascader",
+      "type": "registry:ui",
+      "title": "Cascader",
+      "description": "A select for a choice inside a hierarchy: the panel shows one column per level, pointing or → opens the next, and only a leaf can be chosen; the trigger shows the whole path.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "Cascader",
+        "tags": ["select", "hierarchy", "tree"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/cascader"
     },
     {
       "name": "combobox",

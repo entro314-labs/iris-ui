@@ -1,0 +1,106 @@
+<!-- @dsCard group="Inputs" height=320 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cascader — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 280px);
+        gap: 28px 32px;
+        align-items: start;
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      // MyRoomie listing areas: city, then neighbourhood.
+      var areas = [
+        {
+          value: 'gr',
+          label: 'Greece',
+          children: [
+            {
+              value: 'athens',
+              label: 'Athens',
+              children: [
+                { value: 'exarchia', label: 'Exarchia' },
+                { value: 'koukaki', label: 'Koukaki' },
+                { value: 'kypseli', label: 'Kypseli' },
+                { value: 'pangrati', label: 'Pangrati' },
+              ],
+            },
+            {
+              value: 'thessaloniki',
+              label: 'Thessaloniki',
+              children: [{ value: 'university', label: 'Near Aristotle University' }],
+            },
+            { value: 'patras', label: 'Patras', disabled: true },
+          ],
+        },
+        {
+          value: 'pt',
+          label: 'Portugal',
+          children: [
+            { value: 'lisbon', label: 'Lisbon', children: [{ value: 'centre', label: 'Centre' }] },
+          ],
+        },
+      ]
+
+      function Demo() {
+        var s = useState(['gr', 'athens', 'pangrati']),
+          area = s[0],
+          setArea = s[1]
+        return h(
+          'div',
+          { className: 'ax-grid' },
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Placeholder, description'),
+            h(A.Cascader, {
+              label: 'Move to',
+              options: areas,
+              placeholder: 'Choose a neighbourhood',
+              description: 'Only verified listings are shown here.',
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Open, a leaf chosen'),
+            h(A.Cascader, {
+              label: 'Listing area',
+              options: areas,
+              value: area,
+              onValueChange: setArea,
+              defaultOpen: true,
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
