@@ -19,13 +19,13 @@ h(Progress, { label: 'Notes imported', value: 3, max: 9 })
 
 ## Props
 
-| Prop         | Type      | Default | Description                                            |
-| ------------ | --------- | ------- | ------------------------------------------------------ |
-| `value`      | `number`  | `0`     | Current amount, clamped to `0…max`.                    |
-| `max`        | `number`  | `100`   | Total amount.                                          |
-| `label`      | `string`  | —       | Visible label above the bar; also the accessible name. |
-| `showValue`  | `boolean` | `false` | Shows the rounded percentage beside the label.         |
-| …`div` props |           |         | `className`, `id`, `style`, etc.                       |
+| Prop         | Type             | Default | Description                                                                                                                          |
+| ------------ | ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `value`      | `number \| null` | `0`     | Current value. `null` when the share is unknown: a segment sweeps the track, `aria-valuenow` is left out and the bar is `aria-busy`. |
+| `max`        | `number`         | `100`   | Total amount.                                                                                                                        |
+| `label`      | `string`         | —       | Visible label above the bar; also the accessible name.                                                                               |
+| `showValue`  | `boolean`        | `false` | Shows the rounded percentage beside the label.                                                                                       |
+| …`div` props |                  |         | `className`, `id`, `style`, etc.                                                                                                     |
 
 ## Notes
 

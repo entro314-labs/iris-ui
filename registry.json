@@ -874,7 +874,14 @@
       "description": "Show how much of a known task is complete.",
       "categories": ["feedback"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Feedback", "export": "Progress", "tags": ["status", "loading"] },
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "Progress",
+        "tags": ["status", "loading"],
+        "status": "updated",
+        "changes": "value={null} shows an indeterminate sweep for work whose share is not known yet."
+      },
       "dir": "src/registry/components/progress"
     },
     {

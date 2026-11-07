@@ -1565,3 +1565,18 @@
 @theme {
   --animate-circular-text-spin: circular-text-spin var(--ct-duration, 16s) linear infinite;
 }
+
+/* ── progress ── */
+/* An indeterminate Progress: a segment enters from the left edge and leaves past the right, easing in and out. Reduced
+ * motion uses spinner-breathe instead. */
+@keyframes progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@theme {
+  --animate-progress-sweep: progress-sweep 1.4s var(--ease-in-out-strong) infinite;
+}

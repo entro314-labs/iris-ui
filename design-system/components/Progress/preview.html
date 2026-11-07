@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=240 -->
+<!-- @dsCard group="Feedback" height=310 -->
 <!doctype html>
 <html>
   <head>
@@ -64,6 +64,12 @@
             null,
             h('div', { className: 'ax-label' }, 'Bare bar'),
             h(A.Progress, { value: 30 }),
+          ),
+          h(
+            'div',
+            null,
+            h('div', { className: 'ax-label' }, 'value={null} · share not known yet'),
+            h(A.Progress, { label: 'Restoring capy-eu-2 from 09:41', value: null }),
           ),
         )
       }

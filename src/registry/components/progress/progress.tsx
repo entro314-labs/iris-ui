@@ -17,7 +17,8 @@ import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
 export interface ProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
-  value?: number
+  /** How much is done; `null` when the share is not known yet, which shows a sweeping segment. */
+  value?: number | null
   max?: number
   label?: string
   showValue?: boolean
@@ -65,7 +66,8 @@ export function Progress({
 }: ProgressProps) {
   const reduce = useReducedMotion()
   const safeMax = max > 0 ? max : 100
-  const safeValue = Math.min(Math.max(value, 0), safeMax)
+  const indeterminate = value === null
+  const safeValue = Math.min(Math.max(value ?? 0, 0), safeMax)
   const percentage = Math.round((safeValue / safeMax) * 100)
   const complete = percentage >= 100
   // One spring drives both the fill and the counted label, so the number always matches the bar.
@@ -96,8 +98,10 @@ export function Progress({
       aria-label={label ?? 'Progress'}
       aria-valuemin={0}
       aria-valuemax={safeMax}
-      aria-valuenow={safeValue}
-      aria-valuetext={`${percentage}%`}
+      // Unknown progress leaves the value out, which is how assistive tech recognises an indeterminate bar.
+      aria-valuenow={indeterminate ? undefined : safeValue}
+      aria-valuetext={indeterminate ? undefined : `${percentage}%`}
+      aria-busy={indeterminate || undefined}
     >
       {label || showValue ? (
         <div className="mb-2 flex justify-between gap-3 leading-body">
@@ -119,7 +123,7 @@ export function Progress({
           ) : (
             <span />
           )}
-          {showValue ? (
+          {showValue && !indeterminate ? (
             <span className="inline-flex flex-none items-center gap-1 text-ink-3 tabular-nums">
               {/* A hidden "100%" row in the count reserves the widest value, so the check never shifts as the number gains a digit. */}
               {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
@@ -145,13 +149,18 @@ export function Progress({
         </div>
       ) : null}
       <div className="h-[7px] overflow-hidden rounded-[99px] border border-line bg-hover">
-        <motion.span
-          className={cn(
-            'block size-full rounded-[inherit] transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
-            complete ? 'bg-green delay-200' : 'bg-accent',
-          )}
-          style={{ x }}
-        />
+        {indeterminate ? (
+          // A third-width segment sweeps across; reduced motion holds it still and breathes it instead.
+          <span className="block h-full w-2/5 animate-progress-sweep rounded-[inherit] bg-accent motion-reduce:w-full motion-reduce:animate-spinner-breathe motion-reduce:opacity-60" />
+        ) : (
+          <motion.span
+            className={cn(
+              'block size-full rounded-[inherit] transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
+              complete ? 'bg-green delay-200' : 'bg-accent',
+            )}
+            style={{ x }}
+          />
+        )}
       </div>
     </div>
   )
