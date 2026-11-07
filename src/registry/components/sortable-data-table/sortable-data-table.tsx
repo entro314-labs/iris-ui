@@ -56,19 +56,22 @@ export interface SortableDataTableProps<T extends Record<string, unknown>> {
 const MIN_COLUMN = 6
 
 /**
- * The handle on a column's right edge. It reports changes as a share of the table's width, so the
- * columns keep their proportions when the table itself resizes.
+ * The handle on a column's right edge: drag it, or focus it and press ← →. It reports each change
+ * in pixels, 16px per key press. Shared with DataGrid.
  */
-function ColumnResizer({
+export function ColumnResizer({
   label,
   value,
-  tableRef,
+  min,
+  max,
   onResize,
 }: {
   label: string
+  /** The column's current size, in whatever unit `min` and `max` use, for assistive tech. */
   value: number
-  tableRef: RefObject<HTMLTableElement | null>
-  onResize: (delta: number) => void
+  min: number
+  max: number
+  onResize: (deltaPx: number) => void
 }) {
   const last = useRef<number | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -78,8 +81,8 @@ function ColumnResizer({
       aria-orientation="vertical"
       aria-label={`Resize ${label}`}
       aria-valuenow={Math.round(value)}
-      aria-valuemin={MIN_COLUMN}
-      aria-valuemax={100 - MIN_COLUMN}
+      aria-valuemin={min}
+      aria-valuemax={max}
       tabIndex={0}
       data-dragging={dragging || undefined}
       className="group/resize absolute inset-y-0 -right-1.5 z-2 flex w-3 cursor-col-resize touch-none justify-center outline-offset-[-2px] max-[620px]:hidden"
@@ -92,9 +95,8 @@ function ColumnResizer({
         setDragging(true)
       }}
       onPointerMove={(event) => {
-        const total = tableRef.current?.getBoundingClientRect().width
-        if (last.current === null || !total) return
-        onResize(((event.clientX - last.current) / total) * 100)
+        if (last.current === null) return
+        onResize(event.clientX - last.current)
         last.current = event.clientX
       }}
       onPointerUp={() => {
@@ -110,7 +112,7 @@ function ColumnResizer({
         event.preventDefault()
         // The table moves focus between header controls with the arrows; here they resize instead.
         event.stopPropagation()
-        onResize(event.key === 'ArrowRight' ? 2 : -2)
+        onResize(event.key === 'ArrowRight' ? 16 : -16)
       }}
     >
       <span
@@ -823,8 +825,12 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                       <ColumnResizer
                         label={column.label}
                         value={widths[column.key] ?? 0}
-                        tableRef={tableRef}
-                        onResize={(delta) => resize(index, delta)}
+                        min={MIN_COLUMN}
+                        max={100 - MIN_COLUMN}
+                        onResize={(px) => {
+                          const total = tableRef.current?.getBoundingClientRect().width
+                          if (total) resize(index, (px / total) * 100)
+                        }}
                       />
                     ) : null}
                   </th>
