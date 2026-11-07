@@ -110,6 +110,7 @@
 - `NavigationMenu`: top level destinations with springy panels of links, a gliding current indicator and a hover pill, usable in any header.
 - `ListingCard`: a rental listing with a photo strip, rent, area, rooms, move-in date, a match badge and save and compare toggles.
 - `AvailabilityCalendar`: nights that are available, booked or pending with their prices, for choosing a stay that never crosses a taken night.
+- `SourceCitations`: numbered citations in streamed answers, with a source card on hover and links between the text and the source list.
 
 ### Changed
 

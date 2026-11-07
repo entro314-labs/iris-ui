@@ -279,3 +279,4 @@ export { default as ThinkingState } from "./registry/components/thinking-state/t
 export { default as ToolChips } from "./registry/components/tool-chips/tool-chips";
 export { summarizeTrace } from "./registry/components/agent-trace/agent-trace";
 export { AgentTrace } from "./registry/components/agent-trace/agent-trace";
+export { SourceCitations } from "./registry/components/source-citations/source-citations";

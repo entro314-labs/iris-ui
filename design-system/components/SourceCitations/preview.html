@@ -1,0 +1,106 @@
+<!-- @dsCard group="AI interface" height=440 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SourceCitations — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        max-width: 640px;
+        display: grid;
+        gap: 14px;
+      }
+      .ax-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .ax-kicker {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect
+
+      // An ErmisAI draft on the desk. The outlets are fictional; the headline is the product's own.
+      var answer =
+        'Greek 10-year bond yields touched an 18-month low on Tuesday, as traders priced in a larger primary surplus ahead of the finance ministry announcement [1]. ' +
+        'Two desks read the move differently: one ties it to the surplus [1], the other to lower eurozone rates expectations [2].\n\n' +
+        'Spreads against German debt narrowed for a third session [3]. Analysts quoted by both papers expect the announcement on Thursday [2][3].'
+      var sources = [
+        {
+          outlet: 'Agora Business Review',
+          title: 'Bond yields slide as surplus estimate climbs',
+          date: '20 Oct 2026',
+          excerpt:
+            'Traders pointed to the primary surplus estimate as the main driver of the move.',
+        },
+        {
+          outlet: 'Il Mercato Quotidiano',
+          title: 'Southern spreads tighten on rate expectations',
+          date: '21 Oct 2026',
+          excerpt:
+            'The narrowing reflects expectations for eurozone rates more than national budgets.',
+        },
+        {
+          outlet: 'Nordic Ledger',
+          title: 'Third session of narrower spreads for Greek debt',
+          date: '21 Oct 2026',
+        },
+      ]
+
+      function Demo() {
+        var s = useState(answer.length),
+          shown = s[0],
+          setShown = s[1]
+        useEffect(
+          function () {
+            if (shown >= answer.length) return
+            var t = setTimeout(function () {
+              setShown(Math.min(answer.length, shown + 6))
+            }, 16)
+            return function () {
+              clearTimeout(t)
+            }
+          },
+          [shown],
+        )
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-head' },
+            h('span', { className: 'ax-kicker' }, 'ErmisAI · Athens · Draft, 74/100 Developing'),
+            h(
+              A.Button,
+              {
+                variant: 'ghost',
+                size: 'sm',
+                onClick: function () {
+                  setShown(0)
+                },
+              },
+              'Stream again',
+            ),
+          ),
+          h(A.SourceCitations, { text: answer.slice(0, shown), sources: sources }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

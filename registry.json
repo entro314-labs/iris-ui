@@ -3119,6 +3119,22 @@
         "status": "new"
       },
       "dir": "src/registry/components/agent-trace"
+    },
+    {
+      "name": "source-citations",
+      "type": "registry:ui",
+      "title": "Source citations",
+      "description": "An answer with numbered citations that show their source on hover and jump to it in the list below, each source linking back to where it is cited; citations appear as the text streams in.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "SourceCitations",
+        "tags": ["ai", "citations", "sources"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/source-citations"
     }
   ]
 }
