@@ -84,6 +84,7 @@
 - `TextSwap`: a few short phrases that take turns in one place, dropping in through a short blur on a timer, holding while pointed at or focused, and crossfading under reduced motion.
 - `CircularText`: text set around a circle that turns slowly, sized from its own length in CSS, with a slot for a mark in the middle; it holds still under reduced motion and screen readers get the text once.
 - `InputGroup`, with `InputGroupAddon`, `InputGroupInput`, `InputGroupTextarea` and `InputGroupButton`: a text field or growing textarea with addons beside it or in a row above or below, in one frame that answers focus, error and disabled, with a label, description and error. A press on an addon's text focuses the field.
+- `Meter`: a reading on a known scale with its label and formatted value, as `role="meter"`. With `low`, `high` and `optimum` the bar turns green, orange or red by region as a native meter does, and it moves on a spring as the value changes.
 
 ### Changed
 

@@ -819,6 +819,22 @@
       "dir": "src/registry/components/progress"
     },
     {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "A reading on a known scale with its label and formatted value, coloured green, orange or red by the low, high and optimum regions the way a native meter is.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "Meter",
+        "tags": ["meter", "gauge", "usage"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/meter"
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",

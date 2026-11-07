@@ -1,0 +1,78 @@
+<!-- @dsCard group="Feedback" height=150 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Meter — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px 36px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      function gib(value) {
+        return value.toFixed(1) + ' of 10 GiB'
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(A.Meter, {
+            label: 'notdocs storage',
+            value: 3.1,
+            max: 10,
+            low: 6,
+            high: 8.5,
+            optimum: 0,
+            format: gib,
+          }),
+          h(A.Meter, {
+            label: 'CapyDB pooler connections',
+            value: 82,
+            low: 60,
+            high: 80,
+            optimum: 0,
+          }),
+          h(A.Meter, {
+            label: 'Profile completeness',
+            value: 64,
+            low: 40,
+            high: 80,
+            optimum: 100,
+          }),
+          h(A.Meter, {
+            label: 'Match compatibility',
+            value: 84,
+            format: function (v) {
+              return v + ' %'
+            },
+          }),
+          h(A.Meter, {
+            label: 'Disk on node 3',
+            value: 97,
+            low: 60,
+            high: 85,
+            optimum: 0,
+            size: 'sm',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
