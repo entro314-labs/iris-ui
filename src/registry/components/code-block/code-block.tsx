@@ -68,6 +68,10 @@ type TokenKind =
 const keywordPattern =
   /^(?:abstract|as|async|await|break|case|catch|class|const|continue|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|of|private|protected|public|readonly|return|set|static|switch|throw|try|type|typeof|var|void|while|with|yield|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE)$/
 const literalPattern = /^(?:true|false|null|undefined|NaN|Infinity)$/
+/** SQL keywords, matched in any case when the language is `sql`. */
+const sqlKeywordPattern =
+  /^(?:select|from|where|insert|into|values|update|set|delete|join|left|right|inner|outer|full|on|group|by|order|having|limit|offset|as|and|or|not|in|is|null|like|ilike|between|distinct|union|all|case|when|then|else|end|with|create|table|index|drop|alter|add|primary|key|references|asc|desc|returning|exists|interval|true|false)$/i
+const sqlCommentPattern = /--[^\n]*/
 const typePattern =
   /^(?:Array|Boolean|Date|Error|Map|Number|Promise|Record|Set|String|ReactNode|HTMLElement|HTMLButtonElement|Event|unknown|never|void|any|boolean|number|string|object)$/
 const tokenPattern =
@@ -101,6 +105,10 @@ function tokenKind(
   index: number,
   language: string,
 ): TokenKind | undefined {
+  if (language === 'sql') {
+    if (value.startsWith('--')) return 'comment'
+    if (sqlKeywordPattern.test(value)) return 'keyword'
+  }
   if (value.startsWith('//') || value.startsWith('/*') || value.startsWith('<!--')) return 'comment'
   if (value.startsWith('"') || value.startsWith("'") || value.startsWith('`')) {
     return language === 'json' && /^\s*:/.test(source.slice(index + value.length))
@@ -137,7 +145,12 @@ interface Token {
 function tokenize(code: string, language: string): Token[] {
   const tokens: Token[] = []
   let cursor = 0
-  for (const match of code.matchAll(tokenPattern)) {
+  // SQL line comments start with `--`, which the shared pattern would read as two operators.
+  const pattern =
+    language === 'sql'
+      ? new RegExp(`${sqlCommentPattern.source}|${tokenPattern.source}`, 'g')
+      : tokenPattern
+  for (const match of code.matchAll(pattern)) {
     const value = match[0]
     const index = match.index ?? 0
     if (cursor < index) tokens.push({ text: code.slice(cursor, index) })
@@ -160,7 +173,8 @@ function renderTokens(tokens: Token[]): ReactNode[] {
   )
 }
 
-function highlight(code: string, language: string): ReactNode[] {
+/** Source as coloured runs for `language`. Shared with QueryConsole, so both colour code alike. */
+export function highlightCode(code: string, language: string): ReactNode[] {
   return renderTokens(tokenize(code, language))
 }
 
@@ -289,10 +303,10 @@ function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
               {row.pieces.map((piece, at) =>
                 piece.change ? (
                   <span key={at} className={diffPieceClass(piece.change)}>
-                    {highlight(piece.text, language)}
+                    {highlightCode(piece.text, language)}
                   </span>
                 ) : (
-                  <Fragment key={at}>{highlight(piece.text, language)}</Fragment>
+                  <Fragment key={at}>{highlightCode(piece.text, language)}</Fragment>
                 ),
               )}
             </span>
@@ -563,7 +577,7 @@ export function CodeBlock({
                   marked={marked}
                 />
               ) : (
-                highlight(source, displayLanguage)
+                highlightCode(source, displayLanguage)
               )}
             </motion.code>
           </AnimatePresence>
