@@ -1,4 +1,4 @@
-Iris UI is a quiet, precise interface system for AI-native products: cool neutrals, hairlines and smooth shadows, with motion-first components and page blocks on one token set. One blue accent, one ink, tight radii, Inter for the interface and Geist for display.
+Iris UI is a quiet, precise interface system for AI-native products: cool neutrals, hairlines and smooth shadows, with motion-first components and page blocks on one token set. One blue accent, one ink, soft radii (16px cards, pill buttons), Inter for the interface and Geist for display.
 
 ## Principles
 
@@ -22,19 +22,21 @@ Iris UI is a quiet, precise interface system for AI-native products: cool neutra
 - **Text**: `ink` for primary text and icons; `ink-2` for secondary text (≥5.2:1 on every ground); `ink-3` only for placeholders, disabled labels and decoration — it is 2.7:1 and never the only carrier of meaning.
 - **Interaction**: hover rows and quiet buttons with `hover`; pressed and ghost fills with `hover-2`; filled fields and pill buttons on `field`.
 - **Accent**: `accent` for focus outlines, selection, progress, the primary button and every chosen control (switch, checkbox, radio, slider fill); `accent-ink` for accent-coloured text and links; `accent-tint` for selected rows and chips. Text on an accent fill uses `on-accent`.
-- **Status**: `green`/`green-tint` success, `orange`/`orange-tint` warning, `red`/`red-tint` danger. On tints, set the label in `ink` or 13px-medium status colour.
-- **Tooltips and chart overlays** follow the theme, light in light and dark in dark: `tooltip-bg` with `tooltip-fg` and `tooltip-muted`.
+- **Status**: `green`/`green-tint` success, `orange`/`orange-tint` warning, `red`/`red-tint` danger. On tints, set the label in `ink` or 13px-medium status colour. On a solid `green` or `red` fill, text is `on-status`; on solid `orange`, `ink`.
+- **Tooltips, value bubbles and chart overlays** follow the theme, light in light and dark in dark: `tooltip-bg` with `tooltip-fg`, `tooltip-muted` and a `tooltip-border` edge.
+- **Scrims**: `scrim` dims the page behind dialogs, drawers and sheets; `scrim-soft` is the lighter dim inside a frame or under a mobile menu.
+- **Code**: highlighted source uses `syntax-string`, `syntax-number`, `syntax-keyword`, `syntax-type`, `syntax-function` and `syntax-property`; comments `ink-3`, punctuation `ink-2`.
 - **Charts** use `series-1` (blue, in step with the accent) through `series-4`, in that order; never pick chart colours by hand.
 - **Primary actions** are `accent` filled with `on-accent` text. Use one primary button per view.
 - **Theme**: set `data-theme="dark"` on `<html>`; every token has a tuned dark value — never invert or hard-code colours.
 
-In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surface`, `text-ink-2`, `border-line`, `bg-accent-tint`, `fill-series-1`, `rounded-control`, `shadow-card`, `h-control-md`, `duration-fast`, `ease-standard`. Tailwind's own colour palette is switched off, so only token colours exist.
+In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surface`, `text-ink-2`, `border-line`, `bg-accent-tint`, `fill-series-1`, `text-label`, `rounded-control`, `shadow-card`, `h-control-md`, `duration-fast`, `ease-standard`. Tailwind's own colour palette, radii and shadows are switched off, so only token values exist. `pnpm lint` runs the token audit (`scripts/audit/tokens.mjs`), which fails on a hand-written colour, font size, radius, line height, letter spacing, font stack, duration or easing; a real exception carries a `tokens-allow: <reason>` comment.
 
 ## Type
 
-- **Inter** (`--font-body`) for all interface text, with `font-feature-settings: "cv11", "ss01"` and -0.01em tracking. Body copy is `body` (14px/1.5). Controls, tabs and menu items use `label` (13px/500); compact rows `label-sm` (12.5px); metadata `small` (12px); counts and pills `caption` (11.5px).
+- **Inter** (`--font-body`) for all interface text, with `font-feature-settings: "cv11", "ss01"` and -0.01em tracking. Body copy is `body` (14px/1.5, `text-sm`). Controls, tabs and menu items use `label` (13px/500, `text-label`); compact rows `label-sm` (12.5px, `text-label-sm`); metadata `small` (12px, `text-xs`); counts and pills `caption` (11.5px, `text-caption`); tiny tags `micro` (10.5px, `text-micro`). The interface utilities set the size only; pair them with `leading-body`, `leading-none` or another `leading-*`.
 - **Geist** (`--font-display`) for headings on marketing and landing surfaces only: `display-hero` (72px) once per page, `display-1` (52px) page heroes, `display-2` (36px) section headings, `display-3`/`display-4` for blocks. Always weight 500, leading 1.1, tracking -0.03em.
-- App screens use Inter headings: `title` (21px/600, -0.02em) for page titles, `heading` (17px/600) for card and dialog titles. Don't put Geist inside dense product UI.
+- App screens use Inter headings: `title` (21px/600, -0.02em, `text-title`) for page titles, `heading` (17px/600, `text-heading`) for card and dialog titles. Don't put Geist inside dense product UI.
 - **JetBrains Mono** (`--font-code`) for code, file paths, tool calls and ID-like values: `code` (12.5px/20px), `code-sm` (12px/18px). Section numbers in galleries are 11px mono in `ink-3`.
 - Headings balance (`text-wrap: balance`), paragraphs `pretty`. Use tabular numerals for counters, prices and tables.
 
@@ -47,7 +49,7 @@ In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surf
 
 ## Shape and elevation
 
-- Radii: `radius-chip` 6px (chips, tags, kbd), `radius-control` 8px (inputs, selects, list rows), `radius-card` 16px (cards, tables, the card inside a tray), `radius-window` 20px (trays, prompt bar, demo frames), `radius-panel` 22px (menus and popovers, whose rows take the panel radius minus the menu padding), `radius-surface` 24px (dialogs, sheets). **Everything pressable is a pill** — `radius-button` (`rounded-button`): buttons, calls to action, tabs, segmented controls, toggle and filter chips, pagination and icon buttons (icon-only buttons are circles). One exception: a button drawn as a keyboard key (an `Esc` cap beside a `⌘ K` hint) keeps the key shape, `radius-chip`. Nest radii: an inner element is one step smaller than its container; pills inside pills stay pills.
+- Radii: `radius-mark` 2px (chart bars and cells, carets, ticks), `radius-chip` 6px (chips, tags, kbd, checkboxes), `radius-control` 8px (inputs, selects, list rows), `radius-card` 16px (cards, tables, the card inside a tray), `radius-window` 20px (trays, prompt bar, demo frames), `radius-panel` 22px (menus and popovers, whose rows take the panel radius minus the menu padding), `radius-surface` 24px (dialogs, sheets). **Everything pressable is a pill** — `radius-button` (`rounded-button`): buttons, calls to action, tabs, segmented controls, toggle and filter chips, pagination and icon buttons (icon-only buttons are circles). One exception: a button drawn as a keyboard key (an `Esc` cap beside a `⌘ K` hint) keeps the key shape, `radius-chip`. Nest radii: an inner element is one step smaller than its container; pills inside pills stay pills.
 - Shadows are smooth multi-layer stacks: `shadow-btn` secondary buttons, `shadow-card` resting cards, `shadow-raised` hovered or raised panels, `shadow-overlay` menus, popovers and dialogs, `shadow-hairline` a flat 1px ring, `shadow-inset-field` pressed-in fields. Layers that draw their own border use the ring-free `shadow-floating` (menus, popovers, sheets) and `shadow-resting` (button hover).
 - In dark, elevation rings become faint white edges (already in the dark values); don't add borders to compensate.
 
@@ -60,6 +62,7 @@ In code, every token is a Tailwind utility from `src/styles/theme.css`: `bg-surf
 ## Motion and states
 
 - Easing: `--ease-out-strong` and `--ease-standard` for most transitions; `--ease-enter` for things arriving; `--ease-spring` for transforms with `--duration-spring`. Durations: `--duration-instant` 120ms, `--duration-fast` 160ms (hover, colour), `--duration-standard` 240ms (layout), `--duration-considered` 480ms (page-level reveals).
+- In components, Motion transitions read the same values from `motionTokens` (`src/lib/motion-tokens.ts`): durations, easings, and the `snappy`, `smooth`, `morph`, `responsive` and `gentle` springs.
 - Press feedback: buttons press in with Motion's `whileTap` (0.96–0.985 by width); triggers of menus and popovers answer with colour only. Hover changes fill, never position.
 - Disabled: filled buttons drop to 52% opacity; outlined controls keep their shape and fade only the label to `ink-3`.
 - Loading states keep the control's width; text swaps morph rather than jump.

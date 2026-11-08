@@ -20,8 +20,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-10-22T18:00:00Z",
+    "at": "2026-11-08T12:00:00Z",
     "via": "iris-ui repository",
-    "note": "One design system: components restyled with Tailwind on the Iris UI tokens, duplicates merged, demo content from our products."
+    "note": "Alignment pass: every component, block, preview and site page on the token scale (new interface text sizes, mark radius, scrims, on-status, syntax colours), theme-following value bubbles, and system components reused in place of hand-built copies. A token audit runs in lint."
   }
 }
