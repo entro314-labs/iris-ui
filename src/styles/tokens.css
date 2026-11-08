@@ -90,6 +90,7 @@
   --orange: oklch(0.746 0.156 55.642);
   --orange-tint: oklch(0.746 0.156 55.642 / 0.14);
   --red: oklch(0.666 0.18 21.433);
+  --on-status: var(--page);
   --red-tint: oklch(0.666 0.18 21.433 / 0.14);
   --tooltip-bg: var(--surface);
   --tooltip-fg: var(--ink);
