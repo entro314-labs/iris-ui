@@ -22,14 +22,12 @@ export function ItemTile({
       className="group/tile relative flex min-w-0 flex-col gap-1 rounded-card bg-surface px-4 pt-3.5 pb-4 text-inherit no-underline shadow-card transition-[box-shadow,translate] duration-fast ease-standard hover:-translate-y-px hover:shadow-raised focus-visible:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <span className="flex min-w-0 items-center gap-2 pr-5">
-        <b className="min-w-0 truncate text-[13px] leading-[1.4] font-semibold text-ink">
+        <b className="min-w-0 truncate text-label leading-body font-semibold text-ink">
           {item.meta.export ?? item.title}
         </b>
         <StatusBadge status={item.meta.status} />
       </span>
-      <span className="line-clamp-2 text-[12.5px] leading-[1.45] text-pretty text-ink-2">
-        {text}
-      </span>
+      <span className="line-clamp-2 text-label-sm leading-body text-pretty text-ink-2">{text}</span>
       <ArrowUpRight
         size={14}
         strokeWidth={1.75}

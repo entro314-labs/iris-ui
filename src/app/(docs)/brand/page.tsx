@@ -5,6 +5,7 @@ import { marked } from 'marked'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import { cn } from '@/lib/utils'
 import {
   BackgroundsVisual,
   ColourVisual,
@@ -67,7 +68,7 @@ export default function Brand() {
       <p className={ui.eyebrow}>Guidelines</p>
       <h1 className={ui.title}>Brand book</h1>
       <div
-        className={`${ui.prose} mt-3 max-w-[680px] text-[15px] text-ink-2`}
+        className={cn(ui.prose, 'mt-3 max-w-[680px] text-base text-ink-2')}
         dangerouslySetInnerHTML={{ __html: intro }}
       />
       {parts.map((part) => (
@@ -76,7 +77,7 @@ export default function Brand() {
           id={part.id}
           className="mt-14 scroll-mt-24 border-t border-line pt-8"
         >
-          <h2 className="mb-5 text-[21px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
+          <h2 className="mb-5 text-title leading-snug font-semibold tracking-body text-ink">
             {part.heading}
           </h2>
           {VISUALS[part.id]}
