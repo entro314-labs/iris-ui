@@ -697,6 +697,22 @@
       "dir": "src/registry/components/mini-calendar"
     },
     {
+      "name": "date-field",
+      "type": "registry:ui",
+      "title": "Date field",
+      "description": "Type a date into day, month and year parts in the locale's order.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "DateField",
+        "tags": ["date", "field"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/date-field"
+    },
+    {
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date picker",

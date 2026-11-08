@@ -1,0 +1,83 @@
+<!-- @dsCard group="Inputs" height=300 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>DateField — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 260px));
+        gap: 28px 40px;
+        align-items: start;
+      }
+      .ax-cell {
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function cell(label, child) {
+        return h(
+          'div',
+          { className: 'ax-cell' },
+          h('span', { className: 'ax-label' }, label),
+          child,
+        )
+      }
+
+      function Demo() {
+        var a = useState(new Date(2026, 10, 22)),
+          b = useState(undefined),
+          c = useState(new Date(2026, 0, 3))
+        return h(
+          React.Fragment,
+          null,
+          cell(
+            'Filled, en-US',
+            h(A.DateField, { label: 'Move-in date', value: a[0], onChange: a[1] }),
+          ),
+          cell(
+            'Empty, day first (en-GB)',
+            h(A.DateField, {
+              label: 'Date of birth',
+              value: b[0],
+              onChange: b[1],
+              locale: 'en-GB',
+              description: 'As shown on your ID.',
+            }),
+          ),
+          cell(
+            'Year first (sv-SE), out of range',
+            h(A.DateField, {
+              label: 'Contract start',
+              value: c[0],
+              onChange: c[1],
+              locale: 'sv-SE',
+              minDate: new Date(2026, 1, 1),
+              error: 'Contracts start from 1 February 2026.',
+            }),
+          ),
+          cell('Disabled', h(A.DateField, { label: 'Signed on', value: a[0], disabled: true })),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

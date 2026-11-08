@@ -45,6 +45,7 @@ export { Toggle, ToggleGroup } from "./registry/components/toggle-group/toggle-g
 export { LevelDial } from "./registry/components/level-dial/level-dial";
 export { Calendar } from "./registry/components/calendar/calendar";
 export { MiniCalendar } from "./registry/components/mini-calendar/mini-calendar";
+export { DateInput, DateField } from "./registry/components/date-field/date-field";
 export { DatePicker } from "./registry/components/date-picker/date-picker";
 export { TimePicker } from "./registry/components/time-picker/time-picker";
 export { useWheelPickerGroup } from "./registry/components/wheel-picker/context";
