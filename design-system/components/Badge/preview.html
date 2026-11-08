@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=250 -->
+<!-- @dsCard group="Data display" height=380 -->
 <!doctype html>
 <html>
   <head>
@@ -103,6 +103,22 @@
               h(A.Badge, { tone: 'danger' }, 'Failed'),
             ),
           ),
+          ['soft', 'solid'].map(function (variant) {
+            return h(
+              'div',
+              { key: variant, className: 'ax-col' },
+              h('span', { className: 'ax-label' }, variant === 'soft' ? 'Soft' : 'Solid'),
+              h(
+                'div',
+                { className: 'ax-row' },
+                h(A.Badge, { variant: variant }, 'Paused'),
+                h(A.Badge, { variant: variant, tone: 'success', icon: h(Check) }, 'Ready'),
+                h(A.Badge, { variant: variant, tone: 'info' }, 'Backing up'),
+                h(A.Badge, { variant: variant, tone: 'warning' }, 'Verification pending'),
+                h(A.Badge, { variant: variant, tone: 'danger' }, 'Failed'),
+              ),
+            )
+          }),
           h(
             'div',
             { className: 'ax-col' },

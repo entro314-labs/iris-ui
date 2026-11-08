@@ -1048,7 +1048,14 @@
       "description": "A small label for status, category, or metadata.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "Badge", "tags": ["label", "status"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Badge",
+        "tags": ["label", "status"],
+        "status": "updated",
+        "changes": "Takes variant: soft (a borderless tint) or solid (a full fill), beside the default outline."
+      },
       "dir": "src/registry/components/badge"
     },
     {

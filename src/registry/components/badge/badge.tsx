@@ -22,10 +22,13 @@ import { cn } from '@/lib/utils'
 
 export type BadgeTone = 'neutral' | 'success' | 'info' | 'warning' | 'danger'
 export type BadgeSize = 'sm' | 'md'
+export type BadgeVariant = 'outline' | 'soft' | 'solid'
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone
   size?: BadgeSize
+  /** `outline` is a tinted pill with a tinted edge, `soft` a borderless tint, `solid` a full fill. */
+  variant?: BadgeVariant
   icon?: ReactNode
 }
 
@@ -33,7 +36,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
  * Each tone tints its border and fill from one colour, which the hover state and the icon also read
  * as `--badge-color`.
  */
-const tones: Record<BadgeTone, string> = {
+const outline: Record<BadgeTone, string> = {
   neutral: 'border-line bg-hover text-ink-2 [--badge-color:var(--ink-2)]',
   success:
     'border-[color-mix(in_oklab,var(--green)_25%,var(--line))] bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] text-green [--badge-color:var(--green)]',
@@ -42,6 +45,28 @@ const tones: Record<BadgeTone, string> = {
     'border-[color-mix(in_oklab,var(--orange)_27%,var(--line))] bg-[color-mix(in_oklab,var(--orange)_11%,var(--surface))] text-orange [--badge-color:var(--orange)]',
   danger:
     'border-[color-mix(in_oklab,var(--red)_26%,var(--line))] bg-[color-mix(in_oklab,var(--red)_10%,var(--surface))] text-red [--badge-color:var(--red)]',
+}
+/** Soft drops the edge and tints the fill from the tone, with the label a step darker than the tone. */
+const soft: Record<BadgeTone, string> = {
+  neutral: 'border-transparent bg-hover-2 text-ink-2 [--badge-color:var(--ink-2)]',
+  success:
+    'border-transparent bg-[color-mix(in_oklab,var(--green)_15%,transparent)] text-[color-mix(in_oklab,var(--green)_72%,var(--ink))] [--badge-color:var(--green)]',
+  info: 'border-transparent bg-[color-mix(in_oklab,var(--accent)_15%,transparent)] text-[color-mix(in_oklab,var(--accent)_72%,var(--ink))] [--badge-color:var(--accent)]',
+  warning:
+    'border-transparent bg-[color-mix(in_oklab,var(--orange)_15%,transparent)] text-[color-mix(in_oklab,var(--orange)_72%,var(--ink))] [--badge-color:var(--orange)]',
+  danger:
+    'border-transparent bg-[color-mix(in_oklab,var(--red)_15%,transparent)] text-[color-mix(in_oklab,var(--red)_72%,var(--ink))] [--badge-color:var(--red)]',
+}
+/**
+ * Solid fills with the tone; its icon takes the label colour. Warning keeps dark text, which white
+ * cannot reach on orange.
+ */
+const solid: Record<BadgeTone, string> = {
+  neutral: 'border-ink bg-ink text-page',
+  success: 'border-green bg-green text-white',
+  info: 'border-accent bg-accent text-on-accent',
+  warning: 'border-orange bg-orange text-black/80',
+  danger: 'border-red bg-red text-white',
 }
 const sizes: Record<BadgeSize, string> = {
   sm: 'min-h-[22px] px-2 text-[11px]/none',
@@ -90,6 +115,7 @@ function iconKey(icon: ReactNode) {
 export function Badge({
   tone = 'neutral',
   size = 'md',
+  variant = 'outline',
   icon,
   className,
   children,
@@ -148,8 +174,9 @@ export function Badge({
   // Clip keeps the inline baseline while the pill morphs around swapped text.
   const classes = cn(
     'inline-flex min-h-[26px] items-center overflow-clip rounded-full border px-2.5 text-xs/none font-medium tracking-[-.01em] whitespace-nowrap transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:duration-instant',
-    'hover:border-[color-mix(in_oklab,var(--badge-color)_32%,var(--line))] hover:bg-[color-mix(in_oklab,var(--badge-color)_10%,var(--surface))]',
-    tones[tone],
+    variant === 'outline' &&
+      'hover:border-[color-mix(in_oklab,var(--badge-color)_32%,var(--line))] hover:bg-[color-mix(in_oklab,var(--badge-color)_10%,var(--surface))]',
+    variant === 'soft' ? soft[tone] : variant === 'solid' ? solid[tone] : outline[tone],
     sizes[size],
     className,
   )
@@ -166,7 +193,10 @@ export function Badge({
         >
           {icon ? (
             <span
-              className="relative inline-flex flex-none items-center justify-center leading-none text-(--badge-color)"
+              className={cn(
+                'relative inline-flex flex-none items-center justify-center leading-none',
+                variant !== 'solid' && 'text-(--badge-color)',
+              )}
               aria-hidden="true"
             >
               <AnimatePresence mode="popLayout" initial={false}>
