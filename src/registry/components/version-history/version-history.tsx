@@ -107,7 +107,7 @@ function actorOf(actor: string) {
   }
 }
 
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+const mono = 'font-code'
 
 function VersionRow({
   version,
@@ -155,7 +155,7 @@ function VersionRow({
           className={cn(
             'min-w-0 truncate font-medium text-ink',
             who.agent && mono,
-            who.agent && 'text-[13px]',
+            who.agent && 'text-label',
           )}
         >
           {version.actor}

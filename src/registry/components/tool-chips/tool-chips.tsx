@@ -231,7 +231,7 @@ export default function ToolChips({
             return !current
           })
         }
-        className="-mx-1.5 flex w-fit items-center gap-1.5 rounded-button px-1.5 py-1 text-[12.5px] text-ink-2 transition-colors duration-100 hover:bg-hover-2"
+        className="-mx-1.5 flex w-fit items-center gap-1.5 rounded-button px-1.5 py-1 text-label-sm text-ink-2 transition-colors duration-instant hover:bg-hover-2"
       >
         <svg
           width="12"
@@ -242,7 +242,7 @@ export default function ToolChips({
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="transition-transform duration-200"
+          className="transition-transform duration-fast"
           style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}
         >
           <path d="M6 9l6 6 6-6" />
@@ -252,7 +252,7 @@ export default function ToolChips({
 
       {/* tool call rows */}
       <div
-        className="grid transition-[grid-template-rows,opacity] duration-300"
+        className="grid transition-[grid-template-rows,opacity] duration-standard"
         style={{ gridTemplateRows: open ? '1fr' : '0fr', opacity: open ? 1 : 0 }}
       >
         {/* -mx-1 + px-1.5 keeps content at the same x while giving the
@@ -267,7 +267,7 @@ export default function ToolChips({
                     type="button"
                     aria-expanded={rowOpen}
                     onClick={() => toggleRow(row.label)}
-                    className="group/row mx-[-3px] flex h-7 w-[calc(100%+6px)] min-w-0 items-center gap-2 rounded-control px-[3px] text-left transition-colors duration-100 hover:bg-hover-2"
+                    className="group/row mx-[-3px] flex h-7 w-[calc(100%+6px)] min-w-0 items-center gap-2 rounded-control px-[3px] text-left transition-colors duration-instant hover:bg-hover-2"
                   >
                     <span className="relative flex size-4 shrink-0 items-center justify-center text-ink-3">
                       <svg
@@ -276,7 +276,7 @@ export default function ToolChips({
                         viewBox="0 0 24 24"
                         fill={row.icon === 'think' ? 'currentColor' : 'none'}
                         stroke="currentColor"
-                        className={`transition-opacity duration-100 group-hover/row:opacity-0 ${rowOpen ? 'opacity-0' : ''}`}
+                        className={`transition-opacity duration-instant group-hover/row:opacity-0 ${rowOpen ? 'opacity-0' : ''}`}
                       >
                         {Icons[row.icon]}
                       </svg>
@@ -289,15 +289,15 @@ export default function ToolChips({
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className={`absolute transition-[opacity,transform] duration-150 group-hover/row:opacity-100 ${rowOpen ? 'opacity-100' : 'opacity-0'}`}
+                        className={`absolute transition-[opacity,transform] duration-fast group-hover/row:opacity-100 ${rowOpen ? 'opacity-100' : 'opacity-0'}`}
                         style={{ transform: rowOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }}
                       >
                         <path d="M6 9l6 6 6-6" />
                       </svg>
                     </span>
-                    <span className="shrink-0 text-[12.5px] font-medium text-ink">{row.label}</span>
+                    <span className="shrink-0 text-label-sm font-medium text-ink">{row.label}</span>
                     <span
-                      className={`inline-flex h-5.5 min-w-0 flex-1 cursor-pointer items-center truncate rounded-chip bg-field px-1.5 text-[11.5px] text-ink-2 shadow-hairline transition-colors duration-100 hover:bg-hover-2 ${row.mono ? 'font-mono' : ''}`}
+                      className={`inline-flex h-5.5 min-w-0 flex-1 cursor-pointer items-center truncate rounded-chip bg-field px-1.5 text-caption text-ink-2 shadow-hairline transition-colors duration-instant hover:bg-hover-2 ${row.mono ? 'font-mono' : ''}`}
                     >
                       {row.chip}
                     </span>
@@ -305,11 +305,10 @@ export default function ToolChips({
 
                   {/* expanded detail */}
                   <div
-                    className="grid transition-[grid-template-rows,opacity] duration-300"
+                    className="grid transition-[grid-template-rows,opacity] duration-standard ease-out-strong"
                     style={{
                       gridTemplateRows: rowOpen ? '1fr' : '0fr',
                       opacity: rowOpen ? 1 : 0,
-                      transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
                     }}
                   >
                     <div className="min-h-0 overflow-hidden">
@@ -317,7 +316,7 @@ export default function ToolChips({
                         {row.detail.map((line) => (
                           <span
                             key={line.text}
-                            className={`truncate text-[11.5px] leading-[1.6] ${row.detailMono ? 'font-mono' : ''} ${line.tone === 'add' ? 'text-green' : 'text-ink-2'}`}
+                            className={`truncate text-caption leading-relaxed ${row.detailMono ? 'font-mono' : ''} ${line.tone === 'add' ? 'text-green' : 'text-ink-2'}`}
                           >
                             {line.text}
                           </span>
@@ -347,7 +346,7 @@ export default function ToolChips({
                     aria-label={`Show diff for ${d.file}`}
                     onFocus={openPreview(d.file)}
                     onBlur={closePreview(d.file)}
-                    className="inline-flex h-7 max-w-full animate-tool-chips-chip-in items-center gap-2 rounded-button bg-surface px-2.5 font-mono text-[11.5px] text-ink shadow-btn transition-colors duration-100 hover:bg-hover"
+                    className="inline-flex h-7 max-w-full animate-tool-chips-chip-in items-center gap-2 rounded-button bg-surface px-2.5 font-mono text-caption text-ink shadow-btn transition-colors duration-instant hover:bg-hover"
                     style={{ animationDelay: `${i * 80}ms` }}
                   >
                     <span className="min-w-0 truncate">{d.file}</span>
@@ -358,7 +357,7 @@ export default function ToolChips({
               ))}
               <button
                 type="button"
-                className="inline-flex h-7 animate-tool-chips-more-in items-center rounded-button px-1.5 font-mono text-[11.5px] text-ink-3 underline decoration-transparent underline-offset-2 transition-colors duration-100 hover:text-ink-2 hover:decoration-current"
+                className="inline-flex h-7 animate-tool-chips-more-in items-center rounded-button px-1.5 font-mono text-caption text-ink-3 underline decoration-transparent underline-offset-2 transition-colors duration-instant hover:text-ink-2 hover:decoration-current"
                 style={{ animationDelay: `${diffs.length * 80}ms` }}
               >
                 {copy.more}
@@ -371,7 +370,7 @@ export default function ToolChips({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed z-50 w-72 animate-tool-chips-preview-in overflow-hidden rounded-[10px] bg-surface shadow-overlay"
+            className="fixed z-50 w-72 animate-tool-chips-preview-in overflow-hidden rounded-control bg-surface shadow-overlay"
             style={{
               left: preview.x,
               top: preview.top,
@@ -379,7 +378,7 @@ export default function ToolChips({
               transformOrigin: preview.top === undefined ? 'bottom left' : 'top left',
             }}
           >
-            <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5 font-mono text-[11px]">
+            <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5 font-mono text-caption">
               <span className="min-w-0 truncate text-ink-2">{preview.file}</span>
               <span className="shrink-0 tabular-nums">
                 <span className="text-green">
@@ -393,7 +392,7 @@ export default function ToolChips({
                 )}
               </span>
             </div>
-            <div className="py-1 font-mono text-[11px] leading-[1.8]">
+            <div className="py-1 font-mono text-caption leading-5">
               {(diffLines[preview.file] ?? []).map((line, index) => (
                 <div
                   key={index}

@@ -98,12 +98,13 @@ const SHAPES = ['square', 'round', 'framed'] as const
 /** Shape is the colour-free second channel: a cell morphs between these as it changes category. */
 const cellShape = {
   square: '',
+  // tokens-allow: a proportional radius, so a cell morphs smoothly between its square and round shapes
   round: 'rounded-[50%]',
   framed: '[--inner:inset_0_0_0_2.5px_var(--cell),inset_0_0_0_3.25px_var(--surface)]',
 } as const
 const swatchShape = {
   square: '',
-  round: 'rounded-[50%]',
+  round: 'rounded-full',
   framed: 'shadow-[inset_0_0_0_2px_var(--cell),inset_0_0_0_3px_var(--surface)]',
 } as const
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
@@ -301,7 +302,7 @@ export function WaffleChart({
   // The tooltip glides between cells on its own spring and stays inside the figure.
   const tipX = useMotionValue(0),
     tipY = useMotionValue(0)
-  const follow = { stiffness: 520, damping: 44, restDelta: 0.01 }
+  const follow = { ...spring.responsive, restDelta: 0.01 }
   const glideX = useSpring(tipX, follow),
     glideY = useSpring(tipY, follow)
   const wasShown = useRef(false)
@@ -463,6 +464,7 @@ export function WaffleChart({
                   <motion.span
                     key={cell.id}
                     className={cn(
+                      // tokens-allow: the corner scales with the cell and morphs to the round shape's 50%
                       'absolute top-0 left-0 rounded-[22%] bg-(--cell) shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
                       cellShape[shapeOf(cell.key)!],
                       active &&
@@ -519,17 +521,17 @@ export function WaffleChart({
             <motion.div
               ref={tip}
               className={cn(
-                'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[150px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-2 shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[150px] gap-0.5 rounded-card border border-line bg-surface px-3 py-2 shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
                 pointer ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
               )}
               data-shown={pointer ? true : undefined}
               style={{ x: shownX, y: shownY }}
               aria-hidden="true"
             >
-              <p className="m-0 flex min-w-0 items-center gap-2 text-sm leading-[1.3]">
+              <p className="m-0 flex min-w-0 items-center gap-2 text-sm leading-snug">
                 <span
                   className={cn(
-                    'size-[10px] flex-none rounded-[3px] bg-(--cell) transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
+                    'size-[10px] flex-none rounded-mark bg-(--cell) transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
                     swatchShape[shapeOf(reading?.key ?? null)!],
                   )}
                   data-shape={shapeOf(reading?.key ?? null)}
@@ -582,7 +584,7 @@ export function WaffleChart({
                 >
                   <span
                     className={cn(
-                      'size-[10px] rounded-[3px] bg-(--cell)',
+                      'size-[10px] rounded-mark bg-(--cell)',
                       swatchShape[shapeOf(item.key)!],
                     )}
                     data-shape={shapeOf(item.key)}

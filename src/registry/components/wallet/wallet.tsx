@@ -235,6 +235,7 @@ export function WalletCard({ className, children, onPointerMove, ...props }: Wal
         data-active={active || undefined}
         className={cn(
           // The shadow falls upward, so each card shades the one behind it rather than the pocket.
+          // tokens-allow: shade and white edge light on a card the caller colours; no shadow token falls upward
           'absolute inset-x-4 top-full h-56 overflow-hidden rounded-card bg-surface text-ink shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.35),inset_0_1px_0_rgb(255_255_255/0.18)] inset-ring inset-ring-white/10',
           className,
         )}
@@ -252,6 +253,7 @@ export function WalletCard({ className, children, onPointerMove, ...props }: Wal
       >
         <span
           aria-hidden="true"
+          // tokens-allow: white gloss over a card the caller colours
           className="absolute inset-0 bg-linear-160 from-white/15 to-transparent to-45%"
         />
         {children}
@@ -283,6 +285,7 @@ function WalletCardShine() {
   return (
     <motion.span
       aria-hidden="true"
+      // tokens-allow: a white light sweep across a card the caller colours
       className="pointer-events-none absolute inset-y-0 left-0 w-[46%] bg-linear-to-r from-transparent via-white/50 to-transparent"
       initial={{ x: '-170%', skewX: -16, opacity: 0 }}
       animate={controls}
@@ -402,12 +405,14 @@ export function WalletPocket({ className, children, ...props }: WalletPocketProp
       <svg
         aria-hidden="true"
         viewBox="0 0 384 240"
+        // tokens-allow: the pocket's shade falls upward onto the cards; no shadow token falls upward
         className="absolute inset-0 size-full overflow-visible drop-shadow-[0_-3px_6px_rgb(0_0_0/0.15)]"
       >
         <defs>
           {/* Lit noise becomes alpha, so the grain takes the fill's colour. */}
           <filter id={grainId} x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="7" />
+            {/* tokens-allow: white light only sets the grain's luminance; the next matrix turns it into alpha */}
             <feDiffuseLighting surfaceScale="0.6" lightingColor="#fff">
               <feDistantLight azimuth="235" elevation="55" />
             </feDiffuseLighting>

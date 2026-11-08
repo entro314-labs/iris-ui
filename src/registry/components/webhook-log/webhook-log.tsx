@@ -88,7 +88,7 @@ export function WebhookLog({
       )}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line-soft px-4 py-3">
-        <span className="min-w-0 truncate font-mono text-[13px]">{endpoint ?? label}</span>
+        <span className="min-w-0 truncate font-mono text-label">{endpoint ?? label}</span>
         <span className="text-xs text-ink-2 tabular-nums">
           {deliveries.length} deliveries · {failed} failed
         </span>
@@ -145,7 +145,7 @@ export function WebhookLog({
           <div className="grid min-w-0 content-start gap-3 border-t border-line-soft p-4 md:border-t-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="grid min-w-0">
-                <span className="truncate font-mono text-[13px]">{current.event}</span>
+                <span className="truncate font-mono text-label">{current.event}</span>
                 <span className="text-xs text-ink-2">
                   {outcome(current.status).text}
                   {current.latencyMs !== undefined ? ` in ${current.latencyMs} ms` : ''} ·{' '}

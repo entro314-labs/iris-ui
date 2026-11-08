@@ -8,6 +8,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { SearchField } from '@/registry/components/search-field/search-field'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
@@ -124,7 +125,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   while (at >= 0) {
     if (at > from) parts.push(text.slice(from, at))
     parts.push(
-      <mark key={at} className="rounded-[4px] bg-accent-tint px-px text-inherit">
+      <mark key={at} className="rounded-chip bg-accent-tint px-px text-inherit">
         {text.slice(at, at + needle.length)}
       </mark>,
     )
@@ -315,7 +316,7 @@ function Question({
             exit="closed"
           >
             <motion.p
-              className="m-0 pt-0 pr-10 pb-5 pl-1 text-base leading-[1.6] text-pretty text-ink-2 @max-[480px]/faq:pr-2"
+              className="m-0 pt-0 pr-10 pb-5 pl-1 text-base leading-relaxed text-pretty text-ink-2 @max-[480px]/faq:pr-2"
               variants={reduced ? reducedContent : contentVariants}
             >
               <Highlight text={item.answer} query={query} />
@@ -329,7 +330,7 @@ function Question({
 
 /** The way to reach a person: a quiet card whose arrow leans forward on hover. */
 const contactClass =
-  'group/contact flex w-full cursor-pointer items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-5 py-4 text-left text-ink no-underline [-webkit-tap-highlight-color:transparent] [transition:transform_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover active:transform-[scale(.99)] motion-reduce:transition-none motion-reduce:active:transform-none'
+  'group/contact flex w-full cursor-pointer items-center justify-between gap-4 rounded-window border border-line bg-surface px-5 py-4 text-left text-ink no-underline [-webkit-tap-highlight-color:transparent] [transition:transform_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover active:transform-[scale(.99)] motion-reduce:transition-none motion-reduce:active:transform-none'
 
 function Contact({ contact }: { contact: NonNullable<FaqSectionProps['contact']> }) {
   const inner = (
@@ -598,13 +599,9 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
                 <p className="m-0 text-sm/[inherit] text-ink-2">
                   No answers mention “{query.trim()}”.
                 </p>
-                <button
-                  type="button"
-                  className="h-control-sm cursor-pointer rounded-button border border-line bg-surface px-4 text-sm/[inherit] font-medium text-ink transition-transform duration-fast ease-standard active:transform-[scale(.97)] motion-reduce:transition-none motion-reduce:active:transform-none"
-                  onClick={() => setQuery('')}
-                >
+                <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
                   Clear search
-                </button>
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -639,7 +636,7 @@ export function FaqSectionBlock({
         value={variant}
         onValueChange={(next) => setVariant(next as FaqSectionVariant)}
       />
-      <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <div className="w-full overflow-hidden rounded-window border border-line bg-page">
         <FaqSection
           key={variant}
           variant={variant}

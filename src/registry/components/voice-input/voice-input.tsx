@@ -206,7 +206,7 @@ export function VoiceInput({
             'grid size-12 flex-none cursor-pointer touch-none place-items-center rounded-button border-0 transition-[background-color,color,scale] duration-fast ease-standard select-none motion-reduce:transition-none',
             recording
               ? cancelling
-                ? 'bg-red text-white'
+                ? 'bg-red text-on-status'
                 : 'scale-105 bg-accent text-on-accent motion-reduce:scale-100'
               : 'bg-hover text-ink hover:bg-hover-2',
           )}

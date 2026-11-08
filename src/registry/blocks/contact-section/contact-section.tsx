@@ -1032,7 +1032,7 @@ export function ContactSectionBlock({
         value={variant}
         onValueChange={(next) => setVariant(next as ContactSectionVariant)}
       />
-      <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <div className="w-full overflow-hidden rounded-window border border-line bg-page">
         <ContactSection key={variant} variant={variant} />
       </div>
     </div>

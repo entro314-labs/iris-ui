@@ -119,7 +119,7 @@ const statusLabel = (status: UserStatus) =>
   userStatuses.find((option) => option.value === status)?.label ?? status
 const enter = [...motionTokens.ease.enter] as [number, number, number, number]
 const standard = [...motionTokens.ease.standard] as [number, number, number, number]
-const exitEase = [0.4, 0, 1, 1] as [number, number, number, number]
+const exitEase = [...motionTokens.ease.exit] as [number, number, number, number]
 
 /**
  * The panel grows out of the trigger on a critically damped spring; rows follow a beat later.
@@ -131,9 +131,7 @@ const panelMotion: Variants = {
     opacity: 1,
     scale: 1,
     transition: {
-      type: 'spring',
-      visualDuration: 0.3,
-      bounce: 0,
+      ...motionTokens.spring.snappy,
       opacity: { duration: motionTokens.duration.fast, ease: enter },
       delayChildren: 0.03,
       staggerChildren: 0.016,
@@ -151,12 +149,11 @@ const sheetMotion: Variants = {
     y: 0,
     transition: {
       ...motionTokens.spring.smooth,
-      visualDuration: 0.36,
       delayChildren: 0.06,
       staggerChildren: 0.02,
     },
   },
-  exit: { y: '100%', transition: { duration: 0.22, ease: exitEase } },
+  exit: { y: '100%', transition: { duration: motionTokens.duration.standard, ease: exitEase } },
 }
 const stillMotion: Variants = {
   closed: { opacity: 0 },
@@ -165,7 +162,7 @@ const stillMotion: Variants = {
 }
 const rowMotion: Variants = {
   closed: { opacity: 0, y: 3 },
-  open: { opacity: 1, y: 0, transition: { duration: 0.2, ease: enter } },
+  open: { opacity: 1, y: 0, transition: { duration: motionTokens.duration.fast, ease: enter } },
 }
 
 /* The trigger anchors the menu, so it answers hover and press with colour, never with scale. Its surface colour feeds the
@@ -175,19 +172,19 @@ const triggerClass =
 /* One mark, three shapes: solid for available, a bar for busy, a ring for away. Colour and shape change together, so status
    never rests on colour alone. The hole and the bar are cut in the surface colour the dot sits on (--presence-surface). */
 const dotClass =
-  "relative inline-block size-(--dot-size,10px) flex-none rounded-full bg-(--dot-color) [--dot-color:var(--green)] [transition:background-color_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] before:absolute before:inset-0 before:m-auto before:size-[46%] before:rounded-full before:bg-(--presence-surface,var(--surface)) before:transform-[scale(0)] before:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] before:content-[''] after:absolute after:inset-0 after:m-auto after:h-[22%] after:min-h-[1.5px] after:w-[58%] after:rounded-[1px] after:bg-(--presence-surface,var(--surface)) after:transform-[scaleX(0)] after:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] after:content-[''] data-[status=away]:[--dot-color:var(--orange)] data-[status=away]:before:transform-[scale(1)] data-[status=busy]:[--dot-color:var(--red)] data-[status=busy]:after:transform-[scaleX(1)] data-[status=offline]:[--dot-color:var(--ink-3)] data-[status=offline]:before:transform-[scale(1)] motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:after:transition-none"
+  "relative inline-block size-(--dot-size,10px) flex-none rounded-full bg-(--dot-color) [--dot-color:var(--green)] [transition:background-color_var(--duration-standard)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] before:absolute before:inset-0 before:m-auto before:size-[46%] before:rounded-full before:bg-(--presence-surface,var(--surface)) before:transform-[scale(0)] before:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] before:content-[''] after:absolute after:inset-0 after:m-auto after:h-[22%] after:min-h-[1.5px] after:w-[58%] after:rounded-mark after:bg-(--presence-surface,var(--surface)) after:transform-[scaleX(0)] after:[transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] after:content-[''] data-[status=away]:[--dot-color:var(--orange)] data-[status=away]:before:transform-[scale(1)] data-[status=busy]:[--dot-color:var(--red)] data-[status=busy]:after:transform-[scaleX(1)] data-[status=offline]:[--dot-color:var(--ink-3)] data-[status=offline]:before:transform-[scale(1)] motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:after:transition-none"
 const portraitClass =
   'block size-full rounded-full bg-hover object-cover object-[50%_15%] outline -outline-offset-1 outline-[color-mix(in_oklab,var(--ink)_9%,transparent)] select-none'
 /* Inside the bottom sheet (aria-modal) rows grow and text steps up to the base size. */
 const iconClass =
   'inline-grid w-4 flex-none place-items-center text-ink-2 transition-[color] duration-fast ease-standard group-focus/item:text-ink motion-reduce:transition-none'
 const itemClass =
-  'group/item relative m-0 box-border flex h-(--menu-row) w-full cursor-pointer items-center gap-2.5 rounded-[6px] border-0 bg-transparent px-2 text-left text-[13px] text-ink outline-none select-none [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard group-aria-modal/panel:text-base group-aria-modal/panel:leading-[inherit] motion-reduce:transition-none [@media(hover:none)]:active:bg-hover'
+  'group/item relative m-0 box-border flex h-(--menu-row) w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--menu-radius)-6px)] border-0 bg-transparent px-2 text-left text-label text-ink outline-none select-none [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard group-aria-modal/panel:text-base group-aria-modal/panel:leading-[inherit] motion-reduce:transition-none [@media(hover:none)]:active:bg-hover'
 const separatorClass =
   '-mx-(--menu-inset) border-0 my-(--menu-inset) h-[.5px] bg-(--menu-line) [@media(max-resolution:1dppx)]:h-px [@media(max-resolution:1dppx)]:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)]'
 /* The panel scales out of the avatar it belongs to; the component sets the origin once it is placed. */
 const panelClass =
-  'group/panel fixed top-0 left-0 z-60 box-border w-62 max-w-[calc(100vw-24px)] origin-[var(--origin-x,100%)_var(--origin-y,0px)] rounded-(--menu-radius) border-[.5px] border-line bg-surface p-(--menu-inset) text-left font-body leading-[1.3] tracking-[-.01em] text-ink shadow-floating outline-none [--menu-inset:4px] [--menu-line:color-mix(in_oklab,var(--ink)_9%,transparent)] [--menu-radius:10px] [--menu-row:32px] [--presence-surface:var(--surface)] data-inline:absolute data-inline:top-[calc(100%+8px)] data-inline:left-auto data-inline:data-[align=center]:left-1/2 data-inline:data-[align=center]:-ml-31 data-inline:data-[align=end]:right-0 data-inline:data-[align=start]:left-0'
+  'group/panel fixed top-0 left-0 z-60 box-border w-62 max-w-[calc(100vw-24px)] origin-[var(--origin-x,100%)_var(--origin-y,0px)] rounded-(--menu-radius) border-[.5px] border-line bg-surface p-(--menu-inset) text-left font-body leading-snug tracking-body text-ink shadow-floating outline-none [--menu-inset:4px] [--menu-line:color-mix(in_oklab,var(--ink)_9%,transparent)] [--menu-radius:var(--radius-panel)] [--menu-row:32px] [--presence-surface:var(--surface)] data-inline:absolute data-inline:top-[calc(100%+8px)] data-inline:left-auto data-inline:data-[align=center]:left-1/2 data-inline:data-[align=center]:-ml-31 data-inline:data-[align=end]:right-0 data-inline:data-[align=start]:left-0'
 /* Below 640px the same content rises as a bottom sheet with larger rows. */
 const sheetClass = cn(
   panelClass,
@@ -352,7 +349,7 @@ function Segmented<T extends string>({
         {icon}
       </span>
       <span
-        className="flex-1 text-[13px] text-ink group-aria-modal/panel:text-base group-aria-modal/panel:leading-[inherit]"
+        className="flex-1 text-label text-ink group-aria-modal/panel:text-base group-aria-modal/panel:leading-[inherit]"
         aria-hidden="true"
       >
         {label}
@@ -365,7 +362,7 @@ function Segmented<T extends string>({
       >
         {/* The thumb slides under the icons; the group owns the stacking context. */}
         <span
-          className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) transform-[translateX(calc(var(--index)*100%))] rounded-button bg-surface shadow-[0_1px_1.5px_oklch(0%_0_0/.08),0_0_0_.5px_var(--menu-line)] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none"
+          className="absolute top-0.5 bottom-0.5 left-0.5 -z-1 w-(--segment) transform-[translateX(calc(var(--index)*100%))] rounded-button bg-surface shadow-[var(--shadow-resting),0_0_0_.5px_var(--menu-line)] [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] dark:shadow-none"
           aria-hidden="true"
         />
         {options.map((option) => (
@@ -749,17 +746,17 @@ export function UserMenu({
         <div className="grid min-w-0 flex-1 gap-0.5">
           {/* The name keeps its room; a long plan or role shrinks and truncates first. */}
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="min-w-0 flex-[0_1_auto] overflow-hidden text-[13px] leading-tight font-medium tracking-[-.012em] text-ellipsis whitespace-nowrap text-ink">
+            <span className="min-w-0 flex-[0_1_auto] overflow-hidden text-label leading-tight font-medium tracking-body text-ellipsis whitespace-nowrap text-ink">
               {user.name}
             </span>
             {user.plan && (
-              <span className="inline-block h-[17px] max-w-[55%] min-w-0 flex-[0_100_auto] overflow-hidden rounded-[4px] border-[.5px] border-(--menu-line) bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] px-[5px] text-[11px] leading-4 font-medium tracking-[-.005em] text-ellipsis whitespace-nowrap text-ink-2">
+              <span className="inline-block h-[17px] max-w-[55%] min-w-0 flex-[0_100_auto] overflow-hidden rounded-chip border-[.5px] border-(--menu-line) bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] px-[5px] text-caption leading-4 font-medium tracking-body text-ellipsis whitespace-nowrap text-ink-2">
                 {user.plan}
               </span>
             )}
           </div>
           <span
-            className="overflow-hidden text-xs leading-[1.3] tracking-[-.008em] text-ellipsis whitespace-nowrap text-ink-3"
+            className="overflow-hidden text-xs leading-snug tracking-body text-ellipsis whitespace-nowrap text-ink-3"
             title={user.email}
           >
             {user.email}
@@ -775,7 +772,7 @@ export function UserMenu({
       >
         {/* One highlight follows the pointer and the keyboard. It is the only hover treatment in the menu. */}
         <motion.span
-          className="pointer-events-none absolute top-0 right-0 left-0 rounded-[6px] bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] opacity-0"
+          className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--menu-radius)-6px)] bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] opacity-0"
           data-tone={highlight?.tone}
           aria-hidden="true"
           initial={false}
@@ -903,12 +900,15 @@ export function UserMenu({
       {open && sheet && (
         <motion.div
           key="scrim"
-          className="fixed inset-0 z-70 bg-[oklch(0%_0_0/.32)] [-webkit-tap-highlight-color:transparent]"
+          className="fixed inset-0 z-70 bg-scrim [-webkit-tap-highlight-color:transparent]"
           aria-hidden="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: reduced ? 0.1 : 0.2, ease: standard }}
+          transition={{
+            duration: reduced ? motionTokens.duration.instant : motionTokens.duration.fast,
+            ease: standard,
+          }}
           onClick={() => close(true)}
         />
       )}

@@ -10,6 +10,7 @@ import type { FocusEvent, FormEvent, KeyboardEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { CopyButton } from '@/registry/components/copy-button/copy-button'
 
 export type ChangelogKind = 'new' | 'improved' | 'fixed'
@@ -311,7 +312,7 @@ const exampleEntries: Entry[] = [
 ]
 
 /* Layout steps follow the viewport: below 640 px the header stacks and each row puts its date above the text; below 480 px the month bar drops its counts. */
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] tracking-normal'
+const mono = 'font-code tracking-normal'
 /**
  * Each kind sets the colour of its dot (`--kind`), of its filled filter mark (`--mark`) and of the
  * tick on that mark (`--tick`).
@@ -326,7 +327,7 @@ const blurSoft = `blur(${motionTokens.blur.soft}px)`
 const blurSubtle = `blur(${motionTokens.blur.subtle}px)`
 const none = 'blur(0px)'
 const instant: Transition = { duration: 0 }
-const exitSpring: Transition = { type: 'spring', visualDuration: 0.28, bounce: 0 }
+const exitSpring: Transition = motionTokens.spring.snappy
 
 /** Values rise when they grow and fall when they shrink; the outgoing value leaves the opposite way. */
 const roll: Variants = {
@@ -523,13 +524,14 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                       if (error) setError(false)
                     }}
                   />
-                  <button
+                  <Button
                     type="submit"
-                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-accent p-0 text-on-accent transition-transform duration-instant ease-standard outline-none motion-safe:active:transform-[scale(.94)]"
+                    size="xs"
+                    className="flex-none"
                     aria-label="Subscribe to release notes"
                   >
                     <ArrowRight size={14} />
-                  </button>
+                  </Button>
                 </motion.form>
               )}
               {state === 'done' && (
@@ -616,7 +618,7 @@ function EntryMedia({ media }: { media: Media }) {
   if (media.type === 'photo') {
     return (
       <figure className="mt-[18px] max-w-[560px]">
-        <div className="relative aspect-16/10 overflow-hidden rounded-[16px] bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
+        <div className="relative aspect-16/10 overflow-hidden rounded-card bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
           {typeof media.src === 'string' ? (
             <Image
               className={photoImage}
@@ -641,7 +643,7 @@ function EntryMedia({ media }: { media: Media }) {
     )
   }
   return (
-    <div className="mt-[18px] max-w-[560px] overflow-hidden rounded-[16px] border border-line bg-hover">
+    <div className="mt-[18px] max-w-[560px] overflow-hidden rounded-card border border-line bg-hover">
       <div className="flex h-10 items-center justify-between gap-3 border-b border-line pr-1.5 pl-3.5 text-xs/[inherit] text-ink-3">
         <span>{media.file}</span>
         <CopyButton value={media.code} label={`Copy ${media.file}`} iconOnly variant="plain" />
@@ -716,7 +718,7 @@ function EntryRow({
           <span
             className={cn(
               mono,
-              'rounded-[7px] border border-line px-[7px] py-px text-xs/[18px] font-medium whitespace-nowrap text-ink-2 tabular-nums',
+              'rounded-chip border border-line px-[7px] py-px text-xs/[18px] font-medium whitespace-nowrap text-ink-2 tabular-nums',
             )}
           >
             v{entry.version}
@@ -925,7 +927,7 @@ export function ChangelogFeed({
   return (
     <section
       className={cn(
-        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:**:duration-[0ms]!',
+        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:**:duration-0!',
         className,
       )}
       aria-labelledby={`${uid}-title`}
