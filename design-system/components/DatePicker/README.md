@@ -48,4 +48,4 @@ function MoveIn() {
 - With `typed`, the calendar button carries `aria-haspopup`, and a typed date moves the open calendar to its month. The popover aligns to the field's end, under the button.
 - After a pick the popover waits about 300ms so the disc can land, then closes (instantly with reduced motion).
 - The popover is absolutely positioned (not portalled), 320px wide; leave room below the field.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink-3`, `--shadow-floating`, `--radius-control`, `--radius-panel`, `--radius-button`.
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink-3`, `--shadow-floating`, `--radius-control`, `--radius-panel`, `--radius-button`, plus what `Button` reads (Clear).

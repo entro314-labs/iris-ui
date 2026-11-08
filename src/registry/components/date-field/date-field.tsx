@@ -307,7 +307,7 @@ export function DateInput({
                 }}
                 onBlur={() => setFocused(null)}
                 className={cn(
-                  'absolute inset-0 size-full min-w-0 rounded-[5px] border-0 bg-transparent p-0 text-center text-ink caret-transparent transition-[background-color,color] duration-instant ease-standard outline-none selection:bg-transparent placeholder:text-ink-3 focus:bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] focus:text-accent-ink focus:placeholder:text-accent-ink disabled:cursor-not-allowed motion-reduce:transition-none',
+                  'absolute inset-0 size-full min-w-0 rounded-chip border-0 bg-transparent p-0 text-center text-ink caret-transparent transition-[background-color,color] duration-instant ease-standard outline-none selection:bg-transparent placeholder:text-ink-3 focus:bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] focus:text-accent-ink focus:placeholder:text-accent-ink disabled:cursor-not-allowed motion-reduce:transition-none',
                 )}
               />
             </span>

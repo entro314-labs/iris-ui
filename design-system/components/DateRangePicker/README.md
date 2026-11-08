@@ -47,4 +47,4 @@ h(DateRangePicker, {
 - Each month is a labelled grid with full-date day labels and roving tabindex; a polite live region announces the start, then the range and its length.
 - The trigger stays disabled until hydration because today's date is unknown on the server.
 - Reduced motion drops the grow, slides and gliding range ends in favour of short fades.
-- Reads `--surface`, `--line`, `--accent`, `--accent-tint`, `--on-accent`, `--ink-2`, `--ink-3`, `--shadow-resting`, `--shadow-floating`.
+- Reads `--surface`, `--line`, `--accent`, `--accent-tint`, `--on-accent`, `--ink-2`, `--ink-3`, `--shadow-resting`, `--shadow-floating`, plus what `Button` reads (Cancel and Apply).

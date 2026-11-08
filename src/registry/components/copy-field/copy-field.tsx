@@ -75,8 +75,8 @@ export function CopyField({
             <motion.code
               key={hidden ? 'hidden' : 'shown'}
               className={cn(
-                'truncate font-code text-[12.5px] leading-5 text-ink [grid-area:1/1]',
-                hidden && 'tracking-[.12em] text-ink-2',
+                'truncate font-code text-label-sm leading-5 text-ink [grid-area:1/1]',
+                hidden && 'tracking-widest text-ink-2',
               )}
               initial={reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${blur.subtle}px)` }}
               animate={{ opacity: 1, filter: 'blur(0px)' }}

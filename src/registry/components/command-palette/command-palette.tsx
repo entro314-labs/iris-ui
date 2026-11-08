@@ -134,12 +134,12 @@ export function CommandPalette({
     return () => observer.disconnect()
   }, [])
 
-  // One highlight follows the active result: a spring for the pointer, a 70ms slide for arrow keys, a fade when it first appears.
+  // One highlight follows the active result: a spring for the pointer, a quick slide for arrow keys, a fade when it first appears.
   useLayoutEffect(() => {
     const node = activeId ? document.getElementById(`${inputId}-${activeId}`) : null
     if (!node) {
       highlightShown.current = false
-      animate(highlightOpacity, 0, { duration: reduced ? 0 : 0.1 })
+      animate(highlightOpacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant })
       return
     }
     const move: ValueAnimationTransition<number> =
@@ -147,7 +147,7 @@ export function CommandPalette({
         ? { duration: 0 }
         : pointer.current
           ? motionTokens.spring.snappy
-          : { duration: 0.07, ease: [...motionTokens.ease.enter] }
+          : { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }
     // Rows sit inside positioned groups, so their offset is summed up to the list (layout transforms stay out of it).
     let top = 0
     for (
@@ -158,7 +158,7 @@ export function CommandPalette({
       top += element.offsetTop + (element === node ? 0 : element.clientTop)
     animate(highlightY, top, move)
     animate(highlightHeight, node.offsetHeight, move)
-    animate(highlightOpacity, 1, { duration: reduced ? 0 : 0.08 })
+    animate(highlightOpacity, 1, { duration: reduced ? 0 : motionTokens.duration.instant })
     highlightShown.current = true
   }, [activeId, inputId, reduced, highlightY, highlightHeight, highlightOpacity])
 
@@ -419,7 +419,7 @@ export function CommandPalette({
                               <kbd
                                 className={cn(
                                   key,
-                                  'h-[18px] min-w-[18px] rounded-[5px] border-transparent bg-hover px-1 text-[11px]',
+                                  'h-[18px] min-w-[18px] rounded-chip border-transparent bg-hover px-1 text-caption',
                                 )}
                               >
                                 {item.shortcut}

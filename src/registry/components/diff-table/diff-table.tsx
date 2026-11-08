@@ -50,11 +50,11 @@ function IncludedMark({ included, tone }: { included: boolean; tone: 'red' | 'gr
   return (
     <span
       aria-hidden
-      className={`flex size-4.5 shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-150 ${
+      className={`flex size-4.5 shrink-0 items-center justify-center rounded-chip transition-[background-color,color,transform] duration-fast ${
         included
           ? tone === 'red'
-            ? 'bg-red text-white'
-            : 'bg-green text-white'
+            ? 'bg-red text-on-status'
+            : 'bg-green text-on-status'
           : 'bg-inset text-ink-3 shadow-hairline'
       }`}
       style={{ transform: included ? 'scale(1)' : 'scale(0.92)' }}
@@ -105,9 +105,9 @@ export default function DiffTable({
       {/* A rounded tray: title, head and footer sit on it, the rows on a card inside it. */}
       <div className="relative rounded-window bg-canvas px-1 pb-1">
         <div className="flex items-center justify-between px-3 py-2.5">
-          <span className="text-[12.5px] font-medium text-ink">Proposed preview cleanup</span>
+          <span className="text-label-sm font-medium text-ink">Proposed preview cleanup</span>
           {settled && !accepted && (
-            <span className="text-[11px] text-ink-3">Click changed rows to toggle</span>
+            <span className="text-caption text-ink-3">Click changed rows to toggle</span>
           )}
         </div>
 
@@ -125,7 +125,7 @@ export default function DiffTable({
                 {['Project', 'Kind', 'Owner'].map((h) => (
                   <th
                     key={h}
-                    className="relative px-3 py-2.5 text-[12px] font-medium text-ink-2 after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
+                    className="relative px-3 py-2.5 text-xs leading-normal font-medium text-ink-2 after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
                   >
                     {h}
                   </th>
@@ -153,12 +153,12 @@ export default function DiffTable({
                         : undefined
                     }
                     // Cells carry the card fill and the line; a removed row tints them over that fill.
-                    className={`transition-[filter,opacity] duration-150 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none [&>td]:border-b [&>td]:border-line [&>td]:bg-surface [&>td]:shadow-[inset_0_0_0_100vmax_var(--row-tint)] [&>td]:transition-[box-shadow] [&>td]:duration-150 ${
+                    className={`transition-[filter,opacity] duration-fast focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none [&>td]:border-b [&>td]:border-line [&>td]:bg-surface [&>td]:shadow-[inset_0_0_0_100vmax_var(--row-tint)] [&>td]:transition-[box-shadow] [&>td]:duration-fast ${
                       out ? '[--row-tint:var(--red-tint)]' : '[--row-tint:transparent]'
                     } ${interactive ? 'cursor-pointer hover:brightness-[0.985]' : ''}`}
                   >
                     <td
-                      className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
+                      className="px-3 py-2.5 text-label font-medium tabular-nums transition-colors duration-fast"
                       style={{ color: out ? 'var(--red)' : 'var(--ink)' }}
                     >
                       {row.id}
@@ -166,7 +166,7 @@ export default function DiffTable({
                     {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the pill's text sits deeper than the rule looks */}
                     <td className="px-3 py-2.5">
                       <span
-                        className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-inset px-2 text-[11.5px] font-medium shadow-hairline transition-opacity duration-200"
+                        className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-inset px-2 text-caption font-medium shadow-hairline transition-opacity duration-fast"
                         style={{ opacity: out ? 0.55 : 1 }}
                       >
                         <span className={`size-1.5 rounded-full ${DOT[row.dept]}`} />
@@ -174,7 +174,7 @@ export default function DiffTable({
                       </span>
                     </td>
                     <td
-                      className="px-3 py-2.5 text-[12.5px] whitespace-nowrap transition-colors duration-200"
+                      className="px-3 py-2.5 text-label-sm whitespace-nowrap transition-colors duration-fast"
                       style={{
                         color: out ? 'var(--red)' : 'var(--ink-2)',
                         textDecorationLine: out ? 'line-through' : 'none',
@@ -196,11 +196,11 @@ export default function DiffTable({
                 {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the row toggle inside carries its own aria-label */}
                 <td colSpan={3} className="bg-surface p-0">
                   <div
-                    className="grid transition-[grid-template-rows,opacity] duration-200"
+                    className="grid transition-[grid-template-rows,opacity] duration-fast"
                     style={{
                       gridTemplateRows: showAdded ? '1fr' : '0fr',
                       opacity: showAdded ? 1 : 0,
-                      transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                      transitionTimingFunction: 'var(--ease-out-strong)',
                     }}
                   >
                     <div className="overflow-hidden">
@@ -220,25 +220,25 @@ export default function DiffTable({
                                 }
                               }
                         }
-                        className={`grid grid-cols-[34%_30%_36%] items-center transition-[background-color,filter,opacity] duration-150 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
+                        className={`grid grid-cols-[34%_30%_36%] items-center transition-[background-color,filter,opacity] duration-fast focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
                           accepted ? '' : 'cursor-pointer hover:brightness-[0.985]'
                         }`}
                         style={{ background: edits[ADDED.key] ? 'var(--green-tint)' : undefined }}
                       >
                         <span
-                          className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
+                          className="px-3 py-2.5 text-label font-medium tabular-nums transition-colors duration-fast"
                           style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
                         >
                           {ADDED.id}
                         </span>
                         <span className="px-3 py-2.5">
-                          <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-surface px-2 text-[11.5px] font-medium shadow-hairline">
+                          <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-surface px-2 text-caption font-medium shadow-hairline">
                             <span className="size-1.5 rounded-full bg-green" />
                             <span className="text-ink-2">{ADDED.dept}</span>
                           </span>
                         </span>
                         <span
-                          className="px-3 py-2.5 text-[13px] transition-colors duration-200"
+                          className="px-3 py-2.5 text-label transition-colors duration-fast"
                           style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
                         >
                           <span className="flex items-center justify-between gap-2">
@@ -259,14 +259,14 @@ export default function DiffTable({
         {settled && (
           <div
             className="flex min-h-11 items-center justify-between px-2.5 pt-2 pb-1.5"
-            style={{ animation: 'fade-up 180ms cubic-bezier(0.23,1,0.32,1) both' }}
+            style={{ animation: 'fade-up var(--duration-fast) var(--ease-out-strong) both' }}
           >
             {accepted ? (
               <span
-                className="inline-flex items-center gap-1.5 rounded-full bg-green-tint py-1 pr-2.5 pl-1 text-[12.5px] font-medium text-green"
-                style={{ animation: 'pop-in 180ms cubic-bezier(0.23,1,0.32,1) both' }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-green-tint py-1 pr-2.5 pl-1 text-label-sm font-medium text-green"
+                style={{ animation: 'pop-in var(--duration-fast) var(--ease-out-strong) both' }}
               >
-                <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-white">
+                <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-on-status">
                   <svg
                     width="11"
                     height="11"
@@ -284,7 +284,7 @@ export default function DiffTable({
               </span>
             ) : (
               <>
-                <span className="text-[11.5px] text-ink-3 tabular-nums">
+                <span className="text-caption text-ink-3 tabular-nums">
                   {removals} {removals === 1 ? 'removal' : 'removals'} · {additions}{' '}
                   {additions === 1 ? 'addition' : 'additions'}
                 </span>
@@ -295,7 +295,7 @@ export default function DiffTable({
                     onClick={() => {
                       setAccepted(true)
                     }}
-                    className="text-[12px]"
+                    className="text-xs"
                   >
                     Apply {removals + additions} {removals + additions === 1 ? 'change' : 'changes'}
                   </Button>

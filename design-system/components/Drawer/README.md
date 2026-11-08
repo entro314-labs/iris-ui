@@ -75,4 +75,4 @@ h(
 - Built on Radix Dialog: focus is trapped and returned to the trigger, Escape closes, and the title and description are wired to `aria-labelledby` / `aria-describedby`. The close button is labelled "Close drawer".
 - The header is a drag handle: dragging past a third of the panel or flicking toward the edge dismisses it; shorter drags spring back.
 - Reduced motion swaps the slide for a short fade and disables dragging.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--shadow-floating` and `--radius-button` (the close button).
+- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--scrim` (`--scrim-soft` in a container), `--shadow-floating`, `--radius-panel` (`--radius-window` on phones), plus what `Button` reads (the close button).

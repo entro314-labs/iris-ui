@@ -68,10 +68,10 @@ export default function ContextCards({
     <div className={`flex w-full max-w-95 flex-col gap-2${className ? ` ${className}` : ''}`}>
       <div
         className="flex items-center gap-2 px-0.5"
-        style={{ animation: 'fade-in 400ms ease-out both' }}
+        style={{ animation: 'fade-in var(--duration-considered) var(--ease-standard) both' }}
       >
-        <span className="text-[13px] font-semibold text-ink">{copy.header}</span>
-        <span className="inline-flex h-5 items-center rounded-chip bg-inset px-1.5 text-[11.5px] font-medium text-ink-2 tabular-nums shadow-hairline">
+        <span className="text-label font-semibold text-ink">{copy.header}</span>
+        <span className="inline-flex h-5 items-center rounded-chip bg-inset px-1.5 text-caption font-medium text-ink-2 tabular-nums shadow-hairline">
           {copy.count}
         </span>
       </div>
@@ -81,11 +81,11 @@ export default function ContextCards({
           key={chunk.title}
           className="overflow-hidden rounded-card bg-surface shadow-card"
           style={{
-            animation: `fade-up 400ms cubic-bezier(0.23,1,0.32,1) ${i * 100}ms both`,
+            animation: `fade-up var(--duration-considered) var(--ease-out-strong) ${i * 100}ms both`,
           }}
         >
           <div className="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
-            <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-ink">
+            <span className="flex min-w-0 items-center gap-1.5 text-label font-medium text-ink">
               <svg
                 width="11"
                 height="11"
@@ -99,23 +99,21 @@ export default function ContextCards({
               </svg>
               <span className="truncate">{chunk.title}</span>
             </span>
-            <span className="ml-auto shrink-0 text-[12px] text-ink-3 tabular-nums">
-              {chunk.chars}
-            </span>
+            <span className="ml-auto shrink-0 text-xs text-ink-3 tabular-nums">{chunk.chars}</span>
           </div>
-          <p className="px-3 pt-2 pb-1 text-[12.5px] leading-relaxed text-ink-2">{chunk.body}</p>
+          <p className="px-3 pt-2 pb-1 text-label-sm leading-relaxed text-ink-2">{chunk.body}</p>
           <div className="px-3 pb-3">
             <span
-              className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-[12px] font-medium text-ink-2 shadow-btn transition-[opacity,transform,background-color] duration-300 hover:bg-hover"
+              className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-xs font-medium text-ink-2 shadow-btn transition-[opacity,transform,background-color] duration-standard hover:bg-hover"
               style={{
                 opacity: chipsShown ? 1 : 0,
                 transform: chipsShown ? 'scale(1)' : 'scale(0.95)',
-                transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                transitionTimingFunction: 'var(--ease-out-strong)',
                 transitionDelay: `${i * 80}ms`,
               }}
             >
               <span
-                className={`flex size-3.5 items-center justify-center rounded-[4px] ${chunk.tone} text-[7px] font-bold text-white`}
+                className={`flex size-3.5 items-center justify-center rounded-chip ${chunk.tone} text-[.58em] font-bold text-on-status`}
               >
                 {chunk.badge}
               </span>

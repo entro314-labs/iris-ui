@@ -507,7 +507,7 @@ export function ElasticSlider({
                   {bubble && (
                     <motion.span
                       key="bubble"
-                      className="inline-flex min-h-7 origin-[50%_130%] items-center rounded-full bg-ink px-3 text-sm/[inherit] font-medium whitespace-nowrap text-page tabular-nums shadow-raised"
+                      className="inline-flex min-h-7 origin-[50%_130%] items-center rounded-full border border-tooltip-border bg-tooltip-bg px-3 text-sm/[inherit] font-medium whitespace-nowrap text-tooltip-fg tabular-nums shadow-floating"
                       aria-hidden="true"
                       style={{ rotate }}
                       initial={reduced ? { opacity: 0 } : bubbleIn}
@@ -517,7 +517,7 @@ export function ElasticSlider({
                           ? { opacity: 0, transition: { duration: duration.instant } }
                           : bubbleOut
                       }
-                      transition={reduced ? { duration: 0.15 } : bubbleEnter}
+                      transition={reduced ? { duration: duration.fast } : bubbleEnter}
                     >
                       {text}
                     </motion.span>

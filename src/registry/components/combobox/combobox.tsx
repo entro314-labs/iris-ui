@@ -45,7 +45,7 @@ export interface ComboboxProps extends Omit<
 
 /* Arrow keys move the highlight often, so it changes almost instantly. */
 const optionClass =
-  'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate'
+  'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] px-3 text-(length:--text-sm) text-ink outline-none select-none [transition:background-color_var(--duration-instant)_var(--ease-standard),color_var(--duration-instant)_var(--ease-standard)] data-[active=true]:bg-hover data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate'
 
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */
 function AutoHeight({
@@ -283,7 +283,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       {/* Open keeps the strong border and fill over the focus border, as long as the menu shows. */}
       <div
         className={cn(
-          'relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)] motion-reduce:transition-none',
+          'relative z-2 flex min-h-control-md items-center gap-2 rounded-control border border-line bg-surface px-3 text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
           open ? 'border-line-strong bg-hover' : 'focus-within:border-accent',
           !disabled && 'hover:border-line-strong hover:bg-hover',
           disabled && 'cursor-not-allowed opacity-50',

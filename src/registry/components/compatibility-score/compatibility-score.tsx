@@ -319,7 +319,7 @@ export function CompatibilityScore({
               <span className="ml-px font-body text-[.5em] tracking-normal text-ink-2">%</span>
             </span>
             {band && (
-              <span className="text-(length:--text-xs) leading-[1.4] font-medium text-(--compat-text)">
+              <span className="text-(length:--text-xs) leading-body font-medium text-(--compat-text)">
                 {band.label}
               </span>
             )}

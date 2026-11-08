@@ -61,5 +61,5 @@ h(CodeBlock, {
 - The copy action is `CopyButton`. Without `code` or `lines`, a diff copies its new side (context and added rows). Copying needs a secure context.
 - The `section` is labelled "{filename} source code" (or "{language} source code"); the source is focusable so keyboard users can scroll long lines, and the expand toggle uses `aria-expanded` / `aria-controls`.
 - The diff header shows added and removed row counts; the single gutter shows the old number on removed rows and the new number elsewhere, and removed rows carry a hatched bar so the change reads without colour.
-- Highlighting is a small tokenizer (strings, keywords, numbers, properties, tags, functions), not a full grammar; token colours are fixed OKLCH values with separate light and dark sets. Lines do not wrap; long lines scroll.
+- Highlighting is a small tokenizer (strings, keywords, numbers, properties, tags, functions), not a full grammar; token colours are the `--syntax-*` tokens, which carry their own light and dark values. Lines do not wrap; long lines scroll.
 - Expand and collapse animate the height; a new file name or source crossfades in place. All of it is instant under reduced motion.

@@ -19,7 +19,7 @@ const checkPath = 'M4.25 9.25 L7.25 12.25 L13.75 5.75'
 const dashPath = 'M4.75 9 L9 9 L13.25 9'
 
 const visual = cn(
-  'relative block size-[18px] rounded-[5px] border border-line-strong bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]',
+  'relative block size-[18px] rounded-chip border border-line-strong bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]',
   'group-data-[state=checked]/checkbox:border-control-on group-data-[state=indeterminate]/checkbox:border-control-on group-hover/checkbox:group-enabled/checkbox:group-data-[state=unchecked]/checkbox:border-ink-3',
   'group-active/checkbox:group-enabled/checkbox:transform-[scale(.95)] group-active/checkbox:group-enabled/checkbox:[transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
   'motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-active/checkbox:group-enabled/checkbox:transform-none motion-reduce:group-active/checkbox:group-enabled/checkbox:transition-none',

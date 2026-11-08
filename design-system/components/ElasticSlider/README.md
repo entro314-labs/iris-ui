@@ -49,4 +49,4 @@ function VoiceScore() {
 - Detents pop their tick and send a short haptic tap on touch devices: vibration where the browser has it, the system tap on iPhones. Reduced motion removes the stretch, sway and springs.
 - While the tag rides the thumb, the readout beside the label fades out so the value shows once.
 - The root fills its container width. Set `--elastic-thumb` (24px) and `--elastic-track` (8px) on it to resize.
-- Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout and `ink-3` for icons and mark labels.
+- Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout, `ink-3` for icons and mark labels, and the `tooltip-*` tokens for the value tag.

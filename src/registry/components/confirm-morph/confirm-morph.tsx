@@ -176,12 +176,16 @@ const faceVariants: Variants = {
 }
 const partVariants: Variants = {
   hidden: { opacity: 0, filter: `blur(${blur.soft}px)` },
-  shown: { opacity: 1, filter: 'blur(0px)', transition: { duration: 0.26, ease: enter } },
+  shown: {
+    opacity: 1,
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.standard, ease: enter },
+  },
 }
 const reducedFace: Variants = {
   hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.14 } },
-  gone: { opacity: 0, transition: { duration: 0.1 } },
+  shown: { opacity: 1, transition: { duration: motionTokens.duration.fast } },
+  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 }
 const reducedPart: Variants = { hidden: { opacity: 1 }, shown: { opacity: 1 } }
 
@@ -279,10 +283,13 @@ function Check({ reduced }: { reduced: boolean }) {
         style={{ transformOrigin: '9px 9px' }}
         initial={reduced ? false : { scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ scale: physical(motionTokens.spring.snappy), opacity: { duration: 0.12 } }}
+        transition={{
+          scale: physical(motionTokens.spring.snappy),
+          opacity: { duration: motionTokens.duration.instant },
+        }}
       />
       <motion.path
-        className="stroke-page"
+        className="stroke-on-status"
         d="M5.6 9.3 7.8 11.4 12.4 6.7"
         strokeWidth="1.9"
         strokeLinecap="round"
@@ -329,7 +336,7 @@ function Seconds({ value, reduced }: { value: number; reduced: boolean }) {
           }
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: `blur(${blur.subtle}px)` }}
-          transition={{ duration: 0.22, ease: enter }}
+          transition={{ duration: motionTokens.duration.standard, ease: enter }}
         >
           {value}
         </motion.span>
@@ -693,7 +700,7 @@ export function ConfirmMorph({
       >
         <span>{confirmLabel}</span>
         <motion.span
-          className="pointer-events-none absolute inset-0 inline-flex items-center justify-center bg-red text-page group-data-[tone=neutral]/cm:bg-accent-ink group-data-[tone=neutral]/cm:text-on-accent"
+          className="pointer-events-none absolute inset-0 inline-flex items-center justify-center bg-red text-on-status group-data-[tone=neutral]/cm:bg-accent-ink group-data-[tone=neutral]/cm:text-on-accent"
           style={{ clipPath: fillClip }}
           aria-hidden="true"
         >

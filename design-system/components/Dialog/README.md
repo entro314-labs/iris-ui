@@ -54,4 +54,4 @@ h(
 - Focus moves into the dialog on open (the close button by default; redirect it with `onOpenAutoFocus`), is trapped while open, and returns to the trigger. Escape and an overlay click close it. The close button is labelled "Close dialog".
 - Opens with an 8px rise and slight scale on a spring; closing is shorter. Reduced motion uses a plain fade.
 - Portals to `body` and covers the viewport with an overlay.
-- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--text-lg`, `--radius-surface` and `--shadow-floating`.
+- Reads `--surface`, `--line`, `--ink`, `--ink-2`, `--scrim`, `--text-lg`, `--radius-surface` and `--shadow-floating`, plus what `Button` reads (the close button).

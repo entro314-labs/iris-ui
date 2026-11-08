@@ -314,7 +314,7 @@ function segmentsOf(
    so a change still reads without colour. */
 const hatch =
   'repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)'
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+const mono = 'font-code'
 
 function Row({
   line,
@@ -669,7 +669,7 @@ export function DiffViewer({
       <div
         className={cn(
           mono,
-          'py-1.5 text-[13px]/[1.65] text-ink',
+          'py-1.5 text-label leading-relaxed text-ink',
           maxHeight != null && 'overflow-auto',
         )}
         style={maxHeight != null ? { maxHeight } : undefined}
@@ -752,7 +752,7 @@ export function DiffViewer({
               </span>
               <span
                 className={cn(
-                  'absolute top-[3px] right-4 grid size-4 place-items-center rounded-[5px] transition-colors duration-fast ease-standard motion-reduce:transition-none',
+                  'absolute top-[3px] right-4 grid size-4 place-items-center rounded-chip transition-colors duration-fast ease-standard motion-reduce:transition-none',
                   on ? 'bg-accent text-on-accent' : 'bg-inset text-ink-3 shadow-hairline',
                 )}
                 aria-hidden="true"

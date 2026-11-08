@@ -24,7 +24,7 @@ export interface CircularTextProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 export function CircularText({
   text,
   charSpacing = 1,
-  fontSize = '0.8125rem',
+  fontSize = 'var(--text-label)',
   spin = true,
   duration = 16,
   center,
