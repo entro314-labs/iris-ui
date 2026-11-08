@@ -10,7 +10,6 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['micro', 'caption', 'label-sm', 'label', 'heading', 'title'],
       radius: ['mark', 'chip', 'control', 'button', 'card', 'panel', 'window', 'surface'],
       shadow: [
         'hairline',
@@ -30,6 +29,12 @@ const twMerge = extendTailwindMerge({
     },
     classGroups: {
       duration: [{ duration: ['instant', 'fast', 'standard', 'considered', 'spring'] }],
+      // The interface sizes set font-size only, so unlike text-sm they leave an earlier leading-* in place.
+      'font-size-only': [{ text: ['micro', 'caption', 'label-sm', 'label', 'heading', 'title'] }],
+    },
+    conflictingClassGroups: {
+      'font-size-only': ['font-size'],
+      'font-size': ['font-size-only'],
     },
   },
 })
