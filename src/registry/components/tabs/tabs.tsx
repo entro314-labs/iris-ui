@@ -117,6 +117,7 @@ const scrollButton =
 
 export function TabsList({
   className,
+  onKeyDownCapture,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
   const { active, variant, vertical } = useContext(TabsContext)
@@ -191,7 +192,10 @@ export function TabsList({
     return (
       <TabsPrimitive.List
         {...props}
-        onKeyDownCapture={(event) => stripKeyDown(event, true)}
+        onKeyDownCapture={(event) => {
+          onKeyDownCapture?.(event)
+          stripKeyDown(event, true)
+        }}
         className={cn(
           'isolate flex w-48 flex-none flex-col items-stretch',
           variant === 'pill'
@@ -255,7 +259,10 @@ export function TabsList({
         <TabsPrimitive.List
           {...props}
           ref={list}
-          onKeyDownCapture={(event) => stripKeyDown(event, false)}
+          onKeyDownCapture={(event) => {
+            onKeyDownCapture?.(event)
+            stripKeyDown(event, false)
+          }}
           className={cn(
             'isolate inline-flex w-max items-center',
             variant === 'pill' ? 'gap-1 p-1' : 'gap-4',

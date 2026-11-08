@@ -170,6 +170,7 @@ export function ArcTabs({
 
 export function ArcTabsList({
   className,
+  onKeyDownCapture,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
   const { shape } = useContext(ArcTabsContext)
@@ -184,7 +185,10 @@ export function ArcTabsList({
     >
       <TabsPrimitive.List
         {...props}
-        onKeyDownCapture={(event) => stripKeyDown(event, false)}
+        onKeyDownCapture={(event) => {
+          onKeyDownCapture?.(event)
+          stripKeyDown(event, false)
+        }}
         className={cn(
           'flex w-max min-w-full items-end gap-(--arc-notch) bg-hover p-(--arc-pad) pb-0',
           shape.empty && 'pb-(--arc-pad)',
