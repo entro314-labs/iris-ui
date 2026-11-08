@@ -31,6 +31,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "collapse-motion",
+      "type": "registry:lib",
+      "title": "Collapse motion",
+      "description": "The open and close motion of a collapsible panel: height on a spring, content settling in.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/collapse-motion.ts", "type": "registry:lib" }],
+      "meta": { "kind": "lib" }
+    },
+    {
       "name": "use-pointer-focus",
       "type": "registry:lib",
       "title": "Pointer focus hook",
