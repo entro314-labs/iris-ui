@@ -2611,7 +2611,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
               key={`${slash.offset}-${slash.y}`}
               ref={slashPanel}
               className={cn(
-                'absolute z-40 w-60 max-w-[calc(100%-8px)] scrollbar-none overflow-x-hidden overflow-y-auto overscroll-contain rounded-window border border-line bg-surface shadow-floating',
+                'absolute z-40 w-60 max-w-[calc(100%-8px)] scrollbar-none overflow-x-hidden overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface shadow-floating',
                 slash.above && '-translate-y-full',
               )}
               data-above={slash.above || undefined}
@@ -2653,7 +2653,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                 >
                   <motion.li
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-window)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                     style={{ y: hy, height: hh }}
                   />
                   {slashResults.map((item, index) => (
@@ -2665,7 +2665,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                       role="option"
                       aria-selected={index === slashIndex}
                       data-index={index}
-                      className="relative flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-window)-6px)] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-selected:text-ink"
+                      className="relative flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-selected:text-ink"
                       onPointerMove={() => {
                         if (index !== slashIndex) setSlashActive(index)
                       }}

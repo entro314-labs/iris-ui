@@ -704,7 +704,7 @@ function ConfigPicker({
     <div
       role="menu"
       aria-label={label}
-      className="absolute top-0 left-full z-30 ml-5 w-[210px] origin-top-left animate-records-table-picker-in rounded-card bg-surface p-1.5 shadow-overlay"
+      className="absolute top-0 left-full z-30 ml-5 w-[210px] origin-top-left animate-records-table-picker-in rounded-panel bg-surface p-1.5 shadow-overlay"
     >
       <div className="px-2 pt-0.5 pb-1 text-caption font-medium text-ink-3">{label}</div>
       <GlideMenu className="flex flex-col gap-px">
@@ -716,7 +716,7 @@ function ConfigPicker({
             role="menuitemradio"
             aria-checked={selected === option.label}
             onClick={() => onSelect(option.label)}
-            className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-control px-1.5 text-left text-label font-medium text-ink"
+            className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-[calc(var(--radius-panel)-6px)] px-1.5 text-left text-label font-medium text-ink"
           >
             <span className="flex size-4 shrink-0 items-center justify-center text-ink-2">
               {option.icon}
@@ -747,7 +747,7 @@ function InputPicker({
     <div
       role="menu"
       aria-label="Calculation inputs"
-      className="absolute top-0 left-full z-30 ml-5 w-[220px] origin-top-left animate-records-table-picker-in rounded-card bg-surface p-1.5 shadow-overlay"
+      className="absolute top-0 left-full z-30 ml-5 w-[220px] origin-top-left animate-records-table-picker-in rounded-panel bg-surface p-1.5 shadow-overlay"
     >
       <div className="px-2 pt-0.5 pb-1 text-caption font-medium text-ink-3">Use values from</div>
       <GlideMenu className="flex flex-col gap-px">
@@ -761,7 +761,7 @@ function InputPicker({
               role="menuitemcheckbox"
               aria-checked={checked}
               onClick={() => onToggle(option)}
-              className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-control px-1.5 text-left text-label font-medium text-ink"
+              className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-[calc(var(--radius-panel)-6px)] px-1.5 text-left text-label font-medium text-ink"
             >
               <span
                 className={`flex size-4 shrink-0 items-center justify-center rounded-chip border ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line-strong text-transparent'}`}
@@ -1358,7 +1358,7 @@ export default function RecordsTable({
       {prop && meta && (
         <div
           data-recpop
-          className="fixed z-50 w-[320px] origin-top-left animate-records-table-popover-in rounded-card bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
+          className="fixed z-50 w-[320px] origin-top-left animate-records-table-popover-in rounded-panel bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
           style={{ top: prop.y, left: prop.x }}
         >
           <div className="pb-2 text-label font-medium text-ink">{prop.col}</div>
@@ -1689,7 +1689,7 @@ export default function RecordsTable({
       {addOpen && (
         <div
           data-recpop
-          className="fixed z-50 w-[260px] origin-top-left animate-records-table-popover-in rounded-card bg-surface p-1.5 shadow-overlay"
+          className="fixed z-50 w-[260px] origin-top-left animate-records-table-popover-in rounded-panel bg-surface p-1.5 shadow-overlay"
           style={{ top: addOpen.y, left: addOpen.x }}
         >
           <div className="px-2 pt-1 pb-1 text-xs leading-normal font-medium text-ink-3">
@@ -1707,7 +1707,7 @@ export default function RecordsTable({
                   setAiAdded(true)
                   setPendingOpenAi(true)
                 }}
-                className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-label text-ink"
+                className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2 text-left text-label text-ink"
               >
                 <span className="text-ink-2">
                   <Icon size={15}>{TYPE_GLYPHS[type]}</Icon>
@@ -1723,7 +1723,7 @@ export default function RecordsTable({
       {tableMenuOpen && (
         <div
           data-recpop
-          className="fixed z-50 w-[220px] origin-top-right animate-records-table-popover-in rounded-card bg-surface p-1.5 shadow-overlay"
+          className="fixed z-50 w-[220px] origin-top-right animate-records-table-popover-in rounded-panel bg-surface p-1.5 shadow-overlay"
           style={{ top: tableMenuOpen.y, left: tableMenuOpen.x }}
         >
           <div className="px-2 pt-1 pb-1 text-xs leading-normal font-medium text-ink-3">
@@ -1738,7 +1738,7 @@ export default function RecordsTable({
                 setTableMenuOpen(null)
                 setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y })
               }}
-              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-label text-ink"
+              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2 text-left text-label text-ink"
             >
               <span className="text-ink-2">
                 <Icon size={15} strokeWidth={2}>
@@ -1761,7 +1761,7 @@ export default function RecordsTable({
                 })
                 setTableMenuOpen(null)
               }}
-              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-label text-ink"
+              className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2 text-left text-label text-ink"
             >
               <span className="text-ink-2">
                 <Icon size={15}>

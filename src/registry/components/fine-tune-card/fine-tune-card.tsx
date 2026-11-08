@@ -339,7 +339,7 @@ export default function FineTuneCard({
 
           {menuOpen && (
             <div
-              className="absolute right-0 bottom-8 z-10 w-30 rounded-control bg-surface p-1 shadow-raised"
+              className="absolute right-0 bottom-8 z-10 w-30 rounded-panel bg-surface p-1 shadow-raised"
               style={{
                 animation: 'pop-in var(--duration-fast) var(--ease-out-strong) both',
                 transformOrigin: 'bottom right',
@@ -347,7 +347,7 @@ export default function FineTuneCard({
             >
               <GlideMenu
                 className="flex flex-col gap-px"
-                highlightClassName="inset-x-0 rounded-chip bg-field"
+                highlightClassName="inset-x-0 rounded-[calc(var(--radius-panel)-4px)] bg-field"
               >
                 {options.map((item) => (
                   <button
@@ -355,7 +355,7 @@ export default function FineTuneCard({
                     data-menu-row
                     type="button"
                     onClick={() => selectType(item)}
-                    className={`relative z-10 flex h-6.5 w-full items-center rounded-chip px-2 text-left text-label-sm text-ink ${
+                    className={`relative z-10 flex h-6.5 w-full items-center rounded-[calc(var(--radius-panel)-4px)] px-2 text-left text-label-sm text-ink ${
                       item === typeValue ? 'bg-field group-hover/glide-menu:bg-transparent' : ''
                     }`}
                   >

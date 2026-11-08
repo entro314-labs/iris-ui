@@ -156,20 +156,20 @@ function Menu({
 }) {
   return (
     <div
-      className={`absolute bottom-full z-20 mb-1.5 rounded-control bg-surface p-1 shadow-raised ${width} ${align === 'right' ? 'right-0' : 'left-0'}`}
+      className={`absolute bottom-full z-20 mb-1.5 rounded-panel bg-surface p-1 shadow-raised ${width} ${align === 'right' ? 'right-0' : 'left-0'}`}
       style={{
         animation: 'pop-in var(--duration-fast) var(--ease-standard) both',
         transformOrigin: align === 'right' ? 'bottom right' : 'bottom left',
       }}
     >
-      <GlideMenu highlightClassName="inset-x-0 rounded-chip bg-hover">
+      <GlideMenu highlightClassName="inset-x-0 rounded-[calc(var(--radius-panel)-4px)] bg-hover">
         {items.map((item) => (
           <button
             key={item.name}
             type="button"
             data-menu-row
             onClick={() => onPick(item.name)}
-            className="relative z-10 flex h-7.5 w-full cursor-pointer items-center gap-2 rounded-chip px-2 text-left"
+            className="relative z-10 flex h-7.5 w-full cursor-pointer items-center gap-2 rounded-[calc(var(--radius-panel)-4px)] px-2 text-left"
           >
             <span className="min-w-0 flex-1 truncate text-label-sm font-medium text-ink">
               {item.name}

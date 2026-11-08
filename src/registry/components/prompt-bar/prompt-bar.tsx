@@ -449,12 +449,12 @@ export default function PromptBar({
         {menu && (
           <div
             onMouseLeave={() => setEngaged(false)}
-            className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-control bg-surface p-1 shadow-raised"
+            className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-panel bg-surface p-1 shadow-raised"
           >
             {/* single gliding highlight — appears once a row is hovered */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-1 rounded-chip bg-hover"
+              className="pointer-events-none absolute inset-x-1 rounded-[calc(var(--radius-panel)-4px)] bg-hover"
               style={{
                 top: rowBox?.top ?? 0,
                 height: rowBox?.height ?? 0,
@@ -476,7 +476,7 @@ export default function PromptBar({
                     setActive(i)
                     setEngaged(true)
                   }}
-                  className="relative z-10 flex h-9 w-full items-center rounded-chip"
+                  className="relative z-10 flex h-9 w-full items-center rounded-[calc(var(--radius-panel)-4px)]"
                 >
                   <button
                     type="button"
@@ -523,13 +523,13 @@ export default function PromptBar({
         {modelOpen && (
           <div
             onMouseLeave={() => setModelHovered(null)}
-            className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-control bg-surface p-1 shadow-raised"
+            className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-panel bg-surface p-1 shadow-raised"
             style={{ left: modelMenuLeft, bottom: modelMenuBottom }}
           >
             {/* single gliding highlight — floats to the hovered / selected row */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-1 rounded-chip bg-hover"
+              className="pointer-events-none absolute inset-x-1 rounded-[calc(var(--radius-panel)-4px)] bg-hover"
               style={{
                 top: modelBox?.top ?? 0,
                 height: modelBox?.height ?? 0,
@@ -551,7 +551,7 @@ export default function PromptBar({
                   selectModel(m)
                   inputRef.current?.focus()
                 }}
-                className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-chip px-2 text-left"
+                className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[calc(var(--radius-panel)-4px)] px-2 text-left"
               >
                 <span className="min-w-0 flex-1 truncate text-label-sm font-medium text-ink">
                   {m.name}

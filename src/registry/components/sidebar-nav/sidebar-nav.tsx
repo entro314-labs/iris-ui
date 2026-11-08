@@ -178,18 +178,18 @@ function WorkspaceMenu({
   return createPortal(
     <div
       data-workspace-menu
-      className="fixed z-50 w-64 origin-top-left animate-sidebar-nav-menu-in rounded-card bg-surface p-1.5 shadow-overlay"
+      className="fixed z-50 w-64 origin-top-left animate-sidebar-nav-menu-in rounded-panel bg-surface p-1.5 shadow-overlay"
       style={{ top: position.top, left: position.left }}
     >
       <GlideMenu
         className="flex flex-col gap-px"
-        highlightClassName="inset-x-0 rounded-control bg-hover-2"
+        highlightClassName="inset-x-0 rounded-[calc(var(--radius-panel)-6px)] bg-hover-2"
       >
         <button
           data-menu-row
           type="button"
           onClick={onClose}
-          className="relative z-10 flex h-10 w-full items-center gap-1.5 rounded-control px-2 text-left"
+          className="relative z-10 flex h-10 w-full items-center gap-1.5 rounded-[calc(var(--radius-panel)-6px)] px-2 text-left"
         >
           <span className="flex size-6 shrink-0 items-center justify-center rounded-chip bg-ink text-caption font-semibold text-surface">
             {WORKSPACE.monogram}
@@ -212,7 +212,7 @@ function WorkspaceMenu({
             data-menu-row
             type="button"
             onClick={onClose}
-            className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-control px-2 text-left"
+            className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[calc(var(--radius-panel)-6px)] px-2 text-left"
           >
             <span className="flex size-5 shrink-0 items-center justify-center text-ink-2">
               {item.icon}
@@ -225,7 +225,7 @@ function WorkspaceMenu({
           data-menu-row
           type="button"
           onClick={onClose}
-          className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-control px-2 text-left"
+          className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[calc(var(--radius-panel)-6px)] px-2 text-left"
         >
           <span className="flex size-5 shrink-0 items-center justify-center text-ink-2">
             <LogOut size={16} />
