@@ -60,7 +60,7 @@
   --shadow-floating: var(--shadow-floating);
   --shadow-thumb: var(--control-thumb-shadow);
 
-  /* radius: chip 6 · control 8 · card/panel 10 · window/surface 14 · button (pill) · full */
+  /* radius: chip 6 · control 8 · card 16 · window 20 · panel 22 · surface 24 · button (pill) · full */
   --radius-chip: var(--radius-chip);
   --radius-control: var(--radius-control);
   --radius-button: var(--radius-button);

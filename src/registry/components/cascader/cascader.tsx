@@ -226,7 +226,7 @@ export function Cascader({
               focusOption(Math.max(0, value.length - 1), value.at(-1))
             }}
             onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
-            className="z-1000 flex max-w-[calc(100vw-20px)] origin-(--radix-popover-content-transform-origin) animate-select-in overflow-x-auto rounded-[calc(var(--radius-control)+2px)] border border-line bg-surface text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-[side=top]:[--menu-y:6px] data-[state=closed]:animate-select-out motion-reduce:animate-select-fade-in motion-reduce:data-[state=closed]:animate-select-fade-out"
+            className="z-1000 flex max-w-[calc(100vw-20px)] origin-(--radix-popover-content-transform-origin) animate-select-in overflow-x-auto rounded-panel border border-line bg-surface text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-[side=top]:[--menu-y:6px] data-[state=closed]:animate-select-out motion-reduce:animate-select-fade-in motion-reduce:data-[state=closed]:animate-select-fade-out"
           >
             {columns.map((list, column) => (
               <motion.div
@@ -253,7 +253,7 @@ export function Cascader({
                       aria-selected={chosen}
                       aria-disabled={option.disabled || undefined}
                       className={cn(
-                        'relative flex min-h-9 cursor-default items-center gap-2 rounded-[calc(var(--radius-control)-4px)] pr-2 pl-[11px] text-sm/[inherit] text-ink transition-[background-color] duration-instant ease-standard outline-none select-none hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none',
+                        'relative flex min-h-9 cursor-default items-center gap-2 rounded-[calc(var(--radius-panel)-6px)] pr-2 pl-[11px] text-sm/[inherit] text-ink transition-[background-color] duration-instant ease-standard outline-none select-none hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none',
                         highlighted && branch && 'bg-hover',
                         option.disabled && 'pointer-events-none opacity-45',
                       )}

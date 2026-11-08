@@ -125,10 +125,10 @@
   --radius-chip: 6px;
   --radius-control: 8px;
   --radius-button: 9999px;
-  --radius-card: 10px;
-  --radius-window: 14px;
-  --radius-panel: 10px;
-  --radius-surface: 14px;
+  --radius-card: 16px;
+  --radius-window: 20px;
+  --radius-panel: 22px;
+  --radius-surface: 24px;
   --radius-pill: 9999px;
   --text-xs: .75rem;
   --text-sm: .875rem;
