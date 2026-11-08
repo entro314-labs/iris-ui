@@ -155,6 +155,7 @@
 - `CodeBlock` highlights SQL keywords in any case and `--` comments.
 - `DataGrid` columns take a `hint`, shown after the label.
 - `DiffViewer` has a split view and comment anchors: a + in the gutter and notes under their lines.
+- `Slider` has a 20px track with the thumb riding inside it as a 24 × 16px capsule framed by 2px of fill; a held thumb gives a little instead of growing. `--slider-knob` and `--slider-frame` join `--slider-thumb` and `--slider-track` for resizing.
 
 ### Fixed
 

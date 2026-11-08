@@ -1790,7 +1790,14 @@
       "description": "Pick a value or a range on a track that follows your finger.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "Slider", "tags": ["slider", "range", "input"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "Slider",
+        "tags": ["slider", "range", "input"],
+        "status": "updated",
+        "changes": "A 20px track with the thumb riding inside it as a capsule framed by the fill; held, the thumb gives a little."
+      },
       "dir": "src/registry/components/slider"
     },
     {

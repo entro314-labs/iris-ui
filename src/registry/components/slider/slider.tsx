@@ -81,7 +81,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 const column =
   'relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] -my-(--feather) py-(--feather) mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)]'
 /** Ticks inside the fill are the "on" set, cut exactly at the thumb. */
-const tick = 'absolute top-1/2 -mt-0.5 -ml-0.5 size-1 rounded-full'
+const tick = 'absolute top-1/2 -mt-[1.5px] -ml-[1.5px] size-[3px] rounded-full'
 /**
  * Motion drops velocity on time-defined springs, so anything a gesture hands off to runs the same
  * spring written as stiffness and damping. Positions are percentages of the track, so the rest
@@ -354,7 +354,7 @@ function Thumb({
         data-index={index}
         data-active={lifted || undefined}
         data-quiet={quiet || undefined}
-        className="pointer-events-auto absolute top-1/2 right-0 box-border size-(--slider-thumb) [translate:50%_-50%] cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing after:absolute after:inset-[-11px] after:rounded-[inherit] after:content-[''] motion-reduce:transition-none"
+        className="pointer-events-auto absolute top-1/2 right-0 box-border h-(--slider-knob) w-(--slider-thumb) [translate:50%_-50%] cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing after:absolute after:-inset-x-2.5 after:-inset-y-3.5 after:rounded-[inherit] after:content-[''] motion-reduce:transition-none"
         tabIndex={disabled ? -1 : 0}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : labelledBy}
@@ -365,7 +365,8 @@ function Thumb({
         aria-orientation="horizontal"
         aria-disabled={disabled || undefined}
         initial={false}
-        animate={{ scale: lifted ? 1.16 : 1 }}
+        // Held, the knob gives a little under the finger; it sits inside the track, so it never grows past it.
+        animate={{ scale: lifted ? 0.9 : 1 }}
         transition={reduced ? { duration: 0 } : spring.snappy}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
@@ -481,10 +482,18 @@ export function Slider<T extends SliderValue = number>({
     lag1 = useMotionValue(0)
   const shown0 = useTransform(() => pos0.get() + lag0.get())
   const shown1 = useTransform(() => pos1.get() + lag1.get())
+  // The fill runs on the full-width track, while thumb positions are percentages of the rail inset
+  // half a thumb from each end, so its edges are placed with calc: the thumb's centre plus half a
+  // thumb plus the 2px of fill that frames the knob. A single thumb's fill starts at the track's end.
   const clipPath = useTransform(() => {
-    const from = isRange ? clamp(shown0.get(), 0, 100) : 0
+    const edge = (at: number) =>
+      `calc(var(--slider-thumb) / 2 + ${(at / 100).toFixed(5)} * (100% - var(--slider-thumb)) + var(--slider-frame))`
+    const from = clamp(shown0.get(), 0, 100)
     const to = clamp((isRange ? shown1 : shown0).get(), 0, 100)
-    return `inset(0 ${(100 - to).toFixed(3)}% 0 ${from.toFixed(3)}% round 999px)`
+    const left = isRange
+      ? `calc(var(--slider-thumb) / 2 + ${(from / 100).toFixed(5)} * (100% - var(--slider-thumb)) - var(--slider-thumb) / 2 - var(--slider-frame))`
+      : '0px'
+    return `inset(0 calc(100% - ${edge(to)} - var(--slider-thumb) / 2) 0 ${left} round 999px)`
   })
   const thumbs = [
     { pos: pos0, lag: lag0, shown: shown0 },
@@ -733,7 +742,7 @@ export function Slider<T extends SliderValue = number>({
   return (
     <div
       className={cn(
-        'group/slider grid w-full min-w-0 text-sm leading-body tracking-body text-ink select-none [--slider-thumb:22px] [--slider-track:6px] data-disabled:opacity-50 data-dragging:cursor-grabbing',
+        'group/slider grid w-full min-w-0 text-sm leading-body tracking-body text-ink select-none [--slider-frame:2px] [--slider-knob:16px] [--slider-thumb:24px] [--slider-track:20px] data-disabled:opacity-50 data-dragging:cursor-grabbing',
         className,
       )}
       data-disabled={disabled || undefined}
@@ -771,31 +780,37 @@ export function Slider<T extends SliderValue = number>({
           onLostPointerCapture={onPointerEnd}
           onMouseDown={(event) => event.preventDefault()}
         >
-          <div
-            ref={trackRef}
-            className="absolute top-1/2 right-[calc(var(--slider-thumb)/2)] left-[calc(var(--slider-thumb)/2)] mt-[calc(var(--slider-track)/-2)] h-(--slider-track) rounded-full bg-control-track"
-          >
-            {ticks.map((mark) => (
-              <span
-                key={mark.value}
-                className={cn(tick, 'bg-[color-mix(in_oklab,var(--ink)_30%,transparent)]')}
-                style={{ left: `${pct(mark.value)}%` }}
-              />
-            ))}
-            <motion.div
-              className="absolute inset-0 rounded-[inherit] bg-control-fill"
-              style={{ clipPath }}
+          {/* The track spans the whole width and the knob rides inside it; the rail, inset half a
+              thumb, is the scale the thumbs and ticks are placed on. */}
+          <div className="absolute inset-x-0 top-1/2 mt-[calc(var(--slider-track)/-2)] h-(--slider-track) rounded-full bg-control-track">
+            <div
+              ref={trackRef}
+              className="absolute inset-y-0 right-[calc(var(--slider-thumb)/2)] left-[calc(var(--slider-thumb)/2)]"
             >
               {ticks.map((mark) => (
                 <span
                   key={mark.value}
-                  className={cn(
-                    tick,
-                    'bg-[color-mix(in_oklab,var(--control-glyph)_60%,transparent)]',
-                  )}
+                  className={cn(tick, 'bg-[color-mix(in_oklab,var(--ink)_25%,transparent)]')}
                   style={{ left: `${pct(mark.value)}%` }}
                 />
               ))}
+            </div>
+            <motion.div
+              className="absolute inset-0 rounded-[inherit] bg-control-fill"
+              style={{ clipPath }}
+            >
+              <div className="absolute inset-y-0 right-[calc(var(--slider-thumb)/2)] left-[calc(var(--slider-thumb)/2)]">
+                {ticks.map((mark) => (
+                  <span
+                    key={mark.value}
+                    className={cn(
+                      tick,
+                      'bg-[color-mix(in_oklab,var(--control-glyph)_40%,transparent)]',
+                    )}
+                    style={{ left: `${pct(mark.value)}%` }}
+                  />
+                ))}
+              </div>
             </motion.div>
           </div>
           <div
