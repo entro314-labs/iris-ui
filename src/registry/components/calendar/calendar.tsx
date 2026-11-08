@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   animate,
   AnimatePresence,
@@ -11,7 +11,15 @@ import {
   useTransform,
 } from 'motion/react'
 import type { AnimationPlaybackControls, MotionValue, Variants } from 'motion/react'
-import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
@@ -250,6 +258,11 @@ export function Calendar({
   const [internalMonth, setInternalMonth] = useState(() => (value ? monthStart(value) : undefined))
   const [focusedDate, setFocusedDate] = useState(value)
   const viewportRef = useRef<HTMLDivElement>(null)
+  const yearsRef = useRef<HTMLDivElement>(null)
+  const titleButtonRef = useRef<HTMLButtonElement>(null)
+  // The year grid replaces the days while it is open; the focused year keeps the one tab stop in it.
+  const [yearsOpen, setYearsOpen] = useState(false)
+  const [focusedYear, setFocusedYear] = useState(0)
   const focusRequest = useRef<string | null>(null)
   // Without a value or month the calendar waits for the client's today, then settles on that month once.
   const fallback = value ?? today
@@ -377,6 +390,59 @@ export function Calendar({
     if (!controlledMonth) setInternalMonth(normalized)
     onMonthChange?.(normalized)
   }
+
+  // Years run from the minimum date's year (else a century back) to the maximum's (else ten ahead).
+  const shownYear = month?.getFullYear() ?? 0
+  const anchorYear = today?.getFullYear() ?? shownYear
+  const firstYear = Math.min(shownYear, minDate ? minDate.getFullYear() : anchorYear - 100)
+  const lastYear = Math.max(shownYear, maxDate ? maxDate.getFullYear() : anchorYear + 10)
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index)
+  const openYears = () => {
+    setFocusedYear(shownYear)
+    setYearsOpen(true)
+  }
+  const closeYears = () => {
+    setYearsOpen(false)
+    titleButtonRef.current?.focus({ preventScroll: true })
+  }
+  /** The same month in the picked year, kept inside the minimum and maximum dates. */
+  const pickYear = (year: number) => {
+    if (!month) return
+    let next = new Date(year, month.getMonth(), 1)
+    if (minDate && next < monthStart(minDate)) next = monthStart(minDate)
+    if (maxDate && next > monthStart(maxDate)) next = monthStart(maxDate)
+    changeMonth(next)
+    closeYears()
+  }
+  const onYearKeyDown = (event: KeyboardEvent<HTMLButtonElement>, year: number) => {
+    const steps: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -4,
+      ArrowDown: 4,
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      closeYears()
+      return
+    }
+    const step = steps[event.key]
+    if (step === undefined) return
+    event.preventDefault()
+    const next = Math.min(lastYear, Math.max(firstYear, year + step))
+    setFocusedYear(next)
+    yearsRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-year="${next}"]`)
+      ?.focus({ preventScroll: false })
+  }
+  /** Opening the years centres the shown one and puts focus on it. */
+  useEffect(() => {
+    if (!yearsOpen) return
+    const button = yearsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+    button?.scrollIntoView({ block: 'center' })
+    button?.focus({ preventScroll: true })
+  }, [yearsOpen])
 
   /** Keyboard focus lands on the new day in the same frame the month starts to slide. */
   useLayoutEffect(() => {
@@ -518,29 +584,52 @@ export function Calendar({
           id={titleId}
           className="m-0 min-w-0 font-body text-base leading-body font-medium tracking-body @max-[260px]:col-span-full"
         >
-          <span className="sr-only">{monthLabel}</span>
-          <span className="grid leading-body" aria-hidden="true">
-            <AnimatePresence initial={false} custom={direction}>
-              {month && (
-                <motion.span
-                  key={monthKey}
-                  className="inline-block justify-self-start whitespace-nowrap tabular-nums [grid-area:1/1]"
-                  custom={direction}
-                  variants={reducedMotion || !direction ? titleFade : titleSlide}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                >
-                  {monthLabel}
-                </motion.span>
+          <button
+            ref={titleButtonRef}
+            type="button"
+            className="-ml-2 inline-flex h-8 max-w-full cursor-pointer items-center gap-1 rounded-button bg-transparent px-2 text-inherit [transition:background-color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent motion-reduce:transition-none"
+            aria-expanded={yearsOpen}
+            disabled={!month}
+            onClick={() => (yearsOpen ? closeYears() : openYears())}
+          >
+            <span className="sr-only">{monthLabel}, choose a year</span>
+            <span className="grid leading-body" aria-hidden="true">
+              <AnimatePresence initial={false} custom={direction}>
+                {month && (
+                  <motion.span
+                    key={monthKey}
+                    className="inline-block justify-self-start whitespace-nowrap tabular-nums [grid-area:1/1]"
+                    custom={direction}
+                    variants={reducedMotion || !direction ? titleFade : titleSlide}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    {monthLabel}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+            <ChevronDown
+              size={15}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className={cn(
+                'flex-none text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none',
+                yearsOpen && 'rotate-180',
               )}
-            </AnimatePresence>
-          </span>
+            />
+          </button>
         </h2>
         <span className="sr-only" aria-live="polite">
           {direction ? monthLabel : ''}
         </span>
-        <div className="-mr-1.5 inline-flex flex-[0_0_auto] items-center gap-0.5 @max-[260px]:col-span-full @max-[260px]:justify-self-end">
+        <div
+          className={cn(
+            '-mr-1.5 inline-flex flex-[0_0_auto] items-center gap-0.5 transition-opacity duration-fast ease-standard motion-reduce:transition-none @max-[260px]:col-span-full @max-[260px]:justify-self-end',
+            yearsOpen && 'invisible opacity-0',
+          )}
+        >
           {showToday && (
             <button
               type="button"
@@ -580,37 +669,83 @@ export function Calendar({
           </button>
         </div>
       </div>
-      <div
-        className={cn(
-          weekGrid,
-          'mb-1.5 text-center text-xs leading-6 font-medium text-ink-3 *:min-w-0 *:overflow-hidden',
-        )}
-        aria-hidden="true"
-      >
-        {weekdays.map((day, index) => (
-          <span key={`${day}-${index}`}>{day.slice(0, 2)}</span>
-        ))}
-      </div>
-      <div className="relative grid overflow-hidden contain-[paint]" ref={viewportRef}>
-        {month ? (
-          paneIndexes.map((index) => (
-            <MonthPane key={index} index={index} position={position} present={index === target}>
-              {renderMonth(fromIndex(index), index === target)}
-            </MonthPane>
-          ))
-        ) : (
-          <div className={monthBody} aria-hidden="true">
-            <div className="grid gap-y-1">
-              {Array.from({ length: 6 }, (_, week) => (
-                <div key={week} className={weekGrid}>
-                  {Array.from({ length: 7 }, (_, day) => (
-                    <span key={day} className="aspect-square" />
+      <div className="relative">
+        <div className={cn(yearsOpen && 'invisible')}>
+          <div
+            className={cn(
+              weekGrid,
+              'mb-1.5 text-center text-xs leading-6 font-medium text-ink-3 *:min-w-0 *:overflow-hidden',
+            )}
+            aria-hidden="true"
+          >
+            {weekdays.map((day, index) => (
+              <span key={`${day}-${index}`}>{day.slice(0, 2)}</span>
+            ))}
+          </div>
+          <div className="relative grid overflow-hidden contain-[paint]" ref={viewportRef}>
+            {month ? (
+              paneIndexes.map((index) => (
+                <MonthPane key={index} index={index} position={position} present={index === target}>
+                  {renderMonth(fromIndex(index), index === target)}
+                </MonthPane>
+              ))
+            ) : (
+              <div className={monthBody} aria-hidden="true">
+                <div className="grid gap-y-1">
+                  {Array.from({ length: 6 }, (_, week) => (
+                    <div key={week} className={weekGrid}>
+                      {Array.from({ length: 7 }, (_, day) => (
+                        <span key={day} className="aspect-square" />
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
+        <AnimatePresence>
+          {yearsOpen && (
+            <motion.div
+              ref={yearsRef}
+              role="group"
+              aria-label="Years"
+              className="absolute inset-0 grid auto-rows-[36px] grid-cols-4 content-start gap-1 overflow-y-auto overscroll-contain"
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+                transition: { duration: duration.fast, ease: ease.enter },
+              }}
+              exit={{ opacity: 0, transition: { duration: 0.12, ease: ease.standard } }}
+            >
+              {years.map((year) => {
+                const current = year === shownYear
+                return (
+                  <button
+                    key={year}
+                    type="button"
+                    data-year={year}
+                    aria-pressed={current}
+                    tabIndex={year === focusedYear ? 0 : -1}
+                    className={cn(
+                      'cursor-pointer rounded-button bg-transparent text-sm tabular-nums [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                      current
+                        ? 'bg-accent font-medium text-on-accent hover:bg-accent-ink'
+                        : 'text-ink hover:bg-hover',
+                      year === today?.getFullYear() && !current && 'font-medium text-accent-ink',
+                    )}
+                    onFocus={() => setFocusedYear(year)}
+                    onKeyDown={(event) => onYearKeyDown(event, year)}
+                    onClick={() => pickYear(year)}
+                  >
+                    {year}
+                  </button>
+                )
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )

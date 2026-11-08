@@ -139,6 +139,7 @@
 - `Disclosure`: one section that shows and hides, with `DisclosureTrigger`, `DisclosureIndicator` and `DisclosurePanel` placed anywhere inside it (under a summary, as a card header), opening on the same spring as `Accordion`.
 - `DateField` (and `DateInput`, the field without its label): a date typed into day, month and year parts in the locale's order. Digits move on once a part is full, arrows step a part, Backspace clears back, and each part is a spinbutton; `minDate` and `maxDate` mark an out-of-range date invalid, and `name` submits it as `yyyy-mm-dd`.
 - `DatePicker` takes `typed`: the date can be typed into day, month and year parts, with the calendar on a button at the end of the field.
+- `Calendar` has a year picker: the month title opens a grid of years, centred on the shown one, and picking a year keeps the month inside `minDate` and `maxDate`.
 
 ### Changed
 

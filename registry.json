@@ -676,7 +676,7 @@
         "export": "Calendar",
         "tags": ["date", "field"],
         "status": "updated",
-        "changes": "Takes weekStartsOn to start weeks on Monday; Home and End follow it."
+        "changes": "The month title opens a year picker; the month is kept and stays inside the minimum and maximum dates."
       },
       "dir": "src/registry/components/calendar"
     },
