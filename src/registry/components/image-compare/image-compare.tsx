@@ -517,6 +517,7 @@ export function ImageCompare({
       >
         {/* The line sits on photography, not on the theme, so it stays light in dark mode too. */}
         <motion.span className="absolute top-0 left-0 size-0" style={{ rotate: theta }}>
+          {/* tokens-allow: a dark hairline that separates the line from the photograph in both themes */}
           <span className="absolute -top-[(100cqw+100cqh)] -left-px h-[calc((100cqw+100cqh)*2)] w-0.5 bg-surface shadow-[0_0_0_.5px_oklch(0%_0_0/.14)] dark:bg-ink" />
         </motion.span>
         <motion.span className="absolute top-0 left-0" style={{ x: handleX, y: handleY }}>

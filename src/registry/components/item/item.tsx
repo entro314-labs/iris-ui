@@ -120,7 +120,7 @@ export function ItemDescription({ className, ...props }: HTMLAttributes<HTMLPara
   return (
     <p
       {...props}
-      className={cn('m-0 line-clamp-2 text-[13px] leading-body text-pretty text-ink-2', className)}
+      className={cn('m-0 line-clamp-2 text-label leading-body text-pretty text-ink-2', className)}
     />
   )
 }

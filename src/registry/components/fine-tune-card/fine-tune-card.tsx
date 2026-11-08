@@ -34,7 +34,7 @@ function ScrubField({
 
   return (
     <label
-      className="flex h-6.5 min-w-0 items-center gap-1 rounded-chip py-1 pr-1 pl-0.5 transition-[background-color,box-shadow] duration-200"
+      className="flex h-6.5 min-w-0 items-center gap-1 rounded-chip py-1 pr-1 pl-0.5 transition-[background-color,box-shadow] duration-fast"
       style={{
         background: active ? 'var(--accent-tint)' : 'var(--field)',
         boxShadow: active ? '0 0 0 1px var(--accent)' : 'none',
@@ -67,7 +67,7 @@ function ScrubField({
             onChange(clamp(value - step * mult))
           }
         }}
-        className="flex h-full shrink-0 cursor-ew-resize touch-none items-center rounded-[4px] px-0.5 text-[12px] text-ink-3 select-none hover:text-ink-2 focus-visible:text-accent-ink focus-visible:outline-none"
+        className="flex h-full shrink-0 cursor-ew-resize touch-none items-center rounded-chip px-0.5 text-xs text-ink-3 select-none hover:text-ink-2 focus-visible:text-accent-ink focus-visible:outline-none"
       >
         {label}
       </span>
@@ -79,9 +79,9 @@ function ScrubField({
           if (!Number.isNaN(n)) onChange(clamp(n))
         }}
         aria-label={`${label} value`}
-        className="min-w-0 flex-1 bg-transparent text-[12px] text-ink tabular-nums outline-none"
+        className="min-w-0 flex-1 bg-transparent text-xs text-ink tabular-nums outline-none"
       />
-      {suffix && <span className="shrink-0 pr-0.5 text-[11.5px] text-ink-3">{suffix}</span>}
+      {suffix && <span className="shrink-0 pr-0.5 text-caption text-ink-3">{suffix}</span>}
     </label>
   )
 }
@@ -89,7 +89,7 @@ function ScrubField({
 const SEGMENTS = ['row', 'col', 'grid'] as const
 
 function SegmentIcon({ kind }: { kind: string }) {
-  const dot = 'size-1.5 rounded-[2px] border-[1.2px] border-current'
+  const dot = 'size-1.5 rounded-mark border-[1.2px] border-current'
   if (kind === 'row')
     return (
       <span className="flex gap-0.5">
@@ -216,11 +216,11 @@ export default function FineTuneCard({
     <div className="relative w-full max-w-60 rounded-card bg-surface shadow-raised">
       {/* header */}
       <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-        <span className="text-[13px] font-medium text-ink">{text.title}</span>
+        <span className="text-label font-medium text-ink">{text.title}</span>
         {done ? (
           <span
-            className="flex items-center gap-1.5 text-[12px] font-medium text-green"
-            style={{ animation: 'pop-in 250ms cubic-bezier(0.23,1,0.32,1) both' }}
+            className="flex items-center gap-1.5 text-xs font-medium text-green"
+            style={{ animation: 'pop-in var(--duration-standard) var(--ease-out-strong) both' }}
           >
             <svg
               width="10"
@@ -238,17 +238,18 @@ export default function FineTuneCard({
           </span>
         ) : (
           <span className="flex items-center gap-1.5">
-            <span className="flex size-4.5 items-center justify-center rounded-[5px] border border-accent/30 bg-accent-tint">
+            <span className="flex size-4.5 items-center justify-center rounded-chip border border-accent/30 bg-accent-tint">
               <svg width="9" height="9" viewBox="0 0 24 24" fill="var(--accent)">
                 <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
               </svg>
             </span>
             <span
-              className="bg-clip-text text-[12px] font-medium text-transparent"
+              className="bg-clip-text text-xs font-medium text-transparent"
               style={{
                 backgroundImage:
                   'linear-gradient(90deg, var(--accent) 35%, var(--accent-ink) 50%, var(--accent) 65%)',
                 backgroundSize: '200% 100%',
+                // tokens-allow: shimmer loop timing, not a UI transition
                 animation: 'shimmer-text 1.4s linear infinite',
               }}
             >
@@ -260,17 +261,16 @@ export default function FineTuneCard({
 
       {/* layout section */}
       <div className="flex flex-col gap-2 border-b border-line p-3">
-        <p className="text-[12.5px] font-medium text-ink">{text.layout}</p>
+        <p className="text-label-sm font-medium text-ink">{text.layout}</p>
         {/* segmented control: gray track, raised white thumb */}
         <div className="relative grid grid-cols-3 rounded-button bg-field p-0.5">
           <span
             aria-hidden
-            className="absolute inset-y-0.5 rounded-button bg-surface shadow-btn transition-transform duration-300"
+            className="absolute inset-y-0.5 rounded-button bg-surface shadow-btn transition-transform duration-standard ease-out-strong"
             style={{
               width: 'calc((100% - 4px) / 3)',
               left: 2,
               transform: `translateX(${seg * 100}%)`,
-              transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
             }}
           />
           {SEGMENTS.map((s, i) => (
@@ -280,7 +280,7 @@ export default function FineTuneCard({
               aria-label={`${s} layout`}
               aria-pressed={i === seg}
               onClick={() => selectSeg(i)}
-              className={`relative z-10 flex h-6 items-center justify-center rounded-button transition-colors duration-200 ${i === seg ? 'text-accent' : 'text-ink-3'}`}
+              className={`relative z-10 flex h-6 items-center justify-center rounded-button transition-colors duration-fast ${i === seg ? 'text-accent' : 'text-ink-3'}`}
             >
               <SegmentIcon kind={s} />
             </button>
@@ -307,17 +307,17 @@ export default function FineTuneCard({
 
       {/* interaction section */}
       <div className="flex items-center justify-between p-2.5">
-        <span className="text-[12px] text-ink-3">{text.type}</span>
+        <span className="text-xs text-ink-3">{text.type}</span>
         <div className="relative -mr-0.5 w-30">
           <button
             type="button"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((current) => !current)}
-            className="flex h-6.5 w-full items-center justify-between rounded-chip bg-inset py-1 pr-1 pl-2 shadow-hairline transition-shadow duration-200 focus-visible:outline-none"
+            className="flex h-6.5 w-full items-center justify-between rounded-chip bg-inset py-1 pr-1 pl-2 shadow-hairline transition-shadow duration-fast focus-visible:outline-none"
             style={{ boxShadow: menuOpen ? '0 0 0 1px var(--accent)' : undefined }}
           >
             <span
-              className={`text-[12px] ${typeValue !== text.placeholder ? 'text-ink' : 'text-ink-3'}`}
+              className={`text-xs ${typeValue !== text.placeholder ? 'text-ink' : 'text-ink-3'}`}
             >
               {typeValue}
             </span>
@@ -330,7 +330,7 @@ export default function FineTuneCard({
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="transition-transform duration-200"
+              className="transition-transform duration-fast"
               style={{ transform: menuOpen ? 'rotate(180deg)' : 'rotate(0)' }}
             >
               <path d="M6 9l6 6 6-6" />
@@ -339,15 +339,15 @@ export default function FineTuneCard({
 
           {menuOpen && (
             <div
-              className="absolute right-0 bottom-8 z-10 w-30 rounded-[10px] bg-surface p-1 shadow-raised"
+              className="absolute right-0 bottom-8 z-10 w-30 rounded-control bg-surface p-1 shadow-raised"
               style={{
-                animation: 'pop-in 200ms cubic-bezier(0.23,1,0.32,1) both',
+                animation: 'pop-in var(--duration-fast) var(--ease-out-strong) both',
                 transformOrigin: 'bottom right',
               }}
             >
               <GlideMenu
                 className="flex flex-col gap-px"
-                highlightClassName="inset-x-0 rounded-[6px] bg-field"
+                highlightClassName="inset-x-0 rounded-chip bg-field"
               >
                 {options.map((item) => (
                   <button
@@ -355,7 +355,7 @@ export default function FineTuneCard({
                     data-menu-row
                     type="button"
                     onClick={() => selectType(item)}
-                    className={`relative z-10 flex h-6.5 w-full items-center rounded-[6px] px-2 text-left text-[12.5px] text-ink ${
+                    className={`relative z-10 flex h-6.5 w-full items-center rounded-chip px-2 text-left text-label-sm text-ink ${
                       item === typeValue ? 'bg-field group-hover/glide-menu:bg-transparent' : ''
                     }`}
                   >

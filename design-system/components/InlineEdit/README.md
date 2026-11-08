@@ -41,5 +41,6 @@ h(InlineEdit, {
 
 - Keyboard: Enter or Space on the text starts editing; Enter saves; Escape cancels and restores; Tab saves on the way out.
 - The resting text is a native button labelled with the label and current value. Errors live in a polite live region linked with `aria-describedby`; save progress is announced through an `<output>` status region.
-- Reduced motion swaps the morph and drawn check for crossfades and a static spinner mark.
+- Save and Cancel are icon-only `Button`s (primary and secondary, `xs`), and the saving state shows a muted `Spinner`.
+- Reduced motion swaps the morph and drawn check for crossfades, and the spinner breathes instead of turning.
 - Reads `--ink`, `--ink-2`, `--ink-3`, `--hover`, `--surface`, `--red`, `--green` and the motion duration/ease tokens.

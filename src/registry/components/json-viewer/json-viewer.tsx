@@ -86,11 +86,11 @@ interface Row {
 }
 
 const ROW = 30
-/** Type colours lean on the semantic roles, so both themes stay legible. */
+/** Type colours use the syntax roles, so both themes stay legible. */
 const valueTone: Record<JsonValueType, string> = {
-  string: 'text-green',
-  number: 'text-accent tabular-nums',
-  boolean: 'text-orange',
+  string: 'text-syntax-string',
+  number: 'text-syntax-number tabular-nums',
+  boolean: 'text-syntax-keyword',
   null: 'text-ink-3',
   other: 'text-ink-3',
   object: '',
@@ -215,7 +215,7 @@ function Highlight({ text, needle, current }: { text: string; needle: string; cu
       <mark
         key={at}
         className={cn(
-          'rounded-[3px] text-inherit shadow-[0_0_0_1px_color-mix(in_oklab,var(--orange)_22%,transparent)] transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
+          'rounded-mark text-inherit shadow-[0_0_0_1px_color-mix(in_oklab,var(--orange)_22%,transparent)] transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
           current
             ? 'bg-[color-mix(in_oklab,var(--orange)_48%,transparent)]'
             : 'bg-[color-mix(in_oklab,var(--orange)_22%,transparent)]',
@@ -740,7 +740,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
     <div
       ref={ref}
       className={cn(
-        "grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink [--indent:16px] [--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation_Mono',monospace]",
+        'grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink [--indent:16px]',
         className,
       )}
       style={heightStyle}
@@ -749,7 +749,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
       {searchable || rows.length > 1 ? (
         <div className="flex items-center gap-0.5 border-b border-line-soft p-1.5">
           {searchable ? (
-            <label className="relative flex min-h-[34px] min-w-0 flex-1 cursor-text items-center gap-1 rounded-[14px] bg-hover pr-1 pl-2.5">
+            <label className="relative flex min-h-[34px] min-w-0 flex-1 cursor-text items-center gap-1 rounded-card bg-hover pr-1 pl-2.5">
               <Search
                 size={15}
                 strokeWidth={1.75}
@@ -845,7 +845,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
           id={`${uid}-tree`}
           role="tree"
           aria-label={label}
-          className="relative max-h-(--json-max-height,420px) scrollbar-thin overflow-auto overscroll-contain p-1.5 [font-family:var(--mono)] text-[13px] tracking-normal [font-variant-ligatures:none] [overflow-anchor:none] max-[420px]:[--indent:12px]"
+          className="relative max-h-(--json-max-height,420px) scrollbar-thin overflow-auto overscroll-contain p-1.5 font-code text-label tracking-normal [font-variant-ligatures:none] [overflow-anchor:none] max-[420px]:[--indent:12px]"
           onKeyDown={onTreeKeyDown}
         >
           <AnimatePresence initial={false}>
@@ -872,10 +872,10 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                   aria-label={describe(row)}
                   // Hover takes the current row's inset and corner, so hover and selection share one shape.
                   className={cn(
-                    'group/row relative cursor-default rounded-[10px] outline-none [-webkit-tap-highlight-color:transparent]',
+                    'group/row relative cursor-default rounded-control outline-none [-webkit-tap-highlight-color:transparent]',
                     row.kind === 'more' && 'cursor-pointer',
                     !isActive &&
-                      "hover:[--row-hover:color-mix(in_oklab,var(--ink)_3.5%,var(--surface))] hover:before:pointer-events-none hover:before:absolute hover:before:inset-x-0 hover:before:inset-y-px hover:before:rounded-[9px] hover:before:bg-(--row-hover) hover:before:content-['']",
+                      "hover:[--row-hover:color-mix(in_oklab,var(--ink)_3.5%,var(--surface))] hover:before:pointer-events-none hover:before:absolute hover:before:inset-x-0 hover:before:inset-y-px hover:before:rounded-control hover:before:bg-(--row-hover) hover:before:content-['']",
                   )}
                   data-kind={row.kind}
                   data-active={isActive || undefined}
@@ -901,7 +901,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                   {isActive ? (
                     <motion.span
                       layoutId="json-active"
-                      className="absolute inset-x-0 inset-y-px rounded-[9px] bg-hover"
+                      className="absolute inset-x-0 inset-y-px rounded-control bg-hover"
                       transition={reduced || folded ? { duration: 0 } : scrollSpring}
                       aria-hidden="true"
                     />
@@ -1002,7 +1002,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                         {copyable ? (
                           <span
                             className={cn(
-                              'pointer-events-none absolute top-px right-0 bottom-px flex items-center gap-0 rounded-[0_9px_9px_0] pr-px pl-6 opacity-0 transition-opacity duration-fast ease-standard group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 motion-reduce:transition-none',
+                              'pointer-events-none absolute top-px right-0 bottom-px flex items-center gap-0 rounded-r-control pr-px pl-6 opacity-0 transition-opacity duration-fast ease-standard group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 motion-reduce:transition-none',
                               isActive
                                 ? 'pointer-events-auto bg-[linear-gradient(to_right,transparent,var(--hover)_22px)] opacity-100'
                                 : 'bg-[linear-gradient(to_right,transparent,var(--surface)_22px)] group-hover/row:bg-[linear-gradient(to_right,transparent,var(--row-hover)_22px)]',
@@ -1036,7 +1036,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
       {showPath && activeRow ? (
         <div className="flex min-w-0 items-center gap-2.5 border-t border-line-soft py-1.5 pr-1.5 pl-3.5">
           <code
-            className="min-w-0 flex-1 truncate [font-family:var(--mono)] text-(length:--text-xs) tracking-normal text-ink-2"
+            className="min-w-0 flex-1 truncate font-code text-(length:--text-xs) tracking-normal text-ink-2"
             title={activeRow.kind === 'node' ? activeRow.id : (activeRow.parent ?? '')}
           >
             {activeRow.kind === 'node' ? activeRow.id : activeRow.parent}

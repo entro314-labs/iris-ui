@@ -22,9 +22,9 @@ export interface FilterTableLabels {
 
 const FILTERS: Array<{ key: 'all' | Status; label: string; dot?: string; count: number }> = [
   { key: 'all', label: 'All', count: 5 },
-  { key: 'todo', label: 'To do', dot: '#f09a2f', count: 2 },
-  { key: 'progress', label: 'In progress', dot: '#16a6c7', count: 2 },
-  { key: 'done', label: 'Completed', dot: '#25a878', count: 1 },
+  { key: 'todo', label: 'To do', dot: 'var(--orange)', count: 2 },
+  { key: 'progress', label: 'In progress', dot: 'var(--accent)', count: 2 },
+  { key: 'done', label: 'Completed', dot: 'var(--green)', count: 1 },
 ]
 
 const ROWS: TableRow[] = [
@@ -42,12 +42,12 @@ const LABELS: FilterTableLabels = {
 /* Each pill tints one base hue (--tag-base) against the surface: soft pastel with a matching border in light, a
  * richer fill with brighter text in dark. */
 const PILL_TINT =
-  'border-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] bg-[color-mix(in_srgb,var(--tag-base)_20%,var(--surface))] text-[color-mix(in_srgb,var(--tag-base)_92%,var(--ink))] dark:bg-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:text-[color-mix(in_srgb,var(--tag-base)_86%,white)]'
+  'border-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] bg-[color-mix(in_srgb,var(--tag-base)_20%,var(--surface))] text-[color-mix(in_srgb,var(--tag-base)_92%,var(--ink))] dark:bg-[color-mix(in_srgb,var(--tag-base)_34%,var(--surface))] dark:text-[color-mix(in_srgb,var(--tag-base)_86%,var(--ink))]'
 
 const PILLS: Record<Status, { label: string; cls: string }> = {
-  todo: { label: 'To do', cls: '[--tag-base:oklch(0.757_0.153_66.401)]' },
-  progress: { label: 'In progress', cls: '[--tag-base:oklch(0.671_0.118_219.351)]' },
-  done: { label: 'Completed', cls: '[--tag-base:oklch(0.652_0.131_162.865)]' },
+  todo: { label: 'To do', cls: '[--tag-base:var(--orange)]' },
+  progress: { label: 'In progress', cls: '[--tag-base:var(--accent)]' },
+  done: { label: 'Completed', cls: '[--tag-base:var(--green)]' },
 }
 
 /** A heading on the tray, with a short rule at its end in place of a full column line. */
@@ -79,12 +79,12 @@ export default function FilterTable({
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(f.key)}
-              className={`flex h-6.5 shrink-0 items-center gap-1.5 rounded-button px-2.5 text-[12px] font-medium transition-[background-color,box-shadow,color] duration-200 ${active ? 'bg-surface text-ink shadow-btn' : 'text-ink-2 hover:bg-hover'}`}
+              className={`flex h-6.5 shrink-0 items-center gap-1.5 rounded-button px-2.5 text-xs font-medium transition-[background-color,box-shadow,color] duration-fast ${active ? 'bg-surface text-ink shadow-btn' : 'text-ink-2 hover:bg-hover'}`}
             >
               {f.dot && <span className="size-1.5 rounded-full" style={{ background: f.dot }} />}
               {f.label}
               <span
-                className={`rounded-[4px] px-1 text-[10.5px] tabular-nums ${active ? 'bg-field text-ink-2' : 'text-ink-3'}`}
+                className={`rounded-chip px-1 text-micro tabular-nums ${active ? 'bg-field text-ink-2' : 'text-ink-3'}`}
               >
                 {f.count}
               </span>
@@ -103,7 +103,7 @@ export default function FilterTable({
           style={{ scrollbarWidth: 'none' }}
         >
           <div className="min-w-[420px]">
-            <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.95fr)_minmax(0,0.9fr)] text-[12.5px] font-medium text-ink-2">
+            <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.95fr)_minmax(0,0.9fr)] text-label-sm font-medium text-ink-2">
               <span className={headingClass}>{labels.columns.task}</span>
               <span className={headingClass}>{labels.columns.date}</span>
               <span className={headingClass}>{labels.columns.status}</span>
@@ -118,15 +118,14 @@ export default function FilterTable({
                   return (
                     <div
                       key={row.task}
-                      className="grid transition-[grid-template-rows,opacity] duration-300"
+                      className="grid transition-[grid-template-rows,opacity] duration-standard ease-out-strong"
                       style={{
                         gridTemplateRows: shown ? '1fr' : '0fr',
                         opacity: shown ? 1 : 0,
-                        transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
                       }}
                     >
                       <div className="overflow-hidden">
-                        <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.95fr)_minmax(0,0.9fr)] border-b border-(--grid-line) text-[13px] transition-colors duration-100 hover:bg-hover">
+                        <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.95fr)_minmax(0,0.9fr)] border-b border-(--grid-line) text-label transition-colors duration-instant hover:bg-hover">
                           <span className="flex min-w-0 items-center border-r border-(--grid-line) px-3 py-2">
                             <span className="truncate font-medium text-ink">{row.task}</span>
                           </span>
@@ -135,7 +134,7 @@ export default function FilterTable({
                           </span>
                           <span className="flex items-center border-r border-(--grid-line) px-3 py-2">
                             <span
-                              className={`inline-flex h-[23px] shrink-0 items-center rounded-[8px] border px-[7px] text-[13px] font-medium whitespace-nowrap ${PILL_TINT} ${pill.cls}`}
+                              className={`inline-flex h-[23px] shrink-0 items-center rounded-control border px-[7px] text-label font-medium whitespace-nowrap ${PILL_TINT} ${pill.cls}`}
                             >
                               {pill.label}
                             </span>

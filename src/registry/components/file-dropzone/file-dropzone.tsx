@@ -95,7 +95,7 @@ const exitFast: Transition = {
 const instant: Transition = { duration: 0 }
 const fade: Transition = { duration: motionTokens.duration.instant }
 /** Exits are shorter than entries: the same critically damped spring, settled sooner. */
-const collapse: Transition = { ...motionTokens.spring.smooth, visualDuration: 0.3 }
+const collapse: Transition = motionTokens.spring.snappy
 const textIn: TargetAndTransition = {
   opacity: 0,
   y: '0.3em',
@@ -113,7 +113,7 @@ const clamp = (value: number) => Math.min(Math.max(value, 0), 100)
 const SHAKE = { x: [0, -7, 6, -4, 3, -1.5, 0] }
 const shakeTransition: Transition = { duration: 0.42, ease: 'easeOut' }
 /** New rows drop out of the target into the list, with a touch of life as they land. */
-const land: Transition = { type: 'spring', visualDuration: 0.42, bounce: 0 }
+const land: Transition = motionTokens.spring.morph
 /** Quick press, spring release. Neither row button anchors a floating layer. */
 const rowButton =
   'cursor-pointer [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] active:scale-97 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none'
@@ -339,7 +339,7 @@ function Thumb({ item }: { item: FileDropzoneItem }) {
       </span>
     )
   return (
-    <span className="block size-10 overflow-hidden rounded-card bg-hover shadow-[inset_0_0_0_1px_oklch(0%_0_0/.06)] @max-[300px]/dropzone-list:hidden">
+    <span className="block size-10 overflow-hidden rounded-card bg-hover shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ink)_6%,transparent)] @max-[300px]/dropzone-list:hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic, and previews are often object URLs */}
       <img
         className="block size-full object-cover"
@@ -623,7 +623,7 @@ const light =
  * open on hover and spread wider under a file.
  */
 const sheet =
-  "absolute inset-0 grid origin-bottom items-end justify-items-center rounded-[7px] border bg-surface pb-[5px] shadow-[0_1px_2px_oklch(0%_0_0/.05),0_3px_8px_oklch(0%_0_0/.04)] transform-[translate(var(--x),var(--y))_rotate(var(--r))] [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none before:absolute before:top-2 before:left-[7px] before:h-0.5 before:w-4 before:rounded-[2px] before:bg-current before:opacity-30 before:content-[''] after:absolute after:top-[13px] after:left-[7px] after:h-0.5 after:w-[11px] after:rounded-[2px] after:bg-current after:opacity-30 after:content-['']"
+  "absolute inset-0 grid origin-bottom items-end justify-items-center rounded-chip border bg-surface pb-[5px] shadow-resting transform-[translate(var(--x),var(--y))_rotate(var(--r))] [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none before:absolute before:top-2 before:left-[7px] before:h-0.5 before:w-4 before:rounded-mark before:bg-current before:opacity-30 before:content-[''] after:absolute after:top-[13px] after:left-[7px] after:h-0.5 after:w-[11px] after:rounded-mark after:bg-current after:opacity-30 after:content-['']"
 
 export function FileDropzone({
   accept,
@@ -1095,6 +1095,7 @@ export function FileDropzone({
         <motion.span
           className={cn(
             light,
+            // tokens-allow: mask alpha, only its alpha is read
             'p-[1.5px] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]',
             dragging ? 'opacity-100' : 'opacity-0',
           )}

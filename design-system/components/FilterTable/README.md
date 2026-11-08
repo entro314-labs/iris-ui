@@ -33,7 +33,7 @@ h(FilterTable, {
 
 ## Notes
 
-- The chip counts (5 / 2 / 2 / 1) and chip dot colours are hard-coded. Counts only match when you pass 2 to-do, 2 in-progress and 1 completed row.
+- The chip counts (5 / 2 / 2 / 1) are hard-coded; the chip dots use `--orange`, `--accent` and `--green`. Counts only match when you pass 2 to-do, 2 in-progress and 1 completed row.
 - Filtering collapses hidden rows with a height-and-opacity transition, so the table never jumps.
 - Chips are buttons with `aria-pressed`. The table is a focusable, horizontally scrollable region (a labelled `<section>`, min width 420px) and truncates long task names.
-- Each status pill tints one base hue against `--surface` and `--ink` with `color-mix` (a richer fill in dark), and the grid lines use `--grid-line`. Also reads `--surface`, `--field`, `--hover`, `--ink`, `--ink-2` and `--ink-3`.
+- Each status pill tints one base hue (`--orange`, `--accent` or `--green`) against `--surface` and `--ink` with `color-mix` (a richer fill in dark), and the grid lines use `--grid-line`. Also reads `--surface`, `--field`, `--hover`, `--ink`, `--ink-2` and `--ink-3`.

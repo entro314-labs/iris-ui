@@ -59,6 +59,7 @@ const LINE_CLIP =
  * descenders and overhangs inside the masked box without changing layout.
  */
 const WIPE =
+  // tokens-allow: mask alpha gradient, only its alpha is read
   'mx-[-0.12em] mt-[-0.1em] mb-[-0.22em] px-[.12em] pt-[.1em] pb-[.22em] mask-[linear-gradient(90deg,#000_44%,transparent_56%)] mask-size-[230%_100%] mask-no-repeat mask-position-[var(--wipe,0%)_0]'
 
 /**

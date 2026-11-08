@@ -582,17 +582,6 @@
   --animate-file-dropzone-breathe: file-dropzone-breathe 2.2s var(--ease-in-out) infinite;
 }
 
-/* ── inline-edit ── */
-/* The saving spinner; reduced motion holds it still as a ring with a gap. */
-@keyframes inline-edit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@theme {
-  --animate-inline-edit-spin: inline-edit-spin 0.7s linear infinite;
-}
-
 /* ── shortcut-recorder ── */
 /* The recording light breathes while the recorder listens; reduced motion keeps it steady. */
 @keyframes shortcut-recorder-breathe {

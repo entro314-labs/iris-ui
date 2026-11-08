@@ -104,7 +104,8 @@ export function ExpandableText({
     const fade = Math.pow(1 - Math.min(Math.max(value, 0), 1), 1.35)
     return fade <= 0.002
       ? 'none'
-      : `linear-gradient(to bottom, #000 calc(100% - 1.6lh), rgb(0 0 0 / ${(1 - fade * 0.96).toFixed(3)}) 100%)`
+      : // tokens-allow: mask alpha gradient, only its alpha is read
+        `linear-gradient(to bottom, #000 calc(100% - 1.6lh), rgb(0 0 0 / ${(1 - fade * 0.96).toFixed(3)}) 100%)`
   })
 
   useEffect(

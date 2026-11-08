@@ -32,9 +32,9 @@ export interface IndicatorProps extends HTMLAttributes<HTMLSpanElement> {
 
 const tones: Record<IndicatorTone, string> = {
   accent: 'bg-accent text-on-accent',
-  danger: 'bg-red text-white',
-  success: 'bg-green text-white',
-  warning: 'bg-orange text-white',
+  danger: 'bg-red text-on-status',
+  success: 'bg-green text-on-status',
+  warning: 'bg-orange text-ink',
   neutral: 'bg-ink text-page',
 }
 
@@ -85,7 +85,7 @@ export function Indicator({
             aria-hidden="true"
             className={cn(
               'pointer-events-none absolute z-1 flex items-center justify-center rounded-full font-medium tabular-nums ring-2 ring-(--indicator-ring,var(--surface))',
-              dot ? 'size-2.5' : 'h-[18px] min-w-[18px] px-[5px] text-[11px]/none',
+              dot ? 'size-2.5' : 'h-[18px] min-w-[18px] px-[5px] text-caption/none',
               tones[tone],
             )}
             style={corners(placement, shape === 'circle' ? '14.6%' : '0px')}

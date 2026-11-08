@@ -28,6 +28,6 @@ h('div', { style: { width: 480 } }, h(Flowchart))
 
 - Much of the demo is fixed. The only connector is hard-coded from node `trigger` to node `cond`, so keep those ids. The If/Else body (property and value chips with their menus) is fixed demo content, and the step icon is always the same glyph.
 - Nodes can be dragged anywhere within the canvas, and the connector follows. Clicking a step selects it and highlights its connector in `--accent`.
-- The condition chips open dropdown menus. Clicking outside closes them.
+- The condition chips open dropdown menus whose rows share a `GlideMenu` highlight. Clicking outside closes them.
 - The canvas fills its parent's width and sizes its height from the measured nodes. Give the parent an explicit width (the gallery uses 480px).
-- The Trigger and If/Else hues are fixed purple and amber, mixed into `--surface`/`--page` with `color-mix`, so they adapt to both themes. Also reads `--page`, `--line-strong`, `--field` and `--hover-2`.
+- The Trigger and If/Else hues are `--series-2` and `--series-3`, mixed into `--surface`/`--page` with `color-mix`, so they adapt to both themes. Also reads `--page`, `--line-strong`, `--field` and `--hover-2`.
