@@ -24,7 +24,7 @@ function PauseWhenIdle() {
 | -------------------------- | ---------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
 | `label`                    | `ReactNode`                  | –           | Text after the track, inside the button, and the switch's accessible name.                                |
 | `description`              | `ReactNode`                  | –           | A quieter line under the label, linked with `aria-describedby`; the track then lines up with the label.   |
-| `size`                     | `"sm" \| "md" \| "lg"`       | `"md"`      | Track of 34 x 20, 42 x 24 or 50 x 28px.                                                                   |
+| `size`                     | `"sm" \| "md" \| "lg"`       | `"md"`      | Track of 32 x 16, 40 x 20 or 48 x 24px, with a capsule thumb 2px inside it.                               |
 | `checked / defaultChecked` | `boolean`                    | – / `false` | Controlled or initial state.                                                                              |
 | `onCheckedChange`          | `(checked: boolean) => void` | –           | Called on toggle.                                                                                         |
 | `disabled`                 | `boolean`                    | –           | Dims to 50% and blocks input.                                                                             |

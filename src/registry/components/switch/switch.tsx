@@ -19,16 +19,17 @@ export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimi
 }
 
 /**
- * Per size: the thumb, its travel (track inner width minus the thumb, with 3px padding each side),
+ * Per size: the thumb's width, its travel (track width minus the thumb and 2px padding each side),
  * how far it widens toward the other side while pressed, and the matching track and thumb classes.
+ * The thumb is a capsule wider than it is tall, so it reads as a key sliding in a slot.
  */
 const sizes: Record<
   SwitchSize,
   { thumb: number; travel: number; stretch: number; track: string; knob: string }
 > = {
-  sm: { thumb: 14, travel: 14, stretch: 4, track: 'h-5 w-[34px]', knob: 'size-[14px]' },
-  md: { thumb: 18, travel: 18, stretch: 5, track: 'h-6 w-[42px]', knob: 'size-[18px]' },
-  lg: { thumb: 22, travel: 22, stretch: 6, track: 'h-7 w-[50px]', knob: 'size-[22px]' },
+  sm: { thumb: 16, travel: 12, stretch: 3, track: 'h-4 w-8', knob: 'h-3' },
+  md: { thumb: 22, travel: 14, stretch: 4, track: 'h-5 w-10', knob: 'h-4' },
+  lg: { thumb: 28, travel: 16, stretch: 5, track: 'h-6 w-12', knob: 'h-5' },
 }
 /** Critically damped: the thumb lands on its end without overshooting the state it reports. */
 const glide: Transition = { type: 'spring', visualDuration: 0.3, bounce: 0 }
@@ -121,7 +122,6 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
         }}
         className={cn(
           'group/switch inline-flex min-h-control-md cursor-pointer gap-3 border-0 bg-transparent p-0 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-          // With a description the track lines up with the label's first line instead of the middle of both.
           description ? 'items-start py-1.5' : 'items-center',
           className,
         )}
@@ -132,34 +132,32 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
         }
         aria-describedby={props['aria-describedby'] ?? (description ? descriptionId : undefined)}
       >
-        {/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills. */}
-        <span
-          className={cn(
-            "relative isolate box-border flex flex-none items-center rounded-full bg-control-track p-[3px] transition-[background-color] duration-fast ease-standard group-hover/switch:group-enabled/switch:group-data-[state=unchecked]/switch:bg-control-track-hover before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-[state=checked]/switch:before:opacity-100 motion-reduce:transition-none motion-reduce:before:transition-none",
-            track,
-          )}
-        >
-          {/* The thumb stretches like a held finger and keeps its far edge anchored, then travels on a spring. */}
-          <motion.span
-            className={cn(
-              'flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-[state=checked]/switch:bg-control-thumb-on motion-reduce:transition-none',
-              knob,
-            )}
-            style={{ scaleX }}
-            initial={false}
-            animate={{ x: on ? travel - extra : 0, width: thumb + extra }}
-            transition={
-              reduceMotion ? { duration: 0 } : { x: glide, width: motionTokens.spring.snappy }
-            }
-          />
-        </span>
-        {label || description ? (
+        {/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills.
+            With a description, a box one line tall centres the track on the label's first line at every size. */}
+        <span className={cn('flex flex-none items-center', description && 'h-[1lh] leading-body')}>
           <span
             className={cn(
-              'grid gap-0.5 text-left',
-              description && (size === 'lg' ? 'pt-1' : size === 'md' ? 'pt-px' : null),
+              "relative isolate box-border flex flex-none items-center rounded-full bg-control-track p-0.5 transition-[background-color] duration-fast ease-standard group-hover/switch:group-enabled/switch:group-data-[state=unchecked]/switch:bg-control-track-hover before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-[state=checked]/switch:before:opacity-100 motion-reduce:transition-none motion-reduce:before:transition-none",
+              track,
             )}
           >
+            {/* The thumb stretches like a held finger and keeps its far edge anchored, then travels on a spring. */}
+            <motion.span
+              className={cn(
+                'flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-[state=checked]/switch:bg-control-thumb-on motion-reduce:transition-none',
+                knob,
+              )}
+              style={{ scaleX }}
+              initial={false}
+              animate={{ x: on ? travel - extra : 0, width: thumb + extra }}
+              transition={
+                reduceMotion ? { duration: 0 } : { x: glide, width: motionTokens.spring.snappy }
+              }
+            />
+          </span>
+        </span>
+        {label || description ? (
+          <span className="grid gap-0.5 text-left">
             {label ? (
               <span id={labelId} className="leading-body">
                 {label}
