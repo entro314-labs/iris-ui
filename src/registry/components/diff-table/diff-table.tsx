@@ -102,155 +102,163 @@ export default function DiffTable({
 
   return (
     <div className="w-full max-w-95">
-      <div className="relative overflow-hidden rounded-card bg-surface shadow-card">
-        <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
+      {/* A rounded tray: title, head and footer sit on it, the rows on a card inside it. */}
+      <div className="relative rounded-window bg-canvas px-1 pb-1">
+        <div className="flex items-center justify-between px-3 py-2.5">
           <span className="text-[12.5px] font-medium text-ink">Proposed preview cleanup</span>
           {settled && !accepted && (
             <span className="text-[11px] text-ink-3">Click changed rows to toggle</span>
           )}
         </div>
 
-        <table className="w-full table-fixed border-collapse text-left">
-          <colgroup>
-            <col className="w-[34%]" />
-            <col className="w-[30%]" />
-            <col className="w-[36%]" />
-          </colgroup>
-          <thead>
-            <tr className="border-b border-line">
-              {['Project', 'Kind', 'Owner'].map((h) => (
-                <th key={h} className="px-3 py-2.5 text-[12px] font-medium text-ink-3">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const out = row.removed && tinted && edits[row.key]
-              const interactive = row.removed && settled && !accepted
-              return (
-                <tr
-                  key={row.key}
-                  tabIndex={interactive ? 0 : undefined}
-                  aria-selected={row.removed ? edits[row.key] : undefined}
-                  onClick={interactive ? () => toggleEdit(row.key) : undefined}
-                  onKeyDown={
-                    interactive
-                      ? (event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault()
-                            toggleEdit(row.key)
-                          }
-                        }
-                      : undefined
-                  }
-                  className={`border-b border-line transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
-                    interactive ? 'cursor-pointer hover:brightness-[0.985]' : ''
-                  }`}
-                  style={{ background: out ? 'var(--red-tint)' : undefined }}
-                >
-                  <td
-                    className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
-                    style={{ color: out ? 'var(--red)' : 'var(--ink)' }}
+        {/* The wrapper rounds the card's lower corners whichever row is last, and clips the last
+            row's line; the first row's corner cells round its upper ones. */}
+        <div className="overflow-hidden rounded-card">
+          <table className="-mb-px w-full table-fixed border-separate border-spacing-0 text-left [&>tbody>tr:first-child>td:first-child]:rounded-tl-card [&>tbody>tr:first-child>td:last-child]:rounded-tr-card">
+            <colgroup>
+              <col className="w-[34%]" />
+              <col className="w-[30%]" />
+              <col className="w-[36%]" />
+            </colgroup>
+            <thead>
+              <tr>
+                {['Project', 'Kind', 'Owner'].map((h) => (
+                  <th
+                    key={h}
+                    className="relative px-3 py-2.5 text-[12px] font-medium text-ink-2 after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
                   >
-                    {row.id}
-                  </td>
-                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the pill's text sits deeper than the rule looks */}
-                  <td className="px-3 py-2.5">
-                    <span
-                      className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-inset px-2 text-[11.5px] font-medium shadow-hairline transition-opacity duration-200"
-                      style={{ opacity: out ? 0.55 : 1 }}
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const out = row.removed && tinted && edits[row.key]
+                const interactive = row.removed && settled && !accepted
+                return (
+                  <tr
+                    key={row.key}
+                    tabIndex={interactive ? 0 : undefined}
+                    aria-selected={row.removed ? edits[row.key] : undefined}
+                    onClick={interactive ? () => toggleEdit(row.key) : undefined}
+                    onKeyDown={
+                      interactive
+                        ? (event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault()
+                              toggleEdit(row.key)
+                            }
+                          }
+                        : undefined
+                    }
+                    // Cells carry the card fill and the line; a removed row tints them over that fill.
+                    className={`transition-[filter,opacity] duration-150 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none [&>td]:border-b [&>td]:border-line [&>td]:bg-surface [&>td]:shadow-[inset_0_0_0_100vmax_var(--row-tint)] [&>td]:transition-[box-shadow] [&>td]:duration-150 ${
+                      out ? '[--row-tint:var(--red-tint)]' : '[--row-tint:transparent]'
+                    } ${interactive ? 'cursor-pointer hover:brightness-[0.985]' : ''}`}
+                  >
+                    <td
+                      className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
+                      style={{ color: out ? 'var(--red)' : 'var(--ink)' }}
                     >
-                      <span className={`size-1.5 rounded-full ${DOT[row.dept]}`} />
-                      <span className="text-ink-2">{row.dept}</span>
-                    </span>
-                  </td>
-                  <td
-                    className="px-3 py-2.5 text-[12.5px] whitespace-nowrap transition-colors duration-200"
+                      {row.id}
+                    </td>
+                    {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the pill's text sits deeper than the rule looks */}
+                    <td className="px-3 py-2.5">
+                      <span
+                        className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-inset px-2 text-[11.5px] font-medium shadow-hairline transition-opacity duration-200"
+                        style={{ opacity: out ? 0.55 : 1 }}
+                      >
+                        <span className={`size-1.5 rounded-full ${DOT[row.dept]}`} />
+                        <span className="text-ink-2">{row.dept}</span>
+                      </span>
+                    </td>
+                    <td
+                      className="px-3 py-2.5 text-[12.5px] whitespace-nowrap transition-colors duration-200"
+                      style={{
+                        color: out ? 'var(--red)' : 'var(--ink-2)',
+                        textDecorationLine: out ? 'line-through' : 'none',
+                        textDecorationColor: 'color-mix(in srgb, var(--red) 50%, transparent)',
+                      }}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 truncate">{row.email}</span>
+                        {row.removed && settled && (
+                          <IncludedMark included={edits[row.key]!} tone="red" />
+                        )}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })}
+              {/* added row */}
+              <tr>
+                {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the row toggle inside carries its own aria-label */}
+                <td colSpan={3} className="bg-surface p-0">
+                  <div
+                    className="grid transition-[grid-template-rows,opacity] duration-200"
                     style={{
-                      color: out ? 'var(--red)' : 'var(--ink-2)',
-                      textDecorationLine: out ? 'line-through' : 'none',
-                      textDecorationColor: 'color-mix(in srgb, var(--red) 50%, transparent)',
+                      gridTemplateRows: showAdded ? '1fr' : '0fr',
+                      opacity: showAdded ? 1 : 0,
+                      transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
                     }}
                   >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="min-w-0 truncate">{row.email}</span>
-                      {row.removed && settled && (
-                        <IncludedMark included={edits[row.key]!} tone="red" />
-                      )}
-                    </span>
-                  </td>
-                </tr>
-              )
-            })}
-            {/* added row */}
-            <tr>
-              {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- not a control; the row toggle inside carries its own aria-label */}
-              <td colSpan={3} className="p-0">
-                <div
-                  className="grid transition-[grid-template-rows,opacity] duration-200"
-                  style={{
-                    gridTemplateRows: showAdded ? '1fr' : '0fr',
-                    opacity: showAdded ? 1 : 0,
-                    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
-                  }}
-                >
-                  <div className="overflow-hidden">
-                    <div
-                      role="checkbox"
-                      tabIndex={accepted ? -1 : 0}
-                      aria-checked={edits[ADDED.key]}
-                      aria-label={`Include adding ${ADDED.id}`}
-                      onClick={accepted ? undefined : () => toggleEdit(ADDED.key)}
-                      onKeyDown={
-                        accepted
-                          ? undefined
-                          : (event) => {
-                              if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault()
-                                toggleEdit(ADDED.key)
+                    <div className="overflow-hidden">
+                      <div
+                        role="checkbox"
+                        tabIndex={accepted ? -1 : 0}
+                        aria-checked={edits[ADDED.key]}
+                        aria-label={`Include adding ${ADDED.id}`}
+                        onClick={accepted ? undefined : () => toggleEdit(ADDED.key)}
+                        onKeyDown={
+                          accepted
+                            ? undefined
+                            : (event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault()
+                                  toggleEdit(ADDED.key)
+                                }
                               }
-                            }
-                      }
-                      className={`grid grid-cols-[34%_30%_36%] items-center border-t border-line transition-[background-color,filter,opacity] duration-150 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
-                        accepted ? '' : 'cursor-pointer hover:brightness-[0.985]'
-                      }`}
-                      style={{ background: edits[ADDED.key] ? 'var(--green-tint)' : undefined }}
-                    >
-                      <span
-                        className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
-                        style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
+                        }
+                        className={`grid grid-cols-[34%_30%_36%] items-center transition-[background-color,filter,opacity] duration-150 focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none ${
+                          accepted ? '' : 'cursor-pointer hover:brightness-[0.985]'
+                        }`}
+                        style={{ background: edits[ADDED.key] ? 'var(--green-tint)' : undefined }}
                       >
-                        {ADDED.id}
-                      </span>
-                      <span className="px-3 py-2.5">
-                        <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-surface px-2 text-[11.5px] font-medium shadow-hairline">
-                          <span className="size-1.5 rounded-full bg-green" />
-                          <span className="text-ink-2">{ADDED.dept}</span>
+                        <span
+                          className="px-3 py-2.5 text-[13px] font-medium tabular-nums transition-colors duration-200"
+                          style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
+                        >
+                          {ADDED.id}
                         </span>
-                      </span>
-                      <span
-                        className="px-3 py-2.5 text-[13px] transition-colors duration-200"
-                        style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
-                      >
-                        <span className="flex items-center justify-between gap-2">
-                          <span className="min-w-0 truncate">{ADDED.email}</span>
-                          <IncludedMark included={edits[ADDED.key]!} tone="green" />
+                        <span className="px-3 py-2.5">
+                          <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-surface px-2 text-[11.5px] font-medium shadow-hairline">
+                            <span className="size-1.5 rounded-full bg-green" />
+                            <span className="text-ink-2">{ADDED.dept}</span>
+                          </span>
                         </span>
-                      </span>
+                        <span
+                          className="px-3 py-2.5 text-[13px] transition-colors duration-200"
+                          style={{ color: edits[ADDED.key] ? 'var(--green)' : 'var(--ink-3)' }}
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="min-w-0 truncate">{ADDED.email}</span>
+                            <IncludedMark included={edits[ADDED.key]!} tone="green" />
+                          </span>
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         {/* footer — the summary follows the row-level selection */}
         {settled && (
           <div
-            className="flex min-h-11 items-center justify-between border-t border-line p-2.5"
+            className="flex min-h-11 items-center justify-between px-2.5 pt-2 pb-1.5"
             style={{ animation: 'fade-up 180ms cubic-bezier(0.23,1,0.32,1) both' }}
           >
             {accepted ? (

@@ -106,7 +106,7 @@
 - `Cascader`: a select for a choice inside a hierarchy, one column per level.
 - `FilterBuilder`: rows of field, operator and value conditions joined by and or or, with nested groups under their own and or or (`maxDepth`).
 - `EmojiPicker`: search, categories, recent emoji and a keyboard grid over a bundled set of about 550 emoji.
-- `DataGrid`: a virtualized grid for long lists with pinned columns, sorting, resizing, cell-by-cell keyboard navigation and editing in place.
+- `DataGrid`: a virtualized grid for long lists with pinned columns, sorting, resizing, cell-by-cell keyboard navigation and editing in place, set in a rounded tray with the head on it and the rows on a card inside it.
 - `NavigationMenu`: top level destinations with springy panels of links, a gliding current indicator and a hover pill, usable in any header.
 - `ListingCard`: a rental listing with a photo strip, rent, area, rooms, move-in date, a match badge and save and compare toggles.
 - `AvailabilityCalendar`: nights that are available, booked or pending with their prices, for choosing a stay that never crosses a taken night.
@@ -132,7 +132,7 @@
 - `EvalScorecard`: eval cases across versions with pass, fail and error words, pass rates and an expected-versus-actual diff per cell.
 - `PromptDiff`: two prompt versions as a split diff with what each produced for the same input.
 - `CronBuilder`: a schedule picker in step with a cron expression, listing the next runs in the viewer's time zone.
-- `PermissionsMatrix`: roles by capabilities with inherited grants, bulk toggles and a review of pending changes before Save.
+- `PermissionsMatrix`: roles by capabilities with inherited grants, bulk toggles and a review of pending changes before Save, set in a rounded tray with the head on it and the rows on a card inside it.
 - `LocaleSwitch`: a language and region switch named in each language, previewing dates, numbers and prices.
 - `CaseStudyGrid` block: story cards led by a number, filtered by product tag.
 - `ShortcutSheet` block: every shortcut in one searchable sheet from a single shortcut map, opened with ?.
@@ -157,6 +157,7 @@
 - `DiffViewer` has a split view and comment anchors: a + in the gutter and notes under their lines.
 - `Slider` has a 20px track with the thumb riding inside it as a 24 × 16px capsule framed by 2px of fill; a held thumb gives a little instead of growing. `--slider-knob` and `--slider-frame` join `--slider-thumb` and `--slider-track` for resizing.
 - `Switch` has a slimmer track (32 × 16, 40 × 20 or 48 × 24px) with a capsule thumb 2px inside it, and with a description the track centres on the label's first line at every size.
+- `SortableDataTable`, `RecordsTable`, `FilterTable` and `DiffTable` sit in the same rounded tray as a framed `Table`: the head (and any footer) on the tray with short rules between headings, the rows on a card inside it. Column resize handles rest as those short rules and run the full height while grabbed. Row hover and selection tints in `Table` follow the card's rounded corners and read the same on the card in dark mode.
 
 ### Fixed
 

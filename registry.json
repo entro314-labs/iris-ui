@@ -1138,7 +1138,7 @@
         "export": "SortableDataTable",
         "tags": ["data", "table"],
         "status": "updated",
-        "changes": "resizable adds a drag and arrow-key handle on each column edge; the next column gives or takes the difference."
+        "changes": "Sits in a rounded tray, the head and selection footer on it and the rows on a card inside it; resizable adds a drag and arrow-key handle on each column edge."
       },
       "dir": "src/registry/components/sortable-data-table"
     },
@@ -3216,7 +3216,13 @@
       "description": "AI-proposed edits sweeping through tabular data.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "DiffTable" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "DiffTable",
+        "status": "updated",
+        "changes": "Sits in a rounded tray, the title, head and summary on it and the rows on a card inside it."
+      },
       "dir": "src/registry/components/diff-table"
     },
     {
@@ -3226,7 +3232,13 @@
       "description": "Status chips that reorganize live data.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "FilterTable" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "FilterTable",
+        "status": "updated",
+        "changes": "Sits in a rounded tray, the head on it and the rows on a card inside it."
+      },
       "dir": "src/registry/components/filter-table"
     },
     {
@@ -3312,7 +3324,13 @@
       "description": "CRM-style grid with tags, sorting, and relationship status.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "RecordsTable" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "RecordsTable",
+        "status": "updated",
+        "changes": "Sits in a rounded tray, the head and totals on it and the rows on a card inside it."
+      },
       "dir": "src/registry/components/records-table"
     },
     {

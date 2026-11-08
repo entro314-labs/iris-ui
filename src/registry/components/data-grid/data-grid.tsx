@@ -247,195 +247,208 @@ export function DataGrid<T extends Record<string, unknown>>({
   const pinnedStyle = (index: number): CSSProperties | undefined =>
     columns[index]?.pinned ? { position: 'sticky', left: offsets[index], zIndex: 1 } : undefined
 
+  // A rounded tray: the sticky head sits on it, the rows on a card inside it.
   return (
-    <div
-      ref={scroller}
-      role="grid"
-      aria-label={label}
-      aria-rowcount={sorted.length + 1}
-      aria-colcount={columns.length}
-      aria-readonly={onCellChange ? undefined : true}
-      className={cn(
-        'relative overflow-auto overscroll-contain rounded-control border border-line bg-surface font-body text-sm text-ink',
-        className,
-      )}
-      style={{ height }}
-      onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
-    >
+    <div className={cn('min-w-0 rounded-window bg-canvas px-1 pb-1', className)}>
       <div
-        role="row"
-        aria-rowindex={1}
-        className="sticky top-0 z-2 grid border-b border-line bg-surface"
-        style={{ gridTemplateColumns: template, width: total, height: HEADER }}
+        ref={scroller}
+        role="grid"
+        aria-label={label}
+        aria-rowcount={sorted.length + 1}
+        aria-colcount={columns.length}
+        aria-readonly={onCellChange ? undefined : true}
+        className="relative overflow-auto overscroll-contain rounded-card font-body text-sm text-ink"
+        style={{ height }}
+        onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       >
-        {columns.map((column, index) => {
-          const isSorted = sort?.key === column.key
-          const sortable = column.sortable !== false
-          return (
-            <div
-              key={column.key}
-              role="columnheader"
-              aria-colindex={index + 1}
-              aria-sort={
-                sortable
-                  ? isSorted
-                    ? sort.direction === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                  : undefined
-              }
-              className={cn(
-                'relative flex min-w-0 items-center bg-surface font-medium',
-                isSorted ? 'text-ink' : 'text-ink-2',
-                index === lastPinned && 'border-r border-line',
-              )}
-              style={pinnedStyle(index)}
-            >
-              {sortable ? (
-                <button
-                  type="button"
-                  onClick={() => sortBy(column)}
-                  className={cn(
-                    'group/sort flex h-full w-full min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-3 text-left font-medium text-inherit transition-[color] duration-fast ease-standard [--focus-outline-offset:-2px] hover:text-ink motion-reduce:transition-none',
-                    column.numeric && 'flex-row-reverse',
-                  )}
-                >
-                  <span className="truncate">{column.label}</span>
-                  {column.hint ? (
-                    <span className="flex-none font-mono text-[11px] font-normal text-ink-2">
-                      {column.hint}
-                    </span>
-                  ) : null}
-                  <ArrowUp
-                    size={14}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                    className={cn(
-                      'flex-none transition-[opacity,rotate] duration-fast ease-standard motion-reduce:transition-none',
-                      isSorted ? 'opacity-100' : 'opacity-0 group-hover/sort:opacity-40',
-                      isSorted && sort.direction === 'desc' && 'rotate-180',
-                    )}
-                  />
-                </button>
-              ) : (
-                <span className={cn('truncate px-3', column.numeric && 'ml-auto')}>
-                  {column.label}
-                </span>
-              )}
-              <ColumnResizer
-                label={column.label}
-                value={widthOf(column)}
-                min={column.minWidth ?? DEFAULT_MIN}
-                max={2000}
-                onResize={(px) =>
-                  setWidths((current) => ({
-                    ...current,
-                    [column.key]: Math.max(
-                      column.minWidth ?? DEFAULT_MIN,
-                      (current[column.key] ?? column.width ?? DEFAULT_WIDTH) + px,
-                    ),
-                  }))
+        <div
+          role="row"
+          aria-rowindex={1}
+          className="sticky top-0 z-2 grid bg-canvas"
+          style={{ gridTemplateColumns: template, width: total, minWidth: '100%', height: HEADER }}
+        >
+          {columns.map((column, index) => {
+            const isSorted = sort?.key === column.key
+            const sortable = column.sortable !== false
+            return (
+              <div
+                key={column.key}
+                role="columnheader"
+                aria-colindex={index + 1}
+                aria-sort={
+                  sortable
+                    ? isSorted
+                      ? sort.direction === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                    : undefined
                 }
-              />
-            </div>
-          )
-        })}
-      </div>
-      <div
-        role="rowgroup"
-        className="relative"
-        style={{ height: sorted.length * rowHeight, width: total }}
-      >
-        {sorted.length === 0 ? <p className="m-0 px-3 py-6 text-ink-2">No rows to show.</p> : null}
-        {indices.map((index) => {
-          const row = sorted[index]
-          if (!row) return null
-          return (
-            <div
-              key={keyOf(row)}
-              role="row"
-              aria-rowindex={index + 2}
-              className="group/row absolute left-0 grid border-b border-line-soft"
-              style={{
-                top: index * rowHeight,
-                height: rowHeight,
-                gridTemplateColumns: template,
-                width: total,
-              }}
-            >
-              {columns.map((column, columnIndex) => {
-                const isActive = active.row === index && active.column === columnIndex
-                const isEditing = isActive && editing !== null
-                return (
-                  <div
-                    key={column.key}
-                    role="gridcell"
-                    aria-colindex={columnIndex + 1}
-                    data-cell={cellId(index, columnIndex)}
-                    tabIndex={isActive && !isEditing ? 0 : -1}
+                className={cn(
+                  'relative flex min-w-0 items-center bg-canvas font-medium',
+                  isSorted ? 'text-ink' : 'text-ink-2',
+                  index === lastPinned && 'border-r border-line',
+                )}
+                style={pinnedStyle(index)}
+              >
+                {sortable ? (
+                  <button
+                    type="button"
+                    onClick={() => sortBy(column)}
                     className={cn(
-                      'flex min-w-0 items-center bg-surface px-3 outline-none group-hover/row:bg-[color-mix(in_oklab,var(--hover)_60%,var(--surface))]',
-                      column.numeric && 'justify-end tabular-nums',
-                      columnIndex === lastPinned && 'border-r border-line',
-                      // The active cell carries an inset ring instead of the page's focus outline, so it never spills over its neighbours.
-                      '[--focus-outline-width:0px] focus-visible:shadow-[inset_0_0_0_2px_var(--focus-outline)]',
+                      'group/sort flex h-full w-full min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-3 text-left font-medium text-inherit transition-[color] duration-fast ease-standard [--focus-outline-offset:-2px] hover:text-ink motion-reduce:transition-none',
+                      column.numeric && 'flex-row-reverse',
                     )}
-                    style={pinnedStyle(columnIndex)}
-                    onFocus={() => {
-                      if (!isActive) setActive({ row: index, column: columnIndex })
-                    }}
-                    onClick={() => setActive({ row: index, column: columnIndex })}
-                    onDoubleClick={() => {
-                      if (column.editable && onCellChange) startEditing(text(row[column.key]))
-                    }}
-                    onKeyDown={(event) => onCellKeyDown(event, row, column)}
                   >
-                    {isEditing ? (
-                      <input
-                        // The editor opens where the person asked for it.
-                        // oxlint-disable-next-line jsx-a11y/no-autofocus
-                        autoFocus
-                        aria-label={`${column.label}, ${text(row[columns[0]?.key ?? ''])}`}
-                        inputMode={column.numeric ? 'decimal' : undefined}
-                        value={editing.draft}
-                        onChange={(event) => setEditing({ draft: event.target.value })}
-                        onBlur={() => commit(row, column, editing.draft)}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault()
-                            commit(row, column, editing.draft)
-                            focusCell({ row: index, column: columnIndex })
-                          } else if (event.key === 'Escape') {
-                            event.preventDefault()
-                            settled.current = true
-                            setEditing(null)
-                            focusCell({ row: index, column: columnIndex })
-                          } else if (event.key === 'Tab') {
-                            event.preventDefault()
-                            commit(row, column, editing.draft)
-                            focusCell({
-                              row: index,
-                              column: columnIndex + (event.shiftKey ? -1 : 1),
-                            })
-                          }
-                        }}
-                        className={cn(
-                          '-mx-1.5 h-[calc(100%-6px)] w-[calc(100%+12px)] min-w-0 rounded-chip border border-line-strong bg-surface px-1.5 text-sm text-ink outline-none',
-                          column.numeric && 'text-right tabular-nums',
-                        )}
-                      />
-                    ) : (
-                      <span className="min-w-0 truncate">
-                        {column.render ? column.render(row) : text(row[column.key])}
+                    <span className="truncate">{column.label}</span>
+                    {column.hint ? (
+                      <span className="flex-none font-mono text-[11px] font-normal text-ink-2">
+                        {column.hint}
                       </span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )
-        })}
+                    ) : null}
+                    <ArrowUp
+                      size={14}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className={cn(
+                        'flex-none transition-[opacity,rotate] duration-fast ease-standard motion-reduce:transition-none',
+                        isSorted ? 'opacity-100' : 'opacity-0 group-hover/sort:opacity-40',
+                        isSorted && sort.direction === 'desc' && 'rotate-180',
+                      )}
+                    />
+                  </button>
+                ) : (
+                  <span className={cn('truncate px-3', column.numeric && 'ml-auto')}>
+                    {column.label}
+                  </span>
+                )}
+                <ColumnResizer
+                  label={column.label}
+                  value={widthOf(column)}
+                  min={column.minWidth ?? DEFAULT_MIN}
+                  max={2000}
+                  onResize={(px) =>
+                    setWidths((current) => ({
+                      ...current,
+                      [column.key]: Math.max(
+                        column.minWidth ?? DEFAULT_MIN,
+                        (current[column.key] ?? column.width ?? DEFAULT_WIDTH) + px,
+                      ),
+                    }))
+                  }
+                />
+              </div>
+            )
+          })}
+        </div>
+        {/* Clipped, not hidden, so the pinned cells still stick to the scroller. */}
+        <div
+          role="rowgroup"
+          className="relative overflow-clip rounded-card bg-surface"
+          style={{
+            height: sorted.length ? sorted.length * rowHeight : undefined,
+            // The card runs to the foot of the scroller even when the rows end sooner.
+            minHeight: `calc(100% - ${HEADER}px)`,
+            width: total,
+            minWidth: '100%',
+          }}
+        >
+          {sorted.length === 0 ? (
+            <p className="m-0 px-3 py-6 text-ink-2">No rows to show.</p>
+          ) : null}
+          {indices.map((index) => {
+            const row = sorted[index]
+            if (!row) return null
+            return (
+              <div
+                key={keyOf(row)}
+                role="row"
+                aria-rowindex={index + 2}
+                className={cn(
+                  'group/row absolute left-0 grid',
+                  index < sorted.length - 1 && 'border-b border-line-soft',
+                )}
+                style={{
+                  top: index * rowHeight,
+                  height: rowHeight,
+                  gridTemplateColumns: template,
+                  width: total,
+                  minWidth: '100%',
+                }}
+              >
+                {columns.map((column, columnIndex) => {
+                  const isActive = active.row === index && active.column === columnIndex
+                  const isEditing = isActive && editing !== null
+                  return (
+                    <div
+                      key={column.key}
+                      role="gridcell"
+                      aria-colindex={columnIndex + 1}
+                      data-cell={cellId(index, columnIndex)}
+                      tabIndex={isActive && !isEditing ? 0 : -1}
+                      className={cn(
+                        'flex min-w-0 items-center bg-surface px-3 outline-none group-hover/row:bg-[color-mix(in_oklab,var(--hover)_60%,var(--surface))]',
+                        column.numeric && 'justify-end tabular-nums',
+                        columnIndex === lastPinned && 'border-r border-line',
+                        // The active cell carries an inset ring instead of the page's focus outline, so it never spills over its neighbours.
+                        '[--focus-outline-width:0px] focus-visible:shadow-[inset_0_0_0_2px_var(--focus-outline)]',
+                      )}
+                      style={pinnedStyle(columnIndex)}
+                      onFocus={() => {
+                        if (!isActive) setActive({ row: index, column: columnIndex })
+                      }}
+                      onClick={() => setActive({ row: index, column: columnIndex })}
+                      onDoubleClick={() => {
+                        if (column.editable && onCellChange) startEditing(text(row[column.key]))
+                      }}
+                      onKeyDown={(event) => onCellKeyDown(event, row, column)}
+                    >
+                      {isEditing ? (
+                        <input
+                          // The editor opens where the person asked for it.
+                          // oxlint-disable-next-line jsx-a11y/no-autofocus
+                          autoFocus
+                          aria-label={`${column.label}, ${text(row[columns[0]?.key ?? ''])}`}
+                          inputMode={column.numeric ? 'decimal' : undefined}
+                          value={editing.draft}
+                          onChange={(event) => setEditing({ draft: event.target.value })}
+                          onBlur={() => commit(row, column, editing.draft)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                              event.preventDefault()
+                              commit(row, column, editing.draft)
+                              focusCell({ row: index, column: columnIndex })
+                            } else if (event.key === 'Escape') {
+                              event.preventDefault()
+                              settled.current = true
+                              setEditing(null)
+                              focusCell({ row: index, column: columnIndex })
+                            } else if (event.key === 'Tab') {
+                              event.preventDefault()
+                              commit(row, column, editing.draft)
+                              focusCell({
+                                row: index,
+                                column: columnIndex + (event.shiftKey ? -1 : 1),
+                              })
+                            }
+                          }}
+                          className={cn(
+                            '-mx-1.5 h-[calc(100%-6px)] w-[calc(100%+12px)] min-w-0 rounded-chip border border-line-strong bg-surface px-1.5 text-sm text-ink outline-none',
+                            column.numeric && 'text-right tabular-nums',
+                          )}
+                        />
+                      ) : (
+                        <span className="min-w-0 truncate">
+                          {column.render ? column.render(row) : text(row[column.key])}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

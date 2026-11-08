@@ -102,127 +102,134 @@ export function PermissionsMatrix({
       <h3 id={`${uid}-label`} className="m-0 text-sm font-medium">
         {label}
       </h3>
-      <div className="overflow-x-auto rounded-card bg-surface shadow-card">
-        <table className="w-full border-separate border-spacing-0 text-sm">
-          <caption className="sr-only">{label}: capabilities by role</caption>
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                className="h-12 border-b border-line-soft px-4 text-left text-xs font-medium text-ink-2"
-              >
-                Capability
-              </th>
-              {roles.map((role) => {
-                const all = capabilities.every(
-                  (capability) => effectiveGrant(draft, roles, role.id, capability.id).granted,
-                )
-                return (
-                  <th
-                    key={role.id}
-                    aria-label={role.label}
-                    scope="col"
-                    className="h-12 border-b border-line-soft px-3 text-center"
-                  >
-                    <span className="grid justify-items-center gap-0.5">
-                      <span className="text-sm font-medium">{role.label}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          set(capabilities.map((capability) => [role.id, capability.id, !all]))
-                        }
-                        className="cursor-pointer rounded-chip border-0 bg-transparent px-1 text-[11px] font-normal text-ink-2 hover:bg-hover hover:text-ink"
-                      >
-                        {all ? 'Clear all' : 'Grant all'}
-                        <span className="sr-only"> for {role.label}</span>
-                      </button>
-                    </span>
-                  </th>
-                )
-              })}
-            </tr>
-          </thead>
-          {groups.map((group) => (
-            <tbody key={group.label ?? group.items[0]?.id}>
-              {group.label ? (
-                <tr>
-                  <th
-                    scope="colgroup"
-                    colSpan={roles.length + 1}
-                    className="h-8 border-b border-line-soft bg-inset px-4 text-left text-xs font-medium text-ink-2"
-                  >
-                    {group.label}
-                  </th>
-                </tr>
-              ) : null}
-              {group.items.map((capability) => {
-                const all = roles.every(
-                  (role) => effectiveGrant(draft, roles, role.id, capability.id).granted,
-                )
-                return (
-                  <tr key={capability.id}>
+      {/* A rounded tray: the head sits on it, the rows on a card inside it whose corners run
+          concentric with the tray's. */}
+      <div className="min-w-0 rounded-window bg-canvas px-1 pb-1">
+        <div className="overflow-x-auto rounded-card">
+          <table className="w-full border-separate border-spacing-0 text-sm [&>tbody:first-of-type>tr:first-child>*:first-child]:rounded-tl-card [&>tbody:first-of-type>tr:first-child>*:last-child]:rounded-tr-card [&>tbody:last-of-type>tr:last-child>*]:border-b-0 [&>tbody:last-of-type>tr:last-child>*:first-child]:rounded-bl-card [&>tbody:last-of-type>tr:last-child>*:last-child]:rounded-br-card">
+            <caption className="sr-only">{label}: capabilities by role</caption>
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  className="relative h-12 px-4 text-left text-xs font-medium text-ink-2 after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
+                >
+                  Capability
+                </th>
+                {roles.map((role) => {
+                  const all = capabilities.every(
+                    (capability) => effectiveGrant(draft, roles, role.id, capability.id).granted,
+                  )
+                  return (
                     <th
-                      scope="row"
-                      className="h-11 border-b border-line-soft px-4 text-left font-normal"
+                      key={role.id}
+                      aria-label={role.label}
+                      scope="col"
+                      className="relative h-12 px-3 text-center after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
                     >
-                      <span className="flex items-center justify-between gap-3">
-                        {capability.label}
+                      <span className="grid justify-items-center gap-0.5">
+                        <span className="text-sm font-medium">{role.label}</span>
                         <button
                           type="button"
-                          onClick={() => set(roles.map((role) => [role.id, capability.id, !all]))}
-                          className="flex-none cursor-pointer rounded-chip border-0 bg-transparent px-1 text-[11px] text-ink-2 hover:bg-hover hover:text-ink"
+                          onClick={() =>
+                            set(capabilities.map((capability) => [role.id, capability.id, !all]))
+                          }
+                          className="cursor-pointer rounded-chip border-0 bg-transparent px-1 text-[11px] font-normal text-ink-2 hover:bg-hover hover:text-ink"
                         >
-                          {all ? 'Clear row' : 'Grant row'}
-                          <span className="sr-only"> for {capability.label}</span>
+                          {all ? 'Clear all' : 'Grant all'}
+                          <span className="sr-only"> for {role.label}</span>
                         </button>
                       </span>
                     </th>
-                    {roles.map((role) => {
-                      const { granted, inherited } = effectiveGrant(
-                        draft,
-                        roles,
-                        role.id,
-                        capability.id,
-                      )
-                      const changed =
-                        effectiveGrant(value, roles, role.id, capability.id).granted !== granted
-                      const parent = roles.find((other) => other.id === role.inherits)
-                      return (
-                        <td key={role.id} className="border-b border-line-soft px-3 text-center">
+                  )
+                })}
+              </tr>
+            </thead>
+            {groups.map((group) => (
+              <tbody key={group.label ?? group.items[0]?.id}>
+                {group.label ? (
+                  <tr>
+                    <th
+                      scope="colgroup"
+                      colSpan={roles.length + 1}
+                      className="h-8 border-b border-line-soft bg-inset px-4 text-left text-xs font-medium text-ink-2"
+                    >
+                      {group.label}
+                    </th>
+                  </tr>
+                ) : null}
+                {group.items.map((capability) => {
+                  const all = roles.every(
+                    (role) => effectiveGrant(draft, roles, role.id, capability.id).granted,
+                  )
+                  return (
+                    <tr key={capability.id}>
+                      <th
+                        scope="row"
+                        className="h-11 border-b border-line-soft bg-surface px-4 text-left font-normal"
+                      >
+                        <span className="flex items-center justify-between gap-3">
+                          {capability.label}
                           <button
                             type="button"
-                            role="checkbox"
-                            aria-checked={granted}
-                            aria-label={`${capability.label}, ${role.label}${inherited && parent ? `, from ${parent.label}` : ''}`}
-                            title={
-                              inherited && parent ? `Inherited from ${parent.label}` : undefined
-                            }
-                            onClick={() => set([[role.id, capability.id, !granted]])}
-                            className={cn(
-                              'relative inline-grid size-[22px] cursor-pointer place-items-center rounded-[6px] border transition-[background-color,border-color] duration-fast ease-standard motion-reduce:transition-none',
-                              granted
-                                ? inherited
-                                  ? 'border-line-strong bg-hover text-ink-2'
-                                  : 'border-control-on bg-control-on text-control-glyph'
-                                : 'border-line-strong bg-surface text-ink-3',
-                              changed && 'shadow-[0_0_0_2px_var(--accent-tint)]',
-                            )}
+                            onClick={() => set(roles.map((role) => [role.id, capability.id, !all]))}
+                            className="flex-none cursor-pointer rounded-chip border-0 bg-transparent px-1 text-[11px] text-ink-2 hover:bg-hover hover:text-ink"
                           >
-                            {granted ? (
-                              <Check size={14} strokeWidth={2.4} aria-hidden="true" />
-                            ) : inherited ? (
-                              <Minus size={14} strokeWidth={2} aria-hidden="true" />
-                            ) : null}
+                            {all ? 'Clear row' : 'Grant row'}
+                            <span className="sr-only"> for {capability.label}</span>
                           </button>
-                        </td>
-                      )
-                    })}
-                  </tr>
-                )
-              })}
-            </tbody>
-          ))}
-        </table>
+                        </span>
+                      </th>
+                      {roles.map((role) => {
+                        const { granted, inherited } = effectiveGrant(
+                          draft,
+                          roles,
+                          role.id,
+                          capability.id,
+                        )
+                        const changed =
+                          effectiveGrant(value, roles, role.id, capability.id).granted !== granted
+                        const parent = roles.find((other) => other.id === role.inherits)
+                        return (
+                          <td
+                            key={role.id}
+                            className="border-b border-line-soft bg-surface px-3 text-center"
+                          >
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={granted}
+                              aria-label={`${capability.label}, ${role.label}${inherited && parent ? `, from ${parent.label}` : ''}`}
+                              title={
+                                inherited && parent ? `Inherited from ${parent.label}` : undefined
+                              }
+                              onClick={() => set([[role.id, capability.id, !granted]])}
+                              className={cn(
+                                'relative inline-grid size-[22px] cursor-pointer place-items-center rounded-[6px] border transition-[background-color,border-color] duration-fast ease-standard motion-reduce:transition-none',
+                                granted
+                                  ? inherited
+                                    ? 'border-line-strong bg-hover text-ink-2'
+                                    : 'border-control-on bg-control-on text-control-glyph'
+                                  : 'border-line-strong bg-surface text-ink-3',
+                                changed && 'shadow-[0_0_0_2px_var(--accent-tint)]',
+                              )}
+                            >
+                              {granted ? (
+                                <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+                              ) : inherited ? (
+                                <Minus size={14} strokeWidth={2} aria-hidden="true" />
+                              ) : null}
+                            </button>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            ))}
+          </table>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
         <span className="inline-flex items-center gap-1.5">

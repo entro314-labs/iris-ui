@@ -295,10 +295,12 @@ const similarFirmsFor = (index: number) =>
  * carries its own accent tint, one step stronger on hover and selection. */
 const CELL = 'h-[35px] overflow-hidden px-2 text-ellipsis whitespace-nowrap'
 const STICKY_CELL = 'sticky left-0 z-2 bg-surface shadow-[5px_0_8px_-10px_oklch(0_0_0/0.4)]'
-const HEADER_CELL = 'sticky top-0 z-5 h-[35px] bg-surface p-0 text-[12.5px] font-medium text-ink-2'
+/** Head and foot sit on the tray: its fill, and a short rule between headings for a column line. */
+const HEADER_CELL =
+  "sticky top-0 z-5 h-[35px] bg-canvas p-0 text-[12.5px] font-medium text-ink-2 after:pointer-events-none after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
 const HEADER_COLSEL =
-  'bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))] shadow-[inset_0_2px_0_var(--accent)]'
-const FOOTER_CELL = 'sticky bottom-0 z-4 bg-inset text-[14px] leading-none font-medium text-ink-2'
+  'bg-[color-mix(in_srgb,var(--accent)_8%,var(--canvas))] shadow-[inset_0_2px_0_var(--accent)]'
+const FOOTER_CELL = 'sticky bottom-0 z-4 bg-canvas text-[14px] leading-none font-medium text-ink-2'
 const FOOTER_VALUE = 'inline-flex h-[35px] items-center align-middle'
 const STRENGTH_DOT = 'inline-block size-2 flex-[0_0_8px] rounded-full'
 const RESIZE_HANDLE =
@@ -311,6 +313,7 @@ const RESIZE_HANDLE =
 function rowCellClass(selectedRow: boolean, colsel: boolean, extra?: string) {
   return cn(
     CELL,
+    'bg-surface',
     extra,
     '[transition:background-color_120ms_ease-out,color_120ms_ease-out]',
     colsel && 'bg-[color-mix(in_srgb,var(--accent)_4%,var(--surface))]',
@@ -1059,14 +1062,15 @@ export default function RecordsTable({
   return (
     <div
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface shadow-[0_1px_2px_oklch(0_0_0/0.06)]',
-        fill && 'flex h-full min-h-0 flex-1 flex-col rounded-none border-0 shadow-none',
+        // A rounded tray: head and foot on it, the rows on a card inside it.
+        'w-full min-w-0 rounded-window bg-canvas px-1 pb-1',
+        fill && 'flex h-full min-h-0 flex-1 flex-col rounded-none p-0',
       )}
     >
       <section
         data-records-scroll
         className={cn(
-          'max-h-[438px] [scrollbar-color:var(--line-strong)_transparent] scrollbar-gutter-stable overflow-auto overscroll-none [--focus-outline-offset:-2px]',
+          'max-h-[438px] [scrollbar-color:var(--line-strong)_transparent] scrollbar-gutter-stable overflow-auto overscroll-none rounded-card [--focus-outline-offset:-2px]',
           fill && 'max-h-none flex-1',
         )}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the scroll viewport must take keyboard focus so arrow keys can scroll it (WCAG 2.1.1)
@@ -1087,7 +1091,7 @@ export default function RecordsTable({
       >
         <table
           ref={tableRef}
-          className="w-full min-w-[990px] table-fixed border-separate border-spacing-0 text-[13px] font-medium text-ink [&_:is(th,td)]:border-r [&_:is(th,td)]:border-b [&_:is(th,td)]:border-[color-mix(in_srgb,var(--line)_78%,transparent)] [&_:is(th,td)]:text-left [&_:is(th,td)]:align-middle [&_tr>:last-child]:border-r-0"
+          className="w-full min-w-[990px] table-fixed border-separate border-spacing-0 text-[13px] font-medium text-ink [&_:is(th,td)]:text-left [&_:is(th,td)]:align-middle [&_tbody_td]:border-r [&_tbody_td]:border-b [&_tbody_td]:border-[color-mix(in_srgb,var(--line)_78%,transparent)] [&_tbody>tr:first-child>td:first-child]:rounded-tl-card [&_tbody>tr:first-child>td:last-child]:rounded-tr-card [&_tbody>tr:last-child>td]:border-b-0 [&_tbody>tr:last-child>td:first-child]:rounded-bl-card [&_tbody>tr:last-child>td:last-child]:rounded-br-card [&_tr>:last-child]:border-r-0"
           style={{ width: columnWidthsLocked ? tableWidth : '100%', minWidth: tableWidth }}
         >
           <colgroup>
@@ -1105,7 +1109,7 @@ export default function RecordsTable({
                 className={cn(
                   HEADER_CELL,
                   STICKY_CELL,
-                  'z-7',
+                  'z-7 bg-canvas',
                   prop?.col === 'Firm' && HEADER_COLSEL,
                 )}
               >
@@ -1365,7 +1369,7 @@ export default function RecordsTable({
           </tbody>
           <tfoot>
             <tr>
-              <td className={cn(CELL, FOOTER_CELL, STICKY_CELL, 'z-6 bg-inset')}>
+              <td className={cn(CELL, FOOTER_CELL, STICKY_CELL, 'z-6 bg-canvas')}>
                 <span className={cn(FOOTER_VALUE, 'font-medium text-ink-2')}>
                   <span className="mr-[3px] text-ink tabular-nums">{rows.length}</span> count
                 </span>

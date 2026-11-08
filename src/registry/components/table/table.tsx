@@ -232,9 +232,11 @@ function useCellClasses({ align, width, numeric }: CellOptions) {
             "relative border-b-0 bg-canvas after:pointer-events-none after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
           : 'border-line bg-inset'),
       section === 'head' && stickyHead && 'sticky top-0 z-1',
+      // Row states tint the cell with an inset shadow over its own fill, so a translucent tint reads
+      // the same on the card as off it, follows the rounded corners, and still fades.
       section === 'body' &&
         cn(
-          'transition-[background-color] duration-fast ease-standard group-hover/row:bg-hover/60 group-focus-visible/row:bg-hover group-aria-selected/row:bg-accent-tint group-data-highlighted/row:bg-hover motion-reduce:transition-none',
+          'shadow-[inset_0_0_0_100vmax_var(--row-tint)] transition-[box-shadow] duration-fast ease-standard [--row-tint:transparent] group-hover/row:[--row-tint:color-mix(in_oklab,var(--hover)_60%,transparent)] group-focus-visible/row:[--row-tint:var(--hover)] group-aria-selected/row:[--row-tint:var(--accent-tint)] group-data-highlighted/row:[--row-tint:var(--hover)] motion-reduce:transition-none',
           framed && 'bg-surface',
         ),
       section === 'foot' && (framed ? 'border-b-0' : 'border-t border-b-0 border-line'),

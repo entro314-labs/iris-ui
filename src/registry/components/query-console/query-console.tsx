@@ -250,7 +250,7 @@ export function QueryConsole({
       {result ? (
         <DataGrid
           label="Query result"
-          className="rounded-none border-0"
+          className="rounded-none"
           rows={result.rows.map((row, index) => ({ ...row, __row: String(index) }))}
           rowKey="__row"
           height={resultHeight}

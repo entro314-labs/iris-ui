@@ -115,9 +115,10 @@ export function ColumnResizer({
         onResize(event.key === 'ArrowRight' ? 16 : -16)
       }}
     >
+      {/* At rest a short rule between headings; it runs the header's height while it is grabbed. */}
       <span
         aria-hidden="true"
-        className="h-full w-px bg-transparent transition-[background-color] duration-fast ease-standard group-hover/resize:bg-line-strong group-data-dragging/resize:bg-accent motion-reduce:transition-none"
+        className="my-auto h-4 w-px bg-line-strong transition-[height,background-color] duration-fast ease-standard group-hover/resize:h-full group-data-dragging/resize:h-full group-data-dragging/resize:bg-accent motion-reduce:transition-none"
       />
     </span>
   )
@@ -680,10 +681,13 @@ export function SortableDataTable<T extends Record<string, unknown>>({
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- delegates arrow keys between the header controls and row checkboxes, and Escape to clear
     <div
-      className="relative w-full max-w-full min-w-0 overflow-hidden rounded-control border border-line bg-surface font-body text-ink [--column-tint:var(--hover)]"
+      className="relative w-full max-w-full min-w-0 rounded-window bg-canvas px-1 pb-1 font-body text-ink [--column-tint:var(--hover)]"
       onKeyDown={onKeyDown}
     >
-      <div className="relative overflow-x-auto overscroll-x-contain max-[620px]:overflow-visible">
+      {/* A rounded tray: the head and the selection footer sit on it, the rows on a card inside
+          it. The scroller's rounded clip shapes the card's lower corners, the first row's corner
+          cells its upper ones. */}
+      <div className="relative overflow-x-auto overscroll-x-contain rounded-card max-[620px]:overflow-visible">
         {band ? (
           <span
             className="pointer-events-none absolute inset-y-0 bg-(--column-tint) max-[620px]:hidden"
@@ -697,7 +701,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
           ref={tableRef}
           role="table"
           className={cn(
-            'relative z-1 w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm leading-body tracking-body',
+            'relative z-1 w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm leading-body tracking-body [&>tbody>tr:first-child>td:first-child]:rounded-tl-card [&>tbody>tr:first-child>td:last-child]:rounded-tr-card',
             widths && 'table-fixed',
             'max-[620px]:block max-[620px]:max-w-full max-[620px]:min-w-0',
           )}
@@ -726,7 +730,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
           <thead role="rowgroup" className="max-[620px]:block">
             <tr
               role="row"
-              className="max-[620px]:flex max-[620px]:scrollbar-none max-[620px]:items-center max-[620px]:gap-1 max-[620px]:overflow-x-auto max-[620px]:border-b max-[620px]:border-line max-[620px]:px-2 max-[620px]:py-1 max-[620px]:[&::-webkit-scrollbar]:hidden"
+              className="max-[620px]:flex max-[620px]:scrollbar-none max-[620px]:items-center max-[620px]:gap-1 max-[620px]:overflow-x-auto max-[620px]:px-2 max-[620px]:py-1 max-[620px]:[&::-webkit-scrollbar]:hidden"
             >
               {/* On a phone select all stays pinned while the sort controls scroll beneath it; once the strip scrolls, a fade off the pinned cell hides the
               word sliding under it. Browsers without scroll-driven animations would play the fade once and leave it on, so they keep it off. */}
@@ -736,8 +740,8 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                   role="columnheader"
                   className={cn(
                     cell,
-                    'h-11 w-11 border-b border-line py-0 pr-0 pl-4',
-                    "max-[620px]:sticky max-[620px]:-left-2 max-[620px]:z-1 max-[620px]:-ml-2 max-[620px]:w-10 max-[620px]:bg-surface max-[620px]:py-0 max-[620px]:pr-0 max-[620px]:pl-3 max-[620px]:after:pointer-events-none max-[620px]:after:absolute max-[620px]:after:inset-y-0 max-[620px]:after:left-full max-[620px]:after:w-9 max-[620px]:after:bg-[linear-gradient(to_right,var(--surface)_45%,transparent)] max-[620px]:after:opacity-0 max-[620px]:after:content-['']",
+                    'h-11 w-11 py-0 pr-0 pl-4 [--cell-base:var(--canvas)]',
+                    "max-[620px]:sticky max-[620px]:-left-2 max-[620px]:z-1 max-[620px]:-ml-2 max-[620px]:w-10 max-[620px]:bg-canvas max-[620px]:py-0 max-[620px]:pr-0 max-[620px]:pl-3 max-[620px]:after:pointer-events-none max-[620px]:after:absolute max-[620px]:after:inset-y-0 max-[620px]:after:left-full max-[620px]:after:w-9 max-[620px]:after:bg-[linear-gradient(to_right,var(--canvas)_45%,transparent)] max-[620px]:after:opacity-0 max-[620px]:after:content-['']",
                     'max-[620px]:supports-[animation-timeline:scroll()]:after:animate-sortable-data-table-strip-fade max-[620px]:supports-[animation-timeline:scroll()]:after:[animation-range:0_24px]! max-[620px]:supports-[animation-timeline:scroll()]:after:[animation-timeline:scroll(nearest_inline)]!',
                   )}
                 >
@@ -756,6 +760,12 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                 const active = sort?.key === column.key
                 const sortable = column.sortable !== false
                 const isNumeric = numeric.has(column.key)
+                const resizes =
+                  resizable &&
+                  widths &&
+                  column.width === undefined &&
+                  columns[index + 1] !== undefined &&
+                  columns[index + 1]?.width === undefined
                 return (
                   <th
                     key={column.key}
@@ -763,12 +773,15 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                     role="columnheader"
                     className={cn(
                       cell,
-                      'h-11 border-b border-line px-4 text-left text-sm/[inherit] font-medium whitespace-nowrap',
-                      active ? 'text-ink [--cell-base:var(--column-tint)]' : 'text-ink-3',
+                      'relative h-11 px-4 text-left text-sm/[inherit] font-medium whitespace-nowrap [--cell-base:var(--canvas)]',
+                      // On the tray a short rule ends each heading; a resize handle draws its own.
+                      !resizes &&
+                        index < columns.length - 1 &&
+                        "min-[620px]:after:absolute min-[620px]:after:top-1/2 min-[620px]:after:right-0 min-[620px]:after:h-4 min-[620px]:after:w-px min-[620px]:after:-translate-y-1/2 min-[620px]:after:bg-line-strong min-[620px]:after:content-['']",
+                      active ? 'text-ink' : 'text-ink-3',
                       sortable && 'p-0',
                       isNumeric && numericCell,
                       selectable && index === 0 && !sortable && 'pl-2',
-                      resizable && 'relative',
                     )}
                     data-key={column.key}
                     data-primary={index === 0 || undefined}
@@ -817,11 +830,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                     ) : (
                       column.label
                     )}
-                    {resizable &&
-                    widths &&
-                    column.width === undefined &&
-                    columns[index + 1] &&
-                    columns[index + 1]?.width === undefined ? (
+                    {resizes ? (
                       <ColumnResizer
                         label={column.label}
                         value={widths[column.key] ?? 0}
@@ -838,7 +847,10 @@ export function SortableDataTable<T extends Record<string, unknown>>({
               })}
             </tr>
           </thead>
-          <tbody role="rowgroup" className="max-[620px]:block max-[620px]:w-full">
+          <tbody
+            role="rowgroup"
+            className="max-[620px]:block max-[620px]:w-full max-[620px]:overflow-hidden max-[620px]:rounded-card"
+          >
             {sortedRows.length ? (
               sortedRows.map((row, index) => {
                 const key = keys[index]!
@@ -942,7 +954,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
         {/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */}
       </div>
       {selectable ? (
-        <div className="flex h-11 items-center justify-between gap-3 border-t border-line pr-2 pl-4 text-sm leading-body tracking-body text-ink-3">
+        <div className="flex h-11 items-center justify-between gap-3 pr-2 pl-4 text-sm leading-body tracking-body text-ink-3">
           <span className="sr-only">
             {shownCount} {noun}
           </span>
