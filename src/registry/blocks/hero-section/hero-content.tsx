@@ -61,7 +61,7 @@ export interface HeroContentProps {
 const arrow =
   'flex-none transition-transform duration-fast ease-standard motion-reduce:transition-none'
 const linkKinds = {
-  primary: 'bg-ink text-page hover:opacity-90',
+  primary: 'bg-accent text-on-accent hover:bg-accent-ink',
   secondary: 'border-line bg-surface text-ink hover:bg-hover',
 }
 

@@ -160,6 +160,7 @@
 - `SortableDataTable`, `RecordsTable`, `FilterTable` and `DiffTable` sit in the same rounded tray as a framed `Table`: the head (and any footer) on the tray with short rules between headings, the rows on a card inside it. Column resize handles rest as those short rules and run the full height while grabbed. Row hover and selection tints in `Table` follow the card's rounded corners and read the same on the card in dark mode.
 - Light page ground is greyer (`page` 0.985 → 0.970, `canvas` 0.961 → 0.952), so white cards and fields stand off it. `hover` steps to 0.955 so hover fills still show on the page.
 - Rounder corners: `radius-card` 10 → 16px, `radius-window` 20px, `radius-panel` 22px and `radius-surface` 24px. Trays stay concentric with the card inside them (20 around 16), and menu, select and cascader rows take the panel radius minus the menu padding, so they read as near-pills.
+- Primary actions and chosen controls use the accent: the primary `Button`, `SplitButton`, `ActionButton`, the solid `ButtonGroup`, the call-to-action buttons in blocks, and checked `Checkbox`, `RadioGroup`, `Switch` and the `Slider` fill (`control-on`, `control-glyph`, `control-fill` now point at the accent). The `accent` button variant is gone, since `primary` is that look now; `RecommendationCard` and `ConflictResolver` mark the recommended action with `primary` and the others with `secondary`.
 
 ### Fixed
 

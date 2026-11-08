@@ -223,7 +223,7 @@ export function ActionButton({
       tabIndex={props.tabIndex ?? 0}
       type={props.type ?? 'button'}
       className={cn(
-        'relative inline-flex min-h-control-md cursor-pointer items-center justify-center overflow-hidden rounded-button border border-ink bg-ink px-5 text-sm leading-body font-medium text-page transition-[background,border-color,color,box-shadow,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] enabled:hover:shadow-resting disabled:cursor-not-allowed disabled:not-data-[state=pending]:opacity-70 data-[state=pending]:cursor-progress motion-reduce:transition-none',
+        'relative inline-flex min-h-control-md cursor-pointer items-center justify-center overflow-hidden rounded-button border border-accent bg-accent px-5 text-sm leading-body font-medium text-on-accent transition-[background,border-color,color,box-shadow,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] enabled:hover:shadow-resting disabled:cursor-not-allowed disabled:not-data-[state=pending]:opacity-70 data-[state=pending]:cursor-progress motion-reduce:transition-none',
         className,
       )}
       disabled={disabled}

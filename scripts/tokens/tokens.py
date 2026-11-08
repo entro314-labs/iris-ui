@@ -18,7 +18,7 @@ colors = [
  C("hover-2", "oklch(0.933 0.003 247.86)", "oklch(0.318 0.007 274.747)", "Stronger hover / pressed fill; the resting fill of `ghost` buttons."),
  C("field", "oklch(0.961 0.001 286.375)", "oklch(0.293 0.006 271.223)", "Filled-field and pill-button resting background (prompt bars, the rail's “Book a call” pill)."),
  # ink
- C("ink", "oklch(0.247 0.006 258.361)", "oklch(0.964 0.002 247.839)", "Primary text and icons on `page`, `canvas`, `surface`, `inset` and `hover` (≥13:1 in both themes). Also the fill of the primary button and of an ON switch."),
+ C("ink", "oklch(0.247 0.006 258.361)", "oklch(0.964 0.002 247.839)", "Primary text and icons on `page`, `canvas`, `surface`, `inset` and `hover` (≥13:1 in both themes)."),
  C("ink-2", "oklch(0.506 0.01 264.477)", "oklch(0.731 0.008 260.731)", "Secondary text: descriptions, metadata, inactive tabs. 5.2–5.9:1 on `page`/`canvas`/`surface` in light, 6.5–7.5:1 in dark."),
  C("ink-3", "oklch(0.695 0.009 264.505)", "oklch(0.541 0.01 264.484)", "Tertiary marks only: placeholders, disabled labels, timestamps beside stronger text, decorative glyphs. Source value kept exact: 2.7:1 on `surface` (light) / 3.1:1 (dark) — below 4.5:1, so never the only carrier of meaning."),
  # lines
@@ -28,7 +28,7 @@ colors = [
  C("stripe", "oklch(0.405 0 0 / 0.075)", "oklch(1 0 0 / 0.055)", "The 1px diagonal stripe of the signature page background (`.iris-stripes`), drawn over `stripe-bg`."),
  C("stripe-bg", "oklch(0.97 0 0)", "oklch(0.226 0.004 264.485)", "Ground of the diagonal-stripe page background behind gallery and landing pages."),
  # accent
- C("accent", "oklch(0.626 0.205 254.947)", "oklch(0.68 0.173 253.301)", "The one blue accent: selection, focus outline, progress, links-as-actions, the accent button fill. 3.6:1 on `surface` (light) — fine for marks, rings and 19px+ bold text; for small text use `accent-ink`."),
+ C("accent", "oklch(0.626 0.205 254.947)", "oklch(0.68 0.173 253.301)", "The one blue accent: selection, focus outline, progress, links-as-actions, the primary button and every chosen control (switch, checkbox, radio, slider fill). 3.6:1 on `surface` (light) — fine for marks, rings and 19px+ bold text; for small text use `accent-ink`."),
  C("accent-ink", "oklch(0.556 0.187 255.617)", "oklch(0.788 0.113 248.33)", "Accent as TEXT and the accent button's hover fill. 4.8:1 on `surface` light, 8:1 dark."),
  C("accent-tint", "oklch(0.96 0.019 252.878)", "oklch(0.68 0.173 253.301 / 0.16)", "Selected-row and chip background, text selection. Text on it: `accent-ink` (4.3:1 light — use 13px medium or larger) or `ink`."),
  C("on-accent", "#ffffff", "{page}", "Text and glyphs ON an `accent` fill. White in light (3.6:1 — the source's choice; keep accent-filled labels 13px medium+), `page` in dark where the lighter accent wants dark text (5.4:1)."),
@@ -44,13 +44,13 @@ colors = [
  C("tooltip-fg", "oklch(0.976 0.002 247.839)", "oklch(0.964 0.002 247.839)", "Text on `tooltip-bg` (14:1 / 17:1)."),
  C("tooltip-muted", "oklch(0.731 0.008 260.731)", "oklch(0.731 0.008 260.731)", "Secondary text on `tooltip-bg` (6.3:1 / 7.9:1)."),
  C("tooltip-border", "oklch(0.356 0.007 264.474)", "oklch(0.308 0.006 258.354)", "Edge of the tooltip card."),
- C("control-on", "{ink}", None, "Fill of a chosen selection control (switch track, checkbox, radio). `ink` — neutral, not blue."),
- C("control-glyph", "{surface}", "{page}", "The check or dot drawn on `control-on` (16:1 light / 16:1 dark)."),
+ C("control-on", "{accent}", None, "Fill of a chosen selection control (switch track, checkbox, radio): the accent, like the primary button."),
+ C("control-glyph", "{on-accent}", None, "The check or dot drawn on `control-on`: `on-accent`."),
  C("control-track", "{line-strong}", None, "OFF track of switches and sliders."),
  C("control-track-hover", "oklch(86% 0 0)", "oklch(37% 0 0)", "OFF track on hover."),
  C("control-thumb", "oklch(100% 0 0)", "oklch(97% 0 0)", "Switch/slider thumb at rest: white in both themes so it reads on any track."),
- C("control-thumb-on", "oklch(100% 0 0)", "{page}", "Thumb on an ON track: white on the dark `ink` track in light; dark on the near-white ON track in dark."),
- C("control-fill", "{control-on}", "oklch(62% 0 0)", "Slider range fill. Same as `control-on`, except dark where a mid grey keeps the thumb distinct."),
+ C("control-thumb-on", "{control-thumb}", None, "Thumb on an ON track: the same near-white thumb, which reads on the accent track in both themes."),
+ C("control-fill", "{control-on}", None, "Slider range fill: the accent, same as `control-on`."),
  # charts
  C("series-1", "#1f7dcf", "#55adff", "Chart series 1 — every chart's first series. Blue, in step with `accent`."),
  C("series-2", "#7128a5", "#9c37be", "Chart series 2. The four series are a validated set: every pair clears CVD ΔE 9."),

@@ -654,7 +654,7 @@ function Composer({
           type="button"
           className={cn(
             composerButton,
-            'bg-ink text-page hover:not-disabled:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))] active:not-disabled:transform-[scale(.97)] disabled:cursor-default disabled:opacity-35',
+            'bg-accent text-on-accent hover:not-disabled:bg-accent-ink active:not-disabled:transform-[scale(.97)] disabled:cursor-default disabled:opacity-35',
           )}
           disabled={!text.trim() || text.trim() === initial.trim()}
           onClick={send}

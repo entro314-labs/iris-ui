@@ -78,7 +78,7 @@ function normalize(value: ComparisonValue | undefined) {
   return { value, note: undefined }
 }
 const ctaClass =
-  'inline-flex h-control-sm max-w-[calc(100%-var(--space-2))] cursor-pointer items-center justify-center overflow-hidden rounded-button border-0 bg-ink px-4 text-sm/[inherit] font-medium whitespace-nowrap text-page no-underline [-webkit-tap-highlight-color:transparent]'
+  'inline-flex h-control-sm max-w-[calc(100%-var(--space-2))] cursor-pointer items-center justify-center overflow-hidden rounded-button border-0 bg-accent px-4 text-sm/[inherit] font-medium whitespace-nowrap text-on-accent no-underline [-webkit-tap-highlight-color:transparent]'
 const keyOf = (value: ComparisonValue | undefined) => {
   const item = normalize(value)
   return `${item.value}`

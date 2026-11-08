@@ -332,7 +332,6 @@ export default function AgentScreen({
             <div className="absolute inset-0 flex items-center justify-center bg-[rgba(17,19,24,0)] transition-colors duration-150 group-hover/screen:bg-[rgba(17,19,24,0.18)]">
               <span className="translate-y-1 opacity-0 transition duration-150 group-focus-within/screen:translate-y-0 group-focus-within/screen:opacity-100 group-hover/screen:translate-y-0 group-hover/screen:opacity-100">
                 <Button
-                  variant="accent"
                   size="sm"
                   onClick={(e) => {
                     e.stopPropagation()

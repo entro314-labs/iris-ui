@@ -493,7 +493,7 @@ export default function SelectionActions({
                       type="button"
                       aria-label="Send edit instruction"
                       onClick={() => run(prompt.trim())}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-button bg-ink text-surface transition-[opacity,transform] duration-200 active:scale-[0.94]"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-button bg-accent text-on-accent transition-[opacity,transform] duration-200 active:scale-[0.94]"
                     >
                       {icons.send}
                     </button>

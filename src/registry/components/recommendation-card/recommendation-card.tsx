@@ -56,7 +56,7 @@ const OPTIONS: RecommendationOption[] = [
     tone: 'var(--green)',
     label: 'High confidence',
     cta: 'Accept',
-    ctaVariant: 'accent',
+    ctaVariant: 'primary',
   },
   {
     key: 'review',
@@ -70,7 +70,7 @@ const OPTIONS: RecommendationOption[] = [
     tone: 'var(--orange)',
     label: 'Needs review',
     cta: 'Configure',
-    ctaVariant: 'primary',
+    ctaVariant: 'secondary',
   },
   {
     key: 'none',
@@ -85,7 +85,7 @@ const OPTIONS: RecommendationOption[] = [
     tone: 'var(--ink-3)',
     label: 'No signal',
     cta: 'Stay on Vibe',
-    ctaVariant: 'primary',
+    ctaVariant: 'secondary',
   },
 ]
 

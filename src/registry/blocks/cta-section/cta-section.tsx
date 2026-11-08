@@ -97,7 +97,7 @@ function Action({
           'group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-button border border-transparent px-5 text-sm/[inherit] font-medium no-underline',
           '[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:transform-[scale(.97)]',
           size === 'sm' && 'h-control-sm px-3.5',
-          variant === 'primary' ? 'bg-ink text-page' : 'border-line bg-surface text-ink',
+          variant === 'primary' ? 'bg-accent text-on-accent' : 'border-line bg-surface text-ink',
         )}
         data-variant={variant}
         data-size={size}

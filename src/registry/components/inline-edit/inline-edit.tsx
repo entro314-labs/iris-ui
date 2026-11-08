@@ -689,10 +689,7 @@ export function InlineEdit({
                     <span className={cn('flex gap-1', multiline && 'flex-col')}>
                       <button
                         type="button"
-                        className={cn(
-                          actionButton,
-                          'bg-ink text-page hover:bg-[color-mix(in_oklab,var(--ink)_86%,var(--page))]',
-                        )}
+                        className={cn(actionButton, 'bg-accent text-on-accent hover:bg-accent-ink')}
                         aria-label={`Save ${noun}`}
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={() => submit('button')}

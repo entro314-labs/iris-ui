@@ -31,14 +31,14 @@ export interface SplitButtonProps {
    measures it on pointerdown to place the menu. */
 const groupClass = {
   primary:
-    'inline-flex items-stretch rounded-button border border-ink bg-ink [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:transform-[scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:transform-none',
+    'inline-flex items-stretch rounded-button border border-accent bg-accent [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:transform-[scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:transform-none',
   secondary:
     'inline-flex items-stretch rounded-button border border-line bg-surface [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:transform-[scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:transform-none',
 }
 /* Both halves share the fill and press colours; an open menu keeps its half pressed. */
 const halfClass = {
   primary:
-    'cursor-pointer bg-ink text-page [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-[color-mix(in_oklab,var(--ink)_88%,var(--page))] enabled:active:bg-[color-mix(in_oklab,var(--ink)_80%,var(--page))] disabled:cursor-not-allowed disabled:opacity-52 data-[state=open]:bg-[color-mix(in_oklab,var(--ink)_80%,var(--page))] motion-reduce:transition-none',
+    'cursor-pointer bg-accent text-on-accent [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-accent-ink enabled:active:bg-[color-mix(in_oklab,var(--accent-ink)_85%,var(--ink))] disabled:cursor-not-allowed disabled:opacity-52 data-[state=open]:bg-[color-mix(in_oklab,var(--accent-ink)_85%,var(--ink))] motion-reduce:transition-none',
   secondary:
     'cursor-pointer bg-surface text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-hover enabled:active:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)] disabled:cursor-not-allowed disabled:opacity-52 data-[state=open]:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)] motion-reduce:transition-none',
 }
@@ -50,7 +50,7 @@ const primaryClass = {
 }
 const triggerClass = {
   primary:
-    'group/trig grid min-h-control-md w-[38px] place-items-center rounded-r-button border-l border-l-[color-mix(in_oklab,var(--page)_18%,var(--ink))]',
+    'group/trig grid min-h-control-md w-[38px] place-items-center rounded-r-button border-l border-l-[color-mix(in_oklab,var(--on-accent)_28%,var(--accent))]',
   secondary:
     'group/trig grid min-h-control-sm w-8 place-items-center rounded-r-button border-l border-l-line-soft',
 }

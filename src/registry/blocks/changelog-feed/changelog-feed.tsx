@@ -462,7 +462,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
           className={cn(
             'h-[38px] overflow-hidden rounded-full border [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard)]',
             state === 'idle'
-              ? 'border-ink bg-ink text-page'
+              ? 'border-accent bg-accent text-on-accent'
               : state === 'editing'
                 ? 'border-line-strong bg-surface text-ink'
                 : 'border-line bg-hover text-ink',
@@ -525,7 +525,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   />
                   <button
                     type="submit"
-                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-ink p-0 text-page transition-transform duration-instant ease-standard outline-none motion-safe:active:transform-[scale(.94)]"
+                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-accent p-0 text-on-accent transition-transform duration-instant ease-standard outline-none motion-safe:active:transform-[scale(.94)]"
                     aria-label="Subscribe to release notes"
                   >
                     <ArrowRight size={14} />

@@ -306,7 +306,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       'inline-flex h-9 cursor-pointer items-center justify-center rounded-button border border-transparent px-3.5 text-sm/[inherit] font-medium whitespace-nowrap no-underline transition-[transform,background-color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-none',
       kind === 'secondary'
         ? 'bg-transparent text-ink-2 hover:bg-hover hover:text-ink'
-        : 'bg-ink text-page hover:opacity-90',
+        : 'bg-accent text-on-accent hover:bg-accent-ink',
       extra,
     )
     return action.href ? (

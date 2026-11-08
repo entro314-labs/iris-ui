@@ -287,7 +287,7 @@ export function ShapeVisual() {
         <div className={`${panel} flex flex-wrap items-center gap-2.5`}>
           <Button variant="primary">Create project</Button>
           <Button variant="secondary">Preview</Button>
-          <Button variant="accent">Draft with Polaris</Button>
+          <Button>Draft with Polaris</Button>
           <Button variant="secondary" aria-label="Copy">
             <Copy size={16} aria-hidden="true" />
           </Button>

@@ -290,7 +290,6 @@ export default function DiffTable({
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Button
-                    variant="accent"
                     size="sm"
                     disabled={removals + additions === 0}
                     onClick={() => {

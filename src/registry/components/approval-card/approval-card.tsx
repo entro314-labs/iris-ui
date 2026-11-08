@@ -490,7 +490,7 @@ export default function ApprovalCard({
             >
               {t.skip}
             </Button>
-            <Button variant="accent" size="sm" disabled={!hasAnswer} onClick={advance}>
+            <Button size="sm" disabled={!hasAnswer} onClick={advance}>
               {last ? t.send : t.continue}
             </Button>
           </div>

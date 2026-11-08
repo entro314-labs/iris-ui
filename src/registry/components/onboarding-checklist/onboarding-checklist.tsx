@@ -633,7 +633,7 @@ function StepItem({
                   {step.actionLabel ? (
                     <button
                       type="button"
-                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-button border-0 bg-ink py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-page transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] [-webkit-tap-highlight-color:transparent] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
+                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-button border-0 bg-accent py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-on-accent transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] [-webkit-tap-highlight-color:transparent] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
                       data-primary=""
                       data-state={actionState}
                       aria-disabled={actionState !== 'idle' || undefined}

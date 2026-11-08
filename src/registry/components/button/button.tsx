@@ -15,14 +15,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref, RefObject } from 'react'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
-export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'ghost'
-  | 'quiet'
-  | 'accent'
-  | 'success'
-  | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet' | 'success' | 'danger'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
 /* Hover answers only where it means something (`enabled:`); a disabled outlined button keeps its shape and fades its
@@ -30,15 +23,13 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
    never scale) still answer the finger. */
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'border-ink bg-ink text-page enabled:hover:opacity-91 enabled:hover:shadow-resting enabled:active:opacity-84',
+    'border-accent bg-accent text-on-accent enabled:hover:border-accent-ink enabled:hover:bg-accent-ink enabled:active:opacity-90',
   secondary:
     'border-line bg-surface text-ink enabled:hover:bg-hover enabled:hover:shadow-resting enabled:active:bg-hover disabled:bg-hover disabled:text-ink-3 disabled:opacity-100',
   ghost:
     'bg-transparent text-ink-2 enabled:hover:bg-hover enabled:hover:text-ink enabled:active:bg-hover enabled:active:text-ink disabled:text-ink-3 disabled:opacity-100',
   quiet:
     'bg-transparent text-ink enabled:hover:bg-hover enabled:active:bg-hover-2 disabled:text-ink-3 disabled:opacity-100',
-  accent:
-    'border-accent bg-accent text-on-accent enabled:hover:border-accent-ink enabled:hover:bg-accent-ink enabled:active:opacity-90',
   success:
     'border-green bg-green text-white enabled:hover:brightness-95 enabled:active:brightness-90',
   danger:

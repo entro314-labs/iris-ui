@@ -279,7 +279,6 @@ export function ChangeApproval({
                   {t.deny}
                 </Button>
                 <Button
-                  variant="accent"
                   size="sm"
                   disabled={hunks.length > 0 && kept.length === 0}
                   onClick={approve}

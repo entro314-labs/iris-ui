@@ -217,7 +217,7 @@ export function ConflictResolver({
     tone: tones[way],
     label: way === pick.way ? t.confidence[pick.confidence] : t.alternative,
     cta: t.actions[way],
-    ctaVariant: way === pick.way ? 'accent' : 'primary',
+    ctaVariant: way === pick.way ? 'primary' : 'secondary',
   }))
   const pre =
     'm-0 max-h-[280px] overflow-auto rounded-control bg-inset px-4 py-3 text-[13px]/[1.65] wrap-anywhere whitespace-pre-wrap text-ink font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'

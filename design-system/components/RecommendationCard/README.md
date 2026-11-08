@@ -31,7 +31,7 @@ h(RecommendationCard, {
       tone: 'var(--green)',
       label: 'High confidence',
       cta: 'Accept',
-      ctaVariant: 'accent',
+      ctaVariant: 'primary',
     },
     {
       key: 'later',
@@ -41,7 +41,7 @@ h(RecommendationCard, {
       tone: 'var(--ink-3)',
       label: 'No signal',
       cta: 'Keep Solo',
-      ctaVariant: 'primary',
+      ctaVariant: 'secondary',
     },
   ],
 })

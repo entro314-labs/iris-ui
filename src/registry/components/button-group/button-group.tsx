@@ -101,11 +101,11 @@ const groupSizes: Record<ButtonGroupSize, string> = {
   sm: '[--bg-divider-inset:9px] [--bg-gap:6px] [--bg-h:var(--control-height-sm)] [--bg-pad-x:12px]',
   md: '[--bg-h:var(--control-height-md)]',
 }
-/* Solid is the primary group: the ink fill of a primary button, with the highlight and dividers mixed from the page colour. */
+/* Solid is the primary group: the accent fill of a primary button, with the highlight and dividers mixed from the label colour. */
 const groupVariants: Record<ButtonGroupVariant, string> = {
   outline: '',
   solid:
-    'border-ink bg-ink text-page [--bg-divider:color-mix(in_oklab,var(--page)_20%,var(--ink))] [--bg-highlight-pressed:color-mix(in_oklab,var(--page)_22%,var(--ink))] [--bg-highlight:color-mix(in_oklab,var(--page)_13%,var(--ink))] [--bg-muted-ink:color-mix(in_oklab,var(--page)_72%,var(--ink))]',
+    'border-accent bg-accent text-on-accent [--bg-divider:color-mix(in_oklab,var(--on-accent)_28%,var(--accent))] [--bg-highlight-pressed:color-mix(in_oklab,var(--ink)_22%,var(--accent))] [--bg-highlight:color-mix(in_oklab,var(--ink)_13%,var(--accent))] [--bg-muted-ink:color-mix(in_oklab,var(--on-accent)_78%,var(--accent))]',
 }
 /* The travelling highlight. Motion sets its box to the active segment; the visible shape sits inset so the border stays crisp. */
 const highlightClass =
