@@ -1037,7 +1037,7 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
 const MORPH = physical(spring.morph.visualDuration, 0.12),
-  GLIDE = physical(0.3, 0),
+  GLIDE = physical(spring.snappy.visualDuration, 0),
   GROW = physical(spring.smooth.visualDuration, 0)
 const TRAVEL = 18
 
@@ -1053,8 +1053,8 @@ const faceVariants: Variants = {
     filter: 'blur(0px)',
     transition: {
       x: MORPH,
-      opacity: { duration: 0.2, ease: enter, delay: 0.03 },
-      filter: { duration: 0.2, ease: enter, delay: 0.03 },
+      opacity: { duration: duration.fast, ease: enter, delay: 0.03 },
+      filter: { duration: duration.fast, ease: enter, delay: 0.03 },
     },
   },
   gone: (direction: number) => ({
@@ -1063,15 +1063,15 @@ const faceVariants: Variants = {
     filter: `blur(${blur.subtle}px)`,
     transition: {
       x: MORPH,
-      opacity: { duration: 0.12, ease: standard },
-      filter: { duration: 0.12, ease: standard },
+      opacity: { duration: duration.instant, ease: standard },
+      filter: { duration: duration.instant, ease: standard },
     },
   }),
 }
 const fadeVariants: Variants = {
   hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.14 } },
-  gone: { opacity: 0, transition: { duration: 0.1 } },
+  shown: { opacity: 1, transition: { duration: duration.instant } },
+  gone: { opacity: 0, transition: { duration: duration.instant } },
 }
 
 /**
@@ -1083,15 +1083,15 @@ const fadeVariants: Variants = {
  * unmarked.
  */
 const EDITOR = [
-  'min-h-32 py-0.5 text-base leading-[1.65] whitespace-pre-wrap text-ink caret-accent outline-none wrap-break-word [word-break:break-word] selection:bg-[color-mix(in_oklab,var(--accent)_22%,transparent)]',
+  'min-h-32 py-0.5 text-base leading-relaxed whitespace-pre-wrap text-ink caret-accent outline-none wrap-break-word [word-break:break-word] selection:bg-[color-mix(in_oklab,var(--accent)_22%,transparent)]',
   '[&>:not(h1,h2,h3)+:not(p,ul,ol,h1,h2,h3,hr)]:mt-[.6em] [&>:not(h1,h2,h3)+:is(h1,h2,h3)]:mt-[1.1em] [&>:is(h1,h2,h3)+:not(ul,ol,hr)]:mt-[.45em]',
-  '[&_:is(h1,h2,h3)]:font-medium [&_:is(h1,h2,h3)]:tracking-[-.02em] [&_h1]:text-2xl/tight [&_h2]:text-xl/tight [&_h3]:text-lg/tight',
+  '[&_:is(h1,h2,h3)]:font-medium [&_:is(h1,h2,h3)]:tracking-body [&_h1]:text-2xl/tight [&_h2]:text-xl/tight [&_h3]:text-lg/tight',
   '[&_strong]:font-semibold [&_s]:text-ink-2 [&_s]:decoration-1',
   '[&_a]:cursor-text [&_a]:text-accent-ink [&_a]:underline [&_a]:decoration-[color-mix(in_oklab,var(--accent)_45%,transparent)] [&_a]:decoration-1 [&_a]:underline-offset-3',
-  "[&_code]:rounded-chip [&_code]:bg-hover [&_code]:px-[.38em] [&_code]:py-[.12em] [&_code]:text-[.86em] [&_code]:font-[ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
+  '[&_code]:rounded-chip [&_code]:bg-hover [&_code]:px-[.38em] [&_code]:py-[.12em] [&_code]:text-[.86em] [&_code]:font-code',
   '[&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3.5 [&_blockquote]:text-ink-2',
   '[&_:is(ul,ol)]:pl-[1.45em] [&_ul]:list-disc [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_li]:pl-[.2em] [&_li+li]:mt-[.2em] [&_li>:is(ul,ol)]:mt-[.2em] [&_li]:marker:text-ink-3 [&_ol>li]:marker:[font-variant-numeric:tabular-nums]',
-  "[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/[1.6] [&_pre]:whitespace-pre [&_pre]:tab-2 [&_pre]:font-[ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace]",
+  '[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/relaxed [&_pre]:whitespace-pre [&_pre]:tab-2 [&_pre]:font-code',
   '[&_hr]:my-[1.1em] [&_hr]:h-px [&_hr]:border-0 [&_hr]:bg-line',
 ].join(' ')
 /**
@@ -2438,7 +2438,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
               role="toolbar"
               aria-label="Formatting"
               className={cn(
-                'absolute z-40 -translate-x-1/2 overflow-hidden rounded-[16px] border border-line bg-surface shadow-floating',
+                'absolute z-40 -translate-x-1/2 overflow-hidden rounded-card border border-line bg-surface shadow-floating',
                 bar.below ? 'translate-y-0' : '-translate-y-full',
               )}
               data-below={bar.below || undefined}
@@ -2611,7 +2611,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
               key={`${slash.offset}-${slash.y}`}
               ref={slashPanel}
               className={cn(
-                'absolute z-40 w-60 max-w-[calc(100%-8px)] scrollbar-none overflow-x-hidden overflow-y-auto overscroll-contain rounded-[18px] border border-line bg-surface shadow-floating',
+                'absolute z-40 w-60 max-w-[calc(100%-8px)] scrollbar-none overflow-x-hidden overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface shadow-floating',
                 slash.above && '-translate-y-full',
               )}
               data-above={slash.above || undefined}
@@ -2653,7 +2653,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                 >
                   <motion.li
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                     style={{ y: hy, height: hh }}
                   />
                   {slashResults.map((item, index) => (
@@ -2665,7 +2665,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                       role="option"
                       aria-selected={index === slashIndex}
                       data-index={index}
-                      className="relative flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[12px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-selected:text-ink"
+                      className="relative flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] aria-selected:text-ink"
                       onPointerMove={() => {
                         if (index !== slashIndex) setSlashActive(index)
                       }}
@@ -2674,7 +2674,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                       <span className="grid w-5 flex-none place-items-center">{item.icon}</span>
                       <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
                       {item.hint && (
-                        <kbd className="flex-none font-[ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace] text-xs/[inherit] text-ink-3">
+                        <kbd className="flex-none font-code text-xs/[inherit] text-ink-3">
                           {item.hint}
                         </kbd>
                       )}

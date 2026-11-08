@@ -10,10 +10,11 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 /* While the layers leave, clicks pass through, so the trigger can reopen the dialog mid-exit. Radix sets pointer-events inline on the overlay. */
 const overlayClass =
-  'fixed inset-0 z-50 bg-[oklch(10%_0_0/.46)] backdrop-blur-[7px] data-[state=closed]:pointer-events-none!'
+  'fixed inset-0 z-50 bg-scrim backdrop-blur-[7px] data-[state=closed]:pointer-events-none!'
 /* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
 const contentClass =
   'fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),var(--dialog-width))] overflow-auto rounded-surface border border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!'
@@ -166,12 +167,17 @@ export function DialogContent({
             </DialogPrimitive.Description>
           ) : null}
         </div>
-        {/* A compact icon button: quick press, spring release. The negative margin centres it on the title's first line. */}
-        <DialogPrimitive.Close
-          className="my-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-[color-mix(in_oklab,var(--hover)_50%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:transform-[scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none"
-          aria-label="Close dialog"
-        >
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        {/* The negative margin centres the close button on the title's first line. */}
+        <DialogPrimitive.Close asChild>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="my-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] flex-none"
+            aria-label="Close dialog"
+          >
+            <X size={16} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
         </DialogPrimitive.Close>
       </div>
       <div className="p-6 text-sm leading-body">{children}</div>

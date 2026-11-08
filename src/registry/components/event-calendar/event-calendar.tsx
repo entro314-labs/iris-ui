@@ -659,7 +659,7 @@ function TimeGrid<T extends EventCalendarItem>({
           })}
           {anyAllDay ? (
             <>
-              <span className="border-b border-line-soft px-2 pt-1.5 text-right text-[11px] text-ink-2">
+              <span className="border-b border-line-soft px-2 pt-1.5 text-right text-caption text-ink-2">
                 All day
               </span>
               {allDay.map((list, index) => (
@@ -696,7 +696,7 @@ function TimeGrid<T extends EventCalendarItem>({
             {rows.map((hour, index) => (
               <span
                 key={hour}
-                className="absolute right-2 -translate-y-1/2 text-[11px] text-ink-2 tabular-nums"
+                className="absolute right-2 -translate-y-1/2 text-caption text-ink-2 tabular-nums"
                 style={{ top: index * HOUR_HEIGHT }}
               >
                 {index === 0 ? null : `${pad(hour)}:00`}

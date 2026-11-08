@@ -71,11 +71,13 @@ export function ProgressRing({
             strokeLinecap="round"
             strokeDasharray={c}
             strokeDashoffset={c * (1 - Math.min(1, Math.max(0, progress)))}
-            style={{ transition: 'stroke-dashoffset 400ms cubic-bezier(0.23,1,0.32,1)' }}
+            style={{
+              transition: 'stroke-dashoffset var(--duration-considered) var(--ease-out-strong)',
+            }}
           />
         )}
       </svg>
-      <span className="relative text-[12px] font-semibold tabular-nums">{children}</span>
+      <span className="relative text-xs font-semibold tabular-nums">{children}</span>
     </span>
   )
 }

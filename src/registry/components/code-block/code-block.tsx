@@ -80,20 +80,20 @@ const tokenPattern =
 /* Each role has contrast in both themes; color supports, but never replaces, source text. */
 const tokenClasses: Record<TokenKind, string> = {
   comment: 'text-ink-3 italic',
-  string: 'text-[oklch(46%_.13_150)] dark:text-[oklch(77%_.15_150)]',
-  number: 'text-[oklch(50%_.14_55)] dark:text-[oklch(80%_.14_75)]',
-  keyword: 'text-[oklch(48%_.15_285)] dark:text-[oklch(78%_.16_285)]',
-  type: 'text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]',
-  function: 'text-[oklch(43%_.12_25)] dark:text-[oklch(80%_.13_25)]',
-  property: 'text-[oklch(44%_.12_85)] dark:text-[oklch(79%_.12_85)]',
-  tag: 'text-[oklch(46%_.13_230)] dark:text-[oklch(79%_.13_230)]',
+  string: 'text-syntax-string',
+  number: 'text-syntax-number',
+  keyword: 'text-syntax-keyword',
+  type: 'text-syntax-type',
+  function: 'text-syntax-function',
+  property: 'text-syntax-property',
+  tag: 'text-syntax-type',
   punctuation: 'text-ink-2',
 }
 
 /* Deleted rows carry a hatched bar, so the change still reads without colour. */
 const hatch =
   'repeating-linear-gradient(45deg, var(--red) 0, var(--red) 1.5px, transparent 1.5px, transparent 3px)'
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]'
+const mono = 'font-code'
 
 function normaliseLanguage(language: string) {
   return language.toLowerCase().replace(/^\./, '')
@@ -257,7 +257,7 @@ function diffSource(rows: DiffRow[]) {
  */
 export function diffPieceClass(change: 'add' | 'del') {
   return cn(
-    '-mx-px rounded-[3px] [box-decoration-break:clone] px-0.5',
+    '-mx-px rounded-mark [box-decoration-break:clone] px-0.5',
     change === 'add'
       ? 'bg-[color-mix(in_srgb,var(--green)_18%,transparent)]'
       : 'bg-[color-mix(in_srgb,var(--red)_18%,transparent)]',
@@ -539,14 +539,14 @@ export function CodeBlock({
       </header>
       {/* The source area follows its content height on a spring. Before it measures, a collapsed block clips from CSS. */}
       <motion.div
-        className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)*var(--text-sm)*1.7+var(--space-5)*2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)*var(--text-xs)*1.7+var(--space-4)*2)]"
+        className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)*var(--text-sm)*var(--leading-relaxed)+var(--space-5)*2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)*var(--text-xs)*var(--leading-relaxed)+var(--space-4)*2)]"
         style={{ height }}
       >
         <pre
           ref={preRef}
           id={preId}
           className={cn(
-            'relative m-0 overflow-auto p-5 font-[ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation_Mono,monospace] text-sm/[1.7] whitespace-pre tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/[1.7]',
+            'relative m-0 overflow-auto p-5 font-code text-sm/relaxed whitespace-pre tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/relaxed',
             (diff || rows) && 'px-0 max-[420px]:px-0',
           )}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it

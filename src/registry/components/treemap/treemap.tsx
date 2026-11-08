@@ -108,9 +108,9 @@ const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: 
  * than reuse a hue.
  */
 const TILE =
-  'group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden rounded-[6px] bg-(--fill) px-2 py-[6px] text-ink will-change-[transform,width,height] [transition:background-color_var(--duration-considered)_var(--ease-standard),color_var(--duration-considered)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] data-[level=2]:px-[7px] data-[level=2]:py-[5px] motion-reduce:transition-none'
+  'group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden rounded-chip bg-(--fill) px-2 py-[6px] text-ink will-change-[transform,width,height] [transition:background-color_var(--duration-considered)_var(--ease-standard),color_var(--duration-considered)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] data-[level=2]:px-[7px] data-[level=2]:py-[5px] motion-reduce:transition-none'
 const BRANCH =
-  'data-[level=1]:cursor-zoom-in data-[level=1]:flex-row data-[level=1]:items-baseline data-[level=1]:justify-between data-[level=1]:gap-2 data-[level=1]:rounded-[8px] data-[level=1]:bg-[color-mix(in_oklab,var(--hue)_9%,var(--surface))] data-[level=1]:px-2 data-[level=1]:py-[3px]'
+  'data-[level=1]:cursor-zoom-in data-[level=1]:flex-row data-[level=1]:items-baseline data-[level=1]:justify-between data-[level=1]:gap-2 data-[level=1]:rounded-control data-[level=1]:bg-[color-mix(in_oklab,var(--hue)_9%,var(--surface))] data-[level=1]:px-2 data-[level=1]:py-[3px]'
 const hueOf = (index: number) =>
   index < 0 ? 'var(--series-1)' : index < 4 ? `var(--series-${index + 1})` : 'var(--ink)'
 const GAP = 2,
@@ -688,7 +688,7 @@ export function Treemap({
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
       <div
         ref={stage}
-        className="relative min-w-0 overflow-hidden rounded-[12px] outline-none select-none [-webkit-tap-highlight-color:transparent]"
+        className="relative min-w-0 overflow-hidden rounded-card outline-none select-none [-webkit-tap-highlight-color:transparent]"
         style={{ height }}
         data-active={activeNode ? true : undefined}
         role="group"
@@ -771,7 +771,7 @@ export function Treemap({
         <motion.div
           ref={tip}
           className={cn(
-            'pointer-events-none absolute top-0 left-0 z-50 grid max-w-[min(240px,100%)] min-w-[160px] grid-cols-[minmax(0,1fr)] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+            'pointer-events-none absolute top-0 left-0 z-50 grid max-w-[min(240px,100%)] min-w-[160px] grid-cols-[minmax(0,1fr)] gap-0.5 rounded-card border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
             activeNode ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
@@ -782,7 +782,7 @@ export function Treemap({
               <p className="m-0 truncate text-xs leading-body text-ink-3">
                 {activeNode.path.slice(0, -1).join(' / ') || root.label}
               </p>
-              <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-[1.35]">
+              <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-snug">
                 <span className="min-w-0 truncate text-ink">{activeNode.label}</span>
                 <span className="flex-none font-medium text-ink tabular-nums">
                   {formatValue(activeNode.value)}
@@ -813,7 +813,7 @@ export function Treemap({
             {Array.from({ length: STEPS }, (_, i) => (
               <span
                 key={i}
-                className="h-[10px] w-[18px] rounded-[3px] bg-(--fill)"
+                className="h-[10px] w-[18px] rounded-mark bg-(--fill)"
                 style={
                   {
                     '--fill': `color-mix(in oklab, ${center.depth === 0 ? 'var(--ink)' : hueOf(branchOf.get(center.id) ?? -1)} ${Math.round(14 + (i / (STEPS - 1)) * 44)}%, var(--surface))`,

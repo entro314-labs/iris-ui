@@ -4,7 +4,7 @@ import type { VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const statusPillVariants = cva(
-  'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[13px] leading-none font-medium',
+  'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-label leading-none font-medium',
   {
     variants: {
       tone: {

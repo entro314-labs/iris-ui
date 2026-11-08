@@ -244,6 +244,7 @@ export function SunMoonIcon({ state = false, ...props }: IconMorphIconProps) {
   return (
     <Frame {...props}>
       <defs>
+        {/* tokens-allow: mask luminance, white keeps and black cuts */}
         <mask id={`${id}-bite`} maskUnits="userSpaceOnUse" x="-8" y="-8" width="40" height="40">
           <rect x="-8" y="-8" width="40" height="40" fill="white" stroke="none" />
           <motion.circle
@@ -341,6 +342,7 @@ export function BellIcon({ state = false, ...props }: IconMorphIconProps) {
   return (
     <Frame {...props}>
       <defs>
+        {/* tokens-allow: mask luminance, white keeps and black cuts */}
         <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
           <rect x="-4" y="-4" width="32" height="32" fill="white" stroke="none" />
           <motion.path

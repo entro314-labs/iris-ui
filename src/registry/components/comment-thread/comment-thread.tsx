@@ -2,7 +2,7 @@
 
 import { Check, ChevronRight, CornerDownRight, RotateCcw, SmilePlus, X } from 'lucide-react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
-import type { Transition, Variants } from 'motion/react'
+import type { Variants } from 'motion/react'
 import {
   forwardRef,
   useCallback,
@@ -19,6 +19,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export interface CommentAuthor {
   id: string
@@ -179,17 +180,11 @@ export interface CommentThreadProps {
 type Bezier = [number, number, number, number]
 const enter = [...motionTokens.ease.enter] as Bezier
 const standard = [...motionTokens.ease.standard] as Bezier
-const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2)
-  return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
-}
-const HEIGHT = physical(0.42, 0)
+const HEIGHT = motionTokens.spring.smooth
 /** Quiet text actions under a comment; they come forward on hover or keyboard focus. */
 const actionClass =
   'inline-flex h-7 cursor-pointer items-center justify-center rounded-button border-0 bg-transparent px-2 text-(length:--text-xs) font-medium text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink motion-reduce:transition-none'
 const iconActionClass = cn(actionClass, 'w-7 p-0')
-const pillButtonClass =
-  'inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface pr-3 pl-2.5 text-(length:--text-xs) font-medium text-ink [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:border-line-strong hover:not-disabled:bg-hover active:not-disabled:transform-[scale(.97)] motion-reduce:transition-none'
 /** Overlapping avatars, each cut out of the surface by a ring. */
 const stackClass = 'inline-flex flex-none pl-1 *:ml-[-5px] *:shadow-[0_0_0_2px_var(--surface)]'
 const DEFAULT_REACTIONS = ['👍', '❤️', '🎉', '👀', '🚀', '✅']
@@ -478,10 +473,8 @@ function Composer({
       .slice(0, 5)
   }, [people, query])
   const open = !!query && suggestions.length > 0
-  const composerButton = cn(
-    'h-[38px] cursor-pointer rounded-button border-0 px-3.5 font-medium [transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none',
-    compact && 'h-8 text-(length:--text-xs)',
-  )
+  const composerSize = compact ? 'sm' : 'md'
+  const composerText = compact ? 'text-xs' : undefined
 
   useEffect(() => {
     if (!focusOnMount && !focusKey) return
@@ -568,7 +561,7 @@ function Composer({
       <div className="grid min-w-0">
         <textarea
           ref={field}
-          className="field-sizing-content max-h-40 min-h-[38px] w-full resize-none rounded-[14px] border border-line bg-surface px-3 py-2 text-ink transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong"
+          className="field-sizing-content max-h-40 min-h-[38px] w-full resize-none rounded-card border border-line bg-surface px-3 py-2 text-ink transition-[border-color] duration-fast ease-standard placeholder:text-ink-3 focus:border-line-strong"
           value={text}
           placeholder={placeholder}
           rows={1}
@@ -595,7 +588,7 @@ function Composer({
               id={`${uid}-people`}
               role="listbox"
               aria-label={mentionsLabel}
-              className="mt-1.5 grid list-none overflow-clip rounded-[14px] border border-line bg-surface p-1"
+              className="mt-1.5 grid list-none overflow-clip rounded-card border border-line bg-surface p-1"
               initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={
@@ -624,7 +617,7 @@ function Composer({
                   // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- options of the combobox's listbox; the field keeps focus and picks them with arrow keys and Enter, the pointer with a click
                   role="option"
                   aria-selected={index === active}
-                  className="flex min-h-8 cursor-pointer items-center gap-2 rounded-[10px] px-2 aria-selected:bg-hover"
+                  className="flex min-h-8 cursor-pointer items-center gap-2 rounded-control px-2 aria-selected:bg-hover"
                   onPointerDown={(event) => event.preventDefault()}
                   onPointerMove={() => setActive(index)}
                   onClick={() => insert(person)}
@@ -639,28 +632,25 @@ function Composer({
       </div>
       <div className={cn('flex items-center gap-1', compact && 'justify-end')}>
         {onCancel && (
-          <button
+          <Button
             type="button"
-            className={cn(
-              composerButton,
-              'bg-transparent text-ink-2 hover:bg-hover hover:text-ink active:transform-[scale(.97)]',
-            )}
+            variant="ghost"
+            size={composerSize}
+            className={composerText}
             onClick={onCancel}
           >
             {cancelLabel}
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="button"
-          className={cn(
-            composerButton,
-            'bg-accent text-on-accent hover:not-disabled:bg-accent-ink active:not-disabled:transform-[scale(.97)] disabled:cursor-default disabled:opacity-35',
-          )}
+          size={composerSize}
+          className={composerText}
           disabled={!text.trim() || text.trim() === initial.trim()}
           onClick={send}
         >
           {submitLabel}
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -844,7 +834,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
     return (
       <motion.li key={comment.id} className="overflow-clip [overflow-clip-margin:4px]" {...grow}>
         <article
-          className="flex gap-2.5 rounded-[16px] p-2.5"
+          className="flex gap-2.5 rounded-card p-2.5"
           data-comment=""
           aria-label={
             comment.deleted ? t.deletedComment : `${comment.author.name}, ${comment.createdAt}`
@@ -1207,8 +1197,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
     <section
       ref={rootRef}
       className={cn(
-        'w-full min-w-0 border border-line bg-surface font-body text-(length:--text-sm) leading-body tracking-body text-ink transition-[border-radius] duration-spring ease-spring motion-reduce:transition-none',
-        isResolved ? 'rounded-[22px]' : 'rounded-panel',
+        'w-full min-w-0 rounded-panel border border-line bg-surface font-body text-(length:--text-sm) leading-body tracking-body text-ink',
         className,
       )}
       data-resolved={isResolved || undefined}
@@ -1247,15 +1236,17 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                   <Avatar key={author.id} author={author} size={22} />
                 ))}
               </span>
-              <button
+              <Button
                 type="button"
-                className={pillButtonClass}
+                variant="secondary"
+                size="sm"
+                className="flex-none gap-1.5 text-xs"
                 data-reopen
                 onClick={() => setResolved(false)}
               >
                 <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
                 {t.reopen}
-              </button>
+              </Button>
             </motion.div>
           ) : (
             <motion.div key="thread" className="grid" {...face}>
@@ -1268,19 +1259,18 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                     {t.commentCount(total)}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
-                  className={cn(
-                    pillButtonClass,
-                    'disabled:cursor-default disabled:opacity-45 [&>svg]:text-green',
-                  )}
+                  variant="secondary"
+                  size="sm"
+                  className="flex-none gap-1.5 text-xs enabled:[&_svg]:text-green"
                   data-resolve
                   disabled={!total}
                   onClick={() => setResolved(true)}
                 >
                   <Check size={15} strokeWidth={1.75} aria-hidden="true" />
                   {t.resolve}
-                </button>
+                </Button>
               </header>
 
               {list.length > 0 ? (

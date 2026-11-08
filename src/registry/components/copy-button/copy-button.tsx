@@ -25,8 +25,8 @@ export interface CopyButtonProps {
  * never changes width.
  */
 const ease = [...motionTokens.ease.standard] as [number, number, number, number]
-const show = { duration: 0.16, ease } as const
-const hide = { duration: 0.1, ease } as const
+const show = { duration: motionTokens.duration.fast, ease } as const
+const hide = { duration: motionTokens.duration.instant, ease } as const
 const instant = { duration: 0 } as const
 
 /** The success tick draws itself in one short stroke. */
@@ -46,7 +46,7 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
         d="M4 12l5 5L20 6"
         initial={reduced ? false : { pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.22, ease, delay: 0.04 }}
+        transition={{ duration: motionTokens.duration.standard, ease, delay: 0.04 }}
       />
     </svg>
   )

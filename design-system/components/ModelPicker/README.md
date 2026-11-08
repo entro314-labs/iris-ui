@@ -48,5 +48,5 @@ h(ModelPicker, {
 - The trigger and panel follow `Select` and the menu panel: the same field, panel radius, entrance and highlight. Context reads as 128k or 1M; prices are per million tokens, input then output, as the panel's footer says.
 - Speed is three bars beside its word (fast, balanced, slow), so it never rests on the bars alone. Capabilities are plain chips.
 - Keyboard: the panel opens with the cursor in search; ↑ ↓ Home End move the highlight through `aria-activedescendant` and Enter chooses. Search matches the name, the speed and the capabilities.
-- Compare swaps the list for a table of every model with the chosen one tinted; a name in the table chooses it, and the back arrow returns to the list.
+- Compare swaps the list for a table of every model with the chosen one tinted; a name in the table chooses it, and the back arrow returns to the list. Compare and the back arrow are ghost `Button`s.
 - Use your own model names. The demo uses neutral tier names rather than any provider's products.

@@ -32,6 +32,7 @@ import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { useToday } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 /** An inclusive range of whole days. */
 export interface DateRange {
@@ -174,13 +175,14 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GROW = physical(0.48, 0),
-  SHRINK = physical(0.38, 0),
-  STRETCH = physical(0.3, 0),
-  GLIDE = physical(0.3, 0),
-  SLIDE = physical(0.4, 0)
+const { morph, smooth, snappy } = motionTokens.spring
+const GROW = physical(morph.visualDuration, 0),
+  SHRINK = physical(smooth.visualDuration, 0),
+  STRETCH = physical(snappy.visualDuration, 0),
+  GLIDE = physical(snappy.visualDuration, 0),
+  SLIDE = physical(smooth.visualDuration, 0)
 const TRIGGER_RADIUS = 18,
-  PANEL_RADIUS = 26,
+  PANEL_RADIUS = 24,
   WIDE_CELL = 36,
   WIDE_MIN = 712,
   EDGE = 8
@@ -195,19 +197,24 @@ const roll: Variants = {
     opacity: 1,
     y: '0em',
     filter: 'blur(0px)',
-    transition: { duration: 0.26, ease: enterEase },
+    transition: { duration: motionTokens.duration.standard, ease: enterEase },
   },
   exit: (direction: number) => ({
     opacity: 0,
     y: `${direction * -0.45}em`,
     filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.14, ease: standardEase },
+    transition: { duration: motionTokens.duration.instant, ease: standardEase },
   }),
 }
 const fade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, y: '0em', filter: 'blur(0px)', transition: { duration: 0.12 } },
-  exit: { opacity: 0, transition: { duration: 0.08 } },
+  center: {
+    opacity: 1,
+    y: '0em',
+    filter: 'blur(0px)',
+    transition: { duration: motionTokens.duration.instant },
+  },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 }
 /** Panel content arrives just behind the growing surface and leaves ahead of it. */
 const faceIn: Variants = {
@@ -216,31 +223,37 @@ const faceIn: Variants = {
     opacity: 1,
     y: 0,
     filter: 'blur(0px)',
-    transition: { duration: 0.26, ease: enterEase, delay: 0.07 },
+    transition: { duration: motionTokens.duration.standard, ease: enterEase, delay: 0.07 },
   },
   gone: {
     opacity: 0,
     y: -2,
     filter: `blur(${blur.soft}px)`,
-    transition: { duration: 0.12, ease: standardEase },
+    transition: { duration: motionTokens.duration.instant, ease: standardEase },
   },
 }
 const faceFade: Variants = {
   hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.12 } },
-  gone: { opacity: 0, transition: { duration: 0.08 } },
+  shown: { opacity: 1, transition: { duration: motionTokens.duration.instant } },
+  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 }
 const slide: Variants = {
   enter: (direction: number) => ({ opacity: 0, x: direction * 48 }),
   center: {
     opacity: 1,
     x: 0,
-    transition: { x: SLIDE, opacity: { duration: 0.22, ease: enterEase } },
+    transition: {
+      x: SLIDE,
+      opacity: { duration: motionTokens.duration.standard, ease: enterEase },
+    },
   },
   exit: (direction: number) => ({
     opacity: 0,
     x: direction * -36,
-    transition: { x: SLIDE, opacity: { duration: 0.14, ease: standardEase } },
+    transition: {
+      x: SLIDE,
+      opacity: { duration: motionTokens.duration.instant, ease: standardEase },
+    },
   }),
 }
 
@@ -258,11 +271,10 @@ const presetClass =
 const navButtonClass =
   'absolute top-0 z-2 grid size-8 place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] focus-visible:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] focus-visible:text-ink enabled:hover:bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] enabled:hover:text-ink enabled:active:transform-[scale(.92)] disabled:cursor-default disabled:opacity-35 motion-reduce:duration-0'
 const dayClass =
-  "group/day relative z-1 grid size-full place-items-center rounded-[50%] border-0 bg-transparent p-0 text-ink tabular-nums [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard data-edge:font-medium data-edge:text-on-accent data-edge:delay-40 disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 data-today:after:absolute data-today:after:bottom-[5px] data-today:after:left-1/2 data-today:after:-ml-0.5 data-today:after:size-1 data-today:after:rounded-[50%] data-today:after:bg-accent data-today:after:content-[''] data-today:data-edge:after:bg-on-accent motion-reduce:duration-0"
+  // tokens-allow: an edge day's label turns light 40ms late, once the selection disc has landed under it
+  "group/day relative z-1 grid size-full place-items-center rounded-full border-0 bg-transparent p-0 text-ink tabular-nums [-webkit-tap-highlight-color:transparent] transition-[color] duration-fast ease-standard data-edge:font-medium data-edge:text-on-accent data-edge:delay-40 disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 data-today:after:absolute data-today:after:bottom-[5px] data-today:after:left-1/2 data-today:after:-ml-0.5 data-today:after:size-1 data-today:after:rounded-full data-today:after:bg-accent data-today:after:content-[''] data-today:data-edge:after:bg-on-accent motion-reduce:duration-0"
 const dayFaceClass =
-  'relative grid size-[calc(100%-6px)] place-items-center rounded-[50%] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] group-[:active:enabled]/day:transform-[scale(.9)] group-[:focus-visible:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] group-[:hover:enabled:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] motion-reduce:duration-0'
-const actionClass =
-  'inline-flex h-control-sm items-center justify-center rounded-button border-0 px-3.5 font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0'
+  'relative grid size-[calc(100%-6px)] place-items-center rounded-full [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] group-[:active:enabled]/day:transform-[scale(.9)] group-[:focus-visible:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] group-[:hover:enabled:not([data-edge])]/day:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] motion-reduce:duration-0'
 const weekGrid = 'grid grid-cols-[repeat(7,var(--cell))]'
 
 /**
@@ -334,7 +346,7 @@ function Bar({ row, segment, reduced }: { row: number; segment: Segment; reduced
   useLayoutEffect(() => {
     if (!segment) {
       wasEmpty.current = true
-      animate(opacity, 0, { duration: reduced ? 0 : 0.14 })
+      animate(opacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant })
       return
     }
     if (wasEmpty.current || reduced) {
@@ -345,7 +357,7 @@ function Bar({ row, segment, reduced }: { row: number; segment: Segment; reduced
       animate(width, segment.width, STRETCH)
     }
     wasEmpty.current = false
-    animate(opacity, 1, { duration: reduced ? 0 : 0.16 })
+    animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.fast })
   }, [left, opacity, reduced, segment, width])
   return (
     <motion.span
@@ -371,8 +383,8 @@ function Thumb({ cell, reduced }: { cell: { row: number; col: number } | null; r
   useLayoutEffect(() => {
     if (!cell) {
       hidden.current = true
-      animate(opacity, 0, { duration: reduced ? 0 : 0.12 })
-      animate(scale, 0.8, { duration: reduced ? 0 : 0.12 })
+      animate(opacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant })
+      animate(scale, 0.8, { duration: reduced ? 0 : motionTokens.duration.instant })
       return
     }
     if (hidden.current || reduced) {
@@ -383,12 +395,12 @@ function Thumb({ cell, reduced }: { cell: { row: number; col: number } | null; r
       animate(y, cell.row, GLIDE)
     }
     hidden.current = false
-    animate(opacity, 1, { duration: reduced ? 0 : 0.16 })
+    animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.fast })
     animate(scale, 1, reduced ? { duration: 0 } : GLIDE)
   }, [cell, opacity, reduced, scale, x, y])
   return (
     <motion.span
-      className="absolute top-0 left-0 size-(--cell) before:absolute before:inset-[3px] before:rounded-[50%] before:bg-accent before:content-['']"
+      className="absolute top-0 left-0 size-(--cell) before:absolute before:inset-[3px] before:rounded-full before:bg-accent before:content-['']"
       style={{ transform, opacity }}
     />
   )
@@ -1006,7 +1018,7 @@ export function DateRangePicker({
     const node =
       activePreset < 0 ? null : rail?.querySelector<HTMLElement>(`[data-preset="${activePreset}"]`)
     if (!rail || !node) {
-      animate(go, 0, { duration: reduced ? 0 : 0.14 })
+      animate(go, 0, { duration: reduced ? 0 : motionTokens.duration.instant })
       return
     }
     const place = [node.offsetLeft, node.offsetTop, node.offsetWidth, node.offsetHeight] as const
@@ -1021,7 +1033,7 @@ export function DateRangePicker({
       animate(gw, place[2], GLIDE)
       animate(gh, place[3], GLIDE)
     }
-    animate(go, 1, { duration: reduced ? 0 : 0.16 })
+    animate(go, 1, { duration: reduced ? 0 : motionTokens.duration.fast })
     if (
       compact &&
       (node.offsetLeft < rail.scrollLeft ||
@@ -1055,8 +1067,8 @@ export function DateRangePicker({
       : { opacity: 0, filter: `blur(${blur.subtle}px)` }
     : { opacity: 1, filter: 'blur(0px)' }
   const quietTransition = open
-    ? { duration: 0.12, ease: standardEase }
-    : { duration: 0.22, ease: enterEase, delay: reduced ? 0 : 0.1 }
+    ? { duration: motionTokens.duration.instant, ease: standardEase }
+    : { duration: motionTokens.duration.standard, ease: enterEase, delay: reduced ? 0 : 0.1 }
 
   // The root holds the trigger's place in the page. The surface floats above it and grows into the panel, so opening never pushes content.
   return (
@@ -1145,7 +1157,7 @@ export function DateRangePicker({
                   width: compact && panelWidth ? panelWidth : undefined,
                 } as CSSProperties
               }
-              exit={{ opacity: 1, transition: { duration: 0.14 } }}
+              exit={{ opacity: 1, transition: { duration: motionTokens.duration.instant } }}
             >
               <motion.div
                 className="flex gap-2.5 group-data-compact/panel:flex-col group-data-compact/panel:gap-2"
@@ -1283,27 +1295,18 @@ export function DateRangePicker({
                   animate="shown"
                   exit="gone"
                 >
-                  <button
-                    type="button"
-                    className={cn(
-                      actionClass,
-                      'bg-transparent text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink active:transform-[scale(.97)]',
-                    )}
-                    onClick={() => close(true)}
-                  >
+                  <Button type="button" variant="ghost" size="sm" onClick={() => close(true)}>
                     Cancel
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className={cn(
-                      actionClass,
-                      'min-w-19 bg-accent text-on-accent enabled:hover:bg-accent-ink enabled:active:transform-[scale(.97)] disabled:cursor-default disabled:opacity-45',
-                    )}
+                    size="sm"
+                    className="min-w-19"
                     onClick={apply}
                     disabled={!shown}
                   >
                     Apply
-                  </button>
+                  </Button>
                 </motion.div>
               </div>
               <p

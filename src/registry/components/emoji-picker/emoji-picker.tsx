@@ -271,7 +271,7 @@ export function EmojiPicker({
                             setShown(emoji)
                           }}
                           onPointerEnter={() => setShown(emoji)}
-                          className="grid size-9 cursor-pointer place-items-center rounded-control border-0 bg-transparent text-[22px] leading-none transition-[background-color,scale] duration-fast ease-standard hover:bg-hover focus-visible:bg-hover active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
+                          className="grid size-9 cursor-pointer place-items-center rounded-control border-0 bg-transparent text-xl leading-none transition-[background-color,scale] duration-fast ease-standard hover:bg-hover focus-visible:bg-hover active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
                         >
                           {emoji.emoji}
                         </button>
@@ -288,7 +288,7 @@ export function EmojiPicker({
       <div className="flex min-h-9 items-center gap-2 border-t border-line-soft px-1 pt-2">
         {shown ? (
           <>
-            <span className="text-[22px] leading-none" aria-hidden="true">
+            <span className="text-xl leading-none" aria-hidden="true">
               {shown.emoji}
             </span>
             <span className="min-w-0 truncate text-sm text-ink">{shown.name}</span>

@@ -29,7 +29,7 @@ export interface ShortcutSheetProps {
 }
 
 const keyClass =
-  'inline-grid h-[22px] min-w-[22px] place-items-center rounded-[5px] border border-line bg-surface px-1.5 font-mono text-[11px] leading-none text-ink-2 shadow-[0_1px_0_var(--line)]'
+  'inline-grid h-[22px] min-w-[22px] place-items-center rounded-chip border border-line bg-surface px-1.5 font-code text-caption leading-none text-ink-2 shadow-[0_1px_0_var(--line)]'
 
 /** Whether a key press happened while typing, where `?` is a character, not a command. */
 function typing(target: EventTarget | null) {

@@ -10,6 +10,7 @@ import type { FocusEvent, FormEvent, KeyboardEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { CopyButton } from '@/registry/components/copy-button/copy-button'
 
 export type ChangelogKind = 'new' | 'improved' | 'fixed'
@@ -311,7 +312,7 @@ const exampleEntries: Entry[] = [
 ]
 
 /* Layout steps follow the viewport: below 640 px the header stacks and each row puts its date above the text; below 480 px the month bar drops its counts. */
-const mono = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace] tracking-normal'
+const mono = 'font-code tracking-normal'
 /**
  * Each kind sets the colour of its dot (`--kind`), of its filled filter mark (`--mark`) and of the
  * tick on that mark (`--tick`).
@@ -326,7 +327,7 @@ const blurSoft = `blur(${motionTokens.blur.soft}px)`
 const blurSubtle = `blur(${motionTokens.blur.subtle}px)`
 const none = 'blur(0px)'
 const instant: Transition = { duration: 0 }
-const exitSpring: Transition = { type: 'spring', visualDuration: 0.28, bounce: 0 }
+const exitSpring: Transition = motionTokens.spring.snappy
 
 /** Values rise when they grow and fall when they shrink; the outgoing value leaves the opposite way. */
 const roll: Variants = {
@@ -481,7 +482,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   key="idle"
                   ref={idleRef}
                   type="button"
-                  className="inline-flex h-full cursor-pointer items-center gap-[7px] pr-[17px] pl-[15px] font-body text-sm/[1] font-medium whitespace-nowrap outline-none"
+                  className="inline-flex h-full cursor-pointer items-center gap-[7px] pr-[17px] pl-[15px] font-body text-sm/none font-medium whitespace-nowrap outline-none"
                   onClick={() => go('editing')}
                   initial={{ opacity: 0, scale: 0.96, filter: blurSubtle }}
                   animate={{ opacity: 1, scale: 1, filter: none }}
@@ -511,7 +512,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   <input
                     ref={inputRef}
                     id={inputId}
-                    className="h-full w-[188px] min-w-0 p-0 font-body text-sm/[1] text-ink outline-none placeholder:text-ink-3 max-[640px]:w-[172px] max-[640px]:text-base/[1]"
+                    className="h-full w-[188px] min-w-0 p-0 font-body text-sm/none text-ink outline-none placeholder:text-ink-3 max-[640px]:w-[172px] max-[640px]:text-base/none"
                     type="email"
                     inputMode="email"
                     autoComplete="email"
@@ -523,13 +524,14 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                       if (error) setError(false)
                     }}
                   />
-                  <button
+                  <Button
                     type="submit"
-                    className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-accent p-0 text-on-accent transition-transform duration-instant ease-standard outline-none motion-safe:active:transform-[scale(.94)]"
+                    size="xs"
+                    className="flex-none"
                     aria-label="Subscribe to release notes"
                   >
                     <ArrowRight size={14} />
-                  </button>
+                  </Button>
                 </motion.form>
               )}
               {state === 'done' && (
@@ -568,7 +570,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   <button
                     ref={undoRef}
                     type="button"
-                    className="ml-1 h-[26px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 outline-none [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink"
+                    className="ml-1 h-[26px] cursor-pointer rounded-button px-2.5 font-body text-xs/none font-medium text-ink-2 outline-none [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink"
                     onClick={undo}
                     aria-label={`Undo subscription for ${email.trim()}`}
                   >
@@ -582,7 +584,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
       </div>
       <output
         className={cn(
-          'absolute top-[calc(100%+7px)] right-1.5 m-0 text-xs/[16px] whitespace-nowrap text-ink-3 max-[640px]:right-auto max-[640px]:left-1.5 [&_span]:inline-block',
+          'absolute top-[calc(100%+7px)] right-1.5 m-0 text-xs/4 whitespace-nowrap text-ink-3 max-[640px]:right-auto max-[640px]:left-1.5 [&_span]:inline-block',
           error && 'text-red',
         )}
         data-error={error || undefined}
@@ -616,7 +618,7 @@ function EntryMedia({ media }: { media: Media }) {
   if (media.type === 'photo') {
     return (
       <figure className="mt-[18px] max-w-[560px]">
-        <div className="relative aspect-16/10 overflow-hidden rounded-[16px] bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
+        <div className="relative aspect-16/10 overflow-hidden rounded-card bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
           {typeof media.src === 'string' ? (
             <Image
               className={photoImage}
@@ -641,7 +643,7 @@ function EntryMedia({ media }: { media: Media }) {
     )
   }
   return (
-    <div className="mt-[18px] max-w-[560px] overflow-hidden rounded-[16px] border border-line bg-hover">
+    <div className="mt-[18px] max-w-[560px] overflow-hidden rounded-card border border-line bg-hover">
       <div className="flex h-10 items-center justify-between gap-3 border-b border-line pr-1.5 pl-3.5 text-xs/[inherit] text-ink-3">
         <span>{media.file}</span>
         <CopyButton value={media.code} label={`Copy ${media.file}`} iconOnly variant="plain" />
@@ -649,7 +651,7 @@ function EntryMedia({ media }: { media: Media }) {
       <pre
         className={cn(
           mono,
-          'm-0 scrollbar-thin overflow-x-auto px-4 pt-3.5 pb-4 text-xs/[1.7] tab-2 text-ink',
+          'm-0 scrollbar-thin overflow-x-auto px-4 pt-3.5 pb-4 text-xs/relaxed tab-2 text-ink',
         )}
       >
         <code>{media.code}</code>
@@ -710,13 +712,13 @@ function EntryRow({
         onClick={onToggle}
       >
         <span className="grid justify-items-start gap-2 pt-px max-[640px]:col-start-1 max-[640px]:row-start-1 max-[640px]:flex max-[640px]:items-center max-[640px]:gap-2.5 max-[640px]:pt-0">
-          <time className="text-sm/[20px] text-ink-2 tabular-nums" dateTime={entry.iso}>
+          <time className="text-sm/5 text-ink-2 tabular-nums" dateTime={entry.iso}>
             {entry.date}
           </time>
           <span
             className={cn(
               mono,
-              'rounded-[7px] border border-line px-[7px] py-px text-xs/[18px] font-medium whitespace-nowrap text-ink-2 tabular-nums',
+              'rounded-chip border border-line px-[7px] py-px text-xs/4.5 font-medium whitespace-nowrap text-ink-2 tabular-nums',
             )}
           >
             v{entry.version}
@@ -725,7 +727,7 @@ function EntryRow({
         <span className="grid min-w-0 gap-1.5 max-[640px]:col-span-2 max-[640px]:row-start-2">
           <span
             className={cn(
-              'inline-flex items-center gap-[7px] text-xs/[20px] font-medium text-ink-2',
+              'inline-flex items-center gap-[7px] text-xs/5 font-medium text-ink-2',
               kindColors[entry.kind],
             )}
             data-kind={entry.kind}
@@ -925,7 +927,7 @@ export function ChangelogFeed({
   return (
     <section
       className={cn(
-        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:**:duration-[0ms]!',
+        'mx-auto w-[min(100%,920px)] overflow-hidden rounded-panel border border-line bg-surface font-body tracking-body text-ink motion-reduce:**:duration-0!',
         className,
       )}
       aria-labelledby={`${uid}-title`}
@@ -952,7 +954,7 @@ export function ChangelogFeed({
                 key={kind.id}
                 type="button"
                 className={cn(
-                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:transform-[scale(.97)]',
+                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/none font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:transform-[scale(.97)]',
                   kindColors[kind.id],
                 )}
                 data-kind={kind.id}
@@ -989,7 +991,7 @@ export function ChangelogFeed({
               <motion.button
                 key="clear"
                 type="button"
-                className="h-[34px] cursor-pointer rounded-button px-2 font-body text-sm/[1] font-medium text-ink-2 hover:text-ink"
+                className="h-[34px] cursor-pointer rounded-button px-2 font-body text-sm/none font-medium text-ink-2 hover:text-ink"
                 onClick={() => setFilters([])}
                 initial={{ opacity: 0, x: -6, filter: blurSubtle }}
                 animate={{ opacity: 1, x: 0, filter: none }}
@@ -1076,7 +1078,7 @@ export function ChangelogFeed({
                 type="button"
                 aria-label={`Jump to ${group.label}`}
                 aria-current={selected ? 'true' : undefined}
-                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-current:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
+                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/none font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-current:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
                 onClick={() => jumpTo(group.key)}
               >
                 {selected && (

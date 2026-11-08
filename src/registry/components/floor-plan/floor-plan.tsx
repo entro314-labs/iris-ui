@@ -197,7 +197,7 @@ export function FloorPlan({
                   x={(room.x + room.width / 2) * SCALE}
                   y={(room.y + room.height / 2) * SCALE - 4}
                   textAnchor="middle"
-                  className="fill-ink text-[12px] font-medium"
+                  className="fill-ink text-xs font-medium"
                 >
                   {room.name}
                 </text>
@@ -205,7 +205,7 @@ export function FloorPlan({
                   x={(room.x + room.width / 2) * SCALE}
                   y={(room.y + room.height / 2) * SCALE + 12}
                   textAnchor="middle"
-                  className="fill-ink-2 text-[11px] tabular-nums"
+                  className="fill-ink-2 text-caption tabular-nums"
                 >
                   {area.format(roomArea)} m²
                 </text>

@@ -43,4 +43,5 @@ h(
 ## Notes
 
 - Clustering is a grid-free pass over projected points: a pin joins the first cluster within `clusterRadius`. The active pin is never folded into a cluster.
+- Search this area is a secondary `Button`.
 - Pins are pill buttons named with their title and label; a cluster is named with its count and labels. The active pin turns to `ink` and lifts slightly, which reduced motion drops.

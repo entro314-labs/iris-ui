@@ -78,6 +78,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
  * A digit column is a wheel whose window reaches a little past the line box and feathers out, so a
  * turning digit fades at the edge.
  */
+// tokens-allow: mask alpha gradient, only the alpha channel is read
 const column =
   'relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] -my-(--feather) py-(--feather) mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)]'
 /** Ticks inside the fill are the "on" set, cut exactly at the thumb. */
@@ -382,7 +383,7 @@ function Thumb({
           {bubble && (
             <motion.span
               key="bubble"
-              className="inline-flex min-h-7 origin-bottom items-center rounded-full border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-3 text-sm/[inherit] font-medium whitespace-nowrap text-page shadow-raised"
+              className="inline-flex min-h-7 origin-bottom items-center rounded-full border border-tooltip-border bg-tooltip-bg px-3 text-sm/[inherit] font-medium whitespace-nowrap text-tooltip-fg shadow-floating"
               aria-hidden="true"
               initial={reduced ? { opacity: 0 } : bubbleIn}
               animate={bubbleRest}

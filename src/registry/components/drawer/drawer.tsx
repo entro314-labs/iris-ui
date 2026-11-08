@@ -9,25 +9,26 @@ import type { ComponentPropsWithoutRef, ReactNode, RefObject } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 type Side = 'left' | 'right' | 'top' | 'bottom'
 
 /* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is.
    Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
 const overlayClass =
-  'fixed inset-0 z-50 bg-[oklch(10%_0_0/.38)] backdrop-blur-xs data-[state=closed]:pointer-events-none!'
+  'fixed inset-0 z-50 bg-scrim backdrop-blur-xs data-[state=closed]:pointer-events-none!'
 /* Inside a container the layers anchor to that element instead of the viewport. */
-const overlayContained = 'absolute z-1 bg-[oklch(10%_0_0/.16)] backdrop-blur-none'
+const overlayContained = 'absolute z-1 bg-scrim-soft backdrop-blur-none'
 const panelClass =
   'fixed z-51 flex max-h-dvh w-(--drawer-size) max-w-screen flex-col overflow-hidden border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!'
 /* Each edge anchors the panel, rounds its free corners and names the off-screen start (--drawer-from) for the keyframes. */
 const panelSides: Record<Side, string> = {
   right:
-    'inset-[0_0_0_auto] rounded-[22px_0_0_22px] [--drawer-from:translateX(100%)] max-sm:rounded-[18px_0_0_18px]',
-  left: 'inset-[0_auto_0_0] rounded-[0_22px_22px_0] [--drawer-from:translateX(-100%)] max-sm:rounded-[0_18px_18px_0]',
-  top: 'inset-[0_0_auto] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[0_0_22px_22px] [--drawer-from:translateY(-100%)] max-sm:rounded-[0_0_18px_18px]',
+    'inset-[0_0_0_auto] rounded-l-panel [--drawer-from:translateX(100%)] max-sm:rounded-l-window',
+  left: 'inset-[0_auto_0_0] rounded-r-panel [--drawer-from:translateX(-100%)] max-sm:rounded-r-window',
+  top: 'inset-[0_0_auto] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-b-panel [--drawer-from:translateY(-100%)] max-sm:rounded-b-window',
   bottom:
-    "inset-[auto_0_0] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-[22px_22px_0_0] [--drawer-from:translateY(100%)] max-sm:rounded-[18px_18px_0_0] before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-full before:bg-line-strong before:opacity-75 before:content-['']",
+    "inset-[auto_0_0] max-h-[min(32rem,100dvh)] w-full max-w-none rounded-t-panel [--drawer-from:translateY(100%)] max-sm:rounded-t-window before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-full before:bg-line-strong before:opacity-75 before:content-['']",
 }
 /* On the page the panel draws every edge but the one it is anchored to; in a container the container draws the outer edges, so only the inner edge keeps a border. */
 const panelBorders: Record<Side, [string, string]> = {
@@ -41,9 +42,6 @@ const overlayKeyframes =
   'data-[state=closed]:animate-drawer-overlay-out data-[state=open]:animate-drawer-overlay-in motion-reduce:data-[state=closed]:animate-drawer-overlay-fade-out motion-reduce:data-[state=open]:animate-drawer-overlay-fade-in'
 const panelKeyframes =
   'data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:data-[state=closed]:animate-drawer-fade-out motion-reduce:data-[state=open]:animate-drawer-fade-in'
-/* A compact icon button centred on the first line of the title rather than its top edge: quick press, spring release. */
-const closeClass =
-  'mt-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-[color-mix(in_oklab,var(--hover)_65%,transparent)] text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-hover hover:text-ink active:transform-[scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none motion-reduce:active:transition-none'
 
 /**
  * The last item a drawer showed. Pass the selected item (or null when nothing is open) and render
@@ -259,8 +257,17 @@ export function DrawerContent({
             </DialogPrimitive.Description>
           ) : null}
         </div>
-        <DialogPrimitive.Close className={closeClass} aria-label="Close drawer">
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        {/* The top margin centres the close button on the title's first line. */}
+        <DialogPrimitive.Close asChild>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="mt-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] flex-none"
+            aria-label="Close drawer"
+          >
+            <X size={16} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
         </DialogPrimitive.Close>
       </motion.div>
       <div className="min-h-0 scrollbar-thin overflow-auto overscroll-contain p-6 text-sm leading-body max-sm:p-5">

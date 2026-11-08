@@ -44,5 +44,5 @@ h(JsonViewer, {
 
 - Follows the WAI-ARIA tree pattern: arrows move and open, Home/End jump, Enter toggles, and Cmd/Ctrl+C copies the focused value.
 - Search highlights every match and opens the branches that hold them; expand-all and collapse-all buttons sit beside the field.
-- Value colours are tuned separately for light and dark themes; rows unfold one by one, instant under reduced motion.
+- Strings, numbers and booleans take `--syntax-string`, `--syntax-number` and `--syntax-keyword`, tuned separately for light and dark themes; rows unfold one by one, instant under reduced motion.
 - Forwards a ref to the root `div`.

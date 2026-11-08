@@ -48,7 +48,7 @@ export function Frame({
               <Heading className="m-0 text-sm leading-body font-medium text-ink">{title}</Heading>
             ) : null}
             {description !== undefined ? (
-              <p className="m-0 text-[13px] leading-body text-ink-2">{description}</p>
+              <p className="m-0 text-label leading-body text-ink-2">{description}</p>
             ) : null}
           </div>
           {actions !== undefined ? (
@@ -58,7 +58,7 @@ export function Frame({
       ) : null}
       {children}
       {footer !== undefined ? (
-        <div className="px-3 pt-1.5 pb-2 text-[13px] leading-body text-ink-2">{footer}</div>
+        <div className="px-3 pt-1.5 pb-2 text-label leading-body text-ink-2">{footer}</div>
       ) : null}
     </Tag>
   )

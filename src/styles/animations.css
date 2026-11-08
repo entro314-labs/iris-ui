@@ -94,7 +94,7 @@
   }
 }
 @theme {
-  --animate-agent-screen-pulse: agent-screen-pulse 1.1s ease-in-out infinite;
+  --animate-agent-screen-pulse: agent-screen-pulse 1.1s var(--ease-in-out) infinite;
 }
 
 /* ── loading-state ── */
@@ -114,7 +114,7 @@
   }
 }
 @theme {
-  --animate-loading-state-pixel-on: loading-state-pixel-on 650ms ease-in-out infinite;
+  --animate-loading-state-pixel-on: loading-state-pixel-on 650ms var(--ease-in-out) infinite;
 }
 
 /* ── text-reveal ── */
@@ -403,7 +403,7 @@
 @theme {
   --animate-drawer-overlay-in: drawer-overlay-in var(--duration-standard) var(--ease-enter) both;
   --animate-drawer-overlay-out: drawer-overlay-out var(--duration-fast) var(--ease-standard) both;
-  --animate-drawer-in: drawer-in var(--duration-considered) cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-drawer-in: drawer-in var(--duration-considered) var(--ease-enter) both;
   --animate-drawer-out: drawer-out var(--duration-standard) var(--ease-standard) both;
   --animate-drawer-overlay-fade-in: drawer-overlay-in var(--duration-instant) linear both;
   --animate-drawer-overlay-fade-out: drawer-overlay-out 100ms linear both;
@@ -582,17 +582,6 @@
   --animate-file-dropzone-breathe: file-dropzone-breathe 2.2s var(--ease-in-out) infinite;
 }
 
-/* ── inline-edit ── */
-/* The saving spinner; reduced motion holds it still as a ring with a gap. */
-@keyframes inline-edit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@theme {
-  --animate-inline-edit-spin: inline-edit-spin 0.7s linear infinite;
-}
-
 /* ── shortcut-recorder ── */
 /* The recording light breathes while the recorder listens; reduced motion keeps it steady. */
 @keyframes shortcut-recorder-breathe {
@@ -672,9 +661,9 @@
   }
 }
 @theme {
-  --animate-prompt-bar-menu-in: prompt-bar-pop-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-prompt-bar-chip-in: prompt-bar-pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-prompt-bar-eq: prompt-bar-eq-bounce 900ms ease-in-out infinite;
+  --animate-prompt-bar-menu-in: prompt-bar-pop-in 180ms var(--ease-out-strong) both;
+  --animate-prompt-bar-chip-in: prompt-bar-pop-in 200ms var(--ease-out-strong) both;
+  --animate-prompt-bar-eq: prompt-bar-eq-bounce 900ms var(--ease-in-out) infinite;
 }
 
 /* ── recommendation-card ── */
@@ -688,7 +677,7 @@
   }
 }
 @theme {
-  --animate-recommendation-card-body-in: recommendation-card-fade-in 180ms ease-out both;
+  --animate-recommendation-card-body-in: recommendation-card-fade-in 180ms var(--ease-standard) both;
 }
 
 /* ── records-table ── */
@@ -725,11 +714,10 @@
   }
 }
 @theme {
-  --animate-records-table-pulse: records-table-pulse 1.1s ease-in-out infinite;
-  --animate-records-table-picker-in: records-table-pop-in 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-records-table-popover-in: records-table-pop-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-records-table-settings-in: records-table-fade-up 160ms cubic-bezier(0.23, 1, 0.32, 1)
-    both;
+  --animate-records-table-pulse: records-table-pulse 1.1s var(--ease-in-out) infinite;
+  --animate-records-table-picker-in: records-table-pop-in 140ms var(--ease-out-strong) both;
+  --animate-records-table-popover-in: records-table-pop-in 160ms var(--ease-out-strong) both;
+  --animate-records-table-settings-in: records-table-fade-up 160ms var(--ease-out-strong) both;
 }
 
 /* ── search-list ── */
@@ -743,13 +731,13 @@
   }
 }
 @theme {
-  --animate-search-list-clear-in: search-list-fade-in 150ms ease-out both;
-  --animate-search-list-row-in: search-list-fade-in 200ms ease-out both;
-  --animate-search-list-empty-in: search-list-fade-in 250ms ease-out both;
+  --animate-search-list-clear-in: search-list-fade-in 150ms var(--ease-standard) both;
+  --animate-search-list-row-in: search-list-fade-in 200ms var(--ease-standard) both;
+  --animate-search-list-empty-in: search-list-fade-in 250ms var(--ease-standard) both;
 }
 
 /* ── selection-actions ── */
-/* The bar pops in under the selection; the busy spinner turns while an edit runs. */
+/* The bar pops in under the selection. */
 @keyframes selection-actions-pop-in {
   from {
     opacity: 0;
@@ -760,15 +748,8 @@
     transform: scale(1);
   }
 }
-@keyframes selection-actions-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @theme {
-  --animate-selection-actions-bar-in: selection-actions-pop-in 220ms cubic-bezier(0.23, 1, 0.32, 1)
-    both;
-  --animate-selection-actions-spin: selection-actions-spin 700ms linear infinite;
+  --animate-selection-actions-bar-in: selection-actions-pop-in 220ms var(--ease-out-strong) both;
 }
 
 /* ── sidebar-nav ── */
@@ -784,7 +765,7 @@
   }
 }
 @theme {
-  --animate-sidebar-nav-menu-in: sidebar-nav-pop-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-sidebar-nav-menu-in: sidebar-nav-pop-in 180ms var(--ease-out-strong) both;
 }
 
 /* ── streaming-text ── */
@@ -818,10 +799,9 @@
   }
 }
 @theme {
-  --animate-streaming-text-cite-in: streaming-text-pop-in 250ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-streaming-text-caret-in: streaming-text-fade-in 150ms ease-out both;
-  --animate-streaming-text-follow-up-in: streaming-text-fade-up 350ms cubic-bezier(0.23, 1, 0.32, 1)
-    both;
+  --animate-streaming-text-cite-in: streaming-text-pop-in 250ms var(--ease-out-strong) both;
+  --animate-streaming-text-caret-in: streaming-text-fade-in 150ms var(--ease-standard) both;
+  --animate-streaming-text-follow-up-in: streaming-text-fade-up 350ms var(--ease-out-strong) both;
 }
 
 /* ── task-rows ── */
@@ -860,10 +840,10 @@
   }
 }
 @theme {
-  --animate-task-rows-row-in: task-rows-fade-up 450ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-task-rows-detail-in: task-rows-fade-up 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-task-rows-pill-in: task-rows-fade-in 200ms ease-out both;
-  --animate-task-rows-badge-in: task-rows-pop-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-task-rows-row-in: task-rows-fade-up 450ms var(--ease-out-strong) both;
+  --animate-task-rows-detail-in: task-rows-fade-up 300ms var(--ease-out-strong) both;
+  --animate-task-rows-pill-in: task-rows-fade-in 200ms var(--ease-standard) both;
+  --animate-task-rows-badge-in: task-rows-pop-in 300ms var(--ease-out-strong) both;
   --animate-task-rows-ring: task-rows-spin 1.1s linear infinite;
   --animate-task-rows-retry: task-rows-spin 1.2s linear infinite;
 }
@@ -903,11 +883,10 @@
 }
 @theme {
   --animate-thinking-state-shimmer: thinking-state-shimmer 1.4s linear infinite;
-  --animate-thinking-state-done-in: thinking-state-fade-in 350ms ease-out both;
-  --animate-thinking-state-more-in: thinking-state-fade-in 300ms ease-out both;
-  --animate-thinking-state-query-in: thinking-state-fade-up 300ms cubic-bezier(0.23, 1, 0.32, 1)
-    both;
-  --animate-thinking-state-row-in: thinking-state-fade-up 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-thinking-state-done-in: thinking-state-fade-in 350ms var(--ease-standard) both;
+  --animate-thinking-state-more-in: thinking-state-fade-in 300ms var(--ease-standard) both;
+  --animate-thinking-state-query-in: thinking-state-fade-up 300ms var(--ease-out-strong) both;
+  --animate-thinking-state-row-in: thinking-state-fade-up 320ms var(--ease-out-strong) both;
   --animate-thinking-state-spin: thinking-state-spin 700ms linear infinite;
 }
 
@@ -942,10 +921,10 @@
   }
 }
 @theme {
-  --animate-tool-chips-row-in: tool-chips-fade-up 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-tool-chips-chip-in: tool-chips-pop-in 250ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-tool-chips-more-in: tool-chips-fade-in 300ms ease-out both;
-  --animate-tool-chips-preview-in: tool-chips-pop-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-tool-chips-row-in: tool-chips-fade-up 300ms var(--ease-out-strong) both;
+  --animate-tool-chips-chip-in: tool-chips-pop-in 250ms var(--ease-out-strong) both;
+  --animate-tool-chips-more-in: tool-chips-fade-in 300ms var(--ease-standard) both;
+  --animate-tool-chips-preview-in: tool-chips-pop-in 160ms var(--ease-out-strong) both;
 }
 
 /* ── shimmer ── */
@@ -1387,7 +1366,7 @@
 @theme {
   --animate-spinner-bar: spinner-bar 0.8s linear infinite;
   --animate-spinner-dot: spinner-dot 1s var(--ease-in-out-strong) infinite;
-  --animate-spinner-breathe: spinner-breathe 1.6s ease-in-out infinite;
+  --animate-spinner-breathe: spinner-breathe 1.6s var(--ease-in-out) infinite;
 }
 
 /* ── indicator ── */

@@ -87,6 +87,7 @@ export function StreamText({
     <span className={className}>
       {shown.slice(0, split)}
       {split < shown.length && (
+        // tokens-allow: mask alpha gradient, only the alpha channel is read
         <span className="mask-[linear-gradient(to_right,oklch(0_0_0)_20%,oklch(0_0_0/0.2))] blur-[1.6px] motion-reduce:mask-none motion-reduce:blur-none">
           {shown.slice(split)}
         </span>
@@ -95,7 +96,7 @@ export function StreamText({
         <span
           aria-hidden
           className={cn(
-            'ml-[1.5px] inline-block h-[1.05em] w-0.5 translate-y-[-0.5px] rounded-[1px] bg-ink align-text-bottom',
+            'ml-[1.5px] inline-block h-[1.05em] w-0.5 translate-y-[-0.5px] rounded-mark bg-ink align-text-bottom',
             !streaming && 'animate-stream-text-caret-blink motion-reduce:animate-none',
           )}
         />

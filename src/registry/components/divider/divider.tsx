@@ -71,7 +71,7 @@ export function Divider({
       )}
     >
       {labelled ? (
-        <span className="text-xs/none font-medium tracking-[-.005em] whitespace-nowrap text-ink-2">
+        <span className="text-xs/none font-medium tracking-body whitespace-nowrap text-ink-2">
           {label}
         </span>
       ) : null}

@@ -2,7 +2,6 @@
 
 import { Check, Download, Eraser, Play, Redo2, Square, Undo2, X } from 'lucide-react'
 import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react'
-import type { Transition } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type {
   KeyboardEvent as ReactKeyboardEvent,
@@ -12,6 +11,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 /**
  * A sampled point: position in pad units, pen pressure between 0 and 1 (or -1 when the device has
@@ -680,7 +680,6 @@ export function SignaturePad({
   const hintHidden = reduced
     ? { opacity: 0 }
     : { opacity: 0, y: 6, scale: 0.97, filter: `blur(${blur.soft}px)` }
-  const t: Transition = reduced ? { duration: duration.instant } : spring.snappy
 
   return (
     <div
@@ -787,7 +786,7 @@ export function SignaturePad({
         {/* The squeegee edge that clears the ink as it crosses the pad. */}
         {wiping && (
           <motion.span
-            className="pointer-events-none absolute inset-0 before:absolute before:top-[8%] before:bottom-[8%] before:-left-px before:w-0.5 before:rounded-[2px] before:bg-ink before:opacity-50 before:content-[''] after:absolute after:inset-y-0 after:-left-7 after:w-7 after:bg-[linear-gradient(to_right,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] after:content-['']"
+            className="pointer-events-none absolute inset-0 before:absolute before:top-[8%] before:bottom-[8%] before:-left-px before:w-0.5 before:rounded-mark before:bg-ink before:opacity-50 before:content-[''] after:absolute after:inset-y-0 after:-left-7 after:w-7 after:bg-[linear-gradient(to_right,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] after:content-['']"
             aria-hidden="true"
             initial={{ x: '0%', opacity: 0 }}
             animate={{ x: '100%', opacity: [0, 1, 1, 0] }}
@@ -853,22 +852,11 @@ export function SignaturePad({
             disabled={empty || wiping}
             pressed={replaying}
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={replaying ? 'stop' : 'play'}
-                className="grid place-items-center"
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6 }}
-                transition={t}
-              >
-                {replaying ? (
-                  <Square size={15} strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <Play size={17} strokeWidth={1.75} aria-hidden="true" />
-                )}
-              </motion.span>
-            </AnimatePresence>
+            {replaying ? (
+              <Square size={15} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Play size={17} strokeWidth={1.75} aria-hidden="true" />
+            )}
           </IconButton>
           <IconButton label="Clear signature" onClick={clear} disabled={empty || wiping}>
             <Eraser size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -879,49 +867,28 @@ export function SignaturePad({
       <div className="flex items-center justify-end gap-1.5">
         <span className="mr-1 text-xs/[inherit] text-ink-3">Save as</span>
         {(['png', 'svg'] as const).map((kind) => (
-          <button
+          <Button
             key={kind}
             type="button"
-            className="grid h-control-sm min-w-[76px] cursor-pointer rounded-button border border-line bg-surface px-3 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-97 disabled:cursor-default disabled:text-ink-3"
+            variant="secondary"
+            size="sm"
+            className="min-w-[76px]"
             onClick={async () => save(kind)}
             disabled={empty}
             aria-label={`Download ${kind.toUpperCase()}`}
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={saved === kind ? 'done' : saved === 'failed' ? 'failed' : 'idle'}
-                className="inline-flex items-center justify-center gap-1.5 [grid-area:1/1]"
-                initial={{
-                  opacity: 0,
-                  y: reduced ? 0 : 4,
-                  filter: reduced ? 'blur(0px)' : `blur(${blur.subtle}px)`,
-                }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{
-                  opacity: 0,
-                  y: reduced ? 0 : -4,
-                  transition: { duration: duration.instant },
-                }}
-                transition={
-                  reduced
-                    ? { duration: duration.instant }
-                    : { duration: duration.fast, ease: [...ease.enter] }
-                }
-              >
-                {saved === kind ? (
-                  <>
-                    <Check size={15} strokeWidth={1.75} aria-hidden="true" />
-                    Saved
-                  </>
-                ) : (
-                  <>
-                    <Download size={15} strokeWidth={1.75} aria-hidden="true" />
-                    {kind.toUpperCase()}
-                  </>
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </button>
+            {saved === kind ? (
+              <>
+                <Check size={15} strokeWidth={1.75} aria-hidden="true" />
+                Saved
+              </>
+            ) : (
+              <>
+                <Download size={15} strokeWidth={1.75} aria-hidden="true" />
+                {kind.toUpperCase()}
+              </>
+            )}
+          </Button>
         ))}
       </div>
       <p id={`${uid}-keys`} className="sr-only">
@@ -948,9 +915,10 @@ function IconButton({
   children: ReactNode
 }) {
   return (
-    <button
+    <Button
       type="button"
-      className="grid size-9 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] hover:not-disabled:bg-hover hover:not-disabled:text-ink active:not-disabled:scale-94 disabled:cursor-default disabled:text-ink-3 disabled:opacity-45 aria-pressed:bg-hover aria-pressed:text-ink"
+      variant="ghost"
+      className="aria-pressed:bg-hover aria-pressed:text-ink"
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -958,7 +926,7 @@ function IconButton({
       aria-pressed={pressed}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 

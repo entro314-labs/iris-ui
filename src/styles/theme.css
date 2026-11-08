@@ -31,10 +31,13 @@
   --color-orange-tint: var(--orange-tint);
   --color-red: var(--red);
   --color-red-tint: var(--red-tint);
+  --color-on-status: var(--on-status);
   --color-tooltip-bg: var(--tooltip-bg);
   --color-tooltip-fg: var(--tooltip-fg);
   --color-tooltip-muted: var(--tooltip-muted);
   --color-tooltip-border: var(--tooltip-border);
+  --color-scrim: var(--scrim);
+  --color-scrim-soft: var(--scrim-soft);
   --color-control-on: var(--control-on);
   --color-control-glyph: var(--control-glyph);
   --color-control-track: var(--control-track);
@@ -46,6 +49,12 @@
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
   --color-series-4: var(--series-4);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-type: var(--syntax-type);
+  --color-syntax-function: var(--syntax-function);
+  --color-syntax-property: var(--syntax-property);
   --color-stripe: var(--stripe);
   --color-stripe-bg: var(--stripe-bg);
 
@@ -60,7 +69,8 @@
   --shadow-floating: var(--shadow-floating);
   --shadow-thumb: var(--control-thumb-shadow);
 
-  /* radius: chip 6 · control 8 · card 16 · window 20 · panel 22 · surface 24 · button (pill) · full */
+  /* radius: mark 2 · chip 6 · control 8 · card 16 · window 20 · panel 22 · surface 24 · button (pill) · full */
+  --radius-mark: var(--radius-mark);
   --radius-chip: var(--radius-chip);
   --radius-control: var(--radius-control);
   --radius-button: var(--radius-button);
@@ -76,10 +86,17 @@
   --font-display: var(--font-display);
   --font-mono: var(--font-code);
   --font-code: var(--font-code);
+  /* Interface sizes (micro, caption, label-sm, label, heading, title) set the size only: no line height of their own. */
+  --text-micro: var(--text-micro);
+  --text-caption: var(--text-caption);
   --text-xs: var(--text-xs);
+  --text-label-sm: var(--text-label-sm);
+  --text-label: var(--text-label);
   --text-sm: var(--text-sm);
   --text-base: var(--text-base);
+  --text-heading: var(--text-heading);
   --text-lg: var(--text-lg);
+  --text-title: var(--text-title);
   --text-xl: var(--text-xl);
   --text-2xl: var(--text-2xl);
   --text-3xl: var(--text-3xl);

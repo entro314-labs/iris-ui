@@ -298,7 +298,7 @@ export function AvailabilityCalendar({
                             </span>
                             <span
                               className={cn(
-                                'text-[10.5px] leading-none',
+                                'text-micro leading-none',
                                 edge ? 'text-on-accent' : 'text-ink-2',
                               )}
                               aria-hidden="true"
@@ -326,19 +326,19 @@ export function AvailabilityCalendar({
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-2">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-[3px] border border-line bg-surface" aria-hidden="true" />
+          <span className="size-3 rounded-mark border border-line bg-surface" aria-hidden="true" />
           Available
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="size-3 rounded-[3px] border border-line"
+            className="size-3 rounded-mark border border-line"
             style={hatch}
             aria-hidden="true"
           />
           Booked
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="text-[10.5px] text-ink-2">held</span>
+          <span className="text-micro text-ink-2">held</span>
           Pending
         </span>
       </div>

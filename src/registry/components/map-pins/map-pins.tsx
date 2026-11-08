@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export interface MapPin {
   id: string
@@ -171,7 +172,7 @@ export function MapPins({
               'absolute -translate-x-1/2 -translate-y-full cursor-pointer border-0 font-medium whitespace-nowrap tabular-nums shadow-resting transition-[background-color,color,scale] duration-fast ease-standard motion-reduce:transition-none',
               single
                 ? 'h-7 rounded-button px-2.5 text-xs'
-                : 'grid size-9 -translate-y-1/2 place-items-center rounded-full text-[13px]',
+                : 'grid size-9 -translate-y-1/2 place-items-center rounded-full text-label',
               isActive
                 ? 'z-2 scale-110 bg-ink text-page motion-reduce:scale-100'
                 : single
@@ -185,14 +186,16 @@ export function MapPins({
         )
       })}
       {onSearchArea ? (
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={onSearchArea}
-          className="absolute top-3 left-1/2 z-3 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface px-3.5 text-xs font-medium text-ink shadow-floating transition-[background-color] duration-fast ease-standard hover:bg-hover motion-reduce:transition-none"
+          className="absolute top-3 left-1/2 z-3 -translate-x-1/2 px-3.5 text-xs shadow-floating enabled:hover:shadow-floating"
         >
           <Search size={14} strokeWidth={1.8} aria-hidden="true" />
           Search this area
-        </button>
+        </Button>
       ) : null}
     </div>
   )

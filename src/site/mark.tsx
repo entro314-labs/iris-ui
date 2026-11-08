@@ -80,7 +80,9 @@ export function IrisMark({ size = 22 }: { size?: number }) {
       focusable="false"
       className="block flex-none"
     >
+      {/* tokens-allow: brand mark, fixed colours shared with icon.svg and the exported SVG */}
       <rect width="64" height="64" rx="15" fill="#2580F2" />
+      {/* tokens-allow: brand mark, fixed colours shared with icon.svg and the exported SVG */}
       <g fill="#FFFFFF" fillOpacity="0.78" transform="rotate(15 32 32)">
         <ellipse cx="32" cy="21" rx="8.5" ry="13.5" />
         <ellipse cx="32" cy="21" rx="8.5" ry="13.5" transform="rotate(120 32 32)" />

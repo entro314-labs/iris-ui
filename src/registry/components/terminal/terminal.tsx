@@ -286,7 +286,7 @@ export function Terminal({
       <div
         ref={bodyRef}
         className={cn(
-          'relative overflow-y-auto overscroll-contain p-4 text-[13px]/[1.7] [font-variant-ligatures:none]',
+          'relative overflow-y-auto overscroll-contain p-4 text-label leading-relaxed [font-variant-ligatures:none]',
           interactive && done && 'cursor-text',
         )}
         style={height !== undefined ? { height } : undefined}
@@ -325,7 +325,7 @@ export function Terminal({
                   <span className="text-ink-3 select-none">{`${prompt} `}</span>
                 )}
                 {entry.kind === 'status' && (
-                  <span className="flex h-[1.7em] flex-none items-center" aria-hidden="true">
+                  <span className="flex h-lh flex-none items-center" aria-hidden="true">
                     {entry.icon ?? glyphs[entry.tone]}
                   </span>
                 )}

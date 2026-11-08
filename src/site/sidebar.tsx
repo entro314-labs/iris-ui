@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { Drawer, DrawerContent, DrawerTrigger } from '@/registry/components/drawer/drawer'
 import { SearchField } from '@/registry/components/search-field/search-field'
 
@@ -54,7 +55,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
       {shown.length ? (
         shown.map((section) => (
           <section key={section.title} aria-label={section.title}>
-            <h2 className="mb-1 px-2.5 text-[11.5px] leading-[1.4] font-medium tracking-[0.01em] text-ink-3">
+            <h2 className="mb-1 px-2.5 text-caption leading-body font-medium tracking-wide text-ink-3">
               {section.title}
             </h2>
             <ul className="m-0 grid list-none gap-px p-0">
@@ -68,7 +69,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
                       onClick={onNavigate}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex items-center gap-2 rounded-control px-2.5 py-1.5 text-[13px] leading-[1.35] text-ink-2 no-underline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink',
+                        'flex items-center gap-2 rounded-control px-2.5 py-1.5 text-label leading-snug text-ink-2 no-underline transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink',
                         active &&
                           'bg-accent-tint font-medium text-accent-ink hover:bg-accent-tint hover:text-accent-ink',
                       )}
@@ -77,7 +78,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
                       {link.status && (
                         <span
                           className={cn(
-                            'ml-auto flex-none text-[10.5px] leading-none font-medium',
+                            'ml-auto flex-none text-micro leading-none font-medium',
                             link.status === 'new' ? 'text-accent-ink' : 'text-ink-3',
                           )}
                         >
@@ -92,7 +93,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
           </section>
         ))
       ) : (
-        <p className="px-2.5 text-[13px] text-ink-3">Nothing matches “{query}”.</p>
+        <p className="px-2.5 text-label text-ink-3">Nothing matches “{query}”.</p>
       )}
     </nav>
   )
@@ -115,13 +116,10 @@ export function DocsSidebar({ sections }: { sections: NavSection[] }) {
       <div className="sticky top-16 z-30 flex items-center border-b border-line bg-page/90 px-4 py-2 backdrop-blur lg:hidden">
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerTrigger asChild>
-            <button
-              type="button"
-              className="inline-flex h-control-sm cursor-pointer items-center gap-2 rounded-button px-3 text-[13px] font-medium text-ink hover:bg-hover"
-            >
+            <Button variant="quiet" size="sm">
               <PanelLeft size={16} aria-hidden="true" />
               Browse
-            </button>
+            </Button>
           </DrawerTrigger>
           <DrawerContent side="left" title="Browse Iris UI">
             <NavList sections={sections} onNavigate={() => setOpen(false)} />

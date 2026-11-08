@@ -18,14 +18,14 @@ h(CircularText, { text: 'Home happens here · MyRoomie · ', center: h(Mark) })
 
 ## Props
 
-| Prop          | Type        | Default       | Description                                                       |
-| ------------- | ----------- | ------------- | ----------------------------------------------------------------- |
-| `text`        | `string`    | –             | The characters set around the ring.                               |
-| `charSpacing` | `number`    | `1`           | Space between characters in character widths; larger rings grow.  |
-| `fontSize`    | `string`    | `"0.8125rem"` | Character size; the diameter follows from it and the text length. |
-| `spin`        | `boolean`   | `true`        | Turns the ring counter-clockwise.                                 |
-| `duration`    | `number`    | `16`          | Seconds per turn.                                                 |
-| `center`      | `ReactNode` | –             | Content in the middle of the ring.                                |
+| Prop          | Type        | Default               | Description                                                       |
+| ------------- | ----------- | --------------------- | ----------------------------------------------------------------- |
+| `text`        | `string`    | –                     | The characters set around the ring.                               |
+| `charSpacing` | `number`    | `1`                   | Space between characters in character widths; larger rings grow.  |
+| `fontSize`    | `string`    | `"var(--text-label)"` | Character size; the diameter follows from it and the text length. |
+| `spin`        | `boolean`   | `true`                | Turns the ring counter-clockwise.                                 |
+| `duration`    | `number`    | `16`                  | Seconds per turn.                                                 |
+| `center`      | `ReactNode` | –                     | Content in the middle of the ring.                                |
 
 ## Notes
 

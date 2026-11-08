@@ -302,7 +302,7 @@ export function DataGrid<T extends Record<string, unknown>>({
                   >
                     <span className="truncate">{column.label}</span>
                     {column.hint ? (
-                      <span className="flex-none font-mono text-[11px] font-normal text-ink-2">
+                      <span className="flex-none font-mono text-caption font-normal text-ink-2">
                         {column.hint}
                       </span>
                     ) : null}

@@ -119,7 +119,7 @@ export function Meter({
         </span>
         <span className="flex items-baseline gap-2">
           {status ? (
-            <span className={cn('text-[13px] font-medium', words[tone])}>{status}</span>
+            <span className={cn('text-label font-medium', words[tone])}>{status}</span>
           ) : null}
           {showValue ? <span className="text-ink-2 tabular-nums">{text}</span> : null}
         </span>

@@ -215,7 +215,7 @@ export function PlanComparison() {
               aria-label={`${plans[plan].name} plan`}
             >
               <div>
-                <h3 className="m-0 text-base/[inherit] font-medium tracking-[-.01em]">
+                <h3 className="m-0 text-base/[inherit] font-medium tracking-body">
                   {plans[plan].name}
                 </h3>
                 <span className="mt-0.5 block text-xs/[inherit] text-ink-3">

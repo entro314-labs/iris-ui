@@ -308,7 +308,7 @@ export interface ShortcutKbdProps extends HTMLAttributes<HTMLElement> {
 const kbdBase =
   'box-border inline-grid place-items-center rounded-control border border-b-2 border-line-strong bg-surface pt-0 pb-px font-body text-xs leading-none font-medium tracking-normal whitespace-nowrap text-ink tabular-nums [transition:translate_var(--duration-spring)_var(--ease-spring),border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-bottom-width_var(--duration-fast)_var(--ease-standard)] motion-reduce:duration-0'
 const kbdPressed =
-  'translate-y-px border-b border-[color-mix(in_oklab,var(--accent)_55%,var(--line-strong))] bg-accent-tint text-accent-ink duration-90 motion-reduce:translate-none motion-reduce:duration-0'
+  'translate-y-px border-b border-[color-mix(in_oklab,var(--accent)_55%,var(--line-strong))] bg-accent-tint text-accent-ink duration-instant motion-reduce:translate-none motion-reduce:duration-0'
 /** Classes for a cap that warns, such as a combination that is already taken. */
 const kbdWarning =
   'border-[color-mix(in_oklab,var(--orange)_55%,var(--line-strong))] bg-[color-mix(in_oklab,var(--orange)_12%,var(--surface))] text-ink'
@@ -325,7 +325,7 @@ export const ShortcutKbd = forwardRef<HTMLElement, ShortcutKbdProps>(function Sh
       className={cn(
         kbdBase,
         size === 'sm'
-          ? 'h-[22px] min-w-[22px] rounded-[7px] px-[5px]'
+          ? 'h-[22px] min-w-[22px] rounded-chip px-[5px]'
           : 'h-[26px] min-w-[26px] px-[7px]',
         pressed && kbdPressed,
         className,
@@ -451,15 +451,18 @@ const chip: Variants = {
     transition: {
       ...motionTokens.spring.snappy,
       delay: index * motionTokens.stagger.item,
-      opacity: { duration: 0.14, delay: index * motionTokens.stagger.item },
-      filter: { duration: 0.16, delay: index * motionTokens.stagger.item },
+      opacity: {
+        duration: motionTokens.duration.instant,
+        delay: index * motionTokens.stagger.item,
+      },
+      filter: { duration: motionTokens.duration.fast, delay: index * motionTokens.stagger.item },
     },
   }),
   exit: {
     opacity: 0,
     scale: 0.8,
     filter: `blur(${motionTokens.blur.subtle}px)`,
-    transition: { duration: 0.1 },
+    transition: { duration: motionTokens.duration.instant },
   },
 }
 const actionButton =
@@ -468,8 +471,14 @@ const linkButton =
   'cursor-pointer border-0 bg-none p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 [transition:text-decoration-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:decoration-current focus-visible:decoration-current focus-visible:outline-none'
 const chipFade: Variants = {
   enter: { opacity: 0 },
-  rest: { opacity: 1, scale: 1, y: 0, filter: 'none', transition: { duration: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.06 } },
+  rest: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    filter: 'none',
+    transition: { duration: motionTokens.duration.instant },
+  },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 }
 
 const DEFAULT_BINDINGS: NonNullable<ShortcutRecorderProps['bindings']> = []
@@ -782,10 +791,10 @@ export function ShortcutRecorder({
                       : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }
                   }
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                  exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
                   transition={
                     reduced
-                      ? { duration: 0.1 }
+                      ? { duration: motionTokens.duration.instant }
                       : { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }
                   }
                 >
@@ -810,7 +819,11 @@ export function ShortcutRecorder({
                 }}
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.6,
+                  transition: { duration: motionTokens.duration.instant },
+                }}
                 transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
               >
                 <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -828,7 +841,11 @@ export function ShortcutRecorder({
                 }}
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.6,
+                  transition: { duration: motionTokens.duration.instant },
+                }}
                 transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
               >
                 <X size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -850,7 +867,10 @@ export function ShortcutRecorder({
               opacity: 0,
               transition: reduced
                 ? { duration: 0 }
-                : { height: motionTokens.spring.smooth, opacity: { duration: 0.1 } },
+                : {
+                    height: motionTokens.spring.smooth,
+                    opacity: { duration: motionTokens.duration.instant },
+                  },
             }}
             transition={
               reduced
@@ -877,7 +897,7 @@ export function ShortcutRecorder({
                       : { opacity: 0, y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }
                   }
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                  exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
                   transition={{
                     duration: reduced ? 0.1 : motionTokens.duration.standard,
                     ease: [...motionTokens.ease.enter],
@@ -1073,7 +1093,11 @@ export function ShortcutList({
                 }}
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.6,
+                  transition: { duration: motionTokens.duration.instant },
+                }}
                 transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
               >
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />

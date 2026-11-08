@@ -38,4 +38,4 @@ function Notify() {
 
 - Space toggles; the hit area is a full `--control-height-md` square around the 18px box.
 - The fill scales in on a snappy spring and the mark draws itself; reduced motion makes both instant.
-- Reads `--control-on`, `--control-glyph`, `--line-strong`, `--surface`, `--radius-control`.
+- Reads `--control-on`, `--control-glyph`, `--line-strong`, `--surface`, `--radius-chip` (the box), `--radius-control` (the hit area).

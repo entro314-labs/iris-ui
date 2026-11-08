@@ -199,8 +199,8 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GROW = physical(0.46, 0),
-  SHRINK = physical(0.38, 0)
+const GROW = physical(motionTokens.spring.morph.visualDuration, 0),
+  SHRINK = physical(motionTokens.spring.smooth.visualDuration, 0)
 const BAR_MAX = 660,
   PANEL_MAX = 420,
   CHIP = 44,
@@ -222,22 +222,22 @@ const faceVariants: Variants = {
     y: 0,
     filter: 'blur(0px)',
     transition: {
-      y: physical(0.42, 0),
-      opacity: { duration: 0.22, ease: enter, delay: 0.04 },
-      filter: { duration: 0.26, ease: enter, delay: 0.04 },
+      y: physical(motionTokens.spring.morph.visualDuration, 0),
+      opacity: { duration: motionTokens.duration.standard, ease: enter, delay: 0.04 },
+      filter: { duration: motionTokens.duration.standard, ease: enter, delay: 0.04 },
     },
   },
   gone: {
     opacity: 0,
     y: 4,
     filter: `blur(${motionTokens.blur.soft}px)`,
-    transition: { duration: 0.12, ease: standard },
+    transition: { duration: motionTokens.duration.instant, ease: standard },
   },
 }
 const fadeVariants: Variants = {
   hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.16 } },
-  gone: { opacity: 0, transition: { duration: 0.1 } },
+  shown: { opacity: 1, transition: { duration: motionTokens.duration.fast } },
+  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 }
 
 /**
@@ -568,21 +568,21 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                 y: 0,
                 scale: 1,
                 transition: reduced
-                  ? { duration: 0.16 }
+                  ? { duration: motionTokens.duration.fast }
                   : {
-                      y: physical(0.5, 0),
-                      scale: physical(0.5, 0),
-                      opacity: { duration: 0.24, ease: enter },
+                      y: physical(motionTokens.spring.morph.visualDuration, 0),
+                      scale: physical(motionTokens.spring.morph.visualDuration, 0),
+                      opacity: { duration: motionTokens.duration.standard, ease: enter },
                     },
               }}
               exit={
                 reduced
-                  ? { opacity: 0, transition: { duration: 0.12 } }
+                  ? { opacity: 0, transition: { duration: motionTokens.duration.instant } }
                   : {
                       opacity: 0,
                       y: 12,
                       scale: 0.96,
-                      transition: { duration: 0.18, ease: standard },
+                      transition: { duration: motionTokens.duration.exit, ease: standard },
                     }
               }
             >
@@ -658,14 +658,16 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
                       >
                         {labels.preferencesTitle}
                       </h2>
-                      <button
+                      <Button
                         type="button"
-                        className="-mr-2 inline-grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
+                        variant="ghost"
+                        size="sm"
+                        className="-mr-2 flex-none"
                         aria-label={labels.close}
                         onClick={() => closePanel(true)}
                       >
                         <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                      </button>
+                      </Button>
                     </div>
                     <p
                       id={descriptionId}

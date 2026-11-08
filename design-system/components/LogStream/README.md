@@ -36,7 +36,7 @@ h(LogStream, {
 
 ## Notes
 
-- Following: while the view is at the bottom, each new line keeps it there before paint. Scrolling up pauses, and a pill counts the lines that arrived meanwhile; choosing it, scrolling back down or Follow resumes. Pause stops following without scrolling.
+- Following: while the view is at the bottom, each new line keeps it there before paint. Scrolling up pauses, and a pill counts the lines that arrived meanwhile; choosing it, scrolling back down or Follow resumes. Pause stops following without scrolling. Pause/Follow and the pill are secondary `Button`s.
 - Only the lines in view and a few beyond are in the DOM, using the same windowing as `DataGrid`, so a tail of tens of thousands stays smooth.
 - Levels are words in their colour: warn in orange, error in red, so the state never rests on colour alone. Each level toggle shows its count and uses the pressed tint.
 - Search matches the message and the request id, as plain text or, with the regex toggle, as a regular expression; matches are marked. An invalid expression says so instead of failing.

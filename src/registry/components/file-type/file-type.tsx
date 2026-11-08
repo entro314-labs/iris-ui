@@ -182,7 +182,7 @@ export function FileType({ type, label, size = 'md', className, style, ...props 
         <span
           aria-hidden="true"
           className={cn(
-            'absolute bottom-[14%] left-[-12%] rounded-[3px] px-[0.35em] py-[0.2em] font-code leading-none font-semibold tracking-[.02em] text-ink shadow-hairline',
+            'absolute bottom-[14%] left-[-12%] rounded-mark px-[0.35em] py-[0.2em] font-code leading-none font-semibold tracking-wide text-ink shadow-hairline',
             'bg-[color-mix(in_oklab,var(--file-tint)_18%,var(--surface))]',
           )}
           style={{ fontSize: Math.max(7, height * 0.22) }}

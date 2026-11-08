@@ -134,7 +134,7 @@ export function PermissionsMatrix({
                           onClick={() =>
                             set(capabilities.map((capability) => [role.id, capability.id, !all]))
                           }
-                          className="cursor-pointer rounded-chip border-0 bg-transparent px-1 text-[11px] font-normal text-ink-2 hover:bg-hover hover:text-ink"
+                          className="cursor-pointer rounded-chip border-0 bg-transparent px-1 text-caption font-normal text-ink-2 hover:bg-hover hover:text-ink"
                         >
                           {all ? 'Clear all' : 'Grant all'}
                           <span className="sr-only"> for {role.label}</span>
@@ -173,7 +173,7 @@ export function PermissionsMatrix({
                           <button
                             type="button"
                             onClick={() => set(roles.map((role) => [role.id, capability.id, !all]))}
-                            className="flex-none cursor-pointer rounded-chip border-0 bg-transparent px-1 text-[11px] text-ink-2 hover:bg-hover hover:text-ink"
+                            className="flex-none cursor-pointer rounded-chip border-0 bg-transparent px-1 text-caption text-ink-2 hover:bg-hover hover:text-ink"
                           >
                             {all ? 'Clear row' : 'Grant row'}
                             <span className="sr-only"> for {capability.label}</span>
@@ -205,7 +205,7 @@ export function PermissionsMatrix({
                               }
                               onClick={() => set([[role.id, capability.id, !granted]])}
                               className={cn(
-                                'relative inline-grid size-[22px] cursor-pointer place-items-center rounded-[6px] border transition-[background-color,border-color] duration-fast ease-standard motion-reduce:transition-none',
+                                'relative inline-grid size-[22px] cursor-pointer place-items-center rounded-chip border transition-[background-color,border-color] duration-fast ease-standard motion-reduce:transition-none',
                                 granted
                                   ? inherited
                                     ? 'border-line-strong bg-hover text-ink-2'
@@ -234,7 +234,7 @@ export function PermissionsMatrix({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="inline-grid size-3.5 place-items-center rounded-[4px] bg-control-on text-control-glyph"
+            className="inline-grid size-3.5 place-items-center rounded-chip bg-control-on text-control-glyph"
             aria-hidden="true"
           >
             <Check size={10} strokeWidth={3} />
@@ -243,7 +243,7 @@ export function PermissionsMatrix({
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="inline-grid size-3.5 place-items-center rounded-[4px] border border-line-strong bg-hover"
+            className="inline-grid size-3.5 place-items-center rounded-chip border border-line-strong bg-hover"
             aria-hidden="true"
           >
             <Check size={10} strokeWidth={3} />

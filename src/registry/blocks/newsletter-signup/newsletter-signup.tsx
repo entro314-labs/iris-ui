@@ -190,7 +190,7 @@ function IssueCard({
             className="grid min-h-11 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 @max-[400px]/newsletter:grid-cols-[44px_minmax(0,1fr)]"
           >
             <Image
-              className="block size-11 rounded-[10px] bg-hover object-cover"
+              className="block size-11 rounded-control bg-hover object-cover"
               src={story.image}
               alt=""
               width={88}
@@ -213,7 +213,7 @@ function IssueCard({
 /** The paper of an issue: the front one is lit and lifted, the ones behind are flatter and darker. */
 function issueClass(depth: number, flat: boolean) {
   return cn(
-    `grid min-w-0 origin-top content-start rounded-[22px] border border-line bg-(--paper) px-[22px] pt-[22px] pb-[18px] [box-shadow:var(--paper-shadow)] transition-[background-color] duration-considered ease-standard [grid-area:1/1] motion-reduce:transition-none @max-[520px]/newsletter:rounded-[20px] @max-[520px]/newsletter:px-[18px] @max-[520px]/newsletter:pt-[18px] @max-[520px]/newsletter:pb-4`,
+    `grid min-w-0 origin-top content-start rounded-panel border border-line bg-(--paper) px-[22px] pt-[22px] pb-[18px] [box-shadow:var(--paper-shadow)] transition-[background-color] duration-considered ease-standard [grid-area:1/1] motion-reduce:transition-none @max-[520px]/newsletter:rounded-window @max-[520px]/newsletter:px-[18px] @max-[520px]/newsletter:pt-[18px] @max-[520px]/newsletter:pb-4`,
     depth === 1 && 'bg-(--paper-back) [box-shadow:none]',
     depth === 2 && 'bg-(--paper-far) [box-shadow:none]',
     flat && '[box-shadow:none]',
@@ -618,8 +618,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(
               done
                 ? 'cursor-default bg-[color-mix(in_oklab,var(--green)_13%,var(--surface))] text-green'
                 : 'bg-accent text-on-accent',
-              (labelKey === 'idle' || labelKey === 'retry') &&
-                'hover:bg-[color-mix(in_oklab,var(--ink)_84%,var(--page))]',
+              (labelKey === 'idle' || labelKey === 'retry') && 'hover:bg-accent-ink',
               sending && 'cursor-progress',
             )}
             data-state={labelKey}
@@ -706,8 +705,8 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(
 
     const root = cn(
       '@container/newsletter bg-page text-start font-body tracking-body text-ink',
-      '[--paper-back:color-mix(in_oklab,var(--surface),var(--hover)_55%)] [--paper-far:var(--hover)] [--paper-shadow:0_1px_1px_oklch(0%_0_0/.03),0_10px_28px_-6px_oklch(0%_0_0/.09)] [--paper:var(--surface)]',
-      'dark:[--paper-back:oklch(22.5%_0_0)] dark:[--paper-far:oklch(21%_0_0)] dark:[--paper-shadow:0_1px_1px_oklch(0%_0_0/.2),0_14px_32px_-6px_oklch(0%_0_0/.45)] dark:[--paper:oklch(24.5%_0_0)]',
+      '[--paper-back:color-mix(in_oklab,var(--surface),var(--hover)_55%)] [--paper-far:var(--hover)] [--paper-shadow:var(--shadow-floating)] [--paper:var(--surface)]',
+      'dark:[--paper-back:var(--inset)] dark:[--paper-far:var(--canvas)]',
       variant === 'card' && `px-6 py-20 @max-[520px]/newsletter:px-4 @max-[520px]/newsletter:py-10`,
       className,
     )
@@ -717,7 +716,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(
         <section ref={ref} className={root} data-variant="card" aria-labelledby={`${id}-title`}>
           {/* The shell spans the section so a host layout can set its gutter without reaching into the card. */}
           <div className="grid w-full place-items-center">
-            <div className="grid w-[min(100%,460px)] overflow-hidden rounded-surface border border-line bg-surface shadow-resting @max-[520px]/newsletter:rounded-[28px]">
+            <div className="grid w-[min(100%,460px)] overflow-hidden rounded-surface border border-line bg-surface shadow-resting">
               {publication && (
                 <div className="grid h-[248px] grid-rows-[minmax(0,1fr)] justify-items-center overflow-hidden border-b border-line bg-hover px-8 pt-5 @max-[520px]/newsletter:h-[232px] @max-[520px]/newsletter:px-5 @max-[520px]/newsletter:pt-4 dark:bg-page">
                   <IssueStack
@@ -825,7 +824,7 @@ export function NewsletterSignupBlock() {
           <label htmlFor={switchId}>Fail the next send</label>
         </div>
       </div>
-      <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <div className="w-full overflow-hidden rounded-window border border-line bg-page">
         <NewsletterSignup key={variant} variant={variant} onSubscribe={simulate} />
       </div>
       <p className="m-0 text-center text-xs leading-body text-ink-3">

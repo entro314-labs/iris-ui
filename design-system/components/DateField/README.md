@@ -49,5 +49,6 @@ function Birthday() {
 - Digits fill a part and move on once it is full: typing 4 in the day moves on at once, 1 waits for a second digit. Backspace clears a digit, then moves back a part. `/`, `-`, `.` or the locale's separator also moves on.
 - Parts are text inputs with a numeric keyboard, so touch screens type into them too.
 - The days in a month follow the month and year typed so far: 31 becomes 30 when the month changes to November.
-- Placeholders are `dd`, `mm` and `yyyy`.
+- Placeholders are `dd`, `mm` and `yyyy` in every locale; the order of the parts follows the locale.
+- The year is taken as typed, like a native date field: `26` is the year 26, not 2026. Type four digits.
 - Reads `--surface`, `--line-strong`, `--ink`, `--ink-3`, `--accent`, `--accent-ink`, `--red`, `--radius-control`.

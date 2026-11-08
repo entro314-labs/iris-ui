@@ -16,7 +16,7 @@ const button =
 const stepButton = cn(
   button,
   '[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)]',
-  'active:not-disabled:transform-[scale(.96)] active:not-disabled:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] active:not-disabled:ease-[var(--ease-standard),var(--ease-standard),var(--ease-standard),ease-out] motion-reduce:active:not-disabled:transform-none',
+  'active:not-disabled:transform-[scale(.96)] active:not-disabled:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] active:not-disabled:ease-[var(--ease-standard),var(--ease-standard),var(--ease-standard),var(--ease-standard)] motion-reduce:active:not-disabled:transform-none',
 )
 /**
  * Before the shared mark has measured (server render), the current page draws its own; once it has,

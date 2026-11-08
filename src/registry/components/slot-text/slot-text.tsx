@@ -243,6 +243,7 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
         {char === ' ' ? '\u00A0' : char}
       </span>
       {/* The window reaches a little past the line so glyphs fade at the edges instead of being cut. */}
+      {/* tokens-allow: mask alpha gradient, only the alpha channel is read */}
       <span className="absolute inset-x-[-0.08em] inset-y-[-0.22em] overflow-hidden mask-[linear-gradient(to_bottom,transparent,#000_.24em,#000_calc(100%-.24em),transparent)]">
         <motion.span
           className="absolute top-[-0.0050000000000000044em] right-[.08em] left-[.08em] flex flex-col items-center will-change-transform"
@@ -251,6 +252,7 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
           {reel.strip.map((cell, i) => (
             <span
               key={i}
+              // tokens-allow: the cell height, top pad and strip offset are tuned to a 1.15 line box
               className="box-border block h-[1.6em] pt-[.225em] leading-[1.15] whitespace-pre"
             >
               {cell === ' ' ? '\u00A0' : cell}
@@ -297,6 +299,7 @@ export function SlotText({
   return (
     <span
       className={cn(
+        // tokens-allow: the reel window is measured against a 1.15 line box
         'relative inline-block align-bottom leading-[1.15] whitespace-nowrap tabular-nums',
         className,
       )}

@@ -88,7 +88,7 @@ interface Change {
   fly: { x: number; y: number } | null
 }
 
-const { blur } = motionTokens
+const { blur, duration, spring } = motionTokens
 type Bezier = [number, number, number, number]
 const enter = [...motionTokens.ease.enter] as Bezier
 const standard = [...motionTokens.ease.standard] as Bezier
@@ -100,20 +100,20 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GROW = physical(0.4, 0),
-  SHRINK = physical(0.34, 0),
-  GLIDE = physical(0.28, 0),
-  WIDTH = physical(0.42, 0)
+const GROW = physical(spring.smooth.visualDuration, 0),
+  SHRINK = physical(spring.smooth.visualDuration, 0),
+  GLIDE = physical(spring.snappy.visualDuration, 0),
+  WIDTH = physical(spring.morph.visualDuration, 0)
 /**
  * Width that narrows never overshoots: dipping even half a pixel under the closed width ellipsizes
  * the label and nudges the chevron.
  */
-const NARROW = physical(0.42, 0)
+const NARROW = physical(spring.morph.visualDuration, 0)
 /**
  * The lifted label travels a touch faster than the surface folds, so the closing edge never catches
  * it.
  */
-const FLY = physical(0.3, 0)
+const FLY = physical(spring.snappy.visualDuration, 0)
 const OPEN_RADIUS = 22
 const TYPEAHEAD_RESET = 600,
   PAGE = 8
@@ -131,7 +131,7 @@ const triggerBase =
 const measureClass =
   'pointer-events-none invisible static w-max max-w-[min(20rem,calc(100vw-2rem))] group-data-ready/ms:absolute group-data-ready/ms:top-0 group-data-ready/ms:left-0 group-data-[align=end]/ms:group-data-ready/ms:right-0 group-data-[align=end]/ms:group-data-ready/ms:left-auto'
 const iconClass =
-  'grid size-5 flex-none place-items-center text-ink-2 [&>img]:size-5 [&>img]:rounded-[50%] [&>img]:object-cover [&>svg]:size-4'
+  'grid size-5 flex-none place-items-center text-ink-2 [&>img]:size-5 [&>img]:rounded-full [&>img]:object-cover [&>svg]:size-4'
 const valueTextClass = 'min-w-0 truncate'
 const hoverWash = 'hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)]'
 /* The list hangs under the lid at its own width, so it measures the same whatever size the surface is mid spring. */
@@ -188,13 +188,13 @@ const valueVariants: Variants = {
     x: 0,
     y: change.fly ? '-0.3em' : `${change.dir * -0.45}em`,
     filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.12, ease: standard },
+    transition: { duration: duration.instant, ease: standard },
   }),
 }
 const valueFade: Variants = {
   enter: { opacity: 0 },
   rest: { opacity: 1, x: 0, y: 0, filter: 'blur(0px)' },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
+  exit: { opacity: 0, transition: { duration: duration.instant } },
 }
 
 /**
@@ -697,13 +697,13 @@ export function MorphSelect({
                     exit="exit"
                     transition={
                       reduced
-                        ? { duration: 0.12 }
+                        ? { duration: duration.instant }
                         : changeForLayer.fly
                           ? { x: FLY, y: FLY, opacity: { duration: 0 } }
                           : {
                               y: GLIDE,
-                              opacity: { duration: 0.2, ease: enter },
-                              filter: { duration: 0.22, ease: enter },
+                              opacity: { duration: duration.fast, ease: enter },
+                              filter: { duration: duration.standard, ease: enter },
                             }
                     }
                   >
@@ -726,8 +726,8 @@ export function MorphSelect({
                 }
                 transition={
                   showSearch
-                    ? { duration: 0.18, ease: enter, delay: reduced ? 0 : 0.04 }
-                    : { duration: 0.1, ease: standard }
+                    ? { duration: duration.fast, ease: enter, delay: reduced ? 0 : 0.04 }
+                    : { duration: duration.instant, ease: standard }
                 }
               >
                 <Search
@@ -772,7 +772,7 @@ export function MorphSelect({
                       }}
                       initial={{ opacity: 0, scale: 0.6 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
+                      exit={{ opacity: 0, scale: 0.6, transition: { duration: duration.instant } }}
                       transition={reduced ? { duration: 0 } : GLIDE}
                     >
                       <X size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -822,10 +822,10 @@ export function MorphSelect({
               open
                 ? {
                     y: GROW,
-                    opacity: { duration: 0.2, ease: enter, delay: reduced ? 0 : 0.04 },
-                    filter: { duration: 0.22, ease: enter, delay: 0.04 },
+                    opacity: { duration: duration.fast, ease: enter, delay: reduced ? 0 : 0.04 },
+                    filter: { duration: duration.standard, ease: enter, delay: 0.04 },
                   }
-                : { duration: 0.1, ease: standard }
+                : { duration: duration.instant, ease: standard }
             }
           >
             <div
@@ -839,7 +839,7 @@ export function MorphSelect({
                 aria-labelledby={labelId}
               >
                 <motion.span
-                  className="pointer-events-none absolute top-0 right-0 left-0 rounded-[16px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                  className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                   style={{ y: hy, height: hh, opacity: ho }}
                   aria-hidden="true"
                 />
@@ -857,7 +857,7 @@ export function MorphSelect({
                         aria-selected={isSelected}
                         aria-disabled={option.disabled || undefined}
                         className={cn(
-                          'relative box-border flex min-h-9 cursor-pointer items-center gap-2 rounded-[16px] py-0 pr-2.5 pl-2 text-ink-2 transition-[color] duration-fast ease-standard select-none',
+                          'relative box-border flex min-h-9 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-panel)-6px)] py-0 pr-2.5 pl-2 text-ink-2 transition-[color] duration-fast ease-standard select-none',
                           option.disabled
                             ? 'cursor-not-allowed text-ink-3 opacity-60'
                             : (isActive || isSelected) && 'text-ink',

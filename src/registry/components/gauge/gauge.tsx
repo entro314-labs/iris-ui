@@ -272,7 +272,7 @@ export function Gauge({
             </span>
           </span>
           {thresholds && (
-            <span className="min-h-[1.4em] min-w-[100px] text-(length:--text-xs) leading-[1.4] font-medium text-(--gauge-text) transition-[color] duration-standard ease-standard motion-reduce:transition-none">
+            <span className="min-h-[1.4em] min-w-[100px] text-(length:--text-xs) leading-body font-medium text-(--gauge-text) transition-[color] duration-standard ease-standard motion-reduce:transition-none">
               <Swap text={filled ? (shown?.label ?? '') : ''} direction={moved.direction} />
             </span>
           )}

@@ -31,7 +31,7 @@ const variants: Record<ButtonVariant, string> = {
   quiet:
     'bg-transparent text-ink enabled:hover:bg-hover enabled:active:bg-hover-2 disabled:text-ink-3 disabled:opacity-100',
   success:
-    'border-green bg-green text-white enabled:hover:brightness-95 enabled:active:brightness-90',
+    'border-green bg-green text-on-status enabled:hover:brightness-95 enabled:active:brightness-90',
   danger:
     'border-line bg-surface text-red enabled:hover:border-red enabled:hover:bg-hover enabled:active:border-red enabled:active:bg-hover disabled:bg-hover disabled:text-[color-mix(in_oklab,var(--red)_55%,var(--hover))] disabled:opacity-100',
 }

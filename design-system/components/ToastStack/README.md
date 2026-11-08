@@ -62,4 +62,4 @@ h(ToastStackProvider, { duration: 5000 }, h(SaveButton), h(ToastStack, { positio
 - Reusing an `id` in `toast()` updates that toast in place instead of stacking a new one.
 - The region is `aria-live="polite"`. Timers pause while the stack is hovered, focused, being dragged, or the tab is hidden. Swipe right to dismiss.
 - Reduced motion replaces the stacking springs with fades.
-- Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-raised`, `--shadow-floating`, and the tone tokens `--green`, `--accent`, `--orange`, `--red`.
+- Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-raised`, `--shadow-floating`, and the tone tokens `--green`, `--accent`, `--orange`, `--red`.

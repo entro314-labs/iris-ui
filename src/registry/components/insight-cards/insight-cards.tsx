@@ -10,8 +10,6 @@ import { useEffect, useMemo, useState } from 'react'
  * carousel. Autoplay yields as soon as a person uses it.
  * ───────────────────────────────────────────────────────── */
 
-const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'
-
 const formatPercent = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`
 const formatCount = (v: number) => Math.round(v).toLocaleString('en-US')
 /* anchor the snapshot to *call* time (inside each card's mount-time memo) —
@@ -87,7 +85,7 @@ function Entity({ name, tone }: { name: string; tone: string }) {
 
 function Mono({ children, tone }: { children: React.ReactNode; tone: 'red' | 'green' }) {
   return (
-    <code className={`font-mono text-[11.5px] ${tone === 'red' ? 'text-red' : 'text-green'}`}>
+    <code className={`font-mono text-caption ${tone === 'red' ? 'text-red' : 'text-green'}`}>
       {children}
     </code>
   )
@@ -101,7 +99,7 @@ function chartIndexFromPointer(event: React.PointerEvent<HTMLDivElement>, pointC
 
 function ChartTooltip({ rows }: { rows: Array<{ label: string; value: string; color: string }> }) {
   return (
-    <div className="flex items-center gap-3 rounded-control border border-line-strong bg-tooltip-bg px-[9px] py-[5px] text-[11.5px] whitespace-nowrap text-tooltip-fg tabular-nums shadow-overlay">
+    <div className="flex items-center gap-3 rounded-control border border-tooltip-border bg-tooltip-bg px-[9px] py-[5px] text-caption whitespace-nowrap text-tooltip-fg tabular-nums shadow-floating">
       {rows.map((row) => (
         <span key={row.label} className="inline-flex items-center gap-1.5">
           <span className="size-2 flex-[0_0_8px] rounded-full" style={{ background: row.color }} />
@@ -130,6 +128,7 @@ const COMPARE_SERIES: CompareSeries[] = [
     sub: '-2,378 visitors',
     tone: 'red',
     dot: 'bg-orange',
+    // tokens-allow: the canvas chart parses hex or rgb and cannot read CSS variables
     color: '#f68f3c',
     tooltipColor: 'var(--orange)',
   },
@@ -139,6 +138,7 @@ const COMPARE_SERIES: CompareSeries[] = [
     sub: '+617 visitors',
     tone: 'green',
     dot: 'bg-accent',
+    // tokens-allow: the canvas chart parses hex or rgb and cannot read CSS variables
     color: '#3d9aff',
     tooltipColor: 'var(--accent)',
   },
@@ -168,12 +168,12 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
       <div className="flex items-center gap-4">
         {series.map((s, i) => (
           <div key={s.name} className="flex-1">
-            <span className="flex items-center gap-1.5 text-[11.5px] text-ink-2">
+            <span className="flex items-center gap-1.5 text-caption text-ink-2">
               <span className={`size-2 rounded-full ${s.dot}`} />
               {s.name}
             </span>
             <span
-              className={`block text-[17px] font-semibold tracking-[-0.01em] tabular-nums ${s.tone === 'red' ? 'text-red' : 'text-green'}`}
+              className={`block text-heading font-semibold tracking-body tabular-nums ${s.tone === 'red' ? 'text-red' : 'text-green'}`}
             >
               {formatPercent(points[i]!.at(-1)?.value ?? s.values.at(-1) ?? 0)}
             </span>
@@ -183,8 +183,8 @@ function CompareCard({ series = COMPARE_SERIES }: { series?: CompareSeries[] }) 
       </div>
       <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
         <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
-          <span className="text-[11px] text-ink-3 tabular-nums">Trend snapshot</span>
-          <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">
+          <span className="text-caption text-ink-3 tabular-nums">Trend snapshot</span>
+          <span className="rounded-full bg-field px-2 py-0.5 text-micro font-medium text-ink-2">
             Snapshot
           </span>
         </div>
@@ -269,7 +269,7 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
   return (
     <div className="min-h-[278px] rounded-card bg-surface p-3 shadow-hairline">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink">
+        <span className="flex items-center gap-1.5 text-xs leading-normal font-medium text-ink">
           <svg
             width="12"
             height="12"
@@ -284,13 +284,13 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
           </svg>
           Pageview spike
         </span>
-        <span className="rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2">
+        <span className="rounded-full bg-field px-2 py-0.5 text-micro font-medium text-ink-2">
           Snapshot
         </span>
       </div>
       <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
         <div className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
-          <span className="text-[11px] text-ink-3 tabular-nums">
+          <span className="text-caption text-ink-3 tabular-nums">
             {hoverIndex !== null ? format(data[hoverIndex]!.value) : `Alert at ${threshold}`}
           </span>
           <span className="flex rounded-button bg-field p-0.5">
@@ -300,7 +300,7 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
                 type="button"
                 aria-pressed={metric === item}
                 onClick={() => setMetric(item)}
-                className={`rounded-button px-2 py-0.5 text-[10.5px] font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ${
+                className={`rounded-button px-2 py-0.5 text-micro font-medium transition-[background-color,color,box-shadow,transform] duration-fast active:scale-[0.96] ${
                   metric === item ? 'bg-surface text-ink shadow-btn' : 'text-ink-3 hover:text-ink-2'
                 }`}
               >
@@ -321,6 +321,7 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
             data={data}
             value={value}
             theme={dark ? 'dark' : 'light'}
+            // tokens-allow: the canvas chart parses hex or rgb and cannot read CSS variables
             color="#ee5c61"
             grid
             scrub={false}
@@ -361,11 +362,11 @@ function AnomalyCard({ data: anomaly = ANOMALY_DATA }: { data?: AnomalyData }) {
         </div>
       </div>
       <div className="mt-1.5 flex items-baseline gap-2">
-        <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
+        <span className="text-heading font-semibold tracking-body text-ink tabular-nums">
           {totalLabel} pageviews
         </span>
         <Mono tone="red">+1,835</Mono>
-        <span className="text-[11px] text-ink-3">vs 4-week average</span>
+        <span className="text-caption text-ink-3">vs 4-week average</span>
       </div>
     </div>
   )
@@ -415,13 +416,13 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
 
   return (
     <div className="min-h-[278px] rounded-card bg-surface p-3 shadow-hairline">
-      <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink">
-        <span className="flex size-3.5 items-center justify-center rounded-full bg-orange text-[8px] font-bold text-white">
+      <span className="flex items-center gap-1.5 text-xs leading-normal font-medium text-ink">
+        <span className="flex size-3.5 items-center justify-center rounded-full bg-orange text-[.67em] font-bold text-ink">
           D
         </span>
         Desktop share
       </span>
-      <span className="mt-1 block text-[20px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
+      <span className="mt-1 block text-title font-semibold tracking-body text-ink tabular-nums">
         {active!.amount}
       </span>
       <div
@@ -436,20 +437,21 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
             aria-pressed={selected === s.name}
             aria-label={`${s.label}: ${s.pct}%`}
             onClick={() => setSelected(s.name)}
-            className={`relative h-full overflow-hidden rounded-button ${s.cls} transition-[opacity,transform,box-shadow] duration-300 active:scale-[0.98]`}
+            className={`relative h-full overflow-hidden rounded-button ${s.cls} transition-[opacity,transform,box-shadow] duration-standard ease-enter active:scale-[0.98]`}
             style={{
               width: `${s.pct}%`,
               opacity: selected === s.name ? 1 : 0.58,
-              boxShadow: selected === s.name ? 'inset 0 0 0 1px rgba(255,255,255,0.22)' : undefined,
-              transitionTimingFunction: EASE,
+              boxShadow:
+                selected === s.name
+                  ? 'inset 0 0 0 1px color-mix(in oklab, var(--on-status) 22%, transparent)'
+                  : undefined,
             }}
           >
             <span
-              className="absolute inset-y-1 left-1 rounded-button bg-white/20 transition-[width,opacity] duration-500"
+              className="absolute inset-y-1 left-1 rounded-button bg-[color-mix(in_oklab,var(--on-status)_20%,transparent)] transition-[width,opacity] duration-considered ease-enter"
               style={{
                 width: selected === s.name ? 'calc(100% - 8px)' : '0%',
                 opacity: selected === s.name ? 1 : 0,
-                transitionTimingFunction: EASE,
               }}
             />
           </button>
@@ -462,7 +464,7 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
             type="button"
             aria-pressed={selected === s.name}
             onClick={() => setSelected(s.name)}
-            className={`flex items-center gap-1 rounded-button px-1.5 py-0.5 text-[11px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
+            className={`flex items-center gap-1 rounded-button px-1.5 py-0.5 text-caption transition-[background-color,color,transform] duration-fast active:scale-[0.96] ${
               selected === s.name ? 'bg-field text-ink' : 'text-ink-2 hover:bg-hover hover:text-ink'
             }`}
           >
@@ -472,8 +474,8 @@ function AllocationCard({ segments = ALLOCATION_SEGMENTS }: { segments?: Allocat
         ))}
       </div>
       <div className="mt-3 min-h-16 rounded-control bg-inset px-2.5 py-2 shadow-hairline">
-        <span className={`block text-[11.5px] font-medium ${active!.tone}`}>{active!.label}</span>
-        <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">
+        <span className={`block text-caption font-medium ${active!.tone}`}>{active!.label}</span>
+        <span className="mt-1 block text-caption leading-relaxed text-ink-3">
           Share of this week’s 18,240 visitors. Selecting a segment changes the inspected group
           without moving the card.
         </span>
@@ -557,8 +559,8 @@ export default function InsightCards({
       {/* pager header */}
       <div className="flex items-center justify-between">
         <span className="flex items-baseline gap-1.5">
-          <span className="text-[13px] font-semibold text-ink">{l.title}</span>
-          <span className="text-[13px] text-ink-3 tabular-nums">{pages.length}</span>
+          <span className="text-label font-semibold text-ink">{l.title}</span>
+          <span className="text-label text-ink-3 tabular-nums">{pages.length}</span>
         </span>
         <span className="flex items-center gap-0.5">
           {(['M15 18l-6-6 6-6', 'M9 6l6 6-6 6'] as const).map((d, i) => (
@@ -567,7 +569,7 @@ export default function InsightCards({
               key={i}
               aria-label={i === 0 ? 'Previous insight' : 'Next insight'}
               onClick={() => move(i === 0 ? -1 : 1)}
-              className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-100 hover:bg-hover hover:text-ink active:scale-[0.96]"
+              className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-instant hover:bg-hover hover:text-ink active:scale-[0.96]"
             >
               <svg
                 width="13"
@@ -588,16 +590,16 @@ export default function InsightCards({
 
       {/* page content — blurred crossfade */}
       <div
-        className="transition-[opacity,filter] duration-250"
+        className="transition-[opacity,filter] duration-standard"
         style={{ opacity: 1, filter: 'blur(0)' }}
       >
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">{prose}</p>
+        <p className="mt-1.5 text-label-sm leading-relaxed text-ink-2">{prose}</p>
         <div className="mt-2">
           <Card />
         </div>
         <button
           type="button"
-          className="mt-2 rounded-button bg-surface px-3 py-1.5 text-left text-[12px] text-ink shadow-btn transition-colors duration-100 hover:bg-hover"
+          className="mt-2 rounded-button bg-surface px-3 py-1.5 text-left text-xs leading-normal text-ink shadow-btn transition-colors duration-instant hover:bg-hover"
         >
           {pill}
         </button>

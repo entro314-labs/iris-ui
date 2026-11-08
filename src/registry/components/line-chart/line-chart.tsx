@@ -721,7 +721,7 @@ export function LineChart({
               >
                 <span
                   className={cn(
-                    "relative h-[10px] w-[14px] flex-none before:absolute before:top-1/2 before:left-0 before:h-[2.5px] before:w-full before:origin-left before:rounded-[2px] before:content-[''] before:[transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:transition-none",
+                    "relative h-[10px] w-[14px] flex-none before:absolute before:top-1/2 before:left-0 before:h-[2.5px] before:w-full before:origin-left before:rounded-mark before:content-[''] before:[transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:transition-none",
                     line.dashed
                       ? 'before:bg-[repeating-linear-gradient(to_right,var(--series)_0_4px,transparent_4px_7px)]'
                       : 'before:bg-(--series)',
@@ -873,7 +873,7 @@ export function LineChart({
           <motion.div
             ref={tip}
             className={cn(
-              'pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(220px,100%)] min-w-[140px] gap-1 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+              'pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(220px,100%)] min-w-[140px] gap-1 rounded-card border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
               scrubbing ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
             )}
             style={{ x: tipX, y: tipY }}
@@ -890,7 +890,7 @@ export function LineChart({
               >
                 <span
                   className={cn(
-                    'h-[2.5px] w-[10px] flex-none rounded-[2px]',
+                    'h-[2.5px] w-[10px] flex-none rounded-mark',
                     line.dashed
                       ? 'bg-[repeating-linear-gradient(to_right,var(--series)_0_3px,transparent_3px_5px)]'
                       : 'bg-(--series)',
@@ -920,7 +920,7 @@ export function LineChart({
             {loading && empty && (
               <motion.span
                 key="skeleton"
-                className="absolute inset-x-0 top-[30%] bottom-[25%] animate-line-chart-breathe rounded-[12px] bg-[linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] motion-reduce:animate-none"
+                className="absolute inset-x-0 top-[30%] bottom-[25%] animate-line-chart-breathe rounded-control bg-[linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--ink)_5%,transparent))] motion-reduce:animate-none"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: fadeFast }}

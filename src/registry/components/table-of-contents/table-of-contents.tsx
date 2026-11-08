@@ -249,7 +249,7 @@ function TocList({
         aria-current={active ? 'location' : undefined}
         onClick={(event) => onPick(event, heading.id)}
         className={cn(
-          'relative flex min-h-8 items-center rounded-control py-1.5 pr-2 text-[13px] leading-snug text-ink-2 no-underline transition-colors duration-fast ease-standard hover:text-ink motion-reduce:transition-none',
+          'relative flex min-h-8 items-center rounded-control py-1.5 pr-2 text-label leading-snug text-ink-2 no-underline transition-colors duration-fast ease-standard hover:text-ink motion-reduce:transition-none',
           nested ? 'pl-6' : 'pl-3',
           active && 'font-medium text-ink',
         )}

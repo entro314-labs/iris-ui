@@ -26,7 +26,7 @@ h(
 
 | Prop       | Type                                        | Default | Description                                                |
 | ---------- | ------------------------------------------- | ------- | ---------------------------------------------------------- |
-| `size`     | `"sm" \| "md"`                              | `"md"`  | 14px text with 1.6 leading, or 16px with 1.7.              |
+| `size`     | `"sm" \| "md"`                              | `"md"`  | 14px or 16px text, both with relaxed (1.625) leading.      |
 | `as`       | `"div" \| "article" \| "section" \| "main"` | `"div"` | Element rendered.                                          |
 | `...props` | `HTMLAttributes`                            | –       | `className`, `dangerouslySetInnerHTML`, `id` and the rest. |
 

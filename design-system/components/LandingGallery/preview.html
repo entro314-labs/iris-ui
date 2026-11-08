@@ -38,12 +38,12 @@
         justify-content: space-between;
       }
       .ax-word {
-        font: 600 22px/1 var(--font-display);
-        letter-spacing: -0.035em;
+        font: 600 var(--text-xl)/1 var(--font-display);
+        letter-spacing: var(--tracking-display);
         color: var(--ink);
       }
       .ax-ver {
-        font: 500 11px/1 var(--font-code);
+        font: 500 var(--text-caption)/1 var(--font-code);
         color: var(--ink-3);
         padding: 4px 7px;
         border-radius: var(--radius-pill);
@@ -52,8 +52,8 @@
       }
       .ax-h1 {
         margin: 48px 0 0;
-        font: 600 21px/1.375 var(--font-body);
-        letter-spacing: -0.02em;
+        font: 600 var(--text-title)/1.375 var(--font-body);
+        letter-spacing: var(--tracking-display);
         color: var(--ink);
         text-wrap: balance;
       }
@@ -64,7 +64,7 @@
       }
       .ax-navhead {
         margin: 0 0 8px;
-        font: 400 11.5px/1.4 var(--font-body);
+        font: 400 var(--text-caption)/1.4 var(--font-body);
         color: var(--ink-3);
       }
       .ax-nav {
@@ -76,11 +76,11 @@
         align-items: center;
         gap: 8px;
         padding: 5px 8px;
-        border-radius: 7px;
-        font: 500 13px/1.4 var(--font-body);
+        border-radius: var(--radius-chip);
+        font: 500 var(--text-label)/1.4 var(--font-body);
         color: var(--ink-2);
         text-decoration: none;
-        letter-spacing: -0.01em;
+        letter-spacing: var(--tracking-body);
       }
       .ax-nav a:hover,
       .ax-nav a.is-on {
@@ -88,7 +88,7 @@
         color: var(--ink);
       }
       .ax-nav span {
-        font: 400 11px/1 var(--font-code);
+        font: 400 var(--text-caption)/1 var(--font-code);
         color: var(--ink-3);
         width: 18px;
       }
@@ -98,28 +98,16 @@
       }
       .ax-railfoot b {
         display: block;
-        font: 500 12.5px/1.3 var(--font-body);
+        font: 500 var(--text-label-sm)/1.3 var(--font-body);
         color: var(--ink);
       }
       .ax-railfoot p {
         margin: 4px 0 0;
-        font: 400 12px/1.5 var(--font-body);
+        font: 400 var(--text-xs)/1.5 var(--font-body);
         color: var(--ink-2);
       }
       .ax-pill {
         margin-top: 10px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 28px;
-        padding: 0 10px;
-        border: 0;
-        border-radius: var(--radius-pill);
-        background: var(--field);
-        box-shadow: var(--shadow-btn);
-        font: 500 11.5px/1 var(--font-body);
-        color: var(--ink);
-        cursor: pointer;
       }
       /* sections */
       .ax-sec {
@@ -135,20 +123,20 @@
         margin-bottom: 12px;
       }
       .ax-num {
-        font: 400 11px/1 var(--font-code);
+        font: 400 var(--text-caption)/1 var(--font-code);
         color: var(--ink-3);
         font-variant-numeric: tabular-nums;
       }
       .ax-sechead h3 {
         margin: 0;
-        font: 600 13px/1.4 var(--font-body);
+        font: 600 var(--text-label)/1.4 var(--font-body);
         color: var(--ink);
         white-space: nowrap;
-        letter-spacing: -0.01em;
+        letter-spacing: var(--tracking-body);
       }
       .ax-sechead p {
         margin: 0;
-        font: 400 12.5px/1.4 var(--font-body);
+        font: 400 var(--text-label-sm)/1.4 var(--font-body);
         color: var(--ink-3);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -184,14 +172,14 @@
         padding: 16px;
       }
       .ax-kicker {
-        font: 500 12px/1.4 var(--font-body);
+        font: 500 var(--text-xs)/1.4 var(--font-body);
         color: var(--ink-2);
       }
       .ax-fig {
         display: block;
         margin: 2px 0 8px;
-        font: 500 28px/1.1 var(--font-display);
-        letter-spacing: -0.03em;
+        font: 500 var(--text-2xl)/1.1 var(--font-display);
+        letter-spacing: var(--tracking-display);
         color: var(--ink);
         font-variant-numeric: tabular-nums;
       }
@@ -210,14 +198,14 @@
       .ax-capture h2 {
         margin: 0;
         max-width: 28rem;
-        font: 600 19px/1.375 var(--font-body);
-        letter-spacing: -0.02em;
+        font: 600 var(--text-title)/1.375 var(--font-body);
+        letter-spacing: var(--tracking-display);
         color: var(--ink);
       }
       .ax-capture p {
         margin: 8px 0 0;
         max-width: 28rem;
-        font: 400 13px/1.6 var(--font-body);
+        font: 400 var(--text-label)/1.6 var(--font-body);
         color: var(--ink-2);
       }
       .ax-form {
@@ -243,28 +231,18 @@
         border: 0;
         background: transparent;
         outline: none;
-        font: 400 13px/1 var(--font-body);
+        font: 400 var(--text-label)/1 var(--font-body);
         color: var(--ink);
       }
       .ax-field input::placeholder {
         color: var(--ink-3);
-      }
-      .ax-go {
-        height: 36px;
-        padding: 0 14px;
-        border: 0;
-        border-radius: var(--radius-control);
-        background: var(--ink);
-        color: var(--canvas);
-        font: 500 12.5px/1 var(--font-body);
-        cursor: pointer;
       }
       .ax-done {
         margin-top: 20px;
         display: flex;
         align-items: center;
         gap: 8px;
-        font: 500 13px/1.4 var(--font-body);
+        font: 500 var(--text-label)/1.4 var(--font-body);
         color: var(--ink);
       }
       .ax-done i {
@@ -276,7 +254,7 @@
         display: grid;
         place-items: center;
         font-style: normal;
-        font-size: 12px;
+        font-size: var(--text-xs);
       }
       .ax-foot {
         display: flex;
@@ -284,7 +262,7 @@
         justify-content: space-between;
         gap: 16px;
         padding: 24px 32px;
-        font: 400 12px/1.4 var(--font-body);
+        font: 400 var(--text-xs)/1.4 var(--font-body);
         color: var(--ink-3);
       }
       .ax-foot nav {
@@ -603,7 +581,7 @@
                     'aria-label': 'Email address',
                   }),
                 ),
-                h('button', { className: 'ax-go', type: 'submit' }, 'Notify me'),
+                h(A.Button, { type: 'submit' }, 'Notify me'),
               ),
         )
       }
@@ -649,8 +627,8 @@
                 'Every card on this page is live. Install any of them with the shadcn CLI.',
               ),
               h(
-                'button',
-                { className: 'ax-pill', type: 'button' },
+                A.Button,
+                { variant: 'secondary', size: 'xs', className: 'ax-pill' },
                 'Read the brand book',
                 h(
                   'svg',

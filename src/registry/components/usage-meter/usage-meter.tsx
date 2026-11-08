@@ -758,7 +758,7 @@ export function UsageMeter({
           </motion.svg>
         </div>
         <motion.span
-          className="pointer-events-none absolute top-0 bottom-0 -left-px w-0.5 rounded-[1px] bg-ink"
+          className="pointer-events-none absolute top-0 bottom-0 -left-px w-0.5 rounded-mark bg-ink"
           style={{ x: limitX, opacity: markerOpacity }}
           aria-hidden="true"
         />
@@ -816,7 +816,7 @@ export function UsageMeter({
                       <motion.span
                         key="swatch"
                         className={cn(
-                          'size-2.5 rounded-[3px] [grid-area:1/1]',
+                          'size-2.5 rounded-mark [grid-area:1/1]',
                           item.id === 'free'
                             ? cn(trackFill, 'shadow-[inset_0_0_0_1px_var(--line-strong)]')
                             : segmentFill[index],

@@ -9,6 +9,7 @@ import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent } from 'react'
 import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { Calendar } from '@/registry/components/calendar/calendar'
 import type { CalendarDateMatcher } from '@/registry/components/calendar/calendar'
 import { DateInput } from '@/registry/components/date-field/date-field'
@@ -45,8 +46,6 @@ const triggerClass =
    past the screen edge, and a tighter inset keeps the month and its controls on one row. */
 const popoverClass =
   'absolute top-[calc(100%+8px)] left-0 z-20 w-[min(320px,calc(100vw-32px))] origin-[22px_-8px] overflow-hidden rounded-panel border border-line bg-surface p-4 shadow-floating will-change-[transform,opacity] max-[361px]:right-0 max-[361px]:w-auto max-[361px]:p-3'
-const footerButton =
-  'rounded-button bg-transparent px-2.5 py-1 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] enabled:hover:bg-hover enabled:hover:text-ink enabled:active:ease-standard enabled:active:transform-[scale(.97)] enabled:active:duration-[var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:enabled:active:transform-none'
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
 const { spring, duration, ease, blur } = motionTokens
@@ -71,7 +70,7 @@ const valueRoll: Variants = {
     opacity: 0,
     y: `${direction * -0.3}em`,
     filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.14, ease: ease.standard },
+    transition: { duration: duration.instant, ease: ease.standard },
   }),
 }
 /**
@@ -96,7 +95,7 @@ const statusRise: Variants = {
     opacity: 0,
     y: '-0.3em',
     filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.14, ease: ease.standard },
+    transition: { duration: duration.instant, ease: ease.standard },
   },
 }
 
@@ -374,7 +373,7 @@ export function DatePicker({
               exit={{
                 opacity: 0,
                 ...(reduce ? {} : { y: -6, scale: 0.97 }),
-                transition: { duration: 0.14, ease: ease.standard },
+                transition: { duration: duration.instant, ease: ease.standard },
               }}
             >
               <Calendar
@@ -390,14 +389,15 @@ export function DatePicker({
                 weekStartsOn={weekStartsOn}
               />
               <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-line-soft pt-[11px] text-(length:--text-xs) text-ink-3">
-                <button
+                <Button
                   type="button"
-                  className={footerButton}
+                  variant="ghost"
+                  size="xs"
                   onClick={() => selectDate(undefined)}
                   disabled={!value}
                 >
                   Clear
-                </button>
+                </Button>
                 <span className="grid min-w-0 justify-items-end *:max-w-full *:truncate *:[grid-area:1/1]">
                   <AnimatePresence initial={false}>
                     <motion.span

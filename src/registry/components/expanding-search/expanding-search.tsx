@@ -71,7 +71,7 @@ const FALLBACK_SIZE = 44
    control radius. The root is the lane the field may grow into; only the shell and the panel take pointer events. A compact
    press while it is still a button; the morph takes over on release. */
 const shellClass =
-  'pointer-events-auto absolute top-0 right-0 h-full overflow-hidden rounded-[calc(var(--control-height-md)/2-(var(--control-height-md)/2-var(--radius-control))*var(--es-open,0))] border border-line bg-surface text-ink-2 [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] group-data-[anchor=start]/es:right-auto group-data-[anchor=start]/es:left-0 data-expanded:border-line-strong data-expanded:text-ink has-[>button:first-child:focus-visible]:border-ink has-[>button:first-child:focus-visible]:text-ink has-[>button:first-child:focus-visible]:shadow-[0_0_0_3px_var(--focus-ring)] has-[>input:focus]:border-ink has-[>input:focus]:text-ink has-[>input:focus]:shadow-[0_0_0_3px_var(--focus-ring)] not-data-expanded:hover:bg-hover not-data-expanded:hover:text-ink data-expanded:not-has-[>input:focus]:hover:border-ink not-data-expanded:has-[>button:first-child:active]:transform-[scale(.97)] not-data-expanded:has-[>button:first-child:active]:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-standard),var(--duration-instant)] motion-reduce:transition-none motion-reduce:not-data-expanded:has-[>button:first-child:active]:transform-none'
+  'pointer-events-auto absolute top-0 right-0 h-full overflow-hidden rounded-[calc(var(--control-height-md)/2-(var(--control-height-md)/2-var(--radius-control))*var(--es-open,0))] border border-line bg-surface text-ink-2 [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] group-data-[anchor=start]/es:right-auto group-data-[anchor=start]/es:left-0 data-expanded:border-line-strong data-expanded:text-ink has-[>button:first-child:focus-visible]:border-ink has-[>button:first-child:focus-visible]:text-ink has-[>input:focus]:border-ink has-[>input:focus]:text-ink not-data-expanded:hover:bg-hover not-data-expanded:hover:text-ink data-expanded:not-has-[>input:focus]:hover:border-ink not-data-expanded:has-[>button:first-child:active]:transform-[scale(.97)] not-data-expanded:has-[>button:first-child:active]:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-standard),var(--duration-instant)] motion-reduce:transition-none motion-reduce:not-data-expanded:has-[>button:first-child:active]:transform-none'
 /* Nested corners step down from the panel by its inset. The highlight paints under every row's content, so text never hides while it travels. */
 const optionClass =
   'group/option relative flex min-h-12 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-panel)-6px)] px-3 py-1.5 text-ink select-none [-webkit-tap-highlight-color:transparent]'
@@ -166,11 +166,11 @@ function Panel({
       initial={{ opacity: 0 }}
       animate={{
         opacity: 1,
-        transition: { duration: reduced ? 0.15 : motionTokens.duration.fast, ease: enter },
+        transition: { duration: motionTokens.duration.fast, ease: enter },
       }}
       exit={{
         opacity: 0,
-        transition: { duration: reduced ? 0.1 : motionTokens.duration.instant, ease: standard },
+        transition: { duration: motionTokens.duration.instant, ease: standard },
       }}
     >
       <div
@@ -285,7 +285,7 @@ function Listbox({
               layoutDependency={layoutKey}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.08 } }}
+              exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
               transition={{
                 opacity: { duration: motionTokens.duration.fast, ease: enter },
                 layout: motionTokens.spring.smooth,
@@ -316,7 +316,7 @@ function Listbox({
                       layoutDependency={layoutKey}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                      exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
                       transition={{
                         opacity: { duration: motionTokens.duration.fast, ease: enter },
                         layout: motionTokens.spring.smooth,
@@ -594,8 +594,8 @@ export function ExpandingSearch({
           animate={{ opacity: expanded ? 1 : 0 }}
           transition={
             expanded
-              ? { duration: reduced ? 0.15 : 0.2, ease: enter, delay: reduced ? 0 : 0.08 }
-              : { duration: reduced ? 0.1 : 0.08, ease: standard }
+              ? { duration: motionTokens.duration.fast, ease: enter, delay: reduced ? 0 : 0.08 }
+              : { duration: motionTokens.duration.instant, ease: standard }
           }
           onChange={(event) => {
             const next = event.target.value
@@ -631,13 +631,13 @@ export function ExpandingSearch({
               exit={{
                 ...clearHidden,
                 transition: {
-                  duration: reduced ? 0.1 : motionTokens.duration.instant,
+                  duration: motionTokens.duration.instant,
                   ease: standard,
                 },
               }}
               transition={
                 reduced
-                  ? { duration: 0.15 }
+                  ? { duration: motionTokens.duration.fast }
                   : {
                       ...motionTokens.spring.snappy,
                       opacity: { duration: motionTokens.duration.fast },
@@ -663,8 +663,11 @@ export function ExpandingSearch({
                     : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }
                 }
                 animate={{ opacity: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, transition: { duration: 0.1, ease: standard } }}
-                transition={{ duration: reduced ? 0.15 : motionTokens.duration.fast, ease: enter }}
+                exit={{
+                  opacity: 0,
+                  transition: { duration: motionTokens.duration.instant, ease: standard },
+                }}
+                transition={{ duration: motionTokens.duration.fast, ease: enter }}
               >
                 {mode === 'empty' ? (
                   <div className="grid gap-0.5 px-3 pt-3 pb-3.5">

@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import GlideMenu from '@/registry/components/glide-menu/glide-menu'
+
 /* ─────────────────────────────────────────────────────────
  * FLOWCHART — an agent workflow on a dotted editor canvas.
  * Two steps: a Trigger card and an If/Else condition card,
@@ -10,8 +12,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
  * real dropdowns (same menu as the PromptBar model picker).
  * ───────────────────────────────────────────────────────── */
 
-const PURPLE = '#9a5cff'
-const AMBER = '#f09a2f'
+const PURPLE = 'var(--series-2)'
+const AMBER = 'var(--series-3)'
 
 const mix = (hue: string, pct: number, base = 'var(--surface)') =>
   `color-mix(in srgb, ${hue} ${pct}%, ${base})`
@@ -152,56 +154,33 @@ function Menu({
   align: 'left' | 'right'
   onPick: (name: string) => void
 }) {
-  const [hovered, setHovered] = useState<number | null>(null)
-  const rowRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const [box, setBox] = useState<{ top: number; height: number } | null>(null)
-
-  const valueIndex = items.findIndex((item) => item.name === value)
-  useLayoutEffect(() => {
-    const row = rowRefs.current[hovered ?? valueIndex]
-    if (row) setBox({ top: row.offsetTop, height: row.offsetHeight })
-  }, [hovered, valueIndex])
-
   return (
     <div
-      onMouseLeave={() => setHovered(null)}
-      className={`absolute bottom-full z-20 mb-1.5 rounded-[10px] bg-surface p-1 shadow-raised ${width} ${align === 'right' ? 'right-0' : 'left-0'}`}
+      className={`absolute bottom-full z-20 mb-1.5 rounded-panel bg-surface p-1 shadow-raised ${width} ${align === 'right' ? 'right-0' : 'left-0'}`}
       style={{
-        animation: 'pop-in 180ms cubic-bezier(0.23,1,0.32,1) both',
+        animation: 'pop-in var(--duration-fast) var(--ease-standard) both',
         transformOrigin: align === 'right' ? 'bottom right' : 'bottom left',
       }}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
-        style={{
-          top: box?.top ?? 0,
-          height: box?.height ?? 0,
-          opacity: box && hovered !== null ? 1 : 0,
-          transition:
-            'top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease',
-        }}
-      />
-      {items.map((item, i) => (
-        <button
-          key={item.name}
-          type="button"
-          ref={(el) => {
-            rowRefs.current[i] = el
-          }}
-          onMouseEnter={() => setHovered(i)}
-          onClick={() => onPick(item.name)}
-          className="relative z-10 flex h-7.5 w-full cursor-pointer items-center gap-2 rounded-[6px] px-2 text-left"
-        >
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">
-            {item.name}
-          </span>
-          {item.tag && <span className="shrink-0 text-[11px] text-ink-3">{item.tag}</span>}
-          <span className={`shrink-0 text-ink ${item.name === value ? '' : 'invisible'}`}>
-            <CheckIcon />
-          </span>
-        </button>
-      ))}
+      <GlideMenu highlightClassName="inset-x-0 rounded-[calc(var(--radius-panel)-4px)] bg-hover">
+        {items.map((item) => (
+          <button
+            key={item.name}
+            type="button"
+            data-menu-row
+            onClick={() => onPick(item.name)}
+            className="relative z-10 flex h-7.5 w-full cursor-pointer items-center gap-2 rounded-[calc(var(--radius-panel)-4px)] px-2 text-left"
+          >
+            <span className="min-w-0 flex-1 truncate text-label-sm font-medium text-ink">
+              {item.name}
+            </span>
+            {item.tag && <span className="shrink-0 text-caption text-ink-3">{item.tag}</span>}
+            <span className={`shrink-0 text-ink ${item.name === value ? '' : 'invisible'}`}>
+              <CheckIcon />
+            </span>
+          </button>
+        ))}
+      </GlideMenu>
     </div>
   )
 }
@@ -211,7 +190,7 @@ function SourceChip() {
   return (
     <span
       data-ui
-      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-[6px] bg-surface px-1.5 text-[12px] font-medium text-ink shadow-btn"
+      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-chip bg-surface px-1.5 text-xs font-medium text-ink shadow-btn"
     >
       <span className="text-ink-2">
         <ShieldIcon size={12} />
@@ -248,7 +227,7 @@ function SelectChip({
         type="button"
         aria-expanded={open}
         onClick={() => onToggle(id)}
-        className={`inline-flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-button px-2 text-[12px] font-medium text-ink transition-colors duration-100 ${open ? 'bg-hover-2' : 'bg-field hover:bg-hover-2'}`}
+        className={`inline-flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-button px-2 text-xs font-medium text-ink transition-colors duration-instant ${open ? 'bg-hover-2' : 'bg-field hover:bg-hover-2'}`}
       >
         {dot && <span className="size-1.5 shrink-0 rounded-full" style={{ background: AMBER }} />}
         <span className="min-w-0 truncate">{value}</span>
@@ -314,26 +293,26 @@ function ConditionBody() {
     <div className="flex flex-col gap-1.5 px-3 py-2.5">
       <div className="flex min-w-0 items-center gap-1.5">
         <Handle />
-        <span className="w-7 text-[12.5px] text-ink-2">If</span>
+        <span className="w-7 text-label-sm text-ink-2">If</span>
         <SourceChip />
         {chip(
           'prop1',
           PROPERTIES.map((name) => ({ name })),
           'w-36',
         )}
-        <span className="text-[12.5px] text-ink-2">is</span>
+        <span className="text-label-sm text-ink-2">is</span>
         {chip('val1', PURPOSES, 'w-44', { dot: true, align: 'right' })}
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1.5">
         <Handle />
-        <span className="w-7 text-[12.5px] text-ink-2">and</span>
+        <span className="w-7 text-label-sm text-ink-2">and</span>
         <SourceChip />
         {chip(
           'prop2',
           PROPERTIES.map((name) => ({ name })),
           'w-36',
         )}
-        <span className="text-[12.5px] text-ink-2">is</span>
+        <span className="text-label-sm text-ink-2">is</span>
         <span className="max-w-full pl-[49px]">{chip('val2', CHECKS, 'w-64', { dot: true })}</span>
       </div>
     </div>
@@ -344,7 +323,7 @@ function StepBody({ node }: { node: StepNode }) {
   return (
     <div className="flex items-center gap-2.5 p-2.5">
       <span
-        className="flex size-9 shrink-0 items-center justify-center rounded-[8px]"
+        className="flex size-9 shrink-0 items-center justify-center rounded-control"
         style={{
           background: mix(node.hue!, 12),
           color: node.hue,
@@ -354,10 +333,10 @@ function StepBody({ node }: { node: StepNode }) {
         <ShieldIcon />
       </span>
       <span className="min-w-0 text-left">
-        <span className="block truncate text-[13px] leading-tight font-semibold text-ink">
+        <span className="block truncate text-label leading-tight font-semibold text-ink">
           {node.title}
         </span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-ink-2">{node.caption}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-ink-2">{node.caption}</span>
       </span>
     </div>
   )
@@ -518,7 +497,7 @@ export default function Flowchart({
             fill="none"
             stroke={isLit(edge) ? 'var(--accent)' : 'var(--line-strong)'}
             strokeWidth="1.25"
-            className="transition-[stroke] duration-150"
+            className="transition-[stroke] duration-fast"
           />
         ))}
       </svg>
@@ -542,7 +521,7 @@ export default function Flowchart({
           >
             {node.kind && (
               <span
-                className="inline-flex h-6 items-center rounded-[6px] px-2 text-[11.5px] font-medium"
+                className="inline-flex h-6 items-center rounded-chip px-2 text-caption font-medium"
                 style={{
                   background: mix(node.kind.hue, 14, 'var(--page)'),
                   color: mix(node.kind.hue, 80, 'var(--ink)'),
@@ -552,7 +531,7 @@ export default function Flowchart({
               </span>
             )}
             {node.condition ? (
-              <div className="w-full rounded-[18px] bg-surface shadow-card transition-shadow duration-150 hover:shadow-raised">
+              <div className="w-full rounded-window bg-surface shadow-card transition-shadow duration-fast hover:shadow-raised">
                 <ConditionBody />
               </div>
             ) : (
@@ -563,9 +542,9 @@ export default function Flowchart({
                   setSelected(active ? null : node.id)
                 }}
                 aria-pressed={active}
-                className={`w-full cursor-pointer rounded-[18px] bg-surface text-left transition-shadow duration-150 outline-none focus-visible:shadow-[0_0_0_1.5px_var(--accent)] ${
+                className={`w-full cursor-pointer rounded-window bg-surface text-left transition-shadow duration-fast outline-none focus-visible:shadow-[0_0_0_1.5px_var(--accent)] ${
                   active
-                    ? 'shadow-[0_0_0_1.5px_var(--accent),0_2px_10px_rgba(0,0,0,0.045)]'
+                    ? 'shadow-[0_0_0_1.5px_var(--accent),var(--shadow-resting)]'
                     : 'shadow-card hover:shadow-raised'
                 }`}
               >

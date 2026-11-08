@@ -174,6 +174,7 @@ export function ListingCard({
                 <span
                   key={photo.src + String(at)}
                   className={cn(
+                    // tokens-allow: photo position dots sit on the photo, white in both themes
                     'size-1.5 rounded-full bg-white shadow-resting transition-opacity duration-fast ease-standard motion-reduce:transition-none',
                     at === index ? 'opacity-100' : 'opacity-55',
                   )}
@@ -228,13 +229,13 @@ export function ListingCard({
             </Badge>
           ) : null}
         </div>
-        <p className="m-0 text-[13px] text-ink-2">{location}</p>
+        <p className="m-0 text-label text-ink-2">{location}</p>
         <p className="m-0 mt-1 text-sm">
           <span className="font-medium tabular-nums">{money}</span>
           <span className="text-ink-2"> / {periods[period]}</span>
         </p>
         {facts.length ? (
-          <p className="m-0 text-[13px] text-ink-2 tabular-nums">{facts.join(' · ')}</p>
+          <p className="m-0 text-label text-ink-2 tabular-nums">{facts.join(' · ')}</p>
         ) : null}
         {onComparedChange ? (
           <button
@@ -242,7 +243,7 @@ export function ListingCard({
             aria-pressed={!!compared}
             onClick={() => onComparedChange(!compared)}
             className={cn(
-              'relative z-1 mt-2 inline-flex h-8 cursor-pointer items-center justify-self-start rounded-button border border-line bg-transparent px-3 text-[13px] font-medium text-ink-2 transition-[background-color,color,border-color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none',
+              'relative z-1 mt-2 inline-flex h-8 cursor-pointer items-center justify-self-start rounded-button border border-line bg-transparent px-3 text-label font-medium text-ink-2 transition-[background-color,color,border-color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none',
               compared &&
                 'border-transparent bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)]',
             )}

@@ -83,7 +83,7 @@ const pageStep = cn(
   pageButton,
   'px-3 enabled:hover:text-ink enabled:active:transform-[scale(.97)] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 @max-[540px]/blog:p-0 @max-[540px]/blog:[&_span]:hidden',
 )
-const paragraph = 'm-0 text-lg/[1.65] text-ink-2 text-pretty @max-[680px]/blog:text-base/[1.65]'
+const paragraph = 'm-0 text-lg/relaxed text-ink-2 text-pretty @max-[680px]/blog:text-base/relaxed'
 
 function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
   const [inner, setInner] = useState(initial)
@@ -288,9 +288,9 @@ export function BlogGrid({
             layoutId={reduced ? undefined : `${uid}-image-${post.id}`}
             transition={morph}
             className={cn(
-              'relative aspect-3/2 overflow-hidden rounded-[20px] bg-hover transition-transform duration-fast ease-standard group-active/card:transform-[scale(.99)] motion-reduce:transition-none',
+              'relative aspect-3/2 overflow-hidden rounded-window bg-hover transition-transform duration-fast ease-standard group-active/card:transform-[scale(.99)] motion-reduce:transition-none',
               isFeatured &&
-                'aspect-16/10 rounded-[26px] @max-[680px]/blog:aspect-3/2 @max-[680px]/blog:rounded-[20px]',
+                'aspect-16/10 rounded-surface @max-[680px]/blog:aspect-3/2 @max-[680px]/blog:rounded-window',
             )}
           >
             <img
@@ -307,7 +307,7 @@ export function BlogGrid({
             className={
               isFeatured
                 ? cn('text-[clamp(var(--text-2xl),1rem+2.2cqi,var(--text-3xl))]', displayTitle)
-                : 'm-0 text-lg/[1.3] font-medium text-balance transition-[color] duration-fast ease-standard group-hover/card:text-ink-2'
+                : 'm-0 text-lg/snug font-medium text-balance transition-[color] duration-fast ease-standard group-hover/card:text-ink-2'
             }
           >
             {post.title}
@@ -325,7 +325,7 @@ export function BlogGrid({
       </>
     )
     const cardClass = cn(
-      'group/card grid content-start gap-4 rounded-[22px] text-inherit no-underline [-webkit-tap-highlight-color:transparent]',
+      'group/card grid content-start gap-4 rounded-panel text-inherit no-underline [-webkit-tap-highlight-color:transparent]',
       isFeatured &&
         'grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-10 @max-[900px]/blog:gap-6 @max-[680px]/blog:grid-cols-1 @max-[680px]/blog:gap-4',
     )
@@ -406,7 +406,7 @@ export function BlogGrid({
                   <motion.div
                     layoutId={reduced ? undefined : `${uid}-image-${reading.id}`}
                     transition={morph}
-                    className="aspect-video overflow-hidden rounded-[26px] bg-hover"
+                    className="aspect-video overflow-hidden rounded-surface bg-hover"
                     {...(reduced ? enterFade(true) : {})}
                   >
                     <img className={image} src={reading.image.src} alt={reading.image.alt} />

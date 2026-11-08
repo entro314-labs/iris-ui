@@ -110,7 +110,7 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GLIDE = physical(0.3, 0),
+const GLIDE = physical(spring.snappy.visualDuration, 0),
   GROW = physical(spring.smooth.visualDuration, 0)
 /**
  * First placements. A jump made in the commit that mounts its element never reaches the DOM; an
@@ -648,7 +648,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         <span
           key={`${mention.start}-${mention.id}`}
           className={cn(
-            'mx-[-3px] rounded-[6px] bg-accent-tint box-decoration-clone px-[3px] py-px text-accent-ink',
+            'mx-[-3px] rounded-chip bg-accent-tint box-decoration-clone px-[3px] py-px text-accent-ink',
             mention.kind === 'channel' &&
               'bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink',
           )}
@@ -740,7 +740,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         {open && anchor && (
           <motion.div
             key={trigger?.start}
-            className="absolute z-30 w-[272px] max-w-full overflow-hidden rounded-[18px] border border-line bg-surface shadow-floating data-above:-translate-y-full"
+            className="absolute z-30 w-[272px] max-w-full overflow-hidden rounded-panel border border-line bg-surface shadow-floating data-above:-translate-y-full"
             data-above={anchor.above || undefined}
             style={{
               left: anchor.x,
@@ -772,7 +772,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                 >
                   <motion.li
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[12px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                     style={{ y: hy, height: hh }}
                   />
                   {suggestions.map((suggestion, index) => (
@@ -784,7 +784,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                       role="option"
                       aria-selected={index === activeIndex}
                       data-index={index}
-                      className="group/option relative flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[12px] py-[7px] pr-2.5 pl-2 text-(length:--text-sm) [-webkit-tap-highlight-color:transparent]"
+                      className="group/option relative flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] py-[7px] pr-2.5 pl-2 text-(length:--text-sm) [-webkit-tap-highlight-color:transparent]"
                       onPointerMove={() => {
                         if (index !== activeIndex) setActive(index)
                       }}
@@ -792,7 +792,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                     >
                       {suggestion.kind === 'person' ? (
                         <span
-                          className="grid size-7 flex-none place-items-center overflow-hidden rounded-[50%] bg-hover text-(length:--text-xs) font-medium text-ink-2 [&_img]:size-full [&_img]:object-cover"
+                          className="grid size-7 flex-none place-items-center overflow-hidden rounded-full bg-hover text-(length:--text-xs) font-medium text-ink-2 [&_img]:size-full [&_img]:object-cover"
                           aria-hidden="true"
                         >
                           {suggestion.item.avatar ? (

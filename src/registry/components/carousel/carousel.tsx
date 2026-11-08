@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import {
-  AnimatePresence,
   animate,
   motion,
   motionValue,
@@ -10,7 +9,7 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react'
-import type { AnimationPlaybackControls, MotionValue, TargetAndTransition } from 'motion/react'
+import type { AnimationPlaybackControls, MotionValue } from 'motion/react'
 import {
   Children,
   isValidElement,
@@ -33,6 +32,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 /**
  * A row of slides people browse by dragging, flicking, a trackpad swipe, the arrow keys, or the
@@ -64,9 +64,8 @@ export interface CarouselProps {
   className?: string
 }
 
-/** Play and the arrows. Only the press scales, on a faster curve than the release. */
-const control =
-  'grid size-control-sm flex-none cursor-pointer place-items-center rounded-button border border-line bg-surface p-0 text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:not-aria-disabled:bg-hover active:not-aria-disabled:transform-[scale(.97)] active:not-aria-disabled:[transition:transform_100ms_var(--ease-standard)] aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none motion-reduce:active:not-aria-disabled:transition-none motion-reduce:active:not-aria-disabled:transform-none'
+/** Play and the arrows: aria-disabled keeps an arrow focusable at either end. */
+const control = 'aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:opacity-50'
 
 interface Drag {
   pointer: number
@@ -99,22 +98,6 @@ const unrubber = (distance: number, dimension: number) =>
   (distance * dimension) / (0.55 * Math.max(1, dimension - distance))
 const defaultSlideLabel = (index: number, count: number) => `${index + 1} of ${count}`
 const subscribeNothing = () => () => {}
-
-const iconIn: TargetAndTransition = {
-  opacity: 0,
-  scale: 0.6,
-  filter: `blur(${motionTokens.blur.subtle}px)`,
-}
-const iconRest: TargetAndTransition = { opacity: 1, scale: 1, filter: 'blur(0px)' }
-const iconOut: TargetAndTransition = {
-  ...iconIn,
-  transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
-}
-const iconEnter = {
-  ...motionTokens.spring.snappy,
-  opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
-  filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
-} as const
 
 function velocityOf(samples: Array<[number, number]>, now: number) {
   const recent = samples.filter(([time]) => now - time <= 90)
@@ -558,36 +541,21 @@ export function Carousel({
       {count > 1 && (
         <div className="flex min-w-0 items-center gap-2 px-[calc((100cqw-var(--carousel-slide))/2)] @max-[340px]:gap-1 @max-[340px]:px-[max(0px,calc((100cqw-var(--carousel-slide))/2-var(--space-2)))]">
           {canRotate && (
-            <button
+            <Button
               ref={playRef}
               type="button"
+              variant="secondary"
+              size="sm"
               className={control}
               aria-label={playing ? 'Pause slide rotation' : 'Start slide rotation'}
               onClick={toggleRotation}
             >
-              <span className="grid size-4 place-items-center">
-                <AnimatePresence initial={false}>
-                  <motion.span
-                    key={playing ? 'pause' : 'play'}
-                    className="col-start-1 row-start-1 grid place-items-center"
-                    initial={reduced ? { opacity: 0 } : iconIn}
-                    animate={iconRest}
-                    exit={
-                      reduced
-                        ? { opacity: 0, transition: { duration: motionTokens.duration.instant } }
-                        : iconOut
-                    }
-                    transition={reduced ? { duration: motionTokens.duration.instant } : iconEnter}
-                  >
-                    {playing ? (
-                      <Pause size={15} strokeWidth={1.75} fill="currentColor" aria-hidden="true" />
-                    ) : (
-                      <Play size={15} strokeWidth={1.75} fill="currentColor" aria-hidden="true" />
-                    )}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-            </button>
+              {playing ? (
+                <Pause size={15} strokeWidth={1.75} fill="currentColor" aria-hidden="true" />
+              ) : (
+                <Play size={15} strokeWidth={1.75} fill="currentColor" aria-hidden="true" />
+              )}
+            </Button>
           )}
           <div className="flex min-w-0 items-center" role="tablist" aria-label="Choose a slide">
             {slides.map((_, i) => (
@@ -608,8 +576,10 @@ export function Carousel({
             ))}
           </div>
           <div className="ml-auto flex flex-none gap-2 @max-[340px]:gap-1">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               className={control}
               aria-label="Previous slide"
               aria-disabled={index === 0}
@@ -618,9 +588,11 @@ export function Carousel({
               }}
             >
               <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               className={control}
               aria-label="Next slide"
               aria-disabled={index === last}
@@ -629,7 +601,7 @@ export function Carousel({
               }}
             >
               <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         </div>
       )}

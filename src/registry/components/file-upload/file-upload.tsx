@@ -224,7 +224,7 @@ function FileRow({
               }
               transition={reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter }}
             >
-              <span className="mt-[5px] mb-px block h-[3px] overflow-hidden rounded-[99px] bg-line">
+              <span className="mt-[5px] mb-px block h-[3px] overflow-hidden rounded-full bg-line">
                 <motion.span
                   className="block size-full rounded-[inherit] bg-accent"
                   style={{ x }}

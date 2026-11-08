@@ -148,7 +148,7 @@ export function Progress({
           ) : null}
         </div>
       ) : null}
-      <div className="h-[7px] overflow-hidden rounded-[99px] border border-line bg-hover">
+      <div className="h-[7px] overflow-hidden rounded-full border border-line bg-hover">
         {indeterminate ? (
           // A third-width segment sweeps across; reduced motion holds it still and breathes it instead.
           <span className="block h-full w-2/5 animate-progress-sweep rounded-[inherit] bg-accent motion-reduce:w-full motion-reduce:animate-spinner-breathe motion-reduce:opacity-60" />
@@ -156,7 +156,7 @@ export function Progress({
           <motion.span
             className={cn(
               'block size-full rounded-[inherit] transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
-              complete ? 'bg-green delay-200' : 'bg-accent',
+              complete ? 'bg-green delay-(--duration-fast)' : 'bg-accent',
             )}
             style={{ x }}
           />

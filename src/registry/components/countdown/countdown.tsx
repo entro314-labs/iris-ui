@@ -424,12 +424,12 @@ export function Countdown({
                 className={cn(
                   'inline-flex items-center gap-[.4em] whitespace-nowrap',
                   compact
-                    ? 'text-(length:--text-sm) leading-[1.3] font-medium text-green'
-                    : 'font-display text-[clamp(1.75rem,11cqi,var(--text-4xl))] leading-[1.1] font-medium tracking-display',
+                    ? 'text-(length:--text-sm) leading-snug font-medium text-green'
+                    : 'font-display text-[clamp(1.75rem,11cqi,var(--text-4xl))] leading-display font-medium tracking-display',
                 )}
                 {...swap}
               >
-                <span className="relative size-[.3em] min-h-2 min-w-2 flex-none rounded-[50%] bg-green after:absolute after:inset-0 after:animate-countdown-pulse after:rounded-[inherit] after:bg-green after:content-[''] motion-reduce:after:animate-none" />
+                <span className="relative size-[.3em] min-h-2 min-w-2 flex-none rounded-full bg-green after:absolute after:inset-0 after:animate-countdown-pulse after:rounded-[inherit] after:bg-green after:content-[''] motion-reduce:after:animate-none" />
                 {completeLabel}
               </motion.span>
             ) : (
@@ -438,7 +438,7 @@ export function Countdown({
                 className={cn(
                   'inline-flex items-start whitespace-nowrap',
                   compact
-                    ? 'gap-1.5 text-(length:--text-sm) leading-[1.3] font-medium'
+                    ? 'gap-1.5 text-(length:--text-sm) leading-snug font-medium'
                     : 'gap-0 font-display text-[clamp(1.75rem,12.5cqi,var(--text-5xl))] leading-none font-medium tracking-display',
                 )}
                 {...swap}
@@ -482,7 +482,7 @@ export function Countdown({
                           className={cn(
                             'text-ink-3',
                             compact
-                              ? 'text-(length:--text-sm) leading-[1.3] font-normal'
+                              ? 'text-(length:--text-sm) leading-snug font-normal'
                               : 'font-body text-(length:--text-xs) leading-none tracking-body',
                           )}
                         >

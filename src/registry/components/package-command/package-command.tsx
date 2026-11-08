@@ -178,7 +178,7 @@ export function PackageCommand({
         </LayoutGroup>
         <CopyButton value={shown} iconOnly label="Copy command" />
       </div>
-      <pre className="m-0 overflow-x-auto px-4 py-3 font-code text-[13px] leading-6">
+      <pre className="m-0 overflow-x-auto px-4 py-3 font-code text-label leading-6">
         <span className="text-ink-3 select-none" aria-hidden="true">
           ${' '}
         </span>
@@ -187,7 +187,11 @@ export function PackageCommand({
             <motion.code
               key={shown}
               className="[grid-area:1/1]"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, filter: 'blur(2px)' }}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }
+              }
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={
                 reduced

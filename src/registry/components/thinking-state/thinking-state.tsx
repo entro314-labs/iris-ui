@@ -80,9 +80,7 @@ const VARIANTS: Record<string, { active: string; done: string; rows: Row[]; quer
 
 function Dot({ tone }: { tone: string }) {
   return (
-    <span
-      className={`flex size-3.5 shrink-0 items-center justify-center rounded-full text-white ${tone}`}
-    >
+    <span className={`flex size-3.5 shrink-0 items-center justify-center rounded-full ${tone}`}>
       <svg
         width="9"
         height="9"
@@ -98,7 +96,7 @@ function Dot({ tone }: { tone: string }) {
   )
 }
 
-const TONES = ['bg-accent', 'bg-orange', 'bg-green']
+const TONES = ['bg-accent text-on-accent', 'bg-orange text-ink', 'bg-green text-on-status']
 
 export default function ThinkingState({
   variant = 'Steps',
@@ -151,7 +149,7 @@ export default function ThinkingState({
       className="flex w-full max-w-95 flex-col"
       style={{
         minHeight: working || expanded ? 176 : undefined,
-        transition: 'min-height 400ms cubic-bezier(0.23,1,0.32,1)',
+        transition: 'min-height var(--duration-considered) var(--ease-standard)',
       }}
     >
       {/* header — shared across variants */}
@@ -159,11 +157,11 @@ export default function ThinkingState({
         type="button"
         aria-expanded={expanded}
         onClick={() => setManualExpanded((current) => !(current ?? autoExpanded))}
-        className="-mx-1.5 flex w-fit items-center gap-2 rounded-button px-1.5 py-1 transition-colors duration-100 hover:bg-hover-2"
+        className="-mx-1.5 flex w-fit items-center gap-2 rounded-button px-1.5 py-1 transition-colors duration-instant hover:bg-hover-2"
       >
         {icon ? (
           <span
-            className="flex shrink-0 transition-colors duration-200"
+            className="flex shrink-0 transition-colors duration-fast"
             style={{ color: working ? 'var(--ink-2)' : 'var(--ink-3)' }}
           >
             {icon}
@@ -180,11 +178,11 @@ export default function ThinkingState({
         )}
         <output className="contents">
           {working ? (
-            <span className="animate-thinking-state-shimmer bg-[linear-gradient(90deg,var(--ink-3)_35%,var(--ink)_50%,var(--ink-3)_65%)] bg-size-[200%_100%] bg-clip-text text-[13px] font-medium whitespace-nowrap text-transparent">
+            <span className="animate-thinking-state-shimmer bg-[linear-gradient(90deg,var(--ink-3)_35%,var(--ink)_50%,var(--ink-3)_65%)] bg-size-[200%_100%] bg-clip-text text-label font-medium whitespace-nowrap text-transparent">
               {v.active}
             </span>
           ) : (
-            <span className="animate-thinking-state-done-in text-[13px] font-medium whitespace-nowrap text-ink-2">
+            <span className="animate-thinking-state-done-in text-label font-medium whitespace-nowrap text-ink-2">
               {v.done}
             </span>
           )}
@@ -198,7 +196,7 @@ export default function ThinkingState({
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="transition-transform duration-300"
+          className="transition-transform duration-standard"
           style={{ transform: expanded ? 'rotate(180deg)' : 'rotate(0)' }}
         >
           <path d="M6 9l6 6 6-6" />
@@ -207,11 +205,10 @@ export default function ThinkingState({
 
       {/* expandable trace */}
       <div
-        className="grid transition-[grid-template-rows,opacity] duration-400"
+        className="grid transition-[grid-template-rows,opacity] duration-considered ease-standard"
         style={{
           gridTemplateRows: expanded ? '1fr' : '0fr',
           opacity: expanded ? 1 : 0,
-          transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
         }}
       >
         <div className="overflow-hidden">
@@ -222,7 +219,7 @@ export default function ThinkingState({
               style={{
                 top: -8,
                 height: lineHeight ? lineHeight - 2 : 0,
-                transition: 'height 500ms cubic-bezier(0.23,1,0.32,1)',
+                transition: 'height var(--duration-considered) var(--ease-standard)',
               }}
             />
             <div ref={traceRef} className="flex flex-col gap-1 py-1">
@@ -246,7 +243,7 @@ export default function ThinkingState({
                     <circle cx="11" cy="11" r="7" />
                     <path d="M21 21l-4.3-4.3" />
                   </svg>
-                  <span className="text-[12.5px] text-ink-2">{v.query}</span>
+                  <span className="text-label-sm text-ink-2">{v.query}</span>
                 </div>
               )}
               {v.rows.slice(0, visible).map((row, i) => {
@@ -273,25 +270,25 @@ export default function ThinkingState({
                       ))}
                     <span
                       className={cn(
-                        'min-w-0 truncate text-[12.5px]',
+                        'min-w-0 truncate text-label-sm',
                         variant === 'Reasoning'
                           ? 'leading-relaxed whitespace-normal text-ink-2'
                           : 'font-medium text-ink',
                         variant === 'Search' &&
-                          "relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-280 after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100",
+                          "relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-standard after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100",
                       )}
                     >
                       {row.primary}
                     </span>
                     {row.secondary && (
                       <span
-                        className={`shrink-0 text-[11.5px] text-ink-3 ${row.mono ? 'font-mono' : ''}`}
+                        className={`shrink-0 text-caption text-ink-3 ${row.mono ? 'font-code' : ''}`}
                       >
                         {row.secondary}
                       </span>
                     )}
                     {row.add !== undefined && (
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums">
+                      <span className="shrink-0 font-code text-caption tabular-nums">
                         <span className="text-green">+{row.add}</span>{' '}
                         <span className="text-red">−{row.del}</span>
                       </span>
@@ -299,7 +296,7 @@ export default function ThinkingState({
                   </>
                 )
                 const rowClass =
-                  'flex min-h-7 w-full animate-thinking-state-row-in items-center gap-2 rounded-[6px] px-1.5 py-0.5 text-left'
+                  'flex min-h-7 w-full animate-thinking-state-row-in items-center gap-2 rounded-chip px-1.5 py-0.5 text-left'
                 const animation = { animationDelay: `${i * 120}ms` }
 
                 if (variant === 'Search') {
@@ -309,7 +306,7 @@ export default function ThinkingState({
                       href={row.href}
                       target="_blank"
                       rel="noreferrer"
-                      className={`group/source ${rowClass} transition-colors duration-150 hover:bg-hover`}
+                      className={`group/source ${rowClass} transition-colors duration-fast hover:bg-hover`}
                       style={animation}
                     >
                       {content}
@@ -325,7 +322,7 @@ export default function ThinkingState({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setSelectedTool(selected ? null : row.primary)}
-                      className={`${rowClass} transition-colors duration-150 ${selected ? 'bg-inset' : 'hover:bg-hover'}`}
+                      className={`${rowClass} transition-colors duration-fast ${selected ? 'bg-inset' : 'hover:bg-hover'}`}
                       style={animation}
                     >
                       {content}
@@ -340,7 +337,7 @@ export default function ThinkingState({
                 )
               })}
               {variant === 'Search' && stage >= 3 && (
-                <span className="animate-thinking-state-more-in text-[12px] text-ink-3">
+                <span className="animate-thinking-state-more-in text-xs/[inherit] text-ink-3">
                   +7 more
                 </span>
               )}

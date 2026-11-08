@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { Button } from '@/registry/components/button/button'
+
 /* ─────────────────────────────────────────────────────────
  * CHAT — interactive panel with tabs, replies, and composer.
  * The reply sequence begins only after the user sends.
@@ -61,22 +63,21 @@ function Section({
 }) {
   return (
     <div
-      className="flex w-full flex-col gap-1.5 transition-[opacity,filter,transform] duration-400"
+      className="flex w-full flex-col gap-1.5 transition-[opacity,filter,transform] duration-considered ease-out-strong"
       style={{
         opacity: resolving ? 0.55 : 1,
         filter: resolving ? 'blur(0.5px)' : 'blur(0)',
         transform: resolving ? 'scale(0.985)' : 'scale(1)',
         transformOrigin: 'top left',
-        transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
-        animation: 'fade-up 400ms cubic-bezier(0.23,1,0.32,1) both',
+        animation: 'fade-up var(--duration-considered) var(--ease-out-strong) both',
       }}
     >
-      <div className="flex items-center gap-1 text-[12px] leading-[1.3]">
+      <div className="flex items-center gap-1 text-xs leading-snug">
         <span className="font-medium text-ink">{label}</span>
         <span className="text-ink-2">{sub}</span>
         <span className="text-ink">for {time}</span>
       </div>
-      <p className="text-[13px] leading-normal text-ink">{body}</p>
+      <p className="text-label leading-normal text-ink">{body}</p>
     </div>
   )
 }
@@ -126,7 +127,7 @@ export default function ChatPanel({
   }
 
   return (
-    <div className="flex h-[288px] w-full max-w-95 flex-col self-start overflow-hidden rounded-[14px] bg-surface shadow-card">
+    <div className="flex h-[288px] w-full max-w-95 flex-col self-start overflow-hidden rounded-card bg-surface shadow-card">
       {/* header — tabs + actions */}
       <div className="flex shrink-0 items-center justify-between border-b border-line p-1.5">
         <div className="flex items-center">
@@ -136,7 +137,7 @@ export default function ChatPanel({
               type="button"
               aria-pressed={tab === item}
               onClick={() => setTab(item)}
-              className={`rounded-button px-2 py-[3px] text-[13px] text-ink transition-[background-color,opacity] duration-100 ${tab === item ? 'bg-field' : 'opacity-50 hover:opacity-75'}`}
+              className={`rounded-button px-2 py-[3px] text-label text-ink transition-[background-color,opacity] duration-instant ${tab === item ? 'bg-field' : 'opacity-50 hover:opacity-75'}`}
             >
               {item}
             </button>
@@ -159,7 +160,7 @@ export default function ChatPanel({
               key={i}
               type="button"
               aria-label="Action"
-              className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink-2"
+              className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-instant hover:bg-hover hover:text-ink-2"
             >
               <svg
                 width="15"
@@ -183,11 +184,10 @@ export default function ChatPanel({
         {/* user bubble — right aligned, soft block */}
         <div className="flex justify-end pl-14">
           <div
-            className="rounded-[12px] bg-field px-3 py-1.5 text-[13px] leading-[1.4] text-ink transition-[opacity,transform] duration-300"
+            className="rounded-control bg-field px-3 py-1.5 text-label leading-body text-ink transition-[opacity,transform] duration-standard ease-out-strong"
             style={{
               opacity: sent ? 1 : 0,
               transform: sent ? 'translateY(0)' : 'translateY(10px)',
-              transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
             }}
           >
             {submitted}
@@ -218,7 +218,7 @@ export default function ChatPanel({
         <div
           role="presentation"
           onClick={() => inputRef.current?.focus()}
-          className="flex cursor-text flex-col gap-2 rounded-control border border-line bg-field p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.035)] transition-[border-color,box-shadow] duration-150 focus-within:border-line-strong focus-within:shadow-[0_1px_2px_rgba(0,0,0,0.025)]"
+          className="flex cursor-text flex-col gap-2 rounded-control border border-line bg-field p-2.5 shadow-resting transition-[border-color] duration-fast focus-within:border-line-strong"
         >
           <input
             ref={inputRef}
@@ -229,20 +229,10 @@ export default function ChatPanel({
             }}
             placeholder={l.placeholder}
             aria-label="Chat prompt"
-            className="min-h-4.5 bg-transparent text-[13px] leading-[1.4] text-ink outline-none placeholder:text-ink-3"
+            className="min-h-4.5 bg-transparent text-label leading-body text-ink outline-none placeholder:text-ink-3"
           />
           <div className="flex items-center justify-end">
-            <button
-              type="button"
-              aria-label="Send"
-              disabled={!canSend}
-              onClick={send}
-              className="flex size-7 items-center justify-center rounded-button transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.96]"
-              style={{
-                background: canSend ? 'var(--ink)' : 'var(--line-strong)',
-                color: canSend ? 'var(--surface)' : 'var(--ink-2)',
-              }}
-            >
+            <Button type="button" size="xs" aria-label="Send" disabled={!canSend} onClick={send}>
               <svg
                 width="16"
                 height="16"
@@ -255,7 +245,7 @@ export default function ChatPanel({
               >
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

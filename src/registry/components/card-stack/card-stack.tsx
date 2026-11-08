@@ -16,6 +16,7 @@ import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export type CardDecision = 'left' | 'right'
 
@@ -51,18 +52,11 @@ export interface CardStackProps<T> {
  */
 const stageFocus =
   'group-focus-visible/stage:[outline:2px_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] group-focus-visible/stage:outline-offset-3'
-const control =
-  'inline-flex min-h-control-md cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-4 text-sm leading-body font-medium whitespace-nowrap text-ink transition-[background-color,border-color,color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:not-aria-disabled:bg-hover active:not-aria-disabled:bg-hover aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 motion-reduce:transition-none [&_svg]:flex-none'
 /**
  * The approving action follows the selected accent. On the narrowest screens Undo keeps its icon
  * and its accessible name, so all three controls stay on one row.
  */
-const tones = {
-  primary:
-    'border-accent bg-accent text-on-accent hover:not-aria-disabled:border-accent-ink hover:not-aria-disabled:bg-accent-ink active:not-aria-disabled:border-accent-ink active:not-aria-disabled:bg-accent-ink',
-  quiet:
-    'border-transparent bg-transparent text-ink-2 hover:not-aria-disabled:text-ink max-[22.5rem]:w-control-md max-[22.5rem]:p-0',
-} as const
+const variants = { primary: 'primary', quiet: 'ghost' } as const
 
 interface Point {
   x: number
@@ -109,7 +103,7 @@ const unresistY = (shown: number) => {
 const clampUnit = (value: number) => Math.min(1, Math.max(0, value))
 const throwSpring = { type: 'spring', visualDuration: 0.5, bounce: 0 } as const
 const fadeOut = { duration: 0.22, delay: 0.12, ease: [...motionTokens.ease.standard] } as const
-const reducedFade = { duration: 0.15, ease: 'linear' } as const
+const reducedFade = { duration: motionTokens.duration.fast, ease: 'linear' } as const
 
 function velocityOf(samples: Array<{ t: number; x: number; y: number }>, now: number): Point {
   const recent = samples.filter((sample) => now - sample.t <= 80)
@@ -355,6 +349,7 @@ function StackCard({
         <div className="relative h-full overflow-hidden rounded-[inherit] border border-line bg-surface text-ink">
           {children}
           <motion.span
+            // tokens-allow: depth shade on the cards beneath, tuned per theme and scaled by the stack position
             className="pointer-events-none absolute inset-0 bg-[oklch(0%_0_0/.035)] dark:bg-[oklch(0%_0_0/.22)]"
             style={{ opacity: shade }}
             aria-hidden="true"
@@ -390,30 +385,30 @@ function Control({
   children,
   onClick,
   disabled,
-  reduced,
   tone,
 }: {
   children: ReactNode
   onClick: () => void
   disabled: boolean
-  reduced: boolean
   tone?: 'primary' | 'quiet'
 }) {
   // aria-disabled keeps focus on the button when the stack runs out, instead of dropping it to the page.
   return (
-    <motion.button
+    <Button
       type="button"
-      className={cn(control, tone && tones[tone])}
+      variant={tone ? variants[tone] : 'secondary'}
+      className={cn(
+        'aria-disabled:cursor-default aria-disabled:opacity-[.42] max-[26rem]:px-3 [&_svg]:flex-none',
+        tone === 'quiet' && 'max-[22.5rem]:w-control-md max-[22.5rem]:p-0',
+      )}
       data-tone={tone}
       aria-disabled={disabled || undefined}
       onClick={() => {
         if (!disabled) onClick()
       }}
-      whileTap={{ scale: reduced || disabled ? 1 : 0.97 }}
-      transition={motionTokens.spring.snappy}
     >
       {children}
-    </motion.button>
+    </Button>
   )
 }
 
@@ -627,10 +622,10 @@ export function CardStack<T>({
               ) : (
                 <>
                   <p className="m-0 text-base/[inherit] font-medium">All cards reviewed</p>
-                  <button type="button" className={control} onClick={reset}>
+                  <Button type="button" variant="secondary" onClick={reset}>
                     <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
                     Start over
-                  </button>
+                  </Button>
                 </>
               )}
             </motion.div>
@@ -638,15 +633,15 @@ export function CardStack<T>({
         </AnimatePresence>
       </div>
       <div className="flex flex-wrap justify-center gap-2 max-[26rem]:flex-nowrap">
-        <Control onClick={() => decide('left')} disabled={!top} reduced={reduced}>
+        <Control onClick={() => decide('left')} disabled={!top}>
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
           {labels.left}
         </Control>
-        <Control onClick={undo} disabled={!history.length} reduced={reduced} tone="quiet">
+        <Control onClick={undo} disabled={!history.length} tone="quiet">
           <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
           <span className="max-[22.5rem]:sr-only">Undo</span>
         </Control>
-        <Control onClick={() => decide('right')} disabled={!top} reduced={reduced} tone="primary">
+        <Control onClick={() => decide('right')} disabled={!top} tone="primary">
           <Check size={16} strokeWidth={1.75} aria-hidden="true" />
           {labels.right}
         </Control>

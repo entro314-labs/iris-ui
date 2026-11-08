@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 
+import { Badge } from '@/registry/components/badge/badge'
 import { Button } from '@/registry/components/button/button'
 
 import {
@@ -47,15 +48,15 @@ function Inline({ text }: { text: string }) {
   )
 }
 
-const label = 'font-code text-[11.5px] leading-[1.4] text-ink-2'
-const caption = 'text-[12px] leading-[1.45] text-ink-3'
+const label = 'font-code text-caption leading-body text-ink-2'
+const caption = 'text-xs leading-body text-ink-3'
 const panel = 'rounded-card bg-surface p-4 shadow-card'
 
 /** A titled row of examples inside a section. */
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="mb-2.5 text-[12.5px] leading-[1.4] font-medium text-ink-2">{title}</h3>
+      <h3 className="mb-2.5 text-label-sm leading-body font-medium text-ink-2">{title}</h3>
       {children}
     </div>
   )
@@ -69,17 +70,31 @@ const COLOUR_GROUPS: Array<{ title: string; names: string[]; on?: string }> = [
   { title: 'Accent', names: ['accent', 'accent-ink', 'accent-tint', 'on-accent'], on: 'surface' },
   {
     title: 'Status',
-    names: ['green', 'green-tint', 'orange', 'orange-tint', 'red', 'red-tint'],
+    names: ['green', 'green-tint', 'orange', 'orange-tint', 'red', 'red-tint', 'on-status'],
     on: 'surface',
   },
   { title: 'Charts', names: ['series-1', 'series-2', 'series-3', 'series-4'], on: 'surface' },
+  {
+    title: 'Code',
+    names: [
+      'syntax-string',
+      'syntax-number',
+      'syntax-keyword',
+      'syntax-type',
+      'syntax-function',
+      'syntax-property',
+    ],
+    on: 'surface',
+  },
   { title: 'Tooltips', names: ['tooltip-bg', 'tooltip-fg', 'tooltip-muted', 'tooltip-border'] },
+  { title: 'Scrims', names: ['scrim', 'scrim-soft'] },
   {
     title: 'Controls',
     names: [
       'control-on',
       'control-glyph',
       'control-track',
+      'control-track-hover',
       'control-thumb',
       'control-thumb-on',
       'control-fill',
@@ -89,16 +104,18 @@ const COLOUR_GROUPS: Array<{ title: string; names: string[]; on?: string }> = [
 ]
 /**
  * Tints are grounds, not text: no contrast figure. `on-accent` is measured against the accent it
- * sits on.
+ * sits on, `on-status` against green, the weaker of its two fills.
  */
 const contrastAgainst = (name: string, group?: string) =>
   name.endsWith('-tint')
     ? null
     : name === 'on-accent'
       ? 'accent'
-      : name === 'tooltip-fg' || name === 'tooltip-muted'
-        ? 'tooltip-bg'
-        : group
+      : name === 'on-status'
+        ? 'green'
+        : name === 'tooltip-fg' || name === 'tooltip-muted'
+          ? 'tooltip-bg'
+          : group
 
 function Swatch({ token, against }: { token: Token; against: string | null | undefined }) {
   return (
@@ -122,7 +139,7 @@ function Swatch({ token, against }: { token: Token; against: string | null | und
                 }}
               />
               <span
-                className="mt-1 font-code text-[10.5px] leading-[1.3]"
+                className="mt-1 font-code text-micro leading-snug"
                 style={{ color: resolve(colorNamed('ink-2'), theme) }}
               >
                 {theme}
@@ -133,10 +150,8 @@ function Swatch({ token, against }: { token: Token; against: string | null | und
         })}
       </div>
       <div className="border-t border-line bg-surface px-3 py-2.5">
-        <b className="block font-code text-[12px] leading-[1.4] font-medium text-ink">
-          {token.name}
-        </b>
-        <span className="mt-0.5 line-clamp-4 block text-[12px] leading-[1.45] text-ink-2">
+        <b className="block font-code text-xs leading-body font-medium text-ink">{token.name}</b>
+        <span className="mt-0.5 line-clamp-4 block text-xs leading-body text-ink-2">
           <Inline text={token.usage} />
         </span>
       </div>
@@ -152,7 +167,8 @@ export function ColourVisual() {
         Each swatch shows its light and dark value on that theme&apos;s surface. Text colours carry
         their contrast on
         <code className="font-code">surface</code> (on its own ground for{' '}
-        <code className="font-code">on-accent</code> and tooltip text).
+        <code className="font-code">on-accent</code>, <code className="font-code">on-status</code>{' '}
+        and tooltip text).
       </p>
       {COLOUR_GROUPS.map((group) => (
         <Group key={group.title} title={group.title}>
@@ -192,7 +208,7 @@ export function TypeVisual() {
                   className="grid grid-cols-[140px_minmax(0,1fr)] items-baseline gap-4 border-b border-line-soft px-4 py-3.5 last:border-b-0 max-sm:grid-cols-1 max-sm:gap-1"
                 >
                   <div>
-                    <b className="block font-code text-[12px] leading-[1.4] font-medium text-ink">
+                    <b className="block font-code text-xs leading-body font-medium text-ink">
                       {style.name}
                     </b>
                     <span className={label}>
@@ -233,7 +249,7 @@ export function SpacingVisual() {
               <span className={label}>{token.name}</span>
               <div className="flex items-center gap-3">
                 <span
-                  className="h-3 rounded-[3px] bg-accent"
+                  className="h-3 rounded-mark bg-accent"
                   style={{ width: token.value as string }}
                 />
                 <span className={caption}>{Number.parseFloat(token.value as string) * 16}px</span>
@@ -247,7 +263,7 @@ export function SpacingVisual() {
           {controlHeights.map((token) => (
             <div key={token.name} className="grid justify-items-start gap-1.5">
               <span
-                className="inline-flex items-center rounded-button border border-line bg-field px-4 text-[13px] text-ink"
+                className="inline-flex items-center rounded-button border border-line bg-field px-4 text-label text-ink"
                 style={{ height: token.value as string }}
               >
                 {Number.parseFloat(token.value as string) * 16}px
@@ -292,12 +308,12 @@ export function ShapeVisual() {
             <Copy size={16} aria-hidden="true" />
           </Button>
           <span className="inline-flex rounded-button bg-hover p-0.5">
-            <span className="rounded-button bg-surface px-3 py-1 text-[13px] font-medium text-ink shadow-hairline">
+            <span className="rounded-button bg-surface px-3 py-1 text-label font-medium text-ink shadow-hairline">
               Board
             </span>
-            <span className="px-3 py-1 text-[13px] text-ink-2">Timeline</span>
+            <span className="px-3 py-1 text-label text-ink-2">Timeline</span>
           </span>
-          <span className="inline-flex items-center gap-1 rounded-button border border-line px-2.5 py-1 text-[12.5px] text-ink">
+          <span className="inline-flex items-center gap-1 rounded-button border border-line px-2.5 py-1 text-label-sm text-ink">
             <Check size={13} aria-hidden="true" /> Verified
           </span>
         </div>
@@ -322,7 +338,7 @@ export function ShapeVisual() {
                       }}
                     />
                     <span
-                      className="font-code text-[11px]"
+                      className="font-code text-caption"
                       style={{ color: resolve(colorNamed('ink-2'), theme) }}
                     >
                       {token.name}
@@ -468,13 +484,13 @@ export function FocusVisual() {
             <Search size={16} aria-hidden="true" />
           </Button>
         </span>
-        <span className="inline-flex h-control-md items-center rounded-control border border-accent bg-surface px-3 text-[13px] text-ink-3">
+        <span className="inline-flex h-control-md items-center rounded-control border border-accent bg-surface px-3 text-label text-ink-3">
           Fields show focus with their border
         </span>
-        <span className="text-[13px] text-ink">
-          <span className="rounded-full bg-green-tint px-2 py-0.5 text-[12px] font-medium text-ink">
+        <span className="text-label text-ink">
+          <Badge tone="success" size="md">
             Ready
-          </span>{' '}
+          </Badge>{' '}
           status always comes with a word
         </span>
       </div>

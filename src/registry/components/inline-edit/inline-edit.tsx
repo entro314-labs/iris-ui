@@ -22,6 +22,8 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+import { Spinner } from '@/registry/components/spinner/spinner'
 
 /**
  * Click-to-edit text for names and short fields that are read far more often than they change, such
@@ -129,9 +131,6 @@ const iconEnter = {
   opacity: { duration: motionTokens.duration.fast, ease: enter },
   filter: { duration: motionTokens.duration.fast, ease: enter },
 }
-const actionButton =
-  'grid size-7 flex-none cursor-pointer place-items-center rounded-button border border-transparent p-0 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-instant)_var(--ease-standard)] active:scale-96 motion-reduce:transition-none'
-
 /** The tick draws itself from its short stroke, the way a hand would write it. */
 function DrawnCheck({ reduced }: { reduced: boolean }) {
   return (
@@ -516,7 +515,7 @@ export function InlineEdit({
                 {`Couldn’t save “${failed}”, so the last saved ${noun} is back.`}{' '}
                 <button
                   type="button"
-                  className="ml-0.5 cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 hover:decoration-current"
+                  className="ml-0.5 cursor-pointer rounded-chip p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 hover:decoration-current"
                   onClick={retry}
                 >
                   Try again
@@ -659,7 +658,7 @@ export function InlineEdit({
               editing &&
                 (error
                   ? 'border-red bg-surface shadow-[0_0_0_3px_color-mix(in_oklab,var(--red)_24%,transparent)]'
-                  : 'border-ink bg-surface shadow-[0_0_0_3px_var(--focus-ring)]'),
+                  : 'border-ink bg-surface'),
               flash === 'on' &&
                 'border-[color-mix(in_oklab,var(--red)_30%,transparent)] bg-[color-mix(in_oklab,var(--red)_9%,transparent)]',
               flash === 'off' &&
@@ -687,33 +686,28 @@ export function InlineEdit({
                 >
                   {slot === 'edit' ? (
                     <span className={cn('flex gap-1', multiline && 'flex-col')}>
-                      <button
-                        type="button"
-                        className={cn(actionButton, 'bg-accent text-on-accent hover:bg-accent-ink')}
+                      <Button
+                        size="xs"
+                        className="flex-none"
                         aria-label={`Save ${noun}`}
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={() => submit('button')}
                       >
                         <Check size={15} strokeWidth={2} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className={cn(
-                          actionButton,
-                          'border-line bg-surface text-ink-2 hover:border-line-strong hover:bg-hover hover:text-ink',
-                        )}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        className="flex-none"
                         aria-label="Cancel editing"
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={cancel}
                       >
                         <X size={15} strokeWidth={2} aria-hidden="true" />
-                      </button>
+                      </Button>
                     </span>
                   ) : slot === 'saving' ? (
-                    <span
-                      className="ml-0.5 block size-3.5 animate-inline-edit-spin rounded-full border-[1.5px] border-ink-3 border-r-transparent motion-reduce:animate-none motion-reduce:border-t-transparent motion-reduce:border-r-ink-3"
-                      aria-hidden="true"
-                    />
+                    <Spinner size="sm" tone="muted" label={false} className="ml-0.5" />
                   ) : slot === 'saved' ? (
                     <span className="ml-px grid place-items-center text-green" aria-hidden="true">
                       <DrawnCheck reduced={reduced} />

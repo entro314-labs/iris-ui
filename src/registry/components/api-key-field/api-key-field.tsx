@@ -98,7 +98,7 @@ export function ApiKeyField({
           ) : null}
         </div>
       ) : (
-        <p className="m-0 font-mono text-[13px] text-ink-2">
+        <p className="m-0 font-mono text-label text-ink-2">
           <span className="sr-only">Key starting </span>
           {prefix}
           <span aria-hidden="true">{'•'.repeat(12)}</span>
@@ -109,7 +109,7 @@ export function ApiKeyField({
           {scopes.map((scope) => (
             <li
               key={scope}
-              className="rounded-chip border border-line px-1.5 py-px font-mono text-[11px] text-ink-2"
+              className="rounded-chip border border-line px-1.5 py-px font-mono text-caption text-ink-2"
             >
               {scope}
             </li>

@@ -245,7 +245,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         id={controlId}
         ref={ref}
         className={cn(
-          'min-h-[110px] w-full resize-y rounded-control border border-line-strong bg-surface p-3 text-sm leading-body text-ink shadow-[0_0_0_6px_transparent] outline-none [transition:border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] placeholder:text-ink-3 hover:not-disabled:not-aria-invalid:border-ink focus-visible:border-ink focus-visible:shadow-[0_0_0_3px_var(--focus-ring)] focus-visible:outline-hidden disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-60 aria-invalid:border-red motion-reduce:transition-none',
+          'min-h-[110px] w-full resize-y rounded-control border border-line-strong bg-surface p-3 text-sm leading-body text-ink outline-none [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] placeholder:text-ink-3 hover:not-disabled:not-aria-invalid:border-ink focus-visible:border-ink focus-visible:outline-hidden disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-60 aria-invalid:border-red motion-reduce:transition-none',
           // Browsers without field-sizing keep the minimum height and scroll, as a plain textarea does.
           autoGrow && 'field-sizing-content resize-none',
           className,

@@ -196,16 +196,14 @@ export function ChangeApproval({
           <div className="truncate text-xs leading-body text-ink-3">
             {actor}
             {actor && path ? ' · ' : null}
-            {path ? (
-              <span className="font-[ui-monospace,SFMono-Regular,Menlo,monospace]">{path}</span>
-            ) : null}
+            {path ? <span className="font-code">{path}</span> : null}
           </div>
         </div>
       </header>
 
       <div className="grid gap-3 p-4">
         {properties.length > 0 ? (
-          <ul className="m-0 grid list-none gap-1.5 p-0 text-[13px] leading-body text-ink-2">
+          <ul className="m-0 grid list-none gap-1.5 p-0 text-label leading-body text-ink-2">
             {properties.map((change) => (
               <li key={change.key} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <Chip>{change.key}</Chip>
@@ -271,7 +269,7 @@ export function ChangeApproval({
                   : { opacity: 0, y: -4, transition: swap }
               }
             >
-              <span className="text-[13px] text-ink-3 tabular-nums">
+              <span className="text-label text-ink-3 tabular-nums">
                 {hunks.length > 1 ? t.kept(kept.length, hunks.length) : t.waiting}
               </span>
               <span className="flex items-center gap-2">

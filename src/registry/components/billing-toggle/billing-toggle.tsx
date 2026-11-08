@@ -31,7 +31,7 @@ export interface BillingToggleProps {
 const { duration, ease, blur } = motionTokens
 
 /** Critically damped: the thumb glides and lands without overshoot. */
-const glide: Transition = { type: 'spring', visualDuration: 0.34, bounce: 0 }
+const glide: Transition = motionTokens.spring.smooth
 
 const DEFAULT_OPTIONS: BillingToggleOption[] = [
   { value: 'monthly', label: 'Monthly' },
@@ -109,7 +109,7 @@ interface Thumb {
 
 /** One thumb for the whole track; its position and width are measured from the selected option. */
 const THUMB =
-  'pointer-events-none absolute -z-1 rounded-button bg-surface shadow-[0_0_0_1px_var(--line-soft),0_1px_2px_oklch(0%_0_0/.06),0_2px_6px_oklch(0%_0_0/.04)] dark:shadow-[0_0_0_1px_var(--line),inset_0_1px_0_oklch(100%_0_0/.05),0_1px_2px_oklch(0%_0_0/.3)]'
+  'pointer-events-none absolute -z-1 rounded-button bg-surface shadow-[0_0_0_1px_var(--line-soft),var(--shadow-resting)] dark:shadow-[0_0_0_1px_var(--line),var(--shadow-resting)]'
 
 /**
  * A billing period switch. One thumb glides between the options on a critically damped spring, and
@@ -274,7 +274,7 @@ export interface BillingPriceProps {
   className?: string
 }
 
-const clip: Transition = { type: 'spring', visualDuration: 0.36, bounce: 0 }
+const clip: Transition = motionTokens.spring.smooth
 
 /**
  * A price that rolls to its new amount. The old price and the period ease their width, so nothing

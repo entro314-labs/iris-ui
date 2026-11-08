@@ -64,6 +64,7 @@ function initials(name: string) {
     .split(' ')
     .map((part) => part[0])
     .join('')
+  // tokens-allow: a data-URI image cannot read CSS variables, so the placeholder keeps literal greys
   const svg = `<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#d3d9e3'/><text x='20' y='25' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='600' fill='#4a5263'>${letters}</text></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }

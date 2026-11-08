@@ -47,6 +47,7 @@ const MESH: HeroMeshPoint[] = [
  * color.
  */
 const MESH_COLORS =
+  // tokens-allow: illustrative mesh gradient art, authored per theme
   '-z-1 [--mesh-1:#ffe6d8] [--mesh-2:#e3dcff] [--mesh-3:#dbe4ff] [--mesh-4:#f0e0ff] [--mesh-5:#e0eefc] [--mesh-base:var(--page)] dark:[--mesh-1:#2a1822] dark:[--mesh-2:#1c1a44] dark:[--mesh-3:#141c40] dark:[--mesh-4:#231842] dark:[--mesh-5:#0e2133]'
 
 const NAV = [
@@ -189,6 +190,7 @@ export function HeroLumen({
           }
         >
           <div
+            // tokens-allow: illustrative glow behind the screenshot, tinted off the accent
             className="absolute top-[calc(var(--halo)-110px)] right-[10%] left-[10%] -z-1 h-[240px] bg-[radial-gradient(50%_50%_at_50%_50%,var(--hero-glow),transparent_72%)] blur-[36px] [--hero-glow:color-mix(in_oklab,color-mix(in_oklab,var(--accent)_35%,#7d8cff)_36%,transparent)] dark:[--hero-glow:color-mix(in_oklab,color-mix(in_oklab,var(--accent)_30%,#6e7cff)_58%,transparent)]"
             aria-hidden="true"
           />
@@ -224,14 +226,17 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
   const [range, setRange] = useState<LumenRange>('30d')
   const insight = lumenInsight[range]
   const panel =
-    'grid min-w-0 content-start gap-3.5 rounded-[12px] border border-line-soft bg-surface px-[18px] py-4'
+    'grid min-w-0 content-start gap-3.5 rounded-control border border-line-soft bg-surface px-[18px] py-4'
   const hint = 'text-(length:--text-xs) text-ink-3'
   return (
     <figure
       className={cn(
-        'relative m-0 grid h-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-[16px] border border-line bg-surface text-left text-(length:--text-sm) text-ink shadow-[0_1px_1px_rgb(20_24_40/.04),0_24px_48px_-16px_rgb(20_24_40/.16),0_60px_120px_-40px_rgb(40_48_110/.22)]',
+        // tokens-allow: the screenshot's deep perspective shadow and tinted glow are hero art
+        'relative m-0 grid h-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-card border border-line bg-surface text-left text-(length:--text-sm) text-ink shadow-[0_1px_1px_rgb(20_24_40/.04),0_24px_48px_-16px_rgb(20_24_40/.16),0_60px_120px_-40px_rgb(40_48_110/.22)]',
         // In the dark a thin light catches the top edge, the way a real display does in a dark room.
+        // tokens-allow: the screenshot's deep perspective shadow and tinted glow are hero art
         'dark:border-[color-mix(in_oklab,var(--ink)_14%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--ink)_9%,transparent),0_24px_48px_-16px_rgb(0_0_0/.6),0_60px_140px_-40px_rgb(40_50_140/.35)]',
+        // tokens-allow: tinted edge light on the screenshot is hero art
         "dark:after:pointer-events-none dark:after:absolute dark:after:top-0 dark:after:right-[12%] dark:after:left-[12%] dark:after:h-px dark:after:bg-[linear-gradient(to_right,transparent,color-mix(in_oklab,#b9c2ff_70%,transparent),transparent)] dark:after:content-['']",
       )}
       data-narrow={narrow || undefined}
@@ -265,7 +270,7 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
               <span className="flex-1 font-medium">All websites</span>
               <ChevronsUpDown size={14} strokeWidth={1.75} className="text-ink-3" />
             </div>
-            <div className="mb-2.5 flex items-center gap-2 rounded-[9px] border border-line-soft bg-surface px-2 py-1.5 text-ink-3">
+            <div className="mb-2.5 flex items-center gap-2 rounded-control border border-line-soft bg-surface px-2 py-1.5 text-ink-3">
               <Search size={14} strokeWidth={1.75} />
               Search<kbd className="ml-auto font-[inherit] text-(length:--text-xs)">⌘K</kbd>
             </div>
@@ -304,7 +309,7 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
             </div>
             <div className="mt-auto flex items-center gap-2.5 border-t border-line-soft px-1.5 pt-3 pb-0.5">
               <Avatar name="Clara Weiss" size="sm" />
-              <span className="grid flex-1 leading-[1.3]">
+              <span className="grid flex-1 leading-snug">
                 <strong className="font-medium">Clara Weiss</strong>
                 <small className={hint}>Data analyst</small>
               </span>
@@ -336,7 +341,7 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
               return (
                 <div
                   key={kpi.id}
-                  className="min-w-0 rounded-[12px] border border-line-soft bg-surface px-4 pt-3.5 pb-3 [&_figcaption]:flex-wrap [&_figcaption]:gap-y-1 [&_figcaption_small]:self-center [&_figcaption_strong]:ml-0 [&_figcaption_strong]:text-(length:--text-2xl) [&_figcaption_strong]:tracking-body [&_figcaption>:first-child]:basis-full [&_figcaption>:first-child]:text-(length:--text-xs) [&_figcaption>:first-child]:text-ink-3"
+                  className="min-w-0 rounded-control border border-line-soft bg-surface px-4 pt-3.5 pb-3 [&_figcaption]:flex-wrap [&_figcaption]:gap-y-1 [&_figcaption_small]:self-center [&_figcaption_strong]:ml-0 [&_figcaption_strong]:text-(length:--text-2xl) [&_figcaption_strong]:tracking-body [&_figcaption>:first-child]:basis-full [&_figcaption>:first-child]:text-(length:--text-xs) [&_figcaption>:first-child]:text-ink-3"
                 >
                   <Sparkline
                     label={kpi.label}
@@ -361,7 +366,7 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
           >
             <div className={panel}>
               <div className="flex items-start justify-between gap-4">
-                <p className="m-0 flex max-w-[46ch] gap-2 leading-[1.45] text-ink-2">
+                <p className="m-0 flex max-w-[46ch] gap-2 leading-body text-ink-2">
                   <Sparkles size={15} strokeWidth={1.75} className="mt-0.5 flex-none text-accent" />
                   <span>
                     <strong className="font-medium text-ink">{insight.lead}</strong> {insight.rest}
@@ -376,11 +381,11 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
                   aria-hidden="true"
                 >
                   <span>
-                    <i className="h-0.5 w-3.5 rounded-[2px] bg-accent" />
+                    <i className="h-0.5 w-3.5 rounded-mark bg-accent" />
                     This period
                   </span>
                   <span>
-                    <i className="h-0.5 w-3.5 rounded-[2px] bg-[repeating-linear-gradient(to_right,color-mix(in_oklab,var(--ink)_46%,var(--surface))_0_4px,transparent_4px_7px)]" />
+                    <i className="h-0.5 w-3.5 rounded-mark bg-[repeating-linear-gradient(to_right,color-mix(in_oklab,var(--ink)_46%,var(--surface))_0_4px,transparent_4px_7px)]" />
                     Last period
                   </span>
                 </div>
@@ -410,12 +415,12 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
                       className="flex items-center gap-3 border-t border-line-soft py-2.5 first:border-t-0 first:pt-0.5"
                     >
                       <span
-                        className="grid size-5 flex-none place-items-center rounded-chip bg-hover text-[11px]/none font-semibold text-ink-2"
+                        className="grid size-5 flex-none place-items-center rounded-chip bg-hover text-caption/none font-semibold text-ink-2"
                         aria-hidden="true"
                       >
                         {mover.name.charAt(0).toUpperCase()}
                       </span>
-                      <span className="grid min-w-0 flex-1 leading-[1.3]">
+                      <span className="grid min-w-0 flex-1 leading-snug">
                         <strong className="truncate font-medium">{mover.name}</strong>
                         <small className={cn('truncate', hint)}>{mover.change}</small>
                       </span>

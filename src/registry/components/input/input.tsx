@@ -248,7 +248,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         id={controlId}
         ref={ref}
         className={cn(
-          'min-h-control-md w-full rounded-control border border-line-strong bg-surface px-3 text-sm leading-body tracking-body text-ink transition-[border-color,background-color] duration-fast ease-standard outline-none placeholder:text-ink-3 hover:not-disabled:not-aria-invalid:border-ink focus-visible:border-ink disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-50 aria-invalid:border-red motion-reduce:duration-[.01ms]',
+          'min-h-control-md w-full rounded-control border border-line-strong bg-surface px-3 text-sm leading-body tracking-body text-ink transition-[border-color,background-color] duration-fast ease-standard outline-none placeholder:text-ink-3 hover:not-disabled:not-aria-invalid:border-ink focus-visible:border-ink disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-50 aria-invalid:border-red motion-reduce:transition-none',
           className,
         )}
         aria-invalid={error ? true : props['aria-invalid']}

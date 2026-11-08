@@ -189,9 +189,9 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
           </span>
         </span>
       </div>
-      <div className="mx-[18px] h-0.5 overflow-hidden rounded-[1px] bg-line">
+      <div className="mx-[18px] h-0.5 overflow-hidden rounded-mark bg-line">
         <span
-          className="block h-full origin-left bg-green transition-transform duration-considered ease-in-out motion-reduce:transition-none"
+          className="block h-full origin-left bg-green transition-transform duration-considered ease-in-out-strong motion-reduce:transition-none"
           style={{ transform: `scaleX(${shown / total})` }}
         />
       </div>
@@ -203,7 +203,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
             <li
               key={label}
               className={cn(
-                'flex min-h-11 items-center gap-3 rounded-[14px] px-2.5 text-sm/[inherit] transition-[color,background-color] duration-standard ease-standard motion-reduce:transition-none',
+                'flex min-h-11 items-center gap-3 rounded-card px-2.5 text-sm/[inherit] transition-[color,background-color] duration-standard ease-standard motion-reduce:transition-none',
                 active ? 'bg-hover text-ink' : done ? 'text-ink' : 'text-ink-3',
               )}
               data-done={done ? '' : undefined}
@@ -213,7 +213,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
                 className={cn(
                   'relative grid size-5 flex-none place-items-center rounded-full border-[1.5px] transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:transition-none',
                   done
-                    ? 'border-solid border-green bg-green text-page'
+                    ? 'border-solid border-green bg-green text-on-status'
                     : active
                       ? 'border-solid border-ink-3 text-transparent'
                       : 'border-dashed border-line-strong text-transparent',
@@ -407,7 +407,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
               }
             >
               <div className="mx-auto max-w-[calc(1120px+2*var(--space-8))] px-8 py-6 @max-[560px]/cta:p-4">
-                <div className="flex items-center justify-between gap-4 rounded-[20px] border border-line bg-surface py-2.5 pr-2.5 pl-5 @max-[560px]/cta:flex-col @max-[560px]/cta:items-start @max-[560px]/cta:p-4">
+                <div className="flex items-center justify-between gap-4 rounded-window border border-line bg-surface py-2.5 pr-2.5 pl-5 @max-[560px]/cta:flex-col @max-[560px]/cta:items-start @max-[560px]/cta:p-4">
                   <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-body">
                     <strong id={`${id}-title`} className="font-medium">
                       {heading}
@@ -417,14 +417,15 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
                   <div className="flex flex-none items-center gap-1 @max-[560px]/cta:w-full @max-[560px]/cta:justify-between">
                     <Action action={primary} variant="primary" size="sm" arrow />
                     {onDismiss !== undefined && (
-                      <button
-                        type="button"
-                        className="grid size-control-sm cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:transform-[scale(.94)]"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-ink-3"
                         aria-label="Dismiss"
                         onClick={() => setOpen(false)}
                       >
                         <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -495,7 +496,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
             </div>
           </div>
           <motion.div
-            className="grid min-h-[380px] place-items-center rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_55%,var(--surface))] p-8 @max-[860px]/cta:min-h-[320px] @max-[560px]/cta:rounded-[28px] @max-[560px]/cta:p-5"
+            className="grid min-h-[380px] place-items-center rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_55%,var(--surface))] p-8 @max-[860px]/cta:min-h-[320px] @max-[560px]/cta:rounded-surface @max-[560px]/cta:p-5"
             initial={reduced ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.35 }}
@@ -512,7 +513,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
   return (
     <section ref={ref} className={classes} data-variant="centered" aria-labelledby={`${id}-title`}>
       <div className="mx-auto max-w-[1120px] px-8 py-16 @max-[560px]/cta:px-4 @max-[560px]/cta:py-10">
-        <div className="grid justify-items-center gap-4 rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_45%,var(--surface))] px-8 py-24 text-center @max-[560px]/cta:rounded-[28px] @max-[560px]/cta:px-5 @max-[560px]/cta:py-16">
+        <div className="grid justify-items-center gap-4 rounded-surface border border-line bg-[color-mix(in_oklab,var(--hover)_45%,var(--surface))] px-8 py-24 text-center @max-[560px]/cta:rounded-surface @max-[560px]/cta:px-5 @max-[560px]/cta:py-16">
           <h2 id={`${id}-title`} className={cn(title, 'max-w-[18ch]')}>
             {heading}
           </h2>
@@ -599,7 +600,7 @@ export function CtaSectionBlock() {
         }}
       />
       <motion.div
-        className="w-full overflow-hidden rounded-[20px] border border-line bg-page"
+        className="w-full overflow-hidden rounded-window border border-line bg-page"
         style={{ height }}
       >
         <div ref={content}>

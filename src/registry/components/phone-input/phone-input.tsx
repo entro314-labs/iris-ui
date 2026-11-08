@@ -291,7 +291,7 @@ export interface PhoneInputProps {
 type Bezier = [number, number, number, number]
 const enterEase = [...motionTokens.ease.enter] as Bezier
 const standardEase = [...motionTokens.ease.standard] as Bezier
-const { blur } = motionTokens
+const { blur, duration, spring } = motionTokens
 /**
  * Duration springs restated as stiffness and damping, so a retarget mid flight keeps the velocity
  * it already has.
@@ -300,10 +300,10 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GROW = physical(0.4, 0),
-  SHRINK = physical(0.32, 0),
-  GLIDE = physical(0.28, 0),
-  WIDTH = physical(0.42, 0)
+const GROW = physical(spring.smooth.visualDuration, 0),
+  SHRINK = physical(spring.smooth.visualDuration, 0),
+  GLIDE = physical(spring.snappy.visualDuration, 0),
+  WIDTH = physical(spring.morph.visualDuration, 0)
 const PANEL_MAX = 340,
   CLOSED_RADIUS = 17,
   OPEN_RADIUS = 22,
@@ -330,13 +330,13 @@ const layerVariants: Variants = {
     opacity: 0,
     y: `${dir * -0.5}em`,
     filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.12, ease: standardEase },
+    transition: { duration: duration.instant, ease: standardEase },
   }),
 }
 const layerFade: Variants = {
   enter: { opacity: 0 },
   rest: { opacity: 1, y: 0, filter: 'none' },
-  exit: { opacity: 0, transition: { duration: 0.08 } },
+  exit: { opacity: 0, transition: { duration: duration.instant } },
 }
 
 function matchesQuery(entry: PhoneCountry, needle: string) {
@@ -400,9 +400,9 @@ function MessageRow({ id, text, tone }: { id: string; text: string; tone: 'hint'
             reduced ? { opacity: 0 } : { opacity: 0, y: '0.35em', filter: `blur(${blur.soft}px)` }
           }
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, transition: { duration: 0.1 } }}
+          exit={{ opacity: 0, transition: { duration: duration.instant } }}
           transition={{
-            duration: reduced ? 0.12 : motionTokens.duration.standard,
+            duration: reduced ? duration.instant : motionTokens.duration.standard,
             ease: enterEase,
           }}
         >
@@ -415,7 +415,8 @@ function MessageRow({ id, text, tone }: { id: string; text: string; tone: 'hint'
 
 /** Flags draw from the colour emoji fonts before the body font. */
 const flagClass =
-  "inline-grid w-5 flex-none place-items-center font-['Apple_Color_Emoji','Segoe_UI_Emoji','Noto_Color_Emoji',var(--font-body)] text-[17px] leading-none font-normal"
+  // tokens-allow: colour emoji font stack so the flags render as flags
+  "inline-grid w-5 flex-none place-items-center font-['Apple_Color_Emoji','Segoe_UI_Emoji','Noto_Color_Emoji',var(--font-body)] text-heading leading-none font-normal"
 const groupClass = 'grid gap-0.5 [&+&]:mt-1'
 
 interface Row {
@@ -1044,11 +1045,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                       exit="exit"
                       transition={
                         reduced
-                          ? { duration: 0.12 }
+                          ? { duration: duration.instant }
                           : {
                               y: GLIDE,
-                              opacity: { duration: 0.2, ease: enterEase },
-                              filter: { duration: 0.22, ease: enterEase },
+                              opacity: { duration: duration.fast, ease: enterEase },
+                              filter: { duration: duration.standard, ease: enterEase },
                             }
                       }
                     >
@@ -1070,8 +1071,8 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                 }
                 transition={
                   open
-                    ? { duration: 0.18, ease: enterEase, delay: reduced ? 0 : 0.05 }
-                    : { duration: 0.1, ease: standardEase }
+                    ? { duration: duration.fast, ease: enterEase, delay: reduced ? 0 : 0.05 }
+                    : { duration: duration.instant, ease: standardEase }
                 }
               >
                 <Search
@@ -1111,7 +1112,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                       }}
                       initial={{ opacity: 0, scale: 0.6 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
+                      exit={{ opacity: 0, scale: 0.6, transition: { duration: duration.instant } }}
                       transition={reduced ? { duration: 0 } : GLIDE}
                     >
                       <X size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -1158,10 +1159,14 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                 open
                   ? {
                       y: GROW,
-                      opacity: { duration: 0.2, ease: enterEase, delay: reduced ? 0 : 0.04 },
-                      filter: { duration: 0.22, ease: enterEase, delay: 0.04 },
+                      opacity: {
+                        duration: duration.fast,
+                        ease: enterEase,
+                        delay: reduced ? 0 : 0.04,
+                      },
+                      filter: { duration: duration.standard, ease: enterEase, delay: 0.04 },
                     }
-                  : { duration: 0.1, ease: standardEase }
+                  : { duration: duration.instant, ease: standardEase }
               }
             >
               <div
@@ -1175,7 +1180,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                   aria-label="Countries"
                 >
                   <motion.span
-                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[16px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                    className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                     style={{ y: hy, height: hh, opacity: ho }}
                     aria-hidden="true"
                   />
@@ -1189,7 +1194,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                           id={optionId(row.key)}
                           role="option"
                           aria-selected={selected}
-                          className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[16px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
+                          className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
                           data-active={row.key === activeKey || undefined}
                           ref={(node) => {
                             if (node) rowRefs.current.set(row.key, node)
@@ -1296,8 +1301,12 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                     : { opacity: 0, scale: 0.6, filter: `blur(${blur.subtle}px)` }
                 }
                 animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, scale: reduced ? 1 : 0.8, transition: { duration: 0.1 } }}
-                transition={reduced ? { duration: 0.12 } : motionTokens.spring.snappy}
+                exit={{
+                  opacity: 0,
+                  scale: reduced ? 1 : 0.8,
+                  transition: { duration: duration.instant },
+                }}
+                transition={reduced ? { duration: duration.instant } : motionTokens.spring.snappy}
               >
                 <Check size={16} strokeWidth={2} />
               </motion.span>

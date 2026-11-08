@@ -55,8 +55,9 @@ const DEFAULT_LABELS: ApprovalLabels = {
   sentMessage: 'Answers sent',
 }
 
+// tokens-allow: the odometer roll is the counter's own timing
 const ROLL_MS = 400
-const SLIDE = '360ms cubic-bezier(0.22, 1, 0.36, 1)'
+const SLIDE = 'var(--duration-standard) var(--ease-standard)'
 
 /* odometer digits — each character that changes rolls up (or down) */
 function RollingDigits({ value }: { value: string }) {
@@ -126,6 +127,7 @@ function RollingDigits({ value }: { value: string }) {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
+                // tokens-allow: the odometer roll is the counter's own timing
                 transition: 'transform 350ms cubic-bezier(0.4, 0, 0.2, 1)',
                 transform: `translateY(${shifted ? restY : startY})`,
               }}
@@ -274,13 +276,9 @@ export default function ApprovalCard({
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="rounded-button bg-surface px-3 py-2 text-[12.5px] font-medium text-ink shadow-btn transition-colors duration-150 hover:bg-hover"
-      >
+      <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(true)}>
         Open approval
-      </button>
+      </Button>
     )
   }
 
@@ -288,10 +286,10 @@ export default function ApprovalCard({
     return (
       <div
         className="flex w-full max-w-80 items-center gap-3"
-        style={{ animation: 'pop-in 260ms cubic-bezier(0.23,1,0.32,1) both' }}
+        style={{ animation: 'pop-in var(--duration-standard) var(--ease-out-strong) both' }}
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-tint py-1 pr-2.5 pl-1 text-[12.5px] font-medium text-green">
-          <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-white">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-tint py-1 pr-2.5 pl-1 text-label-sm font-medium text-green">
+          <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-on-status">
             <svg
               width="11"
               height="11"
@@ -311,7 +309,7 @@ export default function ApprovalCard({
           <button
             type="button"
             onClick={reset}
-            className="text-[12px] font-medium text-ink-3 transition-colors duration-150 hover:text-ink"
+            className="text-xs/normal font-medium text-ink-3 transition-colors duration-fast hover:text-ink"
           >
             Start over
           </button>
@@ -324,16 +322,18 @@ export default function ApprovalCard({
     <div className="w-full max-w-80">
       <div
         className="relative overflow-hidden rounded-card bg-surface shadow-card"
-        style={{ animation: 'fade-up 380ms cubic-bezier(0.23,1,0.32,1) both' }}
+        style={{ animation: 'fade-up var(--duration-considered) var(--ease-out-strong) both' }}
       >
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="xs"
           aria-label="Dismiss"
           onClick={() => setOpen(false)}
-          className="absolute top-2.5 right-2.5 z-10 inline-flex size-7 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+          className="absolute top-2.5 right-2.5 z-10 text-ink-3"
         >
           <Ico size={14} sw={2.2} path={<path d="M18 6L6 18M6 6l12 12" />} />
-        </button>
+        </Button>
         <div className="p-3">
           {/* the question itself is the heading */}
           <div
@@ -371,7 +371,9 @@ export default function ApprovalCard({
                     aria-hidden={active ? undefined : true}
                     style={questionStyle}
                   >
-                    <div className="pr-7 text-[14px] font-medium text-ink">{question.q}</div>
+                    <div className="pr-7 text-sm leading-normal font-medium text-ink">
+                      {question.q}
+                    </div>
                     <GlideMenu
                       className="mt-2.5 flex flex-col gap-1"
                       highlightClassName="inset-x-0 rounded-control bg-hover"
@@ -388,14 +390,14 @@ export default function ApprovalCard({
                             onClick={() => {
                               if (active) toggle(i)
                             }}
-                            className="relative z-10 flex items-center gap-1.5 rounded-control py-1 pr-2 pl-1 text-left transition-colors duration-100"
+                            className="relative z-10 flex items-center gap-1.5 rounded-control py-1 pr-2 pl-1 text-left transition-colors duration-instant"
                           >
                             <span
-                              className={`flex size-4 shrink-0 items-center justify-center transition-colors duration-200 ${question.type === 'radio' ? 'rounded-full' : 'rounded-[5px]'} ${on ? 'bg-ink text-canvas' : 'text-transparent shadow-[inset_0_0_0_1.5px_var(--line-strong)]'}`}
+                              className={`flex size-4 shrink-0 items-center justify-center transition-colors duration-fast ${question.type === 'radio' ? 'rounded-full' : 'rounded-chip'} ${on ? 'bg-ink text-canvas' : 'text-transparent shadow-[inset_0_0_0_1.5px_var(--line-strong)]'}`}
                             >
                               {question.type === 'radio' ? (
                                 <span
-                                  className="size-1.5 rounded-full bg-canvas transition-transform duration-200"
+                                  className="size-1.5 rounded-full bg-canvas transition-transform duration-fast"
                                   style={{ transform: on ? 'scale(1)' : 'scale(0)' }}
                                 />
                               ) : (
@@ -414,7 +416,7 @@ export default function ApprovalCard({
                               )}
                             </span>
                             <span
-                              className={`text-[13px] leading-none transition-colors duration-200 ${on ? 'text-ink' : 'text-ink-2'}`}
+                              className={`text-label leading-none transition-colors duration-fast ${on ? 'text-ink' : 'text-ink-2'}`}
                             >
                               {option}
                             </span>
@@ -423,7 +425,7 @@ export default function ApprovalCard({
                       })}
                       <label
                         data-menu-row
-                        className="relative z-10 flex items-center gap-1.5 rounded-control py-1 pr-2 pl-1 transition-colors duration-100"
+                        className="relative z-10 flex items-center gap-1.5 rounded-control py-1 pr-2 pl-1 transition-colors duration-instant"
                       >
                         <input
                           value={custom[qIdx] ?? ''}
@@ -442,7 +444,7 @@ export default function ApprovalCard({
                           }}
                           placeholder={t.customPlaceholder}
                           aria-label="Custom answer"
-                          className="min-w-0 flex-1 bg-transparent pl-1.5 text-[13px] text-ink outline-none placeholder:text-ink-3"
+                          className="min-w-0 flex-1 bg-transparent pl-1.5 text-label text-ink outline-none placeholder:text-ink-3"
                         />
                       </label>
                     </GlideMenu>
@@ -461,14 +463,11 @@ export default function ApprovalCard({
               aria-label="Previous question"
               disabled={qi <= 0}
               onClick={() => goTo(qi - 1)}
-              className="flex size-[18px] items-center justify-center rounded-button transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30"
+              className="flex size-[18px] items-center justify-center rounded-button transition-colors duration-instant enabled:hover:text-ink disabled:opacity-30"
             >
               <Ico size={14} path={<path d="M18 15l-6-6-6 6" />} />
             </button>
-            <span
-              className="inline-flex items-center text-[12px] font-medium text-ink-3 tabular-nums"
-              style={{ letterSpacing: '-0.1px', lineHeight: 1 }}
-            >
+            <span className="inline-flex items-center text-xs leading-none font-medium tracking-body text-ink-3 tabular-nums">
               <RollingDigits value={`${qi + 1} / ${questions.length}`} />
             </span>
             <button
@@ -476,7 +475,7 @@ export default function ApprovalCard({
               aria-label="Next question"
               disabled={last}
               onClick={() => goTo(qi + 1)}
-              className="flex size-[18px] items-center justify-center rounded-button transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30"
+              className="flex size-[18px] items-center justify-center rounded-button transition-colors duration-instant enabled:hover:text-ink disabled:opacity-30"
             >
               <Ico size={14} path={<path d="M6 9l6 6 6-6" />} />
             </button>

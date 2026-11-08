@@ -150,12 +150,7 @@ export function SpotlightTour({
                 ) : null}
               </mask>
             </defs>
-            <rect
-              width="100%"
-              height="100%"
-              mask="url(#iris-tour-mask)"
-              className="fill-[oklch(0%_0_0/.45)]"
-            />
+            <rect width="100%" height="100%" mask="url(#iris-tour-mask)" className="fill-scrim" />
             {box ? (
               <motion.rect
                 initial={false}
@@ -196,11 +191,15 @@ export function SpotlightTour({
                     {step.title}
                   </DialogPrimitive.Title>
                 </div>
-                <DialogPrimitive.Close
-                  aria-label="Skip the tour"
-                  className="grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
-                >
-                  <X size={15} strokeWidth={1.8} aria-hidden="true" />
+                <DialogPrimitive.Close asChild>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    aria-label="Skip the tour"
+                    className="flex-none"
+                  >
+                    <X size={15} strokeWidth={1.8} aria-hidden="true" />
+                  </Button>
                 </DialogPrimitive.Close>
               </div>
               <div className="text-sm leading-body text-ink-2">{step.body}</div>

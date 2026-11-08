@@ -6,8 +6,7 @@ import { ProvidedImage } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 /* a 1px ring that keeps a favicon's edge visible on either theme */
-const avatarRing =
-  'shadow-[0_0_0_1px_oklch(0.21_0.034_263.436/0.1)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.08)]'
+const avatarRing = 'shadow-hairline'
 
 /* ─────────────────────────────────────────────────────────
  * STREAMING TEXT
@@ -70,14 +69,14 @@ function SourceChip({ source }: { source?: StreamingSource }) {
       href={source.href}
       target="_blank"
       rel="noreferrer"
-      className="mr-1 ml-0 inline-flex h-4.5 -translate-y-px animate-streaming-text-cite-in items-center gap-1 rounded-button bg-inset pr-[5px] pl-[5px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline transition-colors duration-150 hover:bg-hover hover:text-ink"
+      className="mr-1 ml-0 inline-flex h-4.5 -translate-y-px animate-streaming-text-cite-in items-center gap-1 rounded-button bg-inset pr-[5px] pl-[5px] align-middle font-code text-micro text-ink-2 shadow-hairline transition-colors duration-fast hover:bg-hover hover:text-ink"
     >
       <ProvidedImage
         src={sourceImage(source)}
         alt=""
         width={12}
         height={12}
-        className={cn('size-3 rounded-[3px]', avatarRing)}
+        className={cn('size-3 rounded-mark', avatarRing)}
       />
       <span>{source.domain}</span>
     </a>
@@ -159,7 +158,7 @@ export default function StreamingText({
 
   return (
     <div className={fill ? 'w-full' : 'min-h-62 w-full max-w-95'}>
-      <p className="text-[13px] leading-relaxed text-ink">
+      <p className="text-label leading-relaxed text-ink">
         {content.slice(0, count).map((token, i) =>
           token.cite ? (
             <SourceChip key={i} source={sources[0]} />
@@ -176,7 +175,7 @@ export default function StreamingText({
 
       {/* action icons row */}
       <div
-        className="mt-2 flex items-center gap-0.5 transition-opacity duration-400"
+        className="mt-2 flex items-center gap-0.5 transition-opacity duration-considered"
         style={{ opacity: done ? 1 : 0, pointerEvents: done ? 'auto' : 'none' }}
       >
         {ACTION_ICONS.map((icon, i) => (
@@ -184,7 +183,7 @@ export default function StreamingText({
             key={i}
             type="button"
             aria-label="Action"
-            className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover-2 hover:text-ink-2"
+            className="flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-instant hover:bg-hover-2 hover:text-ink-2"
           >
             <svg
               width="15"
@@ -204,7 +203,7 @@ export default function StreamingText({
           type="button"
           aria-expanded={sourcesOpen}
           onClick={() => setSourcesOpen((current) => !current)}
-          className="ml-1.5 flex items-center gap-1.5 rounded-button px-1 py-0.5 text-left transition-colors duration-150 hover:bg-hover"
+          className="ml-1.5 flex items-center gap-1.5 rounded-button px-1 py-0.5 text-left transition-colors duration-fast hover:bg-hover"
         >
           <span className="flex -space-x-1">
             {sources.map((source) => (
@@ -218,39 +217,38 @@ export default function StreamingText({
               />
             ))}
           </span>
-          <span className="text-[12px] text-ink-2">{l.sources}</span>
+          <span className="text-xs/[inherit] text-ink-2">{l.sources}</span>
         </button>
       </div>
 
       <div
-        className="grid transition-[grid-template-rows,opacity] duration-300"
+        className="grid transition-[grid-template-rows,opacity] duration-standard ease-standard"
         style={{
           gridTemplateRows: done && sourcesOpen ? '1fr' : '0fr',
           opacity: done && sourcesOpen ? 1 : 0,
-          transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
         }}
       >
         <div className="overflow-hidden">
-          <div className="mt-1.5 flex flex-col rounded-[10px] bg-inset p-1 shadow-hairline">
+          <div className="mt-1.5 flex flex-col rounded-control bg-inset p-1 shadow-hairline">
             {sources.map((source) => (
               <a
                 key={`${source.domain}/${source.name}`}
                 href={source.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group/source flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+                className="group/source flex items-center gap-2 rounded-chip px-1.5 py-1 text-xs/[inherit] text-ink-2 transition-colors duration-fast hover:bg-hover hover:text-ink"
               >
                 <ProvidedImage
                   src={sourceImage(source)}
                   alt=""
                   width={16}
                   height={16}
-                  className={cn('size-4 rounded-[4px]', avatarRing)}
+                  className={cn('size-4 rounded-chip', avatarRing)}
                 />
-                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-280 after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">
+                <span className="relative inline-block after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-standard after:ease-link after:content-[''] group-hover/source:after:scale-x-100 group-focus-visible/source:after:scale-x-100">
                   {source.name}
                 </span>
-                <span className="ml-auto font-mono text-[10.5px] text-ink-3">{source.domain}</span>
+                <span className="ml-auto font-code text-micro text-ink-3">{source.domain}</span>
               </a>
             ))}
           </div>
@@ -259,10 +257,10 @@ export default function StreamingText({
 
       {/* follow-ups */}
       <div
-        className="mt-2.5 transition-opacity duration-400"
+        className="mt-2.5 transition-opacity duration-considered"
         style={{ opacity: done ? 1 : 0, pointerEvents: done ? 'auto' : 'none' }}
       >
-        <p className="text-[12px] font-medium text-ink-2">{l.followUps}</p>
+        <p className="text-xs/[inherit] font-medium text-ink-2">{l.followUps}</p>
         <div className="mt-0.5 flex flex-col">
           {followUps.map((text, i) => (
             <button
@@ -270,7 +268,7 @@ export default function StreamingText({
               key={text}
               onClick={() => onFollowUp?.(text, i)}
               className={cn(
-                '-mx-1.5 flex items-center gap-2 rounded-[7px] border-b border-line px-1.5 py-1.5 text-left text-[12.5px] text-ink transition-colors duration-100 hover:bg-hover-2',
+                '-mx-1.5 flex items-center gap-2 rounded-chip border-b border-line px-1.5 py-1.5 text-left text-label-sm text-ink transition-colors duration-instant hover:bg-hover-2',
                 done ? 'animate-streaming-text-follow-up-in' : 'opacity-0',
               )}
               style={done ? { animationDelay: `${i * 90}ms` } : undefined}

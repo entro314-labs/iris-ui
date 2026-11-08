@@ -674,7 +674,7 @@ export function Streamgraph({
               >
                 <span
                   className={cn(
-                    'size-[10px] flex-none rounded-[3px] bg-(--series) [transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                    'size-[10px] flex-none rounded-mark bg-(--series) [transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
                     off && 'transform-[scale(.6)] opacity-35',
                   )}
                   aria-hidden="true"
@@ -788,7 +788,7 @@ export function Streamgraph({
           <motion.div
             ref={tip}
             className={cn(
-              'pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(256px,100%)] min-w-[156px] gap-1 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+              'pointer-events-none absolute top-0 left-0 z-1 grid max-w-[min(256px,100%)] min-w-[156px] gap-1 rounded-card border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
               index !== null ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
             )}
             style={{ x: tipLeft, y: tipTop }}
@@ -812,7 +812,7 @@ export function Streamgraph({
                   data-dim={(activeKey !== null && activeKey !== line!.key) || undefined}
                   style={{ '--series': colorOf(line!, series.indexOf(line!)) } as CSSProperties}
                 >
-                  <span className="h-[2.5px] w-[10px] flex-none rounded-[2px] bg-(--series)" />
+                  <span className="h-[2.5px] w-[10px] flex-none rounded-mark bg-(--series)" />
                   <span
                     className={cn(
                       'min-w-0 flex-1 truncate',

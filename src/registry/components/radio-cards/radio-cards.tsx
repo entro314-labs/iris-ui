@@ -231,7 +231,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
     >
       {/* The one moving part: a ring that springs from card to card. It sits over the card border so the card itself never changes size. */}
       <motion.span
-        className="pointer-events-none absolute top-0 left-0 z-1 rounded-[20px] border-[1.5px] border-control-on"
+        className="pointer-events-none absolute top-0 left-0 z-1 rounded-window border-[1.5px] border-control-on"
         style={{ x, y, width: w, height: h, opacity: o }}
         aria-hidden="true"
       />
@@ -249,7 +249,7 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
             role="radio"
             data-card={index}
             className={cn(
-              'relative grid min-w-0 cursor-pointer items-start gap-x-3 gap-y-1 rounded-[20px] border border-line bg-surface px-4 py-[14px] transition-[background-color,border-color] duration-fast ease-standard select-none [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+              'relative grid min-w-0 cursor-pointer items-start gap-x-3 gap-y-1 rounded-window border border-line bg-surface px-4 py-[14px] transition-[background-color,border-color] duration-fast ease-standard select-none [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
               // The body row takes any spare height, so prices sit on one baseline across a row even when a description wraps.
               grid
                 ? "grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] [grid-template-areas:'body_indicator'_'meta_meta']"

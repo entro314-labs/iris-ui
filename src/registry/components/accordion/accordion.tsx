@@ -44,7 +44,7 @@ const sizes = {
   lg: {
     trigger:
       'min-h-[76px] gap-8 py-5 text-lg leading-body tracking-body max-[520px]:min-h-[68px] max-[520px]:text-base',
-    panel: 'text-base leading-[1.65] max-[520px]:text-sm',
+    panel: 'text-base leading-relaxed max-[520px]:text-sm',
     inner: 'max-w-[62ch] pr-12 pb-6 max-[520px]:pr-6',
   },
 } as const

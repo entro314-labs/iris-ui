@@ -8,6 +8,7 @@ import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export type SortDirection = 'asc' | 'desc'
 export interface SortState {
@@ -342,7 +343,7 @@ function SelectBox({
       {/* The native checkbox is hidden, so its keyboard focus outline is drawn on the visible box. */}
       <span
         className={cn(
-          'pointer-events-none relative block size-[18px] flex-none rounded-[5px] border bg-surface text-control-glyph [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] peer-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] peer-focus-visible:outline-offset-2 peer-active:transform-[scale(.95)] peer-active:[transition:border-color_var(--duration-fast)_var(--ease-standard),transform_110ms_var(--ease-standard)] motion-reduce:transition-none! motion-reduce:peer-active:transform-none',
+          'pointer-events-none relative block size-[18px] flex-none rounded-chip border bg-surface text-control-glyph [transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] peer-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline,color-mix(in_oklab,var(--accent-ink)_72%,transparent))] peer-focus-visible:outline-offset-2 peer-active:transform-[scale(.95)] peer-active:[transition:border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none! motion-reduce:peer-active:transform-none',
           on ? 'border-control-on' : 'border-line-strong group-hover/select:border-ink-3',
         )}
         data-on={on || undefined}
@@ -976,12 +977,9 @@ export function SortableDataTable<T extends Record<string, unknown>>({
           </span>
           <AnimatePresence initial={false}>
             {selectedCount ? (
-              <motion.button
+              <motion.span
                 key="clear"
-                type="button"
-                className="h-[30px] flex-none cursor-pointer rounded-button border-0 bg-transparent px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover motion-reduce:transition-none!"
-                data-clear=""
-                onClick={clearSelection}
+                className="flex flex-none"
                 initial={
                   reduced
                     ? { opacity: 0 }
@@ -999,14 +997,17 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                       }
                 }
                 transition={reduced ? instant : enter}
-                whileTap={
-                  reduced
-                    ? undefined
-                    : { scale: 0.97, transition: { duration: motionTokens.duration.instant } }
-                }
               >
-                Clear selection
-              </motion.button>
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="sm"
+                  data-clear=""
+                  onClick={clearSelection}
+                >
+                  Clear selection
+                </Button>
+              </motion.span>
             ) : null}
           </AnimatePresence>
         </div>

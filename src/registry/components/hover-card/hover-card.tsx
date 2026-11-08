@@ -142,12 +142,21 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface(
     const unsubscribe = progress.on('change', apply)
     apply(progress.get())
     const controls = isPresent
-      ? animate(progress, 1, still ? { duration: 0.14, ease: enter } : motionTokens.spring.smooth)
-      : animate(progress, 0, { duration: 0.12, ease: standard })
+      ? animate(
+          progress,
+          1,
+          still
+            ? { duration: motionTokens.duration.instant, ease: enter }
+            : motionTokens.spring.smooth,
+        )
+      : animate(progress, 0, { duration: motionTokens.duration.instant, ease: standard })
     // The fade leads the grow on the way in and runs alongside it on the way out; it starts from the current opacity either way.
     const fade = isPresent
-      ? animate(opacity, 1, { duration: reduced ? 0.15 : still ? 0.09 : 0.16, ease: enter })
-      : animate(opacity, 0, { duration: reduced ? 0.1 : 0.12, ease: standard })
+      ? animate(opacity, 1, {
+          duration: still && !reduced ? motionTokens.duration.instant : motionTokens.duration.fast,
+          ease: enter,
+        })
+      : animate(opacity, 0, { duration: motionTokens.duration.instant, ease: standard })
     if (!isPresent)
       void fade.then(() => {
         if (!cancelled) safeToRemove?.()

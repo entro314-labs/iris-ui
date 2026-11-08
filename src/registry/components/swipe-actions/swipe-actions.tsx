@@ -133,7 +133,7 @@ const itemClass =
   'group/item relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-ink outline-none transition-[background-color] duration-instant ease-standard data-highlighted:bg-hover data-[tone=danger]:text-red data-[tone=danger]:data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))] group-data-[state=open]/menu:animate-swipe-actions-menu-item-in motion-reduce:transition-none motion-reduce:group-data-[state=open]/menu:animate-none'
 /* Each action spans the full row from the edge it hides behind and slides in by transform. Outer actions stack above inner ones. */
 const layerClass =
-  'group/layer absolute top-0 bottom-0 w-full cursor-pointer border-0 bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] p-0 text-ink [-webkit-tap-highlight-color:transparent] focus:outline-none data-[side=leading]:right-full data-[side=trailing]:left-full data-[tone=accent]:bg-accent data-[tone=accent]:text-on-accent data-[tone=danger]:bg-red data-[tone=danger]:text-page'
+  'group/layer absolute top-0 bottom-0 w-full cursor-pointer border-0 bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] p-0 text-ink [-webkit-tap-highlight-color:transparent] focus:outline-none data-[side=leading]:right-full data-[side=trailing]:left-full data-[tone=accent]:bg-accent data-[tone=accent]:text-on-accent data-[tone=danger]:bg-red data-[tone=danger]:text-on-status'
 
 export function SwipeActions({ label, children, className }: SwipeActionsProps) {
   const [openId, setOpenId] = useState<string | null>(null)
@@ -479,7 +479,7 @@ export function SwipeActionsRow({
     ...trailing.map((action, index) => ({ action, side: 'trailing' as const, index })),
   ]
   const collapse = reduced
-    ? { opacity: 0, transition: { duration: 0.15 } }
+    ? { opacity: 0, transition: { duration: motionTokens.duration.fast } }
     : {
         height: 0,
         opacity: 0,
@@ -499,7 +499,7 @@ export function SwipeActionsRow({
       exit={collapse}
       transition={
         reduced
-          ? { duration: 0.15 }
+          ? { duration: motionTokens.duration.fast }
           : {
               height: motionTokens.spring.smooth,
               opacity: {

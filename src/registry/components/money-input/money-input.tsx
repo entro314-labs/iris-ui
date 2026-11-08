@@ -95,12 +95,12 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GLIDE = physical(0.28, 0)
+const GLIDE = physical(spring.snappy.visualDuration, 0)
 /**
  * A sideways kick when a limit refuses the change: the amount strains toward the press and springs
  * home.
  */
-const KICK = physical(0.42, 0)
+const KICK = physical(spring.morph.visualDuration, 0)
 const MAX_INTEGER_DIGITS = 12
 
 const subscribe = () => () => {}
@@ -898,7 +898,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
         >
           <motion.div
             ref={groupRef}
-            className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/[1.2] font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/[1.2]"
+            className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/tight font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/tight"
             style={{ scale, x: bumpX }}
           >
             {info.position === 'prefix' && <SymbolSlot symbol={info.symbol} reduced={reduced} />}
@@ -1020,7 +1020,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                     onKeyDown={onMenuKeyDown}
                   >
                     <motion.span
-                      className="pointer-events-none absolute top-0 right-0 left-0 rounded-[14px] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
+                      className="pointer-events-none absolute top-0 right-0 left-0 rounded-[calc(var(--radius-panel)-6px)] bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]"
                       style={{ y: hy, height: hh, opacity: ho }}
                       aria-hidden="true"
                     />
@@ -1031,7 +1031,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                         id={`${uid}-cur-${option.code}`}
                         role="option"
                         aria-selected={option.code === code}
-                        className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[14px] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
+                        className="relative box-border flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2.5 text-sm/[inherit] text-ink-2 transition-[color] duration-fast ease-standard select-none aria-selected:text-ink data-active:text-ink"
                         data-active={option.code === activeCode || undefined}
                         ref={(node) => {
                           if (node) optionRefs.current.set(option.code, node)
@@ -1085,7 +1085,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
                   <button
                     key={amount}
                     type="button"
-                    className="h-[30px] cursor-pointer touch-manipulation rounded-button border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:transform-[scale(.96)] active:enabled:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:transform-none"
+                    className="h-[30px] cursor-pointer touch-manipulation rounded-button border border-line bg-surface px-3 text-xs/[inherit] font-medium text-ink-2 tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:enabled:bg-hover hover:enabled:text-ink active:enabled:transform-[scale(.96)] active:enabled:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 motion-reduce:duration-0 motion-reduce:active:enabled:transform-none"
                     disabled={disabled}
                     aria-disabled={atMax || undefined}
                     aria-controls={inputId}

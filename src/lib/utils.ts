@@ -7,10 +7,10 @@ import { extendTailwindMerge } from 'tailwind-merge'
  * Tailwind-merge taught Iris UI's theme names (src/styles/theme.css), so `cn("rounded-control",
  * "rounded-full")` keeps the last radius and `cn("text-sm", "text-ink")` keeps both.
  */
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<'font-size-only'>({
   extend: {
     theme: {
-      radius: ['chip', 'control', 'button', 'card', 'panel', 'window', 'surface'],
+      radius: ['mark', 'chip', 'control', 'button', 'card', 'panel', 'window', 'surface'],
       shadow: [
         'hairline',
         'btn',
@@ -29,6 +29,12 @@ const twMerge = extendTailwindMerge({
     },
     classGroups: {
       duration: [{ duration: ['instant', 'fast', 'standard', 'considered', 'spring'] }],
+      // The interface sizes set font-size only, so unlike text-sm they leave an earlier leading-* in place.
+      'font-size-only': [{ text: ['micro', 'caption', 'label-sm', 'label', 'heading', 'title'] }],
+    },
+    conflictingClassGroups: {
+      'font-size-only': ['font-size'],
+      'font-size': ['font-size-only'],
     },
   },
 })

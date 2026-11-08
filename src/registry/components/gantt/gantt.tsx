@@ -412,7 +412,7 @@ export function Gantt({
               <div
                 key={`c-${cell.day}`}
                 className={cn(
-                  'absolute bottom-0 flex h-[26px] items-center border-l border-line-soft text-[11px] whitespace-nowrap text-ink-2 tabular-nums',
+                  'absolute bottom-0 flex h-[26px] items-center border-l border-line-soft text-caption whitespace-nowrap text-ink-2 tabular-nums',
                   scale === 'day' ? 'justify-center' : 'px-1.5',
                   cell.weekend && 'text-ink-3',
                   cell.day === today && 'font-semibold text-accent-ink',
@@ -472,7 +472,7 @@ export function Gantt({
               className="pointer-events-none absolute bottom-0 z-1 border-l border-dashed border-ink-3"
               style={{ left: x(toDay(marker.date)), top: HEAD }}
             >
-              <span className="absolute top-1.5 left-1.5 rounded-chip bg-surface px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-ink-2 shadow-hairline">
+              <span className="absolute top-1.5 left-1.5 rounded-chip bg-surface px-1.5 py-0.5 text-caption font-medium whitespace-nowrap text-ink-2 shadow-hairline">
                 {marker.label}
               </span>
             </div>
@@ -550,7 +550,7 @@ export function Gantt({
                     </>
                   ) : null}
                   {active && drag?.moved ? (
-                    <span className="pointer-events-none absolute -top-7 left-0 rounded-chip bg-tooltip-bg px-1.5 py-0.5 text-[11px] whitespace-nowrap text-tooltip-fg tabular-nums">
+                    <span className="pointer-events-none absolute -top-7 left-0 rounded-chip border border-tooltip-border bg-tooltip-bg px-1.5 py-0.5 text-caption whitespace-nowrap text-tooltip-fg tabular-nums shadow-floating">
                       {range.format(fromDay(span.start))} – {range.format(fromDay(span.end))}
                     </span>
                   ) : null}

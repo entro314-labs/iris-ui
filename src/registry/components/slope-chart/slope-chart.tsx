@@ -406,13 +406,13 @@ export function SlopeChart({
           <>
             <div className="relative h-7" aria-hidden="true">
               <span
-                className="absolute top-0 text-sm leading-[20px] whitespace-nowrap text-ink-3"
+                className="absolute top-0 text-sm leading-5 whitespace-nowrap text-ink-3"
                 style={{ left: x0, translate: '-50% 0' }}
               >
                 {startLabel}
               </span>
               <span
-                className="absolute top-0 text-sm leading-[20px] whitespace-nowrap text-ink-3"
+                className="absolute top-0 text-sm leading-5 whitespace-nowrap text-ink-3"
                 style={{ left: x1, translate: '-50% 0' }}
               >
                 {endLabel}
@@ -537,8 +537,8 @@ export function SlopeChart({
                       className={cn(
                         'pointer-events-none absolute top-0 mt-[-10px] flex h-5 max-w-full items-center justify-end whitespace-nowrap',
                         narrow
-                          ? 'gap-[6px] text-(length:--text-xs) leading-[20px]'
-                          : 'gap-2 text-(length:--text-sm) leading-[20px]',
+                          ? 'gap-[6px] text-(length:--text-xs) leading-5'
+                          : 'gap-2 text-(length:--text-sm) leading-5',
                       )}
                       style={{ right: width - x0 + 10, maxWidth: x0 - 10 }}
                       initial={reduced ? false : { y: row.l0, opacity: 0 }}
@@ -561,8 +561,8 @@ export function SlopeChart({
                       className={cn(
                         'pointer-events-none absolute top-0 mt-[-10px] flex h-5 items-center whitespace-nowrap',
                         narrow
-                          ? 'gap-[6px] text-(length:--text-xs) leading-[20px]'
-                          : 'gap-2 text-(length:--text-sm) leading-[20px]',
+                          ? 'gap-[6px] text-(length:--text-xs) leading-5'
+                          : 'gap-2 text-(length:--text-sm) leading-5',
                       )}
                       style={{ left: x1 + 10 }}
                       initial={reduced ? false : { y: row.l1, opacity: 0 }}
@@ -583,7 +583,7 @@ export function SlopeChart({
         <motion.div
           ref={tip}
           className={cn(
-            'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[168px] gap-[3px] rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+            'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[168px] gap-[3px] rounded-card border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
             active ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
@@ -592,13 +592,13 @@ export function SlopeChart({
           <p className="m-0 mb-0.5 text-sm leading-body font-medium whitespace-nowrap text-ink">
             {tipRow?.item.label ?? ''}
           </p>
-          <p className="m-0 flex items-center justify-between gap-3 text-sm leading-[1.3]">
+          <p className="m-0 flex items-center justify-between gap-3 text-sm leading-snug">
             <span className="text-ink-2">{startLabel}</span>
             <span className="font-medium text-ink tabular-nums">
               {tipRow ? format(tipRow.item.start) : ''}
             </span>
           </p>
-          <p className="m-0 flex items-center justify-between gap-3 text-sm leading-[1.3]">
+          <p className="m-0 flex items-center justify-between gap-3 text-sm leading-snug">
             <span className="text-ink-2">{endLabel}</span>
             <span className="font-medium text-ink tabular-nums">
               {tipRow ? format(tipRow.item.end) : ''}

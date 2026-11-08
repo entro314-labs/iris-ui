@@ -3,6 +3,8 @@
 import { createShader, playSweep, accentChain, ACCENTS } from 'glimm'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import { Button } from '@/registry/components/button/button'
+
 /* The built-in "prism" palette is only cyan→indigo→magenta, so a sweep
  * reads as blue/purple. Build a true full-spectrum rainbow instead. */
 const RAINBOW = accentChain([
@@ -447,18 +449,18 @@ export default function PromptBar({
         {menu && (
           <div
             onMouseLeave={() => setEngaged(false)}
-            className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
+            className="absolute inset-x-0 bottom-full z-10 mb-2 origin-bottom animate-prompt-bar-menu-in rounded-panel bg-surface p-1 shadow-raised"
           >
             {/* single gliding highlight — appears once a row is hovered */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
+              className="pointer-events-none absolute inset-x-1 rounded-[calc(var(--radius-panel)-4px)] bg-hover"
               style={{
                 top: rowBox?.top ?? 0,
                 height: rowBox?.height ?? 0,
                 opacity: rowBox && engaged && rows.length > 0 ? 1 : 0,
                 transition:
-                  'top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease',
+                  'top var(--duration-standard) var(--ease-out-strong), height var(--duration-standard) var(--ease-out-strong), opacity var(--duration-fast) var(--ease-standard)',
               }}
             />
             {rows.map((row, i) => {
@@ -474,7 +476,7 @@ export default function PromptBar({
                     setActive(i)
                     setEngaged(true)
                   }}
-                  className="relative z-10 flex h-9 w-full items-center rounded-[6px]"
+                  className="relative z-10 flex h-9 w-full items-center rounded-[calc(var(--radius-panel)-4px)]"
                 >
                   <button
                     type="button"
@@ -487,10 +489,8 @@ export default function PromptBar({
                         <Icon size={15}>{GLYPHS[source.glyph]}</Icon>
                       </span>
                     )}
-                    <span className="shrink-0 text-[12.5px] font-medium text-ink">{row.name}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">
-                      {row.desc}
-                    </span>
+                    <span className="shrink-0 text-label-sm font-medium text-ink">{row.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-xs text-ink-3">{row.desc}</span>
                   </button>
                   {source?.connect && (
                     <button
@@ -498,7 +498,7 @@ export default function PromptBar({
                       tabIndex={-1}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setConnected((current) => !current)}
-                      className={`shrink-0 pr-2 text-[12px] font-medium transition-colors duration-100 ${
+                      className={`shrink-0 pr-2 text-xs font-medium transition-colors duration-instant ${
                         connected ? 'text-green' : 'text-accent-ink hover:underline'
                       }`}
                     >
@@ -509,11 +509,11 @@ export default function PromptBar({
               )
             })}
             {rows.length === 0 && (
-              <div className="flex h-9 items-center px-2 text-[12px] text-ink-3">
+              <div className="flex h-9 items-center px-2 text-xs text-ink-3">
                 No matches for “{query}”
               </div>
             )}
-            <div className="mt-1 border-t border-line px-2 pt-1.5 pb-1 text-[11px] text-ink-3">
+            <div className="mt-1 border-t border-line px-2 pt-1.5 pb-1 text-caption text-ink-3">
               {menu === 'at' ? 'Type to search sources & files' : 'Type to search commands'}
             </div>
           </div>
@@ -523,19 +523,19 @@ export default function PromptBar({
         {modelOpen && (
           <div
             onMouseLeave={() => setModelHovered(null)}
-            className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-[10px] bg-surface p-1 shadow-raised"
+            className="absolute z-10 w-44 origin-bottom-left animate-prompt-bar-menu-in rounded-panel bg-surface p-1 shadow-raised"
             style={{ left: modelMenuLeft, bottom: modelMenuBottom }}
           >
             {/* single gliding highlight — floats to the hovered / selected row */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover"
+              className="pointer-events-none absolute inset-x-1 rounded-[calc(var(--radius-panel)-4px)] bg-hover"
               style={{
                 top: modelBox?.top ?? 0,
                 height: modelBox?.height ?? 0,
                 opacity: modelBox && modelHovered !== null ? 1 : 0,
                 transition:
-                  'top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease',
+                  'top var(--duration-standard) var(--ease-out-strong), height var(--duration-standard) var(--ease-out-strong), opacity var(--duration-fast) var(--ease-standard)',
               }}
             />
             {MODELS.map((m, i) => (
@@ -551,12 +551,12 @@ export default function PromptBar({
                   selectModel(m)
                   inputRef.current?.focus()
                 }}
-                className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[6px] px-2 text-left"
+                className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[calc(var(--radius-panel)-4px)] px-2 text-left"
               >
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">
+                <span className="min-w-0 flex-1 truncate text-label-sm font-medium text-ink">
                   {m.name}
                 </span>
-                <span className="shrink-0 text-[11px] text-ink-3">{m.tag}</span>
+                <span className="shrink-0 text-caption text-ink-3">{m.tag}</span>
                 <span className={`shrink-0 text-ink ${m.key === model!.key ? '' : 'invisible'}`}>
                   <Icon size={13} strokeWidth={2.5}>
                     <path d="M20 6L9 17l-5-5" />
@@ -569,16 +569,16 @@ export default function PromptBar({
 
         {/* ── composer ───────────────────────────────────── */}
         <div
-          className={`relative isolate flex flex-col overflow-hidden border border-line bg-surface shadow-card transition-[border-color,border-radius] duration-150 focus-within:border-line-strong ${
+          className={`relative isolate flex flex-col overflow-hidden border border-line bg-surface shadow-card transition-[border-color,border-radius] duration-fast focus-within:border-line-strong ${
             tall ? 'gap-2.5 p-3.5' : 'gap-1.5 p-1.5'
           } ${
             pill
               ? attachments.length > 0 || wide
-                ? 'rounded-[24px]'
+                ? 'rounded-surface'
                 : 'rounded-full'
               : tall
-                ? 'rounded-[22px]'
-                : 'rounded-[14px]'
+                ? 'rounded-panel'
+                : 'rounded-card'
           }`}
         >
           {/* rainbow glimm sweep — plays across the interior on model change.
@@ -593,7 +593,7 @@ export default function PromptBar({
           <span
             ref={measureRef}
             aria-hidden="true"
-            className="pointer-events-none invisible absolute text-[13px] leading-[18px] whitespace-pre"
+            className="pointer-events-none invisible absolute text-label leading-4.5 whitespace-pre"
           >
             {draft}
           </span>
@@ -603,7 +603,7 @@ export default function PromptBar({
               {attachments.map((file, i) => (
                 <span
                   key={`${file}-${i}`}
-                  className={`flex h-6.5 animate-prompt-bar-chip-in items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-[11.5px] text-ink-2 shadow-hairline ${
+                  className={`flex h-6.5 animate-prompt-bar-chip-in items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-caption text-ink-2 shadow-hairline ${
                     pill ? 'rounded-full' : 'rounded-chip'
                   }`}
                 >
@@ -618,7 +618,7 @@ export default function PromptBar({
                     type="button"
                     aria-label={`Remove ${file}`}
                     onClick={() => setAttachments((current) => current.filter((_, j) => j !== i))}
-                    className="-my-1 flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink"
+                    className="-my-1 flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-instant hover:bg-line/70 hover:text-ink"
                   >
                     <Icon size={10} strokeWidth={2.5}>
                       <path d="M18 6L6 18M6 6l12 12" />
@@ -646,7 +646,7 @@ export default function PromptBar({
                 setPlusOpen((current) => !current)
                 inputRef.current?.focus()
               }}
-              className={`flex size-7 shrink-0 items-center justify-center justify-self-start rounded-button text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] ${plusOpen ? 'bg-hover text-ink' : ''} ${wide ? 'col-start-1 row-start-2' : 'col-start-1 row-start-1'}`}
+              className={`flex size-7 shrink-0 items-center justify-center justify-self-start rounded-button text-ink-3 transition-[background-color,color,transform] duration-fast hover:bg-hover hover:text-ink active:scale-[0.94] ${plusOpen ? 'bg-hover text-ink' : ''} ${wide ? 'col-start-1 row-start-2' : 'col-start-1 row-start-1'}`}
             >
               <Icon size={16} strokeWidth={2}>
                 <path d="M12 5v14M5 12h14" />
@@ -691,7 +691,7 @@ export default function PromptBar({
               }}
               placeholder={listening ? 'Listening…' : (placeholder ?? 'Write a message…')}
               aria-label="Prompt"
-              className={`${tall ? 'min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'min-h-7 px-1 py-[5px] text-[13px] leading-[18px]'} w-full min-w-0 resize-none bg-transparent wrap-anywhere text-ink outline-none placeholder:text-ink-3 ${
+              className={`${tall ? 'min-h-[68px] px-2 py-2 text-sm leading-5' : 'min-h-7 px-1 py-[5px] text-label leading-4.5'} w-full min-w-0 resize-none bg-transparent wrap-anywhere text-ink outline-none placeholder:text-ink-3 ${
                 wide ? 'col-span-full col-start-1 row-start-1' : 'col-start-2 row-start-1'
               }`}
             />
@@ -706,7 +706,7 @@ export default function PromptBar({
                 setPlusOpen(false)
                 setModelOpen((current) => !current)
               }}
-              className={`flex h-7 shrink-0 items-center gap-1 rounded-button px-1.5 text-[12px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${wide ? 'col-start-2 row-start-2 justify-self-start' : 'col-start-3 row-start-1'}`}
+              className={`flex h-7 shrink-0 items-center gap-1 rounded-button px-1.5 text-xs font-medium text-ink-2 transition-colors duration-fast hover:bg-hover hover:text-ink ${wide ? 'col-start-2 row-start-2 justify-self-start' : 'col-start-3 row-start-1'}`}
             >
               {model!.name}
               <span className="text-ink-3">
@@ -722,7 +722,7 @@ export default function PromptBar({
               aria-label={listening ? 'Stop dictation' : 'Start dictation'}
               aria-pressed={listening}
               onClick={() => setListening((current) => !current)}
-              className={`flex size-7 shrink-0 items-center justify-center rounded-button transition-[background-color,color,transform] duration-150 active:scale-[0.94] ${listening ? 'bg-accent-tint text-accent-ink' : 'text-ink-3 hover:bg-hover hover:text-ink'} ${wide ? 'col-start-4 row-start-2' : 'col-start-4 row-start-1'}`}
+              className={`flex size-7 shrink-0 items-center justify-center rounded-button transition-[background-color,color,transform] duration-fast active:scale-[0.94] ${listening ? 'bg-accent-tint text-accent-ink' : 'text-ink-3 hover:bg-hover hover:text-ink'} ${wide ? 'col-start-4 row-start-2' : 'col-start-4 row-start-1'}`}
             >
               {listening ? (
                 <span className="flex h-3.5 items-center gap-[2.5px]">
@@ -745,21 +745,18 @@ export default function PromptBar({
             </button>
 
             {/* send — tactile circle */}
-            <button
+            <Button
               type="button"
+              size="xs"
               aria-label="Send"
               disabled={!canSend}
               onClick={send}
-              className={`flex size-7 shrink-0 items-center justify-center rounded-button transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] ${wide ? 'col-start-5 row-start-2' : 'col-start-5 row-start-1'}`}
-              style={{
-                background: canSend ? 'var(--ink)' : 'var(--line-strong)',
-                color: canSend ? 'var(--surface)' : 'var(--ink-2)',
-              }}
+              className={`shrink-0 ${wide ? 'col-start-5 row-start-2' : 'col-start-5 row-start-1'}`}
             >
               <Icon size={16} strokeWidth={2.4}>
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </Icon>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

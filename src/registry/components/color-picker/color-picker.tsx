@@ -28,6 +28,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { TextMorph } from '@/registry/components/text-morph/text-morph'
 
 export type ColorFormat = 'hex' | 'rgb' | 'hsl' | 'oklch'
@@ -361,11 +362,9 @@ function stepFor(event: ReactKeyboardEvent, axis: 'x' | 'y' | 'both') {
  * its box.
  */
 const ROW = 'flex h-11 items-center gap-[10px] py-1.5 pl-1.5'
-const LABEL_TEXT = 'grid min-w-0 text-start leading-[1.15]'
+const LABEL_TEXT = 'grid min-w-0 text-start leading-tight'
 const THUMB =
   'absolute size-[22px] -translate-1/2 rounded-full shadow-[0_0_0_3px_#fff,0_2px_8px_oklch(0%_0_0/.3),inset_0_0_0_1px_oklch(0%_0_0/.12)] [transition:scale_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:none]'
-const ICON_BUTTON =
-  'grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink active:transform-[scale(.94)] motion-reduce:[transition:none]'
 /* The gradient stops sit at the thumb's travel ends, so the color under the thumb is the value it reports. */
 const HUE_TRACK =
   'linear-gradient(to right, #f00 11px, #ff0 calc(11px + (100% - 22px) * .1666), #0f0 calc(11px + (100% - 22px) * .3333), #0ff 50%, #00f calc(11px + (100% - 22px) * .6666), #f0f calc(11px + (100% - 22px) * .8333), #f00 calc(100% - 11px))'
@@ -778,8 +777,8 @@ export function ColorPicker({
       >
         <Chip color={css} />
         <span className={LABEL_TEXT}>
-          <span className="text-xs leading-[1.15] text-ink-2">{label}</span>
-          <span className="text-sm leading-[1.15] font-medium tabular-nums">{hex}</span>
+          <span className="text-xs leading-tight text-ink-2">{label}</span>
+          <span className="text-sm leading-tight font-medium tabular-nums">{hex}</span>
         </span>
       </button>
 
@@ -804,28 +803,30 @@ export function ColorPicker({
             <div className={cn(ROW, 'pr-1.5')}>
               <Chip color={css} />
               <span className={cn(LABEL_TEXT, 'flex-1')}>
-                <span className="text-xs leading-[1.15] text-ink-2">{label}</span>
-                <span className="text-sm leading-[1.15] font-medium tabular-nums">{hex}</span>
+                <span className="text-xs leading-tight text-ink-2">{label}</span>
+                <span className="text-sm leading-tight font-medium tabular-nums">{hex}</span>
               </span>
               <motion.span className="flex gap-0.5" style={{ opacity: contentOpacity }}>
                 {canPick && (
-                  <button
+                  <Button
                     type="button"
-                    className={ICON_BUTTON}
+                    variant="ghost"
+                    size="sm"
                     aria-label="Pick a color from the screen"
                     onClick={pickFromScreen}
                   >
                     <Pipette size={18} strokeWidth={1.75} aria-hidden="true" />
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="button"
-                  className={ICON_BUTTON}
+                  variant="ghost"
+                  size="sm"
                   aria-label="Done"
                   onClick={() => hide()}
                 >
                   <Check size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
+                </Button>
               </motion.span>
             </div>
 
@@ -836,7 +837,7 @@ export function ColorPicker({
             >
               {/* Saturation runs left to right, brightness bottom to top, over the pure hue. */}
               <div
-                className="relative h-[164px] cursor-crosshair touch-none rounded-[16px] shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)] [background:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent),var(--picker-hue)]"
+                className="relative h-[164px] cursor-crosshair touch-none rounded-card shadow-[inset_0_0_0_1px_oklch(0%_0_0/.08)] [background:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent),var(--picker-hue)]"
                 data-active={active === 'area' || undefined}
                 {...areaPad}
               >
@@ -898,7 +899,7 @@ export function ColorPicker({
 
               <motion.div
                 className={cn(
-                  'mt-0.5 flex h-10 items-stretch overflow-hidden rounded-[14px] border bg-hover transition-[border-color] duration-fast ease-standard',
+                  'mt-0.5 flex h-10 items-stretch overflow-hidden rounded-card border bg-hover transition-[border-color] duration-fast ease-standard',
                   invalid ? 'border-red' : 'border-line contrast-more:border-line-strong',
                 )}
                 data-invalid={invalid || undefined}
@@ -969,7 +970,7 @@ export function ColorPicker({
 
               <div className="flex items-center gap-[10px] text-sm leading-[inherit]">
                 <span
-                  className="grid h-7 w-9 flex-none place-items-center rounded-[9px] border border-line bg-(--picker-bg) font-medium text-(--picker-color)"
+                  className="grid h-7 w-9 flex-none place-items-center rounded-control border border-line bg-(--picker-bg) font-medium text-(--picker-color)"
                   aria-hidden="true"
                 >
                   Aa

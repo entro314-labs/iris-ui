@@ -162,7 +162,7 @@ function CountUp({
         aria-hidden="true"
       >
         {stat.prefix && (
-          <span className="mr-[.08em] text-[.5em] tracking-[-.01em] text-ink-3">{stat.prefix}</span>
+          <span className="mr-[.08em] text-[.5em] tracking-body text-ink-3">{stat.prefix}</span>
         )}
         <span className="inline-grid justify-items-start">
           <span className="invisible [grid-area:1/1]">{final}</span>
@@ -170,9 +170,7 @@ function CountUp({
             {final}
           </span>
         </span>
-        {suffix && (
-          <span className="ml-[.1em] text-[.5em] tracking-[-.01em] text-ink-3">{suffix}</span>
-        )}
+        {suffix && <span className="ml-[.1em] text-[.5em] tracking-body text-ink-3">{suffix}</span>}
       </span>
     </>
   )
@@ -185,7 +183,7 @@ function CountUp({
  */
 const draw = (shown: boolean) =>
   cn(
-    'block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
+    'block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:delay-0 motion-reduce:duration-0',
     !shown && '[clip-path:inset(0_100%_0_0)] motion-reduce:[clip-path:inset(0_-4px_0_0)]',
   )
 
@@ -219,7 +217,7 @@ function Trend({ values, shown }: { values: number[]; shown: boolean }) {
       </svg>
       <span
         className={cn(
-          'absolute mt-[-3.5px] ml-[-3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
+          'absolute mt-[-3.5px] ml-[-3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:delay-0 motion-reduce:duration-0',
           shown
             ? 'delay-[0ms,calc(var(--start)+1000ms),calc(var(--start)+1000ms)]'
             : 'transform-[scale(.3)] opacity-0 motion-reduce:transform-none motion-reduce:opacity-100',
@@ -236,7 +234,7 @@ function Trend({ values, shown }: { values: number[]; shown: boolean }) {
  */
 const bar = (shown: boolean, inked: boolean, dense?: boolean) =>
   cn(
-    'h-full flex-[1_1_0] origin-bottom transform-[scaleY(var(--h))] rounded-[1px] bg-(--stat-soft) [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
+    'h-full flex-[1_1_0] origin-bottom transform-[scaleY(var(--h))] rounded-mark bg-(--stat-soft) [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:delay-0 motion-reduce:duration-0',
     inked && 'bg-(--stat-ink)',
     dense && 'rounded-none [clip-path:inset(0_22%_0_22%)]',
     shown
@@ -333,7 +331,7 @@ function nearestLand(lon: number, lat: number) {
 
 /** The detail and the context share one grid cell and cross-fade. */
 const captionLine =
-  'min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:duration-[0ms]'
+  'min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:duration-0'
 
 function WorldMap({ points, shown }: { points: Array<[number, number]>; shown: boolean }) {
   const lit = useMemo(() => new Set(points.map(([lon, lat]) => nearestLand(lon, lat))), [points])
@@ -463,7 +461,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
             count === 3 && '@max-[800px]/stats:grid-cols-[minmax(0,1fr)]',
             divided
               ? cn(
-                  "gap-0 before:absolute before:inset-x-0 before:top-0 before:h-px before:origin-left before:transform-[scaleX(0)] before:bg-line before:content-[''] before:[transition:transform_900ms_var(--ease-in-out)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:transform-[scaleX(0)] after:bg-line after:content-[''] after:[transition:transform_900ms_var(--ease-in-out)_120ms] motion-reduce:before:delay-[0ms] motion-reduce:before:duration-[0ms] motion-reduce:after:delay-[0ms] motion-reduce:after:duration-[0ms]",
+                  "gap-0 before:absolute before:inset-x-0 before:top-0 before:h-px before:origin-left before:transform-[scaleX(0)] before:bg-line before:content-[''] before:[transition:transform_900ms_var(--ease-in-out)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:transform-[scaleX(0)] after:bg-line after:content-[''] after:[transition:transform_900ms_var(--ease-in-out)_120ms] motion-reduce:before:delay-0 motion-reduce:before:duration-0 motion-reduce:after:delay-0 motion-reduce:after:duration-0",
                   shown && 'before:transform-[scaleX(1)] after:transform-[scaleX(1)]',
                 )
               : 'gap-x-10 gap-y-16 @max-[800px]/stats:gap-x-8 @max-[800px]/stats:gap-y-12 @max-[520px]/stats:gap-y-10',
@@ -485,7 +483,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                   'group/stat relative flex min-w-0 cursor-default flex-col [--start:calc(var(--i)*90ms+var(--draw))] [--stat-ink:var(--ink-2)] [--stat-soft:var(--line-strong)] [-webkit-tap-highlight-color:transparent] focus:outline-none',
                   'hover:[--stat-ink:var(--accent)] hover:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] focus-visible:[--stat-ink:var(--accent)] focus-visible:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] [@media(hover:none)]:focus:[--stat-ink:var(--accent)] [@media(hover:none)]:focus:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))]',
                   /* Entry: stats rise in sequence while the numbers count. */
-                  'transform-[translateY(8px)] opacity-0 delay-[calc(var(--i)*90ms)] [transition:opacity_480ms_var(--ease-enter),transform_640ms_var(--ease-enter)] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:delay-[0ms] motion-reduce:duration-[0ms]',
+                  'transform-[translateY(8px)] opacity-0 delay-[calc(var(--i)*90ms)] [transition:opacity_var(--duration-considered)_var(--ease-enter),transform_640ms_var(--ease-enter)] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:delay-0 motion-reduce:duration-0',
                   shown && 'transform-none opacity-100',
                   /* Phone: the visual sits beside the number so nothing is cramped. */
                   "@max-[520px]/stats:grid @max-[520px]/stats:grid-cols-[minmax(0,1fr)_minmax(0,40%)] @max-[520px]/stats:gap-x-6 @max-[520px]/stats:[grid-template-areas:'figure_visual'_'label_label'_'caption_caption']",
@@ -502,7 +500,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                         : '@max-[800px]/stats:pr-8',
                       !first &&
                         cn(
-                          "before:absolute before:inset-y-0 before:left-0 before:w-px before:origin-top before:transform-[scaleY(0)] before:bg-line before:delay-[calc(var(--i)*90ms+240ms)] before:content-[''] before:[transition:transform_700ms_var(--ease-enter)] motion-reduce:before:delay-[0ms] motion-reduce:before:duration-[0ms] @max-[520px]/stats:before:hidden",
+                          "before:absolute before:inset-y-0 before:left-0 before:w-px before:origin-top before:transform-[scaleY(0)] before:bg-line before:delay-[calc(var(--i)*90ms+240ms)] before:content-[''] before:[transition:transform_700ms_var(--ease-enter)] motion-reduce:before:delay-0 motion-reduce:before:duration-0 @max-[520px]/stats:before:hidden",
                           shown && 'before:transform-[scaleY(1)]',
                           (count === 3 || odd) && '@max-[800px]/stats:before:hidden',
                         ),
@@ -593,7 +591,7 @@ export function StatsBandBlock() {
         value={layout}
         onValueChange={(next) => setLayout(next as StatsBandLayout)}
       />
-      <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <div className="w-full overflow-hidden rounded-window border border-line bg-page">
         <StatsBand
           key={layout}
           layout={layout}

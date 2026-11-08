@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { memo, useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 
+import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
 export interface LineNavItem {
@@ -28,7 +29,6 @@ export interface LineNavProps {
  * `normal` matches --line-nav-width.
  */
 const WIDTH = { normal: 24, active: 40 } as const
-const tickSpring = { type: 'spring', stiffness: 200, damping: 20 } as const
 
 /**
  * A vertical list of links drawn as a ruler: every item is a hairline tick with its title beside
@@ -101,7 +101,7 @@ const LineNavLink = memo(function LineNavLink({
           aria-hidden="true"
           className="block h-px shrink-0 bg-ink/20 transition-[background-color] duration-fast ease-standard group-hover:bg-ink group-aria-[current=page]:bg-ink"
           variants={{ normal: { width: WIDTH.normal }, active: { width: WIDTH.active } }}
-          transition={reduced ? { duration: 0 } : tickSpring}
+          transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
         />
         <span className="text-sm whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard group-hover:text-ink group-aria-[current=page]:text-ink">
           {item.title}

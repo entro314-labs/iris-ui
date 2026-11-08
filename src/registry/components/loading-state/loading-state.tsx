@@ -50,6 +50,7 @@ function LoaderGrid({
       {delays.map((delay, index) => (
         <span
           key={index}
+          // tokens-allow: a 1px corner keeps the square pixel distinct from the round variant on a 4px dot
           className={`size-[4px] bg-ink ${round ? 'rounded-full' : 'rounded-[1px]'} ${delay === null ? '' : 'animate-loading-state-pixel-on'}`}
           style={
             delay === null
@@ -94,7 +95,7 @@ export default function LoadingState({
 
   const labelEl = (
     <span
-      className="bg-clip-text text-[13px] font-medium text-transparent"
+      className="bg-clip-text text-label font-medium text-transparent"
       style={{
         backgroundImage:
           'linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)',
@@ -105,7 +106,9 @@ export default function LoadingState({
       {resolvedLabel}
     </span>
   )
-  const elapsedEl = <span className="font-mono text-[12px] text-ink-3 tabular-nums">{elapsed}</span>
+  const elapsedEl = (
+    <span className="font-mono text-xs/normal text-ink-3 tabular-nums">{elapsed}</span>
+  )
 
   if (surfer) {
     return (
@@ -118,9 +121,9 @@ export default function LoadingState({
 
         {/* the context card follows the status text it is illustrating */}
         <div
-          className="mt-2 w-56 overflow-hidden rounded-[10px] shadow-overlay"
+          className="mt-2 w-56 overflow-hidden rounded-control shadow-overlay"
           style={{
-            animation: 'pop-in 200ms cubic-bezier(0.16,1,0.3,1) both',
+            animation: 'pop-in var(--duration-fast) var(--ease-enter) both',
             transformOrigin: 'top left',
           }}
         >
@@ -139,7 +142,7 @@ export default function LoadingState({
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
                 <LoaderGrid {...PATTERNS.Drive!} />
                 <span
-                  className="px-3 text-center font-mono text-[10px]"
+                  className="px-3 text-center font-mono text-micro"
                   style={{ color: 'var(--tooltip-muted)' }}
                 >
                   Video unavailable

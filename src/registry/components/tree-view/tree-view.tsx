@@ -66,10 +66,10 @@ function flatten(
 function fileTone(label: string) {
   const name = label.toLowerCase()
   if (name.endsWith('.tsx') || name.endsWith('.ts'))
-    return 'text-[color-mix(in_oklab,#3178c6_78%,var(--ink))]'
-  if (name.endsWith('.css')) return 'text-[color-mix(in_oklab,#8b6ace_73%,var(--ink))]'
-  if (name.endsWith('.md')) return 'text-[color-mix(in_oklab,#38896b_74%,var(--ink))]'
-  if (name.endsWith('.json')) return 'text-[color-mix(in_oklab,#c48637_78%,var(--ink))]'
+    return 'text-[color-mix(in_oklab,var(--series-1)_78%,var(--ink))]'
+  if (name.endsWith('.css')) return 'text-[color-mix(in_oklab,var(--series-2)_73%,var(--ink))]'
+  if (name.endsWith('.md')) return 'text-[color-mix(in_oklab,var(--series-4)_74%,var(--ink))]'
+  if (name.endsWith('.json')) return 'text-[color-mix(in_oklab,var(--series-3)_78%,var(--ink))]'
   return 'text-ink-3'
 }
 
@@ -119,7 +119,7 @@ function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }
     <motion.span
       aria-hidden="true"
       layoutId={layoutId}
-      className="absolute inset-0 z-0 rounded-[10px] bg-hover"
+      className="absolute inset-0 z-0 rounded-control bg-hover"
       transition={reduced ? still : motionTokens.spring.morph}
     />
   )
@@ -224,7 +224,7 @@ export function TreeView({
 
   return (
     <div
-      className="block w-full min-w-0 overflow-hidden rounded-[16px] border border-line bg-surface px-2 pt-1.5 pb-2 text-ink"
+      className="block w-full min-w-0 overflow-hidden rounded-card border border-line bg-surface px-2 pt-1.5 pb-2 text-ink"
       role="tree"
       aria-label={ariaLabel}
       aria-multiselectable="false"
@@ -285,7 +285,7 @@ export function TreeView({
                 }}
                 type="button"
                 // Selection changes color only; a heavier weight would reflow the label.
-                className="relative mt-0.5 flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent pr-2.5 pl-[calc(10px+(var(--tree-depth)-1)*18px)] text-left text-(length:--text-sm) leading-none text-ink-2 transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-hover hover:text-ink aria-selected:text-ink motion-reduce:transition-none"
+                className="relative mt-0.5 flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control border-0 bg-transparent pr-2.5 pl-[calc(10px+(var(--tree-depth)-1)*18px)] text-left text-(length:--text-sm) leading-none text-ink-2 transition-[color,background-color] duration-fast ease-standard outline-none hover:bg-hover hover:text-ink aria-selected:text-ink motion-reduce:transition-none"
                 role="treeitem"
                 aria-level={item.depth}
                 aria-posinset={item.position}
@@ -348,7 +348,7 @@ export function TreeView({
                     ))}
                 </span>
                 {/* Its own line height: the row sets 1, and the clipped box (needed for the ellipsis) would cut descenders like g. */}
-                <span className="relative z-1 min-w-0 truncate leading-[1.45]">
+                <span className="relative z-1 min-w-0 truncate leading-body">
                   {item.node.label}
                 </span>
               </button>

@@ -7,6 +7,7 @@ import type { CSSProperties } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Switch } from '@/registry/components/switch/switch'
 
 import { comparisonColumns, comparisonSections } from './comparison-table-data'
 import type { ComparisonColumn, ComparisonSection, ComparisonValue } from './comparison-table-data'
@@ -220,7 +221,7 @@ export function ComparisonTable({
           role="columnheader"
           className={cn(
             'relative grid min-h-[84px] items-end justify-items-center overflow-hidden px-2 py-4 text-center @max-[640px]/compare:min-h-[72px]',
-            column === own && 'rounded-t-[20px] bg-(--band)',
+            column === own && 'rounded-t-window bg-(--band)',
           )}
           data-own={column === own || undefined}
         >
@@ -276,23 +277,22 @@ export function ComparisonTable({
               <p className="m-0 text-base leading-body text-pretty text-ink-2">{description}</p>
             )}
           </div>
-          <label className="group/toggle relative inline-flex cursor-pointer items-center gap-3 text-sm/[inherit] font-medium text-ink-2 select-none [-webkit-tap-highlight-color:transparent] has-checked:text-ink">
-            <span>Only differences</span>
-            <input
-              className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
-              type="checkbox"
-              role="switch"
-              aria-checked={differencesOnly}
-              checked={differencesOnly}
-              onChange={(event) => setDifferencesOnly(event.target.checked)}
-            />
-            <span
-              className="relative h-[22px] w-[38px] flex-none rounded-full bg-control-track transition-[background-color] duration-fast ease-standard group-hover/toggle:peer-not-checked:bg-control-track-hover peer-checked:bg-control-on"
-              aria-hidden="true"
+          <span className="inline-flex items-center gap-3 text-sm/[inherit] font-medium">
+            <label
+              htmlFor={`${uid}-differences`}
+              className={cn(
+                'cursor-pointer select-none [-webkit-tap-highlight-color:transparent]',
+                differencesOnly ? 'text-ink' : 'text-ink-2',
+              )}
             >
-              <span className="absolute top-0.5 left-0.5 size-[18px] rounded-full bg-control-thumb shadow-thumb [transition:transform_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-fast)_var(--ease-standard)] group-has-checked/toggle:transform-[translateX(16px)] group-has-checked/toggle:bg-control-thumb-on motion-reduce:transition-none" />
-            </span>
-          </label>
+              Only differences
+            </label>
+            <Switch
+              id={`${uid}-differences`}
+              checked={differencesOnly}
+              onCheckedChange={setDifferencesOnly}
+            />
+          </span>
         </header>
 
         {narrow && others.length > 1 && (
@@ -483,7 +483,7 @@ export function ComparisonTable({
                     role="cell"
                     className={cn(
                       'grid place-items-center pt-5 pb-5',
-                      column === own && 'rounded-b-[20px] bg-(--band)',
+                      column === own && 'rounded-b-window bg-(--band)',
                     )}
                     data-own={column === own || undefined}
                   >
@@ -524,13 +524,23 @@ export function ComparisonTable({
                               layout={reduced ? false : 'position'}
                               className="inline-flex items-center gap-1.5"
                               initial={
-                                reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: 'blur(2px)' }
+                                reduced
+                                  ? { opacity: 0 }
+                                  : {
+                                      opacity: 0,
+                                      y: 8,
+                                      filter: `blur(${motionTokens.blur.subtle}px)`,
+                                    }
                               }
                               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                               exit={
                                 reduced
                                   ? { opacity: 0 }
-                                  : { opacity: 0, y: -8, filter: 'blur(2px)' }
+                                  : {
+                                      opacity: 0,
+                                      y: -8,
+                                      filter: `blur(${motionTokens.blur.subtle}px)`,
+                                    }
                               }
                               transition={{
                                 duration: motionTokens.duration.standard,

@@ -22,7 +22,7 @@ export function Prose({ size = 'md', as = 'div', className, ...props }: ProsePro
     ...props,
     className: cn(
       'iris-prose',
-      size === 'sm' ? 'text-sm leading-[1.6]' : 'text-base leading-[1.7]',
+      size === 'sm' ? 'text-sm leading-relaxed' : 'text-base leading-relaxed',
       className,
     ),
   })

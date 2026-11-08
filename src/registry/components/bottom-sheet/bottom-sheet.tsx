@@ -23,6 +23,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 /**
  * A sheet that rises from the bottom edge and rests at one or more heights (detents). Use it for
@@ -558,7 +559,7 @@ function Sheet({
         {/* The dim follows the sheet's position in JS; only its color lives here. While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
           Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */}
         <motion.div
-          className="fixed inset-0 z-50 bg-[oklch(16%_0_0/.34)] data-[state=closed]:pointer-events-none! dark:bg-[oklch(0%_0_0/.52)]"
+          className="fixed inset-0 z-50 bg-scrim data-[state=closed]:pointer-events-none!"
           style={{ opacity: backdrop }}
         />
       </DialogPrimitive.Overlay>
@@ -620,11 +621,16 @@ function Sheet({
                   </DialogPrimitive.Description>
                 ) : null}
               </div>
-              <DialogPrimitive.Close
-                className="-mt-0.5 grid size-8 flex-none cursor-pointer place-items-center rounded-button border border-line bg-hover p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:border-line-strong hover:text-ink active:text-ink motion-reduce:transition-none"
-                aria-label={closeLabel}
-              >
-                <X size={16} strokeWidth={1.75} aria-hidden="true" />
+              <DialogPrimitive.Close asChild>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="-mt-0.5 flex-none"
+                  aria-label={closeLabel}
+                >
+                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                </Button>
               </DialogPrimitive.Close>
             </div>
           </div>
