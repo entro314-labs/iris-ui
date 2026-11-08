@@ -10,7 +10,8 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ['chip', 'control', 'button', 'card', 'panel', 'window', 'surface'],
+      text: ['micro', 'caption', 'label-sm', 'label', 'heading', 'title'],
+      radius: ['mark', 'chip', 'control', 'button', 'card', 'panel', 'window', 'surface'],
       shadow: [
         'hairline',
         'btn',
