@@ -82,6 +82,8 @@ export interface ButtonGroupProps {
   collapseLabels?: boolean
   /** Disables every segment and the menu. */
   disabled?: boolean
+  /** Stretches the group across its container; labelled segments share the extra width. */
+  fullWidth?: boolean
   className?: string
   style?: CSSProperties
 }
@@ -318,6 +320,7 @@ export function ButtonGroup({
   orientation = 'horizontal',
   collapseLabels = true,
   disabled = false,
+  fullWidth = false,
   className,
   style,
 }: ButtonGroupProps) {
@@ -395,7 +398,7 @@ export function ButtonGroup({
 
   // Labels collapse to icons when the row overflows, and come back once the container is wide enough for the full row again.
   const [overflowing, setCompact] = useState(false)
-  const fullWidth = useRef(0),
+  const rowWidth = useRef(0),
     blockedAt = useRef(0)
   const collapsible =
     collapseLabels &&
@@ -414,11 +417,11 @@ export function ButtonGroup({
         Number.parseFloat(box.paddingRight)
       if (group.dataset.compact === undefined) {
         if (group.scrollWidth > group.clientWidth + 1) {
-          fullWidth.current = group.scrollWidth + 2
+          rowWidth.current = group.scrollWidth + 2
           blockedAt.current = available
           setCompact(true)
         }
-      } else if (available > blockedAt.current && available >= fullWidth.current) setCompact(false)
+      } else if (available > blockedAt.current && available >= rowWidth.current) setCompact(false)
     }
     const observer = new ResizeObserver(check)
     observer.observe(group)
@@ -534,7 +537,7 @@ export function ButtonGroup({
     const off = item.disabled && !disabled
     const named = item.iconOnly || item.content !== undefined || (compact && !!item.icon)
     const common = {
-      className: cn(segmentClass, item.iconOnly && iconOnlyClass),
+      className: cn(segmentClass, item.iconOnly ? iconOnlyClass : fullWidth && 'grow'),
       'data-key': item.id,
       'data-quiet': quiet(index),
       'data-collapsible':
@@ -574,6 +577,7 @@ export function ButtonGroup({
     groupSizes[size],
     groupVariants[variant],
     vertical && 'flex-col overflow-visible [--bg-divider-inset:10px]',
+    fullWidth && 'flex w-full',
     className,
   )
   const group = (

@@ -32,17 +32,18 @@ const { ButtonGroup } = window.Iris
 
 ## Props
 
-| Prop                 | Type                                      | Default        | Description                                                                                                               |
-| -------------------- | ----------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `items`              | `ButtonGroupItem[]`                       | —              | Segments (required): `{ id, label, reserve?, icon?, iconOnly?, content?, onSelect?, href?, disabled? }`.                  |
-| `label`              | `string`                                  | —              | Accessible name of the group (required), e.g. "Document actions".                                                         |
-| `menu`               | `{ label, items: ButtonGroupMenuItem[] }` | —              | Adds a trailing chevron segment opening a menu. Items: `{ id, label, icon?, onSelect?, href?, disabled?, destructive? }`. |
-| `variant`            | `"outline" \| "solid"`                    | `"outline"`    | Surface style.                                                                                                            |
-| `size`               | `"sm" \| "md"`                            | `"md"`         | Segment height.                                                                                                           |
-| `orientation`        | `"horizontal" \| "vertical"`              | `"horizontal"` | Row or column.                                                                                                            |
-| `collapseLabels`     | `boolean`                                 | `true`         | When the row overflows its container, segments with an icon drop their label. Horizontal only.                            |
-| `disabled`           | `boolean`                                 | `false`        | Disables every segment and the menu.                                                                                      |
-| `className`, `style` | —                                         | —              | Passed to the root.                                                                                                       |
+| Prop                 | Type                                      | Default        | Description                                                                                                                    |
+| -------------------- | ----------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `items`              | `ButtonGroupItem[]`                       | —              | Segments (required): `{ id, label, reserve?, icon?, iconOnly?, content?, onSelect?, href?, disabled? }`.                       |
+| `label`              | `string`                                  | —              | Accessible name of the group (required), e.g. "Document actions".                                                              |
+| `menu`               | `{ label, items: ButtonGroupMenuItem[] }` | —              | Adds a trailing chevron segment opening a menu. Items: `{ id, label, icon?, onSelect?, href?, disabled?, destructive? }`.      |
+| `variant`            | `"outline" \| "solid"`                    | `"outline"`    | Surface style.                                                                                                                 |
+| `size`               | `"sm" \| "md"`                            | `"md"`         | Segment height.                                                                                                                |
+| `orientation`        | `"horizontal" \| "vertical"`              | `"horizontal"` | Row or column.                                                                                                                 |
+| `collapseLabels`     | `boolean`                                 | `true`         | When the row overflows its container, segments with an icon drop their label. Horizontal only.                                 |
+| `disabled`           | `boolean`                                 | `false`        | Disables every segment and the menu.                                                                                           |
+| `fullWidth`          | `boolean`                                 | `false`        | Stretches the group across its container; labelled segments share the extra width, icon-only ones and the chevron keep theirs. |
+| `className`, `style` | —                                         | —              | Passed to the root.                                                                                                            |
 
 ## Notes
 

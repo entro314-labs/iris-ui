@@ -151,7 +151,9 @@
         "kind": "component",
         "group": "Actions",
         "export": "ButtonGroup",
-        "tags": ["action", "group", "toolbar", "new"]
+        "tags": ["action", "group", "toolbar", "new"],
+        "status": "updated",
+        "changes": "Takes fullWidth to stretch across its container. The solid group is accent-filled."
       },
       "dir": "src/registry/components/button-group"
     },

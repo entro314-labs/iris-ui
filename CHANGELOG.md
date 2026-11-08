@@ -141,6 +141,7 @@
 - `DatePicker` takes `typed`: the date can be typed into day, month and year parts, with the calendar on a button at the end of the field.
 - `Calendar` has a year picker: the month title opens a grid of years, centred on the shown one, and picking a year keeps the month inside `minDate` and `maxDate`.
 - `Badge` takes `variant`: `soft` (a borderless tint with a darker label) or `solid` (a full fill), beside the default `outline`.
+- `ButtonGroup` takes `fullWidth`: the group stretches across its container and labelled segments share the extra width.
 
 ### Changed
 

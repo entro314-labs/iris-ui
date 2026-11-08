@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=190 -->
+<!-- @dsCard group="Actions" height=270 -->
 <!doctype html>
 <html>
   <head>
@@ -25,6 +25,13 @@
         flex-direction: column;
         gap: 8px;
         align-items: flex-start;
+      }
+      .ax-wide {
+        flex-basis: 100%;
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
       .ax-label {
         font: 500 11.5px/1.4 var(--font-body);
@@ -168,6 +175,20 @@
                   },
                 },
                 { id: 'fit', label: 'Fit to screen', icon: ic(FIT), iconOnly: true },
+              ],
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-wide' },
+            h('span', { className: 'ax-label' }, 'Full width'),
+            h(A.ButtonGroup, {
+              label: 'Review',
+              fullWidth: true,
+              items: [
+                { id: 'approve', label: 'Approve', icon: ic(CHECK) },
+                { id: 'comment', label: 'Comment', icon: ic(MSG) },
+                { id: 'export', label: 'Export', icon: ic(DOWNLOAD) },
               ],
             }),
           ),
