@@ -1,0 +1,202 @@
+<!-- @dsCard group="Overlays & disclosure" height=720 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>TabsGroup — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        align-items: flex-start;
+      }
+      .ax-wrap {
+        width: 100%;
+        max-width: 640px;
+      }
+      .ax-label {
+        display: block;
+        margin-bottom: 8px;
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-pill {
+        padding: 16px 2px 0;
+      }
+      .ax-panel h4 {
+        margin: 0;
+        font: 600 14px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-panel p {
+        margin: 0;
+        font: 400 14px/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      var copy = {
+        inbox: ['Inbox', '4 unread: two review requests, a mention and a release note.'],
+        notes: ['Notes', '212 notes across 9 notebooks. Last edited: onboarding review.'],
+        tasks: ['Tasks', '7 open, 3 due this week. Oldest: migrate the graph export.'],
+        graph: ['Graph', '1,480 links between notes; 12 orphans without a backlink.'],
+        tables: ['Tables', '14 tables, 2.1 GB. Largest: events (38 M rows).'],
+        queries: ['Queries', '36 saved queries. Slowest median: weekly cohorts at 1.8 s.'],
+        settings: ['Settings', 'Workspace name, members, billing and the API keys.'],
+        readme: ['README', 'What the package does, how to install it and the first example.'],
+        brief: ['Brief', 'One page on who the product is for and what it must do first.'],
+        spec: ['Spec', 'Screens, states and the copy for each, with open questions marked.'],
+        changelog: ['Changelog', 'Unreleased: the share menu and the status button.'],
+        notesmd: ['Notes', 'Loose thoughts from the last two review calls.'],
+      }
+      function panels(Content, values, className) {
+        return values.map(function (value) {
+          return h(
+            Content,
+            { key: value, value: value, className: className },
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h('h4', null, copy[value][0]),
+              h('p', null, copy[value][1]),
+            ),
+          )
+        })
+      }
+      function Workspace(props) {
+        var s = useState(props.initial),
+          tab = s[0],
+          setTab = s[1]
+        return h(
+          A.Tabs,
+          { value: tab, onValueChange: setTab },
+          h(
+            A.TabsList,
+            { 'aria-label': 'Workspace' },
+            h(A.TabsTrigger, { value: 'inbox' }, 'Inbox'),
+            h(
+              A.TabsGroup,
+              { label: 'Anasa' },
+              h(A.TabsTrigger, { value: 'notes' }, 'Notes'),
+              h(A.TabsTrigger, { value: 'tasks' }, 'Tasks'),
+              h(A.TabsTrigger, { value: 'graph' }, 'Graph'),
+            ),
+            h(
+              A.TabsGroup,
+              { label: 'CapyDB', color: 'green', defaultCollapsed: props.collapsed },
+              h(A.TabsTrigger, { value: 'tables' }, 'Tables'),
+              h(A.TabsTrigger, { value: 'queries' }, 'Queries'),
+            ),
+            h(A.TabsTrigger, { value: 'settings' }, 'Settings'),
+          ),
+          panels(
+            A.TabsContent,
+            ['inbox', 'notes', 'tasks', 'graph', 'tables', 'queries', 'settings'],
+            'ax-pill',
+          ),
+        )
+      }
+      function Sections() {
+        return h(
+          A.Tabs,
+          { defaultValue: 'notes' },
+          h(
+            A.TabsList,
+            { 'aria-label': 'Workspace' },
+            h(
+              A.TabsSection,
+              { label: 'Anasa' },
+              h(A.TabsTrigger, { value: 'notes' }, 'Notes'),
+              h(A.TabsTrigger, { value: 'tasks' }, 'Tasks'),
+            ),
+            h(
+              A.TabsSection,
+              { label: 'CapyDB' },
+              h(A.TabsTrigger, { value: 'tables' }, 'Tables'),
+              h(A.TabsTrigger, { value: 'queries' }, 'Queries'),
+            ),
+          ),
+          panels(A.TabsContent, ['notes', 'tasks', 'tables', 'queries'], 'ax-pill'),
+        )
+      }
+      function Documents() {
+        var s = useState('spec'),
+          tab = s[0],
+          setTab = s[1]
+        return h(
+          A.ArcTabs,
+          { value: tab, onValueChange: setTab },
+          h(
+            A.ArcTabsList,
+            { 'aria-label': 'Open documents' },
+            h(A.ArcTabsTrigger, { value: 'readme' }, 'README.md'),
+            h(
+              A.ArcTabsGroup,
+              { label: 'Spec' },
+              h(A.ArcTabsTrigger, { value: 'brief' }, 'Brief.md'),
+              h(A.ArcTabsTrigger, { value: 'spec' }, 'Spec.md'),
+            ),
+            h(
+              A.ArcTabsGroup,
+              { label: 'Release', color: 'orange' },
+              h(A.ArcTabsTrigger, { value: 'changelog' }, 'CHANGELOG.md'),
+              h(A.ArcTabsTrigger, { value: 'notesmd' }, 'Notes.md'),
+            ),
+          ),
+          panels(A.ArcTabsContent, ['readme', 'brief', 'spec', 'changelog', 'notesmd']),
+        )
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-wrap' },
+            h('span', { className: 'ax-label' }, 'TabsGroup: collapsible groups in the tray'),
+            h(Workspace, { initial: 'tasks' }),
+          ),
+          h(
+            'div',
+            { className: 'ax-wrap' },
+            h('span', { className: 'ax-label' }, 'TabsSection: labelled sections'),
+            h(Sections),
+          ),
+          h(
+            'div',
+            { className: 'ax-wrap' },
+            h('span', { className: 'ax-label' }, 'ArcTabsGroup: groups with a rail'),
+            h(Documents),
+          ),
+          h(
+            'div',
+            { className: 'ax-wrap', style: { maxWidth: 400 } },
+            h(
+              'span',
+              { className: 'ax-label' },
+              'A narrow strip; the selected tab is in the collapsed group',
+            ),
+            h(Workspace, { initial: 'tables', collapsed: true }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
