@@ -117,7 +117,14 @@
       "description": "A clear, responsive action with quiet secondary states.",
       "categories": ["actions"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Actions", "export": "Button", "tags": ["action", "control"] },
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "Button",
+        "tags": ["action", "control"],
+        "status": "updated",
+        "changes": "Primary is accent-filled; the accent variant is gone."
+      },
       "dir": "src/registry/components/button"
     },
     {
@@ -843,7 +850,9 @@
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Tooltip",
-        "tags": ["hint", "overlay"]
+        "tags": ["hint", "overlay"],
+        "status": "updated",
+        "changes": "Follows the theme: a light bubble in light mode, a dark one in dark mode."
       },
       "dir": "src/registry/components/tooltip"
     },
