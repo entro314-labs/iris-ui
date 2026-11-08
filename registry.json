@@ -41,6 +41,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "tab-strip",
+      "type": "registry:lib",
+      "title": "Tab strip",
+      "description": "What a tab list needs so tab groups can sit inside it: the label each grouped tab is described by, and arrow-key travel that takes in the group chips.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/tab-strip.tsx", "type": "registry:lib" }],
+      "meta": { "kind": "lib" }
+    },
+    {
       "name": "use-pointer-focus",
       "type": "registry:lib",
       "title": "Pointer focus hook",
@@ -888,6 +898,22 @@
         "status": "new"
       },
       "dir": "src/registry/components/arc-tabs"
+    },
+    {
+      "name": "tab-groups",
+      "type": "registry:ui",
+      "title": "Tab groups",
+      "description": "Named, collapsible groups and labelled sections inside a tab strip, for pill tabs and arc tabs.",
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "TabsGroup",
+        "tags": ["navigation", "layout", "tabs"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/tab-groups"
     },
     {
       "name": "expandable-card",

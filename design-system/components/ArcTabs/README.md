@@ -50,4 +50,5 @@ h(
 - Concentric geometry: the tab corners sit `stripPadding` inside the frame's, and the panel's inner corners `stripPadding` inside those, so all three curves share a centre. The panel squares the corner under the selected tab when it is first or last in the strip, and rounds it otherwise.
 - The selection card glides between triggers and takes its two concave corners with it; incoming panel content rises 6px into the fixed frame. Reduced motion swaps the card and fades the content in place.
 - A long strip scrolls sideways under the fixed panel.
+- `ArcTabsGroup` (see Tab groups) sits inside the list to name and collapse runs of tabs; while the selected tab is hidden in a collapsed group the panel rounds both top corners and closes its top with a hairline.
 - Reads `--surface`, `--hover`, `--hover-2`, `--line`, `--ink` and `--ink-2`; the radii come from the props, not the radius tokens.

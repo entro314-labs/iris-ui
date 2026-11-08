@@ -16,6 +16,7 @@ import {
 import type { ComponentPropsWithoutRef, RefObject } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { stripKeyDown, useTabGroupLabel } from '@/lib/tab-strip'
 import { cn, focusFromPointer } from '@/lib/utils'
 
 export type TabsVariant = 'pill' | 'underline'
@@ -105,6 +106,12 @@ export function Tabs({
   )
 }
 
+/** The strip's variant and orientation, for components that sit inside a TabsList (see TabGroups). */
+export function useTabsStrip() {
+  const { variant, vertical } = useContext(TabsContext)
+  return { variant, vertical }
+}
+
 const scrollButton =
   'absolute inset-y-0 z-2 grid w-[33px] place-items-center border-0 bg-hover text-ink focus-visible:[--focus-outline-offset:-3px] disabled:pointer-events-none disabled:opacity-0'
 
@@ -184,6 +191,7 @@ export function TabsList({
     return (
       <TabsPrimitive.List
         {...props}
+        onKeyDownCapture={(event) => stripKeyDown(event, true)}
         className={cn(
           'isolate flex w-48 flex-none flex-col items-stretch',
           variant === 'pill'
@@ -235,7 +243,11 @@ export function TabsList({
           mask,
         )}
         onFocusCapture={(event) => {
-          if (event.target instanceof HTMLElement && event.target.getAttribute('role') === 'tab')
+          // A tab or a group chip that takes focus is brought out from under the edge.
+          if (
+            event.target instanceof HTMLElement &&
+            (event.target.getAttribute('role') === 'tab' || event.target.matches('[data-tab-chip]'))
+          )
             reveal(event.target)
         }}
       >
@@ -243,6 +255,7 @@ export function TabsList({
         <TabsPrimitive.List
           {...props}
           ref={list}
+          onKeyDownCapture={(event) => stripKeyDown(event, false)}
           className={cn(
             'isolate inline-flex w-max items-center',
             variant === 'pill' ? 'gap-1 p-1' : 'gap-4',
@@ -274,6 +287,7 @@ export function TabsTrigger({
   children,
   value,
   onPointerDown,
+  'aria-describedby': describedBy,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
   const { active, variant, vertical } = useContext(TabsContext)
@@ -285,6 +299,7 @@ export function TabsTrigger({
       {...props}
       value={value}
       data-value={value}
+      aria-describedby={useTabGroupLabel(describedBy)}
       onPointerDown={(event) => {
         onPointerDown?.(event)
         focusFromPointer(event)

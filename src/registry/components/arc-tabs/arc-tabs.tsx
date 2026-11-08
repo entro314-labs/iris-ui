@@ -6,17 +6,20 @@ import { createContext, useContext, useId, useLayoutEffect, useRef, useState } f
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { stripKeyDown, useTabGroupLabel } from '@/lib/tab-strip'
 import { cn, focusFromPointer } from '@/lib/utils'
 
 type Appearance = 'filled' | 'flat'
 /**
- * Where the selected tab sits in its strip, and whether a panel is showing. Set after each commit
- * from the DOM.
+ * Where the selected tab sits among the tabs that show, and whether a panel is showing. `hidden`
+ * is a selected tab inside a collapsed group: its panel shows with no card above it. Set after
+ * each commit from the DOM.
  */
 interface Shape {
   first: boolean
   last: boolean
   empty: boolean
+  hidden: boolean
 }
 
 const ArcTabsContext = createContext<{
@@ -30,7 +33,7 @@ const ArcTabsContext = createContext<{
   active: '',
   appearance: 'filled',
   layoutId: 'arc-tabs',
-  shape: { first: true, last: false, empty: false },
+  shape: { first: true, last: false, empty: false, hidden: false },
   interacted: false,
 })
 
@@ -99,7 +102,12 @@ export function ArcTabs({
 }: ArcTabsProps) {
   const [internal, setInternal] = useState(defaultValue ?? '')
   const [interacted, setInteracted] = useState(false)
-  const [shape, setShape] = useState<Shape>({ first: true, last: false, empty: false })
+  const [shape, setShape] = useState<Shape>({
+    first: true,
+    last: false,
+    empty: false,
+    hidden: false,
+  })
   const active = value ?? internal
   const layoutId = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -109,22 +117,27 @@ export function ArcTabs({
     onValueChange?.(next)
   }
   // The panel squares the top corner under the selected tab and rounds the other; with nothing selected the strip closes.
-  // Measured again when a tab is added or removed, so the corner follows a selected tab that becomes first or last.
+  // Measured again when a tab is added, removed or collapsed (inert), so the corner follows a selected tab that becomes
+  // first or last among the tabs that show.
   useLayoutEffect(() => {
     const frame = root.current
     const measure = () => {
       if (!frame) return
       const tabs = ownTabs(frame)
-      const index = tabs.findIndex((tab) => tab.dataset.value === active)
+      const shown = tabs.filter((tab) => !tab.closest('[inert]'))
+      const index = shown.findIndex((tab) => tab.dataset.value === active)
+      const exists = tabs.some((tab) => tab.dataset.value === active)
       const next = {
         first: index === 0,
-        last: index !== -1 && index === tabs.length - 1,
-        empty: index === -1,
+        last: index !== -1 && index === shown.length - 1,
+        empty: !exists,
+        hidden: exists && index === -1,
       }
       setShape((previous) =>
         previous.first === next.first &&
         previous.last === next.last &&
-        previous.empty === next.empty
+        previous.empty === next.empty &&
+        previous.hidden === next.hidden
           ? previous
           : next,
       )
@@ -132,7 +145,13 @@ export function ArcTabs({
     measure()
     const observer = new MutationObserver(measure)
     const list = frame?.querySelector('[role="tablist"]')
-    if (list) observer.observe(list, { childList: true })
+    if (list)
+      observer.observe(list, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['inert'],
+      })
     return () => observer.disconnect()
   }, [active])
   return (
@@ -165,6 +184,7 @@ export function ArcTabsList({
     >
       <TabsPrimitive.List
         {...props}
+        onKeyDownCapture={(event) => stripKeyDown(event, false)}
         className={cn(
           'flex w-max min-w-full items-end gap-(--arc-notch) bg-hover p-(--arc-pad) pb-0',
           shape.empty && 'pb-(--arc-pad)',
@@ -197,9 +217,11 @@ export function ArcTabsTrigger({
   children,
   value,
   onPointerDown,
+  'aria-describedby': describedBy,
   ...props
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
   const { active, appearance, layoutId } = useContext(ArcTabsContext)
+  const describedby = useTabGroupLabel(describedBy)
   const reduced = useReducedMotion()
   const card = reduced ? { duration: 0 } : motionTokens.spring.morph
   // Flat: a hairline centred in the gap before every tab but the first, dropped beside a tab that has a shape of its own
@@ -211,6 +233,7 @@ export function ArcTabsTrigger({
       {...props}
       value={value}
       data-value={value}
+      aria-describedby={describedby}
       onPointerDown={(event) => {
         onPointerDown?.(event)
         focusFromPointer(event)
@@ -258,6 +281,7 @@ export function ArcTabsContent({
   const { shape, interacted } = useContext(ArcTabsContext)
   const reduced = useReducedMotion()
   // The frame stays put; only what is inside it rises in. Nothing enters on first mount.
+  // With the selected tab hidden in a collapsed group, no card bridges the seam, so a hairline closes it.
   return (
     <TabsPrimitive.Content
       {...props}
@@ -266,6 +290,7 @@ export function ArcTabsContent({
         'relative rounded-b-(--arc-radius) border border-t-0 border-line bg-surface p-4 text-sm leading-body text-ink-2 focus-visible:[--focus-outline-offset:-3px]',
         shape.first ? 'rounded-tl-none' : 'rounded-tl-(--arc-panel-radius)',
         shape.last ? 'rounded-tr-none' : 'rounded-tr-(--arc-panel-radius)',
+        shape.hidden && 'border-t',
         className,
       )}
     >

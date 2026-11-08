@@ -142,6 +142,7 @@
 - `Calendar` has a year picker: the month title opens a grid of years, centred on the shown one, and picking a year keeps the month inside `minDate` and `maxDate`.
 - `Badge` takes `variant`: `soft` (a borderless tint with a darker label) or `solid` (a full fill), beside the default `outline`.
 - `ButtonGroup` takes `fullWidth`: the group stretches across its container and labelled segments share the extra width.
+- `TabsGroup`, `TabsSection` and `ArcTabsGroup` (Tab groups): named, collapsible groups and labelled sections inside a tab strip. Pill groups are a tinted tray inside the list's tray, arc groups carry a rail along the seam; a collapsed group hides its tabs behind a chip that goes solid while it holds the selected tab. Arrow keys move over chips and tabs alike and each grouped tab is described by its label.
 
 ### Changed
 
