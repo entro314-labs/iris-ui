@@ -35,4 +35,5 @@ h(PromptBar, { tall: true, demo: false, placeholder: 'What should Lyra draft?' }
 - Dictation is simulated: the mic button inserts a canned phrase. It does not use the Web Speech API.
 - Choosing the flagship model plays a WebGL rainbow sweep (`glimm`) across the composer.
 - Any pointer or key interaction stops the `demo` loop and hands control to the user.
-- Reads `--surface`, `--field`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3` and the raised and overlay shadows.
+- The send button is a `Button` (primary, icon-only).
+- Reads `--surface`, `--field`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--accent` and the raised and overlay shadows.

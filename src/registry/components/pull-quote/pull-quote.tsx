@@ -41,7 +41,7 @@ export function PullQuote({ quote, authorName, authorTagline, url, className }: 
         className,
       )}
     >
-      <blockquote className="relative m-0 font-display text-[clamp(1.25rem,1rem+1vw,1.625rem)] leading-[1.35] font-medium tracking-[-0.02em] text-ink">
+      <blockquote className="relative m-0 font-display text-[clamp(1.25rem,1rem+1vw,1.625rem)] leading-snug font-medium tracking-display text-ink">
         <span className="absolute -left-3 text-ink-3 select-none" aria-hidden="true">
           “
         </span>
@@ -53,7 +53,7 @@ export function PullQuote({ quote, authorName, authorTagline, url, className }: 
       <figcaption className="ml-auto flex w-full items-center gap-3 sm:w-2/3">
         <span aria-hidden="true" className="hidden h-px grow bg-line sm:block" />
         {/* One line on wide screens (“Name, tagline”), name over tagline on narrow ones. */}
-        <span className="flex flex-col text-sm leading-[1.4] sm:block sm:text-right">
+        <span className="flex flex-col text-sm leading-body sm:block sm:text-right">
           <span className="font-medium text-ink">{name}</span>
           {authorTagline && (
             <>

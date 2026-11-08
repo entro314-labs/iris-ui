@@ -47,9 +47,10 @@ h('div', { style: { height: 600, display: 'flex', flexDirection: 'column' } }, h
 
 ## Notes
 
-- Tag colours come from a fixed map of stages and focus areas: Pre-seed, Seed, Series A, Series B+, Growth, SaaS, B2B, Marketplaces, Deep tech, Climate, Energy, Fintech, AI/ML, DevTools, Mobility and Generalist. Any other tag falls back to a neutral `--ink-3` tint.
+- Tag colours come from a fixed map of stages and focus areas: Pre-seed, Seed, Series A, Series B+, Growth, SaaS, B2B, Marketplaces, Deep tech, Climate, Energy, Fintech, AI/ML, DevTools, Mobility and Generalist. Each hue is a series or status token (or a `color-mix` of two). Any other tag falls back to a neutral `--ink-3` tint.
 - The columns (Firm, Focus, Last interaction, Connection strength, Links), the property popover options and the AI column ("Similar firms", filled from a fixed list of fictional names) are built in.
 - Sorting by "Last interaction" compares the `last` strings alphabetically, not by date.
 - The scroll area is a focusable, labelled `section`. A header's label opens its property popover and the arrow beside it sorts; columns resize by dragging header edges, and rows show their number until hovered or selected, when a checkbox takes its place. The header holds a select-all checkbox.
 - Popovers render with fixed positioning and close when the table scrolls.
-- Reads `--surface`, `--line`, `--hover`, `--accent-tint`, `--accent-ink`, `--green`, `--orange`, `--red` and the ink tokens. Tag chips derive their colours with `color-mix` against theme tokens, so they work in both themes.
+- Uses `Checkbox` for row selection, `Switch` for the property settings and `Button` for Go calculate.
+- Reads `--surface`, `--line`, `--hover`, `--accent-tint`, `--accent-ink`, `--green`, `--orange`, `--red`, `--series-1` to `--series-4`, `--scrim` (sticky column edge) and the ink tokens. Tag chips derive their colours with `color-mix` against theme tokens, so they work in both themes.

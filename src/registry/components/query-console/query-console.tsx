@@ -148,7 +148,7 @@ export function QueryConsole({
         className,
       )}
     >
-      <div className="relative flex max-h-72 min-h-32 overflow-auto bg-inset font-mono text-[13px]">
+      <div className="relative flex max-h-72 min-h-32 overflow-auto bg-inset font-mono text-label">
         <div
           aria-hidden="true"
           className="sticky left-0 z-1 flex-none border-r border-line-soft bg-inset py-2.5 text-right text-ink-2 tabular-nums select-none"
@@ -196,7 +196,7 @@ export function QueryConsole({
             wrap="off"
             onChange={(event) => setSql(event.target.value)}
             onKeyDown={onKeyDown}
-            className="absolute inset-0 m-0 h-full w-full resize-none overflow-hidden border-0 bg-transparent px-3 py-2.5 font-mono text-[13px] whitespace-pre text-transparent caret-ink outline-none [--focus-outline-offset:-2px] selection:bg-accent-tint selection:text-transparent"
+            className="absolute inset-0 m-0 h-full w-full resize-none overflow-hidden border-0 bg-transparent px-3 py-2.5 font-mono text-label whitespace-pre text-transparent caret-ink outline-none [--focus-outline-offset:-2px] selection:bg-accent-tint selection:text-transparent"
             style={{ lineHeight: `${LINE}px` }}
           />
         </div>

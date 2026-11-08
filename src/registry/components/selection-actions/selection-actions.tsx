@@ -15,9 +15,11 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { Shimmer } from '@/registry/components/shimmer/shimmer'
+import { Spinner } from '@/registry/components/spinner/spinner'
 import { StreamText } from '@/registry/components/stream-text/stream-text'
 
 /* ─────────────────────────────────────────────────────────
@@ -97,11 +99,6 @@ const icons = {
   close: <Xmark {...iconProps} />,
   retry: <Refresh {...iconProps} />,
 }
-
-/* the single "keep" affirm — solid ink with a hairline (not the atom's filled
- * highlight) shadow, so it stays a local one-off rather than a Button variant */
-const primary =
-  'inline-flex h-7 shrink-0 items-center gap-1 rounded-button bg-ink px-2.5 text-[12.5px] font-normal text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]'
 
 const DEFAULT_ACTIONS: SelectionActionSet = {
   primary: [
@@ -224,8 +221,8 @@ export default function SelectionActions({
       const animation = bar.animate(
         [{ width: `${previousWidth}px` }, { width: `${nextWidth}px` }],
         {
-          duration: 320,
-          easing: 'cubic-bezier(0.23,1,0.32,1)',
+          duration: motionTokens.duration.standard * 1000,
+          easing: `cubic-bezier(${motionTokens.ease.standard.join(',')})`,
         },
       )
       widthAnimationRef.current = animation
@@ -282,11 +279,11 @@ export default function SelectionActions({
   return (
     <div className="w-full max-w-[460px]">
       <div ref={hostRef} className="relative pb-12 select-none">
-        <p className="text-[13px] leading-relaxed text-ink">
+        <p className="text-label leading-relaxed text-ink">
           {passage.lead}
           <span
             ref={selectionRef}
-            className="rounded-[3px] bg-[color-mix(in_srgb,var(--accent)_14%,var(--surface))] box-decoration-clone text-ink dark:bg-accent-tint"
+            className="rounded-mark bg-[color-mix(in_srgb,var(--accent)_14%,var(--surface))] box-decoration-clone text-ink dark:bg-accent-tint"
           >
             {mode === 'idle' || mode === 'thinking' ? (
               passage.original
@@ -306,7 +303,8 @@ export default function SelectionActions({
           className="absolute top-0 left-0 z-10"
           style={{
             transform: `translate3d(${anchor.x}px, ${anchor.y}px, 0) translateX(-50%)`,
-            transition: 'transform 320ms cubic-bezier(0.77,0,0.175,1), opacity 180ms ease-out',
+            transition:
+              'transform var(--duration-standard) var(--ease-in-out-strong), opacity var(--duration-fast) var(--ease-standard)',
             opacity: visible ? 1 : 0,
             pointerEvents: visible ? 'auto' : 'none',
             willChange: 'transform',
@@ -332,10 +330,10 @@ export default function SelectionActions({
               }}
             >
               {busy && (
-                <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-[12.5px] font-normal whitespace-nowrap text-ink-2">
-                  <span className="size-3 shrink-0 animate-selection-actions-spin rounded-full border-[1.5px] border-line-strong border-t-ink-2" />
+                <span className="inline-flex h-7 items-center gap-1.5 px-2.5 text-label-sm font-normal whitespace-nowrap text-ink-2">
+                  <Spinner size="xs" label={false} />
                   {mode === 'thinking' ? (
-                    <Shimmer className="text-[12.5px] font-normal">{busyLabel}…</Shimmer>
+                    <Shimmer className="text-label-sm font-normal">{busyLabel}…</Shimmer>
                   ) : (
                     <span>{busyLabel}…</span>
                   )}
@@ -344,10 +342,10 @@ export default function SelectionActions({
 
               {mode === 'result' && (
                 <>
-                  <button type="button" onClick={reset} className={primary}>
+                  <Button type="button" size="xs" className="shrink-0" onClick={reset}>
                     {icons.check}
                     {copy.keep}
-                  </button>
+                  </Button>
                   <Button
                     type="button"
                     variant="quiet"
@@ -359,33 +357,33 @@ export default function SelectionActions({
                     {copy.discard}
                   </Button>
                   <span className="mx-0.5 h-4 w-px shrink-0 bg-line" />
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     aria-label="Try again"
                     onClick={() => run(action)}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink-2 active:scale-[0.96]"
+                    className="shrink-0"
                   >
                     {icons.retry}
-                  </button>
+                  </Button>
                 </>
               )}
 
               {mode === 'idle' && (
                 <>
                   <div
-                    className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-400"
+                    className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-considered ease-out-strong"
                     style={{
                       maxWidth: expanded ? 0 : hasPrompt && typingWidth ? typingWidth - 40 : 145,
                       opacity: expanded ? 0 : 1,
                       transform: expanded ? 'translateX(-8px)' : 'translateX(0)',
-                      transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                     }}
                   >
                     <form
-                      className="flex h-7 shrink-0 items-center transition-[width] duration-400"
+                      className="flex h-7 shrink-0 items-center transition-[width] duration-considered ease-out-strong"
                       style={{
                         width: hasPrompt && typingWidth ? typingWidth - 40 : 145,
-                        transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                       }}
                       onSubmit={(event) => {
                         event.preventDefault()
@@ -407,18 +405,17 @@ export default function SelectionActions({
                         }}
                         aria-label={copy.placeholder}
                         placeholder={copy.placeholder}
-                        className="h-7 w-full bg-transparent pr-2.5 pl-3 text-[12.5px] text-ink placeholder:text-ink-3"
+                        className="h-7 w-full bg-transparent pr-2.5 pl-3 text-label-sm text-ink placeholder:text-ink-3"
                       />
                     </form>
                   </div>
 
                   <div
-                    className="flex min-w-0 items-center gap-0.5 overflow-hidden transition-[max-width,opacity,transform] duration-400"
+                    className="flex min-w-0 items-center gap-0.5 overflow-hidden transition-[max-width,opacity,transform] duration-considered ease-out-strong"
                     style={{
                       maxWidth: hasPrompt ? 0 : expanded ? 462 : 224,
                       opacity: hasPrompt ? 0 : 1,
                       transform: hasPrompt ? 'translateX(-8px)' : 'translateX(0)',
-                      transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                     }}
                   >
                     {!expanded && <span className="mx-1 h-4 w-px shrink-0 bg-line-strong" />}
@@ -437,12 +434,11 @@ export default function SelectionActions({
                     ))}
 
                     <div
-                      className="flex min-w-0 items-center gap-0.5 overflow-hidden transition-[max-width,opacity,margin] duration-400"
+                      className="flex min-w-0 items-center gap-0.5 overflow-hidden transition-[max-width,opacity,margin] duration-considered ease-out-strong"
                       style={{
                         maxWidth: expanded ? 262 : 0,
                         opacity: expanded ? 1 : 0,
                         marginLeft: expanded ? 2 : 0,
-                        transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                       }}
                     >
                       {actions.more.map((item) => (
@@ -466,13 +462,12 @@ export default function SelectionActions({
                       aria-label={expanded ? 'Show fewer actions' : 'Show more actions'}
                       aria-expanded={expanded}
                       onClick={() => setExpanded((value) => !value)}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-button text-ink transition-[background-color,transform] duration-200 hover:bg-hover active:scale-[0.96]"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-button text-ink transition-[background-color,transform] duration-fast hover:bg-hover active:scale-[0.96]"
                     >
                       <span
-                        className="flex transition-transform duration-400"
+                        className="flex transition-transform duration-considered ease-out-strong"
                         style={{
                           transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                         }}
                       >
                         {icons.chevron}
@@ -481,22 +476,22 @@ export default function SelectionActions({
                   </div>
 
                   <div
-                    className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-400"
+                    className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-considered ease-out-strong"
                     style={{
                       maxWidth: hasPrompt ? 30 : 0,
                       opacity: hasPrompt ? 1 : 0,
                       transform: hasPrompt ? 'scale(1)' : 'scale(0.88)',
-                      transitionTimingFunction: 'cubic-bezier(0.23,1,0.32,1)',
                     }}
                   >
-                    <button
+                    <Button
                       type="button"
+                      size="xs"
                       aria-label="Send edit instruction"
                       onClick={() => run(prompt.trim())}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-button bg-accent text-on-accent transition-[opacity,transform] duration-200 active:scale-[0.94]"
+                      className="shrink-0"
                     >
                       {icons.send}
-                    </button>
+                    </Button>
                   </div>
                 </>
               )}

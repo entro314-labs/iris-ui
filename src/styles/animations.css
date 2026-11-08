@@ -738,7 +738,7 @@
 }
 
 /* ── selection-actions ── */
-/* The bar pops in under the selection; the busy spinner turns while an edit runs. */
+/* The bar pops in under the selection. */
 @keyframes selection-actions-pop-in {
   from {
     opacity: 0;
@@ -749,15 +749,9 @@
     transform: scale(1);
   }
 }
-@keyframes selection-actions-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @theme {
   --animate-selection-actions-bar-in: selection-actions-pop-in 220ms var(--ease-out-strong)
     both;
-  --animate-selection-actions-spin: selection-actions-spin 700ms linear infinite;
 }
 
 /* ── sidebar-nav ── */

@@ -38,10 +38,10 @@ const addClass = cn(
 )
 /* The label appears after a short hover (or keyboard focus on a pill). It floats, so it earns a quiet shadow. */
 const tipClass =
-  'pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-1 rounded-full border border-line bg-surface px-[9px] py-[5px] text-xs leading-[1.2] font-normal tracking-body whitespace-nowrap text-ink opacity-0 shadow-raised transform-[translate(-50%,3px)] [transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/pill:opacity-100 group-hover/pill:transform-[translate(-50%,0)] group-hover/pill:delay-[.45s] motion-reduce:transition-none'
+  'pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-1 rounded-full border border-tooltip-border bg-tooltip-bg px-[9px] py-[5px] text-xs leading-tight font-normal tracking-body whitespace-nowrap text-tooltip-fg opacity-0 shadow-raised transform-[translate(-50%,3px)] [transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/pill:opacity-100 group-hover/pill:transform-[translate(-50%,0)] group-hover/pill:delay-(--duration-considered) motion-reduce:transition-none'
 const pillTipClass = cn(
   tipClass,
-  'group-focus-visible/pill:transform-[translate(-50%,0)] group-focus-visible/pill:opacity-100 group-focus-visible/pill:delay-200',
+  'group-focus-visible/pill:transform-[translate(-50%,0)] group-focus-visible/pill:opacity-100 group-focus-visible/pill:delay-(--duration-fast)',
 )
 /* Chosen options carry a ring as well as the tint, so they never read as the hover highlight. */
 const optionClass =

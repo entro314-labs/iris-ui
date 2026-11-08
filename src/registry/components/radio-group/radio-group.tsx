@@ -59,7 +59,7 @@ const rowClass =
 const mark = [
   'relative z-2 grid size-[17px] flex-none place-items-center rounded-full border border-line-strong [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] group-has-checked/option:border-control-on group-has-checked/option:bg-control-on',
   "after:col-start-1 after:row-start-1 after:size-[7px] after:rounded-full after:bg-ink after:opacity-0 after:transition-opacity after:duration-instant after:ease-standard after:content-[''] [:active:not(:has(:checked))>&]:after:opacity-22",
-  'group-active/option:transform-[scale(.88)] group-active/option:[transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_100ms_var(--ease-standard)]',
+  'group-active/option:transform-[scale(.88)] group-active/option:[transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
   'motion-reduce:transition-none motion-reduce:group-active/option:transform-none motion-reduce:group-active/option:transition-none motion-reduce:after:transition-none',
 ].join(' ')
 

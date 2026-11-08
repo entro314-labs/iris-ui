@@ -728,7 +728,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
         {multiplier && !scrubbing?.locked && (
           <motion.span
             key="tag"
-            className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1.5 z-2 rounded-full bg-ink px-[7px] py-0.5 text-xs/4 text-page tabular-nums"
+            className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1.5 z-2 rounded-full border border-tooltip-border bg-tooltip-bg px-[7px] py-0.5 text-xs/4 text-tooltip-fg tabular-nums shadow-floating"
             aria-hidden="true"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -755,6 +755,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
               width="26"
               height="16"
               viewBox="0 0 26 16"
+              // tokens-allow: stand-in for the system resize cursor, black with a white edge on any page in both themes
               className="block drop-shadow-[0_1px_2px_oklch(0%_0_0/.3)] [&_path]:fill-[oklch(15%_0_0)] [&_path]:stroke-white [&_path]:stroke-[1.4] [&_path]:[stroke-linejoin:round]"
             >
               <path d="M1.5 8 L7.5 2.5 V6 H18.5 V2.5 L24.5 8 L18.5 13.5 V10 H7.5 V13.5 Z" />
@@ -763,6 +764,7 @@ export const ScrubInput = forwardRef<HTMLInputElement, ScrubInputProps>(function
               {multiplier && (
                 <motion.span
                   key="multiplier"
+                  // tokens-allow: rides on the stand-in system cursor, so it keeps the cursor's fixed black and white
                   className="rounded-full bg-[oklch(15%_0_0)] px-1.5 py-px font-body text-xs/4 text-white tabular-nums"
                   initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -2 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}

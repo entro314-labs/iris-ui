@@ -54,7 +54,7 @@ export default function SearchList({
     <div className="flex min-h-[248px] w-full max-w-72 flex-col items-stretch">
       <div className="w-full self-start overflow-hidden rounded-card bg-surface shadow-raised">
         {/* input row */}
-        <div className="flex h-10 items-center gap-2 border-b border-line px-3 transition-colors duration-100 hover:bg-hover">
+        <div className="flex h-10 items-center gap-2 border-b border-line px-3 transition-colors duration-instant hover:bg-hover">
           <svg
             width="14"
             height="14"
@@ -73,14 +73,14 @@ export default function SearchList({
             onChange={(event) => setQuery(event.target.value)}
             placeholder={labels.placeholder}
             aria-label={labels.ariaLabel}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-3"
+            className="min-w-0 flex-1 bg-transparent text-label text-ink outline-none placeholder:text-ink-3"
           />
           {query && (
             <button
               aria-label="Clear search"
               type="button"
               onClick={() => setQuery('')}
-              className="flex size-6 animate-search-list-clear-in items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-line/70 hover:text-ink"
+              className="flex size-6 animate-search-list-clear-in items-center justify-center rounded-button text-ink-3 transition-colors duration-instant hover:bg-line/70 hover:text-ink"
             >
               <svg
                 width="11"
@@ -114,14 +114,14 @@ export default function SearchList({
                 <path d="M21 21l-4.3-4.3" />
               </svg>
             </span>
-            <span className="text-[13px] font-medium text-ink">{labels.emptyTitle}</span>
-            <span className="text-[12px] text-ink-3">{labels.emptyHint}</span>
+            <span className="text-label font-medium text-ink">{labels.emptyTitle}</span>
+            <span className="text-xs leading-normal text-ink-3">{labels.emptyHint}</span>
           </div>
         ) : (
           <div className="p-1">
             <GlideMenu
               className="flex flex-col gap-px"
-              highlightClassName="inset-x-0 rounded-[6px] bg-hover"
+              highlightClassName="inset-x-0 rounded-chip bg-hover"
             >
               {results.map((item) => (
                 <button
@@ -129,7 +129,7 @@ export default function SearchList({
                   data-menu-row
                   type="button"
                   onClick={() => setQuery(item)}
-                  className="relative z-10 flex h-8 w-full animate-search-list-row-in items-center rounded-[6px] px-2 text-left text-[13px] text-ink"
+                  className="relative z-10 flex h-8 w-full animate-search-list-row-in items-center rounded-chip px-2 text-left text-label text-ink"
                 >
                   {item}
                 </button>

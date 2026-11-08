@@ -95,7 +95,7 @@ function Meter({ signal, tone }: { signal: number; tone: string }) {
       {[0, 1, 2].map((bar) => (
         <span
           key={bar}
-          className="w-1 rounded-full transition-colors duration-300"
+          className="w-1 rounded-full transition-colors duration-standard"
           style={{ height: 10, background: bar < signal ? tone : 'var(--line-strong)' }}
         />
       ))}
@@ -141,10 +141,10 @@ export default function RecommendationCard({
       )}
     >
       <div className="p-3">
-        <span className="text-[14px] font-medium text-ink">{t.title}</span>
+        <span className="text-sm leading-normal font-medium text-ink">{t.title}</span>
         <p
           key={active.key}
-          className="mt-1.5 min-h-12 animate-recommendation-card-body-in text-[13px] leading-relaxed text-ink-2"
+          className="mt-1.5 min-h-12 animate-recommendation-card-body-in text-label leading-relaxed text-ink-2"
         >
           {active.body}
         </p>
@@ -152,16 +152,15 @@ export default function RecommendationCard({
 
       {/* alternatives drawer — a distinctly new section of the card */}
       <div
-        className="grid transition-[grid-template-rows,opacity] duration-300"
+        className="grid transition-[grid-template-rows,opacity] duration-standard ease-enter"
         style={{
           gridTemplateRows: open ? '1fr' : '0fr',
           opacity: open ? 1 : 0,
-          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <div className="overflow-hidden">
           <div className="border-t border-line bg-surface px-2 py-2">
-            <p className="px-1.5 pb-1 text-[11px] font-medium text-ink-3">{t.otherOptions}</p>
+            <p className="px-1.5 pb-1 text-caption font-medium text-ink-3">{t.otherOptions}</p>
             {others.map(({ o, i }) => (
               <button
                 key={o.key}
@@ -170,11 +169,11 @@ export default function RecommendationCard({
                   setSelected(i)
                   setAccepted(false)
                 }}
-                className="flex w-full items-center gap-2.5 rounded-control px-1.5 py-1.5 text-left transition-colors duration-100 hover:bg-hover"
+                className="flex w-full items-center gap-2.5 rounded-control px-1.5 py-1.5 text-left transition-colors duration-instant hover:bg-hover"
               >
                 <Meter signal={o.signal} tone={o.tone} />
-                <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink">{o.short}</span>
-                <span className="shrink-0 text-[11px] text-ink-3">{o.label}</span>
+                <span className="min-w-0 flex-1 truncate text-label-sm text-ink">{o.short}</span>
+                <span className="shrink-0 text-caption text-ink-3">{o.label}</span>
               </button>
             ))}
           </div>
@@ -184,7 +183,7 @@ export default function RecommendationCard({
       <div className="flex items-center justify-between gap-3 bg-surface p-2.5">
         <span className="flex items-center gap-2">
           <Meter signal={active.signal} tone={active.tone} />
-          <span className="text-[12.5px] font-medium text-ink-2">{active.label}</span>
+          <span className="text-label-sm font-medium text-ink-2">{active.label}</span>
         </span>
 
         <span className="-mr-0.5 flex items-center gap-2">
@@ -194,7 +193,7 @@ export default function RecommendationCard({
             aria-expanded={open}
             disabled={busy}
             onClick={() => setOpen((current) => !current)}
-            className="px-2.5 text-[12.5px]"
+            className="px-2.5 text-label-sm"
           >
             {t.alternatives}
           </Button>
@@ -207,7 +206,7 @@ export default function RecommendationCard({
               setAccepted(true)
               onAccept?.(active)
             }}
-            className="text-[12.5px]"
+            className="text-label-sm"
           >
             {accepted ? t.accepted : active.cta}
           </Button>

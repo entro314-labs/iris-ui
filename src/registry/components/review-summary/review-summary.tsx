@@ -4,6 +4,7 @@ import { Star } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { Rating } from '@/registry/components/rating/rating'
 
 export interface Review {
@@ -188,13 +189,15 @@ export function ReviewSummary({
           ))}
         </ul>
         {filtered.length > limit ? (
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="xs"
             onClick={() => setAll(!all)}
-            className="cursor-pointer justify-self-start rounded-button border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-hover"
+            className="justify-self-start"
           >
             {all ? 'Show fewer' : `Show all ${filtered.length}`}
-          </button>
+          </Button>
         ) : null}
       </div>
     </section>

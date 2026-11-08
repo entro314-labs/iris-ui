@@ -732,7 +732,7 @@ export function Ridgeline({
             <span
               key={entry.id}
               className={cn(
-                'absolute left-0 truncate text-(length:--text-xs) leading-[18px] transition-[color] duration-fast ease-standard motion-reduce:transition-none',
+                'absolute left-0 truncate text-(length:--text-xs) leading-4.5 transition-[color] duration-fast ease-standard motion-reduce:transition-none',
                 current === entry.id ? 'font-medium text-ink' : 'text-ink-2',
               )}
               data-active={current === entry.id || undefined}
@@ -750,7 +750,7 @@ export function Ridgeline({
         <motion.div
           ref={tip}
           className={cn(
-            'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[170px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+            'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(240px,100%)] min-w-[170px] gap-0.5 rounded-card border border-tooltip-border bg-tooltip-bg px-3 py-[10px] text-tooltip-fg shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
             current ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
@@ -758,18 +758,20 @@ export function Ridgeline({
         >
           {tipSeries && tipStats && (
             <>
-              <p className="m-0 mb-0.5 text-xs leading-body text-ink-2">{tipSeries.label}</p>
-              <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-[1.4] font-medium whitespace-nowrap text-ink tabular-nums">
+              <p className="m-0 mb-0.5 text-xs leading-body text-tooltip-muted">
+                {tipSeries.label}
+              </p>
+              <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-body font-medium whitespace-nowrap text-tooltip-fg tabular-nums">
                 <span className="text-(length:--text-xs) font-normal text-ink-3">Median</span>
                 <span>{format(tipStats.median)}</span>
               </p>
-              <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-ink tabular-nums">
+              <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-tooltip-fg tabular-nums">
                 <span className="font-normal text-ink-3">Middle half</span>
                 <span>
                   {format(tipStats.q1)} to {format(tipStats.q3)}
                 </span>
               </p>
-              <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-ink tabular-nums">
+              <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-tooltip-fg tabular-nums">
                 <span className="font-normal text-ink-3">Range</span>
                 <span>
                   {format(tipStats.min)} to {format(tipStats.max)}
@@ -795,7 +797,7 @@ export function Ridgeline({
             {[0, 0.25, 0.5, 0.75, 1].map((step) => (
               <span
                 key={step}
-                className="h-[10px] w-[18px] rounded-[3px] bg-(--ridge)"
+                className="h-[10px] w-[18px] rounded-mark bg-(--ridge)"
                 style={{ '--ridge': toneOf(step) } as CSSProperties}
               />
             ))}

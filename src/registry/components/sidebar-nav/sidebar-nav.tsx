@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
+import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import GlideMenu from '@/registry/components/glide-menu/glide-menu'
 
@@ -73,10 +74,10 @@ interface SidebarNavProps {
 const SIDEBAR_MOTION = {
   expandedWidth: 224,
   collapsedWidth: 52,
-  duration: 280,
-  copyDuration: 180,
+  duration: motionTokens.duration.standard * 1000,
+  copyDuration: motionTokens.duration.exit * 1000,
   copyOffset: 8,
-  easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  easing: 'var(--ease-enter)',
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -92,22 +93,22 @@ const SIDEBAR_MOTION = {
 const COLLAPSIBLE_ROW =
   'w-[208px] duration-(--sidebar-copy-duration) ease-(--sidebar-easing) group-data-[sidebar-collapsed=true]/sidebar:w-9'
 const COPY =
-  'translate-x-0 opacity-100 transition-[opacity,translate] duration-(--sidebar-copy-duration) ease-[ease-out,var(--sidebar-easing)] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:-translate-x-(--sidebar-copy-offset) group-data-[sidebar-collapsed=true]/sidebar:opacity-0'
+  'translate-x-0 opacity-100 transition-[opacity,translate] duration-(--sidebar-copy-duration) ease-[var(--ease-standard),var(--sidebar-easing)] group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:-translate-x-(--sidebar-copy-offset) group-data-[sidebar-collapsed=true]/sidebar:opacity-0'
 /* header controls fade on the copy duration; the open-state ones hide when collapsed, the expand control shows */
 const HIDE_COLLAPSED =
-  'duration-(--sidebar-copy-duration) ease-out group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:opacity-0'
+  'duration-(--sidebar-copy-duration) ease-standard group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none group-data-[sidebar-collapsed=true]/sidebar:opacity-0'
 
 const CHAT_SEARCH_MOTION = {
-  duration: 180,
+  duration: motionTokens.duration.exit * 1000,
   closedWidth: 28,
-  easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  easing: 'var(--ease-enter)',
 }
 
 function GlideGroup({ children }: { children: ReactNode }) {
   return (
     <GlideMenu
       rowSelector="[data-row]"
-      highlightClassName="right-2 left-2 rounded-[7px] bg-hover-2 group-data-[sidebar-collapsed=true]/sidebar:right-auto group-data-[sidebar-collapsed=true]/sidebar:w-9"
+      highlightClassName="right-2 left-2 rounded-chip bg-hover-2 group-data-[sidebar-collapsed=true]/sidebar:right-auto group-data-[sidebar-collapsed=true]/sidebar:w-9"
       className="group/glide flex flex-col gap-px"
     >
       {children}
@@ -134,7 +135,7 @@ function RailButton({
       type="button"
       onClick={onClick}
       className={cn(
-        'relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left transition-[width,background-color,color,transform] active:scale-[0.98]',
+        'relative z-10 mx-2 flex h-8 items-center rounded-control px-2 text-left transition-[width,background-color,color,transform] active:scale-[0.98]',
         COLLAPSIBLE_ROW,
         active && 'bg-hover-2 group-hover/glide:bg-transparent',
       )}
@@ -146,7 +147,7 @@ function RailButton({
       </span>
       <span
         className={cn(
-          'ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium',
+          'ml-1.5 min-w-0 flex-1 truncate text-sm leading-normal font-medium',
           COPY,
           active ? 'text-ink' : 'text-ink-2',
         )}
@@ -154,7 +155,12 @@ function RailButton({
         {label}
       </span>
       {count && (
-        <span className={cn('mr-2 shrink-0 text-[12px] font-medium text-ink-3 tabular-nums', COPY)}>
+        <span
+          className={cn(
+            'mr-2 shrink-0 text-xs leading-normal font-medium text-ink-3 tabular-nums',
+            COPY,
+          )}
+        >
           {count}
         </span>
       )}
@@ -172,23 +178,23 @@ function WorkspaceMenu({
   return createPortal(
     <div
       data-workspace-menu
-      className="fixed z-50 w-64 origin-top-left animate-sidebar-nav-menu-in rounded-[14px] bg-surface p-1.5 shadow-overlay"
+      className="fixed z-50 w-64 origin-top-left animate-sidebar-nav-menu-in rounded-card bg-surface p-1.5 shadow-overlay"
       style={{ top: position.top, left: position.left }}
     >
       <GlideMenu
         className="flex flex-col gap-px"
-        highlightClassName="inset-x-0 rounded-[8px] bg-hover-2"
+        highlightClassName="inset-x-0 rounded-control bg-hover-2"
       >
         <button
           data-menu-row
           type="button"
           onClick={onClose}
-          className="relative z-10 flex h-10 w-full items-center gap-1.5 rounded-[8px] px-2 text-left"
+          className="relative z-10 flex h-10 w-full items-center gap-1.5 rounded-control px-2 text-left"
         >
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-ink text-[11px] font-semibold text-surface">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-chip bg-ink text-caption font-semibold text-surface">
             {WORKSPACE.monogram}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">
+          <span className="min-w-0 flex-1 truncate text-label font-medium text-ink">
             {WORKSPACE.name}
           </span>
           <span className="shrink-0 text-ink">
@@ -206,12 +212,12 @@ function WorkspaceMenu({
             data-menu-row
             type="button"
             onClick={onClose}
-            className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[8px] px-2 text-left"
+            className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-control px-2 text-left"
           >
             <span className="flex size-5 shrink-0 items-center justify-center text-ink-2">
               {item.icon}
             </span>
-            <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate text-label text-ink">{item.label}</span>
           </button>
         ))}
         <div className="my-1 h-px bg-line" />
@@ -219,12 +225,12 @@ function WorkspaceMenu({
           data-menu-row
           type="button"
           onClick={onClose}
-          className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[8px] px-2 text-left"
+          className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-control px-2 text-left"
         >
           <span className="flex size-5 shrink-0 items-center justify-center text-ink-2">
             <LogOut size={16} />
           </span>
-          <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">Sign out</span>
+          <span className="min-w-0 flex-1 truncate text-label text-ink">Sign out</span>
         </button>
       </GlideMenu>
     </div>,
@@ -320,7 +326,7 @@ export default function SidebarNav({
               }
               setWorkspaceOpen((open) => !open)
             }}
-            className="absolute top-1 left-2 flex h-8 w-[164px] items-center rounded-button px-2.5 text-left transition-[background-color,transform] duration-100 group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none hover:bg-hover-2 active:scale-[0.99]"
+            className="absolute top-1 left-2 flex h-8 w-[164px] items-center rounded-button px-2.5 text-left transition-[background-color,transform] duration-instant group-data-[sidebar-collapsed=true]/sidebar:pointer-events-none hover:bg-hover-2 active:scale-[0.99]"
           >
             <span
               className={cn(
@@ -332,7 +338,7 @@ export default function SidebarNav({
             </span>
             <span
               className={cn(
-                'ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium text-ink-2',
+                'ml-1.5 min-w-0 flex-1 truncate text-sm leading-normal font-medium text-ink-2',
                 COPY,
               )}
             >
@@ -366,7 +372,7 @@ export default function SidebarNav({
             aria-hidden={!collapsed}
             tabIndex={collapsed ? 0 : -1}
             onClick={() => setCollapsed(false)}
-            className="pointer-events-none absolute top-0.5 left-2 flex size-9 items-center justify-center rounded-button text-ink-3 opacity-0 transition-[opacity,background-color,color] duration-(--sidebar-copy-duration) ease-out group-data-[sidebar-collapsed=true]/sidebar:pointer-events-auto group-data-[sidebar-collapsed=true]/sidebar:opacity-100 hover:bg-hover-2 hover:text-ink"
+            className="pointer-events-none absolute top-0.5 left-2 flex size-9 items-center justify-center rounded-button text-ink-3 opacity-0 transition-[opacity,background-color,color] duration-(--sidebar-copy-duration) ease-standard group-data-[sidebar-collapsed=true]/sidebar:pointer-events-auto group-data-[sidebar-collapsed=true]/sidebar:opacity-100 hover:bg-hover-2 hover:text-ink"
           >
             <PanelLeft size={18} className="rotate-180" />
           </button>
@@ -398,7 +404,7 @@ export default function SidebarNav({
           <div className={cn('relative mx-2 mb-1 h-8', COPY)}>
             <div
               aria-hidden={searchOpen}
-              className={`absolute inset-0 flex items-center gap-1.5 px-2 text-[12.5px] font-medium text-ink-3 transition-[opacity,transform] ${searchOpen ? 'pointer-events-none -translate-x-1 opacity-0' : 'translate-x-0 opacity-100'}`}
+              className={`absolute inset-0 flex items-center gap-1.5 px-2 text-label-sm font-medium text-ink-3 transition-[opacity,transform] ${searchOpen ? 'pointer-events-none -translate-x-1 opacity-0' : 'translate-x-0 opacity-100'}`}
               style={{
                 transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
                 transitionTimingFunction: CHAT_SEARCH_MOTION.easing,
@@ -420,7 +426,7 @@ export default function SidebarNav({
             </button>
 
             <div
-              className={`absolute top-0 right-0 z-20 flex h-8 items-center overflow-hidden rounded-[8px] bg-field text-ink-3 shadow-hairline transition-[width,opacity] focus-within:text-ink-2 ${searchOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+              className={`absolute top-0 right-0 z-20 flex h-8 items-center overflow-hidden rounded-control bg-field text-ink-3 shadow-hairline transition-[width,opacity] focus-within:text-ink-2 ${searchOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
               style={{
                 width: searchOpen ? '100%' : CHAT_SEARCH_MOTION.closedWidth,
                 transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
@@ -442,7 +448,7 @@ export default function SidebarNav({
                 }}
                 placeholder="Search chats"
                 aria-label="Search chat history"
-                className="ml-1.5 min-w-0 flex-1 bg-transparent text-[13px] font-medium text-ink outline-none placeholder:text-ink-3"
+                className="ml-1.5 min-w-0 flex-1 bg-transparent text-label font-medium text-ink outline-none placeholder:text-ink-3"
               />
               <button
                 type="button"
@@ -451,7 +457,7 @@ export default function SidebarNav({
                   setSearchOpen(false)
                   setQuery('')
                 }}
-                className="flex size-8 shrink-0 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
+                className="flex size-8 shrink-0 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-fast hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
               >
                 <X size={16} />
               </button>
@@ -473,14 +479,14 @@ export default function SidebarNav({
                     onPick?.(item.id, item.label, item.prompt)
                   }}
                   className={cn(
-                    'relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left transition-[width,background-color,color,transform] active:scale-[0.98]',
+                    'relative z-10 mx-2 flex h-8 items-center rounded-control px-2 text-left transition-[width,background-color,color,transform] active:scale-[0.98]',
                     COLLAPSIBLE_ROW,
                     active && 'bg-hover-2 group-hover/glide:bg-transparent',
                   )}
                 >
                   <span
                     className={cn(
-                      'min-w-0 flex-1 truncate text-[14px] font-medium',
+                      'min-w-0 flex-1 truncate text-sm leading-normal font-medium',
                       COPY,
                       active ? 'text-ink' : 'text-ink-2',
                     )}
@@ -491,7 +497,7 @@ export default function SidebarNav({
               )
             })}
             {query && visibleRecents.length === 0 && (
-              <div className={cn('mx-2 px-2 py-2 text-[12.5px] text-ink-3', COPY)}>
+              <div className={cn('mx-2 px-2 py-2 text-label-sm text-ink-3', COPY)}>
                 No chats found
               </div>
             )}
@@ -502,7 +508,7 @@ export default function SidebarNav({
           <button
             type="button"
             onClick={onFooterClick ?? onNewChat}
-            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-button bg-hover-2 text-[12.5px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-line-strong active:scale-[0.98]"
+            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-button bg-hover-2 text-label-sm font-medium text-ink transition-[background-color,transform] duration-fast hover:bg-line-strong active:scale-[0.98]"
           >
             {footerIcon}
             {footerLabel}

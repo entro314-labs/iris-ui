@@ -39,4 +39,5 @@ h(SelectionActions, {
 - The rewrite is canned. Every action streams the same `text.rewrite`, and there is no way to feed in a result after the fact. Use `onAction` for analytics or to drive a forked version.
 - The bar positions itself under the last line of the selection, centred on the selection, and follows reflow while text streams in. Give it about 48px of room below the passage (it reserves `pb-12`).
 - The default icons come from `iconoir-react`. Pass your own `icon` nodes in `actions` to match another set.
-- Reads `--surface`, `--accent`, `--accent-tint`, `--ink`, `--canvas` and the overlay shadow. Width changes animate with the Web Animations API.
+- Keep, Try again and Send are `Button`s (Keep and Send primary); the busy state uses `Spinner`.
+- Reads `--surface`, `--accent`, `--accent-tint`, `--ink` and the overlay shadow. Width changes animate with the Web Animations API.
