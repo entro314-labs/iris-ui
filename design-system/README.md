@@ -23,7 +23,7 @@ Iris UI is a quiet, precise interface system for AI-native products: cool neutra
 - **Interaction**: hover rows and quiet buttons with `hover`; pressed and ghost fills with `hover-2`; filled fields and pill buttons on `field`.
 - **Accent**: `accent` for focus outlines, selection, progress, the primary button and every chosen control (switch, checkbox, radio, slider fill); `accent-ink` for accent-coloured text and links; `accent-tint` for selected rows and chips. Text on an accent fill uses `on-accent`.
 - **Status**: `green`/`green-tint` success, `orange`/`orange-tint` warning, `red`/`red-tint` danger. On tints, set the label in `ink` or 13px-medium status colour.
-- **Tooltips and chart overlays** are dark in both themes: `tooltip-bg` with `tooltip-fg` and `tooltip-muted`.
+- **Tooltips and chart overlays** follow the theme, light in light and dark in dark: `tooltip-bg` with `tooltip-fg` and `tooltip-muted`.
 - **Charts** use `series-1` (blue, in step with the accent) through `series-4`, in that order; never pick chart colours by hand.
 - **Primary actions** are `accent` filled with `on-accent` text. Use one primary button per view.
 - **Theme**: set `data-theme="dark"` on `<html>`; every token has a tuned dark value — never invert or hard-code colours.

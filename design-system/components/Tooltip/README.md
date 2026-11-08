@@ -34,4 +34,4 @@ h(
 - Each Tooltip brings its own Radix provider; no app-level provider is needed. Open state is internal, so it cannot be forced open from props.
 - Keyboard focus opens it and Escape closes it. The trigger still needs its own accessible name (`aria-label`); the tooltip is supplementary.
 - Reduced motion removes the travel and blur.
-- Colours come from `--ink` / `--page` (an inverted bubble) with `--shadow-raised` and `--radius-control`.
+- Colours come from `--tooltip-bg`, `--tooltip-fg` and `--tooltip-border` (the surface, so the bubble is light in light and dark in dark) with `--shadow-floating` and `--radius-control`.

@@ -127,7 +127,7 @@ function TooltipText({ text }: { text: string }) {
    keyframes, so returning to the trigger while it fades out reverses the fade instead of restarting it. Radix unmounts when the exit
    animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
 const bubble = [
-  'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-4 py-3 text-sm leading-body font-normal text-page shadow-raised [--tooltip-y:3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=bottom]:[--tooltip-y:-3px]',
+  'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-tooltip-border bg-tooltip-bg px-4 py-3 text-sm leading-body font-normal text-tooltip-fg shadow-floating [--tooltip-y:3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=bottom]:[--tooltip-y:-3px]',
   'starting:data-[state$=-open]:transform-[translateY(var(--tooltip-y))_scale(.97)] starting:data-[state$=-open]:opacity-0 starting:[&[data-instant][data-state$=-open]]:transform-none',
   '[&[data-instant][data-state$=-open]]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
   'data-[state=closed]:animate-tooltip-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[scale(.98)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
