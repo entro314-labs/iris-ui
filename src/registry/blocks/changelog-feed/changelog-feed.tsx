@@ -482,7 +482,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   key="idle"
                   ref={idleRef}
                   type="button"
-                  className="inline-flex h-full cursor-pointer items-center gap-[7px] pr-[17px] pl-[15px] font-body text-sm/[1] font-medium whitespace-nowrap outline-none"
+                  className="inline-flex h-full cursor-pointer items-center gap-[7px] pr-[17px] pl-[15px] font-body text-sm/none font-medium whitespace-nowrap outline-none"
                   onClick={() => go('editing')}
                   initial={{ opacity: 0, scale: 0.96, filter: blurSubtle }}
                   animate={{ opacity: 1, scale: 1, filter: none }}
@@ -512,7 +512,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   <input
                     ref={inputRef}
                     id={inputId}
-                    className="h-full w-[188px] min-w-0 p-0 font-body text-sm/[1] text-ink outline-none placeholder:text-ink-3 max-[640px]:w-[172px] max-[640px]:text-base/[1]"
+                    className="h-full w-[188px] min-w-0 p-0 font-body text-sm/none text-ink outline-none placeholder:text-ink-3 max-[640px]:w-[172px] max-[640px]:text-base/none"
                     type="email"
                     inputMode="email"
                     autoComplete="email"
@@ -570,7 +570,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
                   <button
                     ref={undoRef}
                     type="button"
-                    className="ml-1 h-[26px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 outline-none [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink"
+                    className="ml-1 h-[26px] cursor-pointer rounded-button px-2.5 font-body text-xs/none font-medium text-ink-2 outline-none [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink"
                     onClick={undo}
                     aria-label={`Undo subscription for ${email.trim()}`}
                   >
@@ -584,7 +584,7 @@ function SubscribeControl({ reduce }: { reduce: boolean }) {
       </div>
       <output
         className={cn(
-          'absolute top-[calc(100%+7px)] right-1.5 m-0 text-xs/[16px] whitespace-nowrap text-ink-3 max-[640px]:right-auto max-[640px]:left-1.5 [&_span]:inline-block',
+          'absolute top-[calc(100%+7px)] right-1.5 m-0 text-xs/4 whitespace-nowrap text-ink-3 max-[640px]:right-auto max-[640px]:left-1.5 [&_span]:inline-block',
           error && 'text-red',
         )}
         data-error={error || undefined}
@@ -651,7 +651,7 @@ function EntryMedia({ media }: { media: Media }) {
       <pre
         className={cn(
           mono,
-          'm-0 scrollbar-thin overflow-x-auto px-4 pt-3.5 pb-4 text-xs/[1.7] tab-2 text-ink',
+          'm-0 scrollbar-thin overflow-x-auto px-4 pt-3.5 pb-4 text-xs/relaxed tab-2 text-ink',
         )}
       >
         <code>{media.code}</code>
@@ -712,13 +712,13 @@ function EntryRow({
         onClick={onToggle}
       >
         <span className="grid justify-items-start gap-2 pt-px max-[640px]:col-start-1 max-[640px]:row-start-1 max-[640px]:flex max-[640px]:items-center max-[640px]:gap-2.5 max-[640px]:pt-0">
-          <time className="text-sm/[20px] text-ink-2 tabular-nums" dateTime={entry.iso}>
+          <time className="text-sm/5 text-ink-2 tabular-nums" dateTime={entry.iso}>
             {entry.date}
           </time>
           <span
             className={cn(
               mono,
-              'rounded-chip border border-line px-[7px] py-px text-xs/[18px] font-medium whitespace-nowrap text-ink-2 tabular-nums',
+              'rounded-chip border border-line px-[7px] py-px text-xs/4.5 font-medium whitespace-nowrap text-ink-2 tabular-nums',
             )}
           >
             v{entry.version}
@@ -727,7 +727,7 @@ function EntryRow({
         <span className="grid min-w-0 gap-1.5 max-[640px]:col-span-2 max-[640px]:row-start-2">
           <span
             className={cn(
-              'inline-flex items-center gap-[7px] text-xs/[20px] font-medium text-ink-2',
+              'inline-flex items-center gap-[7px] text-xs/5 font-medium text-ink-2',
               kindColors[entry.kind],
             )}
             data-kind={entry.kind}
@@ -954,7 +954,7 @@ export function ChangelogFeed({
                 key={kind.id}
                 type="button"
                 className={cn(
-                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/[1] font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:transform-[scale(.97)]',
+                  'group/chip inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-button border border-line pr-[13px] pl-3 font-body text-sm/none font-medium text-ink-2 [transition:background-color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard),color_var(--duration-standard)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:not-aria-pressed:border-line-strong hover:not-aria-pressed:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page motion-safe:active:transform-[scale(.97)]',
                   kindColors[kind.id],
                 )}
                 data-kind={kind.id}
@@ -991,7 +991,7 @@ export function ChangelogFeed({
               <motion.button
                 key="clear"
                 type="button"
-                className="h-[34px] cursor-pointer rounded-button px-2 font-body text-sm/[1] font-medium text-ink-2 hover:text-ink"
+                className="h-[34px] cursor-pointer rounded-button px-2 font-body text-sm/none font-medium text-ink-2 hover:text-ink"
                 onClick={() => setFilters([])}
                 initial={{ opacity: 0, x: -6, filter: blurSubtle }}
                 animate={{ opacity: 1, x: 0, filter: none }}
@@ -1078,7 +1078,7 @@ export function ChangelogFeed({
                 type="button"
                 aria-label={`Jump to ${group.label}`}
                 aria-current={selected ? 'true' : undefined}
-                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/[1] font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-current:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
+                className="relative h-7 min-w-[42px] cursor-pointer rounded-button px-2.5 font-body text-xs/none font-medium text-ink-2 transition-[color] duration-standard ease-standard hover:text-ink aria-current:text-ink max-[480px]:min-w-0 max-[480px]:px-[9px]"
                 onClick={() => jumpTo(group.key)}
               >
                 {selected && (

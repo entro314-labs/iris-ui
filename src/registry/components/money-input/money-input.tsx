@@ -898,7 +898,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
         >
           <motion.div
             ref={groupRef}
-            className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/[1.2] font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/[1.2]"
+            className="inline-flex flex-none origin-[0_50%] items-baseline font-display text-3xl/tight font-medium tracking-display whitespace-nowrap text-ink tabular-nums [font-kerning:none] [@media(max-width:420px)]:text-2xl/tight"
             style={{ scale, x: bumpX }}
           >
             {info.position === 'prefix' && <SymbolSlot symbol={info.symbol} reduced={reduced} />}

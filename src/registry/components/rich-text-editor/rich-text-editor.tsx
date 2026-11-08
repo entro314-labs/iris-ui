@@ -1091,7 +1091,7 @@ const EDITOR = [
   '[&_code]:rounded-chip [&_code]:bg-hover [&_code]:px-[.38em] [&_code]:py-[.12em] [&_code]:text-[.86em] [&_code]:font-code',
   '[&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3.5 [&_blockquote]:text-ink-2',
   '[&_:is(ul,ol)]:pl-[1.45em] [&_ul]:list-disc [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_li]:pl-[.2em] [&_li+li]:mt-[.2em] [&_li>:is(ul,ol)]:mt-[.2em] [&_li]:marker:text-ink-3 [&_ol>li]:marker:[font-variant-numeric:tabular-nums]',
-  '[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/[1.6] [&_pre]:whitespace-pre [&_pre]:tab-2 [&_pre]:font-code',
+  '[&_pre]:overflow-x-auto [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-line-soft [&_pre]:bg-hover [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:text-sm/relaxed [&_pre]:whitespace-pre [&_pre]:tab-2 [&_pre]:font-code',
   '[&_hr]:my-[1.1em] [&_hr]:h-px [&_hr]:border-0 [&_hr]:bg-line',
 ].join(' ')
 /**

@@ -539,14 +539,14 @@ export function CodeBlock({
       </header>
       {/* The source area follows its content height on a spring. Before it measures, a collapsed block clips from CSS. */}
       <motion.div
-        className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)*var(--text-sm)*1.7+var(--space-5)*2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)*var(--text-xs)*1.7+var(--space-4)*2)]"
+        className="overflow-hidden [--code-collapsed:calc(var(--code-lines,0)*var(--text-sm)*var(--leading-relaxed)+var(--space-5)*2)] max-[420px]:[--code-collapsed:calc(var(--code-lines,0)*var(--text-xs)*var(--leading-relaxed)+var(--space-4)*2)]"
         style={{ height }}
       >
         <pre
           ref={preRef}
           id={preId}
           className={cn(
-            'relative m-0 overflow-auto p-5 font-code text-sm/[1.7] whitespace-pre tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/[1.7]',
+            'relative m-0 overflow-auto p-5 font-code text-sm/relaxed whitespace-pre tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/relaxed',
             (diff || rows) && 'px-0 max-[420px]:px-0',
           )}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it

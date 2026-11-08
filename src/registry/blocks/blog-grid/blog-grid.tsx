@@ -83,7 +83,7 @@ const pageStep = cn(
   pageButton,
   'px-3 enabled:hover:text-ink enabled:active:transform-[scale(.97)] disabled:cursor-default disabled:text-ink-3 disabled:opacity-50 @max-[540px]/blog:p-0 @max-[540px]/blog:[&_span]:hidden',
 )
-const paragraph = 'm-0 text-lg/[1.65] text-ink-2 text-pretty @max-[680px]/blog:text-base/[1.65]'
+const paragraph = 'm-0 text-lg/relaxed text-ink-2 text-pretty @max-[680px]/blog:text-base/relaxed'
 
 function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
   const [inner, setInner] = useState(initial)
@@ -307,7 +307,7 @@ export function BlogGrid({
             className={
               isFeatured
                 ? cn('text-[clamp(var(--text-2xl),1rem+2.2cqi,var(--text-3xl))]', displayTitle)
-                : 'm-0 text-lg/[1.3] font-medium text-balance transition-[color] duration-fast ease-standard group-hover/card:text-ink-2'
+                : 'm-0 text-lg/snug font-medium text-balance transition-[color] duration-fast ease-standard group-hover/card:text-ink-2'
             }
           >
             {post.title}

@@ -192,7 +192,7 @@ export function LevelDial({
               <label
                 key={level.value}
                 className={cn(
-                  'relative flex min-h-control-sm cursor-pointer items-center justify-center rounded-control px-1 text-center text-xs/[1.3] transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+                  'relative flex min-h-control-sm cursor-pointer items-center justify-center rounded-control px-1 text-center text-xs/snug transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
                   'has-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline)] has-focus-visible:outline-offset-2',
                   checked
                     ? 'bg-accent-tint font-medium text-accent-ink'

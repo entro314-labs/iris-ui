@@ -410,7 +410,7 @@ function ContactForm({
           >
             Thanks, {sentTo.name}
           </h3>
-          <p className="mx-0 mt-0 mb-3 max-w-[360px] text-sm/[1.55] text-ink-2">
+          <p className="mx-0 mt-0 mb-3 max-w-[360px] text-sm/normal text-ink-2">
             Your message is with our {topic.toLowerCase()} team. We&rsquo;ll reply to {sentTo.email}{' '}
             within one business day.
           </p>
@@ -756,7 +756,7 @@ function Offices({ offices }: { offices: ContactOffice[] }) {
                   ? `Open until ${hourLabel((office.hours ?? [9, 18])[1])}`
                   : 'Closed now'}
             </span>
-            <address className="mt-1 grid text-sm/[1.55] text-ink-2 not-italic">
+            <address className="mt-1 grid text-sm/normal text-ink-2 not-italic">
               {office.address.map((line) => (
                 <span key={line}>{line}</span>
               ))}
@@ -883,7 +883,7 @@ function Channels({
         role="tabpanel"
         aria-labelledby={`${id}-tab-${active!.value}`}
       >
-        <div className="grid justify-items-start gap-3 [&_h3]:m-0 [&_h3]:text-lg [&_h3]:leading-body [&_h3]:font-medium [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-2 [&_p]:max-w-[480px] [&_p]:text-sm/[1.6] [&_p]:text-ink-2">
+        <div className="grid justify-items-start gap-3 [&_h3]:m-0 [&_h3]:text-lg [&_h3]:leading-body [&_h3]:font-medium [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-2 [&_p]:max-w-[480px] [&_p]:text-sm/relaxed [&_p]:text-ink-2">
           {active!.detail}
         </div>
       </MorphPanel>

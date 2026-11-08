@@ -182,7 +182,7 @@ export function ProjectLedger({
                       <p
                         className={cn(
                           'm-0 mt-2 max-w-[60ch] text-pretty text-ink-2',
-                          featured ? 'text-lg/[1.55]' : 'text-sm/[1.55]',
+                          featured ? 'text-lg/normal' : 'text-sm/normal',
                         )}
                       >
                         {project.tagline}
