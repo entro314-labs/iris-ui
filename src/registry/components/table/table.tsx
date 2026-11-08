@@ -19,8 +19,11 @@ export type TableAlign = 'start' | 'center' | 'end'
 export type TableSort = 'ascending' | 'descending' | 'none'
 
 export interface TableProps extends HTMLAttributes<HTMLTableElement> {
-  /** A rounded hairline frame around the table. */
-  bordered?: boolean
+  /**
+   * Sets the table in a rounded tray: the head sits on the tray and the rows on a card inside it,
+   * with short rules between the headings.
+   */
+  framed?: boolean
   /** Hairlines between columns as well as rows. */
   columnBorders?: boolean
   /** Row height: 36px compact, 44px default. */
@@ -38,11 +41,13 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
 }
 
 interface TableOptions {
+  framed: boolean
   columnBorders: boolean
   density: TableDensity
   stickyHead: boolean
 }
 const TableContext = createContext<TableOptions>({
+  framed: false,
   columnBorders: false,
   density: 'default',
   stickyHead: false,
@@ -56,7 +61,7 @@ const SectionContext = createContext<'head' | 'body' | 'foot'>('body')
  * room than they have.
  */
 export function Table({
-  bordered = false,
+  framed = false,
   columnBorders = false,
   density = 'default',
   stickyHead = false,
@@ -68,38 +73,48 @@ export function Table({
   ...props
 }: TableProps) {
   return (
-    <TableContext.Provider value={{ columnBorders, density, stickyHead }}>
+    <TableContext.Provider value={{ framed, columnBorders, density, stickyHead }}>
+      {/* The tray pads the scroll container rather than sitting inside it, since a scroller drops
+          its trailing padding at the scroll end. With no head the card needs a top edge too. */}
       <div
         className={cn(
-          'relative w-full max-w-full overflow-auto overscroll-x-contain',
-          bordered && 'rounded-card bg-surface shadow-hairline',
-          containerClassName,
+          'w-full max-w-full',
+          framed && 'rounded-window bg-canvas px-1 pb-1 not-has-[thead]:pt-1',
         )}
       >
-        <table
-          {...props}
+        <div
           className={cn(
-            'w-full border-separate border-spacing-0 text-left text-sm text-ink',
-            // The frame draws the outer edge, so the last row drops its own line.
-            bordered && '[&>tbody:last-child>tr:last-child>*]:border-b-0',
-            // A foot draws its own top line, so the body's last row drops its line above it.
-            '[&>tbody:has(+tfoot)>tr:last-child>*]:border-b-0',
-            className,
+            'relative w-full max-w-full overflow-auto overscroll-x-contain',
+            framed && 'rounded-card',
+            containerClassName,
           )}
         >
-          {caption ? (
-            <caption
-              className={cn(
-                'caption-top pb-3 text-left text-sm font-medium text-ink',
-                bordered && 'px-4 pt-3',
-                captionHidden && 'sr-only',
-              )}
-            >
-              {caption}
-            </caption>
-          ) : null}
-          {children}
-        </table>
+          <table
+            {...props}
+            className={cn(
+              'w-full border-separate border-spacing-0 text-left text-sm text-ink',
+              // The card's outer corners are its corner cells' corners: 4px inside the tray's 14px.
+              framed &&
+                '[&>tbody:first-of-type>tr:first-child>*:first-child]:rounded-tl-card [&>tbody:first-of-type>tr:first-child>*:last-child]:rounded-tr-card [&>tbody:last-of-type>tr:last-child>*]:border-b-0 [&>tbody:last-of-type>tr:last-child>*:first-child]:rounded-bl-card [&>tbody:last-of-type>tr:last-child>*:last-child]:rounded-br-card',
+              // A foot draws its own top line, so the body's last row drops its line above it.
+              '[&>tbody:has(+tfoot)>tr:last-child>*]:border-b-0',
+              className,
+            )}
+          >
+            {caption ? (
+              <caption
+                className={cn(
+                  'caption-top pb-3 text-left text-sm font-medium text-ink',
+                  framed && 'px-3 pt-3',
+                  captionHidden && 'sr-only',
+                )}
+              >
+                {caption}
+              </caption>
+            ) : null}
+            {children}
+          </table>
+        </div>
       </div>
     </TableContext.Provider>
   )
@@ -146,7 +161,8 @@ const fromInside = (event: MouseEvent | KeyboardEvent) =>
 
 /**
  * A row. With `onClick` the whole row is a target: it takes focus, and Enter or Space runs it.
- * Controls inside the row keep their own clicks and keys.
+ * Controls inside the row keep their own clicks and keys. Its fills are painted on the cells, so
+ * they follow the card's rounded corners.
  */
 export function TableRow({
   highlighted = false,
@@ -162,6 +178,7 @@ export function TableRow({
     <tr
       {...props}
       aria-selected={selected}
+      data-highlighted={highlighted || undefined}
       tabIndex={interactive ? 0 : props.tabIndex}
       onClick={
         onClick &&
@@ -178,11 +195,8 @@ export function TableRow({
         }
       }}
       className={cn(
-        'group/row transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
-        section === 'body' && 'hover:bg-hover/60',
-        interactive && 'cursor-pointer focus-visible:bg-hover focus-visible:-outline-offset-2',
-        highlighted && 'bg-hover',
-        selected && 'bg-accent-tint hover:bg-accent-tint',
+        'group/row',
+        interactive && 'cursor-pointer focus-visible:-outline-offset-2',
         className,
       )}
     />
@@ -204,16 +218,26 @@ const aligns: Record<TableAlign, string> = {
 }
 
 function useCellClasses({ align, width, numeric }: CellOptions) {
-  const { columnBorders, density, stickyHead } = useContext(TableContext)
+  const { framed, columnBorders, density, stickyHead } = useContext(TableContext)
   const section = useContext(SectionContext)
   return {
     className: cn(
       'border-b border-line-soft px-4 align-middle',
       density === 'compact' ? 'h-9 py-1.5' : 'h-11 py-2.5',
-      columnBorders && 'border-r last:border-r-0',
-      section === 'head' && 'border-line bg-inset text-xs font-medium text-ink-2',
+      columnBorders && !(framed && section !== 'body') && 'border-r last:border-r-0',
+      section === 'head' && 'text-xs font-medium text-ink-2',
+      section === 'head' &&
+        (framed
+          ? // On the tray: no fill or line of its own, a short rule between headings.
+            "relative border-b-0 bg-canvas after:pointer-events-none after:absolute after:top-1/2 after:right-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-line-strong after:content-[''] last:after:hidden"
+          : 'border-line bg-inset'),
       section === 'head' && stickyHead && 'sticky top-0 z-1',
-      section === 'foot' && 'border-t border-b-0 border-line',
+      section === 'body' &&
+        cn(
+          'transition-[background-color] duration-fast ease-standard group-hover/row:bg-hover/60 group-focus-visible/row:bg-hover group-aria-selected/row:bg-accent-tint group-data-highlighted/row:bg-hover motion-reduce:transition-none',
+          framed && 'bg-surface',
+        ),
+      section === 'foot' && (framed ? 'border-b-0' : 'border-t border-b-0 border-line'),
       aligns[align ?? (numeric ? 'end' : 'start')],
       numeric && 'tabular-nums',
       width === 'auto' && 'w-px whitespace-nowrap',

@@ -1290,7 +1290,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A semantic table built from parts, with an optional frame, column borders, two densities, a sticky head, sortable headings, and highlighted, selected or clickable rows.",
+      "description": "A semantic table built from parts, with an optional rounded tray, column borders, two densities, a sticky head, sortable headings, and highlighted, selected or clickable rows.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {

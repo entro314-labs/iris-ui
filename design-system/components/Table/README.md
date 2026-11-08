@@ -1,6 +1,6 @@
 # Table
 
-A semantic table built from parts, with an optional frame, column borders, two densities, a sticky head, sortable headings, and highlighted, selected or clickable rows.
+A semantic table built from parts, with an optional rounded tray, column borders, two densities, a sticky head, sortable headings, and highlighted, selected or clickable rows.
 
 ## When to use
 
@@ -15,7 +15,7 @@ const { Table, TableHead, TableBody, TableRow, TableHeading, TableCell } = windo
 
 h(
   Table,
-  { bordered: true, caption: 'Cells', captionHidden: true },
+  { framed: true, caption: 'Cells', captionHidden: true },
   h(
     TableHead,
     null,
@@ -47,7 +47,7 @@ h(
 
 | Prop                 | Type                     | Default     | Description                                                                     |
 | -------------------- | ------------------------ | ----------- | ------------------------------------------------------------------------------- |
-| `bordered`           | `boolean`                | `false`     | A rounded hairline frame; the last row drops its own line.                      |
+| `framed`             | `boolean`                | `false`     | A rounded tray: the head on the tray, the rows on a card inside it.             |
 | `columnBorders`      | `boolean`                | `false`     | Hairlines between columns too.                                                  |
 | `density`            | `"compact" \| "default"` | `"default"` | 36px or 44px rows.                                                              |
 | `stickyHead`         | `boolean`                | `false`     | Head row stays in view; give the container a height with `containerClassName`.  |

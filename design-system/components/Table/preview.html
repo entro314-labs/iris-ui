@@ -53,10 +53,10 @@
           h(
             'div',
             null,
-            h('div', { className: 'ax-label' }, 'Bordered, sortable, clickable rows, with a foot'),
+            h('div', { className: 'ax-label' }, 'Framed, sortable, clickable rows, with a foot'),
             h(
               A.Table,
-              { bordered: true, caption: 'Cells', captionHidden: true },
+              { framed: true, caption: 'Cells', captionHidden: true },
               h(
                 A.TableHead,
                 null,
@@ -130,7 +130,7 @@
             h('div', { className: 'ax-label' }, 'Compact, column borders, a highlighted row'),
             h(
               A.Table,
-              { density: 'compact', columnBorders: true, bordered: true },
+              { density: 'compact', columnBorders: true, framed: true },
               h(
                 A.TableHead,
                 null,
