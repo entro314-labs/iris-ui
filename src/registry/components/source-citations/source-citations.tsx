@@ -5,6 +5,7 @@ import { useReducedMotion } from 'motion/react'
 import { Fragment, useId } from 'react'
 import type { ReactNode } from 'react'
 
+import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { HoverCard } from '@/registry/components/hover-card/hover-card'
 
@@ -81,7 +82,7 @@ export function SourceCitations({
     // A brief ring marks where the jump landed.
     target.animate(
       [{ boxShadow: '0 0 0 3px var(--accent-tint)' }, { boxShadow: '0 0 0 3px transparent' }],
-      { duration: 1200, easing: 'ease-out' },
+      { duration: 1200, easing: `cubic-bezier(${motionTokens.ease.standard.join()})` },
     )
   }
 
@@ -94,7 +95,7 @@ export function SourceCitations({
       </span>
       <span className="text-sm leading-snug font-medium text-ink">{source.title}</span>
       {source.excerpt ? (
-        <span className="line-clamp-3 text-[13px] leading-snug text-ink-2">“{source.excerpt}”</span>
+        <span className="line-clamp-3 text-label leading-snug text-ink-2">“{source.excerpt}”</span>
       ) : null}
     </span>
   )
@@ -121,7 +122,7 @@ export function SourceCitations({
                     type="button"
                     aria-label={`Source ${piece.number}: ${source.outlet}, ${source.title}`}
                     onClick={() => jump(`${uid}-source-${piece.number}`)}
-                    className="ml-1 inline-grid h-[1.15rem] min-w-[1.15rem] cursor-pointer place-items-center rounded-chip border-0 bg-hover px-1 align-[0.12em] text-[11px] leading-none font-medium text-ink-2 tabular-nums transition-[background-color,color] duration-fast ease-standard hover:bg-hover-2 hover:text-ink motion-reduce:transition-none"
+                    className="ml-1 inline-grid h-[1.15rem] min-w-[1.15rem] cursor-pointer place-items-center rounded-chip border-0 bg-hover px-1 align-[0.12em] text-caption leading-none font-medium text-ink-2 tabular-nums transition-[background-color,color] duration-fast ease-standard hover:bg-hover-2 hover:text-ink motion-reduce:transition-none"
                   >
                     {piece.number}
                   </button>
@@ -208,7 +209,7 @@ export function SourceCitations({
 
 function CitationNumber({ value }: { value: number }) {
   return (
-    <span className="mt-px inline-grid h-[1.15rem] min-w-[1.15rem] flex-none place-items-center rounded-chip bg-hover px-1 text-[11px] leading-none font-medium text-ink-2 tabular-nums">
+    <span className="mt-px inline-grid h-[1.15rem] min-w-[1.15rem] flex-none place-items-center rounded-chip bg-hover px-1 text-caption leading-none font-medium text-ink-2 tabular-nums">
       {value}
     </span>
   )

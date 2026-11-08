@@ -19,15 +19,15 @@ export interface TagInputProps {
 }
 
 const srOnly = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
-/* The shell animates its height to the content box, which carries the wrapping rows. The ring contracts onto the border on focus. */
+/* The shell animates its height to the content box, which carries the wrapping rows. The border darkens on focus. */
 const controlClass =
-  'box-content overflow-hidden rounded-control border border-line bg-surface shadow-[0_0_0_6px_transparent] [transition:border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)] focus-within:border-ink focus-within:shadow-[0_0_0_3px_var(--focus-ring)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong motion-reduce:transition-none'
+  'box-content overflow-hidden rounded-control border border-line bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard)] focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong motion-reduce:transition-none'
 const tagClass =
   'relative box-border inline-flex min-h-7 cursor-default items-center gap-[3px] rounded-full border border-line bg-hover py-0 pr-1 pl-[9px] text-(length:--text-sm) whitespace-nowrap text-ink'
 /* A resting tag is not a stacking context (its filter ends at none), so its label and button sit above the ring while its fill
    stays below. Quick press, spring release. */
 const removeClass =
-  'relative z-2 grid size-[22px] place-items-center rounded-button border-0 bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_1.5px_var(--focus-ring)] focus-visible:outline-none active:transform-[scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none'
+  'relative z-2 grid size-[22px] place-items-center rounded-button border-0 bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink focus-visible:outline-none active:transform-[scale(.96)] active:[transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transition-none motion-reduce:active:transform-none'
 
 /**
  * Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain

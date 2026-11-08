@@ -15,7 +15,7 @@ export function TextRow({
       <span className="text-sm text-ink-2">{label}</span>
       <span className="flex items-baseline gap-2 text-right">
         <span className="text-sm font-medium text-ink tabular-nums">{value}</span>
-        {meta && <span className="text-[13px] text-ink-3">{meta}</span>}
+        {meta && <span className="text-label text-ink-3">{meta}</span>}
       </span>
     </div>
   )

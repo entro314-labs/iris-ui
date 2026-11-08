@@ -27,6 +27,7 @@ const MAX_STAGGER = motionTokens.duration.considered
  * leaves room for descenders and the blur without changing layout; the feather sits below the
  * descenders, so resting words are never dimmed.
  */
+// tokens-allow: mask alpha gradient, only the alpha channel is read
 const clip =
   'inline-block align-top mx-[-0.16em] mt-[-0.1em] mb-[-0.24em] px-[.16em] pt-[.1em] pb-[.24em] mask-[linear-gradient(#000_calc(100%-.18em),transparent)] motion-reduce:mask-none'
 

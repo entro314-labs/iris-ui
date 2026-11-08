@@ -231,7 +231,7 @@ function DaySection({
       }}
       transition={
         reduced
-          ? { duration: 0.15 }
+          ? { duration: motionTokens.duration.fast }
           : {
               height: motionTokens.spring.smooth,
               opacity: { duration: motionTokens.duration.standard, ease: enter },
@@ -269,17 +269,15 @@ function TimelineRow({
   const shown = revealDelay !== null
   const delay = (revealDelay ?? 0) + (fresh ? 0.12 : 0)
   const pop: Transition = reduced
-    ? { duration: 0, opacity: { duration: 0.15 } }
+    ? { duration: 0, opacity: { duration: motionTokens.duration.fast } }
     : {
-        ...motionTokens.spring.morph,
-        visualDuration: 0.36,
-        bounce: 0,
+        ...motionTokens.spring.smooth,
         delay,
         opacity: { duration: motionTokens.duration.fast, ease: enter, delay },
       }
   const draw: Transition = reduced
     ? { duration: 0 }
-    : { ...motionTokens.spring.smooth, visualDuration: 0.34, delay: delay + 0.1 }
+    : { ...motionTokens.spring.smooth, delay: delay + 0.1 }
   const tone = row.avatar ? undefined : (row.tone ?? 'neutral')
   const Trigger = row.detail ? 'button' : 'div'
 
@@ -296,10 +294,10 @@ function TimelineRow({
         height: 0,
         opacity: 0,
         transition: reduced
-          ? { duration: 0.1 }
+          ? { duration: motionTokens.duration.instant }
           : {
-              height: { ...motionTokens.spring.smooth, visualDuration: 0.3 },
-              opacity: { duration: 0.12 },
+              height: motionTokens.spring.snappy,
+              opacity: { duration: motionTokens.duration.instant },
             },
       }}
       transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}
@@ -360,7 +358,7 @@ function TimelineRow({
         animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         transition={
           reduced
-            ? { duration: 0.15 }
+            ? { duration: motionTokens.duration.fast }
             : {
                 y: motionTokens.spring.smooth,
                 opacity: { duration: motionTokens.duration.standard, ease: enter, delay: 0.05 },
@@ -386,7 +384,7 @@ function TimelineRow({
             : {})}
         >
           <span className="grid min-w-0 gap-0.5">
-            <span className="text-(length:--text-sm) leading-[20px] text-ink-2">
+            <span className="text-(length:--text-sm) leading-5 text-ink-2">
               {row.actor && <span className="font-medium text-ink">{row.actor}</span>}
               {row.actor ? ' ' : ''}
               {row.title}
@@ -397,7 +395,7 @@ function TimelineRow({
           </span>
           {/* Times keep a steady column, so "9m" becoming "10m" never rewraps the title beside it. */}
           <time
-            className="flex min-w-11 justify-end text-(length:--text-xs) leading-[20px] whitespace-nowrap text-ink-3 tabular-nums"
+            className="flex min-w-11 justify-end text-(length:--text-xs) leading-5 whitespace-nowrap text-ink-3 tabular-nums"
             dateTime={new Date(row.time).toISOString()}
             title={timeFull}
           >
@@ -446,7 +444,7 @@ function TimelineRow({
                 }}
                 transition={
                   reduced
-                    ? { duration: 0.15 }
+                    ? { duration: motionTokens.duration.fast }
                     : { duration: motionTokens.duration.standard, ease: enter, delay: 0.06 }
                 }
               >
@@ -636,6 +634,7 @@ export function Timeline({
           className={cn(
             'min-w-0 [overflow-anchor:none]',
             scrolls &&
+              // tokens-allow: mask alpha gradient, only the alpha channel is read
               'max-h-(--timeline-height) scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-y-auto overscroll-contain mask-[linear-gradient(to_bottom,#000_calc(100%-var(--timeline-feather)),transparent)] transition-(--timeline-feather) duration-standard ease-standard data-more:[--timeline-feather:36px] motion-reduce:duration-instant',
           )}
           data-scrolls={scrolls || undefined}

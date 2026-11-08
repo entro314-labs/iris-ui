@@ -67,7 +67,7 @@ function SpinnerRing({ active, children }: { active?: boolean; children?: React.
           />
         )}
       </svg>
-      <span className="relative text-[10.5px] font-semibold text-ink tabular-nums">{children}</span>
+      <span className="relative text-micro font-semibold text-ink tabular-nums">{children}</span>
     </span>
   )
 }
@@ -76,7 +76,7 @@ function Badge({ tone, children }: { tone: 'red' | 'green'; children: React.Reac
   return (
     <span
       className={cn(
-        'flex size-5.5 shrink-0 animate-task-rows-badge-in items-center justify-center rounded-full text-white',
+        'flex size-5.5 shrink-0 animate-task-rows-badge-in items-center justify-center rounded-full text-on-status',
         tone === 'red' ? 'bg-red' : 'bg-green',
       )}
     >
@@ -226,17 +226,17 @@ export default function TaskRows({
   const pillFor = (row: TaskRow) => {
     if (row.status === 'done')
       return (
-        <span className="inline-flex h-5.5 items-center rounded-full bg-green-tint px-2 text-[11.5px] font-medium text-green">
+        <span className="inline-flex h-5.5 items-center rounded-full bg-green-tint px-2 text-caption font-medium text-green">
           {copy.completed}
         </span>
       )
     if (row.status === 'running') return null
     return row2 === 'failed' ? (
-      <span className="inline-flex h-5.5 animate-task-rows-pill-in items-center gap-1.5 rounded-full bg-red-tint px-2 text-[11.5px] font-medium text-red">
+      <span className="inline-flex h-5.5 animate-task-rows-pill-in items-center gap-1.5 rounded-full bg-red-tint px-2 text-caption font-medium text-red">
         {copy.failed} <span className="flex animate-task-rows-retry">{RetryIcon}</span>
       </span>
     ) : row2 === 'done' ? (
-      <span className="inline-flex h-5.5 animate-task-rows-pill-in items-center gap-1.5 rounded-full bg-green-tint px-2 text-[11.5px] font-medium text-green">
+      <span className="inline-flex h-5.5 animate-task-rows-pill-in items-center gap-1.5 rounded-full bg-green-tint px-2 text-caption font-medium text-green">
         {copy.completed}
       </span>
     ) : null
@@ -257,11 +257,11 @@ export default function TaskRows({
           <div
             key={row.key}
             className={cn(
-              'animate-task-rows-row-in self-stretch overflow-hidden transition-[border-radius,background-color] duration-300 hover:bg-inset',
+              'animate-task-rows-row-in self-stretch overflow-hidden transition-[border-radius,background-color] duration-standard hover:bg-inset',
               list ? 'border-b border-line last:border-0' : 'bg-surface shadow-card',
             )}
             style={{
-              borderRadius: list ? 0 : open ? 14 : 22,
+              borderRadius: list ? 0 : open ? 'var(--radius-card)' : 'var(--radius-panel)',
               animationDelay: `${i * 80}ms`,
             }}
           >
@@ -277,10 +277,10 @@ export default function TaskRows({
               <span className="flex size-6 shrink-0 items-center justify-center">
                 {badgeFor(row)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">
+              <span className="min-w-0 flex-1 truncate text-label font-medium text-ink">
                 {row.label}
               </span>
-              <span className="text-[12.5px] text-ink-2 tabular-nums">{row.amount}</span>
+              <span className="text-label-sm text-ink-2 tabular-nums">{row.amount}</span>
               {pillFor(row)}
               <span
                 aria-hidden="true"
@@ -295,7 +295,7 @@ export default function TaskRows({
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="transition-transform duration-300"
+                  className="transition-transform duration-standard"
                   style={{ transform: open ? 'rotate(180deg)' : 'rotate(0)' }}
                 >
                   <path d="M6 9l6 6 6-6" />
@@ -305,11 +305,10 @@ export default function TaskRows({
 
             {/* dropdown detail — same expandable grammar as Chain of Thought */}
             <div
-              className="grid transition-[grid-template-rows,opacity] duration-300"
+              className="grid transition-[grid-template-rows,opacity] duration-standard ease-standard"
               style={{
                 gridTemplateRows: open ? '1fr' : '0fr',
                 opacity: open ? 1 : 0,
-                transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
               }}
             >
               <div className="overflow-hidden">
@@ -325,8 +324,8 @@ export default function TaskRows({
                         )}
                         style={open ? { animationDelay: `${120 + j * 100}ms` } : undefined}
                       >
-                        <span className="text-[12px] text-ink-2">{d.label}</span>
-                        <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">
+                        <span className="text-xs/[inherit] text-ink-2">{d.label}</span>
+                        <span className="font-code text-caption text-ink-3 tabular-nums">
                           {d.meta}
                         </span>
                       </div>

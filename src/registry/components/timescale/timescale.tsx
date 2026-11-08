@@ -133,7 +133,7 @@ export function TimescaleTick({ className, ...props }: ComponentProps<'span'>) {
 }
 
 const label =
-  'm-0 text-xs/5 font-medium text-ink-3 tabular-nums in-data-[slot=timescale-header]:tracking-[0.08em] in-data-[slot=timescale-header]:uppercase'
+  'm-0 text-xs/5 font-medium text-ink-3 tabular-nums in-data-[slot=timescale-header]:tracking-widest in-data-[slot=timescale-header]:uppercase'
 
 /** The point's short label, such as a version or a quarter; left of the rail when vertical. */
 export function TimescaleMarker({ className, ...props }: ComponentProps<'p'>) {

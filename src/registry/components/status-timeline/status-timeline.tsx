@@ -175,11 +175,11 @@ export function StatusTimeline({
                     }}
                     onBlur={() => setShown(null)}
                     onKeyDown={(event) => onKeyDown(event, serviceIndex, dayIndex)}
-                    className="group/bar relative h-full min-w-[2px] flex-1 cursor-default rounded-[2px] border-0 bg-transparent p-0 [--focus-outline-offset:1px]"
+                    className="group/bar relative h-full min-w-[2px] flex-1 cursor-default rounded-mark border-0 bg-transparent p-0 [--focus-outline-offset:1px]"
                   >
                     <span
                       className={cn(
-                        'absolute inset-x-0 bottom-0 h-7 rounded-[2px] transition-opacity duration-fast ease-standard group-hover/bar:opacity-75 motion-reduce:transition-none',
+                        'absolute inset-x-0 bottom-0 h-7 rounded-mark transition-opacity duration-fast ease-standard group-hover/bar:opacity-75 motion-reduce:transition-none',
                         statusFill[day.status],
                       )}
                     />
@@ -236,7 +236,7 @@ export function StatusTimeline({
                 </div>
               ) : null}
             </div>
-            <div className="flex justify-between text-[11px] text-ink-2" aria-hidden="true">
+            <div className="flex justify-between text-caption text-ink-2" aria-hidden="true">
               <span>{service.days.length} days ago</span>
               <span>Today</span>
             </div>
@@ -246,10 +246,7 @@ export function StatusTimeline({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-2">
         {statuses.map((status) => (
           <span key={status} className="inline-flex items-center gap-1.5">
-            <span
-              className={cn('h-3 w-1.5 rounded-[2px]', statusFill[status])}
-              aria-hidden="true"
-            />
+            <span className={cn('h-3 w-1.5 rounded-mark', statusFill[status])} aria-hidden="true" />
             {statusWord[status]}
           </span>
         ))}

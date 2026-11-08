@@ -2,7 +2,6 @@
 
 import * as SwitchPrimitive from '@radix-ui/react-switch'
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
-import type { Transition } from 'motion/react'
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
 import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from 'react'
 
@@ -31,8 +30,6 @@ const sizes: Record<
   md: { thumb: 22, travel: 14, stretch: 4, track: 'h-5 w-10', knob: 'h-4' },
   lg: { thumb: 28, travel: 16, stretch: 5, track: 'h-6 w-12', knob: 'h-5' },
 }
-/** Critically damped: the thumb lands on its end without overshooting the state it reports. */
-const glide: Transition = { type: 'spring', visualDuration: 0.3, bounce: 0 }
 
 export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(
   function Switch(
@@ -151,7 +148,9 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
               initial={false}
               animate={{ x: on ? travel - extra : 0, width: thumb + extra }}
               transition={
-                reduceMotion ? { duration: 0 } : { x: glide, width: motionTokens.spring.snappy }
+                reduceMotion
+                  ? { duration: 0 }
+                  : { x: motionTokens.spring.snappy, width: motionTokens.spring.snappy }
               }
             />
           </span>

@@ -50,4 +50,4 @@ function RentFilter() {
 - Thumbs are `role="slider"` with `aria-valuenow/min/max/text`; arrows step, PageUp/PageDown and Shift take `largeStep`, Home/End jump. Pointer focus stays quiet (no ring or bubble until a key is used).
 - Release momentum can carry the thumb a little; dragging past a limit stretches with rubber-band resistance. Reduced motion removes springs and the digit roll.
 - The root fills its container width. The track is 20px tall and the thumb a 24 × 16px capsule riding inside it, framed by 2px of fill; held, the thumb gives a little. Set `--slider-track` (20px), `--slider-thumb` (24px, the thumb's width), `--slider-knob` (16px, its height) and `--slider-frame` (2px) on the root, for example through `className`, to resize.
-- Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout and `ink-3` for mark labels.
+- Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout, `ink-3` for mark labels, and `tooltip-bg`, `tooltip-fg` and `tooltip-border` for the value bubble, which follows the theme like `Tooltip`.

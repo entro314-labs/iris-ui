@@ -44,6 +44,7 @@ function toGlyphs(text: string) {
  * in centered text: otherwise it would recenter inside the old width and leaving letters would
  * jump.
  */
+// tokens-allow: mask alpha gradient, only the alpha channel is read
 const frameClass =
   'relative inline-block box-content mt-[-0.5em] mr-[-0.5em] mb-[-0.5em] ml-[-0.2em] pt-[.5em] pr-[.5em] pb-[.5em] pl-[.2em] text-start whitespace-nowrap mask-[linear-gradient(90deg,#000_calc(100%-.5em),transparent)]'
 const measure = (element: HTMLElement) => Number.parseFloat(getComputedStyle(element).width)

@@ -35,7 +35,7 @@ const { spring, duration } = motionTokens
 const handleTones = {
   neutral: 'bg-ink text-page',
   accent: 'bg-accent text-on-accent',
-  danger: 'bg-red text-white',
+  danger: 'bg-red text-on-status',
 } as const
 
 /**

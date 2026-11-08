@@ -32,6 +32,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading'
 
@@ -159,9 +160,6 @@ const typeColor: Record<ToastType, string> = {
   error: 'text-red',
   loading: 'text-ink-3',
 }
-/** Quick press, spring release: the resting transition carries the spring back after the press. */
-const pressable =
-  'flex-none cursor-pointer border [-webkit-tap-highlight-color:transparent] transition-[scale,background-color,border-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard),var(--ease-standard)] active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-none'
 const viewportAt = {
   window: {
     'bottom-right': 'right-6',
@@ -760,31 +758,29 @@ function ToastItem({
                 onAnimationStart={() => markMoving(true)}
                 onAnimationComplete={() => markMoving(false)}
               >
-                <button
+                <Button
                   type="button"
-                  className={cn(
-                    pressable,
-                    'h-7 rounded-button border-line bg-surface px-3 text-(length:--text-sm) font-medium whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover',
-                  )}
+                  variant="secondary"
+                  size="xs"
+                  className="flex-none px-3 text-sm"
                   onClick={runAction}
                 >
                   {toast.action.label}
-                </button>
+                </Button>
               </motion.div>
             ) : null}
           </AnimatePresence>
-          <button
+          <Button
             ref={closeRef}
             type="button"
-            className={cn(
-              pressable,
-              '-mt-1 mr-[-2px] mb-0 ml-0 grid size-7 place-items-center rounded-button border-transparent bg-transparent text-ink-3 hover:bg-hover hover:text-ink',
-            )}
+            variant="ghost"
+            size="xs"
+            className="-mt-1 mr-[-2px] flex-none text-ink-3"
             aria-label="Dismiss notification"
             onClick={() => store.dismiss(id)}
           >
             <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          </Button>
         </motion.div>
       </motion.div>
     </motion.li>
