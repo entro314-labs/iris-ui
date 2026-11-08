@@ -1,42 +1,71 @@
 #!/usr/bin/env node
 /**
- * Token audit: fails when component, block or site source hand-writes a value the design system already names —
- * a colour, a font size, a radius, a line height, letter spacing, a font stack, a duration or an easing curve.
+ * Token audit: fails when component, block or site source hand-writes a value the design system
+ * already names — a colour, a font size, a radius, a line height, letter spacing, a font stack, a
+ * duration or an easing curve.
  *
- * Structural arbitrary values stay allowed (`max-w-[62ch]`, `grid-cols-[…]`, `data-[state=open]:…`, `calc(var(--…))`),
- * and so do shadows and fills built from `var(--token)`s and the black/transparent stops of mask gradients. Real exceptions are listed in ALLOW with the reason, or
- * marked on the line with a `tokens-allow: <reason>` comment.
+ * Structural arbitrary values stay allowed (`max-w-[62ch]`, `grid-cols-[…]`, `data-[state=open]:…`,
+ * `calc(var(--…))`), and so do shadows and fills built from `var(--token)`s and the
+ * black/transparent stops of mask gradients. Real exceptions are listed in ALLOW with the reason,
+ * or marked on the line with a `tokens-allow: <reason>` comment.
  *
- * Usage: node scripts/audit/tokens.mjs [paths…]   (defaults to src/registry, src/site and src/app)
+ * Usage: node scripts/audit/tokens.mjs [paths…] (defaults to src/registry, src/site, src/app and
+ * the keyframes in src/styles/animations.css)
  */
 import fs from 'node:fs'
 import path from 'node:path'
 
-const roots = process.argv.slice(2).length ? process.argv.slice(2) : ['src/registry', 'src/site', 'src/app']
+const roots = process.argv.slice(2).length
+  ? process.argv.slice(2)
+  : ['src/registry', 'src/site', 'src/app', 'src/styles/animations.css']
 
 /** Files allowed to carry literal values, and why. */
 const ALLOW = new Map([
-  ['src/registry/blocks/login-centered/login-centered.tsx', 'Google provider mark keeps its brand colours'],
+  [
+    'src/registry/blocks/login-centered/login-centered.tsx',
+    'Google provider mark keeps its brand colours',
+  ],
   ['src/registry/blocks/sign-in/sign-in.tsx', 'Google provider mark keeps its brand colours'],
-  ['src/registry/blocks/signup-form/signup-form.tsx', 'Google provider mark keeps its brand colours'],
-  ['src/registry/components/signature-pad/signature-pad.tsx', 'ink colours are exported into the signature image'],
-  ['src/registry/components/color-picker/color-picker.tsx', 'a colour picker edits literal colours'],
+  [
+    'src/registry/blocks/signup-form/signup-form.tsx',
+    'Google provider mark keeps its brand colours',
+  ],
+  [
+    'src/registry/components/signature-pad/signature-pad.tsx',
+    'ink colours are exported into the signature image',
+  ],
+  [
+    'src/registry/components/color-picker/color-picker.tsx',
+    'a colour picker edits literal colours',
+  ],
   ['src/site/brand/tokens.ts', 'parses token values to compute contrast'],
-  ['src/app/opengraph-image.tsx', 'rendered by the image generator, which cannot read CSS variables'],
+  [
+    'src/app/opengraph-image.tsx',
+    'rendered by the image generator, which cannot read CSS variables',
+  ],
   ['src/site/og.tsx', 'rendered by the image generator, which cannot read CSS variables'],
 ])
 
 const LENGTH = String.raw`-?\d*\.?\d+(?:px|rem)`
 const rules = [
-  ['colour literal', /(?<![a-zA-Z0-9&-])#[0-9a-fA-F]{3,8}(?![a-zA-Z0-9-])|(?<![a-zA-Z0-9-])(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/g],
-  ['palette colour', /\b(?:bg|text|border|fill|stroke|ring|outline|from|via|to|decoration|shadow)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/g],
+  [
+    'colour literal',
+    /(?<![a-zA-Z0-9&-])#[0-9a-fA-F]{3,8}(?![a-zA-Z0-9-])|(?<![a-zA-Z0-9-])(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/g,
+  ],
+  [
+    'palette colour',
+    /\b(?:bg|text|border|fill|stroke|ring|outline|from|via|to|decoration|shadow)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/g,
+  ],
   ['font size', new RegExp(String.raw`\btext-\[(?:length:)?${LENGTH}\]`, 'g')],
   ['radius', new RegExp(String.raw`\brounded(?:-[a-z]{1,2})?-\[(?:${LENGTH}|\d+%)\]`, 'g')],
   ['line height', new RegExp(String.raw`\bleading-\[(?:\d*\.?\d+|${LENGTH})\]`, 'g')],
   ['letter spacing', /\btracking-\[-?\d*\.?\d+(?:em|px)\]/g],
   ['font stack', /\bfont-\[(?!inherit\])[^\]]+\]/g],
   ['duration', /\b(?:duration|delay)-\[\d*\.?\d+m?s\]|\b(?:duration|delay)-\d{2,4}\b/g],
-  ['easing', /\bease-\[cubic-bezier|(?<![\w-])ease-(?:in|out|in-out)(?![\w-])/g],
+  [
+    'easing',
+    /\bease-\[cubic-bezier|(?<![\w-])ease-(?:in|out|in-out)(?![\w-])|cubic-bezier\(\s*[\d.]/g,
+  ],
   ['dead focus ring', /var\(--focus-ring\)/g],
 ]
 
@@ -77,7 +106,9 @@ for (const file of files) {
   })
 }
 if (count) {
-  console.error(`\n${count} hand-written values that have a token. Use the token utility, or mark a real exception with "tokens-allow: <reason>".`)
+  console.error(
+    `\n${count} hand-written values that have a token. Use the token utility, or mark a real exception with "tokens-allow: <reason>".`,
+  )
   process.exit(1)
 }
 console.log(`tokens audit: ${files.length} files clean`)
