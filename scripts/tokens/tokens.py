@@ -10,11 +10,11 @@ LINE_L, LINE_D = "oklch(0.946 0.003 264.542)", "oklch(0.308 0.006 258.354)"
 LS_L = "oklch(0.912 0.005 258.326)"
 colors = [
  # surfaces
- C("page", "oklch(0.985 0.001 286.376)", "oklch(0.209 0.004 264.477)", "The page behind everything: app background and landing-page body. Cool, faintly blue-tinted near-white; never pure white (that is `surface`)."),
- C("canvas", "oklch(0.961 0.002 247.84)", "oklch(0.231 0.004 264.487)", "Recessed working areas a step below `page`: chat canvas, gallery wells, the area behind a card grid. Text on it: `ink` or `ink-2`."),
+ C("page", "oklch(0.97 0.001 286.376)", "oklch(0.209 0.004 264.477)", "The page behind everything: app background and landing-page body. Cool, faintly blue-tinted light grey, a clear step below white `surface`, so white cards and fields read on it without a border."),
+ C("canvas", "oklch(0.952 0.002 247.84)", "oklch(0.231 0.004 264.487)", "Recessed working areas a step below `page`: chat canvas, gallery wells, the area behind a card grid. Text on it: `ink` or `ink-2`."),
  C("surface", "oklch(1 0 0)", "oklch(0.26 0.006 271.191)", "Cards, inputs, menus and anything that sits ON the page. Pair with `shadow-card` (light) for its hairline edge. `ink` reads 16:1 on it, `ink-2` 5.9:1."),
  C("inset", "oklch(0.979 0.002 247.839)", "oklch(0.243 0.004 264.492)", "Wells inside a surface: code blocks, table headers, the quiet strip under a card's body."),
- C("hover", "oklch(0.97 0.002 247.839)", "oklch(0.289 0.006 271.22)", "Hover fill for rows, menu items and quiet buttons on `surface`."),
+ C("hover", "oklch(0.955 0.002 247.839)", "oklch(0.289 0.006 271.22)", "Hover fill for rows, menu items and quiet buttons, on `surface` and on `page` alike (a step below both)."),
  C("hover-2", "oklch(0.933 0.003 247.86)", "oklch(0.318 0.007 274.747)", "Stronger hover / pressed fill; the resting fill of `ghost` buttons."),
  C("field", "oklch(0.961 0.001 286.375)", "oklch(0.293 0.006 271.223)", "Filled-field and pill-button resting background (prompt bars, the rail's “Book a call” pill)."),
  # ink

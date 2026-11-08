@@ -1,10 +1,10 @@
 /* Iris UI — generated from tokens.json */
 :root, [data-theme="light"] {
-  --page: oklch(0.985 0.001 286.376);
-  --canvas: oklch(0.961 0.002 247.84);
+  --page: oklch(0.97 0.001 286.376);
+  --canvas: oklch(0.952 0.002 247.84);
   --surface: oklch(1 0 0);
   --inset: oklch(0.979 0.002 247.839);
-  --hover: oklch(0.97 0.002 247.839);
+  --hover: oklch(0.955 0.002 247.839);
   --hover-2: oklch(0.933 0.003 247.86);
   --field: oklch(0.961 0.001 286.375);
   --ink: oklch(0.247 0.006 258.361);
