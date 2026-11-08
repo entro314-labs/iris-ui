@@ -78,6 +78,7 @@ const UNIFORMS = ['uRes', 'uBase', 'uP', 'uC', 'uN', 'uGrain'] as const
 /** Resolves any CSS color (hex, oklch, color-mix) to sRGB through a one pixel 2D canvas. */
 function toRgb(color: string, scratch: CanvasRenderingContext2D): Rgb {
   scratch.clearRect(0, 0, 1, 1)
+  // tokens-allow: resets the scratch canvas before parsing a colour
   scratch.fillStyle = '#000'
   scratch.fillStyle = color
   scratch.fillRect(0, 0, 1, 1)
@@ -162,8 +163,10 @@ export function HeroMesh({ points, grain = 0.35, speed = 1, className, style }: 
 
     const readColors = () => {
       const css = getComputedStyle(host)
+      // tokens-allow: fallback when a mesh colour is unset
       base = toRgb(css.getPropertyValue('--mesh-base').trim() || '#fff', scratch)
       pts.forEach((_, i) => {
+        // tokens-allow: fallback when a mesh colour is unset
         const c = toRgb(css.getPropertyValue(`--mesh-${i + 1}`).trim() || '#fff', scratch)
         C.set(c, i * 3)
       })

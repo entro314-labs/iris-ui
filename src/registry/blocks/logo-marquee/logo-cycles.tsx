@@ -171,7 +171,8 @@ export function LogoFlip({ items, columns = 4, paused, className }: LogoCyclePro
           <div
             key={offset}
             className={cn(
-              'relative size-full transition-transform duration-600 ease-in-out transform-3d motion-reduce:transition-none',
+              // tokens-allow: the flip runs FLIP_DURATION, which the wave timer waits on
+              'relative size-full transition-transform duration-600 ease-in-out-strong transform-3d motion-reduce:transition-none',
               slot < flipped ? 'rotate-x-180 motion-reduce:rotate-x-0' : 'rotate-x-0',
             )}
           >

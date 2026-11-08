@@ -794,10 +794,16 @@ export function LoginCentered({
                       </Button>
                     </form>
                     {!signingUp && (
-                      <button type="button" className={textButtonClass} onClick={switchToPasskey}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="mx-0 mt-4 -mb-2 justify-self-center"
+                        onClick={switchToPasskey}
+                      >
                         <FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />
                         Use a passkey instead
-                      </button>
+                      </Button>
                     )}
                   </motion.div>
                 )}
@@ -818,7 +824,7 @@ export function LoginCentered({
                         Enter the code sent to <span className={addressClass}>{account}</span>.{' '}
                         <button
                           type="button"
-                          className="cursor-pointer rounded-[4px] p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
+                          className="cursor-pointer rounded-chip p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
                           onClick={changeEmail}
                         >
                           Change

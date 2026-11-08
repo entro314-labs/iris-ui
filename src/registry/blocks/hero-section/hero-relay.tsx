@@ -17,6 +17,7 @@ import type { ReactNode } from 'react'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import { Spinner } from '@/registry/components/spinner/spinner'
 
 import { ActionLink, heroDescription, heroScreen, heroShell, heroTitle } from './hero-content'
 import type { HeroAction } from './hero-content'
@@ -159,8 +160,6 @@ const STATUS_LABEL: Record<Status, string> = {
   skipped: 'Skipped',
 }
 const mono = 'font-code'
-const spinner =
-  'block size-[13px] flex-none animate-[spin_.7s_linear_infinite] rounded-full border-[1.5px] border-[color-mix(in_oklab,var(--accent)_22%,transparent)] border-t-accent motion-reduce:animate-none'
 
 export interface HeroRelayProps {
   primaryAction?: HeroAction
@@ -272,8 +271,8 @@ export function HeroRelay({
           heroShell,
           heroScreen,
           'isolate grid items-center bg-[color-mix(in_oklab,var(--accent)_2%,var(--page))]',
-          '[--dot:color-mix(in_oklab,var(--ink)_13%,transparent)] [--node-shadow:0_1px_1px_rgb(20_24_40/.04),0_8px_24px_-12px_rgb(20_24_40/.14)] [--wire:color-mix(in_oklab,var(--ink)_17%,transparent)]',
-          'dark:[--dot:color-mix(in_oklab,var(--ink)_17%,transparent)] dark:[--node-shadow:inset_0_1px_0_color-mix(in_oklab,var(--ink)_7%,transparent),0_12px_32px_-14px_rgb(0_0_0/.7)] dark:[--wire:color-mix(in_oklab,var(--ink)_20%,transparent)]',
+          '[--dot:color-mix(in_oklab,var(--ink)_13%,transparent)] [--wire:color-mix(in_oklab,var(--ink)_17%,transparent)]',
+          'dark:[--dot:color-mix(in_oklab,var(--ink)_17%,transparent)] dark:[--wire:color-mix(in_oklab,var(--ink)_20%,transparent)]',
           "before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(circle_at_1px_1px,var(--dot)_1px,transparent_1.5px)] before:mask-[radial-gradient(70%_80%_at_72%_52%,#000_30%,transparent_85%)] before:bg-size-[22px_22px] before:content-[''] @max-[900px]/hero:before:mask-[radial-gradient(90%_60%_at_50%_78%,#000_30%,transparent_85%)]",
           className,
         )}
@@ -316,10 +315,7 @@ export function HeroRelay({
           >
             <div className="flex w-[min(100%,640px)] items-center justify-between gap-3">
               <span
-                className={cn(
-                  'inline-flex min-w-0 items-center gap-2 text-[13px] text-ink-2',
-                  mono,
-                )}
+                className={cn('inline-flex min-w-0 items-center gap-2 text-label text-ink-2', mono)}
               >
                 <i
                   className="size-[7px] flex-none rounded-full bg-ink-3 transition-[background-color] duration-standard ease-standard data-on:bg-green motion-reduce:transition-none"
@@ -479,7 +475,7 @@ export function HeroRelay({
 
                 {!narrow && (
                   <div
-                    className="absolute left-0 flex h-11 items-center justify-between gap-3 border-t border-line-soft px-0.5 text-[13px] text-ink-3"
+                    className="absolute left-0 flex h-11 items-center justify-between gap-3 border-t border-line-soft px-0.5 text-label text-ink-3"
                     style={{ top: layout.summary, width: layout.width }}
                   >
                     <span className="inline-flex items-center gap-3">
@@ -522,7 +518,7 @@ export function HeroRelay({
                           'Waiting for the next event'
                         ) : (
                           <>
-                            <i className={spinner} aria-hidden="true" />
+                            <Spinner size="xs" tone="accent" label={false} />
                             Running
                           </>
                         )}
@@ -561,7 +557,7 @@ function RelayNode({
   return (
     <div
       className={cn(
-        'absolute flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3.5 text-[13px] leading-[1.3] shadow-(--node-shadow) transition-[border-color,opacity,background-color] duration-standard ease-standard motion-reduce:transition-none',
+        'absolute flex items-center gap-3 rounded-card border border-line bg-surface px-3.5 text-label leading-snug shadow-floating transition-[border-color,opacity,background-color] duration-standard ease-standard motion-reduce:transition-none',
         status === 'running' &&
           'border-[color-mix(in_oklab,var(--accent)_70%,var(--line))] bg-[color-mix(in_oklab,var(--accent)_4%,var(--surface))]',
         status === 'skipped' && 'opacity-50 shadow-none',
@@ -590,7 +586,7 @@ function RelayNode({
             transition={motionTokens.spring.snappy}
           >
             {status === 'running' ? (
-              <i className={spinner} aria-hidden="true" />
+              <Spinner size="xs" tone="accent" label={false} />
             ) : status === 'done' ? (
               <>
                 {meta && (

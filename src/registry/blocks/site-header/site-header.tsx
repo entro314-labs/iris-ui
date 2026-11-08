@@ -22,6 +22,7 @@ import { photo } from '@/lib/media'
 import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import {
   NavigationLink,
   NavigationMenu,
@@ -302,6 +303,17 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       if (action.href) onNavigate?.({ label: action.label, href: action.href })
       closeMenu()
     }
+    if (!action.href)
+      return (
+        <Button
+          type="button"
+          variant={kind === 'secondary' ? 'ghost' : 'primary'}
+          className={extra}
+          onClick={onClick}
+        >
+          {action.label}
+        </Button>
+      )
     const cls = cn(
       'inline-flex h-9 cursor-pointer items-center justify-center rounded-button border border-transparent px-3.5 text-sm/[inherit] font-medium whitespace-nowrap no-underline transition-[transform,background-color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-none',
       kind === 'secondary'
@@ -309,21 +321,17 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
         : 'bg-accent text-on-accent hover:bg-accent-ink',
       extra,
     )
-    return action.href ? (
+    return (
       <a className={cls} href={action.href} onClick={onClick}>
         {action.label}
       </a>
-    ) : (
-      <button type="button" className={cls} onClick={onClick}>
-        {action.label}
-      </button>
     )
   }
 
   const brandNode = (
     <NavigationLink
       link={{ label: brand.name, href: brand.href }}
-      className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] py-2 pr-2 text-base/[inherit] font-medium text-ink no-underline"
+      className="inline-flex cursor-pointer items-center gap-2 rounded-control py-2 pr-2 text-base/[inherit] font-medium text-ink no-underline"
       onChoose={() => {
         onNavigate?.({ label: brand.name, href: brand.href })
         closeMenu()
@@ -428,7 +436,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
           <>
             <motion.div
               key="scrim"
-              className="absolute top-full right-0 left-0 h-dvh bg-[oklch(0%_0_0/.16)] @min-[760px]/site-header:hidden"
+              className="absolute top-full right-0 left-0 h-dvh bg-scrim-soft @min-[760px]/site-header:hidden"
               onClick={() => closeMenu()}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -518,7 +526,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                                       <li key={link.label}>
                                         <NavigationLink
                                           link={link}
-                                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[12px] bg-transparent px-2 text-left text-sm/[inherit] text-ink-2 no-underline active:bg-hover active:text-ink"
+                                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control bg-transparent px-2 text-left text-sm/[inherit] text-ink-2 no-underline active:bg-hover active:text-ink"
                                           onChoose={() =>
                                             choose(
                                               {
@@ -619,7 +627,7 @@ export function SiteHeaderBlock({ variant: initial = 'mega' }: { variant?: SiteH
         onValueChange={(value) => setVariant(value as SiteHeaderVariant)}
       />
       <div
-        className="@container relative h-[520px] w-full overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-page [--site-header-sheet-max:calc(520px-67px)]"
+        className="@container relative h-[520px] w-full overflow-y-auto overscroll-contain rounded-window border border-line bg-page [--site-header-sheet-max:calc(520px-67px)]"
         ref={scrollRef}
       >
         <SiteHeader
@@ -649,10 +657,7 @@ export function SiteHeaderBlock({ variant: initial = 'mega' }: { variant?: SiteH
                 {[0, 1, 2].map((cell) => (
                   <span
                     key={cell}
-                    className={cn(
-                      'h-30 rounded-[16px] bg-hover',
-                      cell > 0 && '@max-[520px]:hidden',
-                    )}
+                    className={cn('h-30 rounded-card bg-hover', cell > 0 && '@max-[520px]:hidden')}
                   />
                 ))}
               </div>

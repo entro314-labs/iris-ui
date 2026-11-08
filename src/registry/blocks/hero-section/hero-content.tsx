@@ -246,7 +246,7 @@ export function HeroContent({
             {command && (
               <motion.div
                 variants={item}
-                className="mt-2 flex h-control-md w-[min(100%,440px)] items-center gap-2 rounded-control border border-line bg-surface pr-1 pl-4 text-left font-[ui-monospace,'SF_Mono',Menlo,monospace] text-[13px]"
+                className="mt-2 flex h-control-md w-[min(100%,440px)] items-center gap-2 rounded-control border border-line bg-surface pr-1 pl-4 text-left font-code text-label"
               >
                 <span className="text-ink-3" aria-hidden="true">
                   $

@@ -34,6 +34,7 @@ const MESH: HeroMeshPoint[] = [
  * tokens.
  */
 const MESH_COLORS =
+  // tokens-allow: illustrative mesh gradient art, authored per theme
   '-z-1 [--mesh-1:#bdd3ec] [--mesh-2:#c3c6ff] [--mesh-3:#ffd0b0] [--mesh-4:#f6bfd6] [--mesh-5:#cfe8dc] [--mesh-6:#fff3dc] [--mesh-base:#f2ede7] dark:[--mesh-1:#0d3a47] dark:[--mesh-2:#2a2f86] dark:[--mesh-3:#5a2a3c] dark:[--mesh-4:#3a1f5a] dark:[--mesh-5:#7a3a22] dark:[--mesh-6:#12142c] dark:[--mesh-base:#09090f]'
 
 /** Sibling products, set as text wordmarks. */

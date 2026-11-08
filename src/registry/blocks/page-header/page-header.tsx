@@ -288,7 +288,7 @@ const motionRow =
   'overflow-x-visible overflow-y-clip border-b border-line-soft last:border-b-transparent'
 /** A new row arrives lit and settles to the page, so it is easy to find without a lasting marker. */
 const freshGlow =
-  "before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-1 before:animate-page-header-arrived before:rounded-[10px] before:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] before:content-['']"
+  "before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-1 before:animate-page-header-arrived before:rounded-control before:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] before:content-['']"
 const crumbItem =
   'inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-ink-3 [&>svg]:flex-none [&>svg]:text-line-strong'
 const crumb =
@@ -431,7 +431,7 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
             }
             transition={{
               default: highlight?.glide && !reduce ? motionTokens.spring.snappy : still,
-              opacity: { duration: reduce ? 0 : 0.08 },
+              opacity: { duration: reduce ? 0 : motionTokens.duration.instant },
             }}
           />
           {actions.map((action) => (
@@ -1000,7 +1000,7 @@ export function PageHeader() {
     >
       {/* The frame is the page: a fixed header over a scrolling body. On a phone the frame is the screen, so it takes most of it rather than stopping short with the body cut mid list. */}
       <section
-        className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)] max-[560px]:rounded-[14px]"
+        className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)]"
         aria-labelledby={`${id}-title`}
         data-measured={layout.measured || undefined}
       >
@@ -1233,7 +1233,7 @@ export function PageHeader() {
                       )}
                       {view.section === item.value && (
                         <motion.span
-                          className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-[2px] bg-accent"
+                          className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-mark bg-accent"
                           layoutId="indicator"
                           layoutDependency={view.section}
                           transition={reduce ? still : motionTokens.spring.morph}

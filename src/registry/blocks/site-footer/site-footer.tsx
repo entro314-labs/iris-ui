@@ -496,6 +496,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
           transition={{ duration: reduced ? 0 : 0.9, ease: enter }}
         >
           {/* The brand name, oversized and set low, fading toward the bottom edge. */}
+          {/* tokens-allow: the oversized wordmark is set tighter than display text so it fills the width */}
           <div className="block w-full overflow-hidden text-center font-display text-[clamp(96px,24vw,300px)]/[.78] font-semibold tracking-[-.055em] whitespace-nowrap text-[color-mix(in_oklab,var(--ink)_9%,transparent)]">
             {brand.name}
           </div>
@@ -538,7 +539,7 @@ export function SiteFooterBlock({ variant: initial = 'columns' }: { variant?: Si
         value={variant}
         onValueChange={(value) => setVariant(value as SiteFooterVariant)}
       />
-      <div className="w-full overflow-hidden rounded-[20px] border border-line bg-page">
+      <div className="w-full overflow-hidden rounded-window border border-line bg-page">
         <motion.div
           className="overflow-hidden"
           initial={false}
