@@ -38,6 +38,7 @@ colors = [
  C("orange", "oklch(0.689 0.179 49.902)", "oklch(0.746 0.156 55.642)", "Warning / pending / needs review. Marks and labels beside a word; 3:1 on `surface` in light, so not for small body text."),
  C("orange-tint", "oklch(0.964 0.021 67.581)", "oklch(0.746 0.156 55.642 / 0.14)", "Warning pill background; its text is `ink` (orange text on it is 2.7:1 in light)."),
  C("red", "oklch(0.621 0.192 23.042)", "oklch(0.666 0.18 21.433)", "Danger / errors / deletions. Always with a word or icon. 4:1 on `surface` (light), 4.7:1 (dark)."),
+ C("on-status", "#ffffff", None, "Text and glyphs on a solid `green` or `red` fill (success buttons, solid badges, count dots). On `orange` use `ink`."),
  C("red-tint", "oklch(0.956 0.017 17.462)", "oklch(0.666 0.18 21.433 / 0.14)", "Error pill and removed-line background; text `red` (13px medium+) or `ink`."),
  # overlays
  C("tooltip-bg", "{surface}", None, "Tooltip and chart-hover card fill: the surface, so tooltips are light in light and dark in dark."),
