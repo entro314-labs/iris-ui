@@ -1,4 +1,4 @@
-<!-- @dsCard group="Overlays & disclosure" height=560 -->
+<!-- @dsCard group="Overlays & disclosure" height=720 -->
 <!doctype html>
 <html>
   <head>
@@ -122,6 +122,37 @@
               h(
                 Panel,
                 { value: 'decisions', title: 'Seat-based pricing' },
+                'Accepted on 15 Sep 2026.',
+              ),
+            ),
+          ),
+          h('div', { className: 'ax-label' }, 'orientation="vertical"'),
+          h(
+            'div',
+            { className: 'ax-wrap' },
+            h(
+              A.Tabs,
+              { defaultValue: 'members', orientation: 'vertical' },
+              h(
+                A.TabsList,
+                { 'aria-label': 'Workspace settings' },
+                h(A.TabsTrigger, { value: 'general' }, 'General'),
+                h(A.TabsTrigger, { value: 'members' }, 'Members'),
+                h(A.TabsTrigger, { value: 'billing' }, 'Billing'),
+              ),
+              h(
+                Panel,
+                { value: 'general', title: 'notdocs' },
+                'One repository, linked to the design studio organization.',
+              ),
+              h(
+                Panel,
+                { value: 'members', title: '4 members' },
+                'katerina, stelios, nefeli and tomasz can edit.',
+              ),
+              h(
+                Panel,
+                { value: 'billing', title: 'Seat-based pricing' },
                 'Accepted on 15 Sep 2026.',
               ),
             ),

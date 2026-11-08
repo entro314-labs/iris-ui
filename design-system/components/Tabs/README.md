@@ -37,7 +37,7 @@ h(
 | `defaultValue`          | `string`                     | —              | Initial tab when uncontrolled.                                                                                                                 |
 | `onValueChange`         | `(value: string) => void`    | —              | Called when a tab is chosen.                                                                                                                   |
 | `variant`               | `"pill" \| "underline"`      | `"pill"`       | `pill`: a tray with the selection lifted onto the surface. `underline`: tabs on a hairline with an accent rule gliding under the selected one. |
-| `orientation`           | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical sets a 192px column of tabs beside the panel; arrow keys move up and down.                                                            |
+| `orientation`           | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical sets a 192px column of tabs beside the panel (pill tabs in a rounded tray, or underline tabs on a rule); arrow keys move up and down. |
 | `activationMode`, `dir` | Radix                        |                | Passed through.                                                                                                                                |
 
 **TabsList** — Radix List; give it an `aria-label`. **TabsTrigger** — `value` (required) and label children. **TabsContent** — `value` (required), `forceMount` to keep every panel mounted (disables the panel transition).

@@ -816,7 +816,7 @@
         "export": "Tabs",
         "tags": ["navigation", "layout"],
         "status": "updated",
-        "changes": "Takes variant=\"underline\" and a vertical orientation that sets the tabs beside the panel."
+        "changes": "Takes variant=\"underline\" and a vertical orientation that sets the tabs beside the panel; vertical pill tabs are full pills in a rounded tray."
       },
       "dir": "src/registry/components/tabs"
     },

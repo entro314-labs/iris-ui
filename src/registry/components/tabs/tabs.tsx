@@ -187,7 +187,9 @@ export function TabsList({
         className={cn(
           'isolate flex w-48 flex-none flex-col items-stretch',
           variant === 'pill'
-            ? 'gap-0.5 rounded-card border border-line bg-hover p-1'
+            ? // Pill tabs in a tray whose corners run concentric with theirs: half a tab, plus the
+              // padding and the border.
+              'gap-1 rounded-[calc(var(--spacing-control-sm)/2+5px)] border border-line bg-hover p-1'
             : 'gap-0.5 border-l border-line',
           className,
         )}
@@ -294,7 +296,7 @@ export function TabsTrigger({
           ? // Vertical tabs read as a list: full width, text at the start.
             cn(
               'w-full justify-items-start px-3',
-              underline ? 'min-h-control-md' : 'rounded-[calc(var(--radius-card)-5px)]',
+              underline ? 'min-h-control-md' : 'rounded-button px-4',
             )
           : underline
             ? 'min-h-control-md px-0.5'
