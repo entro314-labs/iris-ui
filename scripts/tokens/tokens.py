@@ -44,6 +44,8 @@ colors = [
  C("tooltip-fg", "{ink}", None, "Text on `tooltip-bg`."),
  C("tooltip-muted", "{ink-2}", None, "Secondary text on `tooltip-bg`."),
  C("tooltip-border", "{line}", None, "Edge of the tooltip card."),
+ C("scrim", "oklch(0.1 0 0 / 0.46)", None, "Dims the page behind a modal layer: dialogs, alert dialogs, drawers, bottom sheets, the expanded card, guided-tour spotlights."),
+ C("scrim-soft", "oklch(0.1 0 0 / 0.16)", None, "A lighter dim for layers inside a frame or under an open mobile menu, where the page should stay readable."),
  C("control-on", "{accent}", None, "Fill of a chosen selection control (switch track, checkbox, radio): the accent, like the primary button."),
  C("control-glyph", "{on-accent}", None, "The check or dot drawn on `control-on`: `on-accent`."),
  C("control-track", "{line-strong}", None, "OFF track of switches and sliders."),
@@ -56,6 +58,13 @@ colors = [
  C("series-2", "#7128a5", "#9c37be", "Chart series 2. The four series are a validated set: every pair clears CVD ΔE 9."),
  C("series-3", "#e58f00", "#e66e00", "Chart series 3."),
  C("series-4", "#009e84", "#00a861", "Chart series 4."),
+ # code syntax (CodeBlock and anything that colours source text); comments use `ink-3`, punctuation `ink-2`
+ C("syntax-string", "oklch(46% .13 150)", "oklch(77% .15 150)", "Strings in highlighted code."),
+ C("syntax-number", "oklch(50% .14 55)", "oklch(80% .14 75)", "Numbers and literals in highlighted code."),
+ C("syntax-keyword", "oklch(48% .15 285)", "oklch(78% .16 285)", "Keywords in highlighted code."),
+ C("syntax-type", "oklch(46% .13 230)", "oklch(79% .13 230)", "Types and tags in highlighted code."),
+ C("syntax-function", "oklch(43% .12 25)", "oklch(80% .13 25)", "Function names in highlighted code."),
+ C("syntax-property", "oklch(44% .12 85)", "oklch(79% .12 85)", "Properties and attributes in highlighted code."),
  # soft gradient wash (site header/footer blocks)
  C("gradient-from", "oklch(90% .045 300)", "oklch(38% .05 300)", "Lavender stop of the soft gradient wash used by the SiteHeader/SiteFooter blocks; text on it `ink`."),
  C("gradient-to", "oklch(92% .045 65)", "oklch(40% .045 60)", "Peach stop of the same wash."),
@@ -77,8 +86,8 @@ shadows = [
 ]
 S = lambda n, v, u: {"name": n, "value": v, "usage": u}
 spacing = [S("space-1", ".25rem", "4px — icon-to-label gaps inside chips."), S("space-2", ".5rem", "8px — gap between controls in a row."), S("space-3", ".75rem", "12px — card padding for small components."), S("space-4", "1rem", "16px — default card and dialog padding."), S("space-5", "1.25rem", "20px — section padding on mobile (gallery rail)."), S("space-6", "1.5rem", "24px — gaps between cards."), S("space-8", "2rem", "32px — block padding on landing sections."), S("space-10", "2.5rem", "40px."), S("space-12", "3rem", "48px — gap above a section heading."), S("space-16", "4rem", "64px — landing section rhythm."), S("space-20", "5rem", "80px."), S("space-24", "6rem", "96px — hero top padding.")]
-radius = [S("radius-chip", "6px", "Chips, tags, kbd, small icon tiles."), S("radius-control", "8px", "Inputs, selects, menu items, list rows."), S("radius-button", "9999px", "Everything pressable: buttons, calls to action, tabs, segmented options, toggle chips, pagination and icon buttons. Pill-shaped; icon-only buttons become circles."), S("radius-card", "16px", "Cards and tables, and the card inside a tray (`radius-window` minus its 4px padding)."), S("radius-window", "20px", "Trays (tables, frames, pill tabs), windows, the prompt bar, landing-page frames."), S("radius-panel", "22px", "Menus, popovers and panels. Rows inside take `radius-panel` minus the menu padding, so they read as near-pills."), S("radius-surface", "24px", "Large surfaces: dialogs, sheets, hero frames."), S("radius-pill", "9999px", "Pills: badges, switches, segmented controls, chips.")]
-fontsize = [S("text-xs", ".75rem", "12px — captions, badges, table meta."), S("text-sm", ".875rem", "14px — controls and body in components."), S("text-base", "1rem", "16px — field text on touch, long-form body."), S("text-lg", "1.125rem", "18px — card titles in blocks."), S("text-xl", "1.375rem", "22px — small display titles."), S("text-2xl", "1.75rem", "28px — section titles."), S("text-3xl", "2.25rem", "36px — landing section headings (Geist)."), S("text-4xl", "3.25rem", "52px — hero headings on tablet+."), S("text-5xl", "4.5rem", "72px — the largest hero heading.")]
+radius = [S("radius-mark", "2px", "Small marks inside a component: chart bars and cells, carets, progress ticks, tiny swatches."), S("radius-chip", "6px", "Chips, tags, kbd, checkboxes, small icon tiles."), S("radius-control", "8px", "Inputs, selects, menu items, list rows."), S("radius-button", "9999px", "Everything pressable: buttons, calls to action, tabs, segmented options, toggle chips, pagination and icon buttons. Pill-shaped; icon-only buttons become circles."), S("radius-card", "16px", "Cards and tables, and the card inside a tray (`radius-window` minus its 4px padding)."), S("radius-window", "20px", "Trays (tables, frames, pill tabs), windows, the prompt bar, landing-page frames."), S("radius-panel", "22px", "Menus, popovers and panels. Rows inside take `radius-panel` minus the menu padding, so they read as near-pills."), S("radius-surface", "24px", "Large surfaces: dialogs, sheets, hero frames."), S("radius-pill", "9999px", "Pills: badges, switches, segmented controls, chips.")]
+fontsize = [S("text-micro", ".65625rem", "10.5px — tiny status tags and chart ticks (the `micro` style). Size only; line height follows the parent or a `leading-*`."), S("text-caption", ".71875rem", "11.5px — pills, counts, tool-chip captions (the `caption` style). Size only."), S("text-xs", ".75rem", "12px — captions, badges, table meta."), S("text-label-sm", ".78125rem", "12.5px — compact labels, nav rows, chip text (the `label-sm` style). Size only."), S("text-label", ".8125rem", "13px — buttons, tabs, menu items, segmented options (the `label` style). Size only."), S("text-sm", ".875rem", "14px — controls and body in components."), S("text-base", "1rem", "16px — field text on touch, long-form body."), S("text-heading", "1.0625rem", "17px — card and dialog titles (the `heading` style). Size only."), S("text-lg", "1.125rem", "18px — card titles in blocks."), S("text-title", "1.3125rem", "21px — app page titles (the `title` style). Size only."), S("text-xl", "1.375rem", "22px — small display titles."), S("text-2xl", "1.75rem", "28px — section titles."), S("text-3xl", "2.25rem", "36px — landing section headings (Geist)."), S("text-4xl", "3.25rem", "52px — hero headings on tablet+."), S("text-5xl", "4.5rem", "72px — the largest hero heading.")]
 leading = [S("leading-display", "1.1", "Line height for Geist display headings."), S("leading-body", "1.4", "Line height for component text (body copy uses 1.5).")]
 tracking = [S("tracking-display", "-.03em", "Display headings: tight, Geist."), S("tracking-body", "-.01em", "Interface text — the same -0.01em the body uses.")]
 controls = [S("control-height-sm", "2rem", "32px — compact controls."), S("control-height-md", "2.25rem", "36px — default field and button height."), S("control-height-lg", "2.5rem", "40px — large calls to action on landing pages.")]
@@ -105,15 +114,15 @@ types = {
     st("display-3", "28px", 1.1, 500, "-0.03em", "Plans that grow with you", "Block titles, pricing headers (`text-2xl`)."),
     st("display-4", "22px", 1.1, 500, "-0.03em", "Frequently asked", "Small display titles inside blocks (`text-xl`).")]},
   {"name": "Interface", "family": "body", "styles": [
-    st("title", "21px", 1.375, 600, "-0.02em", "Interfaces that think out loud.", "App page titles and the gallery rail headline."),
-    st("heading", "17px", 1.4, 600, "-0.01em", "Approve this change?", "Card and dialog titles."),
+    st("title", "21px", 1.375, 600, "-0.02em", "Interfaces that think out loud.", "App page titles and the gallery rail headline (`text-title`)."),
+    st("heading", "17px", 1.4, 600, "-0.01em", "Approve this change?", "Card and dialog titles (`text-heading`)."),
     st("body-lg", "16px", 1.4, 400, "-0.01em", "Every component installs as plain source.", "Field text and long-form body (`text-base`)."),
-    st("body", "14px", 1.5, 400, "-0.01em", "Streaming answers render word by word as tokens arrive.", "Default interface text — what `body` is set in."),
-    st("label", "13px", 1.4, 500, "-0.01em", "Run tool", "Buttons, tabs, menu items, segmented options: the most common interface size."),
-    st("label-sm", "12.5px", 1.4, 500, "-0.01em", "Synced 2 minutes ago", "Compact labels, nav rows, chip text."),
-    st("small", "12px", 1.5, 400, "-0.01em", "Updated 2 minutes ago", "Metadata, footers, table meta."),
-    st("caption", "11.5px", 1.4, 500, "-0.005em", "3 sources", "Pills, counts, tool-chip captions."),
-    st("micro", "10.5px", 1.3, 500, "0", "BETA", "Tiny status tags and chart ticks; uppercase only with `ink-2` or stronger.")]},
+    st("body", "14px", 1.5, 400, "-0.01em", "Streaming answers render word by word as tokens arrive.", "Default interface text — what `body` is set in (`text-sm`)."),
+    st("label", "13px", 1.4, 500, "-0.01em", "Run tool", "Buttons, tabs, menu items, segmented options: the most common interface size (`text-label`)."),
+    st("label-sm", "12.5px", 1.4, 500, "-0.01em", "Synced 2 minutes ago", "Compact labels, nav rows, chip text (`text-label-sm`)."),
+    st("small", "12px", 1.5, 400, "-0.01em", "Updated 2 minutes ago", "Metadata, footers, table meta (`text-xs`)."),
+    st("caption", "11.5px", 1.4, 500, "-0.005em", "3 sources", "Pills, counts, tool-chip captions (`text-caption`)."),
+    st("micro", "10.5px", 1.3, 500, "0", "BETA", "Tiny status tags and chart ticks; uppercase only with `ink-2` or stronger (`text-micro`).")]},
   {"name": "Code", "family": "code", "styles": [
     st("code", "12.5px", "20px", 400, "0", "const reply = await agent.run(prompt);", "Code blocks and diffs."),
     st("code-sm", "12px", "18px", 400, "0", "tool.call(\"search\")", "Inline code, tool-call lines, file paths.")]}]}
