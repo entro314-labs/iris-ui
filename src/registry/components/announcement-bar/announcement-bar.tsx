@@ -89,9 +89,9 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const RISE = physical(0.46, 0),
-  HEIGHT = physical(0.42, 0),
-  COLLAPSE = physical(0.44, 0)
+const RISE = physical(motionTokens.spring.morph.visualDuration, 0),
+  HEIGHT = physical(motionTokens.spring.morph.visualDuration, 0),
+  COLLAPSE = physical(motionTokens.spring.morph.visualDuration, 0)
 
 /** Next rises from below and leaves upward; previous runs the other way. */
 const faceVariants: Variants = {

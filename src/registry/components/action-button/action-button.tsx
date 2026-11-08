@@ -28,10 +28,13 @@ const pressVariants: Variants = {
   }),
 }
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
-const labelIn = { duration: 0.16, ease: [...motionTokens.ease.enter] } as const
+const labelIn = {
+  duration: motionTokens.duration.fast,
+  ease: [...motionTokens.ease.enter],
+} as const
 const labelOut: TargetAndTransition = {
   opacity: 0,
-  transition: { duration: 0.1, ease: [...motionTokens.ease.standard] },
+  transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] },
 }
 const iconIn: TargetAndTransition = {
   opacity: 0,
@@ -97,9 +100,7 @@ function useMorphWidth(content: RefObject<HTMLElement | null>, key: string, redu
       }
       slot.dataset.morphing = ''
       animate(width, next, {
-        type: 'spring',
-        visualDuration: 0.24,
-        bounce: 0,
+        ...motionTokens.spring.snappy,
         onComplete: () => {
           delete slot.dataset.morphing
         },

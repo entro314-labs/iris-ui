@@ -150,7 +150,7 @@ export function AlertDialog({
           <DialogPrimitive.Portal key="alert" forceMount>
             <DialogPrimitive.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-50 bg-[oklch(10%_0_0/.46)] backdrop-blur-[7px] data-[state=closed]:pointer-events-none!"
+                className="fixed inset-0 z-50 bg-scrim backdrop-blur-[7px] data-[state=closed]:pointer-events-none!"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: reduced ? fade : leave }}

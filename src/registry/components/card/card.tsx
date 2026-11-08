@@ -59,10 +59,10 @@ interface Landing {
 const { blur, duration, ease, spring, stagger } = motionTokens
 /**
  * One critically damped spring carries the surface both ways, so it never overshoots and can
- * reverse mid-flight. Closing is a touch quicker.
+ * reverse mid-flight.
  */
-const grow: Transition = { ...spring.smooth, visualDuration: 0.3 }
-const settle: Transition = { ...spring.smooth, visualDuration: 0.26 }
+const grow: Transition = spring.snappy
+const settle: Transition = spring.snappy
 const RETURN_MS = 300
 const fade: Transition = { duration: duration.instant }
 /** The photo drifts in slowly while the card is pointed at, and eases back a little faster. */
@@ -304,7 +304,7 @@ export function Card({
         </motion.div>
       ) : null}
       <div className="p-5">
-        <motion.h3 className={cn(titleClass, 'text-lg/[1.3]')} {...shared('title', 'card')}>
+        <motion.h3 className={cn(titleClass, 'text-lg/snug')} {...shared('title', 'card')}>
           {details ? (
             <Dialog.Trigger asChild>
               <button
@@ -347,7 +347,7 @@ export function Card({
                 {open && (
                   <Dialog.Overlay key="overlay" asChild forceMount>
                     <motion.div
-                      className="fixed inset-0 z-50 bg-[oklch(10%_0_0/.46)] backdrop-blur-[7px]"
+                      className="fixed inset-0 z-50 bg-scrim backdrop-blur-[7px]"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{
@@ -441,7 +441,7 @@ export function Card({
                   <div className={returning ? 'p-5' : 'p-6'}>
                     <Dialog.Title asChild>
                       <motion.h2
-                        className={cn(titleClass, returning ? 'text-lg/[1.3]' : 'text-xl/[1.3]')}
+                        className={cn(titleClass, returning ? 'text-lg/snug' : 'text-xl/snug')}
                         {...shared('title', 'panel')}
                       >
                         {title}

@@ -75,7 +75,7 @@ const stackSizes = {
   lg: '[--avatar-size:48px]',
 } as const
 const chipSizes = {
-  sm: 'size-7 text-[10px]/[inherit]',
+  sm: 'size-7 text-micro/[inherit]',
   md: 'size-9',
   lg: 'size-12 text-sm/[inherit]',
 } as const
@@ -88,7 +88,8 @@ const ring =
   'border-2 border-surface shadow-[0_0_0_1px_var(--line)] transition-shadow duration-fast ease-standard group-hover/slot:shadow-[0_0_0_1px_var(--line-strong)]'
 /* The name floats above the stack, outside the layout, so showing it never moves anything. */
 const tip =
-  'pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-2 rounded-full bg-ink px-2 py-1 text-xs leading-body font-medium whitespace-nowrap text-page opacity-0 transform-[translate(-50%,3px)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/slot:transform-[translate(-50%,0)] group-hover/slot:opacity-100 group-hover/slot:delay-60 motion-reduce:transform-[translate(-50%,0)] motion-reduce:transition-none'
+  // tokens-allow: delay-60 is the hover-intent pause before the name shows
+  'pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-2 rounded-full border border-tooltip-border bg-tooltip-bg px-2 py-1 text-xs leading-body font-medium whitespace-nowrap text-tooltip-fg shadow-floating opacity-0 transform-[translate(-50%,3px)] [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-fast)_var(--ease-standard)] group-hover/slot:transform-[translate(-50%,0)] group-hover/slot:opacity-100 group-hover/slot:delay-60 motion-reduce:transform-[translate(-50%,0)] motion-reduce:transition-none'
 /* Each slot is the avatar's visible width, so a slot that opens or closes moves the rest of the stack smoothly. */
 const slotClass =
   'group/slot relative inline-flex h-(--avatar-size) flex-none items-center hover:z-1'

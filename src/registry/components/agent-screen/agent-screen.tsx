@@ -75,7 +75,9 @@ function CursorSvg({ className, style }: { className?: string; style?: React.CSS
       width="30"
       height="30"
       viewBox="0 0 24 24"
+      // tokens-allow: a system pointer is dark with a light outline in both themes
       fill="#111318"
+      // tokens-allow: a system pointer is dark with a light outline in both themes
       stroke="#fff"
       strokeWidth="1.4"
       strokeLinejoin="round"
@@ -90,6 +92,7 @@ function CursorSvg({ className, style }: { className?: string; style?: React.CSS
 function DriftCursor() {
   return (
     <CursorSvg
+      // tokens-allow: the pointer's own drop shadow, part of the drawn system cursor
       className="pointer-events-none absolute filter-[drop-shadow(0_1px_1.5px_rgba(0,0,0,0.35))]"
       style={{ left: '42%', top: '53%' }}
     />
@@ -144,6 +147,7 @@ function LoadingScreen() {
     r = (size - stroke) / 2,
     c = 2 * Math.PI * r
   return (
+    // tokens-allow: the connecting screen stands in for a video frame, black in both themes
     <div className="absolute inset-0 bg-black">
       {/* spinner dead-center; wrapper carries the centering so the spin
           transform on the svg doesn't override it */}
@@ -160,6 +164,7 @@ function LoadingScreen() {
             cy={size / 2}
             r={r}
             fill="none"
+            // tokens-allow: spinner track on the black capture frame
             stroke="rgba(255,255,255,0.18)"
             strokeWidth={stroke}
           />
@@ -168,6 +173,7 @@ function LoadingScreen() {
             cy={size / 2}
             r={r}
             fill="none"
+            // tokens-allow: spinner arc on the black capture frame
             stroke="#fff"
             strokeWidth={stroke}
             strokeLinecap="round"
@@ -176,7 +182,8 @@ function LoadingScreen() {
         </svg>
       </span>
       <span
-        className="absolute inset-x-0 text-center text-[12.5px] font-medium text-white/70"
+        // tokens-allow: caption on the black capture frame
+        className="absolute inset-x-0 text-center text-label-sm font-medium text-white/70"
         style={{ top: 'calc(50% + 28px)' }}
       >
         Connecting to agent&apos;s screen
@@ -194,27 +201,29 @@ function FauxWindow() {
           <span className="size-2 rounded-full bg-orange" />
           <span className="size-2 rounded-full bg-green" />
         </span>
-        <span className="ml-1 flex min-w-0 items-center gap-1.5 rounded-t-[6px] bg-surface px-2 py-1 shadow-[0_-1px_0_var(--line)]">
-          <span className="size-2 shrink-0 rounded-[3px] bg-accent-tint" />
+        <span className="ml-1 flex min-w-0 items-center gap-1.5 rounded-t-chip bg-surface px-2 py-1 shadow-[0_-1px_0_var(--line)]">
+          <span className="size-2 shrink-0 rounded-mark bg-accent-tint" />
           <span className="h-1.5 w-14 rounded-full bg-line-strong" />
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-2 border-b border-line px-2.5 py-1.5 text-ink-3">
         <Ico size={12} path={<path d="M15 18l-6-6 6-6" />} />
         <Ico size={12} path={<path d="M9 6l6 6-6 6" />} />
+        {/* tokens-allow: address bar text of the miniature browser, drawn to its scale */}
         <span className="min-w-0 flex-1 truncate rounded-full bg-field px-2.5 py-[3px] font-mono text-[9px] text-ink-3">
           notdocs.dev/docs/documents
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2.5 overflow-hidden p-3">
         <div className="flex items-center gap-2">
-          <span className="grid size-4 place-items-center rounded-[4px] bg-accent-tint text-[8px] font-bold text-accent">
+          {/* tokens-allow: site mark of the miniature browser, drawn to its scale */}
+          <span className="grid size-4 place-items-center rounded-chip bg-accent-tint text-[8px] font-bold text-accent">
             n
           </span>
           <span className="h-1.5 w-12 rounded-full bg-line-strong" />
           <span className="ml-auto h-4 w-12 rounded-full bg-inset shadow-btn" />
         </div>
-        <div className="flex items-center gap-2 rounded-[8px] bg-inset p-2">
+        <div className="flex items-center gap-2 rounded-control bg-inset p-2">
           <span className="h-3 flex-1 rounded-full bg-surface shadow-hairline" />
           <span className="h-3 w-9 rounded-full bg-accent" />
         </div>
@@ -281,9 +290,9 @@ export default function AgentScreen({
         <button
           type="button"
           onClick={endRecording}
-          className="inline-flex h-[27px] items-center gap-1.5 rounded-button bg-red pr-3 pl-2.5 text-[13px] leading-none font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-[transform,filter] duration-150 ease-out hover:brightness-95 active:scale-[0.96]"
+          className="inline-flex h-[27px] items-center gap-1.5 rounded-button bg-red pr-3 pl-2.5 text-label leading-none font-medium text-on-status shadow-[inset_0_1px_0_color-mix(in_oklab,var(--on-status)_14%,transparent)] transition-[transform,filter] duration-fast ease-standard hover:brightness-95 active:scale-[0.96]"
         >
-          <span className="size-2.5 rounded-[2px] bg-white" />
+          <span className="size-2.5 rounded-mark bg-on-status" />
           End
         </button>
       ) : (
@@ -300,14 +309,16 @@ export default function AgentScreen({
           Teach a task
         </Button>
       )}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="xs"
         aria-label="Collapse"
+        className="text-ink-3"
         onClick={() => setOpen(false)}
-        className="inline-flex size-7 items-center justify-center rounded-button text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
       >
         <Ico size={15} path={collapseIcon} />
-      </button>
+      </Button>
     </div>
   )
 
@@ -316,11 +327,11 @@ export default function AgentScreen({
       {/* ── resting card — hover/click scoped to the Mac window only ── */}
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut; the Open button inside is the keyboard path */}
       <div
-        className={`group/screen relative ${SCREEN_ASPECT} overflow-hidden rounded-window bg-inset shadow-card transition-shadow duration-150 ${
+        className={`group/screen relative ${SCREEN_ASPECT} overflow-hidden rounded-window bg-inset shadow-card transition-shadow duration-fast ${
           loading ? '' : 'cursor-pointer hover:shadow-raised'
         }`}
         onClick={loading ? undefined : () => setOpen(true)}
-        style={{ animation: 'fade-up 380ms cubic-bezier(0.23,1,0.32,1) both' }}
+        style={{ animation: 'fade-up var(--duration-considered) var(--ease-out-strong) both' }}
       >
         {loading ? (
           <LoadingScreen />
@@ -329,8 +340,8 @@ export default function AgentScreen({
             <Screen streamSrc={streamSrc} />
 
             {/* hover reveal — scoped to this frame's named group, not the gallery section */}
-            <div className="absolute inset-0 flex items-center justify-center bg-[rgba(17,19,24,0)] transition-colors duration-150 group-hover/screen:bg-[rgba(17,19,24,0.18)]">
-              <span className="translate-y-1 opacity-0 transition duration-150 group-focus-within/screen:translate-y-0 group-focus-within/screen:opacity-100 group-hover/screen:translate-y-0 group-hover/screen:opacity-100">
+            <div className="absolute inset-0 flex items-center justify-center bg-transparent transition-colors duration-fast group-hover/screen:bg-scrim-soft">
+              <span className="translate-y-1 opacity-0 transition duration-fast group-focus-within/screen:translate-y-0 group-focus-within/screen:opacity-100 group-hover/screen:translate-y-0 group-hover/screen:opacity-100">
                 <Button
                   size="sm"
                   onClick={(e) => {
@@ -347,7 +358,7 @@ export default function AgentScreen({
         )}
       </div>
 
-      <div className="mt-2.5 truncate px-0.5 text-[13px] font-medium text-ink">
+      <div className="mt-2.5 truncate px-0.5 text-label font-medium text-ink">
         {agentName}&apos;s screen
       </div>
 
@@ -363,20 +374,20 @@ export default function AgentScreen({
           >
             {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click is a pointer shortcut; Esc closes the viewer from the keyboard */}
             <div
-              className="absolute inset-0 bg-black/60 dark:bg-black/75"
-              style={{ animation: 'fade-in 180ms ease-out both' }}
+              className="absolute inset-0 bg-scrim"
+              style={{ animation: 'fade-in var(--duration-fast) var(--ease-standard) both' }}
               onClick={() => setOpen(false)}
             />
             <div
-              className="relative flex max-h-full flex-col overflow-hidden rounded-[16px] bg-surface p-2 pt-0 shadow-overlay"
-              style={{ animation: 'pop-in 240ms cubic-bezier(0.23,1,0.32,1) both' }}
+              className="relative flex max-h-full flex-col overflow-hidden rounded-card bg-surface p-2 pt-0 shadow-overlay"
+              style={{ animation: 'pop-in var(--duration-standard) var(--ease-out-strong) both' }}
             >
               {/* title bar — agent name far left, controls right */}
               <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-1.5">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate text-[13px] font-semibold text-ink">{agentName}</span>
+                  <span className="truncate text-label font-semibold text-ink">{agentName}</span>
                   {recording && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-tint py-0.5 pr-2 pl-1.5 text-[11.5px] font-medium text-red tabular-nums">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-tint py-0.5 pr-2 pl-1.5 text-caption font-medium text-red tabular-nums">
                       <span className="size-2 animate-agent-screen-pulse rounded-full bg-red" />
                       {fmt(secs)}
                     </span>
@@ -388,7 +399,7 @@ export default function AgentScreen({
               {/* the screen — inset with a little padding (the crop framing);
                   the image sizes the window so the whole screen fits */}
               <div
-                className="relative min-h-0 cursor-none overflow-hidden rounded-[8px] bg-inset"
+                className="relative min-h-0 cursor-none overflow-hidden rounded-control bg-inset"
                 onMouseMove={(e) => {
                   const r = e.currentTarget.getBoundingClientRect()
                   setCursorPos({ x: e.clientX - r.left, y: e.clientY - r.top })
@@ -417,6 +428,7 @@ export default function AgentScreen({
                     style={{
                       left: cursorPos.x,
                       top: cursorPos.y,
+                      // tokens-allow: the pointer's own drop shadow, part of the drawn system cursor
                       filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.35))',
                     }}
                   />

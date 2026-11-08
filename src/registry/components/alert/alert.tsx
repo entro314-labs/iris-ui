@@ -27,6 +27,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
@@ -243,14 +244,16 @@ function AlertBox({
         </AnimatePresence>
       </HeightFrame>
       {onDismiss && (
-        <button
+        <Button
           type="button"
-          className="my-[-5px] mr-[-6px] ml-0 grid size-7 flex-[0_0_auto] cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 transition-[scale,background-color,color] duration-[var(--duration-spring),var(--duration-fast),var(--duration-fast)] ease-[var(--ease-spring),var(--ease-standard),var(--ease-standard)] hover:bg-hover hover:text-ink active:scale-96 active:duration-instant active:ease-standard motion-reduce:transition-none motion-reduce:active:scale-100"
+          variant="ghost"
+          size="xs"
+          className="my-[-5px] mr-[-6px] flex-[0_0_auto] text-ink-3"
           aria-label={`Dismiss: ${title}`}
           onClick={onDismiss}
         >
           <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </div>
   )

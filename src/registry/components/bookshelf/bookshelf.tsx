@@ -357,6 +357,7 @@ function Shade({ face }: { face: 'spine' | 'cover' }) {
   return (
     <motion.span
       aria-hidden="true"
+      // tokens-allow: the turning book's shading is a black light falloff in both themes
       className="pointer-events-none absolute inset-0 bg-black"
       style={{ opacity }}
     />

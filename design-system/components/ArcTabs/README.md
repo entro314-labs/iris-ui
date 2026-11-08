@@ -37,7 +37,7 @@ h(
 | `defaultValue`               | `string`                  | —          | Initial tab when uncontrolled.                                                                             |
 | `onValueChange`              | `(value: string) => void` | —          | Called when a tab is chosen.                                                                               |
 | `appearance`                 | `"filled" \| "flat"`      | `"filled"` | `filled` gives every tab its own box. `flat` leaves unselected tabs as labels with hairlines between them. |
-| `radius`                     | `number`                  | `14`       | Outer radius of the frame in px.                                                                           |
+| `radius`                     | `number`                  | `16`       | Outer radius of the frame in px.                                                                           |
 | `stripPadding`               | `number`                  | `4`        | Space between the frame and the tabs in px. Tab radius is `radius - stripPadding`.                         |
 | `notch`                      | `number`                  | —          | Radius of the concave curve in px. Defaults to half the tab radius, kept between 6 and 12.                 |
 | `activationMode`, `dir`, ... | Radix                     |            | Passed through.                                                                                            |

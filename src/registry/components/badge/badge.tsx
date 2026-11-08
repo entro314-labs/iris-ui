@@ -63,13 +63,13 @@ const soft: Record<BadgeTone, string> = {
  */
 const solid: Record<BadgeTone, string> = {
   neutral: 'border-ink bg-ink text-page',
-  success: 'border-green bg-green text-white',
+  success: 'border-green bg-green text-on-status',
   info: 'border-accent bg-accent text-on-accent',
-  warning: 'border-orange bg-orange text-black/80',
-  danger: 'border-red bg-red text-white',
+  warning: 'border-orange bg-orange text-ink',
+  danger: 'border-red bg-red text-on-status',
 }
 const sizes: Record<BadgeSize, string> = {
-  sm: 'min-h-[22px] px-2 text-[11px]/none',
+  sm: 'min-h-[22px] px-2 text-caption/none',
   md: 'text-xs/none',
 }
 
@@ -173,7 +173,7 @@ export function Badge({
     : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
   // Clip keeps the inline baseline while the pill morphs around swapped text.
   const classes = cn(
-    'inline-flex min-h-[26px] items-center overflow-clip rounded-full border px-2.5 text-xs/none font-medium tracking-[-.01em] whitespace-nowrap transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:duration-instant',
+    'inline-flex min-h-[26px] items-center overflow-clip rounded-full border px-2.5 text-xs/none font-medium tracking-body whitespace-nowrap transition-[border-color,background-color,color] duration-standard ease-standard motion-reduce:duration-instant',
     variant === 'outline' &&
       'hover:border-[color-mix(in_oklab,var(--badge-color)_32%,var(--line))] hover:bg-[color-mix(in_oklab,var(--badge-color)_10%,var(--surface))]',
     variant === 'soft' ? soft[tone] : variant === 'solid' ? solid[tone] : outline[tone],

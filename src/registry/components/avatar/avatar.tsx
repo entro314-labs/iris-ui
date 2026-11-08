@@ -19,7 +19,7 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   agent?: boolean
 }
 const sizes = {
-  sm: 'size-7 text-[10px]/[inherit]',
+  sm: 'size-7 text-micro/[inherit]',
   md: 'size-9',
   lg: 'size-12 text-sm/[inherit]',
   xl: 'size-[88px] text-xl/[inherit]',

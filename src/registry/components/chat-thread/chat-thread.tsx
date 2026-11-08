@@ -34,6 +34,7 @@ import type {
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { ExpandableText } from '@/registry/components/expandable-text/expandable-text'
 
 export interface ChatParticipant {
@@ -277,10 +278,10 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const SETTLE = physical(0.44, 0),
+const SETTLE = physical(spring.morph.visualDuration, 0),
   GROW = physical(spring.smooth.visualDuration, 0),
-  POP = physical(0.3, 0),
-  ARRIVE = physical(0.46, 0)
+  POP = physical(spring.snappy.visualDuration, 0),
+  ARRIVE = physical(spring.morph.visualDuration, 0)
 const DEFAULT_REACTIONS = ['👍', '❤️', '😂', '🎉', '👀', '🙏']
 const STICK_DISTANCE = 48,
   FAR_DISTANCE = 180
@@ -304,10 +305,10 @@ const faceClass = 'absolute bottom-0 -left-9 flex'
  */
 const bubbleClass = (mine: boolean, first: boolean, last: boolean) =>
   cn(
-    'max-w-full rounded-[18px] text-(length:--text-sm) wrap-anywhere whitespace-pre-wrap',
+    'max-w-full rounded-window text-(length:--text-sm) wrap-anywhere whitespace-pre-wrap',
     mine ? 'bg-accent text-on-accent' : 'bg-hover text-ink dark:bg-surface',
-    !first && (mine ? 'rounded-tr-[6px]' : 'rounded-tl-[6px]'),
-    !last && (mine ? 'rounded-br-[6px]' : 'rounded-bl-[6px]'),
+    !first && (mine ? 'rounded-tr-chip' : 'rounded-tl-chip'),
+    !last && (mine ? 'rounded-br-chip' : 'rounded-bl-chip'),
   )
 
 const subscribe = () => () => {}
@@ -471,7 +472,7 @@ interface Pending {
  * the field shows.
  */
 const fieldText =
-  'm-0 box-border w-full border-0 pt-[9px] pr-1.5 pb-[9px] pl-4 text-(length:--text-base) leading-[22px] tracking-body wrap-break-word whitespace-pre-wrap [word-break:break-word]'
+  'm-0 box-border w-full border-0 pt-[9px] pr-1.5 pb-[9px] pl-4 text-(length:--text-base) leading-5.5 tracking-body wrap-break-word whitespace-pre-wrap [word-break:break-word]'
 
 export interface ChatComposerProps {
   onSend: (draft: ChatDraft) => void
@@ -632,9 +633,11 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
                 <span className="truncate text-(length:--text-xs) text-ink-2">{replyTo.text}</span>
               </span>
               {onCancelReply && (
-                <button
+                <Button
                   type="button"
-                  className="grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink"
+                  variant="ghost"
+                  size="xs"
+                  className="flex-none"
                   aria-label={t.cancelReply}
                   onClick={() => {
                     onCancelReply()
@@ -642,7 +645,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
                   }}
                 >
                   <X size={14} strokeWidth={2} aria-hidden="true" />
-                </button>
+                </Button>
               )}
             </div>
           </motion.div>
@@ -678,12 +681,12 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
                     {entry.url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
                       <img
-                        className="block size-14 rounded-[12px] object-cover"
+                        className="block size-14 rounded-control object-cover"
                         src={entry.url}
                         alt=""
                       />
                     ) : (
-                      <span className="box-border grid h-14 w-[168px] grid-cols-[auto_minmax(0,1fr)] content-center gap-x-2 rounded-[12px] border border-line bg-surface px-3 [&>svg]:row-span-2 [&>svg]:self-center [&>svg]:text-ink-2">
+                      <span className="box-border grid h-14 w-[168px] grid-cols-[auto_minmax(0,1fr)] content-center gap-x-2 rounded-control border border-line bg-surface px-3 [&>svg]:row-span-2 [&>svg]:self-center [&>svg]:text-ink-2">
                         <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span className="truncate text-(length:--text-xs) font-medium">
                           {entry.file.name}
@@ -711,15 +714,17 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       <div className="flex items-end gap-1.5">
         {allowAttachments && (
           <>
-            <button
+            <Button
               type="button"
-              className="mb-px grid size-10 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover hover:text-ink active:transform-[scale(.94)]"
+              variant="ghost"
+              size="lg"
+              className="mb-px flex-none"
               aria-label={t.attach}
               disabled={disabled}
               onClick={() => pickerRef.current?.click()}
             >
               <Paperclip size={18} strokeWidth={1.75} />
-            </button>
+            </Button>
             <input
               ref={pickerRef}
               type="file"
@@ -736,14 +741,14 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
         {/* The field and the send button share one rounded box; the button rides the bottom edge as the text grows. */}
         <div
           className={cn(
-            'relative flex min-w-0 flex-1 items-end rounded-[21px] border bg-surface transition-[border-color,background-color] duration-fast ease-standard',
+            'relative flex min-w-0 flex-1 items-end rounded-panel border bg-surface transition-[border-color,background-color] duration-fast ease-standard',
             dragging
               ? 'border-dashed border-accent'
               : 'border-line focus-within:border-line-strong',
           )}
         >
           <motion.div
-            className="relative min-w-0 flex-1 overflow-hidden rounded-[20px]"
+            className="relative min-w-0 flex-1 overflow-hidden rounded-[calc(var(--radius-panel)-1px)]"
             style={{ height }}
           >
             <div
@@ -913,12 +918,11 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
     )
     if (!row) return
     row.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })
-    row
-      .querySelector<HTMLElement>('[data-bubble]')
-      ?.animate(
-        [{ boxShadow: '0 0 0 3px var(--accent-tint)' }, { boxShadow: '0 0 0 3px transparent' }],
-        { duration: 1200, easing: 'ease-out' },
-      )
+    row.querySelector<HTMLElement>('[data-bubble]')?.animate(
+      [{ boxShadow: '0 0 0 3px var(--accent-tint)' }, { boxShadow: '0 0 0 3px transparent' }],
+      // tokens-allow: the quoted message keeps its tint for a moment before it fades
+      { duration: 1200, easing: `cubic-bezier(${ease.standard.join(',')})` },
+    )
   }
 
   const receipts = useMemo(() => {
@@ -1239,7 +1243,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                     'grid w-[min(240px,100%)] gap-[3px]',
                                     images.length === 1
                                       ? 'grid-cols-1'
-                                      : 'grid-cols-2 overflow-hidden rounded-[16px]',
+                                      : 'grid-cols-2 overflow-hidden rounded-card',
                                   )}
                                   data-count={Math.min(images.length, 4)}
                                 >
@@ -1249,8 +1253,8 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                       className={cn(
                                         'relative block overflow-hidden bg-hover',
                                         images.length === 1
-                                          ? 'aspect-4/3 rounded-[16px]'
-                                          : 'rounded-[6px]',
+                                          ? 'aspect-4/3 rounded-card'
+                                          : 'rounded-chip',
                                         images.length > 1 &&
                                           (Math.min(images.length, 4) === 3 && at === 0
                                             ? 'col-span-2 aspect-2/1'
@@ -1273,7 +1277,8 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                         loading="lazy"
                                       />
                                       {at === 3 && images.length > 4 && (
-                                        <span className="absolute inset-0 grid place-items-center bg-[oklch(0%_0_0/.45)] text-(length:--text-lg) font-medium text-white">
+                                        // tokens-allow: the count sits on a dimmed photo, white in both themes
+                                        <span className="absolute inset-0 grid place-items-center bg-scrim text-(length:--text-lg) font-medium text-white">
                                           +{images.length - 4}
                                         </span>
                                       )}
@@ -1284,7 +1289,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                               {files.map((file) => (
                                 <a
                                   key={file.id}
-                                  className="flex max-w-full items-center gap-2.5 rounded-[16px] border border-line bg-surface py-[9px] pr-3.5 pl-[11px] text-ink no-underline transition-[background-color] duration-fast ease-standard hover:bg-hover [&>svg]:flex-none [&>svg]:text-ink-2"
+                                  className="flex max-w-full items-center gap-2.5 rounded-card border border-line bg-surface py-[9px] pr-3.5 pl-[11px] text-ink no-underline transition-[background-color] duration-fast ease-standard hover:bg-hover [&>svg]:flex-none [&>svg]:text-ink-2"
                                   href={file.url}
                                   download={file.name}
                                   target="_blank"
@@ -1406,7 +1411,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                         <button
                                           type="button"
                                           className={cn(
-                                            'inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:transform-[scale(.95)] [&>span:first-child]:text-[14px]',
+                                            'inline-flex h-[26px] cursor-pointer items-center gap-[5px] rounded-button border pr-[9px] pl-[7px] text-(length:--text-xs) leading-none font-medium tabular-nums [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:border-line-strong active:transform-[scale(.95)] [&>span:first-child]:text-sm/none',
                                             reaction.mine
                                               ? 'border-[color-mix(in_oklab,var(--accent)_28%,transparent)] bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))] text-ink'
                                               : 'border-line-soft bg-surface text-ink-2',
@@ -1736,6 +1741,7 @@ function ReactionPicker({
               <motion.button
                 key={emoji}
                 type="button"
+                // tokens-allow: emoji glyph size in the reaction picker
                 className="grid size-[34px] cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-[19px] leading-none [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:transform-[scale(1.12)] hover:bg-hover focus-visible:bg-hover active:transform-[scale(.9)]"
                 aria-label={labels.reactWith(emoji)}
                 data-emoji-index={index}

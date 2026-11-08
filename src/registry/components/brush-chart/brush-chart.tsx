@@ -878,7 +878,7 @@ export function BrushChart({
           <motion.div
             ref={tip}
             className={cn(
-              'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(220px,100%)] min-w-[132px] gap-0.5 rounded-[14px] border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+              'pointer-events-none absolute top-0 left-0 z-2 grid max-w-[min(220px,100%)] min-w-[132px] gap-0.5 rounded-card border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
               tipOn ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
             )}
             style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
@@ -1043,7 +1043,7 @@ export function BrushChart({
                 aria-valuetext={shortDate.format(start)}
                 onKeyDown={(event) => onHandleKey(event, 'start')}
               >
-                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
+                <span className="h-[22px] w-[6px] rounded-full bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
               </div>
               <div
                 className="group/handle absolute top-1/2 ml-[-14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
@@ -1057,7 +1057,7 @@ export function BrushChart({
                 aria-valuetext={shortDate.format(end)}
                 onKeyDown={(event) => onHandleKey(event, 'end')}
               >
-                <span className="h-[22px] w-[6px] rounded-[3px] bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
+                <span className="h-[22px] w-[6px] rounded-full bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
               </div>
             </>
           )}

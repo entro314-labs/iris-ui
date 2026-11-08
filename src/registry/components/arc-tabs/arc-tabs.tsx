@@ -11,9 +11,9 @@ import { cn, focusFromPointer } from '@/lib/utils'
 
 type Appearance = 'filled' | 'flat'
 /**
- * Where the selected tab sits among the tabs that show, and whether a panel is showing. `hidden`
- * is a selected tab inside a collapsed group: its panel shows with no card above it. Set after
- * each commit from the DOM.
+ * Where the selected tab sits among the tabs that show, and whether a panel is showing. `hidden` is
+ * a selected tab inside a collapsed group: its panel shows with no card above it. Set after each
+ * commit from the DOM.
  */
 interface Shape {
   first: boolean
@@ -90,7 +90,7 @@ function geometry(radius: number, stripPadding: number, notch: number | undefine
 
 export function ArcTabs({
   appearance = 'filled',
-  radius = 14,
+  radius = 16,
   stripPadding = 4,
   notch,
   value,

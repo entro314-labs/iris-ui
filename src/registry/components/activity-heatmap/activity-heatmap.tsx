@@ -103,6 +103,7 @@ const levelColors =
  * keeps full opacity and the rest step back.
  */
 const cellBase =
+  // tokens-allow: the 320ms recolor and 360ms reveal are the diagonal wave's choreography
   'block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*0.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none]'
 /** Days outside the range shrink away in the sweep and grow back when a range needs them. */
 const emptyCell = `${cellBase} bg-(--level-0) transform-[scale(0)] group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:transform-none motion-reduce:opacity-0`
@@ -118,7 +119,7 @@ const dayCell = [
 )
 /** The visible square stays the size of a day while the button keeps a comfortable target around it. */
 const swatchBase =
-  "relative grid h-5 w-[15px] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] before:size-[11px] before:rounded-[3px] before:content-[''] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--ink)]"
+  "relative grid h-5 w-[15px] cursor-pointer place-items-center rounded-chip border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] before:size-[11px] before:rounded-mark before:content-[''] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--ink)]"
 const swatchLevel = [
   'before:bg-(--level-0)',
   'before:bg-(--level-1)',
@@ -844,7 +845,7 @@ export function ActivityHeatmap({
         aria-hidden="true"
       >
         <motion.div
-          className="absolute bottom-2 left-0 block origin-bottom rounded-control border border-[color-mix(in_oklab,var(--page)_14%,var(--ink))] bg-ink px-3 pt-[7px] pb-2 text-page shadow-raised will-change-[transform,opacity]"
+          className="absolute bottom-2 left-0 block origin-bottom rounded-control border border-tooltip-border bg-tooltip-bg px-3 pt-[7px] pb-2 text-tooltip-fg shadow-floating will-change-[transform,opacity]"
           style={{ x: '-50%' }}
           initial={false}
           animate={
@@ -866,10 +867,10 @@ export function ActivityHeatmap({
             style={{ width: tipWidth }}
           >
             <span ref={measureRef} className="invisible absolute top-0 left-0 grid w-max">
-              <span className="text-sm leading-[1.3] font-medium whitespace-nowrap tabular-nums">
+              <span className="text-sm leading-snug font-medium whitespace-nowrap tabular-nums">
                 {tip?.primary}
               </span>
-              <span className="text-xs leading-[1.35] whitespace-nowrap text-[color-mix(in_oklab,var(--page)_68%,var(--ink))]">
+              <span className="text-xs leading-snug whitespace-nowrap text-tooltip-muted">
                 {tip?.secondary}
               </span>
             </span>
@@ -888,10 +889,10 @@ export function ActivityHeatmap({
                     ease: enter,
                   }}
                 >
-                  <span className="text-sm leading-[1.3] font-medium whitespace-nowrap tabular-nums">
+                  <span className="text-sm leading-snug font-medium whitespace-nowrap tabular-nums">
                     {tip.primary}
                   </span>
-                  <span className="text-xs leading-[1.35] whitespace-nowrap text-[color-mix(in_oklab,var(--page)_68%,var(--ink))]">
+                  <span className="text-xs leading-snug whitespace-nowrap text-tooltip-muted">
                     {tip.secondary}
                   </span>
                 </motion.span>

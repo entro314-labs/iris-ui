@@ -105,24 +105,24 @@ const { spring, duration, ease } = motionTokens
 
 /* Quiet header controls: a fill on hover, a short press, and a spring release. */
 const headerButton =
-  'grid h-8 place-items-center rounded-button bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:scale-[.96] not-aria-disabled:active:ease-standard not-aria-disabled:active:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),100ms] aria-disabled:cursor-default! aria-disabled:opacity-36 motion-reduce:transition-none motion-reduce:not-aria-disabled:active:scale-none'
+  'grid h-8 place-items-center rounded-button bg-transparent text-ink-2 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:scale-[.96] not-aria-disabled:active:ease-standard not-aria-disabled:active:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] aria-disabled:cursor-default! aria-disabled:opacity-36 motion-reduce:transition-none motion-reduce:not-aria-disabled:active:scale-none'
 const weekGrid = 'grid grid-cols-7 gap-x-1'
 /* The inner circle (::before) carries hover and press; the grid cell itself never moves, so the hit area stays put. */
 const dayClass =
-  "group/day relative grid aspect-square w-full min-w-0 place-items-center rounded-[50%] bg-transparent p-0 text-sm leading-none tabular-nums [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard)_var(--number-delay,0ms)] before:absolute before:inset-0 before:rounded-[inherit] before:bg-transparent before:content-[''] before:[transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] enabled:active:before:scale-[.94] enabled:active:before:ease-standard enabled:active:before:duration-[var(--duration-fast),100ms] disabled:cursor-default motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:enabled:active:before:scale-none"
+  "group/day relative grid aspect-square w-full min-w-0 place-items-center rounded-full bg-transparent p-0 text-sm leading-none tabular-nums [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard)_var(--number-delay,0ms)] before:absolute before:inset-0 before:rounded-[inherit] before:bg-transparent before:content-[''] before:[transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] enabled:active:before:scale-[.94] enabled:active:before:ease-standard enabled:active:before:duration-[var(--duration-fast),var(--duration-instant)] disabled:cursor-default motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:enabled:active:before:scale-none"
 const dayNumberClass =
-  'relative [transition:opacity_var(--duration-fast)_var(--ease-standard)_var(--number-delay,0ms),scale_var(--duration-spring)_var(--ease-spring)] group-[:active:enabled]/day:scale-[.94] group-[:active:enabled]/day:ease-standard group-[:active:enabled]/day:duration-[var(--duration-fast),100ms] motion-reduce:transition-none motion-reduce:group-[:active:enabled]/day:scale-none'
+  'relative [transition:opacity_var(--duration-fast)_var(--ease-standard)_var(--number-delay,0ms),scale_var(--duration-spring)_var(--ease-spring)] group-[:active:enabled]/day:scale-[.94] group-[:active:enabled]/day:ease-standard group-[:active:enabled]/day:duration-[var(--duration-fast),var(--duration-instant)] motion-reduce:transition-none motion-reduce:group-[:active:enabled]/day:scale-none'
 /* Today is a small dot under the number. It takes the number's colour, so it flips with it when the disc arrives. */
 const todayDot =
-  "after:absolute after:top-[calc(100%+4px)] after:left-1/2 after:-ml-0.5 after:size-1 after:rounded-[50%] after:bg-current after:content-['']"
+  "after:absolute after:top-[calc(100%+4px)] after:left-1/2 after:-ml-0.5 after:size-1 after:rounded-full after:bg-current after:content-['']"
 /* The selected disc: hover deepens it and press scales the inner fill, so it never fights the glide. */
 const discFill =
-  'absolute inset-0 rounded-[50%] bg-accent [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] group-has-[[aria-selected=true]:hover]/month:bg-accent-ink group-has-[[aria-selected=true]:active:enabled]/month:scale-[.94] group-has-[[aria-selected=true]:active:enabled]/month:ease-standard group-has-[[aria-selected=true]:active:enabled]/month:duration-[var(--duration-fast),100ms] motion-reduce:transition-none motion-reduce:group-has-[[aria-selected=true]:active:enabled]/month:scale-none'
+  'absolute inset-0 rounded-full bg-accent [transition:background-color_var(--duration-fast)_var(--ease-standard),scale_var(--duration-spring)_var(--ease-spring)] group-has-[[aria-selected=true]:hover]/month:bg-accent-ink group-has-[[aria-selected=true]:active:enabled]/month:scale-[.94] group-has-[[aria-selected=true]:active:enabled]/month:ease-standard group-has-[[aria-selected=true]:active:enabled]/month:duration-[var(--duration-fast),var(--duration-instant)] motion-reduce:transition-none motion-reduce:group-has-[[aria-selected=true]:active:enabled]/month:scale-none'
 /**
  * Months sit side by side on one strip. Rapid clicks retarget the same spring, so the strip never
  * queues or stacks panes.
  */
-const stripSpring = { type: 'spring', visualDuration: 0.36, bounce: 0, restDelta: 0.002 } as const
+const stripSpring = { ...spring.smooth, restDelta: 0.002 } as const
 const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth()
 const fromIndex = (index: number) => new Date(Math.floor(index / 12), ((index % 12) + 12) % 12, 1)
 
@@ -136,7 +136,7 @@ const titleSlide: Variants = {
   exit: (direction: number) => ({
     opacity: 0,
     x: direction * -12,
-    transition: { duration: 0.14, ease: ease.standard },
+    transition: { duration: duration.fast, ease: ease.standard },
   }),
 }
 /** Reduced motion swaps the title in place, with no travel and no blank frame. */
@@ -167,7 +167,7 @@ function SelectionDisc({ cell, reduced }: { cell: number; reduced: boolean }) {
   useLayoutEffect(() => {
     if (!visible) {
       hidden.current = true
-      const fade = reduced ? { duration: 0 } : { duration: 0.14, ease: ease.standard }
+      const fade = reduced ? { duration: 0 } : { duration: duration.fast, ease: ease.standard }
       const controls = [animate(opacity, 0, fade), animate(scale, 0.6, fade)]
       return () => controls.forEach((control) => control.stop())
     }
@@ -717,7 +717,7 @@ export function Calendar({
                 scale: 1,
                 transition: { duration: duration.fast, ease: ease.enter },
               }}
-              exit={{ opacity: 0, transition: { duration: 0.12, ease: ease.standard } }}
+              exit={{ opacity: 0, transition: { duration: duration.instant, ease: ease.standard } }}
             >
               {years.map((year) => {
                 const current = year === shownYear

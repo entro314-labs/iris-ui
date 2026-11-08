@@ -210,7 +210,7 @@ function ReasoningRow({ item }: { item: AgentTraceReasoning }) {
       {item.text}
     </span>
   )
-  const body = 'block py-1 text-[13px] leading-body whitespace-pre-wrap text-ink-2'
+  const body = 'block py-1 text-label leading-body whitespace-pre-wrap text-ink-2'
   return clamped || expanded ? (
     <button
       type="button"
@@ -280,7 +280,7 @@ function ToolRow({ item, step, steps }: { item: AgentTraceTool; step: number; st
           />
         ) : null}
       </span>
-      <span className="shrink-0 text-[13px] font-medium text-ink">{item.verb}</span>
+      <span className="shrink-0 text-label font-medium text-ink">{item.verb}</span>
       <span className="sr-only">, {status}</span>
       {item.chip ? (
         <span className="flex min-w-0 flex-1 items-center">
@@ -315,7 +315,7 @@ function ToolRow({ item, step, steps }: { item: AgentTraceTool; step: number; st
       ) : null}
       {hasDetail ? (
         <Reveal open={open} id={detailId}>
-          <div className="mt-0.5 mb-1.5 ml-4 border-l border-line py-1 pl-3.5 text-[13px] leading-body text-ink-2">
+          <div className="mt-0.5 mb-1.5 ml-4 border-l border-line py-1 pl-3.5 text-label leading-body text-ink-2">
             {item.detail}
           </div>
         </Reveal>
@@ -361,7 +361,7 @@ export function AgentTrace({
         aria-expanded={expanded}
         aria-controls={listId}
         onClick={() => setManual(!expanded)}
-        className="-mx-1.5 flex w-fit max-w-[calc(100%+12px)] items-center gap-2 rounded-button px-1.5 py-1 text-left text-[13px] font-medium text-ink-2 transition-colors duration-fast ease-standard hover:bg-hover-2"
+        className="-mx-1.5 flex w-fit max-w-[calc(100%+12px)] items-center gap-2 rounded-button px-1.5 py-1 text-left text-label font-medium text-ink-2 transition-colors duration-fast ease-standard hover:bg-hover-2"
       >
         <Sparkle
           size={14}
