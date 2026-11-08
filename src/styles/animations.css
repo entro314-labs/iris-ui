@@ -717,8 +717,7 @@
   --animate-records-table-pulse: records-table-pulse 1.1s var(--ease-in-out) infinite;
   --animate-records-table-picker-in: records-table-pop-in 140ms var(--ease-out-strong) both;
   --animate-records-table-popover-in: records-table-pop-in 160ms var(--ease-out-strong) both;
-  --animate-records-table-settings-in: records-table-fade-up 160ms var(--ease-out-strong)
-    both;
+  --animate-records-table-settings-in: records-table-fade-up 160ms var(--ease-out-strong) both;
 }
 
 /* ── search-list ── */
@@ -750,8 +749,7 @@
   }
 }
 @theme {
-  --animate-selection-actions-bar-in: selection-actions-pop-in 220ms var(--ease-out-strong)
-    both;
+  --animate-selection-actions-bar-in: selection-actions-pop-in 220ms var(--ease-out-strong) both;
 }
 
 /* ── sidebar-nav ── */
@@ -803,8 +801,7 @@
 @theme {
   --animate-streaming-text-cite-in: streaming-text-pop-in 250ms var(--ease-out-strong) both;
   --animate-streaming-text-caret-in: streaming-text-fade-in 150ms var(--ease-standard) both;
-  --animate-streaming-text-follow-up-in: streaming-text-fade-up 350ms var(--ease-out-strong)
-    both;
+  --animate-streaming-text-follow-up-in: streaming-text-fade-up 350ms var(--ease-out-strong) both;
 }
 
 /* ── task-rows ── */
@@ -888,8 +885,7 @@
   --animate-thinking-state-shimmer: thinking-state-shimmer 1.4s linear infinite;
   --animate-thinking-state-done-in: thinking-state-fade-in 350ms var(--ease-standard) both;
   --animate-thinking-state-more-in: thinking-state-fade-in 300ms var(--ease-standard) both;
-  --animate-thinking-state-query-in: thinking-state-fade-up 300ms var(--ease-out-strong)
-    both;
+  --animate-thinking-state-query-in: thinking-state-fade-up 300ms var(--ease-out-strong) both;
   --animate-thinking-state-row-in: thinking-state-fade-up 320ms var(--ease-out-strong) both;
   --animate-thinking-state-spin: thinking-state-spin 700ms linear infinite;
 }

@@ -58,7 +58,10 @@ const rules = [
   ],
   ['font size', new RegExp(String.raw`\btext-\[(?:length:)?${LENGTH}\]`, 'g')],
   ['radius', new RegExp(String.raw`\brounded(?:-[a-z]{1,2})?-\[(?:${LENGTH}|\d+%)\]`, 'g')],
-  ['line height', new RegExp(String.raw`\b(?:leading-|text-[a-z0-9-]+\/)\[(?:\d*\.?\d+|${LENGTH})\]`, 'g')],
+  [
+    'line height',
+    new RegExp(String.raw`\b(?:leading-|text-[a-z0-9-]+\/)\[(?:\d*\.?\d+|${LENGTH})\]`, 'g'),
+  ],
   ['letter spacing', /\btracking-\[-?\d*\.?\d+(?:em|px)\]/g],
   ['font stack', /\bfont-\[(?!inherit\])[^\]]+\]/g],
   ['duration', /\b(?:duration|delay)-\[\d*\.?\d+m?s\]|\b(?:duration|delay)-\d{2,4}\b/g],
