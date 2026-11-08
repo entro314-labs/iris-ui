@@ -751,6 +751,22 @@
       "dir": "src/registry/components/accordion"
     },
     {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure",
+      "description": "One section that shows and hides, with its trigger and panel placed anywhere.",
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "Disclosure",
+        "tags": ["disclosure", "layout"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/disclosure"
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",

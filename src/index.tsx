@@ -51,6 +51,7 @@ export { useWheelPickerGroup } from "./registry/components/wheel-picker/context"
 export { WheelPickerGroupProvider } from "./registry/components/wheel-picker/context";
 export { WheelPickerWrapper, WheelPicker } from "./registry/components/wheel-picker/wheel-picker";
 export { Accordion } from "./registry/components/accordion/accordion";
+export { Disclosure, DisclosureTrigger, DisclosureIndicator, DisclosurePanel } from "./registry/components/disclosure/disclosure";
 export { Dialog, DialogTrigger, DialogClose, DialogContent } from "./registry/components/dialog/dialog";
 export { AlertDialog } from "./registry/components/alert-dialog/alert-dialog";
 export { Popover, PopoverClose, PopoverTrigger, PopoverContent } from "./registry/components/popover/popover";

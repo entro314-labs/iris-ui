@@ -136,6 +136,7 @@
 - `LocaleSwitch`: a language and region switch named in each language, previewing dates, numbers and prices.
 - `CaseStudyGrid` block: story cards led by a number, filtered by product tag.
 - `ShortcutSheet` block: every shortcut in one searchable sheet from a single shortcut map, opened with ?.
+- `Disclosure`: one section that shows and hides, with `DisclosureTrigger`, `DisclosureIndicator` and `DisclosurePanel` placed anywhere inside it (under a summary, as a card header), opening on the same spring as `Accordion`.
 
 ### Changed
 

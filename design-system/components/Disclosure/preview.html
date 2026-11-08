@@ -1,0 +1,112 @@
+<!-- @dsCard group="Overlays & disclosure" height=300 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Disclosure — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        flex: 1 1 300px;
+        max-width: 380px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-card {
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+        padding: 14px 16px;
+      }
+      .ax-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .ax-title {
+        font: 500 14px/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-sub {
+        font: 400 13px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Trigger under a summary, open'),
+            h(
+              A.Disclosure,
+              { defaultOpen: true },
+              h(
+                'p',
+                { className: 'ax-sub', style: { margin: '0 0 8px' } },
+                'Rent is due on the 1st of each month.',
+              ),
+              h(A.DisclosureTrigger, null, 'Payment details', h(A.DisclosureIndicator)),
+              h(
+                A.DisclosurePanel,
+                { className: 'pt-2' },
+                'Pay by bank transfer to the account in your lease. A late payment adds a €15 fee after the 5th.',
+              ),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Card header, closed'),
+            h(
+              A.Disclosure,
+              { className: 'ax-card' },
+              h(
+                A.DisclosureTrigger,
+                { className: 'w-full justify-between' },
+                h(
+                  'span',
+                  { style: { display: 'grid', gap: '2px' } },
+                  h('span', { className: 'ax-title' }, 'Room in Pangrati'),
+                  h('span', { className: 'ax-sub' }, '€420/month · available 1 Dec'),
+                ),
+                h(A.DisclosureIndicator),
+              ),
+              h(
+                A.DisclosurePanel,
+                { className: 'pt-3' },
+                'A double room in a three-bed flat, 14 m², furnished, with bills included.',
+              ),
+            ),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
