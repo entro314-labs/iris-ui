@@ -43,7 +43,8 @@
       function Demo() {
         var wrap = useRef(null)
         var a = useState(new Date(2026, 9, 28)),
-          b = useState(undefined)
+          b = useState(undefined),
+          c = useState(new Date(2026, 11, 4))
         useEffect(function () {
           var t = setTimeout(function () {
             var btn = wrap.current && wrap.current.querySelector('button[aria-haspopup="dialog"]')
@@ -69,15 +70,32 @@
           ),
           h(
             'div',
-            { className: 'ax-cell' },
-            h('span', { className: 'ax-label' }, 'Empty, with description'),
-            h(A.DatePicker, {
-              label: 'Move-in date',
-              value: b[0],
-              onChange: b[1],
-              placeholder: 'Pick a move-in date',
-              description: 'The minimum stay is 30 days.',
-            }),
+            { className: 'ax-cell', style: { gap: '28px' } },
+            h(
+              'div',
+              { className: 'ax-cell' },
+              h('span', { className: 'ax-label' }, 'Empty, with description'),
+              h(A.DatePicker, {
+                label: 'Move-in date',
+                value: b[0],
+                onChange: b[1],
+                placeholder: 'Pick a move-in date',
+                description: 'The minimum stay is 30 days.',
+              }),
+            ),
+            h(
+              'div',
+              { className: 'ax-cell' },
+              h('span', { className: 'ax-label' }, 'Typed, day first (en-GB)'),
+              h(A.DatePicker, {
+                label: 'Lease end',
+                value: c[0],
+                onChange: c[1],
+                typed: true,
+                locale: 'en-GB',
+                weekStartsOn: 1,
+              }),
+            ),
           ),
         )
       }

@@ -11,6 +11,7 @@ import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { Calendar } from '@/registry/components/calendar/calendar'
 import type { CalendarDateMatcher } from '@/registry/components/calendar/calendar'
+import { DateInput } from '@/registry/components/date-field/date-field'
 
 export interface DatePickerProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -30,6 +31,11 @@ export interface DatePickerProps extends Omit<
   showToday?: boolean
   /** First column of the calendar's week: 0 for Sunday, 1 for Monday. */
   weekStartsOn?: 0 | 1
+  /**
+   * Types the date into day, month and year parts, with the calendar on a button at the end of the
+   * field. `format` and `placeholder` apply only to the default button field.
+   */
+  typed?: boolean
 }
 
 /* The trigger anchors the calendar, so press feedback stays in colour; it never scales. */
@@ -113,6 +119,7 @@ export function DatePicker({
   format = DEFAULT_FORMAT,
   showToday,
   weekStartsOn = 0,
+  typed = false,
   id,
   className,
   disabled,
@@ -121,6 +128,7 @@ export function DatePicker({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const hintId = description ? `${controlId}-description` : undefined
+  const labelId = `${controlId}-label`
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => monthStart(value ?? new Date()))
   const rootRef = useRef<HTMLDivElement>(null)
@@ -215,95 +223,137 @@ export function DatePicker({
 
   return (
     <div className={cn('grid min-w-0 gap-[7px]', className)} ref={rootRef} onBlur={onBlur}>
-      <label className="text-sm leading-body font-medium text-ink" htmlFor={controlId}>
-        {label}
-      </label>
+      {typed ? (
+        <span id={labelId} className="text-sm leading-body font-medium text-ink">
+          {label}
+        </span>
+      ) : (
+        <label className="text-sm leading-body font-medium text-ink" htmlFor={controlId}>
+          {label}
+        </label>
+      )}
       <div className="peer/anchor relative min-w-0">
-        <button
-          {...buttonProps}
-          ref={triggerRef}
-          id={controlId}
-          type="button"
-          disabled={disabled}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-describedby={hintId}
-          className={triggerClass}
-          onClick={() => (open ? close() : show())}
-          onKeyDown={onTriggerKeyDown}
-        >
-          <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span className="sr-only">{shown}</span>
-          <span className="relative flex min-w-0 flex-1" aria-hidden="true">
-            <AnimatePresence mode="popLayout" initial={false} custom={1}>
-              {value ? (
-                <motion.span
-                  key="value"
-                  className="relative inline-flex whitespace-pre tabular-nums"
-                  custom={1}
-                  variants={reduce ? valueFade : valueRoll}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                >
-                  {parts.map((part, index) => (
-                    <motion.span
-                      key={`${index}-${part.type}`}
-                      className="relative inline-flex whitespace-pre"
-                      layout="position"
-                      layoutDependency={time}
-                      transition={partMotion}
-                    >
-                      {part.type === 'literal' ? (
-                        <span className="inline-block whitespace-pre">{part.value}</span>
-                      ) : (
-                        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-                          <motion.span
-                            key={part.value}
-                            className="inline-block whitespace-pre"
-                            custom={direction}
-                            variants={reduce ? valueFade : valueRoll}
-                            initial="enter"
-                            animate="center"
-                            exit="exit"
-                          >
-                            {part.value}
-                          </motion.span>
-                        </AnimatePresence>
-                      )}
-                    </motion.span>
-                  ))}
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="placeholder"
-                  className="min-w-0 truncate text-ink-3"
-                  custom={-1}
-                  variants={reduce ? valueFade : valueRoll}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                >
-                  {placeholder}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </span>
-          <ChevronDown
-            className={cn(
-              'flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none',
-              open && 'rotate-180',
-            )}
-            size={16}
-            strokeWidth={1.75}
-            aria-hidden="true"
+        {typed ? (
+          <DateInput
+            id={controlId}
+            value={value}
+            onChange={(date) => {
+              onChange?.(date)
+              if (date) setMonth(monthStart(date))
+            }}
+            locale={locale}
+            minDate={minDate}
+            maxDate={maxDate}
+            disabled={disabled}
+            aria-labelledby={labelId}
+            aria-describedby={hintId}
+            endContent={
+              <button
+                {...buttonProps}
+                ref={triggerRef}
+                type="button"
+                disabled={disabled}
+                aria-label={`Choose ${label} from a calendar`}
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                className="grid size-7 flex-none cursor-pointer place-items-center rounded-button bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] enabled:hover:bg-hover enabled:hover:text-ink disabled:cursor-not-allowed aria-expanded:bg-hover aria-expanded:text-ink motion-reduce:transition-none"
+                onClick={() => (open ? close() : show())}
+                onKeyDown={onTriggerKeyDown}
+              >
+                <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            }
           />
-        </button>
+        ) : (
+          <button
+            {...buttonProps}
+            ref={triggerRef}
+            id={controlId}
+            type="button"
+            disabled={disabled}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-describedby={hintId}
+            className={triggerClass}
+            onClick={() => (open ? close() : show())}
+            onKeyDown={onTriggerKeyDown}
+          >
+            <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">{shown}</span>
+            <span className="relative flex min-w-0 flex-1" aria-hidden="true">
+              <AnimatePresence mode="popLayout" initial={false} custom={1}>
+                {value ? (
+                  <motion.span
+                    key="value"
+                    className="relative inline-flex whitespace-pre tabular-nums"
+                    custom={1}
+                    variants={reduce ? valueFade : valueRoll}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    {parts.map((part, index) => (
+                      <motion.span
+                        key={`${index}-${part.type}`}
+                        className="relative inline-flex whitespace-pre"
+                        layout="position"
+                        layoutDependency={time}
+                        transition={partMotion}
+                      >
+                        {part.type === 'literal' ? (
+                          <span className="inline-block whitespace-pre">{part.value}</span>
+                        ) : (
+                          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+                            <motion.span
+                              key={part.value}
+                              className="inline-block whitespace-pre"
+                              custom={direction}
+                              variants={reduce ? valueFade : valueRoll}
+                              initial="enter"
+                              animate="center"
+                              exit="exit"
+                            >
+                              {part.value}
+                            </motion.span>
+                          </AnimatePresence>
+                        )}
+                      </motion.span>
+                    ))}
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="placeholder"
+                    className="min-w-0 truncate text-ink-3"
+                    custom={-1}
+                    variants={reduce ? valueFade : valueRoll}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    {placeholder}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+            <ChevronDown
+              className={cn(
+                'flex-[0_0_auto] text-ink-3 transition-transform duration-spring ease-spring motion-reduce:transition-none',
+                open && 'rotate-180',
+              )}
+              size={16}
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </button>
+        )}
         <AnimatePresence>
           {open && (
             <motion.div
               ref={popoverRef}
-              className={popoverClass}
+              className={cn(
+                popoverClass,
+                typed && 'right-0 left-auto origin-[calc(100%-22px)_-8px]',
+              )}
               role="dialog"
               aria-label={`${label} calendar`}
               onKeyDown={(event) => {

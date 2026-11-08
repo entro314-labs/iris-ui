@@ -725,7 +725,7 @@
         "export": "DatePicker",
         "tags": ["date", "field"],
         "status": "updated",
-        "changes": "Takes weekStartsOn and passes it to its calendar."
+        "changes": "Takes typed: the date is typed into day, month and year parts, with the calendar on a button at the end of the field."
       },
       "dir": "src/registry/components/date-picker"
     },

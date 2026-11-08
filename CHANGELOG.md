@@ -138,6 +138,7 @@
 - `ShortcutSheet` block: every shortcut in one searchable sheet from a single shortcut map, opened with ?.
 - `Disclosure`: one section that shows and hides, with `DisclosureTrigger`, `DisclosureIndicator` and `DisclosurePanel` placed anywhere inside it (under a summary, as a card header), opening on the same spring as `Accordion`.
 - `DateField` (and `DateInput`, the field without its label): a date typed into day, month and year parts in the locale's order. Digits move on once a part is full, arrows step a part, Backspace clears back, and each part is a spinbutton; `minDate` and `maxDate` mark an out-of-range date invalid, and `name` submits it as `yyyy-mm-dd`.
+- `DatePicker` takes `typed`: the date can be typed into day, month and year parts, with the calendar on a button at the end of the field.
 
 ### Changed
 
