@@ -153,7 +153,7 @@ export function KeyValueEditor({
                   autoCapitalize="characters"
                   onChange={(event) => patch(entry.id, { key: event.target.value.trim() })}
                   onPaste={(event) => onPaste(event, entry.id)}
-                  className="h-control-sm w-full min-w-0 rounded-control border border-line bg-surface px-2.5 font-mono text-[13px] text-ink outline-none placeholder:text-ink-3 hover:border-line-strong focus-visible:border-line-strong aria-invalid:border-red"
+                  className="h-control-sm w-full min-w-0 rounded-control border border-line bg-surface px-2.5 font-mono text-label text-ink outline-none placeholder:text-ink-3 hover:border-line-strong focus-visible:border-line-strong aria-invalid:border-red"
                 />
                 <input
                   aria-label={`Value of ${name}`}
@@ -164,7 +164,7 @@ export function KeyValueEditor({
                   autoComplete="off"
                   onChange={(event) => patch(entry.id, { value: event.target.value })}
                   onPaste={(event) => onPaste(event, entry.id)}
-                  className="h-control-sm w-full min-w-0 rounded-control border border-line bg-surface px-2.5 font-mono text-[13px] text-ink outline-none placeholder:text-ink-3 hover:border-line-strong focus-visible:border-line-strong"
+                  className="h-control-sm w-full min-w-0 rounded-control border border-line bg-surface px-2.5 font-mono text-label text-ink outline-none placeholder:text-ink-3 hover:border-line-strong focus-visible:border-line-strong"
                 />
                 <span className="flex items-center">
                   {entry.secret ? (

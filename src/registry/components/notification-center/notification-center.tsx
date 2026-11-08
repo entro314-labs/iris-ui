@@ -394,10 +394,10 @@ export function NotificationCenter({
           <div className="flex items-start justify-between gap-3 px-6 pt-[23px] pb-[18px] max-[380px]:px-4 max-[380px]:pt-5 max-[380px]:pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="m-0 text-(length:--text-xl) leading-[1.2] font-medium tracking-body max-[380px]:text-(length:--text-lg)">
+                <h2 className="m-0 text-(length:--text-xl) leading-tight font-medium tracking-body max-[380px]:text-(length:--text-lg)">
                   {label}
                 </h2>
-                <span className="grid h-[21px] min-w-[21px] place-items-center overflow-hidden rounded-[7px] bg-hover px-[5px] py-0 text-(length:--text-xs) leading-none text-ink-2 tabular-nums">
+                <span className="grid h-[21px] min-w-[21px] place-items-center overflow-hidden rounded-chip bg-hover px-[5px] py-0 text-(length:--text-xs) leading-none text-ink-2 tabular-nums">
                   <RollingCount value={unreadCount} reduce={reduce} />
                 </span>
               </div>
@@ -542,7 +542,7 @@ export function NotificationCenter({
                         <span className="flex min-h-5 min-w-0 items-center gap-1.5">
                           <strong
                             className={cn(
-                              'overflow-hidden text-(length:--text-sm) leading-[1.4] font-medium text-ellipsis whitespace-nowrap',
+                              'overflow-hidden text-(length:--text-sm) leading-body font-medium text-ellipsis whitespace-nowrap',
                               item.read && 'text-ink-2',
                             )}
                           >
@@ -552,7 +552,7 @@ export function NotificationCenter({
                             {!item.read && (
                               <motion.span
                                 key="dot"
-                                className="block size-1.5 flex-none rounded-[50%] bg-ink"
+                                className="block size-1.5 flex-none rounded-full bg-ink"
                                 aria-hidden="true"
                                 custom={bulk}
                                 variants={{

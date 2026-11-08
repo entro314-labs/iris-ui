@@ -52,4 +52,4 @@ h(OnboardingChecklist, {
 - State is uncontrolled after mount; persist it with `onCompletedChange` and feed it back through `defaultCompleted`.
 - Checks are `aria-checked` toggles; the next open step takes focus after one finishes, and pending actions set `aria-busy`.
 - Finished steps strike through and collapse into a "{n} completed" row that can be reopened. Reduced motion removes the folding animation.
-- Reads `--accent`, `--on-accent`, `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--red`.
+- Reads `--accent`, `--on-accent`, `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--red`, and the `Button` (accent step action).

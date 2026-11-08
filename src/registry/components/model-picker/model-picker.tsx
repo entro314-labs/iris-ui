@@ -7,6 +7,7 @@ import type { KeyboardEvent } from 'react'
 
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export type ModelSpeed = 'fast' | 'balanced' | 'slow'
 
@@ -58,7 +59,7 @@ function Speed({ speed }: { speed: ModelSpeed }) {
           <span
             key={bar}
             className={cn(
-              'w-[3px] rounded-[1px]',
+              'w-[3px] rounded-mark',
               bar <= speedLevel[speed] ? 'bg-ink-2' : 'bg-line',
             )}
             style={{ height: 4 + bar * 3 }}
@@ -283,7 +284,7 @@ export function ModelPicker({
                           {(model.tags ?? []).map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-chip border border-line px-1.5 py-px text-[11px] text-ink-2"
+                              className="rounded-chip border border-line px-1.5 py-px text-caption text-ink-2"
                             >
                               {tag}
                             </span>
@@ -299,31 +300,34 @@ export function ModelPicker({
                     )
                   })}
                 </div>
-                <div className="flex items-center justify-between border-t border-line-soft px-2.5 pt-1.5 pb-0.5 text-[11px] text-ink-2">
+                <div className="flex items-center justify-between border-t border-line-soft px-2.5 pt-1.5 pb-0.5 text-caption text-ink-2">
                   <span>Prices per 1M tokens, in / out</span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
+                    className="px-2"
                     onClick={() => setView('compare')}
-                    className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-button border-0 bg-transparent px-2 text-xs font-medium text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
                   >
                     <Columns3 size={14} strokeWidth={1.8} aria-hidden="true" />
                     Compare
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
               <div className="grid gap-1">
                 <div className="flex items-center gap-1 px-1 pt-0.5">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     // oxlint-disable-next-line jsx-a11y/no-autofocus -- the view swaps under the pointer, so focus moves with it
                     autoFocus
                     aria-label="Back to the list"
                     onClick={() => setView('list')}
-                    className="grid size-7 cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
                   >
                     <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
-                  </button>
+                  </Button>
                   <span className="text-sm font-medium">Compare models</span>
                 </div>
                 <div className="overflow-x-auto">

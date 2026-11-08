@@ -93,10 +93,10 @@ const physical = (visualDuration: number, bounce: number): Transition => {
   const root = (2 * Math.PI) / (visualDuration * 1.2)
   return { type: 'spring', stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
 }
-const GROW = physical(0.44, 0),
-  SHRINK = physical(0.34, 0),
-  GLIDE = physical(0.3, 0),
-  SLIDE = physical(0.4, 0)
+const GROW = physical(motionTokens.spring.morph.visualDuration, 0),
+  SHRINK = physical(motionTokens.spring.smooth.visualDuration, 0),
+  GLIDE = physical(motionTokens.spring.snappy.visualDuration, 0),
+  SLIDE = physical(motionTokens.spring.smooth.visualDuration, 0)
 const HOVER_INTENT = 70,
   LEAVE_GRACE = 180,
   TRAVEL = 36
@@ -480,7 +480,7 @@ export function NavigationMenu({
                       key="current"
                       layoutId="current"
                       className={cn(
-                        'absolute right-3 bottom-1 left-3 h-0.5 rounded-[2px] bg-accent',
+                        'absolute right-3 bottom-1 left-3 h-0.5 rounded-mark bg-accent',
                         withPanel && 'right-[calc(0.75rem+18px)]',
                         centered &&
                           'inset-0 -z-1 h-auto rounded-[inherit] border border-line bg-surface shadow-resting',
@@ -598,7 +598,7 @@ export function NavigationMenu({
                         <li key={link.label}>
                           <NavigationLink
                             link={link}
-                            className="flex size-full cursor-pointer items-start gap-3 rounded-[16px] bg-transparent p-3 text-left text-ink no-underline transition-[background-color] duration-fast ease-standard hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none"
+                            className="flex size-full cursor-pointer items-start gap-3 rounded-card bg-transparent p-3 text-left text-ink no-underline transition-[background-color] duration-fast ease-standard hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none"
                             data-panel-link=""
                             onChoose={() =>
                               choose(
@@ -625,7 +625,7 @@ export function NavigationMenu({
                     {openItem.feature && (
                       <NavigationLink
                         link={{ label: openItem.feature.title, href: openItem.feature.href }}
-                        className="group/feature grid cursor-pointer content-start gap-1.5 rounded-[18px] bg-hover px-2 pt-2 pb-3 text-left text-ink no-underline"
+                        className="group/feature grid cursor-pointer content-start gap-1.5 rounded-window bg-hover px-2 pt-2 pb-3 text-left text-ink no-underline"
                         data-panel-link=""
                         onChoose={() =>
                           choose(
@@ -639,7 +639,7 @@ export function NavigationMenu({
                         }
                       >
                         {openItem.feature.image && (
-                          <span className="relative mb-1 block aspect-16/10 overflow-hidden rounded-[12px] bg-line">
+                          <span className="relative mb-1 block aspect-16/10 overflow-hidden rounded-[calc(var(--radius-window)-8px)] bg-line">
                             <Image
                               className="object-cover transition-transform duration-considered ease-standard group-hover/feature:scale-103 motion-reduce:transition-none"
                               src={openItem.feature.image.src}

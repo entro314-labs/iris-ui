@@ -176,7 +176,7 @@ const slot: Variants = {
       scale: spring.morph,
       opacity: spring.morph,
       y: spring.snappy,
-      filter: { duration: 0.3, ease: exitEase },
+      filter: { duration: duration.standard, ease: exitEase },
     },
   },
   exit: (direction: number) => ({
@@ -377,13 +377,13 @@ const wordRise: Variants = {
     y: 0,
     filter: 'blur(0px)',
     transitionEnd: { filter: 'none' },
-    transition: { duration: 0.22, ease: enterEase, opacity: spring.morph },
+    transition: { duration: duration.standard, ease: enterEase, opacity: spring.morph },
   },
   exit: (direction: number) => ({
     opacity: 0,
     y: `${direction * -0.3}em`,
     filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.14, ease: exitEase },
+    transition: { duration: duration.fast, ease: exitEase },
   }),
 }
 const wordFade: Variants = {
@@ -596,16 +596,16 @@ function StepButton({
         !pressed && 'focus-visible:bg-hover focus-visible:text-ink focus-visible:outline-none',
         // Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats.
         enabled &&
-          'active:bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] active:text-ink active:[transition:background-color_60ms_linear,color_60ms_linear] motion-safe:active:[&_svg]:transform-[scale(.82)] motion-safe:active:[&_svg]:[transition:transform_90ms_var(--ease-standard)]',
+          'active:bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] active:text-ink active:[transition:background-color_var(--duration-instant)_linear,color_var(--duration-instant)_linear] motion-safe:active:[&_svg]:transform-[scale(.82)] motion-safe:active:[&_svg]:[transition:transform_var(--duration-instant)_var(--ease-standard)]',
         enabled &&
           pressed &&
-          'bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] text-ink [transition:background-color_60ms_linear,color_60ms_linear] motion-safe:[&_svg]:transform-[scale(.82)] motion-safe:[&_svg]:[transition:transform_90ms_var(--ease-standard)]',
+          'bg-[color-mix(in_oklab,var(--ink)_10%,var(--surface))] text-ink [transition:background-color_var(--duration-instant)_linear,color_var(--duration-instant)_linear] motion-safe:[&_svg]:transform-[scale(.82)] motion-safe:[&_svg]:[transition:transform_var(--duration-instant)_var(--ease-standard)]',
         // At a limit the button dims and refuses, but stays in the tab order; pressing it strains the value toward the limit and it shakes once.
         limit && 'cursor-not-allowed opacity-[.32]',
         limit &&
           (toward > 0
-            ? 'group-data-[strain=max]/control:text-(--nf-limit) group-data-[strain=max]/control:opacity-60 group-data-[strain=max]/control:[transition:opacity_60ms_linear,color_60ms_linear]'
-            : 'group-data-[strain=min]/control:text-(--nf-limit) group-data-[strain=min]/control:opacity-60 group-data-[strain=min]/control:[transition:opacity_60ms_linear,color_60ms_linear]'),
+            ? 'group-data-[strain=max]/control:text-(--nf-limit) group-data-[strain=max]/control:opacity-60 group-data-[strain=max]/control:[transition:opacity_var(--duration-instant)_linear,color_var(--duration-instant)_linear]'
+            : 'group-data-[strain=min]/control:text-(--nf-limit) group-data-[strain=min]/control:opacity-60 group-data-[strain=min]/control:[transition:opacity_var(--duration-instant)_linear,color_var(--duration-instant)_linear]'),
         'disabled:cursor-not-allowed disabled:opacity-35',
       )}
       disabled={disabled}

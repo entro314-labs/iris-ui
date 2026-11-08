@@ -130,7 +130,7 @@ function Swap({
 export function MetricCard({ label, value, suffix, context, change }: MetricCardProps) {
   const reduceMotion = !!useReducedMotion()
   return (
-    <article className="min-w-0 rounded-surface border border-line bg-surface p-6 shadow-resting max-[380px]:p-4">
+    <article className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-resting max-[380px]:p-4">
       <div className="mb-8 flex items-center justify-between gap-3 max-[380px]:mb-6 max-[380px]:flex-wrap max-[380px]:items-start">
         <span className="text-sm/[inherit] text-ink-2">
           <Swap text={label} block />

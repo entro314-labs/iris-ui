@@ -58,7 +58,7 @@ const page: Variants = {
   exit: (direction: number) => ({
     opacity: 0,
     x: direction * -28,
-    transition: { duration: 0.14, ease: ease.standard },
+    transition: { duration: duration.fast, ease: ease.standard },
   }),
 }
 const still: Variants = {
@@ -275,7 +275,7 @@ export function MiniCalendar({
                       ) : null}
                       <span
                         className={cn(
-                          'relative text-[11px]/none font-medium transition-colors duration-fast',
+                          'relative text-caption/none font-medium transition-colors duration-fast',
                           isSelected
                             ? 'text-on-accent opacity-80'
                             : isToday
@@ -287,7 +287,7 @@ export function MiniCalendar({
                       </span>
                       <span
                         className={cn(
-                          'relative text-base/none font-semibold tracking-[-.01em] transition-colors duration-fast',
+                          'relative text-base/none font-semibold tracking-body transition-colors duration-fast',
                           isSelected ? 'text-on-accent' : isToday ? 'text-accent-ink' : 'text-ink',
                         )}
                       >

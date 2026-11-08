@@ -36,7 +36,7 @@ const chipClass =
   'mr-[5px] box-border max-w-36 flex-[0_0_auto] overflow-hidden rounded-full bg-hover px-2 py-1 text-(length:--text-xs) text-ellipsis whitespace-nowrap text-ink shadow-[inset_0_0_0_1px_var(--line-soft)] transition-[background-color] duration-fast ease-standard group-aria-expanded/trigger:bg-surface group-hover/trigger:group-enabled/trigger:bg-surface motion-reduce:transition-none'
 /* Arrow keys move the highlight often, so it changes almost instantly. Selection is shown by the check, not by weight, so labels never reflow. */
 const optionClass =
-  'flex min-h-[38px] w-full items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-[11px] text-left text-(length:--text-sm) text-ink [transition:background-color_80ms_var(--ease-standard),color_80ms_var(--ease-standard)] data-[active=true]:bg-hover disabled:cursor-not-allowed disabled:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate'
+  'flex min-h-[38px] w-full items-center justify-between gap-3 rounded-[calc(var(--radius-panel)-5px)] bg-transparent px-[11px] text-left text-(length:--text-sm) text-ink [transition:background-color_var(--duration-instant)_var(--ease-standard),color_var(--duration-instant)_var(--ease-standard)] data-[active=true]:bg-hover disabled:cursor-not-allowed disabled:opacity-[.42] motion-reduce:transition-none [&>span:first-child]:min-w-0 [&>span:first-child]:truncate'
 
 const enter = motionTokens.ease.enter
 const standard = motionTokens.ease.standard

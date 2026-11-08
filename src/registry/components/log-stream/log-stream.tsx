@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 import { virtualRange } from '@/registry/components/data-grid/data-grid'
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
@@ -71,7 +72,7 @@ function marked(text: string, find: RegExp | null): ReactNode {
     if (!match[0]) break
     if (match.index > last) parts.push(text.slice(last, match.index))
     parts.push(
-      <mark key={match.index} className="rounded-[2px] bg-accent-tint text-inherit">
+      <mark key={match.index} className="rounded-mark bg-accent-tint text-inherit">
         {match[0]}
       </mark>,
     )
@@ -203,10 +204,12 @@ export function LogStream({
             <Regex size={14} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </label>
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
+          className="text-xs"
           onClick={() => (following ? setFollowing(false) : resume())}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface px-3 text-xs font-medium text-ink transition-[background-color] duration-fast ease-standard hover:bg-hover motion-reduce:transition-none"
         >
           {following ? (
             <Pause size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -214,7 +217,7 @@ export function LogStream({
             <Play size={14} strokeWidth={1.8} aria-hidden="true" />
           )}
           {following ? 'Pause' : 'Follow'}
-        </button>
+        </Button>
       </div>
       {request ? (
         <div className="flex items-center gap-2 border-b border-line-soft bg-accent-tint px-3 py-1.5 text-xs">
@@ -284,7 +287,7 @@ export function LogStream({
                       aria-pressed={picked}
                       aria-label={`Pick out request ${line.requestId}`}
                       onClick={() => setRequest(picked ? null : (line.requestId ?? null))}
-                      className="flex-none cursor-pointer rounded-chip border-0 bg-hover px-1.5 py-px font-mono text-[11px] text-ink-2 hover:bg-hover-2 hover:text-ink"
+                      className="flex-none cursor-pointer rounded-chip border-0 bg-hover px-1.5 py-px font-mono text-caption text-ink-2 hover:bg-hover-2 hover:text-ink"
                     >
                       {marked(line.requestId, find === 'invalid' ? null : find)}
                     </button>
@@ -298,17 +301,19 @@ export function LogStream({
           </div>
         </div>
         {fresh > 0 ? (
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={resume}
-            className="absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-button border border-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-ink shadow-floating"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs shadow-floating enabled:hover:shadow-floating"
           >
             <ArrowDown size={14} strokeWidth={2} aria-hidden="true" />
             {fresh} new {fresh === 1 ? 'line' : 'lines'}
-          </button>
+          </Button>
         ) : null}
       </div>
-      <p className="m-0 border-t border-line-soft px-3 py-1.5 text-[11px] text-ink-2 tabular-nums">
+      <p className="m-0 border-t border-line-soft px-3 py-1.5 text-caption text-ink-2 tabular-nums">
         {shown.length === lines.length
           ? `${lines.length} lines`
           : `${shown.length} of ${lines.length} lines`}

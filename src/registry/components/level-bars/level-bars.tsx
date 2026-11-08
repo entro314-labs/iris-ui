@@ -84,7 +84,7 @@ export function LevelBars({
           key={i}
           aria-hidden="true"
           className={cn(
-            'block origin-bottom rounded-[2px] motion-reduce:transform-none! motion-reduce:opacity-100!',
+            'block origin-bottom rounded-mark motion-reduce:transform-none! motion-reduce:opacity-100!',
             i < lit ? tones[tone] : 'bg-line',
             !hydrated && PENDING,
           )}

@@ -8,6 +8,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export interface OnboardingStep {
   id: string
@@ -194,7 +195,7 @@ const collapse = (reduced: boolean) => ({
     height: 'auto',
     opacity: 1,
     transition: reduced
-      ? { height: { duration: 0 }, opacity: { duration: 0.15 } }
+      ? { height: { duration: 0 }, opacity: { duration: motionTokens.duration.fast } }
       : {
           height: motionTokens.spring.smooth,
           opacity: { duration: motionTokens.duration.standard, ease: enter, delay: 0.04 },
@@ -206,7 +207,7 @@ const collapse = (reduced: boolean) => ({
     transition: reduced
       ? { duration: 0 }
       : {
-          height: { ...motionTokens.spring.smooth, visualDuration: 0.32 },
+          height: motionTokens.spring.snappy,
           opacity: { duration: motionTokens.duration.fast, ease: standard },
         },
   },
@@ -221,19 +222,19 @@ const rise: Variants = {
     opacity: 1,
     y: '0em',
     filter: 'blur(0px)',
-    transition: { duration: 0.22, ease: enter },
+    transition: { duration: motionTokens.duration.standard, ease: enter },
   },
   exit: (direction: number) => ({
     opacity: 0,
     y: `${-0.3 * direction}em`,
     filter: `blur(${motionTokens.blur.subtle}px)`,
-    transition: { duration: 0.15, ease: standard },
+    transition: { duration: motionTokens.duration.fast, ease: standard },
   }),
 }
 const fade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: 0.15 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
+  center: { opacity: 1, transition: { duration: motionTokens.duration.fast } },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 }
 const roll: Variants = {
   enter: (direction: number) => ({
@@ -255,15 +256,15 @@ const roll: Variants = {
     opacity: 0,
     y: `${-0.45 * direction}em`,
     filter: `blur(${motionTokens.blur.subtle}px)`,
-    transition: { duration: 0.14, ease: standard },
+    transition: { duration: motionTokens.duration.fast, ease: standard },
   }),
 }
 const iconSwap = (reduced: boolean) =>
   reduced
     ? {
         initial: { opacity: 0 },
-        animate: { opacity: 1, transition: { duration: 0.15 } },
-        exit: { opacity: 0, transition: { duration: 0.1 } },
+        animate: { opacity: 1, transition: { duration: motionTokens.duration.fast } },
+        exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
       }
     : {
         initial: { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` },
@@ -281,7 +282,7 @@ const iconSwap = (reduced: boolean) =>
           opacity: 0,
           scale: 0.6,
           filter: `blur(${motionTokens.blur.subtle}px)`,
-          transition: { duration: 0.12, ease: standard },
+          transition: { duration: motionTokens.duration.instant, ease: standard },
         },
       }
 
@@ -458,7 +459,7 @@ function CheckButton({
     >
       <span
         className={cn(
-          'relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),110ms] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100',
+          'relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),var(--duration-instant)] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100',
           checked ? 'border-accent' : 'border-line-strong group-hover/check:border-ink-3',
         )}
         aria-hidden="true"
@@ -593,7 +594,7 @@ function StepItem({
         <div className="grid min-w-0">
           <button
             type="button"
-            className="flex min-h-10 w-full cursor-pointer items-center rounded-[10px] border-0 bg-transparent p-0 text-left text-(length:--text-sm) leading-body font-medium text-ink [-webkit-tap-highlight-color:transparent]"
+            className="flex min-h-10 w-full cursor-pointer items-center rounded-control border-0 bg-transparent p-0 text-left text-(length:--text-sm) leading-body font-medium text-ink [-webkit-tap-highlight-color:transparent]"
             data-title=""
             aria-expanded={expanded}
             aria-controls={panelId}
@@ -631,18 +632,18 @@ function StepItem({
                     ) : null}
                   </AnimatePresence>
                   {step.actionLabel ? (
-                    <button
+                    <Button
                       type="button"
-                      className="mt-3 inline-flex min-h-control-sm cursor-pointer items-center gap-2 rounded-button border-0 bg-accent py-0 pr-3 pl-4 text-(length:--text-sm) font-medium whitespace-nowrap text-on-accent transition-[box-shadow,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] [-webkit-tap-highlight-color:transparent] data-[state=done]:cursor-default data-[state=idle]:hover:shadow-resting data-[state=idle]:active:scale-97 data-[state=idle]:active:duration-[var(--duration-fast),100ms] data-[state=idle]:active:ease-standard data-[state=pending]:cursor-progress motion-reduce:transition-none motion-reduce:data-[state=idle]:active:scale-100"
+                      size="sm"
+                      className="mt-3 pr-3 pl-4 aria-disabled:not-aria-busy:cursor-default"
                       data-primary=""
-                      data-state={actionState}
                       aria-disabled={actionState !== 'idle' || undefined}
                       aria-busy={pending || undefined}
                       onClick={onRun}
                     >
                       {step.actionLabel}
                       <ActionIcon state={actionState} reduced={reduced} />
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </motion.section>
@@ -823,7 +824,7 @@ export function OnboardingChecklist({
     ? { duration: 0 }
     : state.hidden
       ? {
-          height: { ...motionTokens.spring.smooth, visualDuration: 0.34 },
+          height: motionTokens.spring.smooth,
           opacity: { duration: motionTokens.duration.fast, ease: standard },
         }
       : {
