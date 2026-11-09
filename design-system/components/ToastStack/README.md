@@ -49,6 +49,7 @@ h(ToastStackProvider, { duration: 5000 }, h(SaveButton), h(ToastStack, { positio
 | `contained`     | `boolean`                                                                                         | `false`           | Pins the stack inside the nearest positioned ancestor instead of the window.                                                                  |
 | `visibleToasts` | `number`                                                                                          | `3`               | How many show at once; older ones wait behind.                                                                                                |
 | `hotkey`        | `boolean`                                                                                         | `true`            | Alt+T moves focus into the stack.                                                                                                             |
+| `timerBar`      | `boolean`                                                                                         | `false`           | Draws a thin bar in the toast's status colour along its outer edge that drains as its time runs out; loading toasts have none.                |
 | `label`         | `string`                                                                                          | `"Notifications"` | Accessible name of the region.                                                                                                                |
 | `className`     | `string`                                                                                          | —                 | Extra class.                                                                                                                                  |
 
@@ -60,6 +61,7 @@ h(ToastStackProvider, { duration: 5000 }, h(SaveButton), h(ToastStack, { positio
 
 - Calling `useToastStack()` outside a `ToastStackProvider` throws. Each provider scopes its own queue.
 - Reusing an `id` in `toast()` updates that toast in place instead of stacking a new one.
-- The region is `aria-live="polite"`. Timers pause while the stack is hovered, focused, being dragged, or the tab is hidden. Swipe right to dismiss.
+- The region is `aria-live="polite"`. Timers pause while the stack is hovered, focused, being dragged, or the tab is hidden; the timer bar holds with them and restarts when `update()` restarts the timer. Swipe right to dismiss.
+- The timer bar sits on the bottom edge for bottom positions and the top edge for top positions, and is hidden with reduced motion.
 - Reduced motion replaces the stacking springs with fades.
 - Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-raised`, `--shadow-floating`, and the tone tokens `--green`, `--accent`, `--orange`, `--red`.

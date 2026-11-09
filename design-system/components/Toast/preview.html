@@ -73,7 +73,7 @@
                   setB(true)
                 },
               },
-              'Show title-only toast',
+              'Copy link',
             ),
           ),
           h(
@@ -87,7 +87,14 @@
               onOpenChange: setA,
               duration: 0,
             }),
-            h(A.Toast, { title: 'Link copied', open: openB, onOpenChange: setB, duration: 0 }),
+            // The timer bar drains over the duration and holds while the toast is hovered or focused.
+            h(A.Toast, {
+              title: 'Link copied',
+              open: openB,
+              onOpenChange: setB,
+              duration: 6000,
+              timerBar: true,
+            }),
           ),
         )
       }

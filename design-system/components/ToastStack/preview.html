@@ -149,7 +149,12 @@
             'div',
             { className: 'ax-frame' },
             h(Controls),
-            h(A.ToastStack, { contained: true, position: 'bottom-right', hotkey: false }),
+            h(A.ToastStack, {
+              contained: true,
+              position: 'bottom-right',
+              hotkey: false,
+              timerBar: true,
+            }),
           ),
         )
       }

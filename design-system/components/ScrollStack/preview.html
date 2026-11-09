@@ -1,0 +1,130 @@
+<!-- @dsCard group="Text & motion" height=440 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ScrollStack — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-scroller {
+        height: 360px;
+        overflow-y: auto;
+        border-radius: var(--radius-window);
+        background: var(--canvas);
+        box-shadow: var(--shadow-hairline);
+        padding: 0 var(--space-6);
+      }
+      .ax-intro,
+      .ax-outro {
+        margin: 0;
+        padding: var(--space-6) 0;
+        font: 400 var(--text-sm) / 1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-step {
+        display: grid;
+        gap: 8px;
+        min-height: 150px;
+        align-content: start;
+      }
+      .ax-num {
+        font: 400 var(--text-xs) / 1.4 var(--font-code);
+        color: var(--ink-3);
+      }
+      .ax-head {
+        margin: 0;
+        font: 600 var(--text-heading) / 1.3 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-body {
+        margin: 0;
+        max-width: 52ch;
+        font: 400 var(--text-sm) / 1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-code {
+        justify-self: start;
+        padding: 4px 8px;
+        border-radius: var(--radius-chip);
+        background: var(--inset);
+        font: 400 var(--text-xs) / 1.5 var(--font-code);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      var steps = [
+        [
+          'Create a project',
+          'Every project runs in its own database cell, on Postgres 17 by default.',
+          'shop · Postgres 17 · Ship',
+        ],
+        [
+          'Copy the pooled connection string',
+          'Direct and pooled connection strings sit on the project page.',
+          '18 of 30 connections',
+        ],
+        [
+          'Create a preview database',
+          'Clone shop for a pull request; 256 MB is ready in 10.2 s.',
+          'pr-142 · Ready · expires in 18 h',
+        ],
+        [
+          'Restore to a point in time',
+          'Ship keeps seven days of point-in-time restore, beside nightly backups.',
+          'Nightly · 02:00 · 3.1 GiB · Verified',
+        ],
+      ]
+      function Demo() {
+        var ref = React.useRef(null)
+        // Opens part way down, with the first two steps already stacked, so the card shows the stack at rest.
+        React.useEffect(function () {
+          if (ref.current) ref.current.scrollTop = 470
+        }, [])
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'In a scroll area — scroll to stack'),
+          h(
+            'div',
+            { className: 'ax-scroller', ref: ref },
+            h('p', { className: 'ax-intro' }, 'Four steps to a production database on CapyDB.'),
+            h(
+              A.ScrollStack,
+              { top: 20, gap: 48, 'aria-label': 'Getting started with CapyDB' },
+              steps.map(function (s, i) {
+                return h(
+                  'div',
+                  { key: s[0], className: 'ax-step' },
+                  h('span', { className: 'ax-num' }, 'Step ' + (i + 1) + ' of ' + steps.length),
+                  h('h3', { className: 'ax-head' }, s[0]),
+                  h('p', { className: 'ax-body' }, s[1]),
+                  h('span', { className: 'ax-code' }, s[2]),
+                )
+              }),
+            ),
+            h('p', { className: 'ax-outro' }, 'Your project is ready.'),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

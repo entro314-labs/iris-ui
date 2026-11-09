@@ -7,6 +7,8 @@ export { Toolbar, ToolbarGroup, ToolbarSeparator, ToolbarButton } from "./regist
 export { ExpandingButtonGroup } from "./registry/components/expanding-button-group/expanding-button-group";
 export { DropdownMenu } from "./registry/components/dropdown-menu/dropdown-menu";
 export { NavigationLink, NavigationMenu } from "./registry/components/navigation-menu/navigation-menu";
+export { PillNav } from "./registry/components/pill-nav/pill-nav";
+export { BranchedMenu } from "./registry/components/branched-menu/branched-menu";
 export { Menubar } from "./registry/components/menubar/menubar";
 export { contextMenuExampleItems } from "./registry/components/context-menu/context-menu";
 export { ContextMenu } from "./registry/components/context-menu/context-menu";
@@ -132,6 +134,7 @@ export { SlideToConfirm } from "./registry/components/slide-to-confirm/slide-to-
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
 export { Reactions } from "./registry/components/reactions/reactions";
 export { EmojiPicker } from "./registry/components/emoji-picker/emoji-picker";
+export { rubber, sliderRootClass, sliderHeaderClass, sliderReadoutClass, sliderSurfaceClass, sliderTrackClass, sliderRailClass, sliderFillClass, sliderTickClass, sliderLayerClass, sliderThumbClass, sliderBubbleAnchorClass, sliderBubbleClass, sliderMarksClass, sliderMarkClass, sliderFillClip, sliderBubbleMotion } from "./registry/components/slider/slider";
 export { Slider } from "./registry/components/slider/slider";
 export { ElasticSlider } from "./registry/components/elastic-slider/elastic-slider";
 export { InlineEdit } from "./registry/components/inline-edit/inline-edit";
@@ -151,6 +154,19 @@ export { OnboardingChecklist } from "./registry/components/onboarding-checklist/
 export { ImageCompare } from "./registry/components/image-compare/image-compare";
 export { Carousel } from "./registry/components/carousel/carousel";
 export { PhotoPrints } from "./registry/components/photo-prints/photo-prints";
+export { Folder } from "./registry/components/folder/folder";
+export { AnimatedList } from "./registry/components/animated-list/animated-list";
+export { ProfileCard } from "./registry/components/profile-card/profile-card";
+export { FolderFloat } from "./registry/components/folder-float/folder-float";
+export { GlassIcons } from "./registry/components/glass-icons/glass-icons";
+export { TechText } from "./registry/components/tech-text/tech-text";
+export { TextLoop } from "./registry/components/text-loop/text-loop";
+export { SplitFlap } from "./registry/components/split-flap/split-flap";
+export { StrokeText } from "./registry/components/stroke-text/stroke-text";
+export { TextType } from "./registry/components/text-type/text-type";
+export { AsciiText } from "./registry/components/ascii-text/ascii-text";
+export { DriftWall } from "./registry/components/drift-wall/drift-wall";
+export { ScrollStack } from "./registry/components/scroll-stack/scroll-stack";
 export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
@@ -275,6 +291,7 @@ export { ProgressRing } from "./registry/components/progress-ring/progress-ring"
 export { LevelBars } from "./registry/components/level-bars/level-bars";
 export { Shimmer } from "./registry/components/shimmer/shimmer";
 export { StatusPill } from "./registry/components/status-pill/status-pill";
+export { StatusMark } from "./registry/components/status-mark/status-mark";
 export { StreamText } from "./registry/components/stream-text/stream-text";
 export { TextRow } from "./registry/components/text-row/text-row";
 export { ValuePill } from "./registry/components/value-pill/value-pill";

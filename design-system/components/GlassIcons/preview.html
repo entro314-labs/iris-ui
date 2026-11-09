@@ -1,0 +1,124 @@
+<!-- @dsCard group="Text & motion" height=330 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GlassIcons — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .ax-col {
+        display: grid;
+        gap: 24px;
+        justify-items: center;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // lucide glyphs, drawn as inline paths.
+      function ic(ds) {
+        return h(
+          'svg',
+          {
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          },
+          ds.map(function (d, i) {
+            return h('path', { key: i, d: d })
+          }),
+        )
+      }
+      var DATABASE = [
+        'M3 5a9 3 0 1 0 18 0a9 3 0 1 0 -18 0',
+        'M3 5V19A9 3 0 0 0 21 19V5',
+        'M3 12A9 3 0 0 0 21 12',
+      ]
+      var FILE = [
+        'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z',
+        'M14 2v5a1 1 0 0 0 1 1h5',
+        'M10 9H8',
+        'M16 13H8',
+        'M16 17H8',
+      ]
+      var MAIL = [
+        'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7',
+        'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+      ]
+      var CHART = ['M3 3v16a2 2 0 0 0 2 2h16', 'm19 9-5 5-4-4-3 3']
+      var MOUNTAIN = ['m8 3 4 8 5-5 5 15H2L8 3z']
+      var NOTEBOOK = [
+        'M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4',
+        'M2 6h4',
+        'M2 10h4',
+        'M2 14h4',
+        'M2 18h4',
+        'M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z',
+      ]
+      var HOUSE = [
+        'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8',
+        'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+      ]
+      var KEY = [
+        'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
+        'M16.5 7.5a.5.5 0 1 0 1 0a.5.5 0 1 0 -1 0',
+      ]
+      function Demo() {
+        return [
+          h(
+            'div',
+            { key: 'hover', className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Labels on hover and focus'),
+            h(A.GlassIcons, {
+              label: 'Apps',
+              items: [
+                { icon: ic(DATABASE), label: 'CapyDB', tone: 'series-1', href: '#capydb' },
+                { icon: ic(FILE), label: 'notdocs', tone: 'ink', href: '#notdocs' },
+                { icon: ic(MAIL), label: 'Entropost', tone: 'series-2', href: '#entropost' },
+                { icon: ic(CHART), label: 'Entrolytics', tone: 'series-4', href: '#entrolytics' },
+                { icon: ic(MOUNTAIN), label: 'mpath', tone: 'series-3', href: '#mpath' },
+                { icon: ic(NOTEBOOK), label: 'Anasa', tone: 'accent', href: '#anasa' },
+              ],
+            }),
+          ),
+          h(
+            'div',
+            { key: 'always', className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Labels always, buttons'),
+            h(A.GlassIcons, {
+              label: 'Listing shortcuts',
+              columns: 2,
+              labels: 'always',
+              items: [
+                { icon: ic(HOUSE), label: 'New listing', tone: 'green', onClick: function () {} },
+                { icon: ic(KEY), label: 'Viewings', tone: 'orange', onClick: function () {} },
+              ],
+            }),
+          ),
+        ]
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

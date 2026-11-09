@@ -31,6 +31,7 @@ import type {
   SetStateAction,
 } from 'react'
 
+import { haptic } from '@/lib/haptic'
 import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
@@ -75,6 +76,11 @@ export interface SwipeActionsRowProps {
   trailing?: SwipeAction[]
   /** Lets a long swipe commit the outermost action without a tap. On by default. */
   fullSwipe?: boolean
+  /**
+   * Holds the row still and disables its More actions menu, for an item that can't be changed right
+   * now, such as a message still sending.
+   */
+  disabled?: boolean
   children: ReactNode
   className?: string
 }
@@ -125,7 +131,7 @@ const contentClass =
   "relative z-10 flex min-h-16 touch-pan-y items-center gap-2 bg-surface py-3 pr-2 pl-4 select-none group-data-dragging/row:cursor-grabbing [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:left-(--swipe-actions-inset,var(--space-4)) after:h-px after:bg-line after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [&_img]:[-webkit-user-drag:none]"
 /* The button anchors a menu, so a press answers with colour, never scale. */
 const moreClass =
-  'grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:outline-none active:bg-hover active:text-ink data-popup-open:bg-hover data-popup-open:text-ink group-data-dragging/row:bg-transparent group-data-dragging/row:text-ink-3 motion-reduce:transition-none'
+  'grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:outline-none active:bg-hover active:text-ink data-popup-open:bg-hover data-popup-open:text-ink group-data-dragging/row:bg-transparent group-data-dragging/row:text-ink-3 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none'
 /* The menu grows from its trigger, matching the library dropdown. */
 const menuClass =
   'group/menu relative z-60 min-w-44 origin-(--transform-origin) rounded-panel border border-line bg-surface p-[5px] shadow-floating outline-none [--menu-x:0px] [--menu-y:-5px] data-[side=top]:[--menu-y:5px] data-closed:animate-swipe-actions-menu-out data-open:animate-swipe-actions-menu-in motion-reduce:data-closed:animate-swipe-actions-menu-fade-out motion-reduce:data-open:animate-swipe-actions-menu-fade-in'
@@ -189,6 +195,7 @@ export function SwipeActionsRow({
   leading = DEFAULT_LEADING,
   trailing = DEFAULT_TRAILING,
   fullSwipe = true,
+  disabled = false,
   children,
   className,
 }: SwipeActionsRowProps) {
@@ -267,7 +274,7 @@ export function SwipeActionsRow({
    */
   function commit(side: Side, index: number, velocity = 0) {
     const action = actionsOf(side)[index]
-    if (!action || leaving.current) return
+    if (!action || leaving.current || disabled) return
     const direction = side === 'leading' ? 1 : -1
     armed.current = false
     setCovering({ side, index })
@@ -314,7 +321,7 @@ export function SwipeActionsRow({
     armed.current = next
     if (next) {
       setCovering({ side, index: outermost(side) })
-      if (pointerType === 'touch') navigator.vibrate?.(8)
+      if (pointerType === 'touch') haptic(8)
     }
     stretchTo(next ? 1 : 0)
   }
@@ -334,7 +341,7 @@ export function SwipeActionsRow({
   function release(velocity: number) {
     const value = x.get(),
       side = sideOf(value)
-    if (!side || actionsOf(side).length === 0) {
+    if (disabled || !side || actionsOf(side).length === 0) {
       settle(0, velocity)
       return
     }
@@ -355,6 +362,7 @@ export function SwipeActionsRow({
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     swallowClick.current = false
     if (
+      disabled ||
       leaving.current ||
       !event.isPrimary ||
       (event.pointerType === 'mouse' && event.button !== 0)
@@ -454,14 +462,19 @@ export function SwipeActionsRow({
     }
   }, [id, rows, setOpenId])
 
-  // Another row opened, or someone touched outside: put this one away.
+  // Another row opened, someone touched outside, or the row was disabled while open: put this one away.
   const closeForOthers = useEffectEvent(() => {
-    if (openId !== id && !leaving.current && drag.current?.locked !== 'x' && x.get() !== 0)
+    if (
+      (openId !== id || disabled) &&
+      !leaving.current &&
+      drag.current?.locked !== 'x' &&
+      x.get() !== 0
+    )
       settle(0)
   })
   useEffect(() => {
     closeForOthers()
-  }, [openId])
+  }, [openId, disabled])
 
   // Undo brought the item back while it was still leaving: slide it home as the height reopens.
   const returnHome = useEffectEvent(() => {
@@ -536,7 +549,10 @@ export function SwipeActionsRow({
         }),
       )}
       <motion.div
-        className={contentClass}
+        className={cn(
+          contentClass,
+          disabled && '[@media(hover:hover)_and_(pointer:fine)]:cursor-default',
+        )}
         style={{ x }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -544,7 +560,7 @@ export function SwipeActionsRow({
         onPointerCancel={onPointerEnd}
         onClickCapture={onClickCapture}
       >
-        <div className="min-w-0 flex-[1_1_auto]">{children}</div>
+        <div className={cn('min-w-0 flex-[1_1_auto]', disabled && 'opacity-50')}>{children}</div>
         {menuItems.length > 0 && (
           <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
             {/* Opens on click rather than on press (Base UI's own mousedown open is stopped), so a swipe that starts on the
@@ -553,6 +569,7 @@ export function SwipeActionsRow({
               ref={more}
               className={moreClass}
               data-swipe-more=""
+              disabled={disabled}
               aria-label={`More actions for ${label}`}
               onPointerDown={(event) => event.preventDefault()}
               onMouseDown={(event) => event.preventBaseUIHandler()}

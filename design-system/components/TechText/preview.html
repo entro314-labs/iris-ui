@@ -1,0 +1,109 @@
+<!-- @dsCard group="Text & motion" height=520 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>TechText — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      var size = { fontSize: 'var(--text-4xl)' }
+      var INTROS = [
+        { value: 'type', label: 'Type' },
+        { value: 'assemble', label: 'Assemble' },
+        { value: 'metrics', label: 'Metrics' },
+      ]
+      function group(label, child) {
+        return h(
+          'div',
+          { className: 'ax-group' },
+          typeof label === 'string' ? h('span', { className: 'ax-label' }, label) : label,
+          child,
+        )
+      }
+      function Demo() {
+        var i = useState('assemble'),
+          intro = i[0],
+          setIntro = i[1]
+        var r = useState(0),
+          run = r[0],
+          setRun = r[1]
+        return h(
+          React.Fragment,
+          null,
+          group(
+            'Letter reveal, sweeping until you point, drag or click a letter',
+            h(A.TechText, { text: 'CapyDB', style: size }),
+          ),
+          group(
+            'Area lens with metric guides',
+            h(A.TechText, { text: 'Polaris', reveal: 'area', guides: true, style: size }),
+          ),
+          group(
+            h(
+              'div',
+              { className: 'ax-row' },
+              h('span', { className: 'ax-label' }, 'Intro'),
+              h(
+                'div',
+                { className: 'ax-row' },
+                h(A.SegmentedControl, {
+                  label: 'Intro',
+                  options: INTROS,
+                  value: intro,
+                  onValueChange: function (value) {
+                    setIntro(value)
+                    setRun(run + 1)
+                  },
+                }),
+                h(
+                  A.Button,
+                  {
+                    variant: 'secondary',
+                    size: 'sm',
+                    onClick: function () {
+                      setRun(run + 1)
+                    },
+                  },
+                  'Replay',
+                ),
+              ),
+            ),
+            h(A.TechText, { key: run, text: 'Home happens here', intro: intro, style: size }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=340 -->
+<!-- @dsCard group="Actions" height=424 -->
 <!doctype html>
 <html>
   <head>
@@ -101,6 +101,14 @@
         },
         { id: 2, from: 'Accounts', time: '08:56', subject: 'Invoice 2041 - settled in full' },
         { id: 3, from: 'Myrto Lekka', time: 'Yesterday', subject: 'Proofs for the Sunday edition' },
+        // Still sending, so the row holds still and its menu is disabled.
+        {
+          id: 4,
+          from: 'To Nefeli Kontou',
+          time: 'Sending',
+          subject: 'Re: Viewing on Saturday at 11:00',
+          disabled: true,
+        },
       ]
       function wait(ms) {
         return new Promise(function (r) {
@@ -180,6 +188,7 @@
                   {
                     key: m.id,
                     label: m.subject,
+                    disabled: !!m.disabled,
                     leading: [
                       {
                         label: unread[m.id] ? 'Read' : 'Unread',

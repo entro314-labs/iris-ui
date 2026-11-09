@@ -264,6 +264,38 @@
       "dir": "src/registry/components/navigation-menu"
     },
     {
+      "name": "pill-nav",
+      "type": "registry:ui",
+      "title": "Pill nav",
+      "description": "A compact pill-shaped site navigation with a brand bubble, a pill that glides between links, and a menu button it folds into when the links no longer fit.",
+      "categories": ["navigation"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "PillNav",
+        "tags": ["navigation", "menu", "header"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/pill-nav"
+    },
+    {
+      "name": "branched-menu",
+      "type": "registry:ui",
+      "title": "Branched menu",
+      "description": "Section navigation whose groups unfold with drawn branch lines, with the branch to the current page drawn in accent.",
+      "categories": ["navigation"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "BranchedMenu",
+        "tags": ["navigation", "tree", "sidebar"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/branched-menu"
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
@@ -1615,7 +1647,7 @@
       "name": "text-swap",
       "type": "registry:ui",
       "title": "Text swap",
-      "description": "A few short phrases that take turns in one place, dropping in through a short blur, holding while pointed at, with a crossfade under reduced motion.",
+      "description": "A few short phrases that take turns in one place, dropping in through a short blur (or sliding, flipping or scaling in, whole or letter by letter), holding while pointed at, with a crossfade under reduced motion.",
       "categories": ["text"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -2121,6 +2153,214 @@
         "status": "new"
       },
       "dir": "src/registry/components/photo-prints"
+    },
+    {
+      "name": "folder",
+      "type": "registry:ui",
+      "title": "Folder",
+      "description": "A folder with a tab that holds a few papers: pointing at it tips the flap so they peek out, and pressing it swings the flap open and fans them out to choose from.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Folder",
+        "tags": ["documents", "collection", "3d"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/folder"
+    },
+    {
+      "name": "animated-list",
+      "type": "registry:ui",
+      "title": "Animated list",
+      "description": "A scrolling list of rows that pop in as they scroll into view, with a highlight that glides to the row under the pointer or the arrow keys.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "AnimatedList",
+        "tags": ["list", "listbox", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/animated-list"
+    },
+    {
+      "name": "profile-card",
+      "type": "registry:ui",
+      "title": "Profile card",
+      "description": "A person card with picture, name, presence and a contact button that leans toward the pointer with a moving glare.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "ProfileCard",
+        "tags": ["person", "card", "profile"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/profile-card"
+    },
+    {
+      "name": "folder-float",
+      "type": "registry:ui",
+      "title": "Folder float",
+      "description": "A folder that opens to let short notes float out, drift and bump into each other, to be dragged around or chosen.",
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "FolderFloat",
+        "tags": ["folder", "notes", "physics"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/folder-float"
+    },
+    {
+      "name": "glass-icons",
+      "type": "registry:ui",
+      "title": "Glass icons",
+      "description": "App-style icon tiles where a tinted plate leans out from behind frosted glass and lifts on hover.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "GlassIcons",
+        "tags": ["icons", "glass", "launcher", "decoration"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/glass-icons"
+    },
+    {
+      "name": "tech-text",
+      "type": "registry:ui",
+      "title": "Tech text",
+      "description": "A word drawn like a type specimen, with letters that outline, drag and jump under the pointer.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TechText",
+        "tags": ["text", "motion", "canvas"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/tech-text"
+    },
+    {
+      "name": "text-loop",
+      "type": "registry:ui",
+      "title": "Text loop",
+      "description": "A phrase that loops along a curved band, a wave, an arch or a figure eight, gliding to a stop on hover and draggable.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TextLoop",
+        "tags": ["text", "marquee", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/text-loop"
+    },
+    {
+      "name": "split-flap",
+      "type": "registry:ui",
+      "title": "Split flap",
+      "description": "A split-flap board for short text whose tiles shuffle through characters and land left to right.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "SplitFlap",
+        "tags": ["text", "board", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/split-flap"
+    },
+    {
+      "name": "stroke-text",
+      "type": "registry:ui",
+      "title": "Stroke text",
+      "description": "A one-line headline whose letters are drawn as outlines one after another and then filled.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "StrokeText",
+        "tags": ["text", "headline", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/stroke-text"
+    },
+    {
+      "name": "text-type",
+      "type": "registry:ui",
+      "title": "Text type",
+      "description": "Types a phrase behind an accent caret, holds it, deletes it and types the next, with optional typos that get fixed.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TextType",
+        "tags": ["text", "typewriter", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/text-type"
+    },
+    {
+      "name": "ascii-text",
+      "type": "registry:ui",
+      "title": "ASCII text",
+      "description": "A word drawn as moving ASCII art in the code face that tilts toward the pointer and follows the theme colours.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "AsciiText",
+        "tags": ["text", "ascii", "webgl"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/ascii-text"
+    },
+    {
+      "name": "drift-wall",
+      "type": "registry:ui",
+      "title": "Drift wall",
+      "description": "A tilted wall of tiles drifting in columns, the column under the pointer holding still while its tile lifts.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "DriftWall",
+        "tags": ["gallery", "wall", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/drift-wall"
+    },
+    {
+      "name": "scroll-stack",
+      "type": "registry:ui",
+      "title": "Scroll stack",
+      "description": "Cards that pin one after another as you scroll, stacking with their tops in view while the ones beneath shrink and dim.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "ScrollStack",
+        "tags": ["cards", "scroll", "sticky"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/scroll-stack"
     },
     {
       "name": "card-stack",
@@ -3176,6 +3416,22 @@
         "changes": "Takes an icon that replaces the dot, so states side by side differ by shape as well as colour."
       },
       "dir": "src/registry/components/status-pill"
+    },
+    {
+      "name": "status-mark",
+      "type": "registry:ui",
+      "title": "Status mark",
+      "description": "An icon-sized mark for where a job stands that morphs between states: dashes for pending, an arc while running, a ring with a drawn check or cross when it ends.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "StatusMark",
+        "tags": ["status", "progress", "icon"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/status-mark"
     },
     {
       "name": "stream-text",

@@ -49,13 +49,14 @@ const { SwipeActions, SwipeActionsRow } = window.Iris
 
 **SwipeActionsRow**
 
-| Prop        | Type            | Default | Description                                                               |
-| ----------- | --------------- | ------- | ------------------------------------------------------------------------- |
-| `label`     | `string`        | —       | Names the row's More actions button (required), e.g. the message subject. |
-| `leading`   | `SwipeAction[]` | `[]`    | Actions revealed by swiping right.                                        |
-| `trailing`  | `SwipeAction[]` | `[]`    | Actions revealed by swiping left.                                         |
-| `fullSwipe` | `boolean`       | `true`  | Lets a long swipe commit the outermost action without a tap.              |
-| `children`  | `ReactNode`     | —       | Row content (required).                                                   |
+| Prop        | Type            | Default | Description                                                                                            |
+| ----------- | --------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `label`     | `string`        | —       | Names the row's More actions button (required), e.g. the message subject.                              |
+| `leading`   | `SwipeAction[]` | `[]`    | Actions revealed by swiping right.                                                                     |
+| `trailing`  | `SwipeAction[]` | `[]`    | Actions revealed by swiping left.                                                                      |
+| `fullSwipe` | `boolean`       | `true`  | Lets a long swipe commit the outermost action without a tap.                                           |
+| `disabled`  | `boolean`       | `false` | Holds the row still, fades its content and disables its menu, for an item that can't change right now. |
+| `children`  | `ReactNode`     | —       | Row content (required).                                                                                |
 
 `SwipeAction`: `{ label, icon, onSelect, tone?: "neutral" | "accent" | "danger", keepRow? }`. `onSelect` runs for a full swipe, a tap on the revealed action, or the menu — remove the item in it unless `keepRow` is set.
 
@@ -63,5 +64,6 @@ const { SwipeActions, SwipeActionsRow } = window.Iris
 
 - The revealed actions are `aria-hidden` and out of the tab order; the per-row More actions menu (Base UI) is the accessible path for keyboard and screen-reader users.
 - Only one row is open at a time; a press outside or Escape closes it. Vertical drags are handed to the page as scroll.
+- Past the open width the row rubber-bands; a release projects its velocity, so a flick opens, closes or commits. Arming a full swipe taps the haptic on touch devices (including iOS).
 - Removing an item collapses its row; re-adding it (undo) slides it home. Reduced motion snaps travel instead of springing.
 - Pair `danger` tone with a label that names the destructive result.

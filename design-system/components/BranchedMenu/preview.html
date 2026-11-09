@@ -1,0 +1,153 @@
+<!-- @dsCard group="Overlays & disclosure" height=480 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>BranchedMenu — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 var(--text-caption) / 1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        width: 280px;
+        padding: 12px 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      var paths = {
+        download: 'M12 15V3M7 10l5 5 5-5M5 21h14',
+        bot: 'M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 13v2M15 13v2',
+        key: 'M15 7a4 4 0 1 0-3.9 5L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 0 15 7z',
+        file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
+        table:
+          'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M10 3v18',
+        comment: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+        users:
+          'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      }
+      function Icon(name) {
+        return h(
+          'svg',
+          {
+            width: 16,
+            height: 16,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          },
+          h('path', { d: paths[name] }),
+        )
+      }
+      var docs = [
+        { label: 'Overview', href: '#overview' },
+        {
+          label: 'Getting started',
+          items: [
+            { label: 'Install the CLI', href: '#install', icon: Icon('download') },
+            { label: 'Connect an agent', href: '#connect-an-agent', icon: Icon('bot') },
+            { label: 'Project tokens', href: '#project-tokens', icon: Icon('key') },
+          ],
+        },
+        {
+          label: 'Workspace',
+          items: [
+            { label: 'Documents', href: '#documents', icon: Icon('file') },
+            { label: 'Query blocks', href: '#query-blocks', icon: Icon('table') },
+            { label: 'Comments', href: '#comments', icon: Icon('comment') },
+            { label: 'Editing together', href: '#editing-together', icon: Icon('users') },
+          ],
+        },
+      ]
+      var capydb = [
+        {
+          label: 'Projects',
+          items: [
+            { label: 'Create a project', href: '#create' },
+            { label: 'Connection strings', href: '#connections' },
+            { label: 'Preview databases', href: '#previews' },
+          ],
+        },
+        {
+          label: 'Backups',
+          items: [
+            { label: 'Nightly backups', href: '#nightly' },
+            { label: 'Point-in-time restore', href: '#pitr' },
+          ],
+        },
+        { label: 'Benchmarks', href: '#benchmarks' },
+      ]
+      function Nav(props) {
+        var s = useState(props.start)
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, props.title),
+          h(
+            'div',
+            { className: 'ax-panel' },
+            h(A.BranchedMenu, {
+              label: props.name,
+              sections: props.sections,
+              activeHref: s[0],
+              defaultOpen: props.open,
+              onItemClick: function (item, event) {
+                event.preventDefault()
+                s[1](item.href)
+              },
+            }),
+          ),
+        )
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(Nav, {
+            title: 'notdocs docs · pick a page, open a group',
+            name: 'notdocs docs',
+            sections: docs,
+            start: '#editing-together',
+          }),
+          h(Nav, {
+            title: 'Without icons · two groups open',
+            name: 'CapyDB docs',
+            sections: capydb,
+            start: '#previews',
+            open: ['Projects', 'Backups'],
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

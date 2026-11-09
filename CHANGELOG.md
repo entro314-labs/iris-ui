@@ -146,6 +146,15 @@
 - `TabsGroup`, `TabsSection` and `ArcTabsGroup` (Tab groups): named, collapsible groups and labelled sections inside a tab strip. Pill groups are a tinted tray inside the list's tray, arc groups carry a rail along the seam; a collapsed group hides its tabs behind a chip that goes solid while it holds the selected tab. Arrow keys move over chips and tabs alike and each grouped tab is described by its label.
 - Token utilities for the rest of the interface scale: `text-micro`, `text-caption`, `text-label-sm`, `text-label`, `text-heading` and `text-title` (size only; line height stays with `leading-*`), `rounded-mark` (2px marks), `scrim` and `scrim-soft` for dimming behind overlays, `on-status` for text on solid green and red, and `syntax-*` colours for highlighted code.
 - `pnpm lint` runs a token audit (`pnpm audit:tokens`) that fails on a hand-written colour, font size, radius, line height, letter spacing, font stack, duration or easing in components, blocks, the site and keyframes; a real exception carries a `tokens-allow: <reason>` comment.
+- `GlassIcons`: app-style icon tiles where a plate tinted from the series and status colours leans out from behind frosted glass and shows its label on hover or focus.
+- `TechText`: a word drawn like a type specimen; the letter under the pointer becomes a dashed outline in an accent selection frame, letters drag and spring home, and a click makes one jump.
+- `Folder`: a folder whose flap tips so its papers peek out, and swings open to fan them out to choose from.
+- `FolderFloat`: a folder that opens to let short notes float out, drift and bump into each other, to be dragged around or chosen.
+- `PillNav`: a compact pill navigation with a brand bubble, a pill that glides between links (or a fill from below, or a dot), folding into a menu button when the links no longer fit.
+- `BranchedMenu`: section navigation whose groups unfold with drawn branch lines, the branch to the current page drawn in the accent.
+- `TextLoop`, `SplitFlap`, `StrokeText`, `TextType` and `AsciiText`: text that loops along a curved band, a split-flap board, a headline drawn as outlines then filled, a typewriter that types and deletes phrases, and a word drawn as moving ASCII art.
+- `StatusMark`: an icon-sized mark that morphs from pending dashes to a running arc to a ring with a drawn check or cross.
+- `AnimatedList`, `DriftWall`, `ScrollStack` and `ProfileCard`: a listbox whose rows pop in at the scroll edges, a tilted wall of drifting tile columns, cards that pin and stack as you scroll, and a person card that leans toward the pointer.
 
 ### Changed
 
@@ -179,6 +188,8 @@
 - Components reuse the system's own parts instead of hand-built copies: actions in `Alert`, `ApprovalCard`, `BottomSheet`, `CardStack`, `Carousel`, `ChatPanel`, `ChatThread`, `ColorPicker`, `CommentThread`, `DatePicker`, `DateRangePicker`, `Dialog`, `Drawer`, `InlineEdit`, `LogStream`, `MapPins`, `ModelPicker`, `OnboardingChecklist`, `PromptBar`, `RecordsTable`, `ReviewSummary`, `SelectionActions`, `SignaturePad`, `SortableDataTable`, `Toast`, `ToastStack` and several blocks are `Button`s (hand-drawn black primaries become the accent primary); `RecordsTable` uses `Checkbox` and `Switch`, `ComparisonTable` `Switch`, `Flowchart` `GlideMenu`, and `InlineEdit`, `SelectionActions` and the relay hero `Spinner`.
 - Code is set in the code font everywhere (`CodeBlock`, `DiffViewer`, `ConflictResolver`, `RichTextEditor`, `JsonViewer`, `VersionHistory`, `ChangelogFeed`, `ShortcutSheet`), and colours come from tokens: `CodeBlock` and `JsonViewer` use the syntax colours, `FilterTable` statuses the status colours, `Flowchart` and `TreeView` the series colours, and `RecordsTable` tags mix from both.
 - Text on a solid green or red fill (the success `Button`, solid `Badge`, `Indicator`, status glyphs) uses `on-status`, which turns dark in dark mode where white on the lighter status colours fell below 3:1; on solid orange it is `ink`. Overlays dim with `scrim`, so `Drawer` and `BottomSheet` match `Dialog`.
+- `FeatureBento` takes `glow`, `tilt` and `magnet`: an accent glow on the edges of cards near the pointer, cards that lean toward it, and cards drawn a few pixels closer. `TextSwap` takes `effect` (`slide`, `flip`, `scale`) and `stagger` (`characters`, `words`).
+- `SlideToConfirm` waits on a promise from `onConfirm`, shows a spinner while it runs, and on failure shakes, shows `errorLabel` and springs back. `Toast` and `ToastStack` take `timerBar`, and `Toast` pauses while hovered, focused or dragged and closes on Escape. `SwipeActionsRow` takes `disabled`.
 
 ### Fixed
 

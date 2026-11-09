@@ -1,0 +1,94 @@
+<!-- @dsCard group="Data display" height=720 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Folder — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 12px;
+        justify-items: start;
+      }
+      .ax-wide {
+        width: 520px;
+        justify-items: center;
+      }
+      .ax-room {
+        padding-top: 84px;
+      }
+      .ax-label {
+        justify-self: start;
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      var building = [
+        { title: 'Bright double room in Pangrati', description: '€420/month · 14 m²' },
+        { title: 'Boiler pressure drops overnight', description: 'Maintenance · waiting parts' },
+        { title: 'Viewing on Thursday', description: 'Studio in Exarchia · 18:30' },
+      ]
+      var docs = [
+        { title: 'Search', description: 'spec · draft' },
+        { title: 'Seat-based pricing', description: 'decision · accepted' },
+        { title: 'Add login', description: 'task · doing · p1' },
+        { title: 'API outage', description: 'postmortem · draft' },
+      ]
+      function Demo() {
+        var opened = useState('Search'),
+          chosen = opened[0],
+          setChosen = opened[1]
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col ax-wide' },
+            h('span', { className: 'ax-label' }, 'Closed · point at it to peek'),
+            h(
+              'div',
+              { className: 'ax-room' },
+              h(A.Folder, { label: 'Pangrati house', items: building }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col ax-wide' },
+            h('span', { className: 'ax-label' }, 'Open, series-1 · last opened: ' + chosen),
+            h(
+              'div',
+              { className: 'ax-room' },
+              h(A.Folder, {
+                label: 'Roadmap',
+                tone: 'series-1',
+                items: docs,
+                defaultOpen: true,
+                onItemSelect: function (item) {
+                  setChosen(item.title)
+                },
+              }),
+            ),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -1,0 +1,151 @@
+<!-- @dsCard group="Data display" height=400 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AnimatedList — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 28px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 10px;
+        max-width: 380px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-list {
+        max-height: 320px;
+      }
+      .ax-chosen {
+        font: 400 var(--text-label)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-chosen strong {
+        font-weight: 500;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function ic(ds) {
+        return h(
+          'svg',
+          {
+            width: 16,
+            height: 16,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          },
+          ds.map(function (d, i) {
+            return h('path', { key: i, d: d })
+          }),
+        )
+      }
+      var SHEET = 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'
+      var ICONS = {
+        page: [SHEET, 'M14 3v5h5', 'M9 13h6', 'M9 17h6'],
+        spec: [SHEET, 'M14 3v5h5', 'm10 13-2 2 2 2', 'm14 13 2 2-2 2'],
+        task: [
+          'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z',
+          'm9 12 2 2 4-4',
+        ],
+        decision: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'm8.5 12 2.5 2.5 4.5-5'],
+        meeting: [
+          'M8 2v4',
+          'M16 2v4',
+          'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+          'M3 10h18',
+        ],
+        launch: ['M4 22V4', 'M4 4h13l-2 4 2 4H4'],
+        postmortem: [
+          'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+          'M12 9v4',
+          'M12 17h.01',
+        ],
+        experiment: [
+          'M9 3h6',
+          'M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3',
+        ],
+      }
+
+      /* notdocs: the documents in one project */
+      var DOCS = [
+        ['roadmap', 'Roadmap', 'page', 'Page', '22 Sep'],
+        ['changelog-launch', 'Changelog launch', 'launch', 'Launch · ready', '22 Sep'],
+        ['add-login', 'Add login', 'task', 'Task · doing · p1', '21 Sep'],
+        ['weekly-sync', 'Weekly sync', 'meeting', 'Meeting · Katerina, Stelios', '16 Sep'],
+        ['api-outage', 'API outage', 'postmortem', 'Postmortem · draft', '16 Sep'],
+        ['seat-pricing', 'Seat-based pricing', 'decision', 'Decision · accepted', '15 Sep'],
+        ['activation', 'Activation experiment', 'experiment', 'Experiment · running', '14 Sep'],
+        ['search', 'Search', 'spec', 'Spec · draft', '13 Sep'],
+        [
+          'capydb-index',
+          'Use CapyDB for the hosted index',
+          'decision',
+          'Decision · accepted',
+          '12 Sep',
+        ],
+        ['pricing-eur', 'Move pricing page to EUR', 'task', 'Task · review · p2', '11 Sep'],
+        ['first-spec', 'Write the first spec', 'task', 'Task · todo', '10 Sep'],
+        ['connect-agent', 'Connect an agent', 'task', 'Task · todo', '10 Sep'],
+      ].map(function (d) {
+        return { id: d[0], title: d[1], icon: ic(ICONS[d[2]]), description: d[3], meta: d[4] }
+      })
+
+      function Demo() {
+        var state = useState('roadmap'),
+          value = state[0],
+          setValue = state[1]
+        var chosen = DOCS.find(function (d) {
+          return d.id === value
+        })
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h(
+            'div',
+            { className: 'ax-label' },
+            'Recent documents · scroll, point or use the arrow keys',
+          ),
+          h(A.AnimatedList, {
+            items: DOCS,
+            label: 'Recent documents',
+            value: value,
+            onValueChange: setValue,
+            className: 'ax-list',
+          }),
+          h(
+            'div',
+            { className: 'ax-chosen' },
+            'Open: ',
+            h('strong', null, chosen ? chosen.title : 'None'),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -1,0 +1,108 @@
+<!-- @dsCard group="Overlays & disclosure" height=460 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>FolderFloat — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 var(--text-caption) / 1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-field {
+        box-sizing: border-box;
+        width: 400px;
+        max-width: 100%;
+        padding: 180px 0 12px;
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+      .ax-status {
+        font: 400 var(--text-xs) / 1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      var review = [
+        { value: 'empty', label: 'Tighten the empty state' },
+        { value: 'type', label: 'Show the document type' },
+        { value: 'owner', label: 'Owner on hover' },
+        { value: 'keys', label: 'Keyboard first' },
+      ]
+      var prompts = [
+        { value: 'summary', label: 'Summarize this page' },
+        { value: 'tasks', label: 'List open tasks' },
+        { value: 'decision', label: 'Draft a decision' },
+        { value: 'spec', label: 'Write the first spec' },
+        { value: 'agent', label: 'Connect an agent' },
+      ]
+      function Folder(props) {
+        var s = useState(null)
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, props.title),
+          h(
+            'div',
+            { className: 'ax-field' },
+            h(A.FolderFloat, {
+              label: props.label,
+              sublabel: props.sublabel,
+              items: props.items,
+              trigger: props.trigger,
+              defaultOpen: props.defaultOpen,
+              closeOnSelect: props.closeOnSelect,
+              onSelect: function (item) {
+                s[1](item.label)
+              },
+            }),
+            h('span', { className: 'ax-status' }, s[0] ? 'Chose: ' + s[0] : 'Nothing chosen yet'),
+          ),
+        )
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(Folder, {
+            title: 'Hover · opens under the mouse, closes on pick',
+            label: 'Search spec review',
+            sublabel: '4 notes from Nefeli',
+            items: review,
+          }),
+          h(Folder, {
+            title: 'Click · open, drag the notes around',
+            label: 'Saved prompts',
+            items: prompts,
+            trigger: 'click',
+            defaultOpen: true,
+            closeOnSelect: false,
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

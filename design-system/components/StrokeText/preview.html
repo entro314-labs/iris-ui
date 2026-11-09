@@ -1,0 +1,93 @@
+<!-- @dsCard group="Text & motion" height=330 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>StrokeText — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: flex-start;
+      }
+      .ax-item {
+        display: grid;
+        gap: 6px;
+      }
+      .ax-label {
+        font: 500 11.5px/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-hero {
+        font-size: var(--text-4xl);
+        line-height: 1.1;
+      }
+      .ax-head {
+        font-size: var(--text-3xl);
+        line-height: 1.1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      function Demo() {
+        /* Changing the key replays the draw. */
+        var s = useState(0),
+          run = s[0],
+          setRun = s[1]
+        function item(label, props) {
+          return h(
+            'div',
+            { className: 'ax-item' },
+            h('span', { className: 'ax-label' }, label),
+            h(A.StrokeText, Object.assign({ key: label + run }, props)),
+          )
+        }
+        return h(
+          React.Fragment,
+          null,
+          item('Accent outline, wipe fill', {
+            text: 'Home happens here',
+            className: 'ax-hero',
+            trigger: 'mount',
+          }),
+          item('Series outline, fade fill', {
+            text: 'Built on CapyDB',
+            tone: 'series-2',
+            fill: 'fade',
+            className: 'ax-head',
+            trigger: 'mount',
+          }),
+          item('Outline only', {
+            text: 'notdocs',
+            tone: 'ink',
+            fill: 'none',
+            className: 'ax-head',
+            trigger: 'mount',
+          }),
+          h(
+            A.Button,
+            {
+              size: 'sm',
+              variant: 'secondary',
+              onClick: function () {
+                setRun(run + 1)
+              },
+            },
+            'Replay',
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
