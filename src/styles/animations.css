@@ -292,17 +292,6 @@
   --animate-select-fade-out: select-fade-out var(--duration-instant) var(--ease-standard) both;
 }
 
-/* ── tooltip ── */
-/* No-op: Radix unmounts the bubble when this ends, so it times the exit while the transition does the visual work. */
-@keyframes tooltip-exit {
-  to {
-    --tooltip-exit: 1;
-  }
-}
-@theme {
-  --animate-tooltip-exit: tooltip-exit var(--duration-instant) linear both;
-}
-
 /* ── dialog ── */
 /* Used only when DialogContent sits under a bare Radix root (Motion animates the layers otherwise): the overlay fades while
  * the dialog fades in and rises 8px on a spring; closing is shorter. Reduced motion only fades, instantly. */

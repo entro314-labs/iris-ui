@@ -100,14 +100,10 @@
             var el = ref.current && ref.current.querySelector('[data-ax-open]')
             if (!el) return
             var r = el.getBoundingClientRect()
-            el.dispatchEvent(
-              new PointerEvent('pointermove', {
-                bubbles: true,
-                pointerType: 'mouse',
-                clientX: r.left + r.width / 2,
-                clientY: r.top + r.height / 2,
-              }),
-            )
+            var at = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }
+            el.dispatchEvent(new PointerEvent('pointerenter', { ...at, pointerType: 'mouse' }))
+            el.dispatchEvent(new MouseEvent('mouseenter', at))
+            el.dispatchEvent(new MouseEvent('mousemove', at))
           }, 50)
           return function () {
             clearTimeout(t)

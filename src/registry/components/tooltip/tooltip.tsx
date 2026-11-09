@@ -1,6 +1,6 @@
 'use client'
 
-import * as TooltipPrimitive from '@radix-ui/react-tooltip'
+import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
@@ -16,7 +16,7 @@ export interface TooltipProps {
 const DELAY = 250
 const SKIP_WINDOW = 300
 
-/* Every Tooltip brings its own provider, so the skip window is shared here: while any tooltip is open, and briefly after the last one closes, the next opens without delay or travel. */
+/* Every Tooltip stands alone (no shared provider), so the skip window is shared here: while any tooltip is open, and briefly after the last one closes, the next opens without delay or travel. */
 let warm = false
 let openCount = 0
 let coolTimer = 0
@@ -123,20 +123,20 @@ function TooltipText({ text }: { text: string }) {
   )
 }
 
-/* The first tooltip waits, then rises a few pixels from its trigger. Within the skip window the next one only fades. Transitions instead of
-   keyframes, so returning to the trigger while it fades out reverses the fade instead of restarting it. Radix unmounts when the exit
-   animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
+/* The first tooltip waits, then rises a few pixels from its trigger. Within the skip window (data-warm) the next one only fades.
+   Transitions instead of keyframes, so returning to the trigger while it fades out reverses the fade instead of restarting it;
+   Base UI keeps the bubble mounted until the exit transition ends. */
 const bubble = [
-  'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-tooltip-border bg-tooltip-bg px-4 py-3 text-sm leading-body font-normal text-tooltip-fg shadow-floating [--tooltip-y:3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=bottom]:[--tooltip-y:-3px]',
-  'starting:data-[state$=-open]:transform-[translateY(var(--tooltip-y))_scale(.97)] starting:data-[state$=-open]:opacity-0 starting:[&[data-instant][data-state$=-open]]:transform-none',
-  '[&[data-instant][data-state$=-open]]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
-  'data-[state=closed]:animate-tooltip-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[scale(.98)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
-  'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:[&[data-instant][data-state$=-open]]:transform-none motion-reduce:[&[data-instant][data-state$=-open]]:[transition:opacity_var(--duration-instant)_var(--ease-standard)]',
+  'max-w-60 origin-(--transform-origin) rounded-control border border-tooltip-border bg-tooltip-bg px-4 py-3 text-sm leading-body font-normal text-tooltip-fg shadow-floating [--tooltip-y:3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=bottom]:[--tooltip-y:-3px]',
+  'data-starting-style:transform-[translateY(var(--tooltip-y))_scale(.97)] data-starting-style:opacity-0 [&[data-warm][data-starting-style]]:transform-none',
+  'data-warm:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
+  'data-ending-style:opacity-0 data-ending-style:transform-[scale(.98)] data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
+  'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:data-warm:transform-none motion-reduce:data-warm:[transition:opacity_var(--duration-instant)_var(--ease-standard)]',
 ].join(' ')
 
 export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
   const isWarm = useSyncExternalStore(warmth.subscribe, warmth.get, () => false)
-  // Controlled so the instant flag lands in the same render that mounts the content (Radix reports uncontrolled changes a frame late).
+  // Controlled so the warm flag lands in the same render that mounts the bubble.
   const [open, setOpen] = useState(false)
   const [instant, setInstant] = useState(false)
   useEffect(() => {
@@ -145,33 +145,31 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
     return warmth.closed
   }, [open])
   return (
-    <TooltipPrimitive.Provider delayDuration={DELAY} skipDelayDuration={0}>
-      <TooltipPrimitive.Root
-        open={open}
-        delayDuration={isWarm ? 0 : DELAY}
-        onOpenChange={(next) => {
-          if (next) setInstant(warmth.get())
-          setOpen(next)
-        }}
-      >
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content
-            className={bubble}
-            data-instant={instant || undefined}
-            side={side}
-            sideOffset={8}
-            collisionPadding={12}
-          >
+    <TooltipPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setInstant(warmth.get())
+        setOpen(next)
+      }}
+    >
+      <TooltipPrimitive.Trigger render={children} delay={isWarm ? 0 : DELAY} />
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Positioner
+          className="isolate z-90"
+          side={side}
+          sideOffset={8}
+          collisionPadding={12}
+        >
+          <TooltipPrimitive.Popup className={bubble} data-warm={instant || undefined}>
             {typeof content === 'string' || typeof content === 'number' ? (
               <TooltipText text={String(content)} />
             ) : (
               content
             )}
-          </TooltipPrimitive.Content>
-        </TooltipPrimitive.Portal>
-      </TooltipPrimitive.Root>
-    </TooltipPrimitive.Provider>
+          </TooltipPrimitive.Popup>
+        </TooltipPrimitive.Positioner>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   )
 }
 
