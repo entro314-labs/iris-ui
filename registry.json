@@ -2267,6 +2267,22 @@
       "dir": "src/registry/components/stroke-text"
     },
     {
+      "name": "text-type",
+      "type": "registry:ui",
+      "title": "Text type",
+      "description": "Types a phrase behind an accent caret, holds it, deletes it and types the next, with optional typos that get fixed.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TextType",
+        "tags": ["text", "typewriter", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/text-type"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
