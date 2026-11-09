@@ -2171,6 +2171,22 @@
       "dir": "src/registry/components/folder"
     },
     {
+      "name": "animated-list",
+      "type": "registry:ui",
+      "title": "Animated list",
+      "description": "A scrolling list of rows that pop in as they scroll into view, with a highlight that glides to the row under the pointer or the arrow keys.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "AnimatedList",
+        "tags": ["list", "listbox", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/animated-list"
+    },
+    {
       "name": "folder-float",
       "type": "registry:ui",
       "title": "Folder float",
