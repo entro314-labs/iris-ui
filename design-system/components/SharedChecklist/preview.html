@@ -1,0 +1,101 @@
+<!-- @dsCard group="Data display" height=560 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SharedChecklist — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 10px;
+        max-width: 400px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect
+      var people = [
+        { id: 'katerina', name: 'Katerina Vlachou' },
+        { id: 'stelios', name: 'Stelios Antoniou' },
+        { id: 'tomasz', name: 'Tomasz Wrona' },
+        { id: 'nefeli', name: 'Nefeli Kontou' },
+        { id: 'clara', name: 'Clara Weiss' },
+      ]
+      var groups = [
+        { id: 'specs', label: 'Specs' },
+        { id: 'tasks', label: 'Tasks' },
+        { id: 'review', label: 'Review' },
+      ]
+      var start = [
+        { id: '1', title: 'Write the search spec', group: 'specs', by: 'stelios' },
+        {
+          id: '2',
+          title: 'Seat-based pricing decision',
+          group: 'specs',
+          by: 'katerina',
+          done: true,
+        },
+        { id: '3', title: 'Add login', group: 'tasks', by: 'katerina' },
+        { id: '4', title: 'Connect an agent', group: 'tasks', by: 'tomasz' },
+        { id: '5', title: 'Print preview for invoices', group: 'tasks', by: 'tomasz', done: true },
+        { id: '6', title: 'Move pricing page to EUR', group: 'review', by: 'nefeli' },
+      ]
+      function Demo() {
+        var state = useState(start),
+          items = state[0],
+          setItems = state[1]
+        // A teammate adds an item a moment after the card opens, so its row arrives lit.
+        useEffect(function () {
+          var timer = setTimeout(function () {
+            setItems(function (current) {
+              return current.concat({
+                id: '7',
+                title: 'Changelog launch notes',
+                group: 'tasks',
+                by: 'clara',
+                addedAt: Date.now(),
+              })
+            })
+          }, 1200)
+          return function () {
+            clearTimeout(timer)
+          }
+        }, [])
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h('div', { className: 'ax-label' }, 'Check an item, or add one with #review'),
+          h(A.SharedChecklist, {
+            title: 'notdocs launch',
+            people: people,
+            groups: groups,
+            items: items,
+            onItemsChange: setItems,
+            me: 'katerina',
+            height: 360,
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

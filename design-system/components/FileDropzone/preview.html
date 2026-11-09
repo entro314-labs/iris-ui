@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=500 -->
+<!-- @dsCard group="Inputs" height=830 -->
 <!doctype html>
 <html>
   <head>
@@ -22,6 +22,11 @@
       .ax-cell {
         display: grid;
         gap: 10px;
+        align-content: start;
+      }
+      .ax-column {
+        display: grid;
+        gap: 28px;
         align-content: start;
       }
       .ax-grid {
@@ -71,6 +76,14 @@
         },
       ]
       var inside = [{ id: 'i1', name: 'seat-based-pricing.md', size: 4 * 1024, status: 'uploaded' }]
+      var folder = [
+        { id: 'f1', name: 'Invoice-2026-09.pdf', size: 182 * 1024, status: 'uploaded' },
+        { id: 'f2', name: 'cabin-plan.png', size: 92 * 1024, status: 'uploading', progress: 40 },
+        { id: 'f3', name: 'Lease notes.md', size: 6 * 1024, status: 'uploading', progress: 20 },
+      ]
+      function releaseLabel(count) {
+        return 'Release to add ' + count + (count === 1 ? ' file' : ' files')
+      }
       function Demo() {
         return h(
           'div',
@@ -91,18 +104,41 @@
           ),
           h(
             'div',
-            { className: 'ax-cell' },
-            h('span', { className: 'ax-label' }, 'Compact prompt, list inside'),
-            h(A.FileDropzone, {
-              label: 'Attach a decision',
-              multiple: false,
-              maxFiles: 1,
-              accept: '.md',
-              listPlacement: 'inside',
-              compactAt: 1,
-              defaultItems: inside,
-              onUpload: fakeUpload,
-            }),
+            { className: 'ax-column' },
+            h(
+              'div',
+              { className: 'ax-cell' },
+              h('span', { className: 'ax-label' }, 'Compact prompt, list inside'),
+              h(A.FileDropzone, {
+                label: 'Attach a decision',
+                multiple: false,
+                maxFiles: 1,
+                accept: '.md',
+                listPlacement: 'inside',
+                compactAt: 1,
+                defaultItems: inside,
+                onUpload: fakeUpload,
+              }),
+            ),
+            h(
+              'div',
+              { className: 'ax-cell' },
+              h(
+                'span',
+                { className: 'ax-label' },
+                'Folder illustration, total progress on the flap',
+              ),
+              h(A.FileDropzone, {
+                illustration: 'folder',
+                label: 'Drop files into the folder',
+                dropLabel: releaseLabel,
+                note: 'PDF, Markdown or images, up to 10 MB each',
+                accept: '.pdf,.md,image/*',
+                maxSize: 10 * MB,
+                defaultItems: folder,
+                onUpload: fakeUpload,
+              }),
+            ),
           ),
         )
       }

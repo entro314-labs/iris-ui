@@ -41,6 +41,30 @@
         return ''
       }
 
+      // The same completer behind a short wait, as a model call would be: the field asks it itself.
+      function ask(text) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(suggest(text) || null)
+          }, 160)
+        })
+      }
+
+      // The field owns the suggestion: it asks once typing pauses and drops replies to old text.
+      function AskingField(props) {
+        var s = useState(props.start),
+          text = s[0],
+          setText = s[1]
+        return h(A.GhostSuggestion, {
+          label: props.label,
+          value: text,
+          onValueChange: setText,
+          suggest: ask,
+          acceptMode: props.mode,
+          description: props.description,
+        })
+      }
+
       function Field(props) {
         var s = useState(props.start),
           text = s[0],
@@ -74,11 +98,11 @@
             mode: 'all',
             description: 'Tab takes the whole suggestion.',
           }),
-          h(Field, {
+          h(AskingField, {
             label: 'Decision: hosted index',
             start: 'Use CapyDB for the hosted index, since',
             mode: 'word',
-            description: 'acceptMode="word": Tab takes one word.',
+            description: 'suggest asks as you type; acceptMode="word": Tab takes one word.',
           }),
         )
       }

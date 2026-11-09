@@ -1,6 +1,13 @@
 'use client'
 
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { useEffect, useRef } from 'react'
+
+import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/registry/components/popover/popover'
+import { ProgressRing } from '@/registry/components/progress-ring/progress-ring'
 import { UsageMeter } from '@/registry/components/usage-meter/usage-meter'
 
 export interface TokenMeterProps {
@@ -17,6 +24,18 @@ export interface TokenMeterProps {
   /** Share of the window at which the meter warns that older messages will soon be dropped. */
   warnAt?: number
   label?: string
+  /**
+   * `meter` shows the full meter in place. `ring` shows a small ring and percentage, sized for a
+   * prompt bar's footer, that opens the full meter in a popover.
+   */
+  variant?: 'meter' | 'ring'
+  /** Opens the `ring` variant's popover on first render. */
+  defaultOpen?: boolean
+  /**
+   * Shows a Compact now button that summarizes older turns. It is off while there is no history to
+   * summarize.
+   */
+  onCompact?: () => void
   className?: string
 }
 
@@ -25,6 +44,25 @@ const short = (tokens: number) =>
   tokens >= 1_000_000
     ? `${Number((tokens / 1_000_000).toFixed(1))}M`
     : `${Number((tokens / 1000).toFixed(tokens < 10_000 ? 1 : 0))}k`
+
+/** The percentage rolls to each new value instead of jumping. */
+function Percent({ value }: { value: number }) {
+  const reduced = useReducedMotion()
+  const shown = useMotionValue(value)
+  const text = useTransform(shown, (current) => `${Math.round(current)}%`)
+  useEffect(() => {
+    if (reduced) {
+      shown.jump(value)
+      return
+    }
+    const controls = animate(shown, value, {
+      duration: motionTokens.duration.considered,
+      ease: [...motionTokens.ease.standard],
+    })
+    return () => controls.stop()
+  }, [value, reduced, shown])
+  return <motion.span aria-hidden="true">{text}</motion.span>
+}
 
 /**
  * How full a model's context window is: the prompt, the history, tools and the room held for the
@@ -39,6 +77,9 @@ export function TokenMeter({
   reply = 0,
   warnAt = 0.85,
   label = 'Context window, tokens',
+  variant = 'meter',
+  defaultOpen = false,
+  onCompact,
   className,
 }: TokenMeterProps) {
   const parts = [
@@ -49,9 +90,11 @@ export function TokenMeter({
   ].filter((part) => part.value > 0)
   const used = prompt + history + tools + reply
   const left = size - used
+  const status = left < 0 ? 'over' : used >= size * warnAt ? 'near' : 'ok'
+  const popup = useRef<HTMLDivElement>(null)
 
-  return (
-    <div className={cn('grid min-w-0 gap-2', className)}>
+  const meter = (
+    <div className={cn('grid min-w-0 gap-2', variant === 'meter' && className)}>
       <UsageMeter
         label={label}
         unit="k"
@@ -67,16 +110,53 @@ export function TokenMeter({
         }))}
       />
       {/* The consequence in words, so the warning never rests on the meter's colour. */}
-      {left < 0 ? (
+      {status === 'over' ? (
         <p className="m-0 text-xs leading-body text-red" role="status">
           The oldest {short(-left)} tokens of history will be dropped before the next reply.
         </p>
-      ) : used >= size * warnAt ? (
+      ) : status === 'near' ? (
         <p className="m-0 text-xs leading-body text-orange" role="status">
           About {short(left)} tokens left before older messages are dropped.
         </p>
       ) : null}
+      {onCompact ? (
+        <div className="mt-1 flex items-center justify-between gap-3 border-t border-line-soft pt-3">
+          <span className="text-xs leading-body text-ink-2">
+            Summarize older turns to make room
+          </span>
+          <Button variant="secondary" size="xs" disabled={history === 0} onClick={onCompact}>
+            Compact now
+          </Button>
+        </div>
+      ) : null}
     </div>
+  )
+
+  if (variant === 'meter') return meter
+
+  const percent = (used / size) * 100
+  const state = status === 'over' ? ', over the window' : status === 'near' ? ', almost full' : ''
+  return (
+    <Popover defaultOpen={defaultOpen}>
+      <PopoverTrigger
+        aria-label={`${label}: ${Math.round(percent)}% full${state}. Show breakdown`}
+        className={cn(
+          'inline-flex min-h-control-sm cursor-pointer items-center gap-1.5 rounded-button border-0 bg-transparent px-2.5 text-xs font-medium text-ink tabular-nums transition-[background-color] duration-fast ease-standard hover:bg-hover data-popup-open:bg-hover motion-reduce:transition-none',
+          className,
+        )}
+      >
+        <ProgressRing
+          size={16}
+          progress={percent / 100}
+          tone={status === 'over' ? 'red' : status === 'near' ? 'orange' : 'accent'}
+        />
+        <Percent value={percent} />
+      </PopoverTrigger>
+      {/* Focus lands on the panel itself, not the first legend entry, so opening never draws a focus ring; Tab enters the legend. */}
+      <PopoverContent ref={popup} initialFocus={popup} align="end" className="w-88">
+        {meter}
+      </PopoverContent>
+    </Popover>
   )
 }
 

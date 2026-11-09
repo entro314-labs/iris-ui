@@ -1,0 +1,68 @@
+<!-- @dsCard group="Inputs" height=436 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PullCord — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function Demo() {
+        var t = useState(false),
+          dark = t[0],
+          setDark = t[1]
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Pull the cord, or Tab and press Space'),
+            h(A.PullCord, {
+              label: 'Dark theme',
+              checked: dark,
+              onCheckedChange: setDark,
+              description: (dark ? 'On' : 'Off') + ' · pull the cord',
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Uncontrolled, starts on'),
+            h(A.PullCord, {
+              label: 'Daily summary',
+              defaultChecked: true,
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

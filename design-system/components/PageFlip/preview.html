@@ -1,0 +1,244 @@
+<!-- @dsCard group="Data display" height=600 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PageFlip — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+      .ax-label {
+        align-self: stretch;
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      /* Page content is sized in cqw, so it scales with the book. */
+      .ax-page {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 10cqw 9cqw 7cqw;
+        font-family: var(--font-body);
+      }
+      .ax-type {
+        font-family: var(--font-code);
+        font-size: 3.2cqw;
+        color: var(--ink-2);
+      }
+      .ax-title {
+        margin: 2.5cqw 0 0;
+        font-size: 6.4cqw;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: var(--tracking-body);
+        text-wrap: balance;
+      }
+      .ax-rule {
+        width: 10cqw;
+        height: 1px;
+        margin-top: 4cqw;
+        background: var(--line-strong);
+      }
+      .ax-rows {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2.6cqw 5cqw;
+        margin: 6cqw 0 0;
+        font-size: 3.6cqw;
+        line-height: 1.4;
+      }
+      .ax-rows dt {
+        color: var(--ink-2);
+      }
+      .ax-rows dd {
+        margin: 0;
+      }
+      .ax-tasks {
+        display: flex;
+        flex-direction: column;
+        gap: 4cqw;
+        margin: 6cqw 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 3.8cqw;
+      }
+      .ax-task {
+        display: flex;
+        align-items: baseline;
+        gap: 2cqw;
+      }
+      .ax-task span:first-child {
+        font-weight: 500;
+      }
+      .ax-leader {
+        flex: 1;
+        border-bottom: 1px dotted var(--line-strong);
+      }
+      .ax-task span:last-child {
+        font-family: var(--font-code);
+        font-size: 3.2cqw;
+        color: var(--ink-2);
+      }
+      .ax-folio {
+        margin-top: auto;
+        text-align: center;
+        font-size: 3cqw;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+      }
+      .ax-cover {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding: 0 10cqw;
+        background: var(--ink);
+        color: var(--surface);
+        font-family: var(--font-body);
+      }
+      .ax-cover-title {
+        margin: 0;
+        font: 500 9cqw/1.05 var(--font-display);
+        letter-spacing: var(--tracking-display);
+      }
+      .ax-cover-note {
+        margin: 4cqw 0 0;
+        font-size: 3.6cqw;
+        line-height: 1.5;
+        opacity: 0.72;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      function cover(key, title, note) {
+        return h(
+          'div',
+          { key: key, className: 'ax-cover' },
+          h('p', { className: 'ax-cover-title' }, title),
+          h('p', { className: 'ax-cover-note' }, note),
+        )
+      }
+      function doc(key, type, title, rows, folio) {
+        return h(
+          'div',
+          { key: key, className: 'ax-page' },
+          h('span', { className: 'ax-type' }, type),
+          h('p', { className: 'ax-title' }, title),
+          h('div', { className: 'ax-rule' }),
+          h(
+            'dl',
+            { className: 'ax-rows' },
+            rows.flatMap(function (row) {
+              return [h('dt', { key: row[0] }, row[0]), h('dd', { key: row[0] + '-v' }, row[1])]
+            }),
+          ),
+          h('p', { className: 'ax-folio' }, folio),
+        )
+      }
+      var roadmap = h(
+        'div',
+        { key: 'roadmap', className: 'ax-page' },
+        h('span', { className: 'ax-type' }, 'page'),
+        h('p', { className: 'ax-title' }, 'Roadmap'),
+        h('div', { className: 'ax-rule' }),
+        h(
+          'ul',
+          { className: 'ax-tasks' },
+          [
+            ['Add login', 'doing · p1'],
+            ['Move pricing page to EUR', 'review · p2'],
+            ['Write the first spec', 'todo'],
+            ['Connect an agent', 'todo'],
+          ].map(function (task) {
+            return h(
+              'li',
+              { key: task[0], className: 'ax-task' },
+              h('span', null, task[0]),
+              h('span', { className: 'ax-leader', 'aria-hidden': 'true' }),
+              h('span', null, task[1]),
+            )
+          }),
+        ),
+        h('p', { className: 'ax-folio' }, '1'),
+      )
+      var pages = [
+        cover('cover', 'Product handbook', 'A notdocs project · 214 documents'),
+        roadmap,
+        doc(
+          'search',
+          'spec',
+          'Search',
+          [
+            ['Status', 'draft'],
+            ['Owner', 'stelios'],
+          ],
+          '2',
+        ),
+        doc(
+          'pricing',
+          'decision',
+          'Seat-based pricing',
+          [
+            ['Status', 'accepted'],
+            ['Decided', '15 Sep 2026'],
+          ],
+          '3',
+        ),
+        doc(
+          'index',
+          'decision',
+          'Use CapyDB for the hosted index',
+          [
+            ['Status', 'accepted'],
+            ['Owner', 'katerina'],
+          ],
+          '4',
+        ),
+        doc(
+          'outage',
+          'postmortem',
+          'API outage',
+          [
+            ['Status', 'draft'],
+            ['Date', '16 Sep 2026'],
+          ],
+          '5',
+        ),
+        doc(
+          'sync',
+          'meeting',
+          'Weekly sync',
+          [
+            ['Date', '16 Sep 2026'],
+            ['People', 'katerina, stelios'],
+          ],
+          '6',
+        ),
+        cover('back', 'notdocs', 'Printed from the workspace. Print or save as PDF from any page.'),
+      ]
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Drag or tap a corner, or use the arrow keys'),
+          h(A.PageFlip, { label: 'notdocs product handbook', pages: pages }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

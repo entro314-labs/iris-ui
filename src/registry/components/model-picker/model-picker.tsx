@@ -2,14 +2,25 @@
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { ArrowLeft, Check, ChevronDown, Columns3, Search } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 
+import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
 export type ModelSpeed = 'fast' | 'balanced' | 'slow'
+
+/** One step of how long a model thinks before it answers. */
+export interface ModelEffort {
+  id: string
+  label: string
+  /** One line on the trade-off, shown under the levels. */
+  hint?: string
+}
 
 export interface ModelOption {
   id: string
@@ -26,6 +37,10 @@ export interface ModelOption {
   /** One line on what it is good at. */
   description?: string
   disabled?: boolean
+  /** Effort levels the model supports, lowest first. Shows an effort switch while it is chosen. */
+  efforts?: ModelEffort[]
+  /** The level to land on when the model is chosen fresh. Defaults to the first. */
+  defaultEffort?: string
 }
 
 export interface ModelPickerProps {
@@ -39,6 +54,14 @@ export interface ModelPickerProps {
   /** Opens the panel on first render. */
   defaultOpen?: boolean
   locale?: string
+  /** The chosen effort level's id, for models with `efforts`. */
+  effort?: string
+  defaultEffort?: string
+  /**
+   * Called when the effort changes, by hand or because a newly chosen model lacks the old level and
+   * the nearest one was taken.
+   */
+  onEffortChange?: (effort: string, model: ModelOption) => void
   className?: string
 }
 
@@ -71,6 +94,37 @@ function Speed({ speed }: { speed: ModelSpeed }) {
   )
 }
 
+/** Rising bars filled to the effort, beside its word in the trigger. */
+function EffortBars({ count, level }: { count: number; level: number }) {
+  return (
+    <span className="inline-flex h-3 items-end gap-px" aria-hidden="true">
+      {Array.from({ length: count }, (_, bar) => (
+        <span
+          key={bar}
+          className={cn(
+            'w-[3px] rounded-mark transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
+            bar <= level ? 'bg-ink-2' : 'bg-line',
+          )}
+          style={{ height: `${((bar + 1) / count) * 100}%` }}
+        />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * The effort to keep when switching models: the same level if the new model has it, otherwise the
+ * one at the same height on its scale.
+ */
+function carryEffort(from: ModelOption | undefined, to: ModelOption, effort: string | undefined) {
+  const levels = to.efforts ?? []
+  if (levels.some((level) => level.id === effort)) return effort
+  const before = from?.efforts ?? []
+  const at = before.findIndex((level) => level.id === effort)
+  if (at === -1 || before.length < 2) return to.defaultEffort ?? levels[0]?.id
+  return levels[Math.round((at / (before.length - 1)) * (levels.length - 1))]?.id
+}
+
 /**
  * A picker for an AI model that shows what matters when choosing one: the context window, the price
  * per million tokens in and out, the speed and what it can do. Search narrows the list; Compare
@@ -85,15 +139,31 @@ export function ModelPicker({
   currency = 'USD',
   defaultOpen = false,
   locale = 'en-US',
+  effort: effortProp,
+  defaultEffort,
+  onEffortChange,
   className,
 }: ModelPickerProps) {
   const uid = useId()
+  const reduced = useReducedMotion()
   const trigger = useRef<HTMLButtonElement | null>(null)
   const pointerFocus = usePointerFocus(trigger)
   const [open, setOpen] = useState(defaultOpen)
   const [inner, setInner] = useState(defaultValue ?? models[0]?.id)
   const value = valueProp ?? inner
   const current = models.find((model) => model.id === value)
+  const [innerEffort, setInnerEffort] = useState(defaultEffort)
+  const efforts = current?.efforts ?? []
+  const wanted = effortProp ?? innerEffort
+  const effort =
+    efforts.find((level) => level.id === wanted) ??
+    efforts.find((level) => level.id === current?.defaultEffort) ??
+    efforts[0]
+  const level = effort ? efforts.indexOf(effort) : -1
+  const setEffort = (id: string, model: ModelOption) => {
+    if (effortProp === undefined) setInnerEffort(id)
+    onEffortChange?.(id, model)
+  }
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'list' | 'compare'>('list')
   // The highlight starts on the chosen model.
@@ -123,11 +193,18 @@ export function ModelPicker({
     ),
   )
 
+  // A model with effort levels keeps the panel open, so the effort can be set next.
   const choose = (model: ModelOption) => {
     if (model.disabled) return
     if (valueProp === undefined) setInner(model.id)
     onValueChange?.(model.id, model)
-    setOpen(false)
+    if (!model.efforts?.length) {
+      setOpen(false)
+      return
+    }
+    const carried = carryEffort(current, model, effort?.id)
+    if (carried && carried !== effort?.id) setEffort(carried, model)
+    setView('list')
   }
 
   const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -183,6 +260,12 @@ export function ModelPicker({
         >
           <span className="flex min-w-0 items-baseline gap-2">
             <span className="truncate font-medium">{current?.name ?? 'Choose a model'}</span>
+            {effort ? (
+              <span className="inline-flex flex-none items-center gap-1.5 self-center text-xs text-ink-2">
+                <EffortBars count={efforts.length} level={level} />
+                {effort.label}
+              </span>
+            ) : null}
             {current ? (
               <span className="truncate text-xs text-ink-2 tabular-nums">
                 {tokens(current.context)} context
@@ -305,6 +388,47 @@ export function ModelPicker({
                       )
                     })}
                   </div>
+                  {current && effort ? (
+                    <div className="grid gap-2 border-t border-line-soft px-2.5 pt-2.5 pb-1">
+                      <span className="text-xs font-medium text-ink">Effort</span>
+                      <SegmentedControl
+                        label={`Effort for ${current.name}`}
+                        options={efforts.map((option) => ({
+                          value: option.id,
+                          label: option.label,
+                        }))}
+                        value={effort.id}
+                        onValueChange={(id) => setEffort(id, current)}
+                        className="justify-self-start"
+                      />
+                      {/* A fixed height, so the panel holds still while hints of different lengths swap. */}
+                      <div className="relative h-8" aria-live="polite">
+                        <AnimatePresence initial={false} mode="popLayout">
+                          <motion.p
+                            key={`${current.id}-${effort.id}`}
+                            className="absolute inset-x-0 top-0 m-0 text-xs leading-4 text-ink-2"
+                            initial={{
+                              opacity: 0,
+                              filter: reduced ? 'none' : `blur(${motionTokens.blur.subtle}px)`,
+                            }}
+                            animate={{ opacity: 1, filter: reduced ? 'none' : 'blur(0px)' }}
+                            exit={{
+                              opacity: 0,
+                              filter: reduced ? 'none' : `blur(${motionTokens.blur.subtle}px)`,
+                            }}
+                            transition={{
+                              duration: reduced
+                                ? motionTokens.duration.instant
+                                : motionTokens.duration.fast,
+                              ease: [...motionTokens.ease.standard],
+                            }}
+                          >
+                            {effort.hint}
+                          </motion.p>
+                        </AnimatePresence>
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="flex items-center justify-between border-t border-line-soft px-2.5 pt-1.5 pb-0.5 text-caption text-ink-2">
                     <span>Prices per 1M tokens, in / out</span>
                     <Button

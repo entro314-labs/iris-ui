@@ -58,6 +58,19 @@ export interface LineChartDatum {
   values: Record<string, number | undefined>
 }
 
+export interface LineChartForecastPoint {
+  /** Stable identity, such as an ISO date. */
+  key: string
+  /** Full label for the tooltip and screen readers. */
+  label: string
+  /** Short label on the x axis. Leave it out to keep the axis quiet at that point. */
+  axisLabel?: string
+  /** Lowest value the first series is likely to reach. */
+  low: number
+  /** Highest value the first series is likely to reach. */
+  high: number
+}
+
 /**
  * Use a line chart for one or more measures over time, when the shape of the trend matters more
  * than any single value.
@@ -94,6 +107,26 @@ export interface LineChartProps {
   categoryLabel?: string
   /** Smooth monotone curves that never swing past the data, or straight segments. */
   curve?: 'smooth' | 'linear'
+  /**
+   * Points after the last datum, drawn as a band of likely values for the first series that widens
+   * and fades as it runs out. The crosshair reads each range; `onActiveChange` reports these points
+   * by their index after the data, with a null datum.
+   */
+  forecast?: LineChartForecastPoint[]
+  /** Marks where the data ends and the forecast begins. */
+  todayLabel?: string
+  /** Words for how far a forecast point can be trusted, from its place in the forecast (0 to 1]. */
+  forecastOdds?: (share: number) => string
+  /**
+   * Index of the datum the first series is measured from. Later points shade above or below its
+   * level, earlier ones step back; a click or Enter on the plot moves it. Set this or
+   * `defaultBaseline` to turn the comparison on.
+   */
+  baseline?: number
+  /** Baseline index when uncontrolled. */
+  defaultBaseline?: number
+  /** Called with the datum a click or Enter makes the baseline. */
+  onBaselineChange?: (index: number, datum: LineChartDatum) => void
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -316,7 +349,7 @@ function TickLabel({
  * Axis labels that fit: at most one per 76 pixels, counted back from the latest so the newest date
  * always shows.
  */
-function axisPicks(data: LineChartDatum[], width: number) {
+function axisPicks(data: Array<{ axisLabel?: string }>, width: number) {
   const labeled = data.flatMap((item, index) => (item.axisLabel ? [index] : []))
   if (!width || !labeled.length) return []
   const room = Math.max(2, Math.floor(width / 76))
@@ -329,6 +362,8 @@ function axisPicks(data: LineChartDatum[], width: number) {
 
 const DEFAULT_FORMAT_TICK: NonNullable<LineChartProps['formatTick']> = (value) =>
   compact.format(value)
+const DEFAULT_ODDS: NonNullable<LineChartProps['forecastOdds']> = (share) =>
+  share < 0.34 ? 'Likely' : share < 0.7 ? 'Possible' : 'A long shot'
 
 export function LineChart({
   data,
@@ -347,6 +382,12 @@ export function LineChart({
   legend,
   categoryLabel = 'Date',
   curve = 'smooth',
+  forecast,
+  todayLabel = 'Today',
+  forecastOdds = DEFAULT_ODDS,
+  baseline,
+  defaultBaseline,
+  onBaselineChange,
   ref,
   className,
 }: LineChartProps) {
@@ -360,11 +401,38 @@ export function LineChart({
   const areas = useRef(new Map<string, SVGPathElement>())
   const dots = useRef(new Map<string, SVGCircleElement>())
   const groups = useRef(new Map<string, SVGGElement>())
+  const band = useRef<SVGPathElement>(null)
+  const reader = useRef<SVGGElement>(null)
+  const shades = useRef<Array<SVGPathElement | null>>([])
+  const above = useRef<SVGRectElement>(null)
+  const below = useRef<SVGRectElement>(null)
+  const before = useRef<SVGRectElement>(null)
+  const after = useRef<SVGRectElement>(null)
+  const level = useRef<SVGLineElement>(null)
+  const post = useRef<SVGLineElement>(null)
+  const seatDot = useRef<SVGCircleElement>(null)
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.3 })
   const uid = `line${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const last = data.length - 1
   const empty = data.length === 0
+  // A forecast runs on past the data: `span` is the index of the final point on the x axis, and the data fills `dataShare` of the width.
+  const ahead = empty ? [] : (forecast ?? [])
+  const span = last + ahead.length
+  const dataShare = span > 0 ? last / span : 1
+  const axis = ahead.length ? [...data, ...ahead] : data
+
+  // The baseline, controlled or not, always on a datum.
+  const [ownBaseline, setOwnBaseline] = useState(defaultBaseline)
+  const anchor = baseline ?? ownBaseline
+  const anchorAt = empty || anchor === undefined ? null : clamp(Math.round(anchor), 0, last)
+  const comparing = anchorAt !== null
+  const choose = (at: number) => {
+    if (!comparing) return
+    const next = clamp(at, 0, last)
+    if (baseline === undefined) setOwnBaseline(next)
+    onBaselineChange?.(next, data[next]!)
+  }
 
   // Hidden series, controlled or not.
   const [ownHidden, setOwnHidden] = useState<string[]>(defaultHiddenSeries ?? [])
@@ -401,6 +469,11 @@ export function LineChart({
       low = Math.min(low, value)
       high = Math.max(high, value)
     }
+  if (series[0] && !hidden.includes(series[0].key))
+    for (const point of ahead) {
+      low = Math.min(low, point.low)
+      high = Math.max(high, point.high)
+    }
   const range = Number.isFinite(low) ? niceScale(low, high) : null
   const [steady, setSteady] = useState(() => range ?? niceScale(0, 100))
   if (range && (range.min !== steady.min || range.max !== steady.max)) setSteady(range)
@@ -413,8 +486,9 @@ export function LineChart({
     setSeenSignature(signature)
     setActive(null)
   }
-  const index = active === null || empty ? null : Math.min(active, last)
+  const index = active === null || empty ? null : Math.min(active, span)
   const scrubbing = index !== null
+  const inForecast = index !== null && index > last
 
   const width = useRef(0)
   const [plotWidth, setPlotWidth] = useState(0)
@@ -422,13 +496,22 @@ export function LineChart({
   const tracks = useRef(new Map<string, Track>())
   const drawn = useMotionValue(0)
   const cursor = useMotionValue(1)
+  const seat = useMotionValue(anchorAt ?? 0)
   const tipTargetX = useMotionValue(0),
     tipTargetY = useMotionValue(0)
   const tipSpringX = useSpring(tipTargetX, follow),
     tipSpringY = useSpring(tipTargetY, follow)
-  const live = useRef({ series, hidden })
+  const live = useRef({
+    series,
+    hidden,
+    ahead,
+    dataShare,
+    last,
+    comparing,
+    smooth: curve === 'smooth',
+  })
   useLayoutEffect(() => {
-    live.current = { series, hidden }
+    live.current = { series, hidden, ahead, dataShare, last, comparing, smooth: curve === 'smooth' }
   })
 
   // One writer for every drawn attribute: morphs, toggles, the scale, the crosshair, and the measured size all repaint through here.
@@ -436,30 +519,84 @@ export function LineChart({
     const w = width.current
     if (!w) return
     const lo = scale.min.get(),
-      span = scale.max.get() - lo || 1
-    const toY = (value: number) => TOP + (1 - (value - lo) / span) * (height - TOP)
+      extent = scale.max.get() - lo || 1
+    const toY = (value: number) => TOP + (1 - (value - lo) / extent) * (height - TOP)
     const at = cursor.get()
+    const now = live.current
+    // The data fills the width up to `dw`; a forecast takes the rest.
+    const dw = w * now.dataShare
+    const onData = now.dataShare ? Math.min(1, at / now.dataShare) : 0
     const dotYs: number[] = []
-    for (const line of live.current.series) {
+    for (const [order, line] of live.current.series.entries()) {
       const track = tracks.current.get(line.key)
       if (!track) continue
       const p = track.presence
       const y = (value: number) => toY(lo + (value - lo) * p)
       const path = track.shape.length
-        ? `M${track.shape.map(([x, value]) => `${(x * w).toFixed(1)},${y(value).toFixed(1)}`).join('L')}`
+        ? `M${track.shape.map(([x, value]) => `${(x * dw).toFixed(1)},${y(value).toFixed(1)}`).join('L')}`
         : ''
       lines.current.get(line.key)?.setAttribute('d', path)
       areas.current
         .get(line.key)
-        ?.setAttribute('d', path ? `${path}L${w},${height}L0,${height}Z` : '')
+        ?.setAttribute('d', path ? `${path}L${dw},${height}L0,${height}Z` : '')
       const group = groups.current.get(line.key)
       if (group) group.style.opacity = String(p)
       const dot = dots.current.get(line.key)
       if (dot && track.shape.length) {
-        const cy = y(valueAt(track.shape, at))
+        const cy = y(valueAt(track.shape, onData))
         dot.setAttribute('cx', (at * w).toFixed(1))
         dot.setAttribute('cy', cy.toFixed(1))
-        if (p > 0.5) dotYs.push(cy)
+        if (p > 0.5 && at <= now.dataShare) dotYs.push(cy)
+      }
+      if (order !== 0 || !track.shape.length) continue
+      // The forecast band leaves the last datum and fans out to each point's low and high; the reader spans it under the crosshair.
+      if (now.ahead.length) {
+        const seam = valueAt(track.shape, 1)
+        const upper = curveFor([seam, ...now.ahead.map((point) => point.high)], now.smooth)
+        const lower = curveFor([seam, ...now.ahead.map((point) => point.low)], now.smooth)
+        const bx = (x: number) => (dw + x * (w - dw)).toFixed(1)
+        band.current?.setAttribute(
+          'd',
+          `M${upper.map(([x, value]) => `${bx(x)},${y(value).toFixed(1)}`).join('L')}L${lower
+            .toReversed()
+            .map(([x, value]) => `${bx(x)},${y(value).toFixed(1)}`)
+            .join('L')}Z`,
+        )
+        if (reader.current && at > now.dataShare) {
+          const t = (at - now.dataShare) / (1 - now.dataShare)
+          const top = y(valueAt(upper, t)),
+            bottom = y(valueAt(lower, t))
+          reader.current.setAttribute('transform', `translate(${(at * w).toFixed(1)} 0)`)
+          for (const [part, mark] of [...reader.current.children].entries()) {
+            const edge = part === 1 ? top : part === 2 ? bottom : null
+            mark.setAttribute('y1', (edge ?? top).toFixed(1))
+            mark.setAttribute('y2', (edge ?? bottom).toFixed(1))
+          }
+          if (p > 0.5) dotYs.push((top + bottom) / 2)
+        }
+      }
+      // The baseline: a level from the chosen datum, the line above it and below it shaded apart, the line before it stepped back.
+      if (now.comparing) {
+        const from = now.last > 0 ? seat.get() / now.last : 0
+        const sx = from * dw
+        const ly = y(valueAt(track.shape, from))
+        const shape = `${path}L${dw},${ly.toFixed(1)}L0,${ly.toFixed(1)}Z`
+        for (const shade of shades.current) shade?.setAttribute('d', shape)
+        above.current?.setAttribute('x', sx.toFixed(1))
+        above.current?.setAttribute('height', Math.max(0, ly + 16).toFixed(1))
+        below.current?.setAttribute('x', sx.toFixed(1))
+        below.current?.setAttribute('y', ly.toFixed(1))
+        before.current?.setAttribute('width', Math.max(0, sx + 8).toFixed(1))
+        after.current?.setAttribute('x', sx.toFixed(1))
+        level.current?.setAttribute('x1', sx.toFixed(1))
+        level.current?.setAttribute('x2', dw.toFixed(1))
+        level.current?.setAttribute('y1', ly.toFixed(1))
+        level.current?.setAttribute('y2', ly.toFixed(1))
+        post.current?.setAttribute('x1', sx.toFixed(1))
+        post.current?.setAttribute('x2', sx.toFixed(1))
+        post.current?.setAttribute('y1', ly.toFixed(1))
+        seatDot.current?.setAttribute('cx', sx.toFixed(1))
+        seatDot.current?.setAttribute('cy', ly.toFixed(1))
       }
     }
     clip.current?.setAttribute('width', String(drawn.get() * (w + 16)))
@@ -475,8 +612,9 @@ export function LineChart({
       ? dotYs.reduce((sum, value) => sum + value, 0) / dotYs.length
       : height / 2
     tipTargetY.set(clamp(middle - th / 2, 0, Math.max(0, height - th)))
-  }, [cursor, drawn, height, scale.max, scale.min, tipTargetX, tipTargetY])
+  }, [cursor, drawn, height, scale.max, scale.min, seat, tipTargetX, tipTargetY])
   useMotionValueEvent(cursor, 'change', paint)
+  useMotionValueEvent(seat, 'change', paint)
   useMotionValueEvent(drawn, 'change', paint)
   useMotionValueEvent(scale.min, 'change', paint)
   useMotionValueEvent(scale.max, 'change', paint)
@@ -597,6 +735,22 @@ export function LineChart({
     return () => controls.forEach((control) => control.stop())
   }, [reduced, scale.max, scale.min, steady])
 
+  // A new baseline glides along the line to its datum.
+  const seated = useRef(false)
+  useEffect(() => {
+    if (anchorAt === null) {
+      seated.current = false
+      return
+    }
+    if (reduced || !seated.current) {
+      seated.current = true
+      seat.jump(anchorAt)
+      return
+    }
+    const controls = animate(seat, anchorAt, glide)
+    return () => controls.stop()
+  }, [anchorAt, reduced, seat])
+
   // The lines draw left to right the first time the chart is seen with data.
   useEffect(() => {
     if (empty) return
@@ -616,7 +770,7 @@ export function LineChart({
       wasScrubbing.current = false
       return
     }
-    const to = last > 0 ? index / last : 0.5
+    const to = span > 0 ? index / span : 0.5
     if (reduced || !wasScrubbing.current) {
       cursor.jump(to)
       tipSpringX.jump(tipTargetX.get())
@@ -626,7 +780,7 @@ export function LineChart({
     if (reduced) return
     const controls = animate(cursor, to, glide)
     return () => controls.stop()
-  }, [cursor, index, last, reduced, tipSpringX, tipSpringY, tipTargetX, tipTargetY])
+  }, [cursor, index, span, reduced, tipSpringX, tipSpringY, tipTargetX, tipTargetY])
 
   const onActive = useRef(onActiveChange)
   useLayoutEffect(() => {
@@ -638,8 +792,22 @@ export function LineChart({
 
   const pointAt = (clientX: number) => {
     const rect = plot.current?.getBoundingClientRect()
-    if (!rect?.width || last < 1) return Math.max(0, last)
-    return clamp(Math.round(((clientX - rect.left) / rect.width) * last), 0, last)
+    if (!rect?.width || span < 1) return Math.max(0, span)
+    return clamp(Math.round(((clientX - rect.left) / rect.width) * span), 0, span)
+  }
+  // A press that barely moves is a tap: with a baseline on, it moves the baseline there.
+  const press = useRef<number | null>(null)
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const from = press.current
+    press.current = null
+    const at = pointAt(event.clientX)
+    if (
+      from !== null &&
+      at <= last &&
+      Math.abs(event.clientX - from) < (event.pointerType === 'mouse' ? 4 : 10)
+    )
+      choose(at)
+    if (event.pointerType !== 'mouse') setActive(null)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape' && scrubbing) {
@@ -647,8 +815,18 @@ export function LineChart({
       setActive(null)
       return
     }
+    if (
+      comparing &&
+      index !== null &&
+      index <= last &&
+      (event.key === 'Enter' || event.key === ' ')
+    ) {
+      event.preventDefault()
+      choose(index)
+      return
+    }
     const from = index ?? last + 1,
-      page = Math.max(1, Math.round(data.length / 6))
+      page = Math.max(1, Math.round((span + 1) / 6))
     const next = (
       {
         ArrowLeft: from - 1,
@@ -658,16 +836,17 @@ export function LineChart({
         PageDown: from - page,
         PageUp: from + page,
         Home: 0,
-        End: last,
+        End: span,
       } as Record<string, number>
     )[event.key]
     if (next === undefined || empty) return
     event.preventDefault()
-    setActive(clamp(next, 0, last))
+    setActive(clamp(next, 0, span))
   }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (empty) return
     if (event.pointerType !== 'mouse') event.currentTarget.setPointerCapture?.(event.pointerId)
+    press.current = event.clientX
     setActive(pointAt(event.clientX))
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -677,16 +856,36 @@ export function LineChart({
 
   const format = (value: number, line: LineChartSeries) =>
     `${formatValue ? formatValue(value, line) : grouped.format(value)}${unit ? ` ${unit}` : ''}`
-  const reading = index === null ? null : data[index]
-  const valueText = reading
-    ? `${reading.label}: ${visible.map((line) => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(', ')}`
-    : empty
-      ? emptyLabel
-      : `${visible.length} of ${series.length} series shown`
+  const reading = index === null ? null : (data[index] ?? null)
+  const first = series[0]
+  const aheadAt =
+    index !== null && index > last && first && !hidden.includes(first.key)
+      ? (ahead[index - last - 1] ?? null)
+      : null
+  const odds = aheadAt && index !== null ? forecastOdds((index - last) / ahead.length) : ''
+  const rangeText = (point: LineChartForecastPoint) =>
+    first ? `${format(point.low, first)} to ${format(point.high, first)}` : ''
+  const anchorDatum = anchorAt === null ? null : (data[anchorAt] ?? null)
+  // How the first series at the crosshair compares with the baseline, as a signed change and share.
+  let against: string | null = null
+  if (first && anchorDatum && reading && reading !== anchorDatum) {
+    const from = anchorDatum.values[first.key] ?? 0,
+      diff = (reading.values[first.key] ?? 0) - from
+    const sign = diff < 0 ? '−' : '+'
+    against = `${sign}${format(Math.abs(diff), first)} (${sign}${Math.abs(from ? (diff / from) * 100 : 0).toFixed(1)}%)`
+  }
+  const valueText = aheadAt
+    ? `${aheadAt.label}: forecast ${rangeText(aheadAt)}. ${odds}.`
+    : reading
+      ? `${reading.label}: ${visible.map((line) => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(', ')}${against && anchorDatum ? `. ${against} against ${anchorDatum.label}` : ''}`
+      : empty
+        ? emptyLabel
+        : `${visible.length} of ${series.length} series shown`
+  const lastAhead = ahead.at(-1)
   const summary = empty
     ? `${label}. ${emptyLabel}.`
-    : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map((line) => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join('. ')}.`
-  const picks = axisPicks(data, plotWidth)
+    : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map((line) => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join('. ')}.${lastAhead && first ? ` Forecast for ${first.label} by ${lastAhead.label}: ${rangeText(lastAhead)}.` : ''}${anchorDatum ? ` Measured from ${anchorDatum.label}.` : ''}`
+  const picks = axisPicks(axis, plotWidth)
   const allHidden = !empty && visible.length === 0
   const tipX = reduced ? tipTargetX : tipSpringX,
     tipY = reduced ? tipTargetY : tipSpringY
@@ -754,7 +953,10 @@ export function LineChart({
       >
         <div
           ref={plot}
-          className="relative min-w-0 touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent] [grid-area:1/1]"
+          className={cn(
+            'relative min-w-0 touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent] [grid-area:1/1]',
+            comparing && 'cursor-crosshair',
+          )}
           style={{ height }}
           role="slider"
           tabIndex={empty ? -1 : 0}
@@ -766,10 +968,11 @@ export function LineChart({
           aria-valuetext={valueText}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={(event) => {
-            if (event.pointerType !== 'mouse') setActive(null)
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            press.current = null
+            setActive(null)
           }}
-          onPointerCancel={() => setActive(null)}
           onPointerLeave={(event) => {
             if (event.pointerType === 'mouse') setActive(null)
           }}
@@ -791,6 +994,69 @@ export function LineChart({
               <clipPath id={`${uid}-draw`} clipPathUnits="userSpaceOnUse">
                 <rect ref={clip} x={-8} y={-16} width={0} height={height + 32} />
               </clipPath>
+              {/* Alpha masks: only opacity counts, so the forecast thins as it runs out and the line before a baseline steps back. */}
+              {ahead.length > 0 && (
+                <>
+                  <linearGradient
+                    id={`${uid}-thin`}
+                    gradientUnits="userSpaceOnUse"
+                    x1={`${dataShare * 100}%`}
+                    x2="100%"
+                    y1={0}
+                    y2={0}
+                  >
+                    <stop offset={0} stopOpacity={1} />
+                    <stop offset={0.45} stopOpacity={0.7} />
+                    <stop offset={1} stopOpacity={0.12} />
+                  </linearGradient>
+                  <mask
+                    id={`${uid}-fade`}
+                    maskUnits="userSpaceOnUse"
+                    x="-5%"
+                    y={-16}
+                    width="110%"
+                    height={height + 32}
+                    style={{ maskType: 'alpha' }}
+                  >
+                    <rect
+                      x="-5%"
+                      y={-16}
+                      width="110%"
+                      height={height + 32}
+                      fill={`url(#${uid}-thin)`}
+                    />
+                  </mask>
+                </>
+              )}
+              {comparing && (
+                <>
+                  <mask
+                    id={`${uid}-since`}
+                    maskUnits="userSpaceOnUse"
+                    x="-5%"
+                    y={-16}
+                    width="110%"
+                    height={height + 32}
+                    style={{ maskType: 'alpha' }}
+                  >
+                    <rect
+                      ref={before}
+                      x={-8}
+                      y={-16}
+                      width={0}
+                      height={height + 32}
+                      opacity={0.32}
+                    />
+                    <rect ref={after} x={0} y={-16} width="110%" height={height + 32} />
+                  </mask>
+                  <clipPath id={`${uid}-above`} clipPathUnits="userSpaceOnUse">
+                    <rect ref={above} x={0} y={-16} width="110%" height={0} />
+                  </clipPath>
+                  <clipPath id={`${uid}-below`} clipPathUnits="userSpaceOnUse">
+                    <rect ref={below} x={0} y={0} width="110%" height={height + 16} />
+                  </clipPath>
+                </>
+              )}
             </defs>
             <AnimatePresence initial={false}>
               {steady.ticks.slice(1).map((value) => (
@@ -804,11 +1070,20 @@ export function LineChart({
               y1={height - 0.5}
               y2={height - 0.5}
             />
+            {ahead.length > 0 && (
+              <line
+                className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
+                x1={`${dataShare * 100}%`}
+                x2={`${dataShare * 100}%`}
+                y1={TOP - 4}
+                y2={height}
+              />
+            )}
             <line
               ref={crosshair}
               className={cn(
                 'stroke-line-strong stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
-                scrubbing ? 'opacity-100' : 'opacity-0',
+                scrubbing && !inForecast ? 'opacity-100' : 'opacity-0',
               )}
               y1={TOP - 4}
               y2={height}
@@ -828,8 +1103,34 @@ export function LineChart({
                     else groups.current.delete(line.key)
                   }}
                   style={{ '--series': colorOf(line, at) } as CSSProperties}
+                  mask={comparing && at === 0 ? `url(#${uid}-since)` : undefined}
                 >
-                  {(line.area ?? at === 0) && (
+                  {at === 0 && ahead.length > 0 && (
+                    <path
+                      ref={band}
+                      className="fill-[color-mix(in_oklab,var(--series)_22%,transparent)] stroke-none"
+                      mask={`url(#${uid}-fade)`}
+                    />
+                  )}
+                  {at === 0 && comparing && (
+                    <>
+                      <path
+                        ref={(node) => {
+                          shades.current[0] = node
+                        }}
+                        className="fill-[color-mix(in_oklab,var(--series)_16%,transparent)] stroke-none"
+                        clipPath={`url(#${uid}-above)`}
+                      />
+                      <path
+                        ref={(node) => {
+                          shades.current[1] = node
+                        }}
+                        className="fill-[color-mix(in_oklab,var(--red)_16%,transparent)] stroke-none"
+                        clipPath={`url(#${uid}-below)`}
+                      />
+                    </>
+                  )}
+                  {(line.area ?? at === 0) && !(at === 0 && comparing) && (
                     <path
                       ref={(node) => {
                         if (node) areas.current.set(line.key, node)
@@ -852,6 +1153,52 @@ export function LineChart({
                 </g>
               ))}
             </g>
+            {first && comparing && (
+              <g
+                className={cn(
+                  'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
+                  hidden.includes(first.key) ? 'opacity-0' : 'opacity-100',
+                )}
+                clipPath={`url(#${uid}-draw)`}
+              >
+                <line
+                  ref={level}
+                  className="stroke-ink-3 stroke-1 [stroke-dasharray:2_3]"
+                  x1={0}
+                  x2={0}
+                  y1={0}
+                  y2={0}
+                />
+                <line
+                  ref={post}
+                  className="stroke-line-strong stroke-1"
+                  x1={0}
+                  x2={0}
+                  y1={0}
+                  y2={height}
+                />
+                <circle
+                  ref={seatDot}
+                  r={3.5}
+                  className="fill-surface stroke-[1.5]"
+                  stroke={colorOf(first, 0)}
+                />
+              </g>
+            )}
+            {first && ahead.length > 0 && (
+              <g
+                ref={reader}
+                className={cn(
+                  'stroke-[1.5] transition-opacity duration-instant ease-standard [stroke-linecap:round] motion-reduce:transition-none',
+                  inForecast && !hidden.includes(first.key) ? 'opacity-100' : 'opacity-0',
+                )}
+                stroke={colorOf(first, 0)}
+              >
+                <line x1={0} x2={0} />
+                <line x1={-4} x2={4} />
+                <line x1={-4} x2={4} />
+              </g>
+            )}
             {series.map((line, at) => (
               <circle
                 key={line.key}
@@ -861,7 +1208,9 @@ export function LineChart({
                 }}
                 className={cn(
                   'fill-(--series) stroke-surface stroke-2 transition-opacity duration-instant ease-standard motion-reduce:transition-none',
-                  scrubbing && !hidden.includes(line.key) ? 'opacity-100' : 'opacity-0',
+                  scrubbing && !inForecast && !hidden.includes(line.key)
+                    ? 'opacity-100'
+                    : 'opacity-0',
                 )}
                 r={4}
                 data-hidden={hidden.includes(line.key) || undefined}
@@ -869,6 +1218,15 @@ export function LineChart({
               />
             ))}
           </svg>
+          {ahead.length > 0 && (
+            <span
+              className="pointer-events-none absolute top-0 -translate-x-full pr-1.5 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3"
+              style={{ left: `${dataShare * 100}%` }}
+              aria-hidden="true"
+            >
+              {todayLabel}
+            </span>
+          )}
           {/* The tooltip floats over the plot, so it is the one layer here with a shadow. Springs carry its position; opacity and a small scale bring it in. */}
           <motion.div
             ref={tip}
@@ -880,29 +1238,56 @@ export function LineChart({
             aria-hidden="true"
           >
             <p className="m-0 mb-0.5 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">
-              {(reading ?? data[last])?.label ?? ''}
+              {(aheadAt ?? reading ?? data[last])?.label ?? ''}
             </p>
-            {visible.map((line) => (
-              <p
-                key={line.key}
-                className="m-0 flex min-w-0 items-center gap-2 text-sm leading-body"
-                style={{ '--series': colorOf(line, series.indexOf(line)) } as CSSProperties}
-              >
-                <span
-                  className={cn(
-                    'h-[2.5px] w-[10px] flex-none rounded-mark',
-                    line.dashed
-                      ? 'bg-[repeating-linear-gradient(to_right,var(--series)_0_3px,transparent_3px_5px)]'
-                      : 'bg-(--series)',
-                  )}
-                  data-dashed={line.dashed || undefined}
-                />
-                <span className="min-w-0 flex-1 truncate text-ink-2">{line.label}</span>
+            {aheadAt && first && (
+              <>
+                <p className="m-0 flex min-w-0 items-center gap-2 text-sm leading-body">
+                  <span
+                    className="h-[10px] w-[10px] flex-none rounded-mark"
+                    style={{
+                      background: `color-mix(in oklab, ${colorOf(first, 0)} 36%, transparent)`,
+                    }}
+                  />
+                  <span className="font-medium whitespace-nowrap text-ink tabular-nums">
+                    {`${formatValue ? formatValue(aheadAt.low, first) : grouped.format(aheadAt.low)}–${format(aheadAt.high, first)}`}
+                  </span>
+                </p>
+                <p className="m-0 text-xs leading-body text-ink-2">
+                  {first.label}, forecast · {odds}
+                </p>
+              </>
+            )}
+            {!aheadAt &&
+              visible.map((line) => (
+                <p
+                  key={line.key}
+                  className="m-0 flex min-w-0 items-center gap-2 text-sm leading-body"
+                  style={{ '--series': colorOf(line, series.indexOf(line)) } as CSSProperties}
+                >
+                  <span
+                    className={cn(
+                      'h-[2.5px] w-[10px] flex-none rounded-mark',
+                      line.dashed
+                        ? 'bg-[repeating-linear-gradient(to_right,var(--series)_0_3px,transparent_3px_5px)]'
+                        : 'bg-(--series)',
+                    )}
+                    data-dashed={line.dashed || undefined}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-ink-2">{line.label}</span>
+                  <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">
+                    {format((reading ?? data[last])?.values[line.key] ?? 0, line)}
+                  </span>
+                </p>
+              ))}
+            {!aheadAt && against && anchorDatum && first && !hidden.includes(first.key) && (
+              <p className="m-0 mt-0.5 flex min-w-0 items-center gap-2 border-t border-line pt-1.5 text-sm leading-body">
+                <span className="min-w-0 flex-1 truncate text-ink-2">vs {anchorDatum.label}</span>
                 <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">
-                  {format((reading ?? data[last])?.values[line.key] ?? 0, line)}
+                  {against}
                 </span>
               </p>
-            ))}
+            )}
           </motion.div>
           <AnimatePresence initial={false}>
             {(empty || allHidden) && !loading && (
@@ -945,10 +1330,10 @@ export function LineChart({
         <div className="relative min-w-0 [grid-area:2/1]" aria-hidden="true">
           <AnimatePresence initial={false}>
             {picks.map((at) => {
-              const share = last > 0 ? at / last : 0.5
+              const share = span > 0 ? at / span : 0.5
               return (
                 <motion.span
-                  key={`${data[at]!.key}:${data[at]!.axisLabel}`}
+                  key={`${axis[at]!.key}:${axis[at]!.axisLabel}`}
                   className="absolute top-2 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3 tabular-nums"
                   style={{ left: `${share * 100}%`, translateX: `${-share * 100}%` }}
                   initial={{ opacity: 0 }}
@@ -956,7 +1341,7 @@ export function LineChart({
                   exit={{ opacity: 0, transition: fadeFast }}
                   transition={{ duration: duration.standard, ease: [...ease.standard] }}
                 >
-                  {data[at]!.axisLabel}
+                  {axis[at]!.axisLabel}
                 </motion.span>
               )
             })}
@@ -987,12 +1372,20 @@ export function LineChart({
                   ))}
                 </tr>
               ))}
+              {ahead.map((point) => (
+                <tr key={point.key}>
+                  <th scope="row">{point.label}, forecast</th>
+                  {series.map((line, at) => (
+                    <td key={line.key}>{at === 0 ? rangeText(point) : '—'}</td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       )}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {loading ? 'Loading' : ''}
+        {loading ? 'Loading' : anchorDatum ? `Measured from ${anchorDatum.label}` : ''}
       </p>
     </figure>
   )

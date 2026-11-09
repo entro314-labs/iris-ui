@@ -1,0 +1,76 @@
+<!-- @dsCard group="Text & motion" height=320 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>RainGlass — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-hero {
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 10px;
+        height: 272px;
+        padding: 32px;
+        text-align: center;
+        background: var(--page);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-surface);
+      }
+      .ax-hero > :not(canvas) {
+        position: relative;
+      }
+      .ax-eyebrow {
+        margin: 0;
+        font: 500 var(--text-xs)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-hero h2 {
+        margin: 0;
+        max-width: 22ch;
+        font: 500 var(--text-3xl)/1.1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+        text-wrap: balance;
+        color: var(--ink);
+      }
+      .ax-hero p {
+        margin: 0;
+        max-width: 44ch;
+        font: 400 var(--text-sm)/1.55 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // A start page for Anasa; drag across it to wipe the glass.
+      function Demo() {
+        return h(
+          'section',
+          { className: 'ax-hero' },
+          h(A.RainGlass, { rain: 0.6 }),
+          h('p', { className: 'ax-eyebrow' }, 'Anasa · Daily / 2026'),
+          h('h2', null, 'Three quiet pages before the day begins'),
+          h(
+            'p',
+            null,
+            'Plain Markdown files in a folder you choose. Drag across the glass to wipe it.',
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

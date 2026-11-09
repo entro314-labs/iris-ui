@@ -1,0 +1,90 @@
+<!-- @dsCard group="Charts" height=420 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GoalTracker — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 8px;
+        max-width: 520px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Polaris, October 2026: running totals for the first 21 days. Weekends are quiet.
+      function running(perWeekday, perWeekend, wobble) {
+        var out = [],
+          sum = 0
+        for (var d = 0; d < 21; d++) {
+          var dow = (4 + d) % 7 // 1 Oct 2026 is a Thursday
+          var weekend = dow === 0 || dow === 6
+          sum += Math.round((weekend ? perWeekend : perWeekday) * (1 + wobble[d % wobble.length]))
+          out.push(sum)
+        }
+        return out
+      }
+      var goals = [
+        {
+          id: 'published',
+          label: 'Pieces published',
+          goal: 56,
+          series: running(3.6, 0.6, [0.1, -0.2, 0.15, 0, -0.1]),
+        },
+        {
+          id: 'approved',
+          label: 'Drafts approved',
+          goal: 80,
+          series: running(3.7, 0.8, [0, 0.12, -0.15, 0.08]),
+        },
+        {
+          id: 'generations',
+          label: 'Generations used',
+          goal: 1000,
+          series: running(36, 12, [0.05, -0.1, 0.12, -0.04]),
+        },
+      ]
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Drag or hover the track to read another day'),
+          h(
+            'div',
+            { className: 'ax-panel' },
+            h(A.GoalTracker, {
+              label: 'Polaris goals, October 2026',
+              goals: goals,
+              days: 31,
+              today: 20,
+              dayLabel: function (day) {
+                return day + 1 + ' Oct'
+              },
+            }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

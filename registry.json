@@ -693,6 +693,38 @@
       "dir": "src/registry/components/segmented-control"
     },
     {
+      "name": "sentence-builder",
+      "type": "registry:ui",
+      "title": "Sentence builder",
+      "description": "A sentence whose words are picked from lists and whose numbers are dragged or stepped, with a line underneath that answers it.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "SentenceBuilder",
+        "tags": ["input", "sentence", "select", "number"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/sentence-builder"
+    },
+    {
+      "name": "avatar-picker",
+      "type": "registry:ui",
+      "title": "Avatar picker",
+      "description": "An avatar chooser on a coin that turns edge-on to swap faces as you drag, tap or shuffle, over a radio group of the options.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "AvatarPicker",
+        "tags": ["avatar", "picker", "profile"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/avatar-picker"
+    },
+    {
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle group",
@@ -723,6 +755,38 @@
         "status": "new"
       },
       "dir": "src/registry/components/level-dial"
+    },
+    {
+      "name": "notch-dial",
+      "type": "registry:ui",
+      "title": "Notch dial",
+      "description": "Turn a number on a range with a knob that clicks into notches, winds past its ends and coasts when flicked.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "NotchDial",
+        "tags": ["dial", "knob", "input"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/notch-dial"
+    },
+    {
+      "name": "liquid-slider",
+      "type": "registry:ui",
+      "title": "Liquid slider",
+      "description": "Set an amount by pouring: a vertical slider drawn as a glass whose surface sloshes and ripples as the level follows.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "LiquidSlider",
+        "tags": ["slider", "vertical", "liquid"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/liquid-slider"
     },
     {
       "name": "calendar",
@@ -799,6 +863,54 @@
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "Inputs", "export": "TimePicker", "tags": ["time", "field"] },
       "dir": "src/registry/components/time-picker"
+    },
+    {
+      "name": "slot-picker",
+      "type": "registry:ui",
+      "title": "Slot picker",
+      "description": "Book a meeting on a day rail: pick a length and a day, press a free gap, and drag it over what is already booked.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "SlotPicker",
+        "tags": ["booking", "calendar", "time"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/slot-picker"
+    },
+    {
+      "name": "timezone-planner",
+      "type": "registry:ui",
+      "title": "Timezone planner",
+      "description": "Find a meeting time across time zones on a 24-hour dial, with each person working hours as a ring and the meeting as a wedge.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "TimezonePlanner",
+        "tags": ["timezone", "meeting", "schedule"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/timezone-planner"
+    },
+    {
+      "name": "pull-cord",
+      "type": "registry:ui",
+      "title": "Pull cord",
+      "description": "A lamp on a card with a cord you pull to switch a setting, keyboard-operable as a switch.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "PullCord",
+        "tags": ["switch", "toggle", "physics"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/pull-cord"
     },
     {
       "name": "wheel-picker",
@@ -1188,6 +1300,38 @@
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "Data display", "export": "MetricCard", "tags": ["data", "summary"] },
       "dir": "src/registry/components/metric-card"
+    },
+    {
+      "name": "metric-explainer",
+      "type": "registry:ui",
+      "title": "Metric explainer",
+      "description": "A metric with its change in words, a reading of why it moved, and its drivers listed by size.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "MetricExplainer",
+        "tags": ["metric", "kpi", "explain"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/metric-explainer"
+    },
+    {
+      "name": "widget-grid",
+      "type": "registry:ui",
+      "title": "Widget grid",
+      "description": "A dashboard of widgets people arrange themselves, dragging to move and resizing by column, each body changing layout with its width.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "WidgetGrid",
+        "tags": ["dashboard", "grid", "drag"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/widget-grid"
     },
     {
       "name": "empty-state",
@@ -1850,6 +1994,38 @@
       "dir": "src/registry/components/hold-to-confirm"
     },
     {
+      "name": "tear-button",
+      "type": "registry:ui",
+      "title": "Tear button",
+      "description": "A ticket whose stub you tear off to confirm a destructive step; let go early and it swings back.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "TearButton",
+        "tags": ["confirm", "destructive", "gesture"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/tear-button"
+    },
+    {
+      "name": "bell-button",
+      "type": "registry:ui",
+      "title": "Bell button",
+      "description": "A subscribe toggle whose bell rings on and is struck through off, with a subscriber count that rolls by one.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "BellButton",
+        "tags": ["subscribe", "toggle", "notifications"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/bell-button"
+    },
+    {
       "name": "slide-to-confirm",
       "type": "registry:ui",
       "title": "Slide to confirm",
@@ -2155,6 +2331,22 @@
       "dir": "src/registry/components/photo-prints"
     },
     {
+      "name": "page-flip",
+      "type": "registry:ui",
+      "title": "Page flip",
+      "description": "A book whose pages fold under the pointer as you drag a corner, turn with a tap or the arrow keys, and crossfade under reduced motion.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "PageFlip",
+        "tags": ["book", "pages", "flip"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/page-flip"
+    },
+    {
       "name": "folder",
       "type": "registry:ui",
       "title": "Folder",
@@ -2185,6 +2377,22 @@
         "status": "new"
       },
       "dir": "src/registry/components/animated-list"
+    },
+    {
+      "name": "shared-checklist",
+      "type": "registry:ui",
+      "title": "Shared checklist",
+      "description": "A checklist several people share, grouped, with finished items folding into Done and new rows lit with the name of who added them.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "SharedChecklist",
+        "tags": ["checklist", "collaboration", "list"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/shared-checklist"
     },
     {
       "name": "profile-card",
@@ -2347,6 +2555,22 @@
       "dir": "src/registry/components/drift-wall"
     },
     {
+      "name": "rain-glass",
+      "type": "registry:ui",
+      "title": "Rain glass",
+      "description": "A background of rain running down fogged glass that you can wipe clear, drawn from the theme tokens.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "RainGlass",
+        "tags": ["background", "webgl", "decoration"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/rain-glass"
+    },
+    {
       "name": "scroll-stack",
       "type": "registry:ui",
       "title": "Scroll stack",
@@ -2386,6 +2610,38 @@
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "Charts", "export": "BarChart", "tags": ["chart", "bar", "data"] },
       "dir": "src/registry/components/bar-chart"
+    },
+    {
+      "name": "breakdown-card",
+      "type": "registry:ui",
+      "title": "Breakdown card",
+      "description": "A total broken down by source as a ranked list, bars of share or each row change, with fills and values gliding between views.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BreakdownCard",
+        "tags": ["chart", "breakdown", "metrics"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/breakdown-card"
+    },
+    {
+      "name": "goal-tracker",
+      "type": "registry:ui",
+      "title": "Goal tracker",
+      "description": "Goals for one period as bars with large percentages, read on any day with one scrubber.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "GoalTracker",
+        "tags": ["goals", "progress", "chart"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/goal-tracker"
     },
     {
       "name": "activity-heatmap",
@@ -2861,6 +3117,54 @@
         "changes": "Replies with a quote that scrolls to the original and a reply preview in the composer, a New messages divider (unreadFrom), and long messages folded behind Show more (collapseAfter)."
       },
       "dir": "src/registry/components/chat-thread"
+    },
+    {
+      "name": "chat-branches",
+      "type": "registry:ui",
+      "title": "Chat branches",
+      "description": "A conversation whose messages can be edited into new branches, with a version pager under each fork and a rail that maps and jumps between branches.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ChatBranches",
+        "tags": ["chat", "branches", "versions"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/chat-branches"
+    },
+    {
+      "name": "message-queue",
+      "type": "registry:ui",
+      "title": "Message queue",
+      "description": "An agent chat that queues follow-ups while the agent works, with rows you can reorder, edit, send now or remove.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "MessageQueue",
+        "tags": ["chat", "queue", "agent"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/message-queue"
+    },
+    {
+      "name": "memory-panel",
+      "type": "registry:ui",
+      "title": "Memory panel",
+      "description": "A chat beside what the assistant remembers, where replies show what they keep, newer facts replace older ones in place, and every fact can be edited or forgotten.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "MemoryPanel",
+        "tags": ["memory", "chat", "assistant"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/memory-panel"
     },
     {
       "name": "rich-text-editor",
@@ -3434,6 +3738,22 @@
       "dir": "src/registry/components/status-mark"
     },
     {
+      "name": "status-island",
+      "type": "registry:ui",
+      "title": "Status island",
+      "description": "A pill that reports background work with live progress, morphs as tasks change, and opens into a list of every task on hover, focus or tap.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "StatusIsland",
+        "tags": ["status", "progress", "tasks"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/status-island"
+    },
+    {
       "name": "stream-text",
       "type": "registry:ui",
       "title": "Stream text",
@@ -3498,6 +3818,22 @@
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "AI interface", "export": "ChangeApproval", "status": "new" },
       "dir": "src/registry/components/change-approval"
+    },
+    {
+      "name": "changeset-review",
+      "type": "registry:ui",
+      "title": "Changeset review",
+      "description": "The files an agent changed in one edit, each accepted, rejected or undone from its row and opening into its diff, with Accept all and Reject all for the rest.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ChangesetReview",
+        "tags": ["diff", "review", "agent"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/changeset-review"
     },
     {
       "name": "conflict-resolver",
@@ -3647,7 +3983,7 @@
       "name": "prompt-bar",
       "type": "registry:component",
       "title": "Prompt bar",
-      "description": "Composer with @ sources, / commands, model picker, and dictation.",
+      "description": "Composer with @ sources, / commands, a model picker, file attachments, dictation, and a send button that turns into stop.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "AI interface", "export": "PromptBar" },
@@ -3778,6 +4114,22 @@
       "dir": "src/registry/components/agent-trace"
     },
     {
+      "name": "agent-lanes",
+      "type": "registry:ui",
+      "title": "Agent lanes",
+      "description": "A lead agent and its sub-agents as lanes on one clock, with step bars coloured by tool, hand-off lines, and a run you can play, pause or scrub.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "AgentLanes",
+        "tags": ["agents", "timeline", "trace"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/agent-lanes"
+    },
+    {
       "name": "source-citations",
       "type": "registry:ui",
       "title": "Source citations",
@@ -3856,6 +4208,22 @@
         "status": "new"
       },
       "dir": "src/registry/components/voice-input"
+    },
+    {
+      "name": "voice-note",
+      "type": "registry:ui",
+      "title": "Voice note",
+      "description": "A recorded voice message with play and pause, a dot waveform that fills and scrubs, a speed toggle, and a transcript whose words light up as they are spoken.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "VoiceNote",
+        "tags": ["audio", "voice", "transcript"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/voice-note"
     },
     {
       "name": "eval-scorecard",

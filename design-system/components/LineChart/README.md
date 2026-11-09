@@ -6,6 +6,8 @@ A multi-series line chart with a gliding crosshair, legend toggles and paths tha
 
 - One to three measures over time where the shape of the trend matters more than any single value, such as this period against the previous one.
 - A metric card whose headline follows the crosshair: drive it from `onActiveChange`.
+- Where a measure is heading: pass `forecast` ranges and the first series runs on as a band that widens and fades with distance.
+- Change since a moment that matters, such as a launch: set `baseline` and the first series shades above and below that day's level.
 - Not for comparing categories or a handful of periods; use `BarChart`. Not for parts of a whole; use `DonutChart`. For a long dense history with zoom, use `BrushChart`.
 
 ## Usage
@@ -29,6 +31,24 @@ h(LineChart, {
   ],
   onActiveChange: (index, datum) => setActive(datum),
 })
+
+// Forecast: low/high ranges for the first series after the last datum.
+h(LineChart, {
+  label: 'notdocs.dev pageviews this month',
+  unit: 'pageviews',
+  data: soFar,
+  series: [{ key: 'pageviews', label: 'Pageviews' }],
+  forecast: [{ key: '2026-10-31', label: 'Sat 31 Oct', axisLabel: '31 Oct', low: 22860, high: 29660 }],
+})
+
+// Baseline: click or press Enter on a day to measure from it.
+h(LineChart, {
+  label: 'Daily visitors to capydb.dev',
+  data,
+  series: [{ key: 'capydb', label: 'capydb.dev' }],
+  baseline: from,
+  onBaselineChange: (index) => setFrom(index),
+})
 ```
 
 ## Props
@@ -47,14 +67,20 @@ h(LineChart, {
 | `loading`                                                       | `boolean`                                                      | `false`                           | Dims the current lines while the next range loads, or shows a skeleton with no data.                                            |
 | `legend`                                                        | `boolean`                                                      | on with 2+ series                 | Series toggles above the plot.                                                                                                  |
 | `curve`                                                         | `"smooth" \| "linear"`                                         | `"smooth"`                        | Monotone curves that never overshoot, or straight segments.                                                                     |
+| `forecast`                                                      | `{ key; label; axisLabel?; low; high }[]`                      | —                                 | Points after the data: a band of likely values for the first series, read by the crosshair with a word for how far to trust it. |
+| `todayLabel`                                                    | `string`                                                       | `"Today"`                         | Label on the line where the data ends and the forecast begins.                                                                  |
+| `forecastOdds`                                                  | `(share) => string`                                            | Likely / Possible / A long shot   | Word for a forecast point from its place in the forecast, `0` to `1`.                                                           |
+| `baseline` / `defaultBaseline` / `onBaselineChange`             | `number` / `number` / `(index, datum) => void`                 | —                                 | Controlled or initial datum the first series is measured from. Setting either turns the comparison on.                          |
 | `emptyLabel` / `categoryLabel`                                  | `string`                                                       | "No data for this range" / "Date" | Empty state text; first column of the hidden table.                                                                             |
 | `className`                                                     | `string`                                                       | —                                 | Class on the root `figure`.                                                                                                     |
 | `ref`                                                           | `Ref<HTMLElement>`                                             | —                                 | Forwarded to the root `figure`.                                                                                                 |
 
 ## Notes
 
-- Keyboard: the plot is a slider. Left/Right (or Down/Up) step points, Page Up/Down jump about a sixth, Home/End go to the ends, Escape releases the crosshair.
+- Keyboard: the plot is a slider. Left/Right (or Down/Up) step points, Page Up/Down jump about a sixth, Home/End go to the ends, Escape releases the crosshair. With a baseline, Enter or Space makes the point under the crosshair the baseline; a click or tap does the same.
+- Forecast: the band starts at the last datum, shares the first series' colour and toggle, and thins towards the end. On the forecast, `onActiveChange` reports indexes after the data with a `null` datum, so `index - data.length` is the forecast point. The forecast is in the hidden table and summary.
+- Baseline: the first series' area gives way to a tint above the level (series colour) and below it (`--red`), and the line before the baseline steps back. The tooltip and `aria-valuetext` add the signed change and share against the baseline, so the comparison never rests on colour alone; a new baseline is announced politely.
 - Accessibility: the figure is named by `label`; a hidden summary and table list every point; legend toggles are buttons with `aria-pressed`. The SVG and tooltip are hidden so values are not read twice.
-- Motion: keep `key`s stable across ranges so paths morph rather than redraw. Reduced motion swaps without animation.
+- Motion: keep `key`s stable across ranges so paths morph rather than redraw. A new baseline glides along the line. Reduced motion swaps without animation.
 - Axis labels thin to about one per 76px and always keep the newest.
-- Reads `--accent`/`--series-*`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`.
+- Reads `--accent`/`--series-*`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`, plus `--red` and `--surface` with a baseline.

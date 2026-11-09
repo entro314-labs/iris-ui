@@ -89,8 +89,13 @@
             'div',
             { className: 'ax-col' },
             Cell(
-              'Pill',
-              h(A.PromptBar, { variant: 'Pill', demo: false, placeholder: 'Ask the desk' }),
+              'Pill — busy, send turns into stop',
+              h(A.PromptBar, {
+                variant: 'Pill',
+                demo: false,
+                busy: true,
+                placeholder: 'Ask the desk',
+              }),
             ),
             Cell(
               'Tall — hero sizing',

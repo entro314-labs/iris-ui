@@ -1,0 +1,85 @@
+<!-- @dsCard group="AI interface" height=300 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>VoiceNote — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: flex-start;
+      }
+      .ax-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 384px;
+        max-width: 100%;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+
+      // Word timings for a spoken sentence: a steady pace, with a longer breath after each full stop or comma.
+      function timed(text, start) {
+        var at = start
+        return text.split(' ').map(function (word) {
+          var entry = { word: word, at: Math.round(at * 100) / 100 }
+          at += 0.22 + word.length * 0.04 + (/[.,]$/.test(word) ? 0.45 : 0)
+          return entry
+        })
+      }
+
+      // A desk editor's note on an ErmisAI review, and a Nami chat message sent by voice.
+      var review = timed(
+        'Second source contradicts the yield figure. I am holding the story for the 14:00 update, so check the bond desk numbers before you file.',
+        0.3,
+      )
+      var nami = timed('I keep not booking the dentist. It has been three months.', 0.4)
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Transcript open'),
+            h(A.VoiceNote, {
+              label: 'Voice note from Myrto Lekka',
+              words: review,
+              duration: 11,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Transcript closed'),
+            h(A.VoiceNote, {
+              label: 'Your voice message to Nami',
+              words: nami,
+              duration: 5,
+              defaultTranscriptOpen: false,
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

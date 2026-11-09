@@ -1,0 +1,76 @@
+<!-- @dsCard group="Inputs" height=340 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>NotchDial — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 48px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      .ax-label {
+        justify-self: start;
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      function minutes(value) {
+        return value + ' min'
+      }
+      function Demo() {
+        var idle = useState(5)
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Drag round the knob, or flick it'),
+            h(A.NotchDial, {
+              label: 'Pause after',
+              min: 1,
+              max: 30,
+              defaultValue: 5,
+              value: idle[0],
+              onValueChange: idle[1],
+              format: minutes,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Disabled, smaller'),
+            h(A.NotchDial, {
+              label: 'Connections',
+              min: 0,
+              max: 30,
+              defaultValue: 18,
+              size: 200,
+              disabled: true,
+            }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

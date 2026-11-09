@@ -99,6 +99,18 @@
               onConfirm: settleAfter(1200, false),
             }),
           ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Pending label, resets after 2.4 s'),
+            h(A.SlideToConfirm, {
+              label: 'Slide to back up shop',
+              pendingLabel: 'Backing up',
+              confirmedLabel: 'Backup completed',
+              resetAfter: 2400,
+              onConfirm: settleAfter(1600, true),
+            }),
+          ),
         )
       }
 

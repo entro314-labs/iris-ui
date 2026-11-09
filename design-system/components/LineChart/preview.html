@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=476 -->
+<!-- @dsCard group="Charts" height=1280 -->
 <!doctype html>
 <html>
   <head>
@@ -44,6 +44,22 @@
       .ax-when {
         font: 400 var(--text-label-sm)/1.4 var(--font-body);
         color: var(--ink-3);
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+        flex: 1 1 100%;
+        margin: 8px 0 -8px;
+      }
+      .ax-said {
+        font: 500 var(--text-xl)/1.3 var(--font-display);
+        letter-spacing: var(--tracking-display);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        min-height: 2.6em;
+      }
+      .ax-said span {
+        color: var(--ink-2);
       }
     </style>
   </head>
@@ -107,6 +123,131 @@
       var total = data.reduce(function (s, p) {
         return s + p.values.capydb
       }, 0)
+      var fmt = function (v) {
+        return Math.round(v).toLocaleString('en-US')
+      }
+
+      // notdocs.dev pageviews so far this month against its 25,000 allowance, with a forecast to month end.
+      var used = [],
+        sum = 0
+      for (var k = 0; k < 21; k++) {
+        var day = new Date(Date.UTC(2026, 9, k + 1)),
+          off = day.getUTCDay() === 0 || day.getUTCDay() === 6
+        sum += Math.round((off ? 560 : 950) * (0.9 + rand() * 0.2))
+        used.push({
+          key: day.toISOString().slice(0, 10),
+          label: DAYS[day.getUTCDay()] + ' ' + (k + 1) + ' Oct',
+          axisLabel: k % 7 === 0 ? k + 1 + ' Oct' : undefined,
+          values: { pageviews: sum },
+        })
+      }
+      var ahead = []
+      for (var j = 1; j <= 10; j++) {
+        var on = new Date(Date.UTC(2026, 9, 21 + j)),
+          mid = sum + j * 840,
+          spread = 160 * j + 18 * j * j
+        ahead.push({
+          key: on.toISOString().slice(0, 10),
+          label: DAYS[on.getUTCDay()] + ' ' + (21 + j) + ' Oct',
+          axisLabel: j === 10 ? '31 Oct' : j === 7 ? '28 Oct' : undefined,
+          low: Math.round((mid - spread) / 10) * 10,
+          high: Math.round((mid + spread) / 10) * 10,
+        })
+      }
+      function odds(share) {
+        return share < 0.34 ? 'Likely' : share < 0.7 ? 'Possible' : 'A long shot'
+      }
+
+      function Forecast() {
+        var a = useState(null),
+          at = a[0],
+          setAt = a[1]
+        var past = at !== null && at < used.length ? used[at] : null
+        var point = past ? null : ahead[at === null ? ahead.length - 1 : at - used.length]
+        return h(
+          'div',
+          { className: 'ax-panel' },
+          h(
+            'div',
+            { className: 'ax-head' },
+            h('span', { className: 'ax-kicker' }, 'notdocs.dev pageviews this month, of 25,000'),
+            h(
+              'span',
+              { className: 'ax-said' },
+              past
+                ? fmt(past.values.pageviews) + ' by ' + past.label
+                : 'By ' + point.label + ', ' + fmt(point.low) + ' to ' + fmt(point.high) + '. ',
+              past ? null : h('span', null, odds((ahead.indexOf(point) + 1) / ahead.length) + '.'),
+            ),
+          ),
+          h(A.LineChart, {
+            label: 'notdocs.dev pageviews this month',
+            data: used,
+            series: [{ key: 'pageviews', label: 'Pageviews' }],
+            forecast: ahead,
+            unit: 'pageviews',
+            height: 200,
+            onActiveChange: function (index) {
+              setAt(index)
+            },
+          }),
+        )
+      }
+
+      function Baseline() {
+        var b = useState(8),
+          from = b[0],
+          setFrom = b[1]
+        var a = useState(null),
+          at = a[0],
+          setAt = a[1]
+        var end = at === null || at === from ? data.length - 1 : at
+        var start = data[from].values.capydb,
+          gain = data[end].values.capydb - start
+        var share = Math.abs((gain / start) * 100).toFixed(1) + '%'
+        var back = end < from
+        var word = gain >= 0 ? fmt(gain) + ' higher' : fmt(-gain) + ' lower'
+        return h(
+          'div',
+          { className: 'ax-panel' },
+          h(
+            'div',
+            { className: 'ax-head' },
+            h(
+              'span',
+              { className: 'ax-kicker' },
+              'Visitors to capydb.dev, click a day to measure from it',
+            ),
+            h(
+              'span',
+              { className: 'ax-said' },
+              back
+                ? data[end].label + ' was ' + word + ' than ' + data[from].label
+                : 'Since ' +
+                    data[from].label +
+                    ', ' +
+                    (gain >= 0 ? 'up ' : 'down ') +
+                    fmt(Math.abs(gain)),
+              h('span', null, (back ? '' : ' by ' + data[end].label) + ', or ' + share + '.'),
+            ),
+          ),
+          h(A.LineChart, {
+            label: 'Daily visitors to capydb.dev',
+            data: data,
+            series: [{ key: 'capydb', label: 'capydb.dev' }],
+            unit: 'visitors',
+            height: 200,
+            baseline: from,
+            onBaselineChange: function (index) {
+              setFrom(index)
+            },
+            onActiveChange: function (index) {
+              setAt(index)
+            },
+          }),
+        )
+      }
+
       function Demo() {
         var a = useState(null),
           active = a[0],
@@ -141,7 +282,17 @@
           }),
         )
       }
-      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(Demo),
+          h('div', { className: 'ax-label' }, 'Forecast'),
+          h(Forecast),
+          h('div', { className: 'ax-label' }, 'Baseline'),
+          h(Baseline),
+        ),
+      )
     </script>
   </body>
 </html>

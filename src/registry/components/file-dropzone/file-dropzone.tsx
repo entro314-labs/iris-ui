@@ -9,6 +9,7 @@ import {
   FilePlay,
   FileText,
   RotateCw,
+  Upload,
   X,
 } from 'lucide-react'
 import {
@@ -29,6 +30,7 @@ import type { DragEvent, KeyboardEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { FileType } from '@/registry/components/file-type/file-type'
 
 export type FileDropzoneStatus = 'uploading' | 'uploaded' | 'failed'
 /** One row in the file list. A row without a status is a plain selection. */
@@ -73,8 +75,17 @@ export interface FileDropzoneProps {
   listPlacement?: 'below' | 'inside'
   /** Replaces the small line under the description. */
   note?: string
-  /** Label while files hover over the target. */
-  dropLabel?: string
+  /**
+   * Label while files hover over the target. A function receives how many files are being dragged,
+   * for copy such as "Release to add 3 files".
+   */
+  dropLabel?: string | ((count: number) => string)
+  /**
+   * The drawing above the label. `sheets` fans three blank pages; `folder` is a folder whose flap
+   * tips open under a dragged file, holds the latest files as pages, and tracks the total upload
+   * progress on its front.
+   */
+  illustration?: 'sheets' | 'folder'
   /**
    * Once the list holds this many files, the prompt folds to a slim bar so the list has room. A
    * file dragged over brings the icon back.
@@ -625,6 +636,167 @@ const light =
 const sheet =
   "absolute inset-0 grid origin-bottom items-end justify-items-center rounded-chip border bg-surface pb-[5px] shadow-resting transform-[translate(var(--x),var(--y))_rotate(var(--r))] [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-standard)_var(--ease-standard),border-color_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none before:absolute before:top-2 before:left-[7px] before:h-0.5 before:w-4 before:rounded-mark before:bg-current before:opacity-30 before:content-[''] after:absolute after:top-[13px] after:left-[7px] after:h-0.5 after:w-[11px] after:rounded-mark after:bg-current after:opacity-30 after:content-['']"
 
+/** Folder colours from the surface tones: the inside (back), the outside (flap) and its mark. */
+const folderTones =
+  '[--folder-back:var(--line-strong)] [--folder-front:var(--hover-2)] [--folder-ink:var(--ink-2)]'
+/** Stable per-file scatter, so a page keeps its tilt and offset across renders. */
+function scatter(id: string) {
+  let hash = 7
+  for (let index = 0; index < id.length; index++) hash = (hash * 31 + id.charCodeAt(index)) | 0
+  return Math.abs(hash)
+}
+const FOLDER_PLACEHOLDERS = ['placeholder-back', 'placeholder-front']
+
+/**
+ * A folder for the drop target. The latest four files sit in it as pages, newest in front; a new
+ * file drops in from above. A dragged file tips the flap open and lifts the pages to meet it, and
+ * while files upload a bar on the flap fills with the share of bytes sent.
+ */
+function FolderArt({
+  open,
+  items,
+  reduce,
+}: {
+  open: boolean
+  items: FileDropzoneItem[]
+  reduce: boolean
+}) {
+  const latest = items.slice(-4)
+  const pages = latest.length
+    ? latest.map((item) => ({ id: item.id, item }))
+    : FOLDER_PLACEHOLDERS.map((id) => ({ id, item: undefined }))
+  const tracked = items.filter((item) => item.status === 'uploading' || item.status === 'uploaded')
+  const total = tracked.reduce((sum, item) => sum + item.size, 0)
+  const sent = tracked.reduce(
+    (sum, item) =>
+      sum + (item.size * (item.status === 'uploaded' ? 100 : clamp(item.progress ?? 0))) / 100,
+    0,
+  )
+  const percent = total ? (sent / total) * 100 : 0
+  const busy = items.some((item) => item.status === 'uploading')
+  return (
+    <span
+      className={cn('relative mt-2.5 mb-5 block h-42 w-56 self-center', folderTones)}
+      style={{ perspective: 720 }}
+      aria-hidden="true"
+    >
+      <span
+        className="absolute top-0 left-0 h-7.5 w-24 rounded-t-card bg-(--folder-back)"
+        style={{ clipPath: 'polygon(0 0, 78% 0, 100% 100%, 0 100%)' }}
+      />
+      <span className="absolute inset-x-0 top-5.5 bottom-0 rounded-card bg-(--folder-back)" />
+      <AnimatePresence initial={false}>
+        {pages.map(({ id, item }, index) => {
+          const seed = scatter(id)
+          const rotate = ((seed % 7) - 3) * 1.4
+          const x = ((seed % 5) - 2) * 3
+          const depth = pages.length - 1 - index
+          return (
+            <motion.span
+              key={id}
+              className="absolute top-9 left-1/2 -ml-21.5 flex h-28 w-43 flex-col overflow-hidden rounded-control bg-surface p-1.5 text-left shadow-card"
+              initial={
+                !item
+                  ? false
+                  : reduce
+                    ? { opacity: 0 }
+                    : { y: -150, rotate: rotate * 3, opacity: 0, scale: 0.92 }
+              }
+              animate={{
+                y: (open && !reduce ? -16 : 0) - depth * 6,
+                x,
+                rotate,
+                opacity: 1,
+                scale: 1,
+              }}
+              exit={
+                reduce
+                  ? { opacity: 0, transition: fade }
+                  : { opacity: 0, y: -20, transition: exitFast }
+              }
+              transition={
+                reduce
+                  ? fade
+                  : {
+                      ...motionTokens.spring.gentle,
+                      delay: item ? index * 0.08 : 0,
+                      opacity: { ...enter, delay: item ? index * 0.08 : 0 },
+                    }
+              }
+            >
+              {item ? (
+                <>
+                  <span className="grid h-15.5 flex-none place-items-center overflow-hidden rounded-chip bg-inset">
+                    {item.preview ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic, and previews are often object URLs
+                      <img
+                        className="block size-full object-cover"
+                        src={item.preview}
+                        alt=""
+                        decoding="async"
+                      />
+                    ) : (
+                      <FileType type={item.name} size="sm" />
+                    )}
+                  </span>
+                  <span className="mt-1.5 truncate px-0.5 text-caption leading-body font-medium text-ink">
+                    {item.name}
+                  </span>
+                  <span className="mt-1 h-0.75 w-1/2 flex-none rounded-full bg-line" />
+                </>
+              ) : (
+                <span className="flex-1 rounded-chip bg-line" />
+              )}
+            </motion.span>
+          )
+        })}
+      </AnimatePresence>
+      {/* The flap tips back on its bottom edge under a dragged file and shades as it turns away from the light. */}
+      <motion.span
+        className="absolute inset-x-0 bottom-0 h-28 overflow-hidden rounded-card bg-(--folder-front) shadow-card"
+        style={{ transformOrigin: '50% 100%' }}
+        initial={false}
+        animate={{ rotateX: open && !reduce ? -30 : 0 }}
+        transition={motionTokens.spring.gentle}
+      >
+        <span
+          className={cn(
+            'absolute inset-0 bg-scrim transition-opacity duration-standard ease-standard motion-reduce:transition-none',
+            open ? 'opacity-15' : 'opacity-0',
+          )}
+        />
+        <span
+          className={cn(
+            'absolute inset-x-0 top-8.5 flex justify-center text-(--folder-ink) transition-transform duration-spring ease-spring motion-reduce:transition-none',
+            open && 'translate-y-[-3px] motion-reduce:translate-none',
+          )}
+        >
+          <Upload size={18} strokeWidth={2} />
+        </span>
+        <AnimatePresence>
+          {busy && (
+            <motion.span
+              key="total"
+              className="absolute inset-x-6 bottom-5 h-1 overflow-hidden rounded-full bg-line"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { ...exitFast, delay: reduce ? 0 : 0.2 } }}
+              transition={reduce ? fade : enter}
+            >
+              <motion.span
+                className="block size-full rounded-[inherit] bg-accent"
+                initial={false}
+                animate={{ x: `${percent - 100}%` }}
+                transition={reduce ? instant : motionTokens.spring.smooth}
+              />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.span>
+    </span>
+  )
+}
+
 export function FileDropzone({
   accept,
   multiple = true,
@@ -639,9 +811,11 @@ export function FileDropzone({
   note,
   dropLabel,
   compactAt,
+  illustration = 'sheets',
 }: FileDropzoneProps) {
   const [items, setItems] = useState<FileDropzoneItem[]>(() => defaultItems ?? [])
   const [dragging, setDragging] = useState(false)
+  const [dragCount, setDragCount] = useState(1)
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
   // Index of the first row in the latest batch, so only that batch staggers in.
@@ -965,8 +1139,10 @@ export function FileDropzone({
   const carriesFiles = (event: DragEvent) =>
     Array.from(event.dataTransfer?.types ?? []).includes('Files')
   const dropCopy =
-    dropLabel ??
-    (onUpload ? 'Drop to upload' : multiple ? 'Drop to add files' : 'Drop to add the file')
+    typeof dropLabel === 'function'
+      ? dropLabel(dragCount)
+      : (dropLabel ??
+        (onUpload ? 'Drop to upload' : multiple ? 'Drop to add files' : 'Drop to add the file'))
   const noteCopy =
     note ??
     (accept ? `Accepted: ${accept}` : `Up to ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}`)
@@ -1045,7 +1221,10 @@ export function FileDropzone({
         onDragEnter={(event) => {
           if (!carriesFiles(event)) return
           event.preventDefault()
-          if (!dragDepth.current) track(event)
+          if (!dragDepth.current) {
+            track(event)
+            setDragCount(event.dataTransfer.items.length || 1)
+          }
           dragDepth.current += 1
           setDragging(true)
         }}
@@ -1122,51 +1301,55 @@ export function FileDropzone({
             {(!compact || dragging) && (
               <motion.span key="icon" className="flex flex-col overflow-hidden" {...slot}>
                 {/* The slot's top margin is room for the sheets to lift without clipping. */}
-                <span
-                  className="relative mt-2.5 mb-3.5 block h-11 w-9 self-center"
-                  aria-hidden="true"
-                >
+                {illustration === 'folder' ? (
+                  <FolderArt open={dragging} items={items} reduce={reduce} />
+                ) : (
                   <span
-                    className={cn(
-                      sheet,
-                      dragging ? 'border-line-strong text-ink-2' : 'border-line text-ink-3',
-                      dragging
-                        ? '[--r:-22deg] [--x:-20px] [--y:-2px]'
-                        : '[--r:-10deg] [--x:-9px] [--y:2px]',
-                      'pointer-fine:group-has-[[data-trigger]:hover]/zone:[--r:-15deg] pointer-fine:group-has-[[data-trigger]:hover]/zone:[--x:-13px]',
-                    )}
-                    data-sheet="back"
-                  />
-                  <span
-                    className={cn(
-                      sheet,
-                      dragging ? 'border-line-strong text-ink-2' : 'border-line text-ink-3',
-                      dragging
-                        ? '[--r:22deg] [--x:20px] [--y:-2px]'
-                        : '[--r:10deg] [--x:9px] [--y:2px]',
-                      'pointer-fine:group-has-[[data-trigger]:hover]/zone:[--r:15deg] pointer-fine:group-has-[[data-trigger]:hover]/zone:[--x:13px]',
-                    )}
-                    data-sheet="side"
-                  />
-                  <span
-                    className={cn(
-                      sheet,
-                      dragging ? 'border-line-strong text-ink-2' : 'border-line text-ink-3',
-                      dragging ? '[--y:-8px]' : '[--y:0px]',
-                      '[--r:0deg] [--x:0px] pointer-fine:group-has-[[data-trigger]:hover]/zone:[--y:-2px]',
-                    )}
-                    data-sheet="front"
+                    className="relative mt-2.5 mb-3.5 block h-11 w-9 self-center"
+                    aria-hidden="true"
                   >
-                    <ArrowUp
+                    <span
                       className={cn(
-                        'transition-transform duration-spring ease-spring motion-reduce:transition-none',
-                        dragging && 'translate-y-[-3px]',
+                        sheet,
+                        dragging ? 'border-line-strong text-ink-2' : 'border-line text-ink-3',
+                        dragging
+                          ? '[--r:-22deg] [--x:-20px] [--y:-2px]'
+                          : '[--r:-10deg] [--x:-9px] [--y:2px]',
+                        'pointer-fine:group-has-[[data-trigger]:hover]/zone:[--r:-15deg] pointer-fine:group-has-[[data-trigger]:hover]/zone:[--x:-13px]',
                       )}
-                      size={14}
-                      strokeWidth={2}
+                      data-sheet="back"
                     />
+                    <span
+                      className={cn(
+                        sheet,
+                        dragging ? 'border-line-strong text-ink-2' : 'border-line text-ink-3',
+                        dragging
+                          ? '[--r:22deg] [--x:20px] [--y:-2px]'
+                          : '[--r:10deg] [--x:9px] [--y:2px]',
+                        'pointer-fine:group-has-[[data-trigger]:hover]/zone:[--r:15deg] pointer-fine:group-has-[[data-trigger]:hover]/zone:[--x:13px]',
+                      )}
+                      data-sheet="side"
+                    />
+                    <span
+                      className={cn(
+                        sheet,
+                        dragging ? 'border-line-strong text-ink-2' : 'border-line text-ink-3',
+                        dragging ? '[--y:-8px]' : '[--y:0px]',
+                        '[--r:0deg] [--x:0px] pointer-fine:group-has-[[data-trigger]:hover]/zone:[--y:-2px]',
+                      )}
+                      data-sheet="front"
+                    >
+                      <ArrowUp
+                        className={cn(
+                          'transition-transform duration-spring ease-spring motion-reduce:transition-none',
+                          dragging && 'translate-y-[-3px]',
+                        )}
+                        size={14}
+                        strokeWidth={2}
+                      />
+                    </span>
                   </span>
-                </span>
+                )}
               </motion.span>
             )}
           </AnimatePresence>

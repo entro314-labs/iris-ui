@@ -1,8 +1,10 @@
 'use client'
 
 import { createShader, playSweep, accentChain, ACCENTS } from 'glimm'
+import { CircleAlert, Upload } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 
 /* The built-in "prism" palette is only cyan→indigo→magenta, so a sweep
@@ -22,6 +24,9 @@ const RAINBOW = accentChain([
  * A composer with real controls: attach, @ data sources,
  * / commands, a model picker, dictation, and send.
  * Type @ or / to open the menus; ↑↓ + Enter to pick.
+ * Files come in from the attach row, a drop or a paste.
+ * An onSend that returns a promise turns send into stop
+ * until it settles; a rejection puts the message back.
  * Variants: Rounded (card radius) · Pill (full radius).
  * ───────────────────────────────────────────────────────── */
 
@@ -83,6 +88,10 @@ const GLYPHS = {
   send: <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />,
 }
 
+/* one face of the send / stop button; both share the cell and crossfade */
+const face =
+  'col-start-1 row-start-1 flex transition-[opacity,filter] duration-fast ease-standard motion-reduce:blur-none'
+
 interface Source {
   key: string
   name: string
@@ -134,8 +143,16 @@ const MODELS = [
   { key: 'small', name: 'Small', tag: 'Fast' },
 ]
 
-const FILES = ['ferry-routes.png', 'strike-notice.pdf', 'sources-export.csv']
 const DICTATION = 'Draft a quick brief on the ferry strike'
+
+/* a press on stop this soon after sending is the second click of a
+ * double-click on send, not a request to stop */
+const STOP_GUARD_MS = 320
+
+interface Attachment {
+  id: string
+  file: File
+}
 
 /* self-running demo: walk the @ menu, then the / menu, and repeat.
  * Any pointer or key interaction hands control to the user. */
@@ -175,28 +192,46 @@ function parseToken(draft: string): { kind: 'at' | 'slash'; query: string; start
   }
 }
 
-export default function PromptBar({
-  variant = 'Rounded',
-  demo = true,
-  tall = false,
-  placeholder,
-  onSend,
-}: {
+export interface PromptBarProps {
+  /** Corner shape: `Rounded` (card radius) or `Pill` (fully rounded until it grows). */
   variant?: string
   /** The self-running walkthrough; turn off when embedding in a real surface */
   demo?: boolean
   /** Hero sizing: a multi-line input with controls on their own row */
   tall?: boolean
+  /** Input placeholder; "Listening…" while dictating and "Replying…" while busy. */
   placeholder?: string
-  onSend?: (text: string) => void
-}) {
+  /**
+   * Called with the trimmed prompt, the attached files and the chosen model name. Return a promise
+   * to show the stop button until it settles; a rejection puts the message and files back.
+   */
+  onSend?: (text: string, details: { files: File[]; model: string }) => void | Promise<unknown>
+  /** A reply is being written: send turns into stop. Overrides the state a returned promise sets. */
+  busy?: boolean
+  /** Called when the stop button or Escape stops a reply. */
+  onStop?: () => void
+}
+
+export function PromptBar({
+  variant = 'Rounded',
+  demo = true,
+  tall = false,
+  placeholder,
+  onSend,
+  busy: busyProp,
+  onStop,
+}: PromptBarProps) {
   const pill = variant === 'Pill'
   const [draft, setDraft] = useState('')
   const [dismissed, setDismissed] = useState(false)
   const [plusOpen, setPlusOpen] = useState(false)
   const [modelOpen, setModelOpen] = useState(false)
   const [model, setModel] = useState(MODELS[1])
-  const [attachments, setAttachments] = useState<string[]>([])
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [pending, setPending] = useState(false)
+  const busy = busyProp ?? pending
+  const [failed, setFailed] = useState(false)
+  const [dragging, setDragging] = useState(false)
   const [connected, setConnected] = useState(false)
   const [active, setActive] = useState(0)
   const [listening, setListening] = useState(false)
@@ -220,6 +255,13 @@ export default function PromptBar({
   const glimmRef = useRef<HTMLCanvasElement>(null)
   const shaderRef = useRef<ReturnType<typeof createShader> | null>(null)
   const sweepingRef = useRef(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const nextFileId = useRef(0)
+  const dragDepth = useRef(0)
+  const lastSent = useRef('')
+  // each send gets a number; a stopped or superseded send's late result is ignored
+  const sendRun = useRef(0)
+  const stopArmedAt = useRef(0)
 
   /* hand control to the user: stop the demo loop, and when they aim at
    * the input itself, clear the demo's leftover draft for a clean start */
@@ -412,10 +454,21 @@ export default function PromptBar({
     setModelOpen(false)
   }
 
+  useEffect(() => {
+    if (busy) stopArmedAt.current = performance.now() + STOP_GUARD_MS
+  }, [busy])
+
+  const addFiles = (list: FileList | File[]) => {
+    const next = Array.from(list, (file) => ({ id: `file-${++nextFileId.current}`, file }))
+    if (next.length === 0) return
+    setFailed(false)
+    setAttachments((current) => [...current, ...next])
+  }
+
   const pick = (row: { key: string; name: string }) => {
     const source = SOURCES.find((s) => s.key === row.key)
     if (source?.attach) {
-      setAttachments((current) => [...current, FILES[current.length % FILES.length]!])
+      fileRef.current?.click()
       if (token) setDraft(draft.slice(0, token.start))
     } else if (menu === 'at') {
       setDraft(`${token ? draft.slice(0, token.start) : draft}@${row.name} `)
@@ -427,13 +480,43 @@ export default function PromptBar({
     inputRef.current?.focus()
   }
 
-  const canSend = draft.trim().length > 0 || attachments.length > 0
+  const canSend = !busy && (draft.trim().length > 0 || attachments.length > 0)
   const send = () => {
     if (!canSend) return
-    onSend?.(draft.trim())
+    const sentDraft = draft
+    const sentFiles = attachments
+    lastSent.current = sentDraft
     setDraft('')
     setAttachments([])
+    setFailed(false)
     closeMenus()
+    const result = onSend?.(sentDraft.trim(), {
+      files: sentFiles.map((a) => a.file),
+      model: model!.name,
+    })
+    if (!(result instanceof Promise)) return
+    const run = ++sendRun.current
+    setPending(true)
+    void result.then(
+      () => {
+        if (sendRun.current === run) setPending(false)
+      },
+      () => {
+        if (sendRun.current !== run) return
+        // not sent: the message and its files come back, unless new ones were started
+        setPending(false)
+        setFailed(true)
+        setDraft((current) => current || sentDraft)
+        setAttachments((current) => (current.length > 0 ? current : sentFiles))
+      },
+    )
+  }
+
+  const stop = () => {
+    sendRun.current++
+    setPending(false)
+    onStop?.()
+    inputRef.current?.focus()
   }
 
   return (
@@ -569,6 +652,26 @@ export default function PromptBar({
 
         {/* ── composer ───────────────────────────────────── */}
         <div
+          onDragEnter={(event) => {
+            if (!event.dataTransfer.types.includes('Files')) return
+            dragDepth.current++
+            setDragging(true)
+          }}
+          onDragLeave={(event) => {
+            if (!event.dataTransfer.types.includes('Files')) return
+            dragDepth.current = Math.max(0, dragDepth.current - 1)
+            if (dragDepth.current === 0) setDragging(false)
+          }}
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes('Files')) event.preventDefault()
+          }}
+          onDrop={(event) => {
+            if (!event.dataTransfer.types.includes('Files')) return
+            event.preventDefault()
+            dragDepth.current = 0
+            setDragging(false)
+            addFiles(event.dataTransfer.files)
+          }}
           className={`relative isolate flex flex-col overflow-hidden border border-line bg-surface shadow-card transition-[border-color,border-radius] duration-fast focus-within:border-line-strong ${
             tall ? 'gap-2.5 p-3.5' : 'gap-1.5 p-1.5'
           } ${
@@ -590,6 +693,28 @@ export default function PromptBar({
             className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
             style={{ borderRadius: 'inherit' }}
           />
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            onChange={(event) => {
+              if (event.target.files) addFiles(event.target.files)
+              // cleared so picking the same file again still fires
+              event.target.value = ''
+            }}
+          />
+          {/* shown while files are dragged over the composer */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 border border-dashed border-accent bg-surface text-label text-accent-ink transition-opacity duration-fast ease-standard ${
+              dragging ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{ borderRadius: 'inherit' }}
+          >
+            <Upload size={15} strokeWidth={1.75} />
+            Drop to attach
+          </div>
           <span
             ref={measureRef}
             aria-hidden="true"
@@ -600,9 +725,9 @@ export default function PromptBar({
 
           {attachments.length > 0 && (
             <div className={`flex flex-wrap gap-1.5 pt-0.5 ${pill ? 'px-1' : 'px-0.5'}`}>
-              {attachments.map((file, i) => (
+              {attachments.map(({ id, file }) => (
                 <span
-                  key={`${file}-${i}`}
+                  key={id}
                   className={`flex h-6.5 animate-prompt-bar-chip-in items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-caption text-ink-2 shadow-hairline ${
                     pill ? 'rounded-full' : 'rounded-chip'
                   }`}
@@ -613,11 +738,14 @@ export default function PromptBar({
                       <path d="M14 2v6h6" />
                     </g>
                   </Icon>
-                  <span className="max-w-36 truncate">{file}</span>
+                  <span className="max-w-36 truncate">{file.name}</span>
                   <button
                     type="button"
-                    aria-label={`Remove ${file}`}
-                    onClick={() => setAttachments((current) => current.filter((_, j) => j !== i))}
+                    aria-label={`Remove ${file.name}`}
+                    onClick={() => {
+                      setAttachments((current) => current.filter((a) => a.id !== id))
+                      inputRef.current?.focus()
+                    }}
                     className="-my-1 flex size-6 items-center justify-center rounded-button text-ink-3 transition-colors duration-instant hover:bg-line/70 hover:text-ink"
                   >
                     <Icon size={10} strokeWidth={2.5}>
@@ -661,6 +789,15 @@ export default function PromptBar({
                 setDraft(event.target.value)
                 setDismissed(false)
                 setPlusOpen(false)
+                setFailed(false)
+              }}
+              onPaste={(event) => {
+                const data = event.clipboardData
+                if (data.files.length === 0) return
+                // rich text from a document carries an image of itself; keep the text
+                if (data.types.includes('text/html') && data.getData('text/plain').trim()) return
+                event.preventDefault()
+                addFiles(data.files)
               }}
               onKeyDown={(event) => {
                 if (menu && rows.length > 0) {
@@ -680,8 +817,16 @@ export default function PromptBar({
                   }
                 }
                 if (event.key === 'Escape') {
+                  // open menus close first; with none open, Escape stops a reply
+                  if (busy && !menu && !modelOpen) stop()
                   setDismissed(true)
                   closeMenus()
+                  return
+                }
+                // Arrow Up in an empty prompt brings the last message back to edit
+                if (event.key === 'ArrowUp' && draft === '' && lastSent.current) {
+                  event.preventDefault()
+                  setDraft(lastSent.current)
                   return
                 }
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -689,7 +834,13 @@ export default function PromptBar({
                   send()
                 }
               }}
-              placeholder={listening ? 'Listening…' : (placeholder ?? 'Write a message…')}
+              placeholder={
+                listening
+                  ? 'Listening…'
+                  : busy
+                    ? 'Replying… Escape to stop'
+                    : (placeholder ?? 'Write a message…')
+              }
               aria-label="Prompt"
               className={`${tall ? 'min-h-[68px] px-2 py-2 text-sm leading-5' : 'min-h-7 px-1 py-[5px] text-label leading-4.5'} w-full min-w-0 resize-none bg-transparent wrap-anywhere text-ink outline-none placeholder:text-ink-3 ${
                 wide ? 'col-span-full col-start-1 row-start-1' : 'col-start-2 row-start-1'
@@ -744,22 +895,46 @@ export default function PromptBar({
               )}
             </button>
 
-            {/* send — tactile circle */}
+            {/* send — tactile circle; while a reply is written it is the stop button */}
             <Button
               type="button"
               size="xs"
-              aria-label="Send"
-              disabled={!canSend}
-              onClick={send}
+              aria-label={busy ? 'Stop' : 'Send'}
+              disabled={!busy && !canSend}
+              onClick={() => {
+                if (!busy) send()
+                else if (performance.now() >= stopArmedAt.current) stop()
+              }}
               className={`shrink-0 ${wide ? 'col-start-5 row-start-2' : 'col-start-5 row-start-1'}`}
             >
-              <Icon size={16} strokeWidth={2.4}>
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </Icon>
+              {/* the two faces crossfade, so send turning into stop reads as one control */}
+              <span className="grid size-4 place-items-center">
+                <span className={cn(face, busy && 'opacity-0 blur-[2px]')}>
+                  <Icon size={16} strokeWidth={2.4}>
+                    <path d="M12 19V5M5 12l7-7 7 7" />
+                  </Icon>
+                </span>
+                <span className={cn(face, !busy && 'opacity-0 blur-[2px]')}>
+                  <span className="size-2.5 rounded-mark bg-current" />
+                </span>
+              </span>
             </Button>
           </div>
         </div>
       </div>
+      <p
+        role="status"
+        className={failed ? 'mt-2 flex items-center gap-1.5 px-1 text-xs text-ink-2' : 'sr-only'}
+      >
+        {failed && (
+          <>
+            <CircleAlert size={14} strokeWidth={2} className="shrink-0 text-red" aria-hidden />
+            Not sent. Your message is back.
+          </>
+        )}
+      </p>
     </div>
   )
 }
+
+export default PromptBar

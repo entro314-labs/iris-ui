@@ -1,0 +1,115 @@
+<!-- @dsCard group="Inputs" height=470 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AvatarPicker — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        justify-content: center;
+      }
+      .ax-card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-sizing: border-box;
+        width: 360px;
+        max-width: 100%;
+        padding: var(--space-4);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      // Flat avatar art as inline SVG images: neutral blue-grey shapes, no faces.
+      function art(shapes) {
+        var svg =
+          "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' fill='#e3e7ee'/>" +
+          shapes +
+          '</svg>'
+        return 'data:image/svg+xml,' + encodeURIComponent(svg)
+      }
+      var options = [
+        {
+          value: 'hills',
+          label: 'Hills',
+          src: art(
+            "<circle cx='66' cy='30' r='10' fill='#c4ccd9'/><path d='M0 70 Q24 44 48 66 T96 58 V96 H0Z' fill='#cbd2de'/><path d='M0 82 Q30 62 60 80 T96 76 V96 H0Z' fill='#b3bdcd'/>",
+          ),
+        },
+        {
+          value: 'waves',
+          label: 'Waves',
+          src: art(
+            "<g fill='none' stroke='#b3bdcd' stroke-width='6' stroke-linecap='round'><path d='M10 34 Q22 24 34 34 T58 34 T82 34'/><path d='M10 52 Q22 42 34 52 T58 52 T82 52'/><path d='M10 70 Q22 60 34 70 T58 70 T82 70'/></g>",
+          ),
+        },
+        {
+          value: 'tiles',
+          label: 'Tiles',
+          src: art(
+            "<rect x='18' y='18' width='26' height='26' rx='4' fill='#c4ccd9'/><rect x='52' y='18' width='26' height='26' rx='13' fill='#d5e0f0'/><rect x='18' y='52' width='26' height='26' rx='13' fill='#d5e0f0'/><rect x='52' y='52' width='26' height='26' rx='4' fill='#b3bdcd'/>",
+          ),
+        },
+        {
+          value: 'rings',
+          label: 'Rings',
+          src: art(
+            "<g fill='none' stroke-width='6'><circle cx='48' cy='48' r='30' stroke='#cbd2de'/><circle cx='48' cy='48' r='18' stroke='#b3bdcd'/></g><circle cx='48' cy='48' r='6' fill='#d5e0f0'/>",
+          ),
+        },
+        {
+          value: 'peaks',
+          label: 'Peaks',
+          src: art(
+            "<path d='M8 80 L34 36 L52 62 L64 46 L88 80Z' fill='#c4ccd9'/><path d='M34 36 L42 50 L34 46 L27 48Z' fill='#f3f5f8'/>",
+          ),
+        },
+        { value: 'initials', label: 'Initials' },
+      ]
+      function Demo() {
+        var name = useState('Dafni Rokka'),
+          avatar = useState('waves')
+        return h(
+          'div',
+          { className: 'ax-card' },
+          h('div', { className: 'ax-label' }, 'Drag the coin, tap it, or use the options below'),
+          h(A.AvatarPicker, {
+            options: options,
+            displayName: name[0],
+            value: avatar[0],
+            onValueChange: avatar[1],
+            name: 'avatar',
+            label: 'Profile picture',
+          }),
+          h(A.Input, {
+            label: 'Display name',
+            value: name[0],
+            maxLength: 32,
+            autoComplete: 'name',
+            onChange: function (event) {
+              name[1](event.target.value)
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

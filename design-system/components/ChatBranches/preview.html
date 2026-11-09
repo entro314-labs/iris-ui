@@ -1,0 +1,51 @@
+<!-- @dsCard group="AI interface" height=540 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ChatBranches — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 10px;
+        flex: 1 1 360px;
+        max-width: 576px;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      function Demo() {
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h(
+            'span',
+            { className: 'ax-label' },
+            'Edit a message to branch · step versions or pick a point on the rail',
+          ),
+          h(A.ChatBranches),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
