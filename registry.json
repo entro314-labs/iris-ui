@@ -1647,7 +1647,7 @@
       "name": "text-swap",
       "type": "registry:ui",
       "title": "Text swap",
-      "description": "A few short phrases that take turns in one place, dropping in through a short blur, holding while pointed at, with a crossfade under reduced motion.",
+      "description": "A few short phrases that take turns in one place, dropping in through a short blur (or sliding, flipping or scaling in, whole or letter by letter), holding while pointed at, with a crossfade under reduced motion.",
       "categories": ["text"],
       "registryDependencies": ["foundation"],
       "meta": {
