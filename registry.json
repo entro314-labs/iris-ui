@@ -280,6 +280,22 @@
       "dir": "src/registry/components/pill-nav"
     },
     {
+      "name": "branched-menu",
+      "type": "registry:ui",
+      "title": "Branched menu",
+      "description": "Section navigation whose groups unfold with drawn branch lines, with the branch to the current page drawn in accent.",
+      "categories": ["navigation"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "BranchedMenu",
+        "tags": ["navigation", "tree", "sidebar"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/branched-menu"
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",

@@ -8,6 +8,7 @@ export { ExpandingButtonGroup } from "./registry/components/expanding-button-gro
 export { DropdownMenu } from "./registry/components/dropdown-menu/dropdown-menu";
 export { NavigationLink, NavigationMenu } from "./registry/components/navigation-menu/navigation-menu";
 export { PillNav } from "./registry/components/pill-nav/pill-nav";
+export { BranchedMenu } from "./registry/components/branched-menu/branched-menu";
 export { Menubar } from "./registry/components/menubar/menubar";
 export { contextMenuExampleItems } from "./registry/components/context-menu/context-menu";
 export { ContextMenu } from "./registry/components/context-menu/context-menu";
