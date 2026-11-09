@@ -1,8 +1,9 @@
 'use client'
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { forwardRef } from 'react'
+import { forwardRef, useRef } from 'react'
 
+import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 
 export const Popover = PopoverPrimitive.Root
@@ -26,16 +27,29 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverPrimitive.Tri
 
 PopoverTrigger.displayName = 'PopoverTrigger'
 
-export interface PopoverContentProps extends PopoverPrimitive.Popup.Props, Pick<
-  PopoverPrimitive.Positioner.Props,
-  'align' | 'alignOffset' | 'side' | 'sideOffset' | 'collisionPadding'
-> {}
+export interface PopoverContentProps
+  extends
+    PopoverPrimitive.Popup.Props,
+    Pick<
+      PopoverPrimitive.Positioner.Props,
+      'align' | 'alignOffset' | 'side' | 'sideOffset' | 'collisionPadding'
+    > {}
 
 export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
   function PopoverContent(
-    { className, align = 'start', alignOffset, side, sideOffset = 6, collisionPadding = 10, ...props },
+    {
+      className,
+      align = 'start',
+      alignOffset,
+      side,
+      sideOffset = 6,
+      collisionPadding = 10,
+      ...props
+    },
     ref,
   ) {
+    const popup = useRef<HTMLDivElement | null>(null)
+    const pointerFocus = usePointerFocus(undefined, popup)
     return (
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
@@ -47,8 +61,14 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           collisionPadding={collisionPadding}
         >
           <PopoverPrimitive.Popup
+            initialFocus={pointerFocus.content.initialFocus}
+            finalFocus={pointerFocus.content.finalFocus}
             {...props}
-            ref={ref}
+            ref={(node) => {
+              popup.current = node
+              if (typeof ref === 'function') ref(node)
+              else if (ref) ref.current = node
+            }}
             // The panel starts a few pixels toward its trigger and settles on a spring; it leaves faster than it arrives. Transitions
             // instead of keyframes, so a close that interrupts the open, or a reopen during the close, reverses from where the panel is.
             // Base UI keeps the panel mounted until the exit transition ends.
