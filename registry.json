@@ -897,6 +897,22 @@
       "dir": "src/registry/components/timezone-planner"
     },
     {
+      "name": "pull-cord",
+      "type": "registry:ui",
+      "title": "Pull cord",
+      "description": "A lamp on a card with a cord you pull to switch a setting, keyboard-operable as a switch.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "PullCord",
+        "tags": ["switch", "toggle", "physics"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/pull-cord"
+    },
+    {
       "name": "wheel-picker",
       "type": "registry:ui",
       "title": "Wheel picker",
