@@ -22,6 +22,11 @@ export interface SlideToConfirmProps {
    * track, shows `errorLabel` and returns the handle for another try.
    */
   onConfirm: () => void | PromiseLike<unknown>
+  /**
+   * Shown in place of the instruction while the promise from `onConfirm` runs, for example
+   * "Restoring backup". Leave it out to keep only the spinner.
+   */
+  pendingLabel?: string
   /** Shown after the promise from `onConfirm` rejects; say what to do next. */
   errorLabel?: string
   /** Called with the rejection reason when the promise from `onConfirm` fails. */
@@ -31,6 +36,11 @@ export interface SlideToConfirmProps {
    * keep its own state.
    */
   confirmed?: boolean
+  /**
+   * Returns the handle to the start this many ms after the done state, for a step people repeat.
+   * Leave it out to stay done. Ignored while `confirmed` is controlled.
+   */
+  resetAfter?: number
   /** `accent` fills the handle with the accent; `danger` is for an irreversible action. */
   tone?: 'neutral' | 'accent' | 'danger'
   disabled?: boolean
@@ -45,6 +55,14 @@ const MIN_PENDING = 300
 const ERROR_HOLD = 1600
 /** A damped side-to-side shake in px, the "no" of a failed step. */
 const SHAKE = [0, -5, 5, -3, 3, -1, 0]
+/**
+ * A press that moves less than this (px) is a tap; a tap nudges the handle this far to show the
+ * way.
+ */
+const TAP_SLOP = 4
+const NUDGE = 28
+const nudgeOut = [...motionTokens.ease.enter] as [number, number, number, number]
+const nudgeBack = [...motionTokens.ease.inOut] as [number, number, number, number]
 const { spring, duration } = motionTokens
 
 const handleTones = {
@@ -76,9 +94,11 @@ export function SlideToConfirm({
   label,
   confirmedLabel = 'Done',
   onConfirm,
+  pendingLabel,
   errorLabel = 'Failed, slide to retry',
   onError,
   confirmed: confirmedProp,
+  resetAfter,
   tone = 'neutral',
   disabled = false,
   className,
@@ -100,7 +120,7 @@ export function SlideToConfirm({
   const overpull = useMotionValue(0)
   const scaleX = useTransform(overpull, (value) => 1 - Math.min(0.08, Math.max(0, -value) / 110))
   const scaleY = useTransform(scaleX, (value) => 1 / value)
-  const start = useRef({ pointer: 0, x: 0 })
+  const start = useRef({ pointer: 0, x: 0, moved: false })
   const samples = useRef<Array<[number, number]>>([])
   // The instruction fades as the handle passes over it; the fill follows the handle.
   const textOpacity = useTransform(x, (value) => (room ? 1 - Math.min(1, value / (room * 0.6)) : 1))
@@ -133,6 +153,13 @@ export function SlideToConfirm({
     if (done) x.jump(room)
     else if (!busy.current) void animate(x, 0, reduced ? { duration: 0 } : spring.smooth)
   }, [done, room, reduced, x])
+
+  // An uncontrolled track rewinds on its own when asked to; the effect above brings the handle home.
+  useEffect(() => {
+    if (!done || resetAfter === undefined || confirmedProp !== undefined) return
+    const timer = window.setTimeout(() => setInner(false), resetAfter)
+    return () => window.clearTimeout(timer)
+  }, [done, resetAfter, confirmedProp])
 
   const succeed = () => {
     busy.current = false
@@ -189,8 +216,18 @@ export function SlideToConfirm({
       (err: unknown) => later(() => fail(err)),
     )
   }
-  const release = (velocity: number) => {
+  const release = (velocity: number, tapped: boolean) => {
     if (overpull.get() !== 0) void animate(overpull, 0, spring.snappy)
+    // A tap shows which way to go: a short nudge toward the end that eases back.
+    if (tapped) {
+      if (!reduced)
+        void animate(x, [x.get(), NUDGE, 0], {
+          duration: duration.considered,
+          times: [0, 0.35, 1],
+          ease: [nudgeOut, nudgeBack],
+        })
+      return
+    }
     if (x.get() >= room - 2) complete()
     // Only a backward throw carries into the return, so the spring never overshoots past the end.
     else
@@ -207,13 +244,15 @@ export function SlideToConfirm({
     setPhase('idle')
     event.currentTarget.setPointerCapture(event.pointerId)
     x.stop()
-    start.current = { pointer: event.clientX, x: x.get() }
+    start.current = { pointer: event.clientX, x: x.get(), moved: false }
     samples.current = [[event.timeStamp, x.get()]]
     setDragging(true)
   }
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragging) return
-    const raw = start.current.x + event.clientX - start.current.pointer
+    const delta = event.clientX - start.current.pointer
+    if (Math.abs(delta) > TAP_SLOP) start.current.moved = true
+    const raw = start.current.x + delta
     const next = Math.min(room, Math.max(0, raw))
     x.set(next)
     if (!reduced) overpull.set(Math.min(0, raw))
@@ -224,7 +263,8 @@ export function SlideToConfirm({
     if (!dragging) return
     setDragging(false)
     samples.current.push([event.timeStamp, x.get()])
-    release(event.type === 'pointercancel' ? 0 : velocityOf(samples.current))
+    const cancelled = event.type === 'pointercancel'
+    release(cancelled ? 0 : velocityOf(samples.current), !cancelled && !start.current.moved)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (disabled || done || busy.current) return
@@ -244,6 +284,14 @@ export function SlideToConfirm({
   }
 
   const failed = phase === 'error'
+  // The word that replaces the instruction once the handle has crossed it.
+  const status = done
+    ? { key: 'done', text: confirmedLabel, tone: 'text-ink' }
+    : failed
+      ? { key: 'error', text: errorLabel, tone: 'text-red' }
+      : pending && pendingLabel
+        ? { key: 'pending', text: pendingLabel, tone: 'text-ink-2' }
+        : null
   return (
     <motion.div
       ref={track}
@@ -262,17 +310,17 @@ export function SlideToConfirm({
       />
       <motion.span
         className="pointer-events-none absolute inset-0 grid place-items-center pl-[44px] text-sm font-medium"
-        style={{ opacity: done || failed ? 1 : textOpacity }}
+        style={{ opacity: status ? 1 : textOpacity }}
       >
-        {done || failed ? (
+        {status ? (
           <motion.span
-            key={done ? 'done' : 'error'}
-            className={done ? 'text-ink' : 'text-red'}
+            key={status.key}
+            className={status.tone}
             initial={reduced ? false : { opacity: 0, y: '0.3em' }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: duration.standard }}
           >
-            {done ? confirmedLabel : errorLabel}
+            {status.key === 'pending' ? <TextShimmer>{status.text}</TextShimmer> : status.text}
           </motion.span>
         ) : (
           <TextShimmer active={!disabled && !dragging && !pending}>{label}</TextShimmer>
@@ -313,7 +361,7 @@ export function SlideToConfirm({
         )}
       </motion.div>
       <span className="sr-only" aria-live="polite">
-        {pending ? 'Working' : failed ? errorLabel : done ? confirmedLabel : ''}
+        {pending ? (pendingLabel ?? 'Working') : failed ? errorLabel : done ? confirmedLabel : ''}
       </span>
     </motion.div>
   )
