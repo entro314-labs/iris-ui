@@ -2187,6 +2187,22 @@
       "dir": "src/registry/components/tech-text"
     },
     {
+      "name": "text-loop",
+      "type": "registry:ui",
+      "title": "Text loop",
+      "description": "A phrase that loops along a curved band, a wave, an arch or a figure eight, gliding to a stop on hover and draggable.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TextLoop",
+        "tags": ["text", "marquee", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/text-loop"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
