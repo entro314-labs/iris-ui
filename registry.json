@@ -881,6 +881,22 @@
       "dir": "src/registry/components/slot-picker"
     },
     {
+      "name": "timezone-planner",
+      "type": "registry:ui",
+      "title": "Timezone planner",
+      "description": "Find a meeting time across time zones on a 24-hour dial, with each person working hours as a ring and the meeting as a wedge.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "TimezonePlanner",
+        "tags": ["timezone", "meeting", "schedule"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/timezone-planner"
+    },
+    {
       "name": "wheel-picker",
       "type": "registry:ui",
       "title": "Wheel picker",

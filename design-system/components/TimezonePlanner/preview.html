@@ -1,0 +1,72 @@
+<!-- @dsCard group="Inputs" height=560 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>TimezonePlanner — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        max-width: 672px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      var people = [
+        { id: 'katerina', name: 'Katerina Vlachou', city: 'Athens', timeZone: 'Europe/Athens' },
+        { id: 'clara', name: 'Clara Weiss', city: 'Berlin', timeZone: 'Europe/Berlin' },
+        {
+          id: 'henrik',
+          name: 'Henrik Aas',
+          city: 'Copenhagen',
+          timeZone: 'Europe/Copenhagen',
+          workStart: 8,
+          workEnd: 16,
+        },
+        {
+          id: 'ana',
+          name: 'Ana Ferreira',
+          city: 'Lisbon',
+          timeZone: 'Europe/Lisbon',
+          workStart: 10,
+          workEnd: 18,
+        },
+      ]
+      function Demo() {
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'Four people, two of them outside working hours'),
+          h(A.TimezonePlanner, {
+            label: 'Relocation kickoff',
+            people: people,
+            date: new Date('2026-11-12T12:00:00Z'),
+            defaultStart: 9 * 60,
+            defaultDuration: 60,
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

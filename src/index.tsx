@@ -55,6 +55,7 @@ export { DateInput, DateField } from "./registry/components/date-field/date-fiel
 export { DatePicker } from "./registry/components/date-picker/date-picker";
 export { TimePicker } from "./registry/components/time-picker/time-picker";
 export { SlotPicker } from "./registry/components/slot-picker/slot-picker";
+export { TimezonePlanner } from "./registry/components/timezone-planner/timezone-planner";
 export { useWheelPickerGroup } from "./registry/components/wheel-picker/context";
 export { WheelPickerGroupProvider } from "./registry/components/wheel-picker/context";
 export { WheelPickerWrapper, WheelPicker } from "./registry/components/wheel-picker/wheel-picker";
