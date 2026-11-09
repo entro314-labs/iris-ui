@@ -2,17 +2,6 @@
  * its @keyframes and the matching --animate-* entries (used as animate-<name>). Prefer motion/react for anything
  * driven by state; keep CSS keyframes for loops and pure decoration. Every animation needs a reduced-motion path. */
 
-/* ── button-group ── */
-/* No-op: Radix unmounts the menu when this ends, so it times the exit while the transition does the visual work. */
-@keyframes button-group-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
-@theme {
-  --animate-button-group-menu-exit: button-group-menu-exit 130ms linear both;
-}
-
 /* ── context-menu ── */
 /* Rows drop in 2px one after another; --i on each row staggers them, capped after the fifth. Inline, so --i resolves on the row. */
 @keyframes context-menu-item-in {
@@ -202,17 +191,6 @@
 @theme inline {
   --animate-skeleton-pulse: skeleton-pulse 1.8s var(--ease-in-out) calc(var(--index, 0) * 90ms) 11
     both;
-}
-
-/* ── split-button ── */
-/* No-op: Radix unmounts the menu when this ends, so it times the exit while the transition does the visual work. */
-@keyframes split-button-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
-@theme {
-  --animate-split-button-menu-exit: split-button-menu-exit 130ms linear both;
 }
 
 /* ── avatar ── */

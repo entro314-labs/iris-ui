@@ -1,6 +1,6 @@
 'use client'
 
-import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
+import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { ChevronDown } from 'lucide-react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import type { TargetAndTransition } from 'motion/react'
@@ -38,9 +38,9 @@ const groupClass = {
 /* Both halves share the fill and press colours; an open menu keeps its half pressed. */
 const halfClass = {
   primary:
-    'cursor-pointer bg-accent text-on-accent [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-accent-ink enabled:active:bg-[color-mix(in_oklab,var(--accent-ink)_85%,var(--ink))] disabled:cursor-not-allowed disabled:opacity-52 data-[state=open]:bg-[color-mix(in_oklab,var(--accent-ink)_85%,var(--ink))] motion-reduce:transition-none',
+    'cursor-pointer bg-accent text-on-accent [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-accent-ink enabled:active:bg-[color-mix(in_oklab,var(--accent-ink)_85%,var(--ink))] disabled:cursor-not-allowed disabled:opacity-52 data-popup-open:bg-[color-mix(in_oklab,var(--accent-ink)_85%,var(--ink))] motion-reduce:transition-none',
   secondary:
-    'cursor-pointer bg-surface text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-hover enabled:active:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)] disabled:cursor-not-allowed disabled:opacity-52 data-[state=open]:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)] motion-reduce:transition-none',
+    'cursor-pointer bg-surface text-ink [-webkit-tap-highlight-color:transparent] transition-[background-color,color,opacity] duration-fast ease-standard enabled:hover:bg-hover enabled:active:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)] disabled:cursor-not-allowed disabled:opacity-52 data-popup-open:bg-[color-mix(in_oklab,var(--hover),var(--line)_55%)] motion-reduce:transition-none',
 }
 const primaryClass = {
   primary:
@@ -56,13 +56,12 @@ const triggerClass = {
 }
 /* The menu grows from the trigger edge: offset toward the trigger, scale from the Radix origin, fade quickly; it leaves faster
    than it arrives. Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is instead
-   of snapping to rest first. Radix unmounts when the exit animation ends, so a no-op keyframe (split-button-menu-exit) times the
-   exit while the transition does the visual work. */
+   of snapping to rest first. Base UI keeps the menu mounted until the exit transition ends. */
 const menuClass =
-  'group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(12rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-split-button-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
+  'group/menu z-60 max-w-(--available-width) min-w-[min(12rem,var(--available-width))] origin-(--transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating outline-none [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-starting-style:opacity-0 data-starting-style:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-closed:pointer-events-none data-ending-style:opacity-0 data-ending-style:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:[transition:opacity_var(--duration-instant)_linear]'
 /* Highlight follows the pointer and arrow keys instantly, like a native menu. */
 const itemClass =
-  'flex min-h-control-sm cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
+  'flex min-h-control-sm cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-starting-style/menu:opacity-0 group-data-starting-style/menu:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
 
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
 const fadeIn: TargetAndTransition = { ...rest, opacity: 0 }
@@ -247,7 +246,7 @@ export function SplitButton({
   const glyph = iconKey(icon)
   const width = useMorphWidth(contentRef, `${glyph}|${label}`, reduced)
   return (
-    <DropdownPrimitive.Root>
+    <MenuPrimitive.Root>
       <div className={groupClass[variant]}>
         <button
           className={cn(halfClass[variant], primaryClass[variant])}
@@ -290,7 +289,7 @@ export function SplitButton({
             {label}
           </span>
         </button>
-        <DropdownPrimitive.Trigger
+        <MenuPrimitive.Trigger
           ref={trigger}
           className={cn(halfClass[variant], triggerClass[variant])}
           type="button"
@@ -298,45 +297,45 @@ export function SplitButton({
           disabled={disabled}
         >
           <ChevronDown
-            className="[transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-[state=open]/trig:transform-[rotate(180deg)] motion-reduce:transition-none"
+            className="[transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-popup-open/trig:transform-[rotate(180deg)] motion-reduce:transition-none"
             size={16}
             strokeWidth={1.75}
             aria-hidden="true"
           />
-        </DropdownPrimitive.Trigger>
+        </MenuPrimitive.Trigger>
       </div>
-      <DropdownPrimitive.Portal>
-        <DropdownPrimitive.Content
-          className={menuClass}
+      <MenuPrimitive.Portal>
+        <MenuPrimitive.Positioner
+          className="isolate z-60 outline-none"
           sideOffset={4}
           align="end"
           collisionPadding={12}
-          loop
-          onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
-          {actions.map((action, index) => (
-            <DropdownPrimitive.Item
-              key={action.label}
-              className={cn(
-                itemClass,
-                action.destructive &&
-                  'text-red data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]',
-              )}
-              style={{ '--i': index } as CSSProperties}
-              disabled={action.disabled}
-              onSelect={action.onSelect}
-            >
-              {action.icon ? (
-                <span className="inline-flex" aria-hidden="true">
-                  {action.icon}
-                </span>
-              ) : null}
-              {action.label}
-            </DropdownPrimitive.Item>
-          ))}
-        </DropdownPrimitive.Content>
-      </DropdownPrimitive.Portal>
-    </DropdownPrimitive.Root>
+          <MenuPrimitive.Popup className={menuClass} finalFocus={pointerFocus.content.finalFocus}>
+            {actions.map((action, index) => (
+              <MenuPrimitive.Item
+                key={action.label}
+                className={cn(
+                  itemClass,
+                  action.destructive &&
+                    'text-red data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]',
+                )}
+                style={{ '--i': index } as CSSProperties}
+                disabled={action.disabled}
+                onClick={action.onSelect}
+              >
+                {action.icon ? (
+                  <span className="inline-flex" aria-hidden="true">
+                    {action.icon}
+                  </span>
+                ) : null}
+                {action.label}
+              </MenuPrimitive.Item>
+            ))}
+          </MenuPrimitive.Popup>
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
+    </MenuPrimitive.Root>
   )
 }
 
