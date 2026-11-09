@@ -1,6 +1,6 @@
 'use client'
 
-import * as AccordionPrimitive from '@radix-ui/react-accordion'
+import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion'
 import { ChevronDown } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
@@ -71,7 +71,6 @@ export function Accordion({
   }
   const reduced = useReducedMotion()
   const sized = sizes[size]
-  const rootClass = 'w-full border-t border-line'
   const list = items.map((item, index) => {
     const open = values.includes(String(index))
     return (
@@ -84,7 +83,7 @@ export function Accordion({
         <AccordionPrimitive.Header className="m-0">
           <AccordionPrimitive.Trigger
             className={cn(
-              'group/trigger flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-0 text-left font-medium text-ink [-webkit-tap-highlight-color:transparent] hover:text-ink-2 disabled:cursor-not-allowed disabled:text-ink-3 disabled:hover:text-ink-3',
+              'group/trigger flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-0 text-left font-medium text-ink [-webkit-tap-highlight-color:transparent] hover:text-ink-2 data-disabled:cursor-not-allowed data-disabled:text-ink-3 data-disabled:hover:text-ink-3',
               fade,
               sized.trigger,
             )}
@@ -92,7 +91,7 @@ export function Accordion({
             <span>{item.title}</span>
             <motion.span
               className={cn(
-                'inline-flex flex-none text-ink-3 group-hover/trigger:text-ink group-data-[state=open]/trigger:text-ink',
+                'inline-flex flex-none text-ink-3 group-hover/trigger:text-ink group-data-panel-open/trigger:text-ink',
                 fade,
               )}
               initial={false}
@@ -103,43 +102,39 @@ export function Accordion({
             </motion.span>
           </AccordionPrimitive.Trigger>
         </AccordionPrimitive.Header>
-        {/* Radix keeps semantics and ids; motion owns the height so a toggle mid-flight retargets instead of restarting. */}
-        <AccordionPrimitive.Content forceMount asChild>
-          <motion.div
-            className={cn('overflow-hidden text-ink-2', sized.panel)}
-            initial={false}
-            animate={open ? 'open' : 'closed'}
-            variants={reduced ? panelStill : panelMotion}
-          >
+        {/* Base UI keeps semantics and ids; motion owns the height so a toggle mid-flight retargets instead of restarting.
+            The panel stays mounted and never takes Base UI's hidden attribute: the closed variant collapses it and hides it
+            from assistive tech itself. */}
+        <AccordionPrimitive.Panel
+          keepMounted
+          hidden={false}
+          render={
             <motion.div
-              className={cn('wrap-anywhere', sized.inner)}
-              variants={reduced ? contentStill : contentMotion}
-            >
-              {item.content}
-            </motion.div>
+              initial={false}
+              animate={open ? 'open' : 'closed'}
+              variants={reduced ? panelStill : panelMotion}
+            />
+          }
+          className={cn('overflow-hidden text-ink-2', sized.panel)}
+        >
+          <motion.div
+            className={cn('wrap-anywhere', sized.inner)}
+            variants={reduced ? contentStill : contentMotion}
+          >
+            {item.content}
           </motion.div>
-        </AccordionPrimitive.Content>
+        </AccordionPrimitive.Panel>
       </AccordionPrimitive.Item>
     )
   })
 
-  // Radix types single and multiple roots apart; both are driven from the same list of open indices.
-  return multiple ? (
+  // Base UI holds the open items as a list in both modes; a single-mode item can always be closed again.
+  return (
     <AccordionPrimitive.Root
-      className={rootClass}
-      type="multiple"
+      className="w-full border-t border-line"
+      multiple={multiple}
       value={values}
       onValueChange={change}
-    >
-      {list}
-    </AccordionPrimitive.Root>
-  ) : (
-    <AccordionPrimitive.Root
-      className={rootClass}
-      type="single"
-      collapsible
-      value={values[0] ?? ''}
-      onValueChange={(next) => change(next ? [next] : [])}
     >
       {list}
     </AccordionPrimitive.Root>
