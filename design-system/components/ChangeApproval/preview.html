@@ -1,4 +1,4 @@
-<!-- @dsCard group="AI interface" height=600 -->
+<!-- @dsCard group="AI interface" height=1220 -->
 <!doctype html>
 <html>
   <head>
@@ -47,6 +47,12 @@
             { className: 'ax-col' },
             h('span', { className: 'ax-label' }, 'Waiting for an answer'),
             h(A.ChangeApproval, { key: 'ask' }),
+            h(
+              'span',
+              { className: 'ax-label', style: { marginTop: 16 } },
+              'review: each change accepted or rejected, then applied',
+            ),
+            h(A.ChangeApproval, { key: 'review', review: true }),
           ),
           h(
             'div',
@@ -76,6 +82,22 @@
                 { key: 'attendees', from: 'katerina, stelios', to: 'katerina, stelios, nefeli' },
               ],
               status: 'stale',
+            }),
+            h(
+              'span',
+              { className: 'ax-label', style: { marginTop: 16 } },
+              'writing: the agent is still writing',
+            ),
+            h(A.ChangeApproval, {
+              title: 'Update Search',
+              actor: 'claude-code@agent',
+              path: 'specs/search.md',
+              before:
+                '## Scope\n- Title and path match, ranked by recency\n- Filters for type and status',
+              after:
+                '## Scope\n- Title and path match, ranked by recency\n- Body text match with highlighted snippets\n- Filters for type and status',
+              properties: [],
+              writing: true,
             }),
           ),
         )

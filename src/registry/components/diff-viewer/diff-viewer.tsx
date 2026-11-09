@@ -1,12 +1,17 @@
 'use client'
 
-import { Check, FileText } from 'lucide-react'
+import { Check, FileText, Undo2, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Fragment, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { Transition } from 'motion/react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { RollingNumber } from '@/lib/rolling-number'
+import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
+import { StatusPill } from '@/registry/components/status-pill/status-pill'
 
 import { diffPieceClass } from '../code-block/code-block'
 import type { CodePiece } from '../code-block/code-block'
@@ -41,6 +46,9 @@ export interface DiffHunk {
   removed: string[]
   added: string[]
 }
+
+/** Where a change stands in review mode: not decided yet, taken, or turned down. */
+export type DiffVerdict = 'pending' | 'accepted' | 'rejected'
 
 /** Lines added and removed by a diff. */
 export interface DiffStat {
@@ -323,6 +331,7 @@ function Row({
   pieces,
   onComment,
   side,
+  fade,
 }: {
   line: DiffLine
   kept: boolean
@@ -332,6 +341,8 @@ function Row({
   onComment?: (line: DiffLine) => void
   /** In split view, which column the row sits in, so the number follows that side. */
   side?: 'old' | 'new'
+  /** Fades the tint, for a reviewed change settling into plain lines. */
+  fade?: boolean
 }) {
   const add = line.type === 'add'
   const del = line.type === 'del'
@@ -342,6 +353,7 @@ function Row({
         'group/row relative grid grid-cols-[3rem_minmax(0,1fr)]',
         toggle ? 'pr-11' : 'pr-4',
         tinted && (add ? 'bg-green-tint' : 'bg-red-tint'),
+        fade && 'transition-colors duration-standard ease-standard motion-reduce:transition-none',
       )}
     >
       {tinted ? (
@@ -408,6 +420,15 @@ export interface DiffViewerLabels {
   hide: (count: number) => string
   change: (index: number, total: number) => string
   empty: string
+  /** Review mode: the bar over each change. */
+  heading: (index: number, total: number) => string
+  accept: string
+  reject: string
+  undo: string
+  accepted: string
+  rejected: string
+  /** Review mode: how the keyboard reviews, read out when the lines take focus. */
+  keys: string
 }
 
 const DEFAULT_LABELS: DiffViewerLabels = {
@@ -416,6 +437,13 @@ const DEFAULT_LABELS: DiffViewerLabels = {
   hide: (count) => `Hide ${count} unchanged ${count === 1 ? 'line' : 'lines'}`,
   change: (index, total) => `Change ${index} of ${total}.`,
   empty: 'No changes',
+  heading: (index, total) => `Change ${index} of ${total}`,
+  accept: 'Accept',
+  reject: 'Reject',
+  undo: 'Undo',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  keys: 'J and K move between changes, A accepts, R rejects, U undoes.',
 }
 
 /* The notdocs "Search" spec, before and after an agent's edit. */
@@ -479,6 +507,21 @@ export interface DiffViewerProps {
   onLineComment?: (line: DiffLine) => void
   /** Notes shown under the lines they belong to: `line` is the old or new line number. */
   comments?: DiffComment[]
+  /**
+   * Each change gets Accept and Reject, and the keyboard reviews them: J and K (or the arrows)
+   * move, A accepts, R rejects, U undoes. A decided change settles into the lines it leaves. Not
+   * with `selectable` or `onLineComment`.
+   */
+  review?: boolean
+  /**
+   * Review mode: the verdict on each change by index, to control it. Uncontrolled, all start
+   * pending.
+   */
+  verdicts?: DiffVerdict[]
+  /** Review mode: called with the verdict on every change after each decision. */
+  onVerdictsChange?: (verdicts: DiffVerdict[]) => void
+  /** Shows the header. Turn it off for a diff set inside something that already names the file. */
+  header?: boolean
   labels?: Partial<DiffViewerLabels>
   className?: string
 }
@@ -488,7 +531,8 @@ export interface DiffViewerProps {
  * with a solid bar for additions and a hatched bar for removals, and unchanged runs folded into a
  * hairline that opens on a press. With `selectable`, each changed run is a toggle button: a
  * left-out change dims, loses its tick, and its added lines are struck through. `applyHunks`
- * rebuilds the text from the kept changes.
+ * rebuilds the text from the kept changes. With `review`, each change is accepted or rejected
+ * instead, by pointer or keyboard, and settles into the lines it leaves.
  */
 export function DiffViewer({
   before = BEFORE,
@@ -503,6 +547,10 @@ export function DiffViewer({
   view = 'unified',
   onLineComment,
   comments,
+  review = false,
+  verdicts,
+  onVerdictsChange,
+  header = true,
   labels,
   className,
 }: DiffViewerProps) {
@@ -532,7 +580,77 @@ export function DiffViewer({
       else next.add(from)
       return next
     })
-  const commentable = selectable ? undefined : onLineComment
+  const reviewing = review && !selectable
+  const [ownVerdicts, setOwnVerdicts] = useState<DiffVerdict[]>([])
+  const verdictOf = (index: number): DiffVerdict => (verdicts ?? ownVerdicts)[index] ?? 'pending'
+  const [activeAt, setActive] = useState(0)
+  const active = Math.min(activeAt, Math.max(0, hunks.length - 1))
+  const linesRef = useRef<HTMLDivElement>(null)
+  const keysId = useId()
+  const pointerFocus = usePointerFocus()
+  // Set by a keyboard move, so only that scrolls the active change into view.
+  const revealActive = useRef(false)
+  useEffect(() => {
+    if (!revealActive.current) return
+    revealActive.current = false
+    linesRef.current
+      ?.querySelector(`[data-change="${active}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [active, reduced])
+
+  /** Records a verdict, then moves on to the next change still pending, wrapping round. */
+  const decide = (index: number, verdict: DiffVerdict) => {
+    const next = hunks.map((hunk) => (hunk.index === index ? verdict : verdictOf(hunk.index)))
+    if (!verdicts) setOwnVerdicts(next)
+    onVerdictsChange?.(next)
+    const onward = [...hunks.slice(index + 1), ...hunks.slice(0, index)]
+    const up =
+      verdict === 'pending' ? undefined : onward.find((hunk) => next[hunk.index] === 'pending')
+    setActive(up?.index ?? index)
+  }
+  /** A press on a change's button hands focus back to the lines, so the keys keep working. */
+  const decideByPress = (index: number, verdict: DiffVerdict) => {
+    decide(index, verdict)
+    pointerFocus.focus(linesRef.current, { preventScroll: true })
+  }
+  const onReviewKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey)
+      return
+    if (hunks.length === 0) return
+    const move = (step: number) => {
+      revealActive.current = true
+      setActive(Math.max(0, Math.min(hunks.length - 1, active + step)))
+    }
+    const pending = verdictOf(active) === 'pending'
+    const actions: Record<string, () => void> = {
+      j: () => move(1),
+      arrowdown: () => move(1),
+      k: () => move(-1),
+      arrowup: () => move(-1),
+      a: () => pending && decide(active, 'accepted'),
+      r: () => pending && decide(active, 'rejected'),
+      u: () => !pending && decide(active, 'pending'),
+    }
+    const action = actions[event.key.toLowerCase()]
+    if (!action) return
+    event.preventDefault()
+    action()
+  }
+  /* The count follows the review: a rejected change no longer adds or removes anything. */
+  const shownStat = reviewing
+    ? hunks.reduce(
+        (sum, hunk) =>
+          verdictOf(hunk.index) === 'rejected'
+            ? sum
+            : {
+                added: sum.added + hunk.added.length,
+                removed: sum.removed + hunk.removed.length,
+              },
+        { added: 0, removed: 0 },
+      )
+    : { added, removed }
+
+  const commentable = selectable || reviewing ? undefined : onLineComment
   const notes = useMemo(() => {
     const map = new Map<string, DiffComment[]>()
     for (const comment of comments ?? []) {
@@ -561,16 +679,22 @@ export function DiffViewer({
     offset: number,
     keptRows: boolean,
     asToggle: boolean,
+    /** Each line's index in the whole diff, when `slice` is not a plain run of it. */
+    at?: readonly number[],
   ) => {
+    const indexOf = (k: number) => at?.[k] ?? offset + k
+    // A reviewed change's lines arrive as unchanged ones and drop their word highlights.
+    const linePieces = (k: number) => (slice[k]!.type === 'ctx' ? undefined : words.get(indexOf(k)))
     if (view === 'unified')
       return slice.map((line, k) => (
-        <Fragment key={offset + k}>
+        <Fragment key={indexOf(k)}>
           <Row
             line={line}
             kept={keptRows}
             toggle={asToggle}
-            pieces={words.get(offset + k)}
+            pieces={linePieces(k)}
             onComment={commentable}
+            fade={reviewing}
           />
           {line.type === 'add' ? null : notesOn('old', line.old).map(note)}
           {line.type === 'del' ? null : notesOn('new', line.cur).map(note)}
@@ -593,17 +717,18 @@ export function DiffViewer({
       for (let n = 0; n < Math.max(dels.length, adds.length); n += 1)
         pairs.push({ left: dels[n], right: adds[n] })
     }
-    const cell = (at: number | undefined, side: 'old' | 'new') =>
-      at === undefined ? (
+    const cell = (pos: number | undefined, side: 'old' | 'new') =>
+      pos === undefined ? (
         <span className="block bg-inset" aria-hidden="true" />
       ) : (
         <Row
-          line={slice[at]!}
+          line={slice[pos]!}
           kept={keptRows}
           toggle={asToggle && side === 'new'}
-          pieces={words.get(offset + at)}
+          pieces={linePieces(pos)}
           onComment={commentable}
           side={side}
+          fade={reviewing}
         />
       )
     return pairs.map((pair) => {
@@ -612,7 +737,9 @@ export function DiffViewer({
       const leftNotes = left ? notesOn('old', left.old) : []
       const rightNotes = right ? notesOn('new', right.cur) : []
       return (
-        <Fragment key={`${offset}-${pair.left ?? 'x'}-${pair.right ?? 'x'}`}>
+        <Fragment
+          key={`${pair.left === undefined ? 'x' : indexOf(pair.left)}-${pair.right === undefined ? 'x' : indexOf(pair.right)}`}
+        >
           <span className="grid grid-cols-2 divide-x divide-line-soft">
             {cell(pair.left, 'old')}
             {cell(pair.right, 'new')}
@@ -640,42 +767,73 @@ export function DiffViewer({
       )}
       aria-label={title ? `Changes to ${title}` : 'Changes'}
     >
-      <header className="flex min-h-11 items-center gap-3 border-b border-line-soft py-2 pr-4 pl-4">
-        <FileText
-          size={16}
-          strokeWidth={1.75}
-          className="flex-none text-ink-3"
-          aria-hidden="true"
-        />
-        <span className="min-w-0 flex-1 truncate text-sm leading-body font-medium text-ink-2">
-          {title}
-        </span>
-        {selectable && hunks.length > 0 ? (
-          <span className="hidden flex-none text-xs text-ink-3 sm:inline">{t.hint}</span>
-        ) : null}
-        <span
-          className={cn(mono, 'inline-flex flex-none items-center gap-2 text-xs tabular-nums')}
-          aria-label={`${added} added, ${removed} removed`}
-        >
-          <span className="text-green" aria-hidden="true">
-            +{added}
+      {header ? (
+        <header className="flex min-h-11 items-center gap-3 border-b border-line-soft py-2 pr-4 pl-4">
+          <FileText
+            size={16}
+            strokeWidth={1.75}
+            className="flex-none text-ink-3"
+            aria-hidden="true"
+          />
+          <span className="min-w-0 flex-1 truncate text-sm leading-body font-medium text-ink-2">
+            {title}
           </span>
-          <span className="text-red" aria-hidden="true">
-            −{removed}
+          {selectable && hunks.length > 0 ? (
+            <span className="hidden flex-none text-xs text-ink-3 sm:inline">{t.hint}</span>
+          ) : null}
+          <span
+            className={cn(mono, 'inline-flex flex-none items-center gap-2 text-xs tabular-nums')}
+            aria-label={`${shownStat.added} added, ${shownStat.removed} removed`}
+          >
+            {reviewing ? (
+              <>
+                <span className="text-green" aria-hidden="true">
+                  <RollingNumber value={shownStat.added} text={`+${shownStat.added}`} />
+                </span>
+                <span className="text-red" aria-hidden="true">
+                  <RollingNumber value={shownStat.removed} text={`−${shownStat.removed}`} />
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-green" aria-hidden="true">
+                  +{added}
+                </span>
+                <span className="text-red" aria-hidden="true">
+                  −{removed}
+                </span>
+              </>
+            )}
           </span>
-        </span>
-      </header>
-      {/* Long diffs scroll inside the frame; keyboard users focus the area to scroll it. */}
+        </header>
+      ) : null}
+      {/* Long diffs scroll inside the frame; keyboard users focus the area to scroll it. In review mode the
+          lines take the keys, and the active change draws the focus ring in place of the frame. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the key handler and role="group" are set together, in review mode only */}
       <div
+        ref={linesRef}
         className={cn(
           mono,
           'py-1.5 text-label leading-relaxed text-ink',
           maxHeight != null && 'overflow-auto',
+          reviewing && 'group/lines focus-visible:[--focus-outline:transparent]',
         )}
         style={maxHeight != null ? { maxHeight } : undefined}
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a capped diff scrolls, so keyboard users focus it to scroll
-        tabIndex={maxHeight != null ? 0 : undefined}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a capped diff scrolls, and a reviewed one takes the review keys
+        tabIndex={maxHeight != null || reviewing ? 0 : undefined}
+        role={reviewing ? 'group' : undefined}
+        aria-label={
+          reviewing ? (title ? `Review changes to ${title}` : 'Review changes') : undefined
+        }
+        aria-describedby={reviewing ? keysId : undefined}
+        aria-keyshortcuts={reviewing ? 'J K A R U' : undefined}
+        onKeyDown={reviewing ? onReviewKey : undefined}
       >
+        {reviewing ? (
+          <span id={keysId} className="sr-only">
+            {t.keys}
+          </span>
+        ) : null}
         {lines.length === 0 ? (
           <p className="m-0 px-4 py-1 font-body text-sm text-ink-3">{t.empty}</p>
         ) : null}
@@ -724,6 +882,133 @@ export function DiffViewer({
             )
           }
           const { hunk } = segment
+          if (reviewing) {
+            const verdict = verdictOf(hunk.index)
+            const here = hunk.index === active
+            // A decided change keeps only the lines it leaves, as unchanged ones: the added lines once
+            // accepted, the removed ones once rejected. The others fold away.
+            const leaves: DiffLine[] = []
+            const at: number[] = []
+            lines.slice(hunk.start, hunk.end).forEach((line, k) => {
+              if (verdict === 'pending') leaves.push(line)
+              else if (line.type === (verdict === 'accepted' ? 'del' : 'add')) return
+              else {
+                const number = verdict === 'accepted' ? line.cur : line.old
+                leaves.push({ type: 'ctx', text: line.text, old: number, cur: number })
+              }
+              at.push(hunk.start + k)
+            })
+            const hint = (key: string) => (
+              <kbd
+                aria-hidden="true"
+                className={cn(
+                  'hidden h-4 min-w-4 place-items-center rounded-chip bg-inset px-1 font-code text-micro leading-none text-ink-3 shadow-hairline',
+                  here && 'group-focus-visible/lines:inline-grid',
+                )}
+              >
+                {key}
+              </kbd>
+            )
+            const swap: Transition = reduced
+              ? { duration: 0 }
+              : {
+                  duration: motionTokens.duration.fast,
+                  ease: [...motionTokens.ease.standard] as const,
+                }
+            return (
+              <div
+                key={`hunk-${hunk.start}`}
+                data-change={hunk.index}
+                onPointerDown={() => setActive(hunk.index)}
+                className={cn(
+                  'relative',
+                  here &&
+                    'group-focus-visible/lines:outline-2 group-focus-visible/lines:-outline-offset-2 group-focus-visible/lines:outline-accent',
+                )}
+              >
+                <div className="flex min-h-9 items-center gap-2 border-y border-line-soft bg-inset py-1 pr-2 pl-4 font-body text-xs text-ink-3">
+                  <span className="min-w-0 flex-1 truncate">
+                    {t.heading(hunk.index + 1, hunks.length)}
+                  </span>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={verdict === 'pending' ? 'ask' : verdict}
+                      className="flex flex-none items-center gap-1"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={swap}
+                    >
+                      {verdict === 'pending' ? (
+                        <>
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            onClick={() => decideByPress(hunk.index, 'rejected')}
+                          >
+                            <X size={14} strokeWidth={2} aria-hidden="true" />
+                            {t.reject}
+                            {hint('R')}
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant="secondary"
+                            onClick={() => decideByPress(hunk.index, 'accepted')}
+                          >
+                            <Check size={14} strokeWidth={2} aria-hidden="true" />
+                            {t.accept}
+                            {hint('A')}
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            onClick={() => decideByPress(hunk.index, 'pending')}
+                          >
+                            <Undo2 size={14} strokeWidth={2} aria-hidden="true" />
+                            {t.undo}
+                            {hint('U')}
+                          </Button>
+                          <StatusPill
+                            tone={verdict === 'accepted' ? 'green' : 'neutral'}
+                            icon={
+                              verdict === 'accepted' ? (
+                                <Check strokeWidth={2.5} />
+                              ) : (
+                                <X strokeWidth={2.5} />
+                              )
+                            }
+                          >
+                            {verdict === 'accepted' ? t.accepted : t.rejected}
+                          </StatusPill>
+                        </>
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
+                <AnimatePresence initial={false}>
+                  {renderLines(leaves, hunk.start, true, false, at).map((row) => (
+                    <motion.div
+                      key={row.key}
+                      className="overflow-hidden"
+                      initial={reduced ? false : { height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={
+                        reduced
+                          ? { opacity: 0, transition: { duration: 0 } }
+                          : { height: 0, opacity: 0 }
+                      }
+                      transition={reveal}
+                    >
+                      {row}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )
+          }
           const on = isKept(hunk.index)
           const rows = renderLines(lines.slice(hunk.start, hunk.end), hunk.start, on, selectable)
           if (!selectable) {

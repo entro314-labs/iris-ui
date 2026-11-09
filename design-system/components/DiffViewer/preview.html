@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=880 -->
+<!-- @dsCard group="Data display" height=1400 -->
 <!doctype html>
 <html>
   <head>
@@ -74,6 +74,12 @@
         var s = useState([0, 2]),
           kept = s[0],
           setKept = s[1]
+        var v = useState([]),
+          verdicts = v[0],
+          setVerdicts = v[1]
+        var decided = verdicts.filter(function (x) {
+          return x && x !== 'pending'
+        }).length
         var c = useState([
             {
               id: 'c1',
@@ -107,6 +113,20 @@
               onSelectionChange: setKept,
             }),
             h('span', { className: 'ax-note' }, kept.length + ' of 3 changes kept'),
+          ),
+          h(
+            'div',
+            { className: 'ax-col ax-wide' },
+            h('span', { className: 'ax-label' }, 'review, decided by pointer or J, K, A, R and U'),
+            h(A.DiffViewer, {
+              title: 'Roadmap.md',
+              before: before,
+              after: after,
+              review: true,
+              verdicts: verdicts,
+              onVerdictsChange: setVerdicts,
+            }),
+            h('span', { className: 'ax-note' }, decided + ' of 3 changes reviewed'),
           ),
           h(
             'div',

@@ -15,6 +15,8 @@ import {
   diffHunks,
   lineDiff,
 } from '@/registry/components/diff-viewer/diff-viewer'
+import type { DiffVerdict } from '@/registry/components/diff-viewer/diff-viewer'
+import { Spinner } from '@/registry/components/spinner/spinner'
 import { StatusPill } from '@/registry/components/status-pill/status-pill'
 import type { StatusPillTone } from '@/registry/components/status-pill/status-pill'
 
@@ -31,13 +33,22 @@ export interface PropertyChange {
  */
 export type ChangeApprovalStatus = 'approved' | 'denied' | 'edited' | 'error' | 'stale'
 
-/** Text on the card. `apply` and `kept` receive counts. */
+/** Text on the card. `apply`, `kept`, `left` and `decided` receive counts. */
 export interface ChangeApprovalLabels {
   approve: string
   deny: string
   apply: (count: number) => string
   kept: (kept: number, total: number) => string
   waiting: string
+  /** Review mode: the footer while changes wait for a verdict, and once every one has one. */
+  left: (left: number, total: number) => string
+  decided: (accepted: number, rejected: number) => string
+  acceptAll: string
+  rejectAll: string
+  /** Review mode: the primary action when every change was rejected. */
+  discard: string
+  /** While the agent is still writing. */
+  writing: string
   removed: string
   body: string
   approved: string
@@ -53,6 +64,12 @@ const DEFAULT_LABELS: ChangeApprovalLabels = {
   apply: (count) => `Apply ${count} ${count === 1 ? 'change' : 'changes'}`,
   kept: (kept, total) => `${kept} of ${total} ${total === 1 ? 'change' : 'changes'} kept`,
   waiting: 'Nothing is written until you approve.',
+  left: (left, total) => `${left} of ${total} left to review`,
+  decided: (accepted, rejected) => `${accepted} accepted · ${rejected} rejected`,
+  acceptAll: 'Accept all',
+  rejectAll: 'Reject all',
+  discard: 'Discard all',
+  writing: 'Writing changes',
   removed: 'removed',
   body: 'Body',
   approved: 'Approved',
@@ -121,6 +138,15 @@ export interface ChangeApprovalProps {
   /** The outcome. Without it, the card shows the outcome of the last press itself. */
   status?: ChangeApprovalStatus
   /**
+   * Each body change is accepted or rejected on its own, by pointer or keyboard, instead of
+   * toggled. The footer counts down what is left and offers Reject all and Accept all; once every
+   * change has a verdict, it offers Apply N changes (also on Enter), or Discard all when none was
+   * accepted.
+   */
+  review?: boolean
+  /** The agent is still writing: the diff follows `after` as it grows, and the answers wait. */
+  writing?: boolean
+  /**
    * Called with the indices of the kept changes and the body rebuilt from them (the proposed body
    * when all are kept).
    */
@@ -134,7 +160,8 @@ export interface ChangeApprovalProps {
  * Approves an agent's write before it happens. The card shows the change itself: the properties
  * that move, and the body as a diff whose changes can each be kept or left out. Approve sends the
  * kept changes; with some left out it reads "Apply N changes". Once answered, the footer shows the
- * outcome as a status pill.
+ * outcome as a status pill. With `review`, each change is accepted or rejected instead, and the
+ * footer counts down to a single Apply.
  */
 export function ChangeApproval({
   title = 'Update Add login',
@@ -144,6 +171,8 @@ export function ChangeApproval({
   after = AFTER,
   properties = PROPERTIES,
   status,
+  review = false,
+  writing = false,
   onApprove,
   onDeny,
   labels,
@@ -156,10 +185,19 @@ export function ChangeApproval({
   const hunks = useMemo(() => diffHunks(lines), [lines])
   const hasBody = lines.length > 0
   const [chosen, setChosen] = useState<number[] | null>(null)
-  const kept = chosen ?? hunks.map((hunk) => hunk.index)
+  // Review mode needs a change to review; with properties alone the card asks as it does by default.
+  const reviewing = review && hunks.length > 0
+  const [verdicts, setVerdicts] = useState<DiffVerdict[]>([])
+  const verdictOf = (index: number): DiffVerdict => verdicts[index] ?? 'pending'
+  const left = hunks.filter((hunk) => verdictOf(hunk.index) === 'pending').length
+  const resolved = reviewing && !writing && left === 0
+  const kept = reviewing
+    ? hunks.filter((hunk) => verdictOf(hunk.index) === 'accepted').map((hunk) => hunk.index)
+    : (chosen ?? hunks.map((hunk) => hunk.index))
   const partial = kept.length < hunks.length
   const [answer, setAnswer] = useState<ChangeApprovalStatus | null>(null)
   const outcome = status ?? answer
+  const asking = outcome === null && !writing
 
   const approve = () => {
     setAnswer(partial ? 'edited' : 'approved')
@@ -169,13 +207,40 @@ export function ChangeApproval({
     setAnswer('denied')
     onDeny?.()
   }
+  /** Review mode's last step: apply the accepted changes, or deny when none was. */
+  const commit = () => (kept.length > 0 ? approve() : deny())
+  const decideAll = (verdict: DiffVerdict) =>
+    setVerdicts(
+      hunks.map((hunk) => (verdictOf(hunk.index) === 'pending' ? verdict : verdictOf(hunk.index))),
+    )
+  const note = writing
+    ? t.writing
+    : reviewing
+      ? left > 0
+        ? t.left(left, hunks.length)
+        : t.decided(kept.length, hunks.length - kept.length)
+      : hunks.length > 1
+        ? t.kept(kept.length, hunks.length)
+        : t.waiting
   const swap = reduced
     ? { duration: 0 }
     : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] as const }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Enter bubbles up from the focusable review group in the diff
     <section
       aria-labelledby={titleId}
+      // Review mode: Enter applies once every change has a verdict, unless a control takes the key itself.
+      onKeyDown={
+        resolved && outcome === null
+          ? (event) => {
+              if (event.key !== 'Enter' || !(event.target instanceof Element)) return
+              if (event.target.closest('button, a, input, textarea, select')) return
+              event.preventDefault()
+              commit()
+            }
+          : undefined
+      }
       className={cn(
         'w-full max-w-full min-w-0 overflow-hidden rounded-card bg-surface shadow-card',
         className,
@@ -233,9 +298,12 @@ export function ChangeApproval({
           <DiffViewer
             lines={lines}
             title={t.body}
-            selectable={outcome === null && hunks.length > 1}
+            selectable={!reviewing && asking && hunks.length > 1}
             kept={kept}
             onSelectionChange={setChosen}
+            review={reviewing && asking}
+            verdicts={verdicts}
+            onVerdictsChange={setVerdicts}
             maxHeight={320}
           />
         ) : null}
@@ -269,21 +337,99 @@ export function ChangeApproval({
                   : { opacity: 0, y: -4, transition: swap }
               }
             >
-              <span className="text-label text-ink-3 tabular-nums">
-                {hunks.length > 1 ? t.kept(kept.length, hunks.length) : t.waiting}
+              <span className="flex min-w-0 items-center gap-2.5 text-label text-ink-3 tabular-nums">
+                {reviewing && hunks.length <= 12 ? (
+                  // One dash per change, coloured by its verdict; the text beside it says the same.
+                  <span className="flex flex-none items-center gap-0.5" aria-hidden="true">
+                    {hunks.map((hunk) => {
+                      const verdict = verdictOf(hunk.index)
+                      return (
+                        <span
+                          key={hunk.index}
+                          className={cn(
+                            'h-[3px] w-3 rounded-mark transition-colors duration-fast ease-standard motion-reduce:transition-none',
+                            verdict === 'accepted'
+                              ? 'bg-green'
+                              : verdict === 'rejected'
+                                ? 'bg-ink-3'
+                                : 'bg-line-strong',
+                          )}
+                        />
+                      )
+                    })}
+                  </span>
+                ) : null}
+                {writing ? <Spinner size="xs" tone="muted" label={false} /> : null}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={note}
+                    className="truncate"
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4 }
+                    }
+                    transition={swap}
+                  >
+                    {note}
+                  </motion.span>
+                </AnimatePresence>
               </span>
-              <span className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" onClick={deny}>
-                  {t.deny}
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={hunks.length > 0 && kept.length === 0}
-                  onClick={approve}
-                >
-                  {partial ? t.apply(kept.length) : t.approve}
-                </Button>
-              </span>
+              {reviewing ? (
+                <span className="flex items-center gap-2">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {resolved ? null : (
+                      <motion.span
+                        key="reject-all"
+                        className="flex"
+                        exit={
+                          reduced
+                            ? { opacity: 0, transition: { duration: 0 } }
+                            : { opacity: 0, scale: 0.96, transition: swap }
+                        }
+                      >
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={writing}
+                          onClick={() => decideAll('rejected')}
+                        >
+                          {t.rejectAll}
+                        </Button>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  {/* One button that morphs: Accept all, then Apply N changes or Discard all. */}
+                  <Button
+                    size="sm"
+                    disabled={writing}
+                    onClick={resolved ? commit : () => decideAll('accepted')}
+                  >
+                    {resolved ? (kept.length > 0 ? t.apply(kept.length) : t.discard) : t.acceptAll}
+                    {resolved ? (
+                      <kbd
+                        aria-hidden="true"
+                        className="grid h-4 min-w-4 place-items-center rounded-chip bg-[color-mix(in_srgb,var(--on-accent)_20%,transparent)] px-1 font-code text-micro leading-none"
+                      >
+                        ↵
+                      </kbd>
+                    ) : null}
+                  </Button>
+                </span>
+              ) : (
+                <span className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" disabled={writing} onClick={deny}>
+                    {t.deny}
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={writing || (hunks.length > 0 && kept.length === 0)}
+                    onClick={approve}
+                  >
+                    {partial ? t.apply(kept.length) : t.approve}
+                  </Button>
+                </span>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
