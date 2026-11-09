@@ -24,15 +24,20 @@ h(SourceCitations, {
 
 ## Props
 
-| Prop           | Type               | Default     | Description                                                                                   |
-| -------------- | ------------------ | ----------- | --------------------------------------------------------------------------------------------- |
-| `text`         | `string`           | –           | The answer with `[1]`-style citations (1-based into `sources`); blank lines split paragraphs. |
-| `sources`      | `CitationSource[]` | –           | `{ outlet, title, url?, date?, excerpt? }`.                                                   |
-| `sourcesLabel` | `string`           | `"Sources"` | Heading over the list.                                                                        |
+| Prop                 | Type               | Default     | Description                                                                                                                                       |
+| -------------------- | ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`               | `string`           | –           | The answer with `[1]`-style citations (1-based into `sources`); blank lines split paragraphs.                                                     |
+| `sources`            | `CitationSource[]` | –           | `{ outlet, title, url?, date?, excerpt? }`.                                                                                                       |
+| `sourcesLabel`       | `string`           | `"Sources"` | Heading over the list.                                                                                                                            |
+| `highlightClaims`    | `boolean`          | `false`     | Tints the words a citation backs while its number is hovered or focused, and every claim a source backs while that source is hovered in the list. |
+| `collapsibleSources` | `boolean`          | `false`     | Folds the list behind a toggle with the outlets' initials and the count; choosing a citation opens it before jumping.                             |
 
 ## Notes
 
 - Streaming: pass the text as it grows. A citation renders once its closing bracket arrives, so a half-streamed `[1` never flashes as a chip. A number with no matching source stays as plain text.
 - Each citation is a button named "Source 2: outlet, title". Hover or focus opens a `HoverCard` with the outlet, date, title and excerpt; choosing it scrolls to the source and rings it briefly. Each source has back links, one per use (lettered a, b when there are several), that return to that spot in the text.
+- A claim is the text from the last sentence end (or the previous citation) up to its number; numbers in a row such as `[2][3]` share one claim. The claim's last word stays on the same line as its numbers, so a number never starts a line alone.
+- `highlightClaims` paints the claim in `accent-tint`; it is colour only and changes with `duration-fast`. The tint is a reading aid, not the only way to find a claim: the number's hover card still names its source.
+- `collapsibleSources` turns the heading into a pill toggle (`aria-expanded`, `aria-controls` on the list). The list opens with the smooth spring on its height, or a short fade with reduced motion.
 - Scrolling is smooth unless reduced motion is on; the ring is a short colour fade, not movement.
 - Name real publications only when they really are the source; demos use fictional outlets.
