@@ -2331,6 +2331,22 @@
       "dir": "src/registry/components/drift-wall"
     },
     {
+      "name": "scroll-stack",
+      "type": "registry:ui",
+      "title": "Scroll stack",
+      "description": "Cards that pin one after another as you scroll, stacking with their tops in view while the ones beneath shrink and dim.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "ScrollStack",
+        "tags": ["cards", "scroll", "sticky"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/scroll-stack"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
