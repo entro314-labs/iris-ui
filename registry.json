@@ -3039,6 +3039,22 @@
       "dir": "src/registry/components/message-queue"
     },
     {
+      "name": "memory-panel",
+      "type": "registry:ui",
+      "title": "Memory panel",
+      "description": "A chat beside what the assistant remembers, where replies show what they keep, newer facts replace older ones in place, and every fact can be edited or forgotten.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "MemoryPanel",
+        "tags": ["memory", "chat", "assistant"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/memory-panel"
+    },
+    {
       "name": "rich-text-editor",
       "type": "registry:ui",
       "title": "Rich text editor",
