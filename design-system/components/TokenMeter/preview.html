@@ -1,4 +1,4 @@
-<!-- @dsCard group="AI interface" height=660 -->
+<!-- @dsCard group="AI interface" height=860 -->
 <!doctype html>
 <html>
   <head>
@@ -14,15 +14,43 @@
         gap: 32px;
         max-width: 560px;
       }
+      .ax-group {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 4px 4px 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-window);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-model {
+        font: 500 var(--text-xs)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
     </style>
   </head>
   <body>
     <div id="root" class="ax-stage"></div>
     <script>
       var A = window.Iris,
-        h = React.createElement
+        h = React.createElement,
+        useState = React.useState
 
       function Demo() {
+        // Compacting swaps the history for a short summary of it.
+        var c = useState(94300),
+          history = c[0],
+          setHistory = c[1]
         return h(
           React.Fragment,
           null,
@@ -34,14 +62,29 @@
             tools: 12800,
             reply: 8000,
           }),
-          h(A.TokenMeter, {
-            label: 'Context window, tokens · Swift 2, near the limit',
-            window: 128000,
-            prompt: 6400,
-            history: 94300,
-            tools: 9100,
-            reply: 8000,
-          }),
+          h(
+            'div',
+            { className: 'ax-group' },
+            h('span', { className: 'ax-label' }, 'Ring, for a prompt bar footer'),
+            h(
+              'div',
+              { className: 'ax-footer' },
+              h('span', { className: 'ax-model' }, 'Swift 2'),
+              h(A.TokenMeter, {
+                variant: 'ring',
+                defaultOpen: true,
+                label: 'Context window, tokens · Swift 2',
+                window: 128000,
+                prompt: 6400,
+                history: history,
+                tools: 9100,
+                reply: 8000,
+                onCompact: function () {
+                  setHistory(5800)
+                },
+              }),
+            ),
+          ),
         )
       }
 
