@@ -865,6 +865,22 @@
       "dir": "src/registry/components/time-picker"
     },
     {
+      "name": "slot-picker",
+      "type": "registry:ui",
+      "title": "Slot picker",
+      "description": "Book a meeting on a day rail: pick a length and a day, press a free gap, and drag it over what is already booked.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "SlotPicker",
+        "tags": ["booking", "calendar", "time"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/slot-picker"
+    },
+    {
       "name": "wheel-picker",
       "type": "registry:ui",
       "title": "Wheel picker",

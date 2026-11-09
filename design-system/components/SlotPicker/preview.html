@@ -1,0 +1,105 @@
+<!-- @dsCard group="Inputs" height=790 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SlotPicker — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        width: 384px;
+        max-width: 100%;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      function at(hours, minutes) {
+        return hours * 60 + (minutes || 0)
+      }
+      var days = [
+        {
+          date: '2026-11-16',
+          open: [at(11), at(19)],
+          busy: [
+            [at(11), at(12)],
+            [at(14), at(15, 30)],
+            [at(17), at(18)],
+          ],
+        },
+        {
+          date: '2026-11-17',
+          open: [at(11), at(19)],
+          busy: [
+            [at(11, 30), at(12)],
+            [at(13), at(14)],
+            [at(15), at(15, 45)],
+            [at(16, 30), at(17)],
+          ],
+        },
+        {
+          date: '2026-11-18',
+          open: [at(11), at(15)],
+          busy: [
+            [at(11, 30), at(12)],
+            [at(12, 30), at(13)],
+            [at(13, 30), at(14)],
+            [at(14, 30), at(15)],
+          ],
+        },
+        {
+          date: '2026-11-19',
+          open: [at(12), at(19)],
+          busy: [
+            [at(13), at(14)],
+            [at(16), at(17, 30)],
+          ],
+        },
+        {
+          date: '2026-11-20',
+          open: [at(11), at(16)],
+          busy: [
+            [at(11), at(13)],
+            [at(14), at(14, 30)],
+          ],
+        },
+      ]
+      function Demo() {
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h(
+            'span',
+            { className: 'ax-label' },
+            'Press a gap, drag to move; Wednesday fills up at 60 min',
+          ),
+          h(A.SlotPicker, {
+            label: 'Relocation check-in, Lisbon to Athens',
+            host: { name: 'Ana Ferreira', city: 'Lisbon', offset: -120 },
+            days: days,
+            timeZoneLabel: 'Athens time (EET)',
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
