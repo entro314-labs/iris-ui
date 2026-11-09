@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=1128 -->
+<!-- @dsCard group="Blocks" width=1200 height=1720 -->
 <!doctype html>
 <html>
   <head>
@@ -10,6 +10,13 @@
       }
       .ax-stage {
         padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-frame {
         overflow: hidden;
@@ -24,8 +31,25 @@
       var A = window.Iris,
         h = React.createElement
       // The default props are a complete CapyDB feature grid: six cells in four sizes, with a section header above.
+      // The second frame turns on the pointer effects; its first four cells fill two rows on their own.
       ReactDOM.createRoot(document.getElementById('root')).render(
-        h('div', { className: 'ax-frame' }, h(A.FeatureBento)),
+        h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Default'),
+          h('div', { className: 'ax-frame' }, h(A.FeatureBento)),
+          h('div', { className: 'ax-label' }, 'Glow and tilt — move the pointer across the grid'),
+          h(
+            'div',
+            { className: 'ax-frame' },
+            h(A.FeatureBento, {
+              title: null,
+              glow: true,
+              tilt: true,
+              items: A.featureBentoItems.slice(0, 4),
+            }),
+          ),
+        ),
       )
     </script>
   </body>
