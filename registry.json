@@ -2203,6 +2203,22 @@
       "dir": "src/registry/components/animated-list"
     },
     {
+      "name": "shared-checklist",
+      "type": "registry:ui",
+      "title": "Shared checklist",
+      "description": "A checklist several people share, grouped, with finished items folding into Done and new rows lit with the name of who added them.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "SharedChecklist",
+        "tags": ["checklist", "collaboration", "list"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/shared-checklist"
+    },
+    {
       "name": "profile-card",
       "type": "registry:ui",
       "title": "Profile card",
