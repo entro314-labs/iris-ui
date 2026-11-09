@@ -2171,6 +2171,22 @@
       "dir": "src/registry/components/photo-prints"
     },
     {
+      "name": "page-flip",
+      "type": "registry:ui",
+      "title": "Page flip",
+      "description": "A book whose pages fold under the pointer as you drag a corner, turn with a tap or the arrow keys, and crossfade under reduced motion.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "PageFlip",
+        "tags": ["book", "pages", "flip"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/page-flip"
+    },
+    {
       "name": "folder",
       "type": "registry:ui",
       "title": "Folder",

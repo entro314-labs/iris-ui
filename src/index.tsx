@@ -155,6 +155,7 @@ export { OnboardingChecklist } from "./registry/components/onboarding-checklist/
 export { ImageCompare } from "./registry/components/image-compare/image-compare";
 export { Carousel } from "./registry/components/carousel/carousel";
 export { PhotoPrints } from "./registry/components/photo-prints/photo-prints";
+export { PageFlip } from "./registry/components/page-flip/page-flip";
 export { Folder } from "./registry/components/folder/folder";
 export { AnimatedList } from "./registry/components/animated-list/animated-list";
 export { SharedChecklist } from "./registry/components/shared-checklist/shared-checklist";
