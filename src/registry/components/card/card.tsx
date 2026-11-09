@@ -1,6 +1,6 @@
 'use client'
 
-import * as Dialog from '@radix-ui/react-dialog'
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import type { HTMLMotionProps, MotionProps, Transition, Variants } from 'motion/react'
@@ -8,6 +8,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
@@ -169,6 +170,10 @@ export function Card({
   const group = useId()
   const cardRef = useRef<HTMLElement>(null)
   const descriptionRef = useRef<HTMLParagraphElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const pointerFocus = usePointerFocus()
+  // Set when the returning surface has landed, so the next render (the card showing again) takes focus back to the title.
+  const landed = useRef(false)
   const [uncontrolled, setUncontrolled] = useState(defaultOpen)
   const [hovered, setHovered] = useState(false)
   const [geometry, setGeometry] = useState<Geometry>({})
@@ -211,6 +216,8 @@ export function Card({
   }, [morph, hasDescription])
 
   // Closing keeps the quick look mounted and sends it back to the card's box, so the surface never drops behind the page or a clipped preview.
+  // Focus goes back to the title once the card is showing again: while the surface travels, the card is the hidden half of the shared
+  // layout, so Base UI's own return focus would find nothing to land on.
   const wasOpen = useRef(open)
   useLayoutEffect(() => {
     const closed = wasOpen.current && !open
@@ -220,14 +227,26 @@ export function Card({
     else if (closed && morph && node) {
       const box = node.getBoundingClientRect()
       setLanding({ top: box.top, left: box.left, width: box.width, height: box.height })
-    }
-  }, [open, morph])
+    } else if (closed) pointerFocus.focus(triggerRef.current, { preventScroll: true })
+  }, [open, morph, pointerFocus])
   // Once the surface has visually landed, the card takes over. Any last sub-pixel of travel carries on in the card itself, so the handoff has no seam.
   useEffect(() => {
     if (!returning) return
-    const timer = window.setTimeout(() => setLanding(null), RETURN_MS)
+    const timer = window.setTimeout(() => {
+      landed.current = true
+      setLanding(null)
+    }, RETURN_MS)
     return () => window.clearTimeout(timer)
   }, [returning])
+  // Motion reveals the card a frame after the landing render, so focus waits for that frame.
+  useLayoutEffect(() => {
+    if (returning || !landed.current) return
+    landed.current = false
+    const frame = requestAnimationFrame(() =>
+      pointerFocus.focus(triggerRef.current, { preventScroll: true }),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [returning, pointerFocus])
 
   /**
    * The same pieces live in the card and in the quick look; a shared id lets each one travel
@@ -306,14 +325,17 @@ export function Card({
       <div className="p-5">
         <motion.h3 className={cn(titleClass, 'text-lg/snug')} {...shared('title', 'card')}>
           {details ? (
-            <Dialog.Trigger asChild>
-              <button
-                type="button"
-                className="cursor-pointer border-0 bg-transparent p-0 [text-align:inherit] [-webkit-tap-highlight-color:transparent] after:absolute after:inset-0 after:content-['']"
-              >
-                {title}
-              </button>
-            </Dialog.Trigger>
+            <DialogPrimitive.Trigger
+              ref={triggerRef}
+              render={
+                <button
+                  type="button"
+                  className="cursor-pointer border-0 bg-transparent p-0 [text-align:inherit] [-webkit-tap-highlight-color:transparent] after:absolute after:inset-0 after:content-['']"
+                />
+              }
+            >
+              {title}
+            </DialogPrimitive.Trigger>
           ) : (
             title
           )}
@@ -336,145 +358,149 @@ export function Card({
   if (!details) return card
 
   // The quick look grows out of the card: the surface, photo, and copy travel on one spring while the details settle in beneath them.
+  // The layout morph is not an animation Base UI can see, so the layers keep themselves visible (hidden is overridden) and the
+  // kept-mounted portal holds them while the surface travels back to the card.
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <LayoutGroup id={group}>
         {card}
         <AnimatePresence>
           {(open || returning) && (
-            <Dialog.Portal key="quick-look" forceMount>
+            <DialogPrimitive.Portal key="quick-look" keepMounted>
               <AnimatePresence>
                 {open && (
-                  <Dialog.Overlay key="overlay" asChild forceMount>
-                    <motion.div
-                      className="fixed inset-0 z-50 bg-scrim backdrop-blur-[7px]"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{
-                        opacity: 0,
-                        transition: reduced
-                          ? fade
-                          : { duration: duration.exit, ease: [...ease.standard] },
-                      }}
-                      transition={
-                        reduced ? fade : { duration: duration.standard, ease: [...ease.enter] }
-                      }
-                    />
-                  </Dialog.Overlay>
+                  <DialogPrimitive.Backdrop
+                    key="overlay"
+                    className="fixed inset-0 z-50 bg-scrim backdrop-blur-[7px]"
+                    hidden={false}
+                    render={
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{
+                          opacity: 0,
+                          transition: reduced
+                            ? fade
+                            : { duration: duration.exit, ease: [...ease.standard] },
+                        }}
+                        transition={
+                          reduced ? fade : { duration: duration.standard, ease: [...ease.enter] }
+                        }
+                      />
+                    }
+                  />
                 )}
               </AnimatePresence>
-              <Dialog.Content
-                asChild
-                forceMount
-                {...(description ? {} : { 'aria-describedby': undefined })}
+              <DialogPrimitive.Popup
+                hidden={false}
+                finalFocus={false}
+                className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),30rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-surface border border-line bg-surface text-ink shadow-floating transition-[background-color,box-shadow] duration-standard ease-standard focus:outline-none data-returning:pointer-events-none data-returning:inset-auto data-returning:top-(--landing-top) data-returning:left-(--landing-left) data-returning:m-0 data-returning:h-(--landing-height) data-returning:max-h-none data-returning:w-(--landing-width) data-returning:overflow-hidden data-returning:border-line data-returning:bg-surface data-returning:shadow-none"
+                data-framer-portal-id={group}
+                data-returning={returning || undefined}
+                render={
+                  <motion.div
+                    layoutScroll
+                    style={
+                      {
+                        borderRadius: geometry.panel,
+                        '--card-measure': geometry.measure ? `${geometry.measure}px` : undefined,
+                        ...(landing && returning
+                          ? {
+                              '--landing-top': `${landing.top}px`,
+                              '--landing-left': `${landing.left}px`,
+                              '--landing-width': `${landing.width}px`,
+                              '--landing-height': `${landing.height}px`,
+                            }
+                          : {}),
+                      } as CSSProperties
+                    }
+                    {...(morph
+                      ? {
+                          ...shared('card', 'panel'),
+                          initial: false,
+                          animate:
+                            geometry.card !== undefined && geometry.panel !== undefined
+                              ? { borderRadius: returning ? geometry.card : geometry.panel }
+                              : undefined,
+                          transition: {
+                            layout: returning ? settle : grow,
+                            borderRadius: returning ? settle : grow,
+                          },
+                          exit: { opacity: 0, transition: { duration: 0 } },
+                        }
+                      : {
+                          initial: { opacity: 0 },
+                          animate: { opacity: 1 },
+                          exit: { opacity: 0, transition: fade },
+                          transition: fade,
+                        })}
+                  />
+                }
               >
-                <motion.div
-                  className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),30rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-surface border border-line bg-surface text-ink shadow-floating transition-[background-color,box-shadow] duration-standard ease-standard focus:outline-none data-returning:pointer-events-none data-returning:inset-auto data-returning:top-(--landing-top) data-returning:left-(--landing-left) data-returning:m-0 data-returning:h-(--landing-height) data-returning:max-h-none data-returning:w-(--landing-width) data-returning:overflow-hidden data-returning:border-line data-returning:bg-surface data-returning:shadow-none"
-                  data-framer-portal-id={group}
-                  data-returning={returning || undefined}
-                  layoutScroll
-                  style={
-                    {
-                      borderRadius: geometry.panel,
-                      '--card-measure': geometry.measure ? `${geometry.measure}px` : undefined,
-                      ...(landing && returning
-                        ? {
-                            '--landing-top': `${landing.top}px`,
-                            '--landing-left': `${landing.left}px`,
-                            '--landing-width': `${landing.width}px`,
-                            '--landing-height': `${landing.height}px`,
-                          }
-                        : {}),
-                    } as CSSProperties
-                  }
-                  {...(morph
-                    ? {
-                        ...shared('card', 'panel'),
-                        initial: false,
-                        animate:
-                          geometry.card !== undefined && geometry.panel !== undefined
-                            ? { borderRadius: returning ? geometry.card : geometry.panel }
-                            : undefined,
-                        transition: {
-                          layout: returning ? settle : grow,
-                          borderRadius: returning ? settle : grow,
-                        },
-                        exit: { opacity: 0, transition: { duration: 0 } },
-                      }
-                    : {
-                        initial: { opacity: 0 },
-                        animate: { opacity: 1 },
-                        exit: { opacity: 0, transition: fade },
-                        transition: fade,
-                      })}
-                >
-                  {media ? (
-                    <motion.div className={mediaClass} {...shared('media', 'panel')}>
-                      <motion.div
-                        className={zoomClass}
-                        initial={{ scale: hovered && !reduced ? ZOOM : 1 }}
-                        animate={{ scale: 1 }}
-                        transition={grow}
-                      >
-                        {media}
-                      </motion.div>
+                {media ? (
+                  <motion.div className={mediaClass} {...shared('media', 'panel')}>
+                    <motion.div
+                      className={zoomClass}
+                      initial={{ scale: hovered && !reduced ? ZOOM : 1 }}
+                      animate={{ scale: 1 }}
+                      transition={grow}
+                    >
+                      {media}
                     </motion.div>
-                  ) : null}
-                  <motion.span
-                    className="absolute top-4 right-4 z-2 grid"
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                    animate={returning ? { opacity: 0, scale: 0.9 } : { opacity: 1, scale: 1 }}
-                    transition={returning ? fade : reduced ? fade : closeIn}
-                  >
-                    <Dialog.Close asChild>
+                  </motion.div>
+                ) : null}
+                <motion.span
+                  className="absolute top-4 right-4 z-2 grid"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  animate={returning ? { opacity: 0, scale: 0.9 } : { opacity: 1, scale: 1 }}
+                  transition={returning ? fade : reduced ? fade : closeIn}
+                >
+                  <DialogPrimitive.Close
+                    render={
                       <motion.button
                         type="button"
                         className="grid size-8 cursor-pointer place-items-center rounded-button border border-[color-mix(in_oklab,var(--line)_70%,transparent)] bg-[color-mix(in_oklab,var(--surface)_74%,transparent)] p-0 text-ink backdrop-blur-md transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-surface motion-reduce:duration-instant"
                         aria-label="Close quick look"
                         whileTap={reduced ? undefined : { scale: 0.94 }}
                         transition={spring.snappy}
-                      >
-                        <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
-                      </motion.button>
-                    </Dialog.Close>
-                  </motion.span>
-                  <div className={returning ? 'p-5' : 'p-6'}>
-                    <Dialog.Title asChild>
-                      <motion.h2
-                        className={cn(titleClass, returning ? 'text-lg/snug' : 'text-xl/snug')}
-                        {...shared('title', 'panel')}
-                      >
-                        {title}
-                      </motion.h2>
-                    </Dialog.Title>
-                    {description ? (
-                      <Dialog.Description asChild>
-                        <motion.p
-                          className={cn(descriptionClass, 'max-w-(--card-measure,34ch)')}
-                          {...shared('description', 'panel', 'position')}
-                        >
-                          {description}
-                        </motion.p>
-                      </Dialog.Description>
-                    ) : null}
-                    {children}
-                    {footer('panel')}
-                    <motion.div
-                      className="mt-6 border-t border-line pt-5 text-sm leading-body text-ink-2"
-                      initial={reduced ? false : { opacity: 0, y: 6 }}
-                      animate={returning ? { opacity: 0, y: 0 } : { opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, transition: fade }}
-                      transition={returning || reduced ? fade : reveal}
+                      />
+                    }
+                  >
+                    <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
+                  </DialogPrimitive.Close>
+                </motion.span>
+                <div className={returning ? 'p-5' : 'p-6'}>
+                  <DialogPrimitive.Title
+                    className={cn(titleClass, returning ? 'text-lg/snug' : 'text-xl/snug')}
+                    render={<motion.h2 {...shared('title', 'panel')} />}
+                  >
+                    {title}
+                  </DialogPrimitive.Title>
+                  {description ? (
+                    <DialogPrimitive.Description
+                      className={cn(descriptionClass, 'max-w-(--card-measure,34ch)')}
+                      render={<motion.p {...shared('description', 'panel', 'position')} />}
                     >
-                      {details}
-                    </motion.div>
-                  </div>
-                </motion.div>
-              </Dialog.Content>
-            </Dialog.Portal>
+                      {description}
+                    </DialogPrimitive.Description>
+                  ) : null}
+                  {children}
+                  {footer('panel')}
+                  <motion.div
+                    className="mt-6 border-t border-line pt-5 text-sm leading-body text-ink-2"
+                    initial={reduced ? false : { opacity: 0, y: 6 }}
+                    animate={returning ? { opacity: 0, y: 0 } : { opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: fade }}
+                    transition={returning || reduced ? fade : reveal}
+                  >
+                    {details}
+                  </motion.div>
+                </div>
+              </DialogPrimitive.Popup>
+            </DialogPrimitive.Portal>
           )}
         </AnimatePresence>
       </LayoutGroup>
-    </Dialog.Root>
+    </DialogPrimitive.Root>
   )
 }
