@@ -34,7 +34,7 @@ export function stripKeyDown(event: KeyboardEvent<HTMLElement>, vertical: boolea
   const target = event.target
   if (!(target instanceof HTMLElement)) return
   const items = Array.from(list.querySelectorAll<HTMLElement>(`[role="tab"], ${CHIP}`)).filter(
-    (item) => !item.closest('[inert]') && !item.hasAttribute('disabled'),
+    (item) => !item.closest('[inert]') && !item.matches('[disabled], [aria-disabled="true"]'),
   )
   const from = items.indexOf(target)
   if (from === -1) return

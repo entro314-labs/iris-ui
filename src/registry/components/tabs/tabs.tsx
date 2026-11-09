@@ -1,6 +1,6 @@
 'use client'
 
-import * as TabsPrimitive from '@radix-ui/react-tabs'
+import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { ChevronLeft as NavArrowLeft, ChevronRight as NavArrowRight } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from 'motion/react'
 import type { AnimationPlaybackControls, Variants } from 'motion/react'
@@ -13,14 +13,14 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { ComponentPropsWithoutRef, RefObject } from 'react'
+import type { RefObject } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { stripKeyDown, useTabGroupLabel } from '@/lib/tab-strip'
 import { cn, focusFromPointer } from '@/lib/utils'
 
 export type TabsVariant = 'pill' | 'underline'
-type RootProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Root> & {
+type RootProps = TabsPrimitive.Root.Props & {
   /**
    * `pill` sets the tabs in a tray with a lifted selection; `underline` marks the selected tab with
    * an accent rule.
@@ -66,11 +66,11 @@ export function Tabs({
   const root = useRef<HTMLDivElement>(null)
   const panelHeightRef = useRef<number | null>(null)
   const leavingRectRef = useRef<DOMRect | null>(null)
-  function handleChange(next: string) {
+  function handleChange(next: string, details: TabsPrimitive.Root.ChangeEventDetails) {
     const frame = root.current
     leavingRectRef.current =
       frame
-        ?.querySelector(':scope > [role="tabpanel"][data-state="active"]')
+        ?.querySelector(':scope > [role="tabpanel"]:not([data-hidden])')
         ?.getBoundingClientRect() ?? null
     // Tabs inside one of this set's own panels belong to a nested set, so they stay out of the order.
     const order = frame
@@ -85,7 +85,7 @@ export function Tabs({
       to = order.indexOf(next)
     if (from !== -1 && to !== -1 && from !== to) setDirection(to > from ? 1 : -1)
     if (value === undefined) setInternal(next)
-    onValueChange?.(next)
+    onValueChange?.(next, details)
   }
   // Positioned so an outgoing panel pops out exactly where it was while the next one takes its place.
   return (
@@ -119,7 +119,7 @@ export function TabsList({
   className,
   onKeyDownCapture,
   ...props
-}: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
+}: TabsPrimitive.List.Props) {
   const { active, variant, vertical } = useContext(TabsContext)
   const reduced = useReducedMotion()
   const shell = useRef<HTMLDivElement>(null)
@@ -176,7 +176,7 @@ export function TabsList({
     }
   }, [update])
   useLayoutEffect(() => {
-    reveal(list.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]') ?? null)
+    reveal(list.current?.querySelector<HTMLElement>('[role="tab"][data-active]') ?? null)
   }, [active, reveal])
   // The viewport fades out under the edge it can still scroll toward.
   const mask =
@@ -191,6 +191,7 @@ export function TabsList({
   if (vertical)
     return (
       <TabsPrimitive.List
+        activateOnFocus
         {...props}
         onKeyDownCapture={(event) => {
           onKeyDownCapture?.(event)
@@ -257,6 +258,7 @@ export function TabsList({
       >
         {/* The list owns the stacking context so the gliding highlight passes under every label, not over earlier ones. */}
         <TabsPrimitive.List
+          activateOnFocus
           {...props}
           ref={list}
           onKeyDownCapture={(event) => {
@@ -296,13 +298,13 @@ export function TabsTrigger({
   onPointerDown,
   'aria-describedby': describedBy,
   ...props
-}: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
+}: TabsPrimitive.Tab.Props) {
   const { active, variant, vertical } = useContext(TabsContext)
   const reduced = useReducedMotion()
   const underline = variant === 'underline'
   // The LayoutGroup in Tabs scopes the highlight to this instance, so it glides between triggers but never flies in from another tab set.
   return (
-    <TabsPrimitive.Trigger
+    <TabsPrimitive.Tab
       {...props}
       value={value}
       data-value={value}
@@ -312,7 +314,7 @@ export function TabsTrigger({
         focusFromPointer(event)
       }}
       className={cn(
-        'relative inline-grid min-h-control-sm flex-none cursor-pointer place-items-center border-0 bg-transparent text-(length:--text-sm) font-medium whitespace-nowrap transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-accent-ink motion-reduce:transition-none',
+        'relative inline-grid min-h-control-sm flex-none cursor-pointer place-items-center border-0 bg-transparent text-(length:--text-sm) font-medium whitespace-nowrap transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-50 data-active:text-accent-ink motion-reduce:transition-none',
         underline ? 'text-ink-2' : 'text-ink-3',
         vertical
           ? // Vertical tabs read as a list: full width, text at the start.
@@ -344,7 +346,7 @@ export function TabsTrigger({
         />
       )}
       <span className="relative z-1">{children}</span>
-    </TabsPrimitive.Trigger>
+    </TabsPrimitive.Tab>
   )
 }
 
@@ -377,23 +379,23 @@ const panelFade: Variants = {
 export function TabsContent({
   className,
   value,
-  forceMount,
+  keepMounted,
   children,
   ...props
-}: ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
+}: TabsPrimitive.Panel.Props) {
   const { active, direction, panelHeightRef, leavingRectRef } = useContext(TabsContext)
   const reduced = useReducedMotion()
   const panel = useRef<HTMLDivElement>(null)
   const selected = active === value
   // An outgoing panel is lifted out of flow by the presence animation (data-motion-pop-id); it drops its margin so it stays in place and ignores stray clicks.
   const classes = cn(
-    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[orientation=vertical]:mt-0 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-1 data-[state=inactive]:pointer-events-none',
+    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[orientation=vertical]:mt-0 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-1 data-hidden:pointer-events-none',
     className,
   )
   // The incoming panel starts at the outgoing panel's height and settles at its own, so content below glides instead of jumping.
   useLayoutEffect(() => {
     const node = panel.current
-    if (!node || forceMount) return
+    if (!node || keepMounted) return
     // Outgoing: the tab root may have changed size around it, so pin the panel to where it was while it fades.
     if (!selected) {
       const before = leavingRectRef.current
@@ -429,29 +431,38 @@ export function TabsContent({
       controls?.stop()
       release()
     }
-  }, [selected, reduced, forceMount, panelHeightRef, leavingRectRef])
-  if (forceMount)
+  }, [selected, reduced, keepMounted, panelHeightRef, leavingRectRef])
+  // A kept panel stays in the DOM and visible to the consumer's own styling (Base UI would hide it), as a forced mount did.
+  if (keepMounted)
     return (
-      <TabsPrimitive.Content {...props} value={value} forceMount className={classes}>
+      <TabsPrimitive.Panel {...props} value={value} keepMounted hidden={false} className={classes}>
         {children}
-      </TabsPrimitive.Content>
+      </TabsPrimitive.Panel>
     )
+  // The outgoing panel is kept by the presence animation, not by Base UI: hidden is overridden so it stays visible while it leaves.
   return (
     <AnimatePresence initial={false} mode="popLayout" custom={direction}>
       {selected && (
-        <TabsPrimitive.Content {...props} key={value} value={value} forceMount asChild>
-          <motion.div
-            ref={panel}
-            className={classes}
-            custom={direction}
-            variants={reduced ? panelFade : panelMotion}
-            initial="enter"
-            animate="center"
-            exit="exit"
-          >
-            {children}
-          </motion.div>
-        </TabsPrimitive.Content>
+        <TabsPrimitive.Panel
+          {...props}
+          key={value}
+          value={value}
+          keepMounted
+          hidden={false}
+          className={classes}
+          render={
+            <motion.div
+              ref={panel}
+              custom={direction}
+              variants={reduced ? panelFade : panelMotion}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            />
+          }
+        >
+          {children}
+        </TabsPrimitive.Panel>
       )}
     </AnimatePresence>
   )
