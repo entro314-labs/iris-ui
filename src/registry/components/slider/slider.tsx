@@ -8,11 +8,12 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react'
-import type { MotionStyle, MotionValue, Variants } from 'motion/react'
+import type { MotionStyle, MotionValue } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { RollingNumber, physicalSpring } from '@/lib/rolling-number'
 import { cn } from '@/lib/utils'
 
 export type SliderValue = number | [number, number]
@@ -60,7 +61,6 @@ export interface SliderProps<T extends SliderValue = number> {
   className?: string
 }
 
-type Part = { key: string; digit: number } | { key: string; text: string }
 interface Drag {
   pointer: number
   index: number | null
@@ -73,33 +73,8 @@ interface Drag {
 const { spring, duration, blur } = motionTokens
 const enterEase = [...motionTokens.ease.enter] as [number, number, number, number]
 const exitEase = [...motionTokens.ease.standard] as [number, number, number, number]
-const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-/**
- * A digit column is a wheel whose window reaches a little past the line box and feathers out, so a
- * turning digit fades at the edge.
- */
-// tokens-allow: mask alpha gradient, only the alpha channel is read
-const column =
-  'relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] -my-(--feather) py-(--feather) mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)]'
-/** Ticks inside the fill are the "on" set, cut exactly at the thumb. */
-const tick = 'absolute top-1/2 mt-[-1.5px] ml-[-1.5px] size-[3px] rounded-full'
-/**
- * Motion drops velocity on time-defined springs, so anything a gesture hands off to runs the same
- * spring written as stiffness and damping. Positions are percentages of the track, so the rest
- * thresholds are set far below a pixel.
- */
-const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }) => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2)
-  return {
-    type: 'spring' as const,
-    stiffness: root * root,
-    damping: 2 * (1 - bounce) * root,
-    restDelta: 0.002,
-    restSpeed: 0.02,
-  }
-}
-const thumbSpring = physical(spring.snappy)
-const kickSpring = physical(spring.morph)
+const thumbSpring = physicalSpring(spring.snappy)
+const kickSpring = physicalSpring(spring.morph)
 /**
  * Pixels of rubber-band travel past a limit, the velocity of a key press at a limit, and the pixel
  * size of a step that release momentum may choose.
@@ -109,9 +84,9 @@ const STRETCH = 9,
   SNAP_PX = 12
 /**
  * Rubber-band resistance, as in overscroll: travel past a limit gives less and less, and never more
- * than `limit` pixels.
+ * than `limit` pixels. Shared with ElasticSlider, which allows a longer stretch.
  */
-const rubber = (distance: number, limit = STRETCH) =>
+export const rubber = (distance: number, limit: number) =>
   Math.sign(distance) * (1 - 1 / ((Math.abs(distance) * 0.55) / limit + 1)) * limit
 /**
  * Where a release is heading, from a scroll-like deceleration (rate .99), in the same units as the
@@ -120,188 +95,95 @@ const rubber = (distance: number, limit = STRETCH) =>
 const project = (velocity: number) => velocity * 0.099
 const decimalsOf = (value: number) => (String(value).split('.')[1] ?? '').length
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
-const isDigit = (char: string) => char >= '0' && char <= '9'
 
-/**
- * Digits are keyed by place value and the text around them by side, so $950 → $1,000 opens a column
- * and a comma while the rest roll.
+/*
+ * The chrome, shared with ElasticSlider so both read as one control: a 20px track the full width of
+ * the root, a 24 × 16px knob riding inside it framed by 2px of fill, 3px tick dots cut at the thumb,
+ * a value bubble over the thumb and mark labels under the track. Set `--slider-track`,
+ * `--slider-thumb` (the knob's width), `--slider-knob` (its height) and `--slider-frame` on the root
+ * to resize either slider.
  */
-function partsOf(text: string): Part[] {
-  const chars = Array.from(text)
-  const first = chars.findIndex(isDigit)
-  const last = chars.length - 1 - [...chars].toReversed().findIndex(isDigit)
-  let place = chars.filter(isDigit).length
-  // Text between two digit places ("30 requests / 10 s") can repeat a character; its offset in that run keeps keys unique.
-  let run = 0
-  return chars.map((char, index): Part => {
-    if (first === -1 || index < first) return { key: `p${index}${char}`, text: char }
-    if (index > last) return { key: `s${chars.length - index}${char}`, text: char }
-    if (isDigit(char)) {
-      run = 0
-      return { key: `d${--place}`, digit: Number(char) }
-    }
-    return { key: `g${place}.${run++}${char}`, text: char }
-  })
+export const sliderRootClass =
+  'group/slider grid w-full min-w-0 text-sm leading-body tracking-body text-ink select-none [--slider-frame:2px] [--slider-knob:16px] [--slider-thumb:24px] [--slider-track:20px] data-disabled:opacity-50 data-dragging:cursor-grabbing'
+export const sliderHeaderClass = 'flex min-w-0 items-baseline justify-between gap-4'
+export const sliderReadoutClass =
+  'inline-flex flex-none items-center gap-[.3em] whitespace-nowrap text-ink-2 tabular-nums'
+/** The pointer surface around the track; keyboard access lives on the role="slider" thumb. */
+export const sliderSurfaceClass =
+  'relative h-control-md cursor-pointer touch-pan-y [-webkit-tap-highlight-color:transparent] [grid-area:1/2] group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing'
+/**
+ * The track spans the whole width; the rail, inset half a thumb, is the scale thumbs and ticks are
+ * placed on.
+ */
+export const sliderTrackClass =
+  'absolute inset-x-0 top-1/2 mt-[calc(var(--slider-track)/-2)] h-(--slider-track) rounded-full bg-control-track'
+export const sliderRailClass =
+  'absolute inset-y-0 right-[calc(var(--slider-thumb)/2)] left-[calc(var(--slider-thumb)/2)]'
+export const sliderFillClass = 'absolute inset-0 rounded-[inherit] bg-control-fill'
+/** Ticks inside the fill are the "on" set, cut exactly at the thumb. */
+const tick = 'absolute top-1/2 mt-[-1.5px] ml-[-1.5px] size-[3px] rounded-full'
+export const sliderTickClass = {
+  off: cn(tick, 'bg-[color-mix(in_oklab,var(--ink)_25%,transparent)]'),
+  on: cn(tick, 'bg-[color-mix(in_oklab,var(--control-glyph)_40%,transparent)]'),
+}
+/**
+ * Thumbs and bubbles ride a layer as wide as the rail, so a percentage transform places them with
+ * no measuring.
+ */
+export const sliderLayerClass =
+  '@container pointer-events-none absolute inset-x-[calc(var(--slider-thumb)/2)] inset-y-0'
+export const sliderThumbClass =
+  "pointer-events-auto absolute top-1/2 right-0 box-border h-(--slider-knob) w-(--slider-thumb) [translate:50%_-50%] cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing after:absolute after:-inset-x-2.5 after:-inset-y-3.5 after:rounded-[inherit] after:content-[''] motion-reduce:transition-none"
+/**
+ * The bubble centers on the thumb until it would pass the component's edge, then holds there: --at
+ * is the thumb position in percent of the track and cqw measures the track, so the clamp needs no
+ * measuring. It floats higher on touch so a fingertip never hides it.
+ */
+export const sliderBubbleAnchorClass =
+  'pointer-events-none absolute right-0 bottom-[calc(50%+var(--slider-thumb)/2+8px)] flex [translate:clamp(calc(100%-var(--edge)-var(--x)),50%,calc(100cqw+var(--edge)-var(--x)))_0] [--edge:calc(var(--slider-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] pointer-coarse:bottom-[calc(50%+var(--slider-thumb)/2+18px)]'
+export const sliderBubbleClass =
+  'inline-flex min-h-7 items-center rounded-full border border-tooltip-border bg-tooltip-bg px-3 text-sm/[inherit] font-medium whitespace-nowrap text-tooltip-fg tabular-nums shadow-floating'
+export const sliderMarksClass =
+  'relative mx-[calc(var(--slider-thumb)/2)] -mt-1 mb-0 h-5 text-xs/[inherit] text-ink-3 tabular-nums [grid-area:2/2]'
+export const sliderMarkClass =
+  'absolute top-0 [translate:-50%_0] cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed hover:text-ink data-on:text-ink-2 data-on:hover:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%+var(--slider-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--slider-thumb)/-2))_0] motion-reduce:transition-none'
+/**
+ * The fill runs on the full-width track, while thumb positions are percentages of the rail, so its
+ * edges are placed with calc: the thumb's centre plus half a thumb plus the 2px of fill that frames
+ * the knob. Without `from` the fill starts at the track's end.
+ */
+export function sliderFillClip(to: number, from?: number) {
+  const edge = (at: number) =>
+    `calc(var(--slider-thumb) / 2 + ${(at / 100).toFixed(5)} * (100% - var(--slider-thumb)) + var(--slider-frame))`
+  const left =
+    from === undefined
+      ? '0px'
+      : `calc(var(--slider-thumb) / 2 + ${(from / 100).toFixed(5)} * (100% - var(--slider-thumb)) - var(--slider-thumb) / 2 - var(--slider-frame))`
+  return `inset(0 calc(100% - ${edge(to)} - var(--slider-thumb) / 2) 0 ${left} round 999px)`
 }
 
-/* A new column opens its width while it rises in the direction of change; a leaving one closes on a spring that never passes zero. */
-const slot: Variants = {
-  enter: (direction: number) => ({
-    width: 0,
-    scale: 0.6,
-    opacity: 0,
-    y: `${direction * 0.3}em`,
-    filter: `blur(${blur.soft}px)`,
-  }),
-  center: {
-    width: 'auto',
-    scale: 1,
+/** The bubble pops up from the thumb and blurs away; reduced motion only fades it. */
+export const sliderBubbleMotion = {
+  in: { opacity: 0, scale: 0.6, y: 6, filter: `blur(${blur.subtle}px)` },
+  rest: {
     opacity: 1,
+    scale: 1,
     y: 0,
     filter: 'blur(0px)',
     transitionEnd: { filter: 'none' },
-    transition: {
-      width: spring.morph,
-      scale: spring.morph,
-      opacity: spring.morph,
-      y: spring.snappy,
-      filter: { duration: duration.standard, ease: enterEase },
-    },
   },
-  exit: (direction: number) => ({
-    width: 0,
-    scale: 0.6,
+  out: {
     opacity: 0,
-    y: `${direction * -0.3}em`,
+    scale: 0.8,
+    y: 4,
     filter: `blur(${blur.subtle}px)`,
-    transition: {
-      width: spring.smooth,
-      scale: spring.smooth,
-      y: { duration: duration.fast, ease: exitEase },
-      opacity: { duration: duration.instant },
-      filter: { duration: duration.instant },
-    },
-  }),
-}
-/* Reduced motion keeps a short fade and no travel. Its resting state matches `slot`, so either branch hydrates the same markup. */
-const still: Variants = {
-  enter: { width: 'auto', scale: 1, opacity: 0, y: 0, filter: 'none' },
-  center: {
-    width: 'auto',
-    scale: 1,
-    opacity: 1,
-    y: 0,
-    filter: 'none',
-    transition: { duration: duration.instant },
+    transition: { duration: duration.instant, ease: exitEase },
   },
-  exit: { width: 0, opacity: 0, transition: { duration: 0 } },
-}
-
-/**
- * One digit on the wheel. Its distance from the wheel position sets where it sits, how clear it is,
- * and whether it shows.
- */
-function Glyph({ position, digit }: { position: MotionValue<number>; digit: number }) {
-  const offset = (current: number) => ((((digit - current) % 10) + 15) % 10) - 5
-  const y = useTransform(position, (current) => `${offset(current) * 1.05}em`)
-  const opacity = useTransform(position, (current) =>
-    Math.max(0, 1 - Math.abs(offset(current)) ** 1.5 * 1.1),
-  )
-  const visibility = useTransform(position, (current) =>
-    Math.abs(offset(current)) >= 1 ? 'hidden' : 'visible',
-  )
-  const filter = useTransform(position, (current) => {
-    const distance = Math.abs(offset(current))
-    return distance < 0.02 || distance >= 1
-      ? 'none'
-      : `blur(${(distance * blur.soft * 0.75).toFixed(2)}px)`
-  })
-  return (
-    <motion.span
-      className="absolute inset-x-0 inset-y-(--feather) text-center"
-      style={{ y, opacity, filter, visibility }}
-    >
-      {digit}
-    </motion.span>
-  )
-}
-
-/**
- * An odometer wheel. It turns the way the value moved, wraps 9 → 0, and retargets mid spin while a
- * drag keeps it busy.
- */
-function Wheel({ digit, direction }: { digit: number; direction: number }) {
-  const reduced = useReducedMotion()
-  const position = useMotionValue(digit)
-  const wheel = useRef({ digit, target: digit })
-  useLayoutEffect(() => {
-    const state = wheel.current
-    if (state.digit === digit) return
-    state.target +=
-      direction > 0 ? (digit - state.digit + 10) % 10 : -((state.digit - digit + 10) % 10)
-    state.digit = digit
-    if (reduced) position.jump(state.target)
-    else animate(position, state.target, thumbSpring)
-  }, [digit, direction, position, reduced])
-  return (
-    <>
-      <span className="invisible">0</span>
-      {DIGITS.map((item) => (
-        <Glyph key={item} position={position} digit={item} />
-      ))}
-    </>
-  )
-}
-
-/**
- * A formatted value whose digits roll in the direction it moved and whose width follows new columns
- * on a spring.
- */
-function RollingNumber({ value, text }: { value: number; text: string }) {
-  const reduced = useReducedMotion()
-  const [trail, setTrail] = useState({ value, direction: 1 })
-  if (trail.value !== value) setTrail({ value, direction: value > trail.value ? 1 : -1 })
-  const direction = trail.value === value ? trail.direction : value > trail.value ? 1 : -1
-  return (
-    <span className="inline-flex items-center whitespace-nowrap tabular-nums">
-      <AnimatePresence initial={false} custom={direction}>
-        {partsOf(text).map((part) => (
-          <motion.span
-            key={part.key}
-            className={'digit' in part ? column : 'inline-block overflow-x-clip whitespace-pre'}
-            custom={direction}
-            variants={reduced ? still : slot}
-            initial="enter"
-            animate="center"
-            exit="exit"
-          >
-            {'digit' in part ? <Wheel digit={part.digit} direction={direction} /> : part.text}
-          </motion.span>
-        ))}
-      </AnimatePresence>
-    </span>
-  )
-}
-
-const bubbleIn = { opacity: 0, scale: 0.6, y: 6, filter: `blur(${blur.subtle}px)` }
-const bubbleRest = {
-  opacity: 1,
-  scale: 1,
-  y: 0,
-  filter: 'blur(0px)',
-  transitionEnd: { filter: 'none' },
-}
-const bubbleOut = {
-  opacity: 0,
-  scale: 0.8,
-  y: 4,
-  filter: `blur(${blur.subtle}px)`,
-  transition: { duration: duration.instant, ease: exitEase },
-}
-const bubbleEnter = {
-  ...spring.snappy,
-  opacity: { duration: duration.fast, ease: enterEase },
-  filter: { duration: duration.fast, ease: enterEase },
+  enter: {
+    ...spring.snappy,
+    opacity: { duration: duration.fast, ease: enterEase },
+    filter: { duration: duration.fast, ease: enterEase },
+  },
 }
 
 interface ThumbProps {
@@ -355,7 +237,7 @@ function Thumb({
         data-index={index}
         data-active={lifted || undefined}
         data-quiet={quiet || undefined}
-        className="pointer-events-auto absolute top-1/2 right-0 box-border h-(--slider-knob) w-(--slider-thumb) [translate:50%_-50%] cursor-grab rounded-full border-0 bg-control-thumb shadow-thumb transition-shadow duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing after:absolute after:-inset-x-2.5 after:-inset-y-3.5 after:rounded-[inherit] after:content-[''] motion-reduce:transition-none"
+        className={sliderThumbClass}
         tabIndex={disabled ? -1 : 0}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : labelledBy}
@@ -373,24 +255,21 @@ function Thumb({
         onFocus={onFocus}
         onBlur={onBlur}
       />
-      {/* The bubble centers on the thumb until it would pass the component's edge, then holds there: --at is the thumb position in percent of
-        the track and cqw measures the track, so the clamp needs no measuring. It floats higher on touch so a fingertip never hides it. */}
-      <motion.span
-        className="pointer-events-none absolute right-0 bottom-[calc(50%+var(--slider-thumb)/2+8px)] flex [translate:clamp(calc(100%-var(--edge)-var(--x)),50%,calc(100cqw+var(--edge)-var(--x)))_0] [--edge:calc(var(--slider-thumb)/2)] [--x:calc(var(--at,0)*1cqw)] pointer-coarse:bottom-[calc(50%+var(--slider-thumb)/2+18px)]"
-        style={{ '--at': shown } as MotionStyle}
-      >
+      <motion.span className={sliderBubbleAnchorClass} style={{ '--at': shown } as MotionStyle}>
         <AnimatePresence>
           {bubble && (
             <motion.span
               key="bubble"
-              className="inline-flex min-h-7 origin-bottom items-center rounded-full border border-tooltip-border bg-tooltip-bg px-3 text-sm/[inherit] font-medium whitespace-nowrap text-tooltip-fg shadow-floating"
+              className={cn(sliderBubbleClass, 'origin-bottom')}
               aria-hidden="true"
-              initial={reduced ? { opacity: 0 } : bubbleIn}
-              animate={bubbleRest}
+              initial={reduced ? { opacity: 0 } : sliderBubbleMotion.in}
+              animate={sliderBubbleMotion.rest}
               exit={
-                reduced ? { opacity: 0, transition: { duration: duration.instant } } : bubbleOut
+                reduced
+                  ? { opacity: 0, transition: { duration: duration.instant } }
+                  : sliderBubbleMotion.out
               }
-              transition={reduced ? { duration: duration.instant } : bubbleEnter}
+              transition={reduced ? { duration: duration.instant } : sliderBubbleMotion.enter}
             >
               <RollingNumber value={value} text={text} />
             </motion.span>
@@ -486,16 +365,12 @@ export function Slider<T extends SliderValue = number>({
   // The fill runs on the full-width track, while thumb positions are percentages of the rail inset
   // half a thumb from each end, so its edges are placed with calc: the thumb's centre plus half a
   // thumb plus the 2px of fill that frames the knob. A single thumb's fill starts at the track's end.
-  const clipPath = useTransform(() => {
-    const edge = (at: number) =>
-      `calc(var(--slider-thumb) / 2 + ${(at / 100).toFixed(5)} * (100% - var(--slider-thumb)) + var(--slider-frame))`
-    const from = clamp(shown0.get(), 0, 100)
-    const to = clamp((isRange ? shown1 : shown0).get(), 0, 100)
-    const left = isRange
-      ? `calc(var(--slider-thumb) / 2 + ${(from / 100).toFixed(5)} * (100% - var(--slider-thumb)) - var(--slider-thumb) / 2 - var(--slider-frame))`
-      : '0px'
-    return `inset(0 calc(100% - ${edge(to)} - var(--slider-thumb) / 2) 0 ${left} round 999px)`
-  })
+  const clipPath = useTransform(() =>
+    sliderFillClip(
+      clamp((isRange ? shown1 : shown0).get(), 0, 100),
+      isRange ? clamp(shown0.get(), 0, 100) : undefined,
+    ),
+  )
   const thumbs = [
     { pos: pos0, lag: lag0, shown: shown0 },
     { pos: pos1, lag: lag1, shown: shown1 },
@@ -587,7 +462,9 @@ export function Slider<T extends SliderValue = number>({
     const low = pct(lowOf(index, current)),
       high = pct(highOf(index, current))
     const edge = clamp(raw, low, high)
-    const placed = reduced ? edge : edge + (rubber(((raw - edge) / 100) * width) / width) * 100
+    const placed = reduced
+      ? edge
+      : edge + (rubber(((raw - edge) / 100) * width, STRETCH) / width) * 100
     if (press && !reduced) {
       const from = thumb!.pos.get()
       thumb!.pos.jump(placed)
@@ -742,23 +619,17 @@ export function Slider<T extends SliderValue = number>({
 
   return (
     <div
-      className={cn(
-        'group/slider grid w-full min-w-0 text-sm leading-body tracking-body text-ink select-none [--slider-frame:2px] [--slider-knob:16px] [--slider-thumb:24px] [--slider-track:20px] data-disabled:opacity-50 data-dragging:cursor-grabbing',
-        className,
-      )}
+      className={cn(sliderRootClass, className)}
       data-disabled={disabled || undefined}
       data-dragging={dragging !== null || undefined}
       data-marks={labelled.length > 0 || undefined}
     >
-      <div className="flex min-w-0 items-baseline justify-between gap-4">
+      <div className={sliderHeaderClass}>
         <span id={labelId} className="min-w-0 font-medium">
           {label}
         </span>
         {showValue && (
-          <span
-            className="inline-flex flex-none items-center gap-[.3em] whitespace-nowrap text-ink-2 tabular-nums"
-            aria-hidden="true"
-          >
+          <span className={sliderReadoutClass} aria-hidden="true">
             <RollingNumber value={values[0]!} text={formatValue(values[0]!)} />
             {isRange && (
               <>
@@ -773,7 +644,7 @@ export function Slider<T extends SliderValue = number>({
         {start && <div className="mr-3 flex [grid-area:1/1]">{start}</div>}
         {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the pointer surface around the track; keyboard access lives on the role="slider" thumb */}
         <div
-          className="relative h-control-md cursor-pointer touch-pan-y [-webkit-tap-highlight-color:transparent] [grid-area:1/2] group-data-disabled/slider:cursor-not-allowed group-data-dragging/slider:cursor-grabbing"
+          className={sliderSurfaceClass}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
@@ -781,43 +652,29 @@ export function Slider<T extends SliderValue = number>({
           onLostPointerCapture={onPointerEnd}
           onMouseDown={(event) => event.preventDefault()}
         >
-          {/* The track spans the whole width and the knob rides inside it; the rail, inset half a
-              thumb, is the scale the thumbs and ticks are placed on. */}
-          <div className="absolute inset-x-0 top-1/2 mt-[calc(var(--slider-track)/-2)] h-(--slider-track) rounded-full bg-control-track">
-            <div
-              ref={trackRef}
-              className="absolute inset-y-0 right-[calc(var(--slider-thumb)/2)] left-[calc(var(--slider-thumb)/2)]"
-            >
+          <div className={sliderTrackClass}>
+            <div ref={trackRef} className={sliderRailClass}>
               {ticks.map((mark) => (
                 <span
                   key={mark.value}
-                  className={cn(tick, 'bg-[color-mix(in_oklab,var(--ink)_25%,transparent)]')}
+                  className={sliderTickClass.off}
                   style={{ left: `${pct(mark.value)}%` }}
                 />
               ))}
             </div>
-            <motion.div
-              className="absolute inset-0 rounded-[inherit] bg-control-fill"
-              style={{ clipPath }}
-            >
-              <div className="absolute inset-y-0 right-[calc(var(--slider-thumb)/2)] left-[calc(var(--slider-thumb)/2)]">
+            <motion.div className={sliderFillClass} style={{ clipPath }}>
+              <div className={sliderRailClass}>
                 {ticks.map((mark) => (
                   <span
                     key={mark.value}
-                    className={cn(
-                      tick,
-                      'bg-[color-mix(in_oklab,var(--control-glyph)_40%,transparent)]',
-                    )}
+                    className={sliderTickClass.on}
                     style={{ left: `${pct(mark.value)}%` }}
                   />
                 ))}
               </div>
             </motion.div>
           </div>
-          <div
-            ref={thumbsRef}
-            className="@container pointer-events-none absolute inset-x-[calc(var(--slider-thumb)/2)] inset-y-0"
-          >
+          <div ref={thumbsRef} className={sliderLayerClass}>
             {values.map((item, index) => (
               <Thumb
                 key={index}
@@ -849,15 +706,12 @@ export function Slider<T extends SliderValue = number>({
         </div>
         {end && <div className="ml-3 flex [grid-area:1/3]">{end}</div>}
         {labelled.length > 0 && (
-          <div
-            className="relative mx-[calc(var(--slider-thumb)/2)] -mt-1 mb-0 h-5 text-xs/[inherit] text-ink-3 tabular-nums [grid-area:2/2]"
-            aria-hidden="true"
-          >
+          <div className={sliderMarksClass} aria-hidden="true">
             {labelled.map((mark) => (
               // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- mark labels are aria-hidden pointer shortcuts; keys reach every value through the thumb
               <span
                 key={mark.value}
-                className="absolute top-0 [translate:-50%_0] cursor-pointer whitespace-nowrap transition-[color] duration-fast ease-standard group-data-disabled/slider:cursor-not-allowed hover:text-ink data-on:text-ink-2 data-on:hover:text-ink data-[edge=end]:[translate:min(-50%,calc(-100%+var(--slider-thumb)/2))_0] data-[edge=start]:[translate:max(-50%,calc(var(--slider-thumb)/-2))_0] motion-reduce:transition-none"
+                className={sliderMarkClass}
                 data-on={inRange(mark.value) || undefined}
                 data-edge={mark.value === min ? 'start' : mark.value === max ? 'end' : undefined}
                 style={{ left: `${pct(mark.value)}%` }}

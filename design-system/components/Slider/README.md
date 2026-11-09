@@ -51,3 +51,4 @@ function RentFilter() {
 - Release momentum can carry the thumb a little; dragging past a limit stretches with rubber-band resistance. Reduced motion removes springs and the digit roll.
 - The root fills its container width. The track is 20px tall and the thumb a 24 × 16px capsule riding inside it, framed by 2px of fill; held, the thumb gives a little. Set `--slider-track` (20px), `--slider-thumb` (24px, the thumb's width), `--slider-knob` (16px, its height) and `--slider-frame` (2px) on the root, for example through `className`, to resize.
 - Reads the `control-track`, `control-fill`, `control-glyph` and `control-thumb` tokens, `ink-2` for the readout, `ink-3` for mark labels, and `tooltip-bg`, `tooltip-fg` and `tooltip-border` for the value bubble, which follows the theme like `Tooltip`.
+- `ElasticSlider` shares this chrome (track, knob, ticks, bubble, mark labels and the size variables), so the two read as one control.

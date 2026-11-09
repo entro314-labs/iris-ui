@@ -51,6 +51,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "rolling-number",
+      "type": "registry:lib",
+      "title": "Rolling number",
+      "description": "A formatted number whose digits roll like an odometer in the direction the value moved, and the spring the sliders settle on.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/rolling-number.tsx", "type": "registry:lib" }],
+      "meta": { "kind": "lib" }
+    },
+    {
       "name": "use-pointer-focus",
       "type": "registry:lib",
       "title": "Pointer focus hook",
@@ -1899,7 +1909,7 @@
         "export": "ElasticSlider",
         "tags": ["inputs", "new"],
         "status": "updated",
-        "changes": "Takes magnetic: without marks, the thumb pulls to the nearest tenth of the range. Detent taps now reach iPhones too, through the haptic helper."
+        "changes": "Wears the same chrome as Slider: the 20px track, the capsule knob riding inside it, tick dots, rolling digits and the shared size variables. The readout no longer fades while the tag shows."
       },
       "dir": "src/registry/components/elastic-slider"
     },
