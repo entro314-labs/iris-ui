@@ -2139,6 +2139,22 @@
       "dir": "src/registry/components/glass-icons"
     },
     {
+      "name": "tech-text",
+      "type": "registry:ui",
+      "title": "Tech text",
+      "description": "A word drawn like a type specimen, with letters that outline, drag and jump under the pointer.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "TechText",
+        "tags": ["text", "motion", "canvas"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/tech-text"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
