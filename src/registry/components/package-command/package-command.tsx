@@ -28,6 +28,18 @@ export interface PackageCommandProps {
  */
 export function convertNpmCommand(command: string): Record<PackageManager, string> {
   const same = { pnpm: command, npm: command, yarn: command, bun: command }
+  // A global install is `yarn global add` in Yarn, not `yarn add -g`; the flag may sit anywhere.
+  const globalFlag = /(?:^|\s)(?:-g|--global)(?=\s|$)/g
+  const install = /^npm (?:install|i)(\s.*)$/.exec(command)
+  if (install?.[1] && globalFlag.test(install[1])) {
+    const packages = install[1].replace(globalFlag, '').trim()
+    return {
+      ...same,
+      pnpm: `pnpm add -g ${packages}`,
+      yarn: `yarn global add ${packages}`,
+      bun: `bun add -g ${packages}`,
+    }
+  }
   if (command.startsWith('npm install'))
     return {
       ...same,
