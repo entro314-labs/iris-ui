@@ -3500,6 +3500,22 @@
       "dir": "src/registry/components/change-approval"
     },
     {
+      "name": "changeset-review",
+      "type": "registry:ui",
+      "title": "Changeset review",
+      "description": "The files an agent changed in one edit, each accepted, rejected or undone from its row and opening into its diff, with Accept all and Reject all for the rest.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ChangesetReview",
+        "tags": ["diff", "review", "agent"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/changeset-review"
+    },
+    {
       "name": "conflict-resolver",
       "type": "registry:ui",
       "title": "Conflict resolver",

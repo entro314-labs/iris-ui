@@ -298,6 +298,7 @@ export { ValuePill } from "./registry/components/value-pill/value-pill";
 export { default as AgentScreen } from "./registry/components/agent-screen/agent-screen";
 export { default as ApprovalCard } from "./registry/components/approval-card/approval-card";
 export { ChangeApproval } from "./registry/components/change-approval/change-approval";
+export { ChangesetReview } from "./registry/components/changeset-review/changeset-review";
 export { recommendResolution } from "./registry/components/conflict-resolver/conflict-resolver";
 export { ConflictResolver } from "./registry/components/conflict-resolver/conflict-resolver";
 export { default as ChatPanel } from "./registry/components/chat-panel/chat-panel";
