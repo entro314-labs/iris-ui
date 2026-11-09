@@ -44,7 +44,11 @@ export function usePointerFocus(
           // The closing popup carries data-closed; focus anywhere else means another control took it.
           if (focused && focused !== document.body && !focused.closest('[data-closed]'))
             return false
-          ;(opener?.current ?? recorded)?.focus({ focusVisible: false, preventScroll: true })
+          // A popup open since mount recorded nothing worth returning to; Base UI then picks the trigger itself.
+          const target = opener?.current ?? recorded
+          if (!target || target === document.body) return true
+          // After the commit: Base UI asks during a layout-effect cleanup, where React's own focus restore would undo the move.
+          queueMicrotask(() => target.focus({ focusVisible: false, preventScroll: true }))
           return false
         },
       },
