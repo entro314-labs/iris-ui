@@ -157,6 +157,7 @@ export { Folder } from "./registry/components/folder/folder";
 export { GlassIcons } from "./registry/components/glass-icons/glass-icons";
 export { TechText } from "./registry/components/tech-text/tech-text";
 export { TextLoop } from "./registry/components/text-loop/text-loop";
+export { SplitFlap } from "./registry/components/split-flap/split-flap";
 export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";

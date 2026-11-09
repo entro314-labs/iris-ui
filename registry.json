@@ -2203,6 +2203,22 @@
       "dir": "src/registry/components/text-loop"
     },
     {
+      "name": "split-flap",
+      "type": "registry:ui",
+      "title": "Split flap",
+      "description": "A split-flap board for short text whose tiles shuffle through characters and land left to right.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "SplitFlap",
+        "tags": ["text", "board", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/split-flap"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
