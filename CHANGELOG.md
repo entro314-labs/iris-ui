@@ -155,6 +155,10 @@
 - `TextLoop`, `SplitFlap`, `StrokeText`, `TextType` and `AsciiText`: text that loops along a curved band, a split-flap board, a headline drawn as outlines then filled, a typewriter that types and deletes phrases, and a word drawn as moving ASCII art.
 - `StatusMark`: an icon-sized mark that morphs from pending dashes to a running arc to a ring with a drawn check or cross.
 - `AnimatedList`, `DriftWall`, `ScrollStack` and `ProfileCard`: a listbox whose rows pop in at the scroll edges, a tilted wall of drifting tile columns, cards that pin and stack as you scroll, and a person card that leans toward the pointer.
+- `VoiceNote`, `ChangesetReview`, `ChatBranches`, `AgentLanes`, `MessageQueue` and `MemoryPanel` for AI interfaces: a voice message with a scrubbing waveform and read-along transcript, every file an agent changed with per-file accept and reject, a conversation that branches on edit, sub-agents as lanes on one clock, follow-ups queued while an agent works, and the facts an assistant remembers, editable beside the chat.
+- `SentenceBuilder`, `NotchDial`, `LiquidSlider`, `SlotPicker`, `TimezonePlanner`, `AvatarPicker` and `PullCord` inputs: a sentence whose words and numbers are fields, a knob that clicks into notches, a glass you pour to set an amount (with capacity, thresholds and a read-only mode), meeting booking on a day rail, a 24-hour dial for times across zones, an avatar coin to drag or shuffle, and a lamp cord that toggles a setting.
+- `BreakdownCard`, `MetricExplainer`, `GoalTracker`, `SharedChecklist`, `WidgetGrid`, `PageFlip` and `StatusIsland`: a total as a list, share bars or change; a metric with why it moved; goals read on any day with a scrubber; a grouped checklist several people share; a dashboard people rearrange; a book whose pages turn; and a pill reporting background work.
+- `TearButton`, `BellButton` and `RainGlass`: a ticket stub torn off to confirm, a subscribe toggle whose bell rings, and a background of rain on fogged glass you can wipe.
 
 ### Changed
 
@@ -190,6 +194,9 @@
 - Text on a solid green or red fill (the success `Button`, solid `Badge`, `Indicator`, status glyphs) uses `on-status`, which turns dark in dark mode where white on the lighter status colours fell below 3:1; on solid orange it is `ink`. Overlays dim with `scrim`, so `Drawer` and `BottomSheet` match `Dialog`.
 - `FeatureBento` takes `glow`, `tilt` and `magnet`: an accent glow on the edges of cards near the pointer, cards that lean toward it, and cards drawn a few pixels closer. `TextSwap` takes `effect` (`slide`, `flip`, `scale`) and `stagger` (`characters`, `words`).
 - `SlideToConfirm` waits on a promise from `onConfirm`, shows a spinner while it runs, and on failure shakes, shows `errorLabel` and springs back. `Toast` and `ToastStack` take `timerBar`, and `Toast` pauses while hovered, focused or dragged and closes on Escape. `SwipeActionsRow` takes `disabled`.
+- `PromptBar` attaches real files (picker, drop or paste), turns Send into Stop while a reply runs (`busy`, `onStop`, or a promise from `onSend`), restores a failed message and recalls the last one with Arrow Up. `GhostSuggestion` takes `suggest` to fetch completions as typing pauses, and Arrow Right takes one word.
+- `DiffViewer` and `ChangeApproval` take `review` to accept or reject each change from the keyboard, with Accept all, Reject all and an Apply or Discard button that follows the verdicts; `ChangeApproval` takes `writing` while the agent is still editing.
+- `LineChart` takes `forecast` (a widening range after the data) and `baseline` (every later point measured from a chosen day). `ActivityHeatmap` takes `view="terrain"`. `FileDropzone` takes `illustration="folder"` and `dropLabel`. `UserMenu` switches accounts and can hold to sign out; `ModelPicker` has effort levels; `TokenMeter` has a compact `ring` variant and Compact now; `SourceCitations` highlights the claims a source backs and can fold its list; `SlideToConfirm` takes `pendingLabel` and `resetAfter`.
 
 ### Fixed
 
