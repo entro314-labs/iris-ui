@@ -1,6 +1,6 @@
 'use client'
 
-import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
 import {
   AnimatePresence,
@@ -11,7 +11,15 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  isValidElement,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type {
   CSSProperties,
   FocusEvent,
@@ -116,11 +124,17 @@ export function BottomSheet({
   const dismiss = useCallback(() => setOpen(false), [setOpen])
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
+      {trigger ? (
+        isValidElement(trigger) ? (
+          <DialogPrimitive.Trigger render={trigger} />
+        ) : (
+          <DialogPrimitive.Trigger>{trigger}</DialogPrimitive.Trigger>
+        )
+      ) : null}
       {/* The sheet stays mounted while it leaves, so a close can be caught and reversed mid-flight. */}
       <AnimatePresence>
         {open && (
-          <DialogPrimitive.Portal key="sheet" forceMount>
+          <DialogPrimitive.Portal key="sheet" keepMounted>
             <Sheet {...props} onDismiss={dismiss} />
           </DialogPrimitive.Portal>
         )}
@@ -174,14 +188,6 @@ function Sheet({
   const arrive = useRef<(() => void) | undefined>(undefined)
   const suppressClick = useRef(false)
   const mounted = useRef(false)
-  /**
-   * When the sheet last started entering or leaving, so a press that began while it was leaving
-   * never dismisses it once it is reopened.
-   */
-  const presenceChange = useRef({ present: isPresent, at: 0 })
-  useLayoutEffect(() => {
-    presenceChange.current = { present: isPresent, at: performance.now() }
-  }, [isPresent])
 
   const offset = useCallback(
     (stop: Stop) => {
@@ -553,104 +559,93 @@ function Sheet({
     '--sheet-extension': `${EXTENSION}px`,
   } as unknown as CSSProperties
 
+  // The position and dim are motion values, not animations Base UI can see, so both layers stay visible by hand (hidden is overridden)
+  // while the presence animation moves the sheet out; the kept-mounted portal holds them until it is done.
   return (
     <>
-      <DialogPrimitive.Overlay asChild forceMount>
-        {/* The dim follows the sheet's position in JS; only its color lives here. While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
-          Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */}
-        <motion.div
-          className="fixed inset-0 z-50 bg-scrim data-[state=closed]:pointer-events-none!"
-          style={{ opacity: backdrop }}
-        />
-      </DialogPrimitive.Overlay>
-      <DialogPrimitive.Content
-        asChild
-        forceMount
-        {...(description ? {} : { 'aria-describedby': undefined })}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          sheetRef.current?.focus({ preventScroll: true })
-        }}
-        // Radix waits for the click before treating a press as outside. A press on the trigger while the sheet leaves reopens it first, so that press must not close it again.
-        onPointerDownOutside={(event) => {
-          const { present, at } = presenceChange.current
-          if (!present || event.detail.originalEvent.timeStamp < at) event.preventDefault()
-        }}
+      {/* The dim follows the sheet's position in JS; only its color lives here. While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again. */}
+      <DialogPrimitive.Backdrop
+        className="fixed inset-0 z-50 bg-scrim data-closed:pointer-events-none!"
+        hidden={false}
+        render={<motion.div style={{ opacity: backdrop }} />}
+      />
+      {/* The sheet is as tall as its largest detent plus a hidden extension below the fold; detents are translateY offsets from there. */}
+      <DialogPrimitive.Popup
+        // The sheet itself takes focus, so the first control never rings and the sheet's own keys work at once.
+        initialFocus={sheetRef}
+        hidden={false}
+        className={cn(
+          'group/sheet fixed right-0 -bottom-(--sheet-extension) left-0 z-51 mx-auto flex h-[calc(var(--sheet-max)*100dvh+var(--sheet-extension))] w-[min(100%,36rem)] flex-col overflow-hidden rounded-t-surface border border-b-0 border-line bg-surface pb-[calc(var(--sheet-extension)+env(safe-area-inset-bottom,0px))] font-body tracking-body text-ink shadow-floating will-change-transform outline-none data-closed:pointer-events-none!',
+          className,
+        )}
+        data-expanded={expanded ? '' : undefined}
+        onKeyDown={sheetKey}
+        render={<motion.div ref={sheetRef} style={style} />}
       >
-        {/* The sheet is as tall as its largest detent plus a hidden extension below the fold; detents are translateY offsets from there. */}
-        <motion.div
-          ref={sheetRef}
-          className={cn(
-            'group/sheet fixed right-0 -bottom-(--sheet-extension) left-0 z-51 mx-auto flex h-[calc(var(--sheet-max)*100dvh+var(--sheet-extension))] w-[min(100%,36rem)] flex-col overflow-hidden rounded-t-surface border border-b-0 border-line bg-surface pb-[calc(var(--sheet-extension)+env(safe-area-inset-bottom,0px))] font-body tracking-body text-ink shadow-floating will-change-transform outline-none data-[state=closed]:pointer-events-none!',
-            className,
-          )}
-          style={style}
-          data-expanded={expanded ? '' : undefined}
-          onKeyDown={sheetKey}
+        {/* The whole header is the handle, so a drag can start anywhere above the content. A hairline appears only once the content scrolls under it. */}
+        <div
+          className="relative flex-none cursor-grab touch-none px-5 pt-2 pb-4 select-none group-data-dragging/sheet:cursor-grabbing after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:opacity-0 after:transition-opacity after:duration-fast after:ease-standard after:content-[''] group-data-scrolled/sheet:after:opacity-100 motion-reduce:after:transition-none max-sm:px-4"
+          onPointerDown={headerDown}
+          onPointerMove={headerMove}
+          onPointerUp={headerUp}
+          onPointerCancel={headerUp}
         >
-          {/* The whole header is the handle, so a drag can start anywhere above the content. A hairline appears only once the content scrolls under it. */}
-          <div
-            className="relative flex-none cursor-grab touch-none px-5 pt-2 pb-4 select-none group-data-dragging/sheet:cursor-grabbing after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:opacity-0 after:transition-opacity after:duration-fast after:ease-standard after:content-[''] group-data-scrolled/sheet:after:opacity-100 motion-reduce:after:transition-none max-sm:px-4"
-            onPointerDown={headerDown}
-            onPointerMove={headerMove}
-            onPointerUp={headerUp}
-            onPointerCancel={headerUp}
+          <button
+            type="button"
+            className="group/grabber mx-auto mb-1 flex h-5 w-14 cursor-[inherit] items-center justify-center rounded-button border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent]"
+            data-grabber=""
+            aria-label={expanded ? 'Collapse sheet' : 'Expand sheet'}
+            aria-expanded={expanded}
+            onClick={grabberClick}
+            onKeyDown={grabberKey}
           >
-            <button
-              type="button"
-              className="group/grabber mx-auto mb-1 flex h-5 w-14 cursor-[inherit] items-center justify-center rounded-button border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent]"
-              data-grabber=""
-              aria-label={expanded ? 'Collapse sheet' : 'Expand sheet'}
-              aria-expanded={expanded}
-              onClick={grabberClick}
-              onKeyDown={grabberKey}
-            >
-              <span
-                className="h-[5px] w-9 rounded-full bg-line-strong transition-[background-color] duration-fast ease-standard group-hover/grabber:bg-ink-3 group-data-dragging/sheet:bg-ink-3 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </button>
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <DialogPrimitive.Title className="m-0 font-body text-lg leading-body font-medium tracking-body">
-                  {title}
-                </DialogPrimitive.Title>
-                {description ? (
-                  <DialogPrimitive.Description className="mx-0 mt-0.5 mb-0 text-sm leading-body text-ink-2">
-                    {description}
-                  </DialogPrimitive.Description>
-                ) : null}
-              </div>
-              <DialogPrimitive.Close asChild>
+            <span
+              className="h-[5px] w-9 rounded-full bg-line-strong transition-[background-color] duration-fast ease-standard group-hover/grabber:bg-ink-3 group-data-dragging/sheet:bg-ink-3 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </button>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <DialogPrimitive.Title className="m-0 font-body text-lg leading-body font-medium tracking-body">
+                {title}
+              </DialogPrimitive.Title>
+              {description ? (
+                <DialogPrimitive.Description className="mx-0 mt-0.5 mb-0 text-sm leading-body text-ink-2">
+                  {description}
+                </DialogPrimitive.Description>
+              ) : null}
+            </div>
+            <DialogPrimitive.Close
+              render={
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
                   className="-mt-0.5 flex-none"
                   aria-label={closeLabel}
-                >
-                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                </Button>
-              </DialogPrimitive.Close>
-            </div>
+                />
+              }
+            >
+              <X size={16} strokeWidth={1.75} aria-hidden="true" />
+            </DialogPrimitive.Close>
           </div>
-          {/* The content scrolls only at the tallest detent; below it, a drag or scroll opens the sheet first. */}
-          <div
-            ref={bodyRef}
-            className={cn(
-              'min-h-0 flex-auto touch-pan-y scrollbar-thin overflow-y-auto overscroll-contain px-5 pt-1 pb-6 text-sm leading-body max-sm:px-4',
-              !expanded && 'touch-none overflow-hidden',
-            )}
-            onWheel={bodyWheel}
-            onFocus={bodyFocus}
-          >
-            {children}
-          </div>
-          <span className="sr-only" role="status" aria-live="polite">
-            {announcement}
-          </span>
-        </motion.div>
-      </DialogPrimitive.Content>
+        </div>
+        {/* The content scrolls only at the tallest detent; below it, a drag or scroll opens the sheet first. */}
+        <div
+          ref={bodyRef}
+          className={cn(
+            'min-h-0 flex-auto touch-pan-y scrollbar-thin overflow-y-auto overscroll-contain px-5 pt-1 pb-6 text-sm leading-body max-sm:px-4',
+            !expanded && 'touch-none overflow-hidden',
+          )}
+          onWheel={bodyWheel}
+          onFocus={bodyFocus}
+        >
+          {children}
+        </div>
+        <span className="sr-only" role="status" aria-live="polite">
+          {announcement}
+        </span>
+      </DialogPrimitive.Popup>
     </>
   )
 }

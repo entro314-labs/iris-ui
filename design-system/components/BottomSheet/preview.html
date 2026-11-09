@@ -76,7 +76,7 @@
           h(
             'div',
             { className: 'ax-actions' },
-            h(A.BottomSheetClose, { asChild: true }, h(A.Button, { variant: 'secondary' }, 'Done')),
+            h(A.BottomSheetClose, { render: h(A.Button, { variant: 'secondary' }) }, 'Done'),
             h(A.Button, { variant: 'primary' }, 'Restore'),
           ),
         )
