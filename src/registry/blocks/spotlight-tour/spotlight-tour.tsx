@@ -1,6 +1,6 @@
 'use client'
 
-import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
@@ -133,46 +133,42 @@ export function SpotlightTour({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay asChild>
-          {/* The dim is an SVG mask with a rounded hole; the hole's frame glides between targets. */}
-          <svg className="fixed inset-0 z-1000 size-full" aria-hidden="true">
-            <defs>
-              <mask id="iris-tour-mask">
-                <rect width="100%" height="100%" fill="white" />
-                {box ? (
-                  <motion.rect
-                    initial={false}
-                    animate={{ x: box.x, y: box.y, width: box.width, height: box.height }}
-                    transition={transition}
-                    rx={10}
-                    fill="black"
-                  />
-                ) : null}
-              </mask>
-            </defs>
-            <rect width="100%" height="100%" mask="url(#iris-tour-mask)" className="fill-scrim" />
-            {box ? (
-              <motion.rect
-                initial={false}
-                animate={{ x: box.x, y: box.y, width: box.width, height: box.height }}
-                transition={transition}
-                rx={10}
-                fill="none"
-                strokeWidth={2}
-                className="stroke-accent"
-              />
-            ) : null}
-          </svg>
-        </DialogPrimitive.Overlay>
-        <DialogPrimitive.Content
+        {/* The dim is an SVG mask with a rounded hole; the hole's frame glides between targets. */}
+        <DialogPrimitive.Backdrop
+          render={<svg className="fixed inset-0 z-1000 size-full" aria-hidden="true" />}
+        >
+          <defs>
+            <mask id="iris-tour-mask">
+              <rect width="100%" height="100%" fill="white" />
+              {box ? (
+                <motion.rect
+                  initial={false}
+                  animate={{ x: box.x, y: box.y, width: box.width, height: box.height }}
+                  transition={transition}
+                  rx={10}
+                  fill="black"
+                />
+              ) : null}
+            </mask>
+          </defs>
+          <rect width="100%" height="100%" mask="url(#iris-tour-mask)" className="fill-scrim" />
+          {box ? (
+            <motion.rect
+              initial={false}
+              animate={{ x: box.x, y: box.y, width: box.width, height: box.height }}
+              transition={transition}
+              rx={10}
+              fill="none"
+              strokeWidth={2}
+              className="stroke-accent"
+            />
+          ) : null}
+        </DialogPrimitive.Backdrop>
+        <DialogPrimitive.Popup
           ref={card}
           onKeyDown={onKeyDown}
           // Focus starts on Next, the way forward, rather than on Skip.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault()
-            card.current?.querySelector<HTMLElement>('[data-tour-next]')?.focus()
-          }}
-          aria-describedby={undefined}
+          initialFocus={() => card.current?.querySelector<HTMLElement>('[data-tour-next]') ?? null}
           className={cn(
             'fixed z-1001 grid w-[min(320px,calc(100vw-24px))] gap-3 rounded-panel border border-line bg-surface p-4 font-body text-ink shadow-floating outline-none',
             !box && 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
@@ -191,15 +187,17 @@ export function SpotlightTour({
                     {step.title}
                   </DialogPrimitive.Title>
                 </div>
-                <DialogPrimitive.Close asChild>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    aria-label="Skip the tour"
-                    className="flex-none"
-                  >
-                    <X size={15} strokeWidth={1.8} aria-hidden="true" />
-                  </Button>
+                <DialogPrimitive.Close
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      aria-label="Skip the tour"
+                      className="flex-none"
+                    />
+                  }
+                >
+                  <X size={15} strokeWidth={1.8} aria-hidden="true" />
                 </DialogPrimitive.Close>
               </div>
               <div className="text-sm leading-body text-ink-2">{step.body}</div>
@@ -228,7 +226,7 @@ export function SpotlightTour({
               </div>
             </>
           ) : null}
-        </DialogPrimitive.Content>
+        </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   )
