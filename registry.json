@@ -2523,6 +2523,22 @@
       "dir": "src/registry/components/drift-wall"
     },
     {
+      "name": "rain-glass",
+      "type": "registry:ui",
+      "title": "Rain glass",
+      "description": "A background of rain running down fogged glass that you can wipe clear, drawn from the theme tokens.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "RainGlass",
+        "tags": ["background", "webgl", "decoration"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/rain-glass"
+    },
+    {
       "name": "scroll-stack",
       "type": "registry:ui",
       "title": "Scroll stack",
