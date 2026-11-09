@@ -88,6 +88,7 @@ export { Indicator } from "./registry/components/indicator/indicator";
 export { Card } from "./registry/components/card/card";
 export { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemHeader, ItemFooter, ItemGroup } from "./registry/components/item/item";
 export { MetricCard } from "./registry/components/metric-card/metric-card";
+export { MetricExplainer } from "./registry/components/metric-explainer/metric-explainer";
 export { EmptyState } from "./registry/components/empty-state/empty-state";
 export { TreeView } from "./registry/components/tree-view/tree-view";
 export { Pagination } from "./registry/components/pagination/pagination";

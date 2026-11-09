@@ -1,0 +1,131 @@
+<!-- @dsCard group="Data display" height=560 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MetricExplainer — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 8px;
+        max-width: 680px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      var basis = 'Entrolytics, notdocs.dev, compared with 8–14 Oct'
+      var metrics = [
+        {
+          id: 'visitors',
+          name: 'Visitors',
+          value: 18240,
+          previous: 16910,
+          vs: 'last week',
+          reason:
+            'Visitors rose mostly because more people found the docs through search, and the 0.9 release notes brought a second wave on Wednesday. Fewer direct visits offset part of the gain.',
+          drivers: [
+            {
+              name: 'Search',
+              note: '212 new queries reach the docs',
+              amount: 840,
+              phrase: 'more people found the docs through search',
+            },
+            {
+              name: 'Release notes',
+              note: 'notdocs 0.9, posted Wed 21 Oct',
+              amount: 610,
+              phrase: 'the 0.9 release notes',
+            },
+            { name: 'Newsletter', note: 'Sent Tue 20 Oct', amount: 230 },
+            {
+              name: 'Direct',
+              note: 'Bookmarks and typed visits',
+              amount: -350,
+              phrase: 'Fewer direct visits',
+            },
+          ],
+          basis: basis,
+        },
+        {
+          id: 'pageviews',
+          name: 'Pageviews',
+          value: 41630,
+          previous: 43020,
+          vs: 'last week',
+          reason:
+            'Pageviews fell even as visitors rose: the new search box sends people straight to the answer, so each visit reads fewer docs pages. The changelog picked up part of the slack.',
+          drivers: [
+            {
+              name: 'Docs pages',
+              note: 'Shorter visits after the search box',
+              amount: -1820,
+              phrase: 'the new search box sends people straight to the answer',
+            },
+            {
+              name: 'Changelog',
+              note: 'notdocs 0.9 release notes',
+              amount: 520,
+              phrase: 'The changelog',
+            },
+            { name: 'Blog', note: 'No new posts this week', amount: -250 },
+            { name: 'Pricing', note: 'Self-hosting section', amount: 160 },
+          ],
+          basis: basis,
+        },
+        {
+          id: 'bounce',
+          name: 'Bounce rate',
+          value: 41.2,
+          previous: 44,
+          suffix: '%',
+          decimals: 1,
+          vs: 'last week',
+          reason:
+            'Fewer visits ended on one page: search visitors land on the page that answers them, and readers of the release notes clicked through to the docs. Phones bounced a little more after the navigation change.',
+          drivers: [
+            {
+              name: 'Search visits',
+              note: 'Landing on the page that answers',
+              amount: -1.9,
+              phrase: 'search visitors land on the page that answers them',
+            },
+            {
+              name: 'Release notes',
+              note: 'Readers click through to the docs',
+              amount: -1.4,
+              phrase: 'readers of the release notes clicked through',
+            },
+            {
+              name: 'Phones',
+              note: 'Up since the navigation change',
+              amount: 0.5,
+              phrase: 'Phones bounced a little more',
+            },
+          ],
+          basis: basis,
+        },
+      ]
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Point at a driver to see the number without it'),
+          h(A.MetricExplainer, { metrics: metrics, period: '15–21 Oct 2026' }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -1302,6 +1302,22 @@
       "dir": "src/registry/components/metric-card"
     },
     {
+      "name": "metric-explainer",
+      "type": "registry:ui",
+      "title": "Metric explainer",
+      "description": "A metric with its change in words, a reading of why it moved, and its drivers listed by size.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "MetricExplainer",
+        "tags": ["metric", "kpi", "explain"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/metric-explainer"
+    },
+    {
       "name": "empty-state",
       "type": "registry:ui",
       "title": "Empty state",
