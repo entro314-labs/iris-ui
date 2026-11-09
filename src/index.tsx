@@ -132,6 +132,7 @@ export { SlideToConfirm } from "./registry/components/slide-to-confirm/slide-to-
 export { SwipeActions, SwipeActionsRow } from "./registry/components/swipe-actions/swipe-actions";
 export { Reactions } from "./registry/components/reactions/reactions";
 export { EmojiPicker } from "./registry/components/emoji-picker/emoji-picker";
+export { rubber, sliderRootClass, sliderHeaderClass, sliderReadoutClass, sliderSurfaceClass, sliderTrackClass, sliderRailClass, sliderFillClass, sliderTickClass, sliderLayerClass, sliderThumbClass, sliderBubbleAnchorClass, sliderBubbleClass, sliderMarksClass, sliderMarkClass, sliderFillClip, sliderBubbleMotion } from "./registry/components/slider/slider";
 export { Slider } from "./registry/components/slider/slider";
 export { ElasticSlider } from "./registry/components/elastic-slider/elastic-slider";
 export { InlineEdit } from "./registry/components/inline-edit/inline-edit";
@@ -151,6 +152,7 @@ export { OnboardingChecklist } from "./registry/components/onboarding-checklist/
 export { ImageCompare } from "./registry/components/image-compare/image-compare";
 export { Carousel } from "./registry/components/carousel/carousel";
 export { PhotoPrints } from "./registry/components/photo-prints/photo-prints";
+export { GlassIcons } from "./registry/components/glass-icons/glass-icons";
 export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";

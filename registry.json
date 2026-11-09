@@ -2123,6 +2123,22 @@
       "dir": "src/registry/components/photo-prints"
     },
     {
+      "name": "glass-icons",
+      "type": "registry:ui",
+      "title": "Glass icons",
+      "description": "App-style icon tiles where a tinted plate leans out from behind frosted glass and lifts on hover.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "GlassIcons",
+        "tags": ["icons", "glass", "launcher", "decoration"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/glass-icons"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
