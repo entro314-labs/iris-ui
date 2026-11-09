@@ -757,6 +757,22 @@
       "dir": "src/registry/components/level-dial"
     },
     {
+      "name": "notch-dial",
+      "type": "registry:ui",
+      "title": "Notch dial",
+      "description": "Turn a number on a range with a knob that clicks into notches, winds past its ends and coasts when flicked.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "NotchDial",
+        "tags": ["dial", "knob", "input"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/notch-dial"
+    },
+    {
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
