@@ -1,6 +1,6 @@
 'use client'
 
-import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
+import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { ChevronDown } from 'lucide-react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import type { TargetAndTransition } from 'motion/react'
@@ -119,7 +119,7 @@ const segmentClass =
 const iconOnlyClass =
   'w-[calc(var(--bg-h)-2px)] p-0 group-data-[orientation=vertical]/bg:justify-center group-data-[orientation=vertical]/bg:p-0'
 const triggerClass =
-  'w-[calc(var(--bg-h)-6px)] min-w-0 p-0 text-(--bg-muted-ink) transition-[color] duration-fast ease-standard data-[state=open]:text-inherit group-data-[orientation=vertical]/bg:justify-center group-data-[orientation=vertical]/bg:p-0'
+  'w-[calc(var(--bg-h)-6px)] min-w-0 p-0 text-(--bg-muted-ink) transition-[color] duration-fast ease-standard data-popup-open:text-inherit group-data-[orientation=vertical]/bg:justify-center group-data-[orientation=vertical]/bg:p-0'
 /* The press answers inside the segment: content dips and springs back, the group and its neighbours stay still. The chevron
    anchors the menu, so it answers with the deeper highlight only. */
 const contentClass =
@@ -130,13 +130,13 @@ const iconOnlyPressClass = 'group-[:active:not([aria-disabled=true])]/seg:transf
 const labelClass = 'inline-block group-data-compact/bg:data-collapsible:hidden'
 const srOnlyClass = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 /* The menu grows from the group's edge: offset toward it, scale from the Radix origin, and leave faster than it arrives.
-   Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is. Radix unmounts when
-   the exit animation ends, so a no-op keyframe (button-group-menu-exit) times the exit while the transition does the visual work. */
+   Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is. Base UI keeps
+   the menu mounted until the exit transition ends. */
 const menuClass =
-  'group/menu z-60 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(13rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-[state=open]:starting:opacity-0 data-[state=open]:starting:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-[state=closed]:pointer-events-none data-[state=closed]:animate-button-group-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
+  'group/menu z-60 max-w-(--available-width) min-w-[min(13rem,var(--available-width))] origin-(--transform-origin) rounded-panel border border-line bg-surface p-[5px] text-ink shadow-floating outline-none [--menu-x:0px] [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=left]:[--menu-x:5px] data-[side=left]:[--menu-y:0px] data-[side=right]:[--menu-x:-5px] data-[side=right]:[--menu-y:0px] data-[side=top]:[--menu-y:5px] data-starting-style:opacity-0 data-starting-style:transform-[translate(var(--menu-x),var(--menu-y))_scale(.97)] data-closed:pointer-events-none data-ending-style:opacity-0 data-ending-style:transform-[translate(calc(var(--menu-x)*.5),calc(var(--menu-y)*.5))_scale(.985)] data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:[transition:opacity_var(--duration-instant)_linear]'
 const itemClass =
   // tokens-allow: 35ms is the row stagger step (motionTokens.stagger.item), which has no CSS variable
-  'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-inherit no-underline outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-[state=open]/menu:starting:opacity-0 group-data-[state=open]/menu:starting:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
+  'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-inherit no-underline outline-none [transition:opacity_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms),transform_var(--duration-standard)_var(--ease-enter)_calc(min(var(--i,0),4)*35ms)] data-disabled:cursor-default data-disabled:opacity-45 data-highlighted:bg-hover group-data-starting-style/menu:opacity-0 group-data-starting-style/menu:transform-[translate(calc(var(--menu-x)*.4),calc(var(--menu-y)*.4))] motion-reduce:transition-none'
 const itemIconClass = 'inline-flex flex-none text-ink-2 [&_svg]:size-4 [&_svg]:stroke-[1.75]'
 
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
@@ -503,7 +503,8 @@ export function ButtonGroup({
     list[target]!.focus()
   }
 
-  const pointerFocus = usePointerFocus()
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+  const pointerFocus = usePointerFocus(menuTrigger)
   // A label that changes right after its segment is pressed, such as "Copied", is announced once; the quiet revert is not.
   const [announcement, setAnnouncement] = useState('')
   const labels = useRef<Map<string, string> | null>(null)
@@ -607,7 +608,8 @@ export function ButtonGroup({
       />
       {segments}
       {menu ? (
-        <DropdownPrimitive.Trigger
+        <MenuPrimitive.Trigger
+          ref={menuTrigger}
           className={cn(segmentClass, triggerClass)}
           data-key={MENU}
           data-quiet={quiet(items.length)}
@@ -617,11 +619,11 @@ export function ButtonGroup({
         >
           <span className={contentClass}>
             <ChevronDown
-              className="size-4 stroke-[1.75] transition-transform duration-spring ease-spring group-data-[state=open]/seg:rotate-180 motion-reduce:transition-none"
+              className="size-4 stroke-[1.75] transition-transform duration-spring ease-spring group-data-popup-open/seg:rotate-180 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </span>
-        </DropdownPrimitive.Trigger>
+        </MenuPrimitive.Trigger>
       ) : null}
       <span className={srOnlyClass} aria-live="polite">
         {announcement}
@@ -632,64 +634,64 @@ export function ButtonGroup({
   if (!menu) return group
   // Non-modal: no scroll lock, so opening the menu never shifts the page by a scrollbar's width.
   return (
-    <DropdownPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
+    <MenuPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
       {group}
-      <DropdownPrimitive.Portal>
-        <DropdownPrimitive.Content
-          className={menuClass}
+      <MenuPrimitive.Portal>
+        <MenuPrimitive.Positioner
+          className="isolate z-60 outline-none"
           side="bottom"
           align={vertical ? 'start' : 'end'}
           alignOffset={-1}
           sideOffset={6}
           collisionPadding={12}
-          loop
-          onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
-          {menu.items.map((action, index) => {
-            const classes = cn(
-              itemClass,
-              action.destructive &&
-                'text-red data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]',
-            )
-            const body = (
-              <>
-                {action.icon ? (
-                  <span
-                    className={cn(itemIconClass, action.destructive && 'text-red')}
-                    aria-hidden="true"
-                  >
-                    {action.icon}
-                  </span>
-                ) : null}
-                <span className="min-w-0 truncate">{action.label}</span>
-              </>
-            )
-            return action.href ? (
-              <DropdownPrimitive.Item
-                key={action.id}
-                className={classes}
-                style={{ '--i': index } as CSSProperties}
-                disabled={action.disabled}
-                onSelect={action.onSelect}
-                asChild
-              >
-                <a href={action.href}>{body}</a>
-              </DropdownPrimitive.Item>
-            ) : (
-              <DropdownPrimitive.Item
-                key={action.id}
-                className={classes}
-                style={{ '--i': index } as CSSProperties}
-                disabled={action.disabled}
-                onSelect={action.onSelect}
-              >
-                {body}
-              </DropdownPrimitive.Item>
-            )
-          })}
-        </DropdownPrimitive.Content>
-      </DropdownPrimitive.Portal>
-    </DropdownPrimitive.Root>
+          <MenuPrimitive.Popup className={menuClass} finalFocus={pointerFocus.content.finalFocus}>
+            {menu.items.map((action, index) => {
+              const classes = cn(
+                itemClass,
+                action.destructive &&
+                  'text-red data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]',
+              )
+              const body = (
+                <>
+                  {action.icon ? (
+                    <span
+                      className={cn(itemIconClass, action.destructive && 'text-red')}
+                      aria-hidden="true"
+                    >
+                      {action.icon}
+                    </span>
+                  ) : null}
+                  <span className="min-w-0 truncate">{action.label}</span>
+                </>
+              )
+              return action.href ? (
+                <MenuPrimitive.Item
+                  key={action.id}
+                  render={<a href={action.href} />}
+                  className={classes}
+                  style={{ '--i': index } as CSSProperties}
+                  disabled={action.disabled}
+                  onClick={action.onSelect}
+                >
+                  {body}
+                </MenuPrimitive.Item>
+              ) : (
+                <MenuPrimitive.Item
+                  key={action.id}
+                  className={classes}
+                  style={{ '--i': index } as CSSProperties}
+                  disabled={action.disabled}
+                  onClick={action.onSelect}
+                >
+                  {body}
+                </MenuPrimitive.Item>
+              )
+            })}
+          </MenuPrimitive.Popup>
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
+    </MenuPrimitive.Root>
   )
 }
 
