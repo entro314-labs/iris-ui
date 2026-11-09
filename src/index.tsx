@@ -155,6 +155,7 @@ export { ImageCompare } from "./registry/components/image-compare/image-compare"
 export { Carousel } from "./registry/components/carousel/carousel";
 export { PhotoPrints } from "./registry/components/photo-prints/photo-prints";
 export { Folder } from "./registry/components/folder/folder";
+export { FolderFloat } from "./registry/components/folder-float/folder-float";
 export { GlassIcons } from "./registry/components/glass-icons/glass-icons";
 export { TechText } from "./registry/components/tech-text/tech-text";
 export { TextLoop } from "./registry/components/text-loop/text-loop";

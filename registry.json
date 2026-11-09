@@ -2171,6 +2171,22 @@
       "dir": "src/registry/components/folder"
     },
     {
+      "name": "folder-float",
+      "type": "registry:ui",
+      "title": "Folder float",
+      "description": "A folder that opens to let short notes float out, drift and bump into each other, to be dragged around or chosen.",
+      "categories": ["disclosure"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "FolderFloat",
+        "tags": ["folder", "notes", "physics"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/folder-float"
+    },
+    {
       "name": "glass-icons",
       "type": "registry:ui",
       "title": "Glass icons",
