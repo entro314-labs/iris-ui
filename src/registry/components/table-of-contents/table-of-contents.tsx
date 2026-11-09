@@ -1,6 +1,6 @@
 'use client'
 
-import * as PopoverPrimitive from '@radix-ui/react-popover'
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { ChevronDown } from 'lucide-react'
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -149,78 +149,87 @@ function TocMinimap({
   return (
     <PopoverPrimitive.Root
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
+        // The trigger's own click decides what a press on it does.
+        if (
+          !next &&
+          details.reason === 'outside-press' &&
+          details.event.target instanceof Node &&
+          trigger.current?.contains(details.event.target)
+        ) {
+          details.cancel()
+          return
+        }
         if (!next) hovered.current = false
         setOpen(next)
       }}
     >
-      <PopoverPrimitive.Anchor asChild>
-        <button
-          ref={trigger}
-          type="button"
-          aria-label={label}
-          aria-expanded={open}
-          aria-controls={open ? listId : undefined}
-          data-state={open ? 'open' : 'closed'}
-          onPointerEnter={enter}
-          onPointerLeave={leave}
-          onClick={() => {
-            window.clearTimeout(closeTimer.current)
-            // A click on a list that hover opened keeps it open and moves focus into it; otherwise a click toggles.
-            if (open && hovered.current) {
-              hovered.current = false
-              focusEntry()
-            } else setOpen(!open)
-          }}
-          className="flex max-h-[50dvh] w-12 cursor-pointer flex-col items-end gap-3 overflow-hidden rounded-control border-0 bg-transparent px-3 py-3 transition-opacity duration-standard ease-standard data-[state=open]:opacity-0 motion-reduce:transition-none"
-        >
-          {headings.map((heading) => (
-            <span
-              key={heading.id}
-              aria-hidden="true"
-              className={cn(
-                'h-0.5 flex-none rounded-full transition-colors duration-standard ease-standard motion-reduce:transition-none',
-                heading.level === 3 ? 'w-4' : 'w-6',
-                heading.id === current ? 'bg-ink' : 'bg-line-strong',
-              )}
-            />
-          ))}
-        </button>
-      </PopoverPrimitive.Anchor>
+      {/* The dashes anchor the list; they are not a Base UI trigger, since hover and click have their own rules here. */}
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        data-state={open ? 'open' : 'closed'}
+        onPointerEnter={enter}
+        onPointerLeave={leave}
+        onClick={() => {
+          window.clearTimeout(closeTimer.current)
+          // A click on a list that hover opened keeps it open and moves focus into it; otherwise a click toggles.
+          if (open && hovered.current) {
+            hovered.current = false
+            focusEntry()
+          } else setOpen(!open)
+        }}
+        className="flex max-h-[50dvh] w-12 cursor-pointer flex-col items-end gap-3 overflow-hidden rounded-control border-0 bg-transparent px-3 py-3 transition-opacity duration-standard ease-standard data-[state=open]:opacity-0 motion-reduce:transition-none"
+      >
+        {headings.map((heading) => (
+          <span
+            key={heading.id}
+            aria-hidden="true"
+            className={cn(
+              'h-0.5 flex-none rounded-full transition-colors duration-standard ease-standard motion-reduce:transition-none',
+              heading.level === 3 ? 'w-4' : 'w-6',
+              heading.id === current ? 'bg-ink' : 'bg-line-strong',
+            )}
+          />
+        ))}
+      </button>
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content
-          ref={list}
-          id={listId}
+        <PopoverPrimitive.Positioner
+          className="isolate z-60"
+          anchor={trigger}
           side="left"
           align="start"
           // The list covers the dashes it opened from, so the two read as one surface.
           sideOffset={-48}
           collisionPadding={12}
-          onPointerEnter={enter}
-          onPointerLeave={leave}
-          // Opened by hover, the list leaves focus where it was; opened by a click or a key, focus moves into it.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault()
-            if (!hovered.current) focusEntry()
-          }}
-          // The trigger's own click decides what a press on it does.
-          onInteractOutside={(event) => {
-            if (event.target instanceof Node && trigger.current?.contains(event.target))
-              event.preventDefault()
-          }}
-          className="z-60 max-h-[min(50dvh,var(--radix-popover-content-available-height))] w-60 overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-1.5 shadow-floating transition-[opacity,translate] duration-standard ease-enter outline-none motion-reduce:transition-none starting:translate-x-2 starting:opacity-0"
         >
-          <nav aria-label={label}>
-            <TocList
-              sections={sections}
-              current={current}
-              onPick={(event, id) => {
-                onPick(event, id)
-                setOpen(false)
-              }}
-            />
-          </nav>
-        </PopoverPrimitive.Content>
+          <PopoverPrimitive.Popup
+            ref={list}
+            id={listId}
+            onPointerEnter={enter}
+            onPointerLeave={leave}
+            // Opened by hover, the list leaves focus where it was; opened by a click or a key, focus moves into it.
+            initialFocus={() => {
+              if (!hovered.current) focusEntry()
+              return false
+            }}
+            className="max-h-[min(50dvh,var(--available-height))] w-60 overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-1.5 shadow-floating transition-[opacity,translate] duration-standard ease-enter outline-none data-starting-style:translate-x-2 data-starting-style:opacity-0 motion-reduce:transition-none"
+          >
+            <nav aria-label={label}>
+              <TocList
+                sections={sections}
+                current={current}
+                onPick={(event, id) => {
+                  onPick(event, id)
+                  setOpen(false)
+                }}
+              />
+            </nav>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
   )
