@@ -48,11 +48,7 @@
           h(
             A.Dialog,
             { defaultOpen: true },
-            h(
-              A.DialogTrigger,
-              { asChild: true },
-              h(A.Button, { variant: 'secondary' }, 'Delete project'),
-            ),
+            h(A.DialogTrigger, { render: h(A.Button, { variant: 'secondary' }) }, 'Delete project'),
             h(
               A.DialogContent,
               {
@@ -73,7 +69,7 @@
                 h(
                   'div',
                   { className: 'ax-actions' },
-                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
+                  h(A.DialogClose, { render: h(A.Button, { variant: 'ghost' }) }, 'Cancel'),
                   h(A.Button, { variant: 'danger', disabled: name !== 'blog' }, 'Delete project'),
                 ),
               ),
@@ -82,11 +78,7 @@
           h(
             A.Dialog,
             null,
-            h(
-              A.DialogTrigger,
-              { asChild: true },
-              h(A.Button, { variant: 'secondary' }, 'Edit listing (lg)'),
-            ),
+            h(A.DialogTrigger, { render: h(A.Button, { variant: 'secondary' }) }, 'Edit listing (lg)'),
             h(
               A.DialogContent,
               { size: 'lg', title: 'Edit listing', description: 'Bright double room in Pangrati' },
@@ -98,7 +90,7 @@
                 h(
                   'div',
                   { className: 'ax-actions' },
-                  h(A.DialogClose, { asChild: true }, h(A.Button, { variant: 'ghost' }, 'Cancel')),
+                  h(A.DialogClose, { render: h(A.Button, { variant: 'ghost' }) }, 'Cancel'),
                   h(A.Button, null, 'Save listing'),
                 ),
               ),
