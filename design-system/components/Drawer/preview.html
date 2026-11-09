@@ -85,8 +85,8 @@
                 'claude-code@agent · ntd_…4f2a',
                 h(
                   A.DrawerTrigger,
-                  { asChild: true },
-                  h(A.Button, { variant: 'secondary', size: 'sm' }, 'Edit token'),
+                  { render: h(A.Button, { variant: 'secondary', size: 'sm' }) },
+                  'Edit token',
                 ),
               ),
               h(
@@ -116,11 +116,7 @@
                   h(
                     'div',
                     { className: 'ax-actions' },
-                    h(
-                      A.DrawerClose,
-                      { asChild: true },
-                      h(A.Button, { variant: 'ghost' }, 'Cancel'),
-                    ),
+                    h(A.DrawerClose, { render: h(A.Button, { variant: 'ghost' }) }, 'Cancel'),
                     h(A.Button, { variant: 'primary' }, 'Save changes'),
                   ),
                 ),
