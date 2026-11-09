@@ -179,6 +179,10 @@
 
 ### Fixed
 
+- The foundation's element defaults (`html`, `body`, selection, heading and paragraph wrapping, link underlines, pointer cursors) sit in the base layer instead of outside any layer, so utilities on the same element win: a `<p class="truncate">` stays on one line (`text-wrap: pretty` beat it), and a utility on `body` or a `cursor-*` on a button now applies.
+- `CodeBlock` quoted strings end at the line's end, so an apostrophe in a comment or in prose no longer colours the rest of the file; template literals and block comments still span lines. Python, shell, YAML, TOML, Ruby and similar languages colour `#` comments (a `#` that starts a line or follows a space, so `$#` and `${#list[@]}` stay code), and Python's triple-quoted strings span lines.
+- `TabsContent` no longer pins a panel's height after its height animation: the last pixel height stayed on the panel's motion element and came back on its next render, so a panel whose content then grew or shrank (switching a file inside it) overlapped what followed or left a gap.
+- `convertNpmCommand` turns a global install (`npm install -g`, `npm i --global`, the flag anywhere) into `pnpm add -g`, `yarn global add` and `bun add -g`; it gave `yarn add -g`, which Yarn rejects.
 - No focus ring from pointer use. Chromium draws one whenever a script moves focus during a click, so a page's first click on a tab, choosing a menu option or a select value, opening or closing a dialog, picking a date and the like all left a ring behind. `Tabs`, `ArcTabs`, `Select`, `DropdownMenu`, `SplitButton`, `ButtonGroup`, `SwipeActions`, `Dialog`, `NotificationCenter`, `DatePicker`, `DateRangePicker`, `ExpandingSearch`, `MorphSelect`, `SiteHeader` and `PageHeader` now move focus without a ring after a pointer and keep it for the keyboard; the `use-pointer-focus` hook does this for your own components.
 - `MoneyInput` starts on the first of `currencies` when no `currency` or `defaultCurrency` is given (it showed USD).
 - `Slider`'s rolling readout no longer produces duplicate React keys for labels such as "30 requests / 10 s".
