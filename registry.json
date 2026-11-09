@@ -1318,6 +1318,22 @@
       "dir": "src/registry/components/metric-explainer"
     },
     {
+      "name": "widget-grid",
+      "type": "registry:ui",
+      "title": "Widget grid",
+      "description": "A dashboard of widgets people arrange themselves, dragging to move and resizing by column, each body changing layout with its width.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "WidgetGrid",
+        "tags": ["dashboard", "grid", "drag"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/widget-grid"
+    },
+    {
       "name": "empty-state",
       "type": "registry:ui",
       "title": "Empty state",
