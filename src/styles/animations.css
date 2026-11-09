@@ -963,15 +963,8 @@
     opacity: 0;
   }
 }
-/* The overflow menu closes with transitions; this no-op animation keeps it mounted until they finish. */
-@keyframes page-header-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
 @theme {
   --animate-page-header-arrived: page-header-arrived 1.8s var(--ease-standard) both;
-  --animate-page-header-menu-exit: page-header-menu-exit var(--duration-instant) linear both;
 }
 
 /* ── level-bars ── */
