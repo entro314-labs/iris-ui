@@ -46,6 +46,11 @@ export interface CodeBlockProps {
   maxLines?: number
   /** Numbers each line of the source in a gutter. Diffs always number their lines. */
   lineNumbers?: boolean
+  /**
+   * Wraps long lines instead of scrolling sideways. A wrapped line keeps its number (and its marked
+   * or diff bar) on its first row.
+   */
+  wrap?: boolean
   /** Lines to mark with an accent bar and tint, 1-based; `[from, to]` marks a range. */
   highlightLines?: Array<number | [number, number]>
   /** Text on the copy action. */
@@ -248,14 +253,16 @@ function SourceRows({
   language,
   numbers,
   marked,
+  wrap,
 }: {
   source: string
   language: string
   numbers: boolean
   marked: Set<number>
+  wrap: boolean
 }) {
   return (
-    <span className="block w-max min-w-full">
+    <span className={wrap ? 'block' : 'block w-max min-w-full'}>
       {tokenLines(source, language).map((line, index) => {
         const on = marked.has(index + 1)
         return (
@@ -313,9 +320,9 @@ export function diffPieceClass(change: 'add' | 'del') {
  * A unified diff: one gutter (removals keep the old number, everything else shows the new one), a
  * green or hatched red bar and row tint, and word-level highlights on the pieces that changed.
  */
-function DiffRows({ rows, language }: { rows: DiffRow[]; language: string }) {
+function DiffRows({ rows, language, wrap }: { rows: DiffRow[]; language: string; wrap: boolean }) {
   return (
-    <span className="block w-max min-w-full">
+    <span className={wrap ? 'block' : 'block w-max min-w-full'}>
       {rows.map((row, index) => {
         const add = row.type === 'add',
           del = row.type === 'del'
@@ -466,6 +473,7 @@ export function CodeBlock({
   language = 'tsx',
   maxLines,
   lineNumbers = false,
+  wrap = false,
   highlightLines,
   labels,
   onCopy,
@@ -591,7 +599,8 @@ export function CodeBlock({
           ref={preRef}
           id={preId}
           className={cn(
-            'relative m-0 overflow-auto p-5 font-code text-sm/relaxed whitespace-pre tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/relaxed',
+            'relative m-0 overflow-auto p-5 font-code text-sm/relaxed tab-2 text-ink [font-variant-ligatures:none] max-[420px]:p-4 max-[420px]:text-xs/relaxed',
+            wrap ? 'wrap-anywhere whitespace-pre-wrap' : 'whitespace-pre',
             (diff || rows) && 'px-0 max-[420px]:px-0',
           )}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- long lines scroll sideways, so keyboard users focus the source to scroll it
@@ -613,13 +622,14 @@ export function CodeBlock({
               transition={reduced ? { duration: 0 } : textEnter}
             >
               {diff ? (
-                <DiffRows rows={diff} language={displayLanguage} />
+                <DiffRows rows={diff} language={displayLanguage} wrap={wrap} />
               ) : rows ? (
                 <SourceRows
                   source={source}
                   language={displayLanguage}
                   numbers={lineNumbers}
                   marked={marked}
+                  wrap={wrap}
                 />
               ) : (
                 highlightCode(source, displayLanguage)
