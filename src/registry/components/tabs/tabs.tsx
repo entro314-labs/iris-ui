@@ -407,8 +407,11 @@ export function TabsContent({
     const from = panelHeightRef.current
     const to = node.offsetHeight
     let controls: AnimationPlaybackControls | undefined
+    // The height lives on the panel's motion element after the animation; clearing only the inline
+    // style lets motion write the last pixel height back on its next render (a file switched inside
+    // the panel, say), pinning a panel that has since grown or shrunk. Hand the value back as auto.
     const release = () => {
-      node.style.height = ''
+      animate(node, { height: 'auto' }, { duration: 0 })
       node.style.overflow = ''
     }
     if (from !== null && Math.abs(from - to) > 1 && !reduced) {
