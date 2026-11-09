@@ -2283,6 +2283,22 @@
       "dir": "src/registry/components/text-type"
     },
     {
+      "name": "ascii-text",
+      "type": "registry:ui",
+      "title": "ASCII text",
+      "description": "A word drawn as moving ASCII art in the code face that tilts toward the pointer and follows the theme colours.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "AsciiText",
+        "tags": ["text", "ascii", "webgl"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/ascii-text"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",

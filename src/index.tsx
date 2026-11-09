@@ -162,6 +162,7 @@ export { TextLoop } from "./registry/components/text-loop/text-loop";
 export { SplitFlap } from "./registry/components/split-flap/split-flap";
 export { StrokeText } from "./registry/components/stroke-text/stroke-text";
 export { TextType } from "./registry/components/text-type/text-type";
+export { AsciiText } from "./registry/components/ascii-text/ascii-text";
 export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
