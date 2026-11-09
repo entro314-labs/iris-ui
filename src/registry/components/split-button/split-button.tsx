@@ -27,8 +27,8 @@ export interface SplitButtonProps {
   variant?: 'primary' | 'secondary'
 }
 
-/* One pill, two actions. The whole pill presses in for the main action; the menu half answers in colour only, because Radix
-   measures it on pointerdown to place the menu. */
+/* One pill, two actions. The whole pill presses in for the main action; the menu half answers in colour only, because Base UI
+   measures it on mousedown to place the menu. */
 const groupClass = {
   primary:
     'inline-flex items-stretch rounded-button border border-accent bg-accent [transition:transform_var(--duration-spring)_var(--ease-spring)] has-[>:first-child:active:not(:disabled)]:transform-[scale(.97)] has-[>:first-child:active:not(:disabled)]:duration-instant has-[>:first-child:active:not(:disabled)]:ease-standard motion-reduce:transition-none motion-reduce:has-[>:first-child:active:not(:disabled)]:transform-none',
@@ -54,7 +54,7 @@ const triggerClass = {
   secondary:
     'group/trig grid min-h-control-sm w-8 place-items-center rounded-r-button border-l border-l-line-soft',
 }
-/* The menu grows from the trigger edge: offset toward the trigger, scale from the Radix origin, fade quickly; it leaves faster
+/* The menu grows from the trigger edge: offset toward the trigger, scale from the positioner's origin, fade quickly; it leaves faster
    than it arrives. Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is instead
    of snapping to rest first. Base UI keeps the menu mounted until the exit transition ends. */
 const menuClass =

@@ -71,11 +71,11 @@ open("dist/bundle/index.d.ts", "w").write(s)
 missing = [c for c in cards if f"{c}Props" not in s]
 print(len(s)//1024, "KB; cards without <Name>Props:", missing)
 extra = '''
-// ── Props for components whose signatures name Radix root props or take none
-/** Radix Dialog root props. Children: DialogTrigger + DialogContent. */
-export interface DialogProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; children?: ReactNode; }
-/** Radix Dialog root props, rendered as a side drawer. Children: DrawerTrigger + DrawerContent. */
-export interface DrawerProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; children?: ReactNode; }
+// ── Props for components whose signatures name Base UI root props or take none
+/** Base UI Dialog root props. Children: DialogTrigger + DialogContent. */
+export interface DialogProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean, details?: unknown) => void; modal?: boolean | 'trap-focus'; children?: ReactNode; }
+/** Base UI Dialog root props, rendered as a side drawer. Children: DrawerTrigger + DrawerContent. */
+export interface DrawerProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean, details?: unknown) => void; modal?: boolean | 'trap-focus'; children?: ReactNode; }
 /** A complete demo block: takes no props. Copy its source to change copy and data. */
 export interface PageHeaderProps {}
 /** A complete demo block: takes no props. */

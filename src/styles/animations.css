@@ -249,7 +249,7 @@
 }
 
 /* ── dialog ── */
-/* Used only when DialogContent sits under a bare Radix root (Motion animates the layers otherwise): the overlay fades while
+/* Used only when DialogContent sits under a bare Base UI root (Motion animates the layers otherwise): the overlay fades while
  * the dialog fades in and rises 8px on a spring; closing is shorter. Reduced motion only fades, instantly. */
 @keyframes dialog-overlay-in {
   from {
@@ -297,7 +297,7 @@
 }
 
 /* ── drawer ── */
-/* Used only when DrawerContent sits under a bare Radix root (Motion springs the panel otherwise). The panel slides from
+/* Used only when DrawerContent sits under a bare Base UI root (Motion springs the panel otherwise). The panel slides from
  * --drawer-from (set per side) on a critically damped curve that never overshoots its edge; on the way out the late fade
  * lets the floating shadow leave with the panel instead of popping away at unmount. Reduced motion only fades. */
 @keyframes drawer-overlay-in {

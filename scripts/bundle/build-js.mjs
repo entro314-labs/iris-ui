@@ -43,6 +43,8 @@ const r = await esbuild.build({
   charset: 'ascii',
 })
 fs.writeFileSync('dist/bundle/meta.json', JSON.stringify(r.metafile))
+// Nothing imports CSS modules any more, so esbuild emits no stylesheet; the assembly step still concatenates this file.
+if (!fs.existsSync('dist/bundle/bundle.css')) fs.writeFileSync('dist/bundle/bundle.css', '')
 const js = fs.readFileSync('dist/bundle/bundle.js', 'utf8')
 console.log(
   'js',

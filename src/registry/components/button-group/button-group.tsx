@@ -129,7 +129,7 @@ const pressClass =
 const iconOnlyPressClass = 'group-[:active:not([aria-disabled=true])]/seg:transform-[scale(.9)]'
 const labelClass = 'inline-block group-data-compact/bg:data-collapsible:hidden'
 const srOnlyClass = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
-/* The menu grows from the group's edge: offset toward it, scale from the Radix origin, and leave faster than it arrives.
+/* The menu grows from the group's edge: offset toward it, scale from the positioner's origin, and leave faster than it arrives.
    Transitions instead of keyframes, so a close that interrupts the open reverses from where the menu is. Base UI keeps
    the menu mounted until the exit transition ends. */
 const menuClass =
