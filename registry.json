@@ -3354,6 +3354,22 @@
       "dir": "src/registry/components/status-pill"
     },
     {
+      "name": "status-mark",
+      "type": "registry:ui",
+      "title": "Status mark",
+      "description": "An icon-sized mark for where a job stands that morphs between states: dashes for pending, an arc while running, a ring with a drawn check or cross when it ends.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "StatusMark",
+        "tags": ["status", "progress", "icon"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/status-mark"
+    },
+    {
       "name": "stream-text",
       "type": "registry:ui",
       "title": "Stream text",

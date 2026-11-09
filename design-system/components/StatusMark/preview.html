@@ -1,0 +1,153 @@
+<!-- @dsCard group="Feedback" height=260 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>StatusMark — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 28px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 12px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 400 var(--text-label)/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-meta {
+        margin-left: auto;
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .ax-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect
+
+      /* A CapyDB backup run: queued, starting, copying, verified. */
+      var RUN = [
+        { status: 'pending', meta: 'Queued', ms: 1200 },
+        { status: 'running', meta: 'Starting', ms: 1400 },
+        { status: 'running', progress: 0.35, meta: '1.1 of 3.1 GiB', ms: 900 },
+        { status: 'running', progress: 0.72, meta: '2.2 of 3.1 GiB', ms: 900 },
+        { status: 'running', progress: 1, meta: '3.1 of 3.1 GiB', ms: 500 },
+        { status: 'done', meta: 'Verified', ms: 2400 },
+      ]
+
+      function Run() {
+        var state = useState(0),
+          step = state[0],
+          setStep = state[1]
+        useEffect(
+          function () {
+            var timer = setTimeout(function () {
+              setStep((step + 1) % RUN.length)
+            }, RUN[step].ms)
+            return function () {
+              clearTimeout(timer)
+            }
+          },
+          [step],
+        )
+        var now = RUN[step]
+        return h(
+          'div',
+          { className: 'ax-line' },
+          h(A.StatusMark, { status: now.status, progress: now.progress }),
+          'Nightly backup · 02:00',
+          h('span', { className: 'ax-meta' }, now.meta),
+        )
+      }
+
+      function Row(props) {
+        return h(
+          'div',
+          { className: 'ax-line' },
+          h(A.StatusMark, { status: props.status, progress: props.progress, label: false }),
+          props.children,
+        )
+      }
+
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'States'),
+            h(Row, { status: 'pending' }, 'Pending'),
+            h(Row, { status: 'running' }, 'Running'),
+            h(Row, { status: 'running', progress: 0.4 }, 'Running, 40%'),
+            h(Row, { status: 'done' }, 'Completed'),
+            h(Row, { status: 'failed' }, 'Failed'),
+            h(Row, { status: 'cancelled' }, 'Cancelled'),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'A backup run'),
+            h(Run),
+            h('div', { className: 'ax-label' }, 'As a pill icon'),
+            h(
+              'div',
+              { className: 'ax-pills' },
+              h(
+                A.StatusPill,
+                {
+                  tone: 'accent',
+                  icon: h(A.StatusMark, { status: 'running', size: 12, label: false }),
+                },
+                'Restoring',
+              ),
+              h(
+                A.StatusPill,
+                {
+                  tone: 'green',
+                  icon: h(A.StatusMark, { status: 'done', size: 12, label: false }),
+                },
+                'Completed',
+              ),
+              h(
+                A.StatusPill,
+                {
+                  tone: 'red',
+                  icon: h(A.StatusMark, { status: 'failed', size: 12, label: false }),
+                },
+                'Failed',
+              ),
+            ),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

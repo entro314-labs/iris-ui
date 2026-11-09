@@ -287,6 +287,7 @@ export { ProgressRing } from "./registry/components/progress-ring/progress-ring"
 export { LevelBars } from "./registry/components/level-bars/level-bars";
 export { Shimmer } from "./registry/components/shimmer/shimmer";
 export { StatusPill } from "./registry/components/status-pill/status-pill";
+export { StatusMark } from "./registry/components/status-mark/status-mark";
 export { StreamText } from "./registry/components/stream-text/stream-text";
 export { TextRow } from "./registry/components/text-row/text-row";
 export { ValuePill } from "./registry/components/value-pill/value-pill";
