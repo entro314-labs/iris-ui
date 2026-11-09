@@ -3858,6 +3858,22 @@
       "dir": "src/registry/components/voice-input"
     },
     {
+      "name": "voice-note",
+      "type": "registry:ui",
+      "title": "Voice note",
+      "description": "A recorded voice message with play and pause, a dot waveform that fills and scrubs, a speed toggle, and a transcript whose words light up as they are spoken.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "VoiceNote",
+        "tags": ["audio", "voice", "transcript"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/voice-note"
+    },
+    {
       "name": "eval-scorecard",
       "type": "registry:ui",
       "title": "Eval scorecard",

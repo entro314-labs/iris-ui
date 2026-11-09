@@ -313,7 +313,7 @@ export { default as Flowchart } from "./registry/components/flowchart/flowchart"
 export { default as GlideMenu } from "./registry/components/glide-menu/glide-menu";
 export { default as InsightCards } from "./registry/components/insight-cards/insight-cards";
 export { default as LoadingState } from "./registry/components/loading-state/loading-state";
-export { default as PromptBar } from "./registry/components/prompt-bar/prompt-bar";
+export { PromptBar } from "./registry/components/prompt-bar/prompt-bar";
 export { default as RecommendationCard } from "./registry/components/recommendation-card/recommendation-card";
 export { default as RecordsTable } from "./registry/components/records-table/records-table";
 export { default as SearchList } from "./registry/components/search-list/search-list";
@@ -330,5 +330,6 @@ export { ModelPicker } from "./registry/components/model-picker/model-picker";
 export { GhostSuggestion } from "./registry/components/ghost-suggestion/ghost-suggestion";
 export { TokenMeter } from "./registry/components/token-meter/token-meter";
 export { VoiceInput } from "./registry/components/voice-input/voice-input";
+export { VoiceNote } from "./registry/components/voice-note/voice-note";
 export { EvalScorecard } from "./registry/components/eval-scorecard/eval-scorecard";
 export { PromptDiff } from "./registry/components/prompt-diff/prompt-diff";
