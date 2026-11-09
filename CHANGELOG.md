@@ -180,6 +180,7 @@
 
 ### Fixed
 
+- `CodeBlock` line numbers of four digits and more no longer spill out of the gutter: it widens with the highest line number, and a number never breaks across lines.
 - The foundation's element defaults (`html`, `body`, selection, heading and paragraph wrapping, link underlines, pointer cursors) sit in the base layer instead of outside any layer, so utilities on the same element win: a `<p class="truncate">` stays on one line (`text-wrap: pretty` beat it), and a utility on `body` or a `cursor-*` on a button now applies.
 - `CodeBlock` quoted strings end at the line's end, so an apostrophe in a comment or in prose no longer colours the rest of the file; template literals and block comments still span lines. Python, shell, YAML, TOML, Ruby and similar languages colour `#` comments (a `#` that starts a line or follows a space, so `$#` and `${#list[@]}` stay code), and Python's triple-quoted strings span lines.
 - `TabsContent` no longer pins a panel's height after its height animation: the last pixel height stayed on the panel's motion element and came back on its next render, so a panel whose content then grew or shrank (switching a file inside it) overlapped what followed or left a gap.

@@ -245,6 +245,18 @@ function tokenLines(code: string, language: string): Token[][] {
 }
 
 /**
+ * The gutter for line numbers up to `last`: 3rem holds three digits at the code size, and each
+ * further digit takes about half a rem. Static classes, so Tailwind sees every one.
+ */
+function gutterColumns(last: number) {
+  const digits = String(last).length
+  if (digits <= 3) return 'grid-cols-[3rem_minmax(0,1fr)]'
+  if (digits === 4) return 'grid-cols-[3.5rem_minmax(0,1fr)]'
+  if (digits === 5) return 'grid-cols-[4rem_minmax(0,1fr)]'
+  return 'grid-cols-[4.5rem_minmax(0,1fr)]'
+}
+
+/**
  * Lines as rows, for line numbers and marked lines: a gutter of numbers and an accent bar and tint
  * on the marked ones.
  */
@@ -261,16 +273,18 @@ function SourceRows({
   marked: Set<number>
   wrap: boolean
 }) {
+  const lines = tokenLines(source, language)
+  const columns = gutterColumns(lines.length)
   return (
     <span className={wrap ? 'block' : 'block w-max min-w-full'}>
-      {tokenLines(source, language).map((line, index) => {
+      {lines.map((line, index) => {
         const on = marked.has(index + 1)
         return (
           <span
             key={index}
             className={cn(
               'relative grid pr-5',
-              numbers ? 'grid-cols-[3rem_minmax(0,1fr)]' : 'pl-5 max-[420px]:pl-4',
+              numbers ? columns : 'pl-5 max-[420px]:pl-4',
               on && 'bg-accent-tint',
             )}
             data-marked={on || undefined}
@@ -280,7 +294,10 @@ function SourceRows({
             ) : null}
             {numbers ? (
               <span
-                className={cn('pr-4 text-right select-none', on ? 'text-accent-ink' : 'text-ink-3')}
+                className={cn(
+                  'pr-4 text-right whitespace-nowrap select-none',
+                  on ? 'text-accent-ink' : 'text-ink-3',
+                )}
                 aria-hidden="true"
               >
                 {index + 1}
@@ -321,6 +338,9 @@ export function diffPieceClass(change: 'add' | 'del') {
  * green or hatched red bar and row tint, and word-level highlights on the pieces that changed.
  */
 function DiffRows({ rows, language, wrap }: { rows: DiffRow[]; language: string; wrap: boolean }) {
+  const columns = gutterColumns(
+    rows.reduce((last, row) => Math.max(last, row.old ?? 0, row.cur ?? 0), 0),
+  )
   return (
     <span className={wrap ? 'block' : 'block w-max min-w-full'}>
       {rows.map((row, index) => {
@@ -330,7 +350,8 @@ function DiffRows({ rows, language, wrap }: { rows: DiffRow[]; language: string;
           <span
             key={index}
             className={cn(
-              'relative grid grid-cols-[3rem_minmax(0,1fr)] pr-5',
+              'relative grid pr-5',
+              columns,
               add && 'bg-green-tint',
               del && 'bg-red-tint',
             )}
@@ -344,7 +365,7 @@ function DiffRows({ rows, language, wrap }: { rows: DiffRow[]; language: string;
             ) : null}
             <span
               className={cn(
-                'pr-4 text-right select-none',
+                'pr-4 text-right whitespace-nowrap select-none',
                 add ? 'text-green' : del ? 'text-red' : 'text-ink-3',
               )}
               aria-hidden="true"
