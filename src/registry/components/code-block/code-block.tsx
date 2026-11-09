@@ -74,8 +74,56 @@ const sqlKeywordPattern =
 const sqlCommentPattern = /--[^\n]*/
 const typePattern =
   /^(?:Array|Boolean|Date|Error|Map|Number|Promise|Record|Set|String|ReactNode|HTMLElement|HTMLButtonElement|Event|unknown|never|void|any|boolean|number|string|object)$/
+/*
+ * Quoted strings end at the line's end, so a lone apostrophe (in a comment, or prose such as
+ * "don't") never colours the lines after it; only template literals and the block forms span lines.
+ */
 const tokenPattern =
-  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$-]*\b|[{}[\]();,.<>:=+*/!?|&-]/g
+  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$-]*\b|[{}[\]();,.<>:=+*/!?|&-]/g
+/** Languages whose line comments start with `#`. */
+const hashCommentLanguages = new Set([
+  'python',
+  'py',
+  'bash',
+  'sh',
+  'shell',
+  'zsh',
+  'yaml',
+  'yml',
+  'toml',
+  'ruby',
+  'rb',
+  'r',
+  'perl',
+  'dockerfile',
+  'makefile',
+  'ini',
+  'env',
+])
+/** Python's triple-quoted strings, which do span lines. */
+const pythonLanguages = new Set(['python', 'py'])
+/**
+ * A `#` comment starts a line or follows whitespace, so `$#`, `${#list[@]}` and URL fragments stay
+ * code.
+ */
+const hashCommentPattern = /(?<![^\s])#[^\n]*/
+const tripleQuotePattern = /"""[\s\S]*?"""|'''[\s\S]*?'''/
+const patterns = new Map<string, RegExp>()
+/** The token pattern for a language: SQL and `#` comments, and Python's triple quotes, go first. */
+function patternFor(language: string): RegExp {
+  const cached = patterns.get(language)
+  if (cached) return cached
+  const extra = [
+    language === 'sql' ? sqlCommentPattern.source : null,
+    pythonLanguages.has(language) ? tripleQuotePattern.source : null,
+    hashCommentLanguages.has(language) ? hashCommentPattern.source : null,
+  ].filter((source) => source !== null)
+  const pattern = extra.length
+    ? new RegExp(`${extra.join('|')}|${tokenPattern.source}`, 'g')
+    : tokenPattern
+  patterns.set(language, pattern)
+  return pattern
+}
 
 /* Each role has contrast in both themes; color supports, but never replaces, source text. */
 const tokenClasses: Record<TokenKind, string> = {
@@ -109,6 +157,7 @@ function tokenKind(
     if (value.startsWith('--')) return 'comment'
     if (sqlKeywordPattern.test(value)) return 'keyword'
   }
+  if (value.startsWith('#') && hashCommentLanguages.has(language)) return 'comment'
   if (value.startsWith('//') || value.startsWith('/*') || value.startsWith('<!--')) return 'comment'
   if (value.startsWith('"') || value.startsWith("'") || value.startsWith('`')) {
     return language === 'json' && /^\s*:/.test(source.slice(index + value.length))
@@ -145,12 +194,8 @@ interface Token {
 function tokenize(code: string, language: string): Token[] {
   const tokens: Token[] = []
   let cursor = 0
-  // SQL line comments start with `--`, which the shared pattern would read as two operators.
-  const pattern =
-    language === 'sql'
-      ? new RegExp(`${sqlCommentPattern.source}|${tokenPattern.source}`, 'g')
-      : tokenPattern
-  for (const match of code.matchAll(pattern)) {
+  // SQL `--` and `#` comments would otherwise read as operators and plain text.
+  for (const match of code.matchAll(patternFor(language))) {
     const value = match[0]
     const index = match.index ?? 0
     if (cursor < index) tokens.push({ text: code.slice(cursor, index) })
