@@ -2612,6 +2612,22 @@
       "dir": "src/registry/components/breakdown-card"
     },
     {
+      "name": "goal-tracker",
+      "type": "registry:ui",
+      "title": "Goal tracker",
+      "description": "Goals for one period as bars with large percentages, read on any day with one scrubber.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "GoalTracker",
+        "tags": ["goals", "progress", "chart"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/goal-tracker"
+    },
+    {
       "name": "activity-heatmap",
       "type": "registry:ui",
       "title": "Activity heatmap",
