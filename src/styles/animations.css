@@ -292,17 +292,6 @@
   --animate-select-fade-out: select-fade-out var(--duration-instant) var(--ease-standard) both;
 }
 
-/* ── popover ── */
-/* No-op: Radix unmounts the panel when this ends, so it times the exit while the transition does the visual work. */
-@keyframes popover-exit {
-  to {
-    --popover-exit: 1;
-  }
-}
-@theme {
-  --animate-popover-exit: popover-exit var(--duration-fast) linear both;
-}
-
 /* ── tooltip ── */
 /* No-op: Radix unmounts the bubble when this ends, so it times the exit while the transition does the visual work. */
 @keyframes tooltip-exit {
