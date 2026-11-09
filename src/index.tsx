@@ -337,6 +337,7 @@ export { default as ThinkingState } from "./registry/components/thinking-state/t
 export { default as ToolChips } from "./registry/components/tool-chips/tool-chips";
 export { summarizeTrace } from "./registry/components/agent-trace/agent-trace";
 export { AgentTrace } from "./registry/components/agent-trace/agent-trace";
+export { AgentLanes } from "./registry/components/agent-lanes/agent-lanes";
 export { SourceCitations } from "./registry/components/source-citations/source-citations";
 export { ModelPicker } from "./registry/components/model-picker/model-picker";
 export { GhostSuggestion } from "./registry/components/ghost-suggestion/ghost-suggestion";

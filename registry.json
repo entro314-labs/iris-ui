@@ -3970,6 +3970,22 @@
       "dir": "src/registry/components/agent-trace"
     },
     {
+      "name": "agent-lanes",
+      "type": "registry:ui",
+      "title": "Agent lanes",
+      "description": "A lead agent and its sub-agents as lanes on one clock, with step bars coloured by tool, hand-off lines, and a run you can play, pause or scrub.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "AgentLanes",
+        "tags": ["agents", "timeline", "trace"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/agent-lanes"
+    },
+    {
       "name": "source-citations",
       "type": "registry:ui",
       "title": "Source citations",
