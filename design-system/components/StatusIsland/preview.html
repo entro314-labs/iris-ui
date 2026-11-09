@@ -1,0 +1,265 @@
+<!-- @dsCard group="Feedback" height=340 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>StatusIsland — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-frame {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        box-sizing: border-box;
+        min-height: 292px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--canvas);
+      }
+      .ax-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useRef = React.useRef,
+        useEffect = React.useEffect,
+        useCallback = React.useCallback
+
+      // Seeded tasks rest in place so the gallery shot holds still; the buttons start live ones.
+      var SEED = [
+        {
+          id: 'seed-restore',
+          status: 'error',
+          label: 'Restore failed',
+          detail: 'shop',
+          action: { label: 'Retry', onClick: function () {} },
+        },
+        {
+          id: 'seed-backup',
+          status: 'running',
+          label: 'Backing up myroomie',
+          detail: '6.8 GiB',
+          progress: 0.42,
+        },
+      ]
+
+      function Demo() {
+        var state = useState(SEED),
+          tasks = state[0],
+          setTasks = state[1]
+        var timers = useRef([])
+        var count = useRef(0)
+        useEffect(function () {
+          return function () {
+            timers.current.forEach(function (t) {
+              clearInterval(t)
+              clearTimeout(t)
+            })
+          }
+        }, [])
+        var update = useCallback(function (id, patch) {
+          setTasks(function (list) {
+            return list.map(function (task) {
+              return task.id === id ? Object.assign({}, task, patch) : task
+            })
+          })
+        }, [])
+        var remove = useCallback(function (id) {
+          setTasks(function (list) {
+            return list.filter(function (task) {
+              return task.id !== id
+            })
+          })
+        }, [])
+        function add(task) {
+          setTasks(function (list) {
+            return list.concat([task])
+          })
+        }
+        // Ticks a task's progress until it finishes, or fails part of the way when failAt is set.
+        function run(id, speed, failAt, onDone, onFail) {
+          var progress = 0
+          var timer = setInterval(function () {
+            progress = Math.min(1, progress + speed * (0.5 + Math.random()))
+            if (failAt !== undefined && progress >= failAt) {
+              clearInterval(timer)
+              onFail()
+              return
+            }
+            update(id, { progress: progress })
+            if (progress >= 1) {
+              clearInterval(timer)
+              timers.current.push(setTimeout(onDone, 250))
+            }
+          }, 180)
+          timers.current.push(timer)
+        }
+        function restore(id, fail) {
+          update(id, {
+            status: 'running',
+            label: 'Restoring shop',
+            detail: 'before migration 0042',
+            progress: 0,
+            action: undefined,
+          })
+          run(
+            id,
+            0.06,
+            fail ? 0.62 : undefined,
+            function () {
+              update(id, { status: 'done', label: 'Restored shop', detail: undefined })
+            },
+            function () {
+              update(id, {
+                status: 'error',
+                label: 'Restore failed',
+                detail: 'shop',
+                progress: undefined,
+                action: {
+                  label: 'Retry',
+                  onClick: function () {
+                    restore(id, false)
+                  },
+                },
+              })
+            },
+          )
+        }
+        var starts = [
+          [
+            'Back up notdocs',
+            function (id) {
+              add({
+                id: id,
+                status: 'running',
+                label: 'Backing up notdocs',
+                detail: '3.1 GiB',
+                progress: 0,
+              })
+              run(id, 0.05, undefined, function () {
+                update(id, {
+                  status: 'done',
+                  label: 'Backup verified for notdocs',
+                  detail: '3.1 GiB',
+                  action: {
+                    label: 'Open',
+                    onClick: function () {
+                      remove(id)
+                    },
+                  },
+                })
+              })
+            },
+          ],
+          [
+            'Create preview',
+            function (id) {
+              add({
+                id: id,
+                status: 'running',
+                label: 'Creating preview database',
+                detail: 'pr-142',
+              })
+              timers.current.push(
+                setTimeout(function () {
+                  update(id, {
+                    status: 'done',
+                    label: 'Preview pr-142 is ready',
+                    detail: '1.0 GiB',
+                  })
+                }, 2400),
+              )
+            },
+          ],
+          [
+            'Pause blog',
+            function (id) {
+              add({
+                id: id,
+                status: 'done',
+                label: 'Paused blog',
+                action: {
+                  label: 'Undo',
+                  onClick: function () {
+                    update(id, { label: 'Resumed blog', action: undefined })
+                  },
+                },
+              })
+            },
+          ],
+          [
+            'Restore shop',
+            function (id) {
+              add({ id: id, status: 'running', label: 'Restoring shop', progress: 0 })
+              restore(id, count.current % 2 === 1)
+            },
+          ],
+        ]
+        // The seeded failure retries for real.
+        var shown = tasks.map(function (task) {
+          return task.id === 'seed-restore' && task.status === 'error'
+            ? Object.assign({}, task, {
+                action: {
+                  label: 'Retry',
+                  onClick: function () {
+                    restore('seed-restore', false)
+                  },
+                },
+              })
+            : task
+        })
+        return h(
+          'div',
+          { className: 'ax-frame' },
+          h(
+            'div',
+            { className: 'ax-bar' },
+            starts.map(function (start) {
+              return h(
+                A.Button,
+                {
+                  key: start[0],
+                  size: 'sm',
+                  variant: 'secondary',
+                  onClick: function () {
+                    count.current += 1
+                    start[1]('task-' + count.current)
+                  },
+                },
+                start[0],
+              )
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-label' },
+            'Point at the island, or tab to it, to see every task',
+          ),
+          h(A.StatusIsland, { tasks: shown, onDismiss: remove }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

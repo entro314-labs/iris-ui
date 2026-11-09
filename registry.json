@@ -3498,6 +3498,22 @@
       "dir": "src/registry/components/status-mark"
     },
     {
+      "name": "status-island",
+      "type": "registry:ui",
+      "title": "Status island",
+      "description": "A pill that reports background work with live progress, morphs as tasks change, and opens into a list of every task on hover, focus or tap.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "StatusIsland",
+        "tags": ["status", "progress", "tasks"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/status-island"
+    },
+    {
       "name": "stream-text",
       "type": "registry:ui",
       "title": "Stream text",
