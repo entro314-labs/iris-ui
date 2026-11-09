@@ -1,9 +1,9 @@
 'use client'
 
-import * as TabsPrimitive from '@radix-ui/react-tabs'
+import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { motion, useReducedMotion } from 'motion/react'
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { stripKeyDown, useTabGroupLabel } from '@/lib/tab-strip'
@@ -45,7 +45,7 @@ function ownTabs(frame: HTMLElement) {
   })
 }
 
-export interface ArcTabsProps extends ComponentPropsWithoutRef<typeof TabsPrimitive.Root> {
+export interface ArcTabsProps extends TabsPrimitive.Root.Props {
   /**
    * `filled` gives every tab its own box. `flat` leaves unselected tabs as labels with a hairline
    * between neighbours.
@@ -111,10 +111,10 @@ export function ArcTabs({
   const active = value ?? internal
   const layoutId = useId()
   const root = useRef<HTMLDivElement>(null)
-  function handleChange(next: string) {
+  function handleChange(next: string, details: TabsPrimitive.Root.ChangeEventDetails) {
     setInteracted(true)
     if (value === undefined) setInternal(next)
-    onValueChange?.(next)
+    onValueChange?.(next, details)
   }
   // The panel squares the top corner under the selected tab and rounds the other; with nothing selected the strip closes.
   // Measured again when a tab is added, removed or collapsed (inert), so the corner follows a selected tab that becomes
@@ -168,11 +168,7 @@ export function ArcTabs({
   )
 }
 
-export function ArcTabsList({
-  className,
-  onKeyDownCapture,
-  ...props
-}: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
+export function ArcTabsList({ className, onKeyDownCapture, ...props }: TabsPrimitive.List.Props) {
   const { shape } = useContext(ArcTabsContext)
   // The frame is the scroller, so the strip scrolls inside it and the notch tiles clip at its inner edge, never over
   // its border. Clipping is vertical too, so it keeps a notch of room below the tabs and hands it back as negative margin.
@@ -184,6 +180,7 @@ export function ArcTabsList({
       )}
     >
       <TabsPrimitive.List
+        activateOnFocus
         {...props}
         onKeyDownCapture={(event) => {
           onKeyDownCapture?.(event)
@@ -223,7 +220,7 @@ export function ArcTabsTrigger({
   onPointerDown,
   'aria-describedby': describedBy,
   ...props
-}: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
+}: TabsPrimitive.Tab.Props) {
   const { active, appearance, layoutId } = useContext(ArcTabsContext)
   const describedby = useTabGroupLabel(describedBy)
   const reduced = useReducedMotion()
@@ -231,9 +228,9 @@ export function ArcTabsTrigger({
   // Flat: a hairline centred in the gap before every tab but the first, dropped beside a tab that has a shape of its own
   // (hovered or selected). The gap is one notch wide, so a selected tab's flare fills it and never reaches a neighbour.
   const divider =
-    "before:absolute before:inset-y-1/4 before:left-[calc(var(--arc-notch)/-2-0.5px)] before:w-px before:bg-line before:transition-opacity before:duration-fast before:content-[''] first:before:hidden hover:before:opacity-0 data-[state=active]:before:opacity-0 [:hover+&]:before:opacity-0 [[data-state=active]+&]:before:opacity-0"
+    "before:absolute before:inset-y-1/4 before:left-[calc(var(--arc-notch)/-2-0.5px)] before:w-px before:bg-line before:transition-opacity before:duration-fast before:content-[''] first:before:hidden hover:before:opacity-0 data-active:before:opacity-0 [:hover+&]:before:opacity-0 [[data-active]+&]:before:opacity-0"
   return (
-    <TabsPrimitive.Trigger
+    <TabsPrimitive.Tab
       {...props}
       value={value}
       data-value={value}
@@ -243,7 +240,7 @@ export function ArcTabsTrigger({
         focusFromPointer(event)
       }}
       className={cn(
-        'relative inline-flex min-h-control-sm flex-none cursor-pointer items-center justify-center gap-2 rounded-(--arc-tab-radius) border-0 px-3.5 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-2 transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:z-10 data-[state=active]:text-ink motion-reduce:transition-none',
+        'relative inline-flex min-h-control-sm flex-none cursor-pointer items-center justify-center gap-2 rounded-(--arc-tab-radius) border-0 px-3.5 text-(length:--text-sm) font-medium whitespace-nowrap text-ink-2 transition-[color,background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink data-active:z-10 data-active:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-50 motion-reduce:transition-none',
         appearance === 'filled' ? 'bg-hover-2' : cn('bg-transparent hover:bg-hover-2', divider),
         className,
       )}
@@ -272,7 +269,7 @@ export function ArcTabsTrigger({
         </motion.span>
       )}
       <span className="relative">{children}</span>
-    </TabsPrimitive.Trigger>
+    </TabsPrimitive.Tab>
   )
 }
 
@@ -281,13 +278,13 @@ export function ArcTabsContent({
   value,
   children,
   ...props
-}: Omit<ComponentPropsWithoutRef<typeof TabsPrimitive.Content>, 'forceMount'>) {
+}: Omit<TabsPrimitive.Panel.Props, 'keepMounted'>) {
   const { shape, interacted } = useContext(ArcTabsContext)
   const reduced = useReducedMotion()
   // The frame stays put; only what is inside it rises in. Nothing enters on first mount.
   // With the selected tab hidden in a collapsed group, no card bridges the seam, so a hairline closes it.
   return (
-    <TabsPrimitive.Content
+    <TabsPrimitive.Panel
       {...props}
       value={value}
       className={cn(
@@ -314,6 +311,6 @@ export function ArcTabsContent({
       >
         {children}
       </motion.div>
-    </TabsPrimitive.Content>
+    </TabsPrimitive.Panel>
   )
 }
