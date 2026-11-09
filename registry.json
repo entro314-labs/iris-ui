@@ -1978,6 +1978,22 @@
       "dir": "src/registry/components/tear-button"
     },
     {
+      "name": "bell-button",
+      "type": "registry:ui",
+      "title": "Bell button",
+      "description": "A subscribe toggle whose bell rings on and is struck through off, with a subscriber count that rolls by one.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "BellButton",
+        "tags": ["subscribe", "toggle", "notifications"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/bell-button"
+    },
+    {
       "name": "slide-to-confirm",
       "type": "registry:ui",
       "title": "Slide to confirm",
