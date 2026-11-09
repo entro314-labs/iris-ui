@@ -1962,6 +1962,22 @@
       "dir": "src/registry/components/hold-to-confirm"
     },
     {
+      "name": "tear-button",
+      "type": "registry:ui",
+      "title": "Tear button",
+      "description": "A ticket whose stub you tear off to confirm a destructive step; let go early and it swings back.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "TearButton",
+        "tags": ["confirm", "destructive", "gesture"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/tear-button"
+    },
+    {
       "name": "slide-to-confirm",
       "type": "registry:ui",
       "title": "Slide to confirm",
