@@ -773,6 +773,22 @@
       "dir": "src/registry/components/notch-dial"
     },
     {
+      "name": "liquid-slider",
+      "type": "registry:ui",
+      "title": "Liquid slider",
+      "description": "Set an amount by pouring: a vertical slider drawn as a glass whose surface sloshes and ripples as the level follows.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "LiquidSlider",
+        "tags": ["slider", "vertical", "liquid"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/liquid-slider"
+    },
+    {
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",

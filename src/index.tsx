@@ -48,6 +48,7 @@ export { AvatarPicker } from "./registry/components/avatar-picker/avatar-picker"
 export { Toggle, ToggleGroup } from "./registry/components/toggle-group/toggle-group";
 export { LevelDial } from "./registry/components/level-dial/level-dial";
 export { NotchDial } from "./registry/components/notch-dial/notch-dial";
+export { LiquidSlider } from "./registry/components/liquid-slider/liquid-slider";
 export { Calendar } from "./registry/components/calendar/calendar";
 export { MiniCalendar } from "./registry/components/mini-calendar/mini-calendar";
 export { DateInput, DateField } from "./registry/components/date-field/date-field";
