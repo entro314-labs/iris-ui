@@ -709,6 +709,22 @@
       "dir": "src/registry/components/sentence-builder"
     },
     {
+      "name": "avatar-picker",
+      "type": "registry:ui",
+      "title": "Avatar picker",
+      "description": "An avatar chooser on a coin that turns edge-on to swap faces as you drag, tap or shuffle, over a radio group of the options.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "AvatarPicker",
+        "tags": ["avatar", "picker", "profile"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/avatar-picker"
+    },
+    {
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle group",

@@ -44,6 +44,7 @@ export { FileType } from "./registry/components/file-type/file-type";
 export { RadioGroup } from "./registry/components/radio-group/radio-group";
 export { default as SegmentedControl } from "./registry/components/segmented-control/segmented-control";
 export { SentenceBuilder } from "./registry/components/sentence-builder/sentence-builder";
+export { AvatarPicker } from "./registry/components/avatar-picker/avatar-picker";
 export { Toggle, ToggleGroup } from "./registry/components/toggle-group/toggle-group";
 export { LevelDial } from "./registry/components/level-dial/level-dial";
 export { Calendar } from "./registry/components/calendar/calendar";
