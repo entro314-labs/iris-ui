@@ -23,6 +23,8 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
+export type ActivityHeatmapView = 'grid' | 'terrain'
+
 export interface ActivityDay {
   /** Calendar day as YYYY-MM-DD. */
   date: string
@@ -34,7 +36,8 @@ export interface ActivityDay {
  * how busy a day was. Use it when rhythm, streaks, and quiet weeks matter more than exact
  * comparisons; use a bar chart when the exact comparison is the point. Cells wave in once on view,
  * a tooltip glides between cells on hover or keyboard focus, and a new range recolors the grid in a
- * sweep instead of redrawing it. Arrow keys move by day and week, Enter selects.
+ * sweep instead of redrawing it. Arrow keys move by day and week, Enter selects. An optional
+ * terrain view raises each day into a column as tall as its count.
  */
 export interface ActivityHeatmapProps {
   /** One entry per day, oldest first. Days missing inside the range count as zero. */
@@ -53,8 +56,17 @@ export interface ActivityHeatmapProps {
   weekStartsOn?: 0 | 1
   selectedDate?: string | null
   onSelectDate?: (date: string) => void
-  /** Controls beside the summary, such as a range switch. */
+  /** Controls beside the summary, such as a range switch or a view switch. */
   actions?: ReactNode
+  /**
+   * How the days are drawn: the flat grid, or a terrain where each day is a column as tall as its
+   * count, which tilts up in a wave and orbits under a drag. Controlled; pair with `onViewChange`.
+   */
+  view?: ActivityHeatmapView
+  /** The starting view when `view` is not controlled. */
+  defaultView?: ActivityHeatmapView
+  /** Called when a drag on the terrain is thrown flat, asking for the grid. */
+  onViewChange?: (view: ActivityHeatmapView) => void
   /** Formatting locale. Fixed by default so server and client render the same labels. */
   locale?: string
   className?: string
@@ -374,6 +386,590 @@ function RiseText({
   )
 }
 
+/*
+ * The terrain view: the same weeks-by-days board drawn on a canvas, each day a column as tall as
+ * its count. The orbit, tilt and bump springs are bespoke physics tuned to the board, so their
+ * constants stay literal rather than reading the UI's motion tokens.
+ */
+const DEG = Math.PI / 180
+/** Space between columns, in cells. */
+const SEAM = 0.18
+/** The busiest day's column, in cells. */
+const PEAK = 4.2
+/** The resting view: tilted back from looking straight down, and turned a little. */
+const PITCH = 56 * DEG
+const YAW = 18 * DEG
+/** Past these the drag meets rubber-band resistance. */
+const YAW_LIMIT = 38 * DEG
+const PITCH_LIMIT = 66 * DEG
+/** Drag, in radians per px. */
+const DRAG_YAW = 0.32 * DEG
+const DRAG_PITCH = 0.36 * DEG
+/** A flick keeps spinning and slows on this half-life, in seconds. */
+const SPIN_HALF_LIFE = 0.16
+/** The speed that coasts from square on to the resting turn. */
+const SPIN_IN = (YAW * Math.LN2) / SPIN_HALF_LIFE
+const PITCH_STIFFNESS = 140
+const PITCH_DAMPING = 2 * Math.sqrt(PITCH_STIFFNESS)
+const EDGE_STIFFNESS = 180
+const BUMP_STIFFNESS = 400
+const BUMP_DAMPING = 2 * Math.sqrt(BUMP_STIFFNESS) * 0.7
+/** How far the column under the pointer rises, in cells. */
+const BUMP = 0.45
+/** Columns rise in a wave from where you grabbed; the far end lags by this share of the rise. */
+const RIPPLE = 0.7
+const PADDING = 20
+const REST = 0.0005
+
+type Rgb = [number, number, number]
+interface Pose {
+  yaw: number
+  pitch: number
+  scale: number
+  cx: number
+  cy: number
+}
+interface Face {
+  points: Array<[number, number]>
+  /** How much darker than the top the face is drawn. */
+  tone: number
+}
+interface Column {
+  index: number
+  col: number
+  row: number
+  level: number
+  height: number
+}
+
+/** A small overshoot, so each column pops as it lands. */
+function easeOutBack(t: number) {
+  const u = t - 1
+  return 1 + 2.4 * u * u * u + 1.4 * u * u
+}
+/** Resistance past an edge: the further out, the less it moves. */
+function rubber(value: number, min: number, max: number) {
+  if (value < min) return min - 0.18 * (1 - Math.exp((value - min) / 0.18))
+  if (value > max) return max + 0.18 * (1 - Math.exp((max - value) / 0.18))
+  return value
+}
+function project(pose: Pose, x: number, y: number, z: number): [number, number] {
+  const cos = Math.cos(pose.yaw),
+    sin = Math.sin(pose.yaw)
+  const xr = x * cos - z * sin
+  const zr = x * sin + z * cos
+  return [
+    pose.cx + xr * pose.scale,
+    pose.cy + (zr * Math.cos(pose.pitch) - y * Math.sin(pose.pitch)) * pose.scale,
+  ]
+}
+/** The faces of one column that face the camera, top last. */
+function visibleFaces(pose: Pose, x0: number, z0: number, h: number): Face[] {
+  const x1 = x0 + 1 - SEAM,
+    z1 = z0 + 1 - SEAM
+  const p = (x: number, y: number, z: number) => project(pose, x, y, z)
+  const sin = Math.sin(pose.yaw)
+  const faces: Face[] = []
+  if (h > 0.02 && pose.pitch > 0.01) {
+    const z = Math.cos(pose.yaw) > 0 ? z1 : z0
+    faces.push({ points: [p(x0, 0, z), p(x1, 0, z), p(x1, h, z), p(x0, h, z)], tone: 0.22 })
+    if (Math.abs(sin) > 0.001) {
+      const x = sin > 0 ? x1 : x0
+      faces.push({ points: [p(x, 0, z0), p(x, 0, z1), p(x, h, z1), p(x, h, z0)], tone: 0.38 })
+    }
+  }
+  faces.push({ points: [p(x0, h, z0), p(x1, h, z0), p(x1, h, z1), p(x0, h, z1)], tone: 0 })
+  return faces
+}
+function inside(points: Array<[number, number]>, x: number, y: number) {
+  let hit = false
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [xi, yi] = points[i]!
+    const [xj, yj] = points[j]!
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
+  }
+  return hit
+}
+const shade = ([r, g, b]: Rgb, amount: number) =>
+  `rgb(${Math.round(r * (1 - amount))} ${Math.round(g * (1 - amount))} ${Math.round(b * (1 - amount))})`
+
+/**
+ * The level tints are colour mixes of the accent, which a canvas cannot read from a custom
+ * property. A probe inside the heatmap resolves each one, and the canvas itself turns the result
+ * into RGB so the side faces can be shaded from it.
+ */
+function readPalette(host: HTMLElement, ctx: CanvasRenderingContext2D) {
+  const probe = document.createElement('span')
+  host.append(probe)
+  const rgbOf = (token: string): Rgb => {
+    probe.style.color = `var(${token})`
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, 1, 1)
+    ctx.fillStyle = getComputedStyle(probe).color
+    ctx.fillRect(0, 0, 1, 1)
+    const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data
+    return [r, g, b]
+  }
+  const palette = { levels: LEVELS.map((level) => rgbOf(`--level-${level}`)), ink: rgbOf('--ink') }
+  probe.remove()
+  return palette
+}
+
+interface TerrainProps {
+  model: Model
+  label: string
+  legendId: string
+  reduced: boolean
+  /** A legend level to keep at full strength while the rest step back. */
+  highlight: number | null
+  selectedIndex: number
+  /** True once the view switched back to the grid: the board lowers flat, then calls onLowered. */
+  lowering: boolean
+  onLowered: () => void
+  /** A drag thrown toward flat asks for the grid. */
+  onFlatten: () => void
+  onActive: (index: number | null) => void
+  onSelect?: (index: number) => void
+}
+
+/**
+ * The terrain itself. It tilts up from flat once on view, columns rising in a wave; dragging orbits
+ * it, and a throw toward flat asks for the grid. The springs run on requestAnimationFrame and draw
+ * straight to the canvas, sleeping once everything settles or the board is off screen.
+ */
+function Terrain({
+  model,
+  label,
+  legendId,
+  reduced,
+  highlight,
+  selectedIndex,
+  lowering,
+  onLowered,
+  onFlatten,
+  onActive,
+  onSelect,
+}: TerrainProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [dragging, setDragging] = useState(false)
+  const columns = useMemo(() => {
+    const max = Math.max(1, ...model.counts)
+    return model.counts.map((count, index): Column => ({
+      index,
+      col: Math.floor((model.lead + index) / 7),
+      row: (model.lead + index) % 7,
+      level: model.levels[index]!,
+      height: 0.06 + (count / max) ** 0.85 * PEAK,
+    }))
+  }, [model])
+  const weeks = model.weeks
+  // One mutable simulation shared by the loop and the handlers. It never drives a render.
+  const [s] = useState(() => ({
+    yaw: 0,
+    yawSpeed: 0,
+    pitch: 0,
+    pitchSpeed: 0,
+    pitchTarget: PITCH,
+    bumps: new Float64Array(columns.length),
+    bumpSpeeds: new Float64Array(columns.length),
+    hovered: -1,
+    origin: { col: 0, row: 3 },
+    width: 0,
+    height: 0,
+    dpr: 1,
+    drag: null as null | {
+      id: number
+      x: number
+      y: number
+      yaw: number
+      pitch: number
+      moved: boolean
+      samples: Array<{ t: number; x: number; y: number }>
+    },
+    raf: 0,
+    last: 0,
+    visible: false,
+    started: false,
+    palette: null as null | { levels: Rgb[]; ink: Rgb },
+    // The loop outlives the render that started it, so it reads the latest props from here.
+    reduced,
+    columns,
+    highlight,
+    selectedIndex,
+    lowering,
+    onLowered,
+  }))
+  useLayoutEffect(() => {
+    Object.assign(s, { reduced, columns, highlight, selectedIndex, lowering, onLowered })
+    if (s.bumps.length !== columns.length) {
+      s.bumps = new Float64Array(columns.length)
+      s.bumpSpeeds = new Float64Array(columns.length)
+    }
+  })
+
+  const [api] = useState(() => {
+    const columnHeight = (column: Column, lift: number, w: number) => {
+      const span = Math.hypot(w, 7)
+      const d = Math.hypot(column.col - s.origin.col, column.row - s.origin.row) / span
+      const local = Math.min(1, Math.max(0, lift * (1 + RIPPLE) - d * RIPPLE))
+      return column.height * easeOutBack(local) + (s.bumps[column.index] ?? 0)
+    }
+    /** Fits the whole board, at its current turn and tilt, into the canvas. */
+    const pose = (w: number): Pose & { lift: number } => {
+      const lift = Math.min(1.2, Math.max(0, s.pitch / PITCH))
+      const probe: Pose = { yaw: s.yaw, pitch: s.pitch, scale: 1, cx: 0, cy: 0 }
+      let minX = Infinity,
+        maxX = -Infinity,
+        minY = Infinity,
+        maxY = -Infinity
+      for (const [x, z] of [
+        [0, 0],
+        [w, 0],
+        [0, 7],
+        [w, 7],
+      ] as const)
+        for (const y of [0, PEAK * Math.min(lift, 1)]) {
+          const [px, py] = project(probe, x - w / 2, y, z - 3.5)
+          minX = Math.min(minX, px)
+          maxX = Math.max(maxX, px)
+          minY = Math.min(minY, py)
+          maxY = Math.max(maxY, py)
+        }
+      const scale = Math.min(
+        (s.width - PADDING * 2) / Math.max(1e-6, maxX - minX),
+        (s.height - PADDING * 2) / Math.max(1e-6, maxY - minY),
+      )
+      return {
+        yaw: s.yaw,
+        pitch: s.pitch,
+        scale,
+        cx: s.width / 2 - ((minX + maxX) / 2) * scale,
+        cy: s.height / 2 - ((minY + maxY) / 2) * scale,
+        lift,
+      }
+    }
+    /** Back to front: the further a column's base, the earlier it is drawn. */
+    const ordered = (p: Pose, w: number) => {
+      const sin = Math.sin(p.yaw),
+        cos = Math.cos(p.yaw)
+      const depth = (c: Column) => (c.col + 0.5 - w / 2) * sin + (c.row + 0.5 - 3.5) * cos
+      return s.columns.toSorted((a, b) => depth(a) - depth(b))
+    }
+    const facesOf = (p: Pose & { lift: number }, column: Column, w: number) =>
+      visibleFaces(p, column.col - w / 2, column.row - 3.5, columnHeight(column, p.lift, w))
+
+    const draw = () => {
+      const canvas = canvasRef.current
+      const ctx = canvas?.getContext('2d')
+      const host = canvas?.parentElement
+      if (!canvas || !ctx || !host || !s.width) return
+      s.palette ??= readPalette(host, ctx)
+      const { levels, ink } = s.palette
+      const w = Math.max(1, (s.columns.at(-1)?.col ?? 0) + 1)
+      const p = pose(w)
+      ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
+      ctx.clearRect(0, 0, s.width, s.height)
+      ctx.lineJoin = 'round'
+      for (const column of ordered(p, w)) {
+        const hovered = column.index === s.hovered
+        const color = hovered ? ink : levels[column.level]!
+        ctx.globalAlpha = s.highlight === null || s.highlight === column.level || hovered ? 1 : 0.2
+        const faces = facesOf(p, column, w)
+        for (const face of faces) {
+          ctx.beginPath()
+          for (const [x, y] of face.points) ctx.lineTo(x, y)
+          ctx.closePath()
+          const fill = shade(color, face.tone)
+          ctx.fillStyle = fill
+          ctx.fill()
+          // A hairline in the same colour closes the seams between faces.
+          ctx.strokeStyle = fill
+          ctx.lineWidth = 0.6
+          ctx.stroke()
+        }
+        if (column.index === s.selectedIndex) {
+          ctx.strokeStyle = shade(ink, 0)
+          ctx.lineWidth = 1.5
+          ctx.stroke()
+        }
+      }
+      ctx.globalAlpha = 1
+    }
+    const hitTest = (x: number, y: number) => {
+      const w = Math.max(1, (s.columns.at(-1)?.col ?? 0) + 1)
+      const p = pose(w)
+      return (
+        ordered(p, w).findLast((column) =>
+          facesOf(p, column, w).some((face) => inside(face.points, x, y)),
+        ) ?? null
+      )
+    }
+    const step = (dt: number) => {
+      let energy = 0
+      if (!s.drag) {
+        // A spin coasts, then the edge pulls it back in range; flat is always square on.
+        s.yawSpeed *= 0.5 ** (dt / SPIN_HALF_LIFE)
+        const target = s.pitchTarget === 0 ? 0 : Math.min(YAW_LIMIT, Math.max(-YAW_LIMIT, s.yaw))
+        if (target !== s.yaw)
+          s.yawSpeed +=
+            ((target - s.yaw) * EDGE_STIFFNESS - s.yawSpeed * 2 * Math.sqrt(EDGE_STIFFNESS)) * dt
+        s.yaw += s.yawSpeed * dt
+        s.pitchSpeed +=
+          ((s.pitchTarget - s.pitch) * PITCH_STIFFNESS - s.pitchSpeed * PITCH_DAMPING) * dt
+        s.pitch += s.pitchSpeed * dt
+        energy = Math.max(
+          Math.abs(s.yawSpeed),
+          Math.abs(target - s.yaw),
+          Math.abs(s.pitchSpeed),
+          Math.abs(s.pitchTarget - s.pitch),
+        )
+      }
+      for (let i = 0; i < s.bumps.length; i++) {
+        const target = i === s.hovered && s.pitch > 0.1 ? BUMP : 0
+        s.bumpSpeeds[i]! +=
+          ((target - s.bumps[i]!) * BUMP_STIFFNESS - s.bumpSpeeds[i]! * BUMP_DAMPING) * dt
+        s.bumps[i]! += s.bumpSpeeds[i]! * dt
+        energy = Math.max(energy, Math.abs(s.bumpSpeeds[i]!) * 0.1, Math.abs(target - s.bumps[i]!))
+      }
+      return energy
+    }
+    const settleIfLowered = () => {
+      if (s.lowering && !s.drag && Math.abs(s.pitch) < 0.01) s.onLowered()
+    }
+    const tick = (now: number) => {
+      s.raf = 0
+      const dt = s.last ? Math.min((now - s.last) / 1000, 1 / 30) : 1 / 60
+      s.last = now
+      const energy = step(dt)
+      draw()
+      if ((s.drag || energy > REST) && s.visible) s.raf = requestAnimationFrame(tick)
+      else {
+        s.last = 0
+        settleIfLowered()
+      }
+    }
+    /** Swings round from square on as it tilts up, coasting to a stop at the resting turn. */
+    const turnIn = () => {
+      if (Math.abs(s.yaw) > 2 * DEG) return
+      if (s.reduced) s.yaw = YAW
+      else s.yawSpeed = SPIN_IN
+    }
+    const wake = () => {
+      if (s.reduced) {
+        // No travel: everything lands where it is going.
+        s.pitch = s.pitchTarget
+        s.yaw = s.pitchTarget === 0 ? 0 : Math.min(YAW_LIMIT, Math.max(-YAW_LIMIT, s.yaw))
+        s.pitchSpeed = 0
+        s.yawSpeed = 0
+        s.bumps.fill(0)
+        draw()
+        settleIfLowered()
+        return
+      }
+      if (!s.raf && s.visible) s.raf = requestAnimationFrame(tick)
+    }
+    return { draw, hitTest, turnIn, wake }
+  })
+
+  // Size, visibility, theme. The board tilts up the first time it is on screen.
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const resize = new ResizeObserver(([entry]) => {
+      if (!entry) return
+      s.width = entry.contentRect.width
+      s.height = entry.contentRect.height
+      s.dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(s.width * s.dpr)
+      canvas.height = Math.round(s.height * s.dpr)
+      api.draw()
+    })
+    resize.observe(canvas)
+    let onScreen = false
+    const update = () => {
+      s.visible = onScreen && !document.hidden
+      if (s.visible) {
+        if (!s.started) {
+          s.started = true
+          if (s.pitchTarget > 0) api.turnIn()
+        }
+        api.wake()
+      } else if (s.raf) {
+        cancelAnimationFrame(s.raf)
+        s.raf = 0
+        s.last = 0
+      }
+    }
+    const intersection = new IntersectionObserver(([entry]) => {
+      onScreen = !!entry?.isIntersecting
+      update()
+    })
+    intersection.observe(canvas)
+    document.addEventListener('visibilitychange', update)
+    // The palette is read from the theme, so a theme or accent switch repaints it.
+    const repaint = () => {
+      s.palette = null
+      api.draw()
+    }
+    const theme = new MutationObserver(repaint)
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-accent', 'class', 'style'],
+    })
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+    scheme.addEventListener('change', repaint)
+    return () => {
+      resize.disconnect()
+      intersection.disconnect()
+      theme.disconnect()
+      scheme.removeEventListener('change', repaint)
+      document.removeEventListener('visibilitychange', update)
+      cancelAnimationFrame(s.raf)
+      s.raf = 0
+    }
+  }, [api, s])
+
+  // Lowering flattens the board and squares it up before the grid takes its place.
+  useEffect(() => {
+    s.pitchTarget = lowering ? 0 : PITCH
+    if (lowering) s.origin = { col: weeks, row: 3 }
+    else api.turnIn()
+    // Off screen nothing animates, so the grid comes back at once.
+    if (lowering && !s.visible) s.onLowered()
+    else api.wake()
+  }, [api, lowering, s, weeks])
+
+  // New data, a legend highlight or a new selection only needs a repaint.
+  useEffect(() => api.draw(), [api, columns, highlight, selectedIndex])
+
+  const hover = (index: number) => {
+    if (index === s.hovered) return
+    s.hovered = index
+    onActive(index < 0 ? null : index)
+    api.wake()
+  }
+  const local = (event: PointerEvent) => {
+    const rect = canvasRef.current?.getBoundingClientRect()
+    return rect ? { x: event.clientX - rect.left, y: event.clientY - rect.top } : { x: 0, y: 0 }
+  }
+  function onPointerDown(event: PointerEvent<HTMLCanvasElement>) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    const { x, y } = local(event)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const hit = api.hitTest(x, y)
+    if (hit) s.origin = { col: hit.col, row: hit.row }
+    s.drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      yaw: s.yaw,
+      pitch: s.pitch,
+      moved: false,
+      samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
+    }
+    s.yawSpeed = 0
+    s.pitchSpeed = 0
+    setDragging(true)
+    hover(hit?.index ?? -1)
+    api.wake()
+  }
+  function onPointerMove(event: PointerEvent<HTMLCanvasElement>) {
+    const drag = s.drag
+    if (!drag || drag.id !== event.pointerId) {
+      if (event.pointerType === 'mouse') {
+        const { x, y } = local(event)
+        hover(api.hitTest(x, y)?.index ?? -1)
+      }
+      return
+    }
+    const dx = event.clientX - drag.x,
+      dy = event.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true
+    if (!drag.moved) return
+    s.yaw = rubber(drag.yaw + dx * DRAG_YAW, -YAW_LIMIT, YAW_LIMIT)
+    s.pitch = rubber(drag.pitch + dy * DRAG_PITCH, 0, PITCH_LIMIT)
+    drag.samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY })
+    if (drag.samples.length > 5) drag.samples.shift()
+    if (s.reduced) api.draw()
+    else api.wake()
+  }
+  function onPointerUp(event: PointerEvent<HTMLCanvasElement>) {
+    const drag = s.drag
+    if (!drag || drag.id !== event.pointerId) return
+    s.drag = null
+    setDragging(false)
+    if (!drag.moved) {
+      // A tap selects the day under it.
+      if (s.hovered >= 0 && event.type === 'pointerup') onSelect?.(s.hovered)
+      api.wake()
+      return
+    }
+    // Velocity from the last few samples, in px per second, carries the throw on.
+    const first = drag.samples[0]!
+    const last = drag.samples.at(-1) ?? first
+    const dt = Math.max((last.t - first.t) / 1000, 0.016)
+    const recent = event.timeStamp - last.t < 80
+    s.yawSpeed = recent ? ((last.x - first.x) / dt) * DRAG_YAW : 0
+    s.pitchSpeed = recent ? ((last.y - first.y) / dt) * DRAG_PITCH : 0
+    // A throw heading flat asks for the grid; anything else springs back to the terrain.
+    if (s.pitch + s.pitchSpeed * 0.15 < PITCH / 2) onFlatten()
+    api.wake()
+  }
+  function onKeyDown(event: KeyboardEvent<HTMLCanvasElement>) {
+    const from =
+      s.hovered >= 0
+        ? s.hovered
+        : selectedIndex >= 0 && selectedIndex < model.length
+          ? selectedIndex
+          : model.length - 1
+    const moves: Record<string, number> = {
+      ArrowUp: from - 1,
+      ArrowDown: from + 1,
+      ArrowLeft: from - 7,
+      ArrowRight: from + 7,
+      Home: 0,
+      End: model.length - 1,
+    }
+    if (event.key in moves) {
+      event.preventDefault()
+      hover(s.hovered < 0 ? from : Math.min(Math.max(moves[event.key]!, 0), model.length - 1))
+    } else if ((event.key === 'Enter' || event.key === ' ') && s.hovered >= 0) {
+      event.preventDefault()
+      onSelect?.(s.hovered)
+    } else if (event.key === 'Escape' && s.hovered >= 0) {
+      event.preventDefault()
+      hover(-1)
+    }
+  }
+
+  return (
+    <canvas
+      ref={canvasRef}
+      role="img"
+      tabIndex={0}
+      aria-label={`${label}. Use the arrow keys to read each day.`}
+      aria-describedby={legendId}
+      className={cn(
+        'block h-64 w-full touch-pan-y rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        dragging ? 'cursor-grabbing' : 'cursor-grab',
+      )}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onLostPointerCapture={onPointerUp}
+      onPointerLeave={(event) => {
+        if (!s.drag && event.pointerType === 'mouse') hover(-1)
+      }}
+      onBlur={() => {
+        // Keyboard reading ends with focus; no day stays lit.
+        if (!s.drag) hover(-1)
+      }}
+      onKeyDown={onKeyDown}
+    />
+  )
+}
+
 export function ActivityHeatmap({
   days,
   label,
@@ -384,6 +980,9 @@ export function ActivityHeatmap({
   selectedDate = null,
   onSelectDate,
   actions,
+  view: viewProp,
+  defaultView = 'grid',
+  onViewChange,
   locale = 'en-US',
   className,
 }: ActivityHeatmapProps) {
@@ -447,6 +1046,17 @@ export function ActivityHeatmap({
 
   const selectedIndex = selectedDate ? Math.round((toUtc(selectedDate) - model.start) / DAY) : -1
   const hasSelection = selectedIndex >= 0 && selectedIndex < model.length
+
+  // The view asked for, and the one on screen: leaving the terrain, it lowers flat before the grid returns.
+  const [ownView, setOwnView] = useState(defaultView)
+  const view = viewProp ?? ownView
+  const [shown, setShown] = useState(view)
+  if (view === 'terrain' && shown !== 'terrain') setShown('terrain')
+  const flatten = () => {
+    if (viewProp === undefined) setOwnView('grid')
+    onViewChange?.('grid')
+  }
+  const [terrainDay, setTerrainDay] = useState<number | null>(null)
   const [focusIndex, setFocusIndex] = useState<number | null>(null)
   const tabIndexDay =
     focusIndex !== null && focusIndex < model.length
@@ -509,6 +1119,13 @@ export function ActivityHeatmap({
       ? ''
       : `${formats.number.format(model.perLevel[highlight]!)} ${model.perLevel[highlight] === 1 ? 'day' : 'days'}`
   const caption = highlight === null ? '' : `${dayCount} with ${shortRanges[highlight]}`
+  // On the terrain the caption reads out the day under the pointer or keyboard, in place of a tooltip.
+  const terrainCount = terrainDay === null ? 0 : (model.counts[terrainDay] ?? 0)
+  const dayCaption =
+    shown === 'terrain' && terrainDay !== null && terrainDay < model.length
+      ? `${terrainCount ? formats.number.format(terrainCount) : 'No'} ${noun(terrainCount, unit)}, ${formats.short.format(new Date(model.start + terrainDay * DAY))}`
+      : ''
+  const captionText = dayCaption || caption
   function show(next: Tip) {
     window.clearTimeout(hideTimer.current)
     setChange(tip && openRef.current ? (Math.sign(next.value - tip.value) as Change) : 'instant')
@@ -718,87 +1335,114 @@ export function ActivityHeatmap({
         {actions && <div className="flex flex-none items-center">{actions}</div>}
       </div>
 
-      {/* The scroller starts at its right edge on narrow screens (the most recent weeks) without script, through its writing direction. */}
-      <div
-        ref={scrollerRef}
-        className="m-[-6px] scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px] [direction:rtl]"
-      >
+      {shown === 'terrain' ? (
+        <Terrain
+          model={model}
+          label={`${label}: ${summary}`}
+          legendId={`${id}-legend`}
+          reduced={reduced}
+          highlight={highlight}
+          selectedIndex={hasSelection ? selectedIndex : -1}
+          lowering={view === 'grid'}
+          onLowered={() => {
+            setShown('grid')
+            setTerrainDay(null)
+            // The terrain already showed the data, so the grid returns without its entrance wave.
+            setReveal('done')
+          }}
+          onFlatten={flatten}
+          onActive={setTerrainDay}
+          onSelect={onSelectDate && ((index) => onSelectDate(toIso(model.start + index * DAY)))}
+        />
+      ) : (
+        /* The scroller starts at its right edge on narrow screens (the most recent weeks) without script, through its writing direction. */
         <div
-          className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi-var(--label)-var(--gap)*53)/53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)+var(--gap))] [direction:ltr]"
-          style={{ '--weeks': model.weeks } as CSSProperties}
+          ref={scrollerRef}
+          className="m-[-6px] scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px] [direction:rtl]"
         >
-          <div className="relative col-2 row-1 h-4 text-xs leading-4 text-ink-3" aria-hidden="true">
-            {model.months.map((month, order) => (
-              <span
-                key={`${month.month % 12}-${model.months.findIndex((item) => item.month % 12 === month.month % 12) === order ? 0 : 1}`}
-                className="absolute top-0 left-0 transform-[translateX(calc(var(--col)*var(--step)))] whitespace-nowrap [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
-                style={{ '--col': month.col } as CSSProperties}
-              >
-                {month.label}
-              </span>
-            ))}
-          </div>
-          {/* Weekday labels stay pinned while a narrow grid scrolls under them. Set --heatmap-surface when the heatmap sits on another surface. */}
           <div
-            className="sticky left-[-6px] z-1 col-1 row-[1/3] my-0 -mr-(--gap) ml-[-6px] grid grid-rows-[repeat(7,var(--cell))] content-end gap-y-(--gap) bg-(--heatmap-surface,var(--surface)) py-0 pr-(--gap) pl-[6px] text-(length:--text-xs) text-ink-3"
-            aria-hidden="true"
+            className="grid w-max grid-cols-[var(--label)_auto] grid-rows-[auto_auto] gap-x-(--gap) gap-y-2 [--cell:clamp(9px,calc((100cqi-var(--label)-var(--gap)*53)/53),15px)] [--gap:3px] [--label:30px] [--step:calc(var(--cell)+var(--gap))] [direction:ltr]"
+            style={{ '--weeks': model.weeks } as CSSProperties}
           >
-            {weekdayLabels.map((text, row) => (
-              <span
-                key={row}
-                className="flex h-(--cell) items-center leading-none whitespace-nowrap"
-              >
-                {text}
-              </span>
-            ))}
-          </div>
-          <div ref={plotRef} className="relative col-2 row-2">
-            {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the day cells through a roving tabindex, per the ARIA grid pattern */}
             <div
-              ref={gridRef}
-              role="grid"
-              aria-label={label}
-              aria-readonly="true"
-              aria-describedby={`${id}-legend`}
-              className="group/grid grid gap-(--gap) outline-none"
-              data-reveal={reveal}
-              data-direction={range.direction < 0 ? 'back' : undefined}
-              data-highlight={highlight ?? undefined}
-              onPointerOver={onGridPointerOver}
-              onPointerLeave={onGridPointerLeave}
-              onFocus={onGridFocus}
-              onBlur={onGridBlur}
-              onKeyDown={onGridKeyDown}
-            >
-              {cells}
-            </div>
-            {/* The selection ring glides between days, and follows its day when the range changes. */}
-            <span
-              ref={ringRef}
-              className="pointer-events-none absolute top-[-3px] left-[-3px] size-[calc(var(--cell)+6px)] transform-[translate(calc(var(--col)*var(--step)),calc(var(--row)*var(--step)))] rounded-[calc(var(--cell)*0.28+3px)] border-[1.5px] border-ink opacity-0 [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] data-shown:opacity-100 motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
-              data-shown={ringShown || undefined}
-              style={{ '--col': selectedCol, '--row': selectedRow } as CSSProperties}
+              className="relative col-2 row-1 h-4 text-xs leading-4 text-ink-3"
               aria-hidden="true"
-            />
+            >
+              {model.months.map((month, order) => (
+                <span
+                  key={`${month.month % 12}-${model.months.findIndex((item) => item.month % 12 === month.month % 12) === order ? 0 : 1}`}
+                  className="absolute top-0 left-0 transform-[translateX(calc(var(--col)*var(--step)))] whitespace-nowrap [transition:transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
+                  style={{ '--col': month.col } as CSSProperties}
+                >
+                  {month.label}
+                </span>
+              ))}
+            </div>
+            {/* Weekday labels stay pinned while a narrow grid scrolls under them. Set --heatmap-surface when the heatmap sits on another surface. */}
+            <div
+              className="sticky left-[-6px] z-1 col-1 row-[1/3] my-0 -mr-(--gap) ml-[-6px] grid grid-rows-[repeat(7,var(--cell))] content-end gap-y-(--gap) bg-(--heatmap-surface,var(--surface)) py-0 pr-(--gap) pl-[6px] text-(length:--text-xs) text-ink-3"
+              aria-hidden="true"
+            >
+              {weekdayLabels.map((text, row) => (
+                <span
+                  key={row}
+                  className="flex h-(--cell) items-center leading-none whitespace-nowrap"
+                >
+                  {text}
+                </span>
+              ))}
+            </div>
+            <div ref={plotRef} className="relative col-2 row-2">
+              {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the day cells through a roving tabindex, per the ARIA grid pattern */}
+              <div
+                ref={gridRef}
+                role="grid"
+                aria-label={label}
+                aria-readonly="true"
+                aria-describedby={`${id}-legend`}
+                className="group/grid grid gap-(--gap) outline-none"
+                data-reveal={reveal}
+                data-direction={range.direction < 0 ? 'back' : undefined}
+                data-highlight={highlight ?? undefined}
+                onPointerOver={onGridPointerOver}
+                onPointerLeave={onGridPointerLeave}
+                onFocus={onGridFocus}
+                onBlur={onGridBlur}
+                onKeyDown={onGridKeyDown}
+              >
+                {cells}
+              </div>
+              {/* The selection ring glides between days, and follows its day when the range changes. */}
+              <span
+                ref={ringRef}
+                className="pointer-events-none absolute top-[-3px] left-[-3px] size-[calc(var(--cell)+6px)] transform-[translate(calc(var(--col)*var(--step)),calc(var(--row)*var(--step)))] rounded-[calc(var(--cell)*0.28+3px)] border-[1.5px] border-ink opacity-0 [transition:transform_var(--duration-spring)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] data-shown:opacity-100 motion-reduce:[transition:opacity_var(--duration-fast)_var(--ease-standard)]"
+                data-shown={ringShown || undefined}
+                style={{ '--col': selectedCol, '--row': selectedRow } as CSSProperties}
+                aria-hidden="true"
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="flex min-w-0 items-center justify-between gap-3 text-(length:--text-xs) text-ink-3">
         <span id={`${id}-legend`} className="sr-only">
-          Darker squares mean more {unit.other}. Levels: {ranges.join(', ')}.
+          Darker squares{shown === 'terrain' && ' and taller columns'} mean more {unit.other}.
+          Levels: {ranges.join(', ')}.
         </span>
         {/* The caption names the previewed level; it sits apart from the scale so its changing width never nudges the swatches. Narrow cards keep the day count. */}
         <span className="relative min-w-0 truncate text-ink-2 tabular-nums" aria-live="polite">
-          <RiseText text={caption} reduced={reduced}>
-            {caption && (
+          <RiseText text={captionText} reduced={reduced}>
+            {captionText && (
               <>
-                <span className="[@container(max-width:440px)]:hidden">{caption}</span>
-                <span className="hidden [@container(max-width:440px)]:inline">{dayCount}</span>
+                <span className="[@container(max-width:440px)]:hidden">{captionText}</span>
+                <span className="hidden [@container(max-width:440px)]:inline">
+                  {dayCaption || dayCount}
+                </span>
               </>
             )}
           </RiseText>
-          <span className="sr-only">{caption}</span>
+          <span className="sr-only">{captionText}</span>
         </span>
         <span className="flex flex-none items-center gap-2">
           <span className="leading-none" aria-hidden="true">
@@ -849,7 +1493,9 @@ export function ActivityHeatmap({
           style={{ x: '-50%' }}
           initial={false}
           animate={
-            open && tip ? { opacity: 1, scale: 1 } : { opacity: 0, scale: reduced ? 1 : 0.96 }
+            open && tip && shown === 'grid'
+              ? { opacity: 1, scale: 1 }
+              : { opacity: 0, scale: reduced ? 1 : 0.96 }
           }
           transition={
             reduced

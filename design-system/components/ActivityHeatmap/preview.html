@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=300 -->
+<!-- @dsCard group="Charts" height=750 -->
 <!doctype html>
 <html>
   <head>
@@ -24,6 +24,16 @@
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-card);
+      }
+      .ax-section {
+        display: grid;
+        gap: 8px;
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-note {
         font: 400 var(--text-xs)/1.4 var(--font-body);
@@ -86,23 +96,64 @@
         var d = new Date(iso + 'T00:00:00Z')
         return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear()
       }
+      // The last 26 weeks of the same year, for the terrain.
+      var recent = days.slice(-26 * 7)
       function Demo() {
         var s = useState('2026-09-16'),
           selected = s[0],
           setSelected = s[1]
+        var v = useState('terrain'),
+          view = v[0],
+          setView = v[1]
         return h(
-          'div',
-          { className: 'ax-panel' },
-          h(A.ActivityHeatmap, {
-            days: days,
-            label: 'Document changes in notdocs, last 12 months',
-            period: 'the last year',
-            unit: { one: 'change', other: 'changes' },
-            weekStartsOn: 1,
-            selectedDate: selected,
-            onSelectDate: setSelected,
-            actions: h('span', { className: 'ax-note' }, 'Selected: ' + shortDate(selected)),
-          }),
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-section' },
+            h('div', { className: 'ax-label' }, 'Grid'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.ActivityHeatmap, {
+                days: days,
+                label: 'Document changes in notdocs, last 12 months',
+                period: 'the last year',
+                unit: { one: 'change', other: 'changes' },
+                weekStartsOn: 1,
+                selectedDate: selected,
+                onSelectDate: setSelected,
+                actions: h('span', { className: 'ax-note' }, 'Selected: ' + shortDate(selected)),
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-section' },
+            h('div', { className: 'ax-label' }, 'Terrain view, drag to orbit'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.ActivityHeatmap, {
+                days: recent,
+                label: 'Document changes in notdocs, last 26 weeks',
+                period: 'the last 26 weeks',
+                unit: { one: 'change', other: 'changes' },
+                weekStartsOn: 1,
+                view: view,
+                onViewChange: setView,
+                actions: h(A.SegmentedControl, {
+                  label: 'View',
+                  value: view,
+                  onValueChange: setView,
+                  options: [
+                    { value: 'grid', label: 'Grid' },
+                    { value: 'terrain', label: 'Terrain' },
+                  ],
+                }),
+              }),
+            ),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
