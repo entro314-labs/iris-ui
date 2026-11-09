@@ -144,10 +144,57 @@
 
 /* ── base ─────────────────────────────────────────────── */
 
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+/* Element defaults sit in the base layer, after Tailwind's preflight, so utilities on the same
+   element win: a <p class="truncate"> stays on one line, a heading can take text-nowrap. */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-feature-settings: 'cv11', 'ss01';
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+  }
+
+  ::selection {
+    background: var(--accent-tint);
+    color: var(--ink);
+  }
+
+  /* interface hygiene (interfaces.dev cheat sheet) */
+  /* headings balance; descriptions avoid orphans (skip long-form — we have none) */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* underlines clear descenders */
+  a {
+    text-underline-position: from-font;
+    text-decoration-skip-ink: auto;
+  }
+
+  /* Tailwind v4 resets buttons to cursor:default — anything
+   * clickable must invite the click */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label:has(input),
+  a {
+    cursor: pointer;
+  }
 }
 
 .iris-stripes {
@@ -163,56 +210,12 @@ html {
   background-attachment: fixed;
 }
 
-body {
-  background-color: var(--page);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-feature-settings: 'cv11', 'ss01';
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  line-height: 1.5;
-}
-
-::selection {
-  background: var(--accent-tint);
-  color: var(--ink);
-}
-
-/* ── interface hygiene (interfaces.dev cheat sheet) ────── */
-
-/* headings balance; descriptions avoid orphans (skip long-form — we have none) */
-h1,
-h2,
-h3,
-h4 {
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-/* underlines clear descenders */
-a {
-  text-underline-position: from-font;
-  text-decoration-skip-ink: auto;
-}
-
 /* theme switches swap every token at once — freeze transitions so the flip
  * is one clean repaint instead of hundreds of mismatched color fades */
 .theme-switching *,
 .theme-switching *::before,
 .theme-switching *::after {
   transition: none !important;
-}
-
-/* Tailwind v4 resets buttons to cursor:default — anything
- * clickable must invite the click */
-button:not(:disabled),
-[role='button']:not([aria-disabled='true']),
-label:has(input),
-a {
-  cursor: pointer;
 }
 
 /* Focus rings: see extras.css (keyboard-only, in the accent). */
