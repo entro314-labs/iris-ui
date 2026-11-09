@@ -29,7 +29,7 @@ h(
 
 ## Props
 
-**ArcTabs** (Radix Tabs Root)
+**ArcTabs** (Base UI Tabs Root)
 
 | Prop                         | Type                      | Default    | Description                                                                                                |
 | ---------------------------- | ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
@@ -40,13 +40,13 @@ h(
 | `radius`                     | `number`                  | `16`       | Outer radius of the frame in px.                                                                           |
 | `stripPadding`               | `number`                  | `4`        | Space between the frame and the tabs in px. Tab radius is `radius - stripPadding`.                         |
 | `notch`                      | `number`                  | —          | Radius of the concave curve in px. Defaults to half the tab radius, kept between 6 and 12.                 |
-| `activationMode`, `dir`, ... | Radix                     |            | Passed through.                                                                                            |
+| `orientation`, ...           | Base UI                   |            | Passed through. Arrow keys select as they move (`activateOnFocus` is set on the list).                     |
 
-**ArcTabsList** — Radix List; give it an `aria-label`. **ArcTabsTrigger** — `value` (required) and label children; pass `asChild` with a `div` when the label holds its own buttons. **ArcTabsContent** — `value` (required); the panel is the bordered box, so only the active one is mounted.
+**ArcTabsList** — Base UI List; give it an `aria-label`. **ArcTabsTrigger** — `value` (required) and label children; pass `render={<div />}` when the label holds its own buttons. **ArcTabsContent** — `value` (required); the panel is the bordered box, so only the active one is mounted.
 
 ## Notes
 
-- Radix keyboard model: arrow keys move between tabs, Home/End jump, Enter and Space select in `manual` mode, and the panels are linked with `aria-controls`.
+- Base UI keyboard model: arrow keys move between tabs and select as they go, Home/End jump, and the panels are linked with `aria-controls`. A disabled tab stays focusable with `aria-disabled`.
 - Concentric geometry: the tab corners sit `stripPadding` inside the frame's, and the panel's inner corners `stripPadding` inside those, so all three curves share a centre. The panel squares the corner under the selected tab when it is first or last in the strip, and rounds it otherwise.
 - The selection card glides between triggers and takes its two concave corners with it; incoming panel content rises 6px into the fixed frame. Reduced motion swaps the card and fades the content in place.
 - A long strip scrolls sideways under the fixed panel.

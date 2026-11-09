@@ -25,13 +25,13 @@ h(
 | Prop       | Type                                     | Default | Description                                                                                       |
 | ---------- | ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
 | `content`  | `ReactNode`                              | —       | Required. String or number content cross-fades and the bubble resizes when it changes while open. |
-| `children` | `ReactElement`                           | —       | Required. A single focusable element that accepts a ref; it becomes the trigger (`asChild`).      |
+| `children` | `ReactElement`                           | —       | Required. A single focusable element that accepts a ref; it becomes the trigger (`render`).       |
 | `side`     | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | Preferred side; flips on collision.                                                               |
 
 ## Notes
 
 - Opens after 250 ms. While any tooltip is open, and for 300 ms after the last closes, the next one opens instantly without travel, so scanning a toolbar feels immediate.
-- Each Tooltip brings its own Radix provider; no app-level provider is needed. Open state is internal, so it cannot be forced open from props.
+- Each Tooltip is its own Base UI root; no app-level provider is needed. Open state is internal, so it cannot be forced open from props. The bubble is visual only (no `role="tooltip"`), so the trigger needs its own accessible name.
 - Keyboard focus opens it and Escape closes it. The trigger still needs its own accessible name (`aria-label`); the tooltip is supplementary.
 - Reduced motion removes the travel and blur.
 - Colours come from `--tooltip-bg`, `--tooltip-fg` and `--tooltip-border` (the surface, so the bubble is light in light and dark in dark) with `--shadow-floating` and `--radius-control`.

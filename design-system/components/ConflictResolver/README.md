@@ -53,5 +53,5 @@ h(
 
 - The recommendation shows three bars and names its confidence (High confidence, Likely, Needs review) in words, so it does not rest on colour. It says how lopsided the numbers are, not which text is better.
 - The ways out sit in a `RecommendationCard`: the recommended one is its accent action with its explanation, and the other two wait under Alternatives with their own explanations; picking one promotes it, and its action calls the matching handler.
-- Tabs are Iris `Tabs` (Radix, arrow keys move between them). The two plain texts scroll inside a focusable block. The diff is `DiffViewer`.
+- Tabs are Iris `Tabs` (Base UI, arrow keys move between them). The two plain texts scroll inside a focusable block. The diff is `DiffViewer`.
 - Reads `--green`, `--orange`, `--ink-2`, `--line-strong` for the bars, plus what `DiffViewer`, `Tabs` and `Button` read.

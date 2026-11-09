@@ -35,6 +35,6 @@ h(SpotlightTour, {
 
 ## Notes
 
-- Built on the Radix dialog: focus stays in the card, Escape or × skips, and the card is named by the step's title. ← and → step through the tour.
+- Built on the Base UI dialog: focus stays in the card, Escape or × skips, and the card is named by the step's title. ← and → step through the tour.
 - The dim is an SVG mask with a rounded hole and an accent outline; both glide to the next target on the `smooth` spring, or jump under reduced motion. The card sits under the target when there is room, above it otherwise.
 - A step whose target is not on the page shows its card centred.

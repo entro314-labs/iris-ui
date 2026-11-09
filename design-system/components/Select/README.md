@@ -1,6 +1,6 @@
 # Select
 
-A labelled single-choice dropdown built on Radix Select, with a value that rolls when it changes.
+A labelled single-choice dropdown built on Base UI Select, with a value that rolls when it changes.
 
 ## When to use
 
@@ -33,17 +33,17 @@ h(Select, {
 | `labelHidden`                       | `boolean`                                                                | `false`            | Keeps the label for screen readers only, for a select whose row already says what it is.                  |
 | `size`                              | `"sm" \| "md"`                                                           | `"md"`             | `sm` sits on the 32px control height, for toolbars and dense rows such as `FilterBuilder`.                |
 | `options`                           | `{ value: string; label: string; disabled?: boolean; group?: string }[]` | required           | Choices; consecutive options with the same `group` sit under its heading, with a hairline between groups. |
-| `value / defaultValue`              | `string`                                                                 | –                  | Controlled or initial value (Radix Select root props).                                                    |
+| `value / defaultValue`              | `string`                                                                 | –                  | Controlled or initial value; the empty string means none.                                                    |
 | `onValueChange`                     | `(value: string) => void`                                                | –                  | Called with the chosen option's value.                                                                    |
 | `placeholder`                       | `string`                                                                 | "Select an option" | Shown when nothing is selected.                                                                           |
 | `description`                       | `string`                                                                 | –                  | Helper copy under the trigger.                                                                            |
 | `disabled`                          | `boolean`                                                                | –                  | Disables the trigger.                                                                                     |
-| `open / defaultOpen / onOpenChange` | `Radix Select root props`                                                | –                  | Control the menu's open state.                                                                            |
+| `open / defaultOpen / onOpenChange` | `Base UI Select root props`                                                | –                  | Control the menu's open state.                                                                            |
 | `id / className`                    | `string`                                                                 | –                  | Trigger id and extra class on the trigger.                                                                |
 
 ## Notes
 
-- Keyboard and screen-reader behaviour come from Radix Select: arrows, typeahead, Home/End, Escape; the real value stays in a visually hidden `SelectPrimitive.Value`.
+- Keyboard and screen-reader behaviour come from Base UI Select: arrows, typeahead, Home/End, Escape; the real value stays in a visually hidden `SelectPrimitive.Value`.
 - The menu portals to `body`, matches the trigger width and caps at 320px tall with scroll buttons.
 - The shown value rolls up or down in list order; reduced motion swaps it with a short crossfade.
 - Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-3`, `--shadow-floating`, `--radius-control`.

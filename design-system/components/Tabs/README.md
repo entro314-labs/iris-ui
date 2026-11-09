@@ -29,7 +29,7 @@ h(
 
 ## Props
 
-**Tabs** (Radix Tabs Root)
+**Tabs** (Base UI Tabs Root)
 
 | Prop                    | Type                         | Default        | Description                                                                                                                                    |
 | ----------------------- | ---------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,13 +38,13 @@ h(
 | `onValueChange`         | `(value: string) => void`    | —              | Called when a tab is chosen.                                                                                                                   |
 | `variant`               | `"pill" \| "underline"`      | `"pill"`       | `pill`: a tray with the selection lifted onto the surface. `underline`: tabs on a hairline with an accent rule gliding under the selected one. |
 | `orientation`           | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical sets a 192px column of tabs beside the panel (pill tabs in a rounded tray, or underline tabs on a rule); arrow keys move up and down. |
-| `activationMode`, `dir` | Radix                        |                | Passed through.                                                                                                                                |
+| `orientation`           | Base UI                      |                | Passed through. Arrow keys select as they move (`activateOnFocus` is set on the list).                                                        |
 
-**TabsList** — Radix List; give it an `aria-label`. **TabsTrigger** — `value` (required) and label children. **TabsContent** — `value` (required), `forceMount` to keep every panel mounted (disables the panel transition).
+**TabsList** — Base UI List; give it an `aria-label`. **TabsTrigger** — `value` (required) and label children. **TabsContent** — `value` (required), `keepMounted` to keep every panel mounted (disables the panel transition).
 
 ## Notes
 
-- Radix keyboard model: arrow keys move between tabs, Home/End jump, and the panels are linked with `aria-controls`.
+- Base UI keyboard model: arrow keys move between tabs and select as they go, Home/End jump, and the panels are linked with `aria-controls`.
 - When the tab list overflows, scroll buttons appear at the edges and the active tab is scrolled into view.
 - `TabsGroup` and `TabsSection` (see Tab groups) sit inside the list to name and collapse runs of tabs; the list walks the arrow keys over their chips and describes each grouped tab by its label.
 - The selection pill glides between triggers; incoming panels slide 8px in the direction of travel and the height morphs between panels. Reduced motion uses a short crossfade.

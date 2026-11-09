@@ -22,6 +22,7 @@ Leftover scan: `grep -n "radix-ui\|@radix-ui" src/registry/components/tooltip/to
 - Radix `skipDelayDuration={0}` had no Base UI equivalent needed: the warmth store already handles the skip window. Base UI's own `data-instant` now also appears on the Popup (`focus`, `dismiss`): unstyled, so no visual effect.
 - A trigger that is not a `<button>` (chip-row's Badge span) still works: the Base UI tooltip trigger does not use button semantics.
 - Hover close delay is Base UI's default `closeDelay` 0, as before (Radix closed on leave immediately).
+- A `Button` wrapped in `Tooltip` now press-scales while the tooltip is closed: Radix always put `data-state` on tooltip triggers, which held Button's no-scale guard; Base UI marks the trigger only while open (`data-popup-open`). The tooltip closes on press, so nothing measures a scaled anchor; it is a feel change only.
 
 ## Verify by hand
 

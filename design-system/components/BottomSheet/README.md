@@ -22,7 +22,7 @@ h(
     detents: [0.45, 0.92],
   },
   backupList,
-  h(BottomSheetClose, { asChild: true }, h(Button, null, 'Done')),
+  h(BottomSheetClose, { render: h(Button, null) }, 'Done'),
 )
 ```
 
@@ -41,11 +41,11 @@ h(
 | `closeLabel`                            | `string`                                 | `"Close"`       | Accessible label of the close button.                                 |
 | `className`                             | `string`                                 | —               | Extra class on the sheet.                                             |
 
-`BottomSheetClose` is the Radix Dialog Close for actions inside the sheet.
+`BottomSheetClose` is the Base UI Dialog Close for actions inside the sheet; pass your own button as `render`.
 
 ## Notes
 
-- Built on Radix Dialog: modal focus trap, Escape to close, and title/description wiring. Detent changes are announced ("Sheet expanded", "Sheet collapsed").
+- Built on Base UI Dialog: modal focus trap, Escape to close, and title/description wiring. Detent changes are announced ("Sheet expanded", "Sheet collapsed").
 - Releases project their velocity to pick the nearest detent; a fast flick always moves at least one detent; pulling past the top rubber-bands. The backdrop dims in proportion to the sheet's height.
 - Collapsing scrolls the body back to the top so the peek always shows the start.
 - Reduced motion jumps between detents instead of springing.

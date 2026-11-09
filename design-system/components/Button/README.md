@@ -38,5 +38,5 @@ function DeleteBar({ deleting, onDelete }) {
 
 - Loading uses `aria-disabled` rather than `disabled`, so a keyboard user keeps focus through an async action; it also announces as busy.
 - Icon-only buttons need an `aria-label`. Set `type="button"` inside forms.
-- Press scale is driven by Motion and is skipped for reduced motion, while loading or disabled, and for buttons that anchor a popup (`aria-haspopup`, `data-state`, `role="combobox"`), so menus never measure a shrunken trigger.
+- Press scale is driven by Motion and is skipped for reduced motion, while loading or disabled, and for buttons that anchor a popup (`aria-haspopup`, `data-popup-open`, `role="combobox"`), so menus never measure a shrunken trigger.
 - Reads `--ink`, `--page`, `--surface`, `--hover`, `--line`, `--accent`, `--green`, `--red`, `--radius-button` and the control heights.

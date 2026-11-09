@@ -36,7 +36,7 @@ const { DropdownMenu } = window.Iris
 
 ## Notes
 
-- Built on Radix DropdownMenu: opens on press or Enter/Space/ArrowDown, arrow keys loop through items, typeahead works, Escape closes and returns focus to the trigger. The menu is modal while open.
+- Built on Base UI Menu: opens on press or Enter/Space/ArrowDown, arrow keys loop through items, typeahead works, Escape closes and returns focus to the trigger. The menu is modal while open.
 - The menu portals to `<body>`, aligns to the trigger's end edge with a 6px offset and keeps 12px from the viewport edges.
 - There is no `open`/`defaultOpen` prop; the open state is internal.
 - Destructive items and their highlight use `--red`. Reduced motion removes the label morph and the gliding highlight.
