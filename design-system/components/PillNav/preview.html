@@ -1,0 +1,128 @@
+<!-- @dsCard group="Overlays & disclosure" height=640 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PillNav — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-row {
+        margin-bottom: 8px;
+      }
+      /* The bar folds into the menu button when its links do not fit, as on a phone. */
+      .ax-narrow {
+        width: 320px;
+        max-width: 100%;
+      }
+      .ax-mark {
+        font: 600 var(--text-heading)/1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState,
+        useEffect = React.useEffect,
+        useRef = React.useRef
+
+      // capydb.dev: managed Postgres, one cell per project.
+      var items = [
+        { value: 'product', label: 'Product' },
+        { value: 'pricing', label: 'Pricing' },
+        { value: 'benchmarks', label: 'Benchmarks' },
+        { value: 'docs', label: 'Docs' },
+        { value: 'changelog', label: 'Changelog' },
+      ]
+      var brand = { name: 'CapyDB', mark: h('span', { className: 'ax-mark' }, 'C') }
+
+      function Demo() {
+        var s = useState('pricing'),
+          current = s[0],
+          setCurrent = s[1]
+        var ref = useRef(null)
+        // Opens the folded menu once, so the preview shows it.
+        useEffect(function () {
+          var t = setTimeout(function () {
+            var trigger = ref.current && ref.current.querySelector('button[aria-label="Menu"]')
+            if (trigger) trigger.click()
+          }, 400)
+          return function () {
+            clearTimeout(t)
+          }
+        }, [])
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'Glide, the pill marks the current page'),
+          h(
+            'div',
+            { className: 'ax-row' },
+            h(A.PillNav, {
+              items: items,
+              brand: brand,
+              current: current,
+              onCurrentChange: setCurrent,
+              label: 'CapyDB',
+            }),
+          ),
+          h('span', { className: 'ax-label' }, 'effect="fill", indicator="dot", layout="joined"'),
+          h(
+            'div',
+            { className: 'ax-row' },
+            h(A.PillNav, {
+              items: items,
+              brand: brand,
+              defaultCurrent: 'docs',
+              effect: 'fill',
+              indicator: 'dot',
+              layout: 'joined',
+              label: 'CapyDB, joined',
+            }),
+          ),
+          h('span', { className: 'ax-label' }, 'tone="accent", indicator="dot"'),
+          h(
+            'div',
+            { className: 'ax-row' },
+            h(A.PillNav, {
+              items: items,
+              brand: brand,
+              defaultCurrent: 'benchmarks',
+              indicator: 'dot',
+              tone: 'accent',
+              label: 'CapyDB, accent',
+            }),
+          ),
+          h('span', { className: 'ax-label' }, 'Narrow container, menu open'),
+          h(
+            'div',
+            { className: 'ax-narrow', ref: ref },
+            h(A.PillNav, {
+              items: items,
+              brand: brand,
+              current: current,
+              onCurrentChange: setCurrent,
+              label: 'CapyDB, folded',
+            }),
+          ),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

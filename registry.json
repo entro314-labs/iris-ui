@@ -264,6 +264,22 @@
       "dir": "src/registry/components/navigation-menu"
     },
     {
+      "name": "pill-nav",
+      "type": "registry:ui",
+      "title": "Pill nav",
+      "description": "A compact pill-shaped site navigation with a brand bubble, a pill that glides between links, and a menu button it folds into when the links no longer fit.",
+      "categories": ["navigation"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Overlays & disclosure",
+        "export": "PillNav",
+        "tags": ["navigation", "menu", "header"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/pill-nav"
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
