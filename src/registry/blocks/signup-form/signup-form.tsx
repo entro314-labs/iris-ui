@@ -470,7 +470,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                     <Checkbox
                       label="Email me product updates"
                       checked={productUpdates}
-                      onCheckedChange={(checked) => setProductUpdates(checked === true)}
+                      onCheckedChange={setProductUpdates}
                       disabled={!!busy}
                     />
                   </div>

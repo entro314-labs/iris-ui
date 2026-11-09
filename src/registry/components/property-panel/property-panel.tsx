@@ -225,7 +225,7 @@ function FieldControl({
         <Checkbox
           label={field.label}
           checked={value === true}
-          onCheckedChange={(next) => onValue(next === true)}
+          onCheckedChange={onValue}
         />
       )
     case 'tags':
