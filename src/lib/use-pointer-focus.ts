@@ -36,7 +36,8 @@ export function usePointerFocus(
       content: {
         initialFocus: (openType: InteractionType) => {
           recorded = document.activeElement instanceof HTMLElement ? document.activeElement : null
-          return openType === 'keyboard' ? null : (popup?.current ?? null)
+          // No interaction type means the popup opened on its own (mount or script): Base UI's first control, as a keyboard open.
+          return openType === 'keyboard' || openType === '' ? null : (popup?.current ?? null)
         },
         finalFocus: (closeType: InteractionType) => {
           if (closeType === 'keyboard') return true
