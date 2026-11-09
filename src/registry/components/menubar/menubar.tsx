@@ -1,9 +1,9 @@
 'use client'
 
-import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
+import { Menu as MenuPrimitive } from '@base-ui/react/menu'
+import { Menubar as MenubarPrimitive } from '@base-ui/react/menubar'
 import { Check, ChevronRight } from 'lucide-react'
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 import { menuItemClass, menuPanelClass } from '@/registry/components/dropdown-menu/dropdown-menu'
@@ -74,7 +74,7 @@ export interface MenubarProps {
 
 const rowClass = cn(
   menuItemClass,
-  'data-highlighted:bg-hover data-[state=open]:bg-hover data-[tone=danger]:data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]',
+  'data-highlighted:bg-hover data-popup-open:bg-hover data-[tone=danger]:data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))]',
 )
 
 function Shortcut({ children }: { children: string }) {
@@ -105,62 +105,57 @@ function Entries({ items, lead }: { items: MenubarEntry[]; lead: boolean }) {
         // Separators have no identity of their own; their position is it.
         // oxlint-disable-next-line react/no-array-index-key
         return (
-          <DropdownPrimitive.Separator
-            key={`sep-${index}`}
-            className="-mx-1 my-1 h-px bg-line-soft"
-          />
+          <MenuPrimitive.Separator key={`sep-${index}`} className="-mx-1 my-1 h-px bg-line-soft" />
         )
       case 'checkbox':
         return (
-          <DropdownPrimitive.CheckboxItem
+          <MenuPrimitive.CheckboxItem
             key={entry.label}
             className={rowClass}
             style={style}
             checked={entry.checked}
             onCheckedChange={(checked) => entry.onCheckedChange(checked)}
             disabled={entry.disabled}
-            onSelect={(event) => event.preventDefault()}
           >
             <Lead>
-              <DropdownPrimitive.ItemIndicator>
+              <MenuPrimitive.CheckboxItemIndicator>
                 <Check strokeWidth={2} />
-              </DropdownPrimitive.ItemIndicator>
+              </MenuPrimitive.CheckboxItemIndicator>
             </Lead>
             {entry.label}
             {entry.shortcut ? <Shortcut>{entry.shortcut}</Shortcut> : null}
-          </DropdownPrimitive.CheckboxItem>
+          </MenuPrimitive.CheckboxItem>
         )
       case 'radio':
         return (
-          <DropdownPrimitive.RadioGroup
+          <MenuPrimitive.RadioGroup
             key={entry.label}
             aria-label={entry.label}
             value={entry.value}
-            onValueChange={entry.onValueChange}
+            onValueChange={(value: string) => entry.onValueChange(value)}
           >
             {entry.options.map((option) => (
-              <DropdownPrimitive.RadioItem
+              <MenuPrimitive.RadioItem
                 key={option.value}
                 value={option.value}
                 className={rowClass}
                 style={style}
                 disabled={option.disabled}
-                onSelect={(event) => event.preventDefault()}
               >
                 <Lead>
-                  <DropdownPrimitive.ItemIndicator>
+                  <MenuPrimitive.RadioItemIndicator>
                     <span className="block size-1.5 rounded-full bg-current" />
-                  </DropdownPrimitive.ItemIndicator>
+                  </MenuPrimitive.RadioItemIndicator>
                 </Lead>
                 {option.label}
-              </DropdownPrimitive.RadioItem>
+              </MenuPrimitive.RadioItem>
             ))}
-          </DropdownPrimitive.RadioGroup>
+          </MenuPrimitive.RadioGroup>
         )
       case 'submenu':
         return (
-          <DropdownPrimitive.Sub key={entry.label}>
-            <DropdownPrimitive.SubTrigger
+          <MenuPrimitive.SubmenuRoot key={entry.label}>
+            <MenuPrimitive.SubmenuTrigger
               className={rowClass}
               style={style}
               disabled={entry.disabled}
@@ -173,30 +168,32 @@ function Entries({ items, lead }: { items: MenubarEntry[]; lead: boolean }) {
                 strokeWidth={1.8}
                 aria-hidden="true"
               />
-            </DropdownPrimitive.SubTrigger>
-            <DropdownPrimitive.Portal>
-              <DropdownPrimitive.SubContent
-                className={menuPanelClass}
+            </MenuPrimitive.SubmenuTrigger>
+            <MenuPrimitive.Portal>
+              <MenuPrimitive.Positioner
+                className="isolate z-60 outline-none"
+                align="start"
                 sideOffset={8}
                 alignOffset={-5}
                 collisionPadding={12}
-                loop
               >
-                <Entries items={entry.items} lead={needsLead(entry.items)} />
-              </DropdownPrimitive.SubContent>
-            </DropdownPrimitive.Portal>
-          </DropdownPrimitive.Sub>
+                <MenuPrimitive.Popup className={menuPanelClass}>
+                  <Entries items={entry.items} lead={needsLead(entry.items)} />
+                </MenuPrimitive.Popup>
+              </MenuPrimitive.Positioner>
+            </MenuPrimitive.Portal>
+          </MenuPrimitive.SubmenuRoot>
         )
       case undefined:
       case 'item':
         return (
-          <DropdownPrimitive.Item
+          <MenuPrimitive.Item
             key={entry.label}
             className={cn(rowClass, entry.destructive && 'text-red')}
             data-tone={entry.destructive ? 'danger' : undefined}
             style={style}
             disabled={entry.disabled}
-            onSelect={entry.onSelect}
+            onClick={entry.onSelect}
           >
             {lead ? (
               <Lead>
@@ -209,7 +206,7 @@ function Entries({ items, lead }: { items: MenubarEntry[]; lead: boolean }) {
             ) : null}
             {entry.label}
             {entry.shortcut ? <Shortcut>{entry.shortcut}</Shortcut> : null}
-          </DropdownPrimitive.Item>
+          </MenuPrimitive.Item>
         )
     }
   })
@@ -232,123 +229,37 @@ function needsLead(items: MenubarEntry[]) {
  * actions with key hints, checkboxes, radio groups and submenus.
  */
 export function Menubar({ menus, label, framed = false, defaultOpen, className }: MenubarProps) {
-  const initial = menus.findIndex((menu) => menu.label === defaultOpen)
-  const [open, setOpen] = useState<number | null>(initial === -1 ? null : initial)
-  const [focusIndex, setFocusIndex] = useState(Math.max(0, initial))
-  const triggers = useRef<Array<HTMLButtonElement | null>>([])
-  const contents = useRef<Array<HTMLDivElement | null>>([])
-  // The open menu as of now, read when a closing menu decides where focus goes.
-  const openRef = useRef<number | null>(null)
-  useLayoutEffect(() => {
-    openRef.current = open
-  }, [open])
-
-  const wrap = (index: number) => (index + menus.length) % menus.length
-
-  const switchTo = (index: number) => {
-    setFocusIndex(index)
-    setOpen(index)
-  }
-
-  const onBarKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys: Record<string, number> = {
-      ArrowRight: wrap(focusIndex + 1),
-      ArrowLeft: wrap(focusIndex - 1),
-      Home: 0,
-      End: menus.length - 1,
-    }
-    const next = keys[event.key]
-    if (next === undefined || open !== null) return
-    event.preventDefault()
-    setFocusIndex(next)
-    triggers.current[next]?.focus()
-  }
-
-  // ← and → inside an open menu move to the neighbouring menu, unless they open or close a submenu.
-  const onMenuKeyDown = (index: number) => (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
-    const target = event.target instanceof HTMLElement ? event.target : null
-    if (target?.closest('[data-radix-menu-content]') !== event.currentTarget) return
-    if (event.key === 'ArrowRight' && target.getAttribute('aria-haspopup') === 'menu') return
-    event.preventDefault()
-    switchTo(wrap(index + (event.key === 'ArrowRight' ? 1 : -1)))
-  }
-
   return (
-    <div
-      role="menubar"
-      tabIndex={-1}
+    <MenubarPrimitive
+      // Not modal, so the pointer can reach the other menu names while one is open.
+      modal={false}
       aria-label={label}
-      aria-orientation="horizontal"
-      onKeyDown={onBarKeyDown}
       className={cn(
         'inline-flex max-w-full items-center gap-0.5',
         framed && 'rounded-button bg-surface p-1 shadow-card',
         className,
       )}
     >
-      {menus.map((menu, index) => (
-        <Fragment key={menu.label}>
-          <DropdownPrimitive.Root
-            // Not modal, so the pointer can reach the other menu names while one is open.
-            modal={false}
-            open={open === index}
-            onOpenChange={(next) => {
-              if (next) {
-                setFocusIndex(index)
-                setOpen(index)
-              } else setOpen((current) => (current === index ? null : current))
-            }}
-          >
-            <DropdownPrimitive.Trigger
-              ref={(node) => {
-                triggers.current[index] = node
-              }}
-              role="menuitem"
-              tabIndex={index === focusIndex ? 0 : -1}
-              className="inline-flex h-8 flex-none cursor-pointer items-center rounded-button border-0 bg-transparent px-3 text-sm font-medium text-ink-2 transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink data-[state=open]:bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)] data-[state=open]:text-ink motion-reduce:transition-none"
-              onPointerEnter={() => {
-                if (open !== null && open !== index) switchTo(index)
-              }}
+      {menus.map((menu) => (
+        <MenuPrimitive.Root key={menu.label} defaultOpen={menu.label === defaultOpen}>
+          <MenuPrimitive.Trigger className="inline-flex h-8 flex-none cursor-pointer items-center rounded-button border-0 bg-transparent px-3 text-sm font-medium text-ink-2 transition-[background-color,color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:bg-hover hover:text-ink data-popup-open:bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)] data-popup-open:text-ink motion-reduce:transition-none">
+            {menu.label}
+          </MenuPrimitive.Trigger>
+          <MenuPrimitive.Portal>
+            <MenuPrimitive.Positioner
+              className="isolate z-60 outline-none"
+              align="start"
+              sideOffset={6}
+              collisionPadding={12}
             >
-              {menu.label}
-            </DropdownPrimitive.Trigger>
-            <DropdownPrimitive.Portal>
-              <DropdownPrimitive.Content
-                ref={(node) => {
-                  contents.current[index] = node
-                }}
-                className={menuPanelClass}
-                align="start"
-                sideOffset={6}
-                collisionPadding={12}
-                loop
-                onKeyDown={onMenuKeyDown(index)}
-                onFocusOutside={(event) => {
-                  // A key pressed just before a hand-over can still move focus inside the menu that
-                  // is closing; that must not dismiss the menu that just opened.
-                  const target = event.target instanceof Element ? event.target : null
-                  if (!target?.closest('[data-radix-menu-content]')) return
-                  event.preventDefault()
-                  // Take focus back once the closing menu is gone.
-                  requestAnimationFrame(() => {
-                    contents.current[index]
-                      ?.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')
-                      ?.focus()
-                  })
-                }}
-                onCloseAutoFocus={(event) => {
-                  // A hand-over to another menu keeps focus there instead of on this trigger.
-                  if (openRef.current !== null && openRef.current !== index) event.preventDefault()
-                }}
-              >
+              <MenuPrimitive.Popup className={menuPanelClass}>
                 <Entries items={menu.items} lead={needsLead(menu.items)} />
-              </DropdownPrimitive.Content>
-            </DropdownPrimitive.Portal>
-          </DropdownPrimitive.Root>
-        </Fragment>
+              </MenuPrimitive.Popup>
+            </MenuPrimitive.Positioner>
+          </MenuPrimitive.Portal>
+        </MenuPrimitive.Root>
       ))}
-    </div>
+    </MenubarPrimitive>
   )
 }
 
