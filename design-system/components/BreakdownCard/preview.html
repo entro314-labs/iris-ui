@@ -1,0 +1,112 @@
+<!-- @dsCard group="Charts" height=440 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>BreakdownCard — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 10px;
+        max-width: 384px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Lucide icons are not on window.Iris, so the demo draws the same line style inline.
+      function icon(d) {
+        return h(
+          'svg',
+          {
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.75,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          },
+          d.map(function (path, i) {
+            return h('path', { key: i, d: path })
+          }),
+        )
+      }
+      var search = icon(['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z', 'm20 20-4-4'])
+      var chat = icon(['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'])
+      var branch = icon([
+        'M6 3v12',
+        'M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+        'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+        'M18 9a9 9 0 0 1-9 9',
+      ])
+      var link = icon([
+        'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7',
+        'M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+      ])
+      var at = icon([
+        'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+        'M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8',
+      ])
+      var page = icon(['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6'])
+      var mail = icon([
+        'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+        'm22 6-10 7L2 6',
+      ])
+      var referrers = [
+        { id: 'hn', label: 'news.ycombinator.com', value: 4210, change: 38.2, icon: chat },
+        { id: 'google', label: 'google.com', value: 2980, change: 6.4, icon: search },
+        { id: 'github', label: 'github.com', value: 2140, change: -4.1, icon: branch },
+        { id: 'direct', label: 'Direct', value: 1140, change: 2.3, icon: link },
+        { id: 'x', label: 'x.com', value: 640, change: -12.6, icon: at },
+        { id: 'docs', label: 'notdocs.dev', value: 410, change: 9.8, icon: page },
+        { id: 'mail', label: 'Newsletter', value: 220, change: -1.5, icon: mail },
+      ]
+      function card(label, props) {
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h('div', { className: 'ax-label' }, label),
+          h(A.BreakdownCard, props),
+        )
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          card('List — point at a row, or switch views', {
+            title: 'Top referrers · capydb.dev',
+            items: referrers,
+            period: 'Last 7 days',
+            change: 14.6,
+          }),
+          card('Change view, four rows', {
+            title: 'Top referrers · notdocs.dev',
+            items: referrers.slice(1),
+            period: 'Last 7 days',
+            change: -2.4,
+            limit: 4,
+            defaultView: 'change',
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

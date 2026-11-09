@@ -2404,6 +2404,22 @@
       "dir": "src/registry/components/bar-chart"
     },
     {
+      "name": "breakdown-card",
+      "type": "registry:ui",
+      "title": "Breakdown card",
+      "description": "A total broken down by source as a ranked list, bars of share or each row change, with fills and values gliding between views.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BreakdownCard",
+        "tags": ["chart", "breakdown", "metrics"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/breakdown-card"
+    },
+    {
       "name": "activity-heatmap",
       "type": "registry:ui",
       "title": "Activity heatmap",
