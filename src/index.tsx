@@ -152,6 +152,7 @@ export { OnboardingChecklist } from "./registry/components/onboarding-checklist/
 export { ImageCompare } from "./registry/components/image-compare/image-compare";
 export { Carousel } from "./registry/components/carousel/carousel";
 export { PhotoPrints } from "./registry/components/photo-prints/photo-prints";
+export { Folder } from "./registry/components/folder/folder";
 export { GlassIcons } from "./registry/components/glass-icons/glass-icons";
 export { TechText } from "./registry/components/tech-text/tech-text";
 export { CardStack } from "./registry/components/card-stack/card-stack";

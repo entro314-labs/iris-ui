@@ -2123,6 +2123,22 @@
       "dir": "src/registry/components/photo-prints"
     },
     {
+      "name": "folder",
+      "type": "registry:ui",
+      "title": "Folder",
+      "description": "A folder with a tab that holds a few papers: pointing at it tips the flap so they peek out, and pressing it swings the flap open and fans them out to choose from.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Folder",
+        "tags": ["documents", "collection", "3d"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/folder"
+    },
+    {
       "name": "glass-icons",
       "type": "registry:ui",
       "title": "Glass icons",
