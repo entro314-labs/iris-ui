@@ -1,7 +1,20 @@
 'use client'
 
-import { ChevronDown, LoaderCircle, LogOut, Monitor, Moon, Sun, SunMoon } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  LogOut,
+  Monitor,
+  Moon,
+  Plus,
+  Sun,
+  SunMoon,
+} from 'lucide-react'
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react'
 import type { PanInfo, Transition, Variants } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type {
@@ -42,6 +55,8 @@ const themes: Array<{ value: ThemePreference; label: string; icon: ReactNode }> 
 ]
 
 export interface UserMenuUser {
+  /** Identifies the account in `accounts`; the signed-in `user` carries the same id. */
+  id?: string
   name: string
   email: string
   plan?: string
@@ -84,6 +99,20 @@ export interface UserMenuProps {
   items?: UserMenuItem[]
   onSignOut?: () => void | Promise<unknown>
   signOutKeys?: string[]
+  /**
+   * Milliseconds Sign out has to be held before it runs; the row fills while it is held. Leave it
+   * out for a single press.
+   */
+  signOutHold?: number
+  /**
+   * Every account this person can switch between, the signed-in one included. With two or more, a
+   * Switch account row opens a page listing them.
+   */
+  accounts?: UserMenuUser[]
+  /** Called with the account chosen on the Switch account page. Pass it back as `user`. */
+  onAccountChange?: (account: UserMenuUser) => void
+  /** Shows Add account at the end of the Switch account page. */
+  onAddAccount?: () => void
   align?: 'start' | 'center' | 'end'
   /** Shows the name and a chevron beside the avatar from 640px up. */
   showName?: boolean
@@ -163,6 +192,34 @@ const stillMotion: Variants = {
 const rowMotion: Variants = {
   closed: { opacity: 0, y: 3 },
   open: { opacity: 1, y: 0, transition: { duration: motionTokens.duration.fast, ease: enter } },
+}
+/**
+ * The accounts page pushes in from the right and the menu slides back from the left. The page that
+ * opens with the menu only fades (direction 0); its rows rise as they do without accounts.
+ */
+const pageMotion: Variants = {
+  closed: (direction: number) => ({ x: `${direction * 100}%`, opacity: 0 }),
+  open: {
+    x: 0,
+    opacity: 1,
+    transition: {
+      ...motionTokens.spring.smooth,
+      opacity: { duration: motionTokens.duration.fast, ease: enter },
+    },
+  },
+  exit: (direction: number) => ({
+    x: `${direction * -100}%`,
+    opacity: 0,
+    transition: {
+      ...motionTokens.spring.smooth,
+      opacity: { duration: motionTokens.duration.instant, ease: exitEase },
+    },
+  }),
+}
+const stillPage: Variants = {
+  closed: { opacity: 0 },
+  open: { opacity: 1, transition: { duration: motionTokens.duration.instant } },
+  exit: { opacity: 0, transition: { duration: 0 } },
 }
 
 /* The trigger anchors the menu, so it answers hover and press with colour, never with scale. Its surface colour feeds the
@@ -246,11 +303,11 @@ function Face({
 }: {
   user: UserMenuUser
   status?: UserStatus
-  size: 'sm' | 'md'
+  size: 'xs' | 'sm' | 'md'
 }) {
   return (
     <span
-      className="relative inline-grid size-(--face-size) flex-none data-[size=md]:[--dot-size:10px] data-[size=md]:[--face-size:34px] data-[size=sm]:[--dot-size:11px] data-[size=sm]:[--face-size:32px]"
+      className="relative inline-grid size-(--face-size) flex-none data-[size=md]:[--dot-size:10px] data-[size=md]:[--face-size:34px] data-[size=sm]:[--dot-size:11px] data-[size=sm]:[--face-size:32px] data-[size=xs]:[--face-size:18px]"
       data-size={size}
     >
       <Portrait user={user} />
@@ -386,7 +443,9 @@ function Segmented<T extends string>({
 }
 
 const getStops = (root: HTMLElement | null) =>
-  Array.from(root?.querySelectorAll<HTMLElement>('[data-stop]') ?? [])
+  Array.from(root?.querySelectorAll<HTMLElement>('[data-stop]') ?? []).filter(
+    (stop) => !stop.closest('[inert]'),
+  )
 function focusStop(stop: HTMLElement | undefined) {
   if (!stop) return
   const target =
@@ -395,6 +454,49 @@ function focusStop(stop: HTMLElement | undefined) {
         stop.querySelector<HTMLElement>('button'))
       : stop
   target?.focus({ preventScroll: true })
+}
+
+/**
+ * One page of the menu while switching accounts. A page on its way out is inert, so the keyboard
+ * only ever walks the page arriving; the page in view reports its height for the frame to follow.
+ */
+function MenuPage({
+  direction,
+  reduced,
+  onHeight,
+  children,
+}: {
+  direction: number
+  reduced: boolean
+  onHeight: (height: number) => void
+  children: ReactNode
+}) {
+  const present = useIsPresent()
+  const node = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const page = node.current
+    if (!page || !present) return
+    onHeight(page.offsetHeight)
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => onHeight(page.offsetHeight))
+    observer.observe(page)
+    return () => observer.disconnect()
+  }, [present, onHeight])
+  return (
+    <motion.div
+      ref={node}
+      // flow-root keeps the separators' margins inside the page, so its height counts them.
+      className="flow-root"
+      inert={!present}
+      custom={direction}
+      variants={reduced ? stillPage : pageMotion}
+      initial="closed"
+      animate="open"
+      exit="exit"
+    >
+      {children}
+    </motion.div>
+  )
 }
 
 const DEFAULT_ITEMS: NonNullable<UserMenuProps['items']> = []
@@ -411,6 +513,10 @@ export function UserMenu({
   items = DEFAULT_ITEMS,
   onSignOut,
   signOutKeys,
+  signOutHold,
+  accounts,
+  onAccountChange,
+  onAddAccount,
   align = 'end',
   showName = false,
   open: openProp,
@@ -439,6 +545,11 @@ export function UserMenu({
   const [innerTheme, setInnerTheme] = useState(defaultTheme)
   const [signingOut, setSigningOut] = useState(false)
   const [highlight, setHighlight] = useState<Highlight | null>(null)
+  const [page, setPage] = useState<'main' | 'accounts'>('main')
+  const [direction, setDirection] = useState(0)
+  const [pageHeight, setPageHeight] = useState<number | 'auto'>('auto')
+  const [holding, setHolding] = useState(false)
+  const [nudge, setNudge] = useState(false)
   const open = openProp ?? innerOpen
   const showStatus = statusProp !== undefined || onStatusChange !== undefined
   const status = statusProp ?? innerStatus
@@ -451,15 +562,22 @@ export function UserMenu({
   const typed = useRef({ text: '', timer: 0 })
   const mounted = useRef(true)
   const pending = useRef(false)
+  const pageFocus = useRef(false)
+  const hold = useRef({ timer: 0, nudge: 0, key: false })
+  const switching = (accounts?.length ?? 0) > 1
+  const holdToSignOut = signOutHold !== undefined && signOutHold > 0
   const sheet = hydrated && compact
   const inline = !portal && !sheet
 
   useEffect(() => {
     mounted.current = true
     const current = typed.current
+    const held = hold.current
     return () => {
       mounted.current = false
       window.clearTimeout(current.timer)
+      window.clearTimeout(held.timer)
+      window.clearTimeout(held.nudge)
     }
   }, [])
 
@@ -473,6 +591,9 @@ export function UserMenu({
     reason.current = next ? why : null
     if (next) setSigningOut(pending.current)
     setHighlight(null)
+    setPage('main')
+    setDirection(0)
+    setPageHeight('auto')
     setInnerOpen(next)
     onOpenChange?.(next)
   }
@@ -551,6 +672,9 @@ export function UserMenu({
       if (surfaceRef.current?.contains(target) || triggerRef.current?.contains(target)) return
       reason.current = null
       setHighlight(null)
+      setPage('main')
+      setDirection(0)
+      setPageHeight('auto')
       setInnerOpen(false)
       onOpenChange?.(false)
     }
@@ -568,6 +692,65 @@ export function UserMenu({
       root.style.overflow = previous
     }
   }, [open, sheet])
+
+  // A hold in progress ends with the menu, so sign out never runs after the menu has closed.
+  if (!open && holding) setHolding(false)
+  useEffect(() => {
+    if (open) return
+    const held = hold.current
+    window.clearTimeout(held.timer)
+    held.timer = 0
+    held.key = false
+  }, [open])
+
+  // After a page swap, focus lands on the checked account, or back on the Switch account row.
+  useEffect(() => {
+    if (!pageFocus.current) return
+    pageFocus.current = false
+    const frame = requestAnimationFrame(() => {
+      const stops = getStops(listRef.current)
+      focusStop(
+        page === 'accounts'
+          ? (stops.find((stop) => stop.getAttribute('aria-checked') === 'true') ?? stops[1])
+          : stops.find((stop) => stop.dataset.submenu !== undefined),
+      )
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [page])
+
+  function goTo(next: 'main' | 'accounts') {
+    pageFocus.current = true
+    setHighlight(null)
+    setDirection(next === 'accounts' ? 1 : -1)
+    setPage(next)
+  }
+
+  function startHold(key: boolean) {
+    const held = hold.current
+    if (held.timer || pending.current) return
+    window.clearTimeout(held.nudge)
+    held.key = key
+    setNudge(false)
+    setHolding(true)
+    held.timer = window.setTimeout(() => {
+      held.timer = 0
+      held.key = false
+      setHolding(false)
+      signOut()
+    }, signOutHold)
+  }
+  // Letting go early says to keep holding, then settles back.
+  function cancelHold() {
+    const held = hold.current
+    if (!held.timer) return
+    window.clearTimeout(held.timer)
+    held.timer = 0
+    held.key = false
+    setHolding(false)
+    setNudge(true)
+    // Long enough to read the two words, then the hint settles back.
+    held.nudge = window.setTimeout(() => setNudge(false), 1400)
+  }
 
   function changeStatus(value: UserStatus) {
     setInnerStatus(value)
@@ -666,9 +849,25 @@ export function UserMenu({
           close(true)
           return
         }
+      case 'Backspace': {
+        if (page !== 'accounts') return
+        event.preventDefault()
+        goTo('main')
+        return
+      }
       case 'ArrowLeft':
       case 'ArrowRight': {
-        if (current?.dataset.stop !== 'group') return
+        if (current?.dataset.stop !== 'group') {
+          // Right opens the Switch account page from its row; left goes back from anywhere on it.
+          if (event.key === 'ArrowRight' && current?.dataset.submenu !== undefined) {
+            event.preventDefault()
+            goTo('accounts')
+          } else if (event.key === 'ArrowLeft' && page === 'accounts') {
+            event.preventDefault()
+            goTo('main')
+          }
+          return
+        }
         event.preventDefault()
         const segments = Array.from(
           current.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'),
@@ -736,6 +935,275 @@ export function UserMenu({
     onKeyDown,
   }
 
+  const others = (accounts ?? []).filter((account) => account.id !== user.id)
+  const signOutLabel = (
+    <>
+      <span className={iconClass} aria-hidden="true">
+        {signingOut ? (
+          <LoaderCircle
+            className="animate-user-menu-spin motion-reduce:[animation-duration:2.4s]"
+            size={16}
+            strokeWidth={1.75}
+          />
+        ) : (
+          <LogOut size={16} strokeWidth={1.75} />
+        )}
+      </span>
+      <span className="relative inline-flex min-w-0 flex-1">
+        <Rise text={signingOut ? 'Signing out' : 'Sign out'} reduced={reduced} />
+      </span>
+    </>
+  )
+  const mainRows = (
+    <>
+      {items.length > 0 && (
+        <>
+          <hr className={separatorClass} />
+          {items.map((item) => (
+            <motion.button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              className={itemClass}
+              data-stop="item"
+              data-label={item.label}
+              variants={row}
+              onPointerMove={onItemPointerMove}
+              onClick={() => {
+                close(true)
+                item.onSelect?.()
+              }}
+            >
+              <span className={iconClass} aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="relative inline-flex min-w-0 flex-1">{item.label}</span>
+              {item.keys && <Keys keys={item.keys} />}
+            </motion.button>
+          ))}
+        </>
+      )}
+      {(showTheme || showStatus) && (
+        <>
+          <hr className={separatorClass} />
+          {showStatus && (
+            <Segmented
+              label="Status"
+              icon={<PresenceDot status={status} />}
+              value={status}
+              onChange={changeStatus}
+              options={userStatuses.map((option) => ({
+                ...option,
+                icon: <PresenceDot status={option.value} />,
+              }))}
+              variants={row}
+            />
+          )}
+          {showTheme && (
+            <Segmented
+              label="Theme"
+              icon={<SunMoon size={16} strokeWidth={1.75} />}
+              value={theme}
+              onChange={changeTheme}
+              options={themes}
+              variants={row}
+            />
+          )}
+        </>
+      )}
+      <hr className={separatorClass} />
+      {switching && (
+        <motion.button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          aria-haspopup="menu"
+          className={itemClass}
+          data-stop="item"
+          data-submenu=""
+          data-label="Switch account"
+          variants={row}
+          onPointerMove={onItemPointerMove}
+          onClick={() => goTo('accounts')}
+        >
+          <span className={iconClass} aria-hidden="true">
+            <ArrowLeftRight size={16} strokeWidth={1.75} />
+          </span>
+          <span className="relative inline-flex min-w-0 flex-1">Switch account</span>
+          <span className="ml-auto flex flex-none items-center gap-1" aria-hidden="true">
+            <span className="flex -space-x-1.5">
+              {others.slice(0, 2).map((account) => (
+                <span
+                  key={account.id ?? account.email}
+                  className="rounded-full shadow-[0_0_0_1.5px_var(--presence-surface,var(--surface))]"
+                >
+                  <Face user={account} size="xs" />
+                </span>
+              ))}
+            </span>
+            <ChevronRight size={14} strokeWidth={1.75} className="text-ink-3" />
+          </span>
+        </motion.button>
+      )}
+      <motion.button
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        className={cn(itemClass, holdToSignOut && 'touch-none [-webkit-touch-callout:none]')}
+        data-stop="item"
+        data-tone="danger"
+        data-label="Sign out"
+        variants={row}
+        aria-busy={signingOut || undefined}
+        aria-describedby={holdToSignOut ? `${id}-hold` : undefined}
+        onPointerMove={onItemPointerMove}
+        onClick={
+          holdToSignOut
+            ? (event) => {
+                // Assistive technology activates without a press to hold, so its click signs out directly.
+                if (event.detail === 0 && !hold.current.key) signOut()
+              }
+            : signOut
+        }
+        {...(holdToSignOut && {
+          onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+            if (event.button !== 0) return
+            event.currentTarget.setPointerCapture(event.pointerId)
+            startHold(false)
+          },
+          onPointerUp: cancelHold,
+          onPointerCancel: cancelHold,
+          onBlur: cancelHold,
+          onContextMenu: (event: MouseEvent<HTMLButtonElement>) => event.preventDefault(),
+          onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return
+            event.preventDefault()
+            if (!event.repeat) startHold(true)
+          },
+          onKeyUp: (event: KeyboardEvent<HTMLButtonElement>) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return
+            event.preventDefault()
+            cancelHold()
+          },
+        })}
+      >
+        {signOutLabel}
+        {holdToSignOut ? (
+          <>
+            <span className="ml-auto flex-none text-caption text-ink-3" aria-hidden="true">
+              <Rise text={nudge ? 'Keep holding' : 'Hold'} reduced={reduced} />
+            </span>
+            <span id={`${id}-hold`} className="sr-only">
+              Press and hold to sign out
+            </span>
+            {/* The fill: the row in reverse, revealed left to right for as long as it is held. */}
+            <motion.span
+              className="pointer-events-none absolute inset-0 flex items-center gap-2.5 rounded-[inherit] bg-ink px-2 text-page *:text-inherit!"
+              aria-hidden="true"
+              initial={false}
+              animate={
+                reduced
+                  ? { opacity: holding || signingOut ? 1 : 0, clipPath: 'inset(0 0% 0 0)' }
+                  : { opacity: 1, clipPath: `inset(0 ${holding || signingOut ? 0 : 100}% 0 0)` }
+              }
+              transition={
+                holding
+                  ? { duration: (signOutHold ?? 0) / 1000, ease: 'linear' }
+                  : { duration: reduced ? 0 : motionTokens.duration.standard, ease: standard }
+              }
+            >
+              {signOutLabel}
+              <span className="ml-auto flex-none text-caption">Hold</span>
+            </motion.span>
+          </>
+        ) : (
+          signOutKeys && <Keys keys={signOutKeys} />
+        )}
+      </motion.button>
+    </>
+  )
+  const accountRows = (
+    <>
+      <motion.button
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        aria-label="Back to the menu"
+        className={cn(itemClass, 'font-medium')}
+        data-stop="item"
+        data-label="Back"
+        variants={row}
+        onPointerMove={onItemPointerMove}
+        onClick={() => goTo('main')}
+      >
+        <span className={iconClass} aria-hidden="true">
+          <ChevronLeft size={16} strokeWidth={1.75} />
+        </span>
+        Switch account
+      </motion.button>
+      <hr className={separatorClass} />
+      {(accounts ?? []).map((account) => {
+        const checked = account.id === user.id
+        return (
+          <motion.button
+            key={account.id ?? account.email}
+            type="button"
+            role="menuitemradio"
+            tabIndex={-1}
+            aria-checked={checked}
+            className={cn(itemClass, 'h-auto min-h-(--menu-row) py-1.5')}
+            data-stop="item"
+            data-label={account.name}
+            variants={row}
+            onPointerMove={onItemPointerMove}
+            onClick={() => {
+              if (!checked) onAccountChange?.(account)
+              goTo('main')
+            }}
+          >
+            <Face user={account} status={checked && showStatus ? status : undefined} size="sm" />
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="overflow-hidden leading-tight text-ellipsis whitespace-nowrap">
+                {account.name}
+              </span>
+              <span className="overflow-hidden text-xs leading-snug text-ellipsis whitespace-nowrap text-ink-3">
+                {account.email}
+              </span>
+            </span>
+            {checked && (
+              <Check size={16} strokeWidth={1.75} className="flex-none" aria-hidden="true" />
+            )}
+          </motion.button>
+        )
+      })}
+      {onAddAccount && (
+        <>
+          <hr className={separatorClass} />
+          <motion.button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            className={itemClass}
+            data-stop="item"
+            data-label="Add account"
+            variants={row}
+            onPointerMove={onItemPointerMove}
+            onClick={() => {
+              close(true)
+              onAddAccount()
+            }}
+          >
+            <span className={iconClass} aria-hidden="true">
+              <Plus size={16} strokeWidth={1.75} />
+            </span>
+            Add account
+          </motion.button>
+        </>
+      )}
+    </>
+  )
+
   const content = (
     <>
       <motion.div
@@ -784,92 +1252,23 @@ export function UserMenu({
             opacity: { duration: reduced ? 0 : motionTokens.duration.instant },
           }}
         />
-        {items.length > 0 && (
-          <>
-            <hr className={separatorClass} />
-            {items.map((item) => (
-              <motion.button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                className={itemClass}
-                data-stop="item"
-                data-label={item.label}
-                variants={row}
-                onPointerMove={onItemPointerMove}
-                onClick={() => {
-                  close(true)
-                  item.onSelect?.()
-                }}
-              >
-                <span className={iconClass} aria-hidden="true">
-                  {item.icon}
-                </span>
-                <span className="relative inline-flex min-w-0 flex-1">{item.label}</span>
-                {item.keys && <Keys keys={item.keys} />}
-              </motion.button>
-            ))}
-          </>
+        {switching ? (
+          // The frame follows the height of the page in view and clips the one sliding out.
+          <motion.div
+            className="relative -mx-(--menu-inset) overflow-hidden px-(--menu-inset)"
+            initial={false}
+            animate={{ height: pageHeight }}
+            transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}
+          >
+            <AnimatePresence mode="popLayout" custom={direction}>
+              <MenuPage key={page} direction={direction} reduced={reduced} onHeight={setPageHeight}>
+                {page === 'main' ? mainRows : accountRows}
+              </MenuPage>
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          mainRows
         )}
-        {(showTheme || showStatus) && (
-          <>
-            <hr className={separatorClass} />
-            {showStatus && (
-              <Segmented
-                label="Status"
-                icon={<PresenceDot status={status} />}
-                value={status}
-                onChange={changeStatus}
-                options={userStatuses.map((option) => ({
-                  ...option,
-                  icon: <PresenceDot status={option.value} />,
-                }))}
-                variants={row}
-              />
-            )}
-            {showTheme && (
-              <Segmented
-                label="Theme"
-                icon={<SunMoon size={16} strokeWidth={1.75} />}
-                value={theme}
-                onChange={changeTheme}
-                options={themes}
-                variants={row}
-              />
-            )}
-          </>
-        )}
-        <hr className={separatorClass} />
-        <motion.button
-          type="button"
-          role="menuitem"
-          tabIndex={-1}
-          className={itemClass}
-          data-stop="item"
-          data-tone="danger"
-          data-label="Sign out"
-          variants={row}
-          aria-busy={signingOut || undefined}
-          onPointerMove={onItemPointerMove}
-          onClick={signOut}
-        >
-          <span className={iconClass} aria-hidden="true">
-            {signingOut ? (
-              <LoaderCircle
-                className="animate-user-menu-spin motion-reduce:[animation-duration:2.4s]"
-                size={16}
-                strokeWidth={1.75}
-              />
-            ) : (
-              <LogOut size={16} strokeWidth={1.75} />
-            )}
-          </span>
-          <span className="relative inline-flex min-w-0 flex-1">
-            <Rise text={signingOut ? 'Signing out' : 'Sign out'} reduced={reduced} />
-          </span>
-          {signOutKeys && <Keys keys={signOutKeys} />}
-        </motion.button>
       </div>
     </>
   )

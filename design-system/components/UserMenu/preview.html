@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=390 -->
+<!-- @dsCard group="Actions" height=430 -->
 <!doctype html>
 <html>
   <head>
@@ -89,7 +89,20 @@
           setTimeout(r, ms)
         })
       }
+      // One person in three workspaces, from notdocs, OpsisID and ErmisAI.
+      var ACCOUNTS = [
+        { id: 'launch', name: 'Katerina Vlachou', email: 'katerina@studio.example', plan: 'Team' },
+        { id: 'rentals', name: 'Rentals GR', email: 'reviews@rentals.example' },
+        { id: 'desk', name: 'Aegean evening desk', email: 'desk@aegean.example', plan: 'Pro' },
+      ]
       function Demo() {
+        var a = useState('launch'),
+          accountId = a[0],
+          setAccountId = a[1]
+        var user =
+          ACCOUNTS.find(function (account) {
+            return account.id === accountId
+          }) || ACCOUNTS[0]
         var s = useState('available'),
           status = s[0],
           setStatus = s[1]
@@ -110,7 +123,12 @@
           h(A.UserMenu, {
             defaultOpen: true,
             showName: true,
-            user: { name: 'Katerina Vlachou', email: 'katerina@studio.example', plan: 'Team' },
+            user: user,
+            accounts: ACCOUNTS,
+            onAccountChange: function (account) {
+              setAccountId(account.id)
+            },
+            onAddAccount: function () {},
             status: status,
             onStatusChange: setStatus,
             theme: theme,
@@ -120,7 +138,7 @@
               { label: 'Settings', icon: ic(SLIDERS), keys: ['⌘', ','] },
               { label: 'Billing', icon: ic(CARD) },
             ],
-            signOutKeys: ['⇧', '⌘', 'Q'],
+            signOutHold: 1200,
             onSignOut: function () {
               return wait(900)
             },
