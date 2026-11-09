@@ -1,0 +1,97 @@
+<!-- @dsCard group="Inputs" height=280 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SentenceBuilder — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 10px;
+        max-width: 440px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      var types = ['a private room', 'a studio', 'a shared flat']
+      var cities = ['Athens', 'Thessaloniki', 'Berlin']
+      var search = [
+        'Show me ',
+        { id: 'type', label: 'Room type', options: types },
+        ' in ',
+        { id: 'city', label: 'City', options: cities },
+        ' under ',
+        {
+          id: 'rent',
+          label: 'Rent',
+          min: 200,
+          max: 2000,
+          step: 10,
+          format: function (n) {
+            return '€' + n.toLocaleString('en-US')
+          },
+        },
+        ' a month, for at least ',
+        { id: 'stay', label: 'Minimum stay', min: 1, max: 24 },
+        ' months.',
+      ]
+      // Composed counts: more rent and a shorter stay open up more listings.
+      function matches(v) {
+        var base = { 'a private room': 1, 'a studio': 0.45, 'a shared flat': 0.7 }[v.type]
+        var city = { Athens: 1, Thessaloniki: 0.4, Berlin: 0.8 }[v.city]
+        var n = Math.round(((v.rent - 200) / 6) * base * city * (1 - v.stay / 40))
+        return n === 1 ? '1 listing matches' : n.toLocaleString('en-US') + ' listings match'
+      }
+      var alert = [
+        'Tell me when ',
+        { id: 'metric', label: 'Metric', options: ['visitors', 'signups', 'pageviews'] },
+        ' on capydb.dev drop below ',
+        { id: 'floor', label: 'Threshold', min: 0, max: 5000, step: 50 },
+        ' a day.',
+      ]
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'With a title and a summary — drag a number'),
+            h(A.SentenceBuilder, {
+              title: 'Room search',
+              aside: 'MyRoomie',
+              parts: search,
+              defaultValue: { rent: 450, stay: 6 },
+              summary: matches,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Sentence only'),
+            h(A.SentenceBuilder, { parts: alert, defaultValue: { floor: 500 } }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

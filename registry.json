@@ -693,6 +693,22 @@
       "dir": "src/registry/components/segmented-control"
     },
     {
+      "name": "sentence-builder",
+      "type": "registry:ui",
+      "title": "Sentence builder",
+      "description": "A sentence whose words are picked from lists and whose numbers are dragged or stepped, with a line underneath that answers it.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "SentenceBuilder",
+        "tags": ["input", "sentence", "select", "number"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/sentence-builder"
+    },
+    {
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle group",
