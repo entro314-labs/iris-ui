@@ -3007,6 +3007,22 @@
       "dir": "src/registry/components/chat-thread"
     },
     {
+      "name": "chat-branches",
+      "type": "registry:ui",
+      "title": "Chat branches",
+      "description": "A conversation whose messages can be edited into new branches, with a version pager under each fork and a rail that maps and jumps between branches.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ChatBranches",
+        "tags": ["chat", "branches", "versions"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/chat-branches"
+    },
+    {
       "name": "rich-text-editor",
       "type": "registry:ui",
       "title": "Rich text editor",
