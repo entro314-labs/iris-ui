@@ -2251,6 +2251,22 @@
       "dir": "src/registry/components/split-flap"
     },
     {
+      "name": "stroke-text",
+      "type": "registry:ui",
+      "title": "Stroke text",
+      "description": "A one-line headline whose letters are drawn as outlines one after another and then filled.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "StrokeText",
+        "tags": ["text", "headline", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/stroke-text"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
