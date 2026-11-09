@@ -2187,6 +2187,22 @@
       "dir": "src/registry/components/animated-list"
     },
     {
+      "name": "profile-card",
+      "type": "registry:ui",
+      "title": "Profile card",
+      "description": "A person card with picture, name, presence and a contact button that leans toward the pointer with a moving glare.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "ProfileCard",
+        "tags": ["person", "card", "profile"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/profile-card"
+    },
+    {
       "name": "folder-float",
       "type": "registry:ui",
       "title": "Folder float",
