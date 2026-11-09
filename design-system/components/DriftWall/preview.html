@@ -1,0 +1,148 @@
+<!-- @dsCard group="Text & motion" height=610 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>DriftWall — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius-window);
+        background: var(--page);
+        box-shadow: var(--shadow-hairline);
+      }
+      .ax-copy {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 28px;
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        text-align: center;
+        pointer-events: none;
+      }
+      .ax-title {
+        margin: 0;
+        font: 500 var(--text-3xl) / 1.1 var(--font-display);
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      .ax-text {
+        margin: 0;
+        font: 400 var(--text-sm) / 1.5 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-note {
+        display: grid;
+        align-content: end;
+        height: 100%;
+        padding: 12px 14px;
+        box-sizing: border-box;
+        font: 500 var(--text-label) / 1.35 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-note span {
+        font: 400 var(--text-xs) / 1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Flat placeholder pictures for the tiles: rooms, floor plans, note pages and boards in muted blue-grey tones.
+      function art(shapes) {
+        var svg =
+          "<svg class='iris-placeholder' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 132'><rect width='200' height='132' fill='#e3e7ee'/>" +
+          shapes +
+          '</svg>'
+        return 'data:image/svg+xml,' + encodeURIComponent(svg)
+      }
+      var pictures = [
+        art(
+          "<rect y='88' width='200' height='44' fill='#d3d9e3'/><rect x='118' y='20' width='52' height='50' rx='3' fill='#c4ccd9'/><rect x='24' y='70' width='86' height='36' rx='6' fill='#cbd2de'/><rect x='24' y='60' width='30' height='16' rx='4' fill='#bcc5d3'/>",
+        ),
+        art(
+          "<g fill='#f3f5f8' stroke='#8592a6' stroke-width='2'><rect x='24' y='16' width='70' height='100' fill='#d5e0f0'/><rect x='94' y='16' width='82' height='50'/><rect x='94' y='66' width='42' height='50'/><rect x='136' y='66' width='40' height='50'/></g>",
+        ),
+        art(
+          "<rect x='48' y='12' width='104' height='120' rx='4' fill='#f3f5f8'/><g fill='#c4ccd9'><rect x='62' y='28' width='60' height='8' rx='2'/><rect x='62' y='46' width='76' height='4' rx='2'/><rect x='62' y='58' width='70' height='4' rx='2'/><rect x='62' y='70' width='74' height='4' rx='2'/><rect x='62' y='82' width='48' height='4' rx='2'/></g>",
+        ),
+        art(
+          "<rect x='20' y='18' width='160' height='96' rx='6' fill='#f3f5f8'/><g fill='#c4ccd9'><rect x='36' y='70' width='16' height='30' rx='2'/><rect x='60' y='56' width='16' height='44' rx='2'/><rect x='84' y='62' width='16' height='38' rx='2'/><rect x='132' y='48' width='16' height='52' rx='2'/></g><rect x='108' y='38' width='16' height='62' rx='2' fill='#b7c3d6'/>",
+        ),
+        art(
+          "<rect y='96' width='200' height='36' fill='#d3d9e3'/><rect x='26' y='24' width='70' height='56' rx='3' fill='#c4ccd9'/><rect x='112' y='64' width='64' height='8' fill='#bcc5d3'/><rect x='118' y='72' width='6' height='26' fill='#bcc5d3'/><rect x='164' y='72' width='6' height='26' fill='#bcc5d3'/>",
+        ),
+        art(
+          "<g fill='#f3f5f8'><rect x='16' y='16' width='52' height='100' rx='5'/><rect x='74' y='16' width='52' height='100' rx='5'/><rect x='132' y='16' width='52' height='100' rx='5'/></g><g fill='#c4ccd9'><rect x='22' y='24' width='40' height='18' rx='3'/><rect x='22' y='48' width='40' height='18' rx='3'/><rect x='80' y='24' width='40' height='18' rx='3'/><rect x='138' y='24' width='40' height='18' rx='3'/><rect x='138' y='48' width='40' height='18' rx='3'/><rect x='138' y='72' width='40' height='18' rx='3'/></g>",
+        ),
+      ]
+      var rooms = []
+      for (var i = 0; i < 18; i++) rooms.push({ src: pictures[(i * 5) % pictures.length] })
+      var notes = [
+        ['Bright double room in Pangrati', '€420/month · 14 m²'],
+        ['Studio in Exarchia', '€560/month · 28 m²'],
+        ['Room with balcony in Kypseli', '€390/month · 13 m²'],
+        ['Furnished room near Koukaki metro', '€470/month · 15 m²'],
+        ['Room in a 3-bed flat near Aristotle University', '€330/month · 12 m²'],
+        ['Modern 3-bedroom apartment in Mitte', '€1,200/month · 95 m²'],
+        ['Bright room', '€380/month · 14 m²'],
+        ['Student house near TUM campus', '€800/month'],
+      ].map(function (n, i) {
+        return {
+          href: '#listing-' + (i + 1),
+          content: h('span', { className: 'ax-note' }, n[0], h('span', null, n[1])),
+        }
+      })
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'Decorative backdrop'),
+          h(
+            'div',
+            { className: 'ax-hero' },
+            h(A.DriftWall, { items: rooms, style: { height: 300 } }),
+            h(
+              'div',
+              { className: 'ax-copy' },
+              h('h2', { className: 'ax-title' }, 'Home happens here'),
+              h('p', { className: 'ax-text' }, '1,851 listings and 11 agency partners in Greece'),
+            ),
+          ),
+          h('div', { className: 'ax-label' }, 'Linked tiles, drifting down'),
+          h(A.DriftWall, {
+            items: notes,
+            columns: 4,
+            tileWidth: 180,
+            tileHeight: 84,
+            direction: 'down',
+            speed: 28,
+            label: 'Rooms on MyRoomie',
+            style: { height: 200 },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

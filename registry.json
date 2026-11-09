@@ -2315,6 +2315,22 @@
       "dir": "src/registry/components/ascii-text"
     },
     {
+      "name": "drift-wall",
+      "type": "registry:ui",
+      "title": "Drift wall",
+      "description": "A tilted wall of tiles drifting in columns, the column under the pointer holding still while its tile lifts.",
+      "categories": ["text"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Text & motion",
+        "export": "DriftWall",
+        "tags": ["gallery", "wall", "motion"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/drift-wall"
+    },
+    {
       "name": "card-stack",
       "type": "registry:ui",
       "title": "Card stack",
