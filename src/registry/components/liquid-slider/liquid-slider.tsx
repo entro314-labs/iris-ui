@@ -8,6 +8,17 @@ import { haptic } from '@/lib/haptic'
 import { RollingNumber } from '@/lib/rolling-number'
 import { cn } from '@/lib/utils'
 
+type LiquidSliderTone = 'accent' | 'success' | 'warning' | 'danger'
+/**
+ * A band that starts at `from`, in the same units as the value: the highest band the value reaches
+ * tints the liquid and names the state, so it never rests on colour alone.
+ */
+export interface LiquidSliderThreshold {
+  from: number
+  tone: LiquidSliderTone
+  label: string
+}
+
 export interface LiquidSliderProps {
   /** Visible label; it also names the slider. */
   label: string
@@ -21,6 +32,17 @@ export interface LiquidSliderProps {
   unit?: string
   /** Formats the readout, the graduations and the spoken value. */
   format?: (value: number) => string
+  /**
+   * A capacity the range maps onto. The line under the glass then reads "4.2 of 10 GiB" from the
+   * level, in `unit`, and the readout drops the unit.
+   */
+  total?: number
+  /** Liquid colour when no threshold applies. */
+  tone?: LiquidSliderTone
+  /** Bands by starting value. The highest band reached tints the liquid and shows its label. */
+  thresholds?: LiquidSliderThreshold[]
+  /** A display only: dragging and keys leave the value alone. */
+  readOnly?: boolean
   className?: string
 }
 
@@ -132,16 +154,26 @@ function heightAt(heights: Float64Array, x: number) {
 }
 
 const FLAT = new Float64Array(COLUMNS)
+/** Each tone sets the liquid, the highlights drawn on it and the colour of its band label. */
+const tones: Record<LiquidSliderTone, string> = {
+  accent:
+    '[--liquid:var(--accent)] [--liquid-ink:var(--on-accent)] [--liquid-text:var(--accent-ink)]',
+  success: '[--liquid:var(--green)] [--liquid-ink:var(--on-status)] [--liquid-text:var(--green)]',
+  warning: '[--liquid:var(--orange)] [--liquid-ink:var(--ink)] [--liquid-text:var(--orange)]',
+  danger: '[--liquid:var(--red)] [--liquid-ink:var(--on-status)] [--liquid-text:var(--red)]',
+}
+const tint =
+  'transition-[fill,stroke] duration-standard ease-standard motion-reduce:transition-none'
 const defaultFormat = (value: number) => value.toLocaleString('en-US')
 
 /*
- * Decorative art: the liquid's highlights are the on-accent colour at partial strength and the glass's reflection is the
- * surface colour, both mixed from tokens.
+ * Decorative art: the liquid's highlights are its ink colour at partial strength and the glass's reflection is the
+ * surface colour, both mixed from tokens. The liquid and its ink follow the tone (accent and on-accent by default).
  */
 const bubbleClass =
-  'fill-[color-mix(in_oklab,var(--on-accent)_25%,transparent)] stroke-[color-mix(in_oklab,var(--on-accent)_70%,transparent)]'
-const lipClass = 'fill-none stroke-[color-mix(in_oklab,var(--on-accent)_60%,transparent)]'
-const surfaceClass = 'fill-[color-mix(in_oklab,var(--accent)_55%,var(--surface))]'
+  'fill-[color-mix(in_oklab,var(--liquid-ink)_25%,transparent)] stroke-[color-mix(in_oklab,var(--liquid-ink)_70%,transparent)]'
+const lipClass = 'fill-none stroke-[color-mix(in_oklab,var(--liquid-ink)_60%,transparent)]'
+const surfaceClass = 'fill-[color-mix(in_oklab,var(--liquid)_55%,var(--surface))]'
 
 /**
  * A vertical slider drawn as a glass of liquid. Drag up and down inside the glass to pour: the
@@ -160,6 +192,10 @@ export function LiquidSlider({
   step = 1,
   unit,
   format = defaultFormat,
+  total,
+  tone = 'accent',
+  thresholds,
+  readOnly = false,
   className,
 }: LiquidSliderProps) {
   const [internal, setInternal] = useState(() => clamp(defaultValue ?? min, min, max))
@@ -440,7 +476,7 @@ export function LiquidSlider({
   }
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
+    if (readOnly || (event.pointerType === 'mouse' && event.button !== 0)) return
     const s = sim.current
     // A second finger mid-drag is ignored rather than jumping the level.
     if (s.held) return
@@ -473,6 +509,7 @@ export function LiquidSlider({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (readOnly) return
     const big = Math.max(step, (max - min) / 10)
     const moves: Record<string, number> = {
       ArrowUp: value + step,
@@ -498,6 +535,16 @@ export function LiquidSlider({
   }
 
   const text = format(value)
+  const band = (thresholds ?? [])
+    .toSorted((a, b) => a.from - b.from)
+    .findLast((t) => value >= t.from)
+  const capacity =
+    total === undefined
+      ? undefined
+      : `${(Math.round(fraction * total * 10) / 10).toLocaleString('en-US')} of ${total.toLocaleString('en-US')}${unit ? ` ${unit}` : ''}`
+  const spoken = [unit && total === undefined ? `${text} ${unit}` : text, capacity, band?.label]
+    .filter(Boolean)
+    .join(', ')
 
   return (
     <div
@@ -509,9 +556,11 @@ export function LiquidSlider({
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
-      aria-valuetext={unit ? `${text} ${unit}` : text}
+      aria-valuetext={spoken}
+      aria-readonly={readOnly || undefined}
       className={cn(
         'relative shrink-0 overflow-hidden rounded-card bg-surface text-ink shadow-card select-none',
+        tones[band?.tone ?? tone],
         className,
       )}
       style={{ width: WIDTH, height: HEIGHT }}
@@ -523,14 +572,29 @@ export function LiquidSlider({
         </p>
         <p className="mt-0.5 flex items-baseline gap-1 text-2xl leading-snug font-semibold tracking-display">
           <RollingNumber value={value} text={text} />
-          {unit && <span className="text-base font-normal tracking-body text-ink-3">{unit}</span>}
+          {unit && total === undefined && (
+            <span className="text-base font-normal tracking-body text-ink-3">{unit}</span>
+          )}
         </p>
       </div>
+      {(capacity || band) && (
+        <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-baseline justify-between gap-3">
+          <span className="text-xs leading-body text-ink-2 tabular-nums">{capacity}</span>
+          {band && (
+            <span className="text-label leading-body font-medium text-(--liquid-text) transition-colors duration-standard ease-standard motion-reduce:transition-none">
+              {band.label}
+            </span>
+          )}
+        </div>
+      )}
 
       <svg
         ref={svgRef}
         aria-hidden="true"
-        className={cn('absolute inset-0 touch-none', dragging ? 'cursor-grabbing' : 'cursor-grab')}
+        className={cn(
+          'absolute inset-0 touch-none',
+          readOnly ? 'cursor-default' : dragging ? 'cursor-grabbing' : 'cursor-grab',
+        )}
         width={WIDTH}
         height={HEIGHT}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -560,14 +624,14 @@ export function LiquidSlider({
         />
 
         <g clipPath={`url(#${labelId}-glass)`}>
-          <path ref={bodyRef} className="fill-accent" d={initial.body} />
+          <path ref={bodyRef} className={cn('fill-(--liquid)', tint)} d={initial.body} />
           {Array.from({ length: MAX_BUBBLES }, (_, i) => (
             <circle
               key={i}
               ref={(node) => {
                 bubblesRef.current[i] = node
               }}
-              className={bubbleClass}
+              className={cn(bubbleClass, tint)}
               cx={CX}
               cy={FLOOR_Y}
               r={1}
@@ -575,10 +639,10 @@ export function LiquidSlider({
               style={{ opacity: 0 }}
             />
           ))}
-          <path ref={surfaceRef} className={surfaceClass} d={initial.surface} />
+          <path ref={surfaceRef} className={cn(surfaceClass, tint)} d={initial.surface} />
           <path
             ref={lipRef}
-            className={lipClass}
+            className={cn(lipClass, tint)}
             d={initial.lip}
             strokeLinecap="round"
             strokeWidth={1}

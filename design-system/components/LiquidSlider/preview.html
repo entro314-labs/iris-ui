@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=440 -->
+<!-- @dsCard group="Inputs" height=850 -->
 <!doctype html>
 <html>
   <head>
@@ -34,6 +34,14 @@
       function euros(value) {
         return '€' + value.toLocaleString('en-US')
       }
+      function percent(value) {
+        return value + '%'
+      }
+      var storage = [
+        { from: 0, tone: 'success', label: 'Healthy' },
+        { from: 60, tone: 'warning', label: 'Filling up' },
+        { from: 90, tone: 'danger', label: 'Almost full' },
+      ]
       function Demo() {
         var rent = useState(420)
         return h(
@@ -64,6 +72,33 @@
               max: 30,
               defaultValue: 14,
               unit: 'm²',
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Capacity and thresholds'),
+            h(A.LiquidSlider, {
+              label: 'Storage alert · shop',
+              defaultValue: 68,
+              total: 10,
+              unit: 'GiB',
+              format: percent,
+              thresholds: storage,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Read only'),
+            h(A.LiquidSlider, {
+              label: 'Storage · api',
+              defaultValue: 26,
+              readOnly: true,
+              total: 10,
+              unit: 'GiB',
+              format: percent,
+              thresholds: storage,
             }),
           ),
         )
