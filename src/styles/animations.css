@@ -132,17 +132,6 @@
   --animate-text-reveal-still: text-reveal-fade var(--duration-fast) var(--ease-standard) backwards;
 }
 
-/* ── floating-button-group ── */
-/* No-op: Radix unmounts the side tooltip when this ends, so it times the exit while the transition does the visual work. */
-@keyframes floating-button-group-tip-exit {
-  to {
-    --side-tip-exit: 1;
-  }
-}
-@theme {
-  --animate-floating-button-group-tip-exit: floating-button-group-tip-exit 110ms linear both;
-}
-
 /* ── notification-center ── */
 /* The panel grows out of the bell: it starts a few pixels toward the trigger (--panel-x/--panel-y, set per side) and leaves faster than it arrives.
  * Rows settle in with a short cascade keyed on their --index; `inline` keeps that var() resolving on each row. */

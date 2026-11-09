@@ -17,6 +17,8 @@ Leftover scan: `grep -n "radix-ui\|@radix-ui" src/registry/components/tooltip/to
 
 ## Behavior changes
 
+- Base UI's tooltip popup has no `role="tooltip"` and the trigger gets no `aria-describedby`; the tooltip is visual only, so triggers must carry their own accessible name (the Tooltip card and ChipRow do).
+
 - Radix `skipDelayDuration={0}` had no Base UI equivalent needed: the warmth store already handles the skip window. Base UI's own `data-instant` now also appears on the Popup (`focus`, `dismiss`): unstyled, so no visual effect.
 - A trigger that is not a `<button>` (chip-row's Badge span) still works: the Base UI tooltip trigger does not use button semantics.
 - Hover close delay is Base UI's default `closeDelay` 0, as before (Radix closed on leave immediately).
