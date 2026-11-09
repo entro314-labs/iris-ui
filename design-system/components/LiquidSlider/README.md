@@ -7,7 +7,7 @@ A vertical slider drawn as a glass of liquid: drag inside the glass to pour, and
 - One amount on a range that reads naturally as a fill level and deserves a whole card: a budget ceiling, a size, a quantity tracked through the day.
 - A hero control on a settings or onboarding screen, where the feel is part of the point.
 - With `total` and `thresholds` for a level against a capacity, such as a storage alert, and with `readOnly` as a display of one reading on a showcase. For a plain reading in dense UI, use `Gauge` or `Meter`.
-- Not for forms with several values or tight rows; use `Slider`. For an expressive slider in the usual horizontal chrome, use `ElasticSlider`. For a number turned by feel in a square, use `DetentDial`.
+- Not for forms with several values or tight rows; use `Slider`. For an expressive slider in the usual horizontal chrome, use `ElasticSlider`. For a number turned by feel in a square, use `NotchDial`.
 
 ## Usage
 
