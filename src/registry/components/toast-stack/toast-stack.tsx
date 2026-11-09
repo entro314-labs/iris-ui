@@ -108,6 +108,11 @@ export interface ToastStackProps {
   visibleToasts?: number
   /** Alt+T moves focus into the stack. */
   hotkey?: boolean
+  /**
+   * Draws a thin bar along each toast's outer edge that drains as its time runs out, and holds
+   * whenever the timer pauses. Hidden with reduced motion.
+   */
+  timerBar?: boolean
   className?: string
 }
 
@@ -424,6 +429,7 @@ interface ToastItemProps {
   onHandOff: (leaving: HTMLElement, keyboard: boolean) => void
   /** 1 when the stack grows up from the bottom edge, -1 when it grows down from the top. */
   side: 1 | -1
+  timerBar: boolean
 }
 
 function ToastItem({
@@ -440,6 +446,7 @@ function ToastItem({
   onTap,
   onHandOff,
   side,
+  timerBar,
 }: ToastItemProps) {
   const { id } = toast
   const [isPresent, safeToRemove] = usePresence()
@@ -462,6 +469,8 @@ function ToastItem({
   const applied = useRef<boolean | null>(null)
   const swiped = useRef(false)
   const remaining = useRef(toast.duration)
+  /** Share of the toast's time still left, drawn by the timer bar. */
+  const timeLeft = useMotionValue(1)
   const gesture = useRef<Gesture | null>(null)
   const suppressClick = useRef(false)
   const pointerType = useRef('mouse')
@@ -523,16 +532,23 @@ function ToastItem({
   // An update restarts the clock; pausing keeps whatever time is left.
   useEffect(() => {
     remaining.current = toast.duration
-  }, [toast.version, toast.duration])
+    timeLeft.jump(1)
+  }, [timeLeft, toast.version, toast.duration])
   useEffect(() => {
     if (!isPresent || paused || !Number.isFinite(remaining.current) || toast.duration <= 0) return
     const started = performance.now()
     const timer = window.setTimeout(() => store.dismiss(id), Math.max(remaining.current, 0))
+    // The bar drains over exactly the time left, so a pause freezes it where the clock stopped.
+    const drain =
+      timerBar && !reduce
+        ? animate(timeLeft, 0, { duration: Math.max(remaining.current, 0) / 1000, ease: 'linear' })
+        : null
     return () => {
       window.clearTimeout(timer)
+      drain?.stop()
       remaining.current -= performance.now() - started
     }
-  }, [id, isPresent, paused, store, toast.version, toast.duration])
+  }, [timeLeft, id, isPresent, paused, reduce, store, timerBar, toast.version, toast.duration])
 
   // Leaving: hand focus on before the toast turns inert, then fade out quickly. A closed toast sinks toward its edge; a thrown one keeps flying.
   useEffect(() => {
@@ -781,6 +797,18 @@ function ToastItem({
           >
             <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
           </Button>
+          {/* Positioned against the card and inside the content, so it fades with the copy when the toast tucks behind. */}
+          {timerBar && !reduce && Number.isFinite(toast.duration) && toast.duration > 0 ? (
+            <motion.span
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none absolute inset-x-0 h-0.5 origin-left bg-current transition-[color] duration-fast ease-standard',
+                side === 1 ? 'bottom-0' : 'top-0',
+                typeColor[toast.type],
+              )}
+              style={{ scaleX: timeLeft }}
+            />
+          ) : null}
         </motion.div>
       </motion.div>
     </motion.li>
@@ -793,6 +821,7 @@ export function ToastStack({
   contained = false,
   visibleToasts = 3,
   hotkey = true,
+  timerBar = false,
   className,
 }: ToastStackProps) {
   const store = useStore()
@@ -946,6 +975,7 @@ export function ToastStack({
               onDragChange={setDragging}
               onTap={toggleTap}
               onHandOff={handOff}
+              timerBar={timerBar}
             />
           ))}
         </AnimatePresence>

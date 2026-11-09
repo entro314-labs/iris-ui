@@ -29,9 +29,18 @@ export interface ToastProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   duration?: number
+  /**
+   * Draws a thin bar along the bottom edge that drains as the time runs out and holds while the
+   * timer pauses. Hidden with reduced motion.
+   */
+  timerBar?: boolean
 }
 
 const subscribeHydration = () => () => {}
+const subscribeVisibility = (listener: () => void) => {
+  document.addEventListener('visibilitychange', listener)
+  return () => document.removeEventListener('visibilitychange', listener)
+}
 const exitFast: Transition = {
   duration: motionTokens.duration.fast,
   ease: [...motionTokens.ease.standard],
@@ -147,6 +156,7 @@ export default function Toast({
   open = true,
   onOpenChange,
   duration = 4500,
+  timerBar = false,
 }: ToastProps) {
   const reduce = useReducedMotion()
   // Toasts that mount after hydration rise in from their edge; server-rendered ones start settled.
@@ -159,14 +169,31 @@ export default function Toast({
   const [dismissed, setDismissed] = useState(false)
   const [throwX, setThrowX] = useState(0)
   const [lastOpen, setLastOpen] = useState(open)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [dragging, setDragging] = useState(false)
   if (open !== lastOpen) {
     setLastOpen(open)
     if (open) {
       setDismissed(false)
       setThrowX(0)
+      // A toast closed under the pointer never saw it leave; a fresh one starts unpaused.
+      setHovered(false)
+      setFocused(false)
+      setDragging(false)
     }
   }
   const visible = open && !dismissed
+  const pageHidden = useSyncExternalStore(
+    subscribeVisibility,
+    () => document.visibilityState === 'hidden',
+    () => false,
+  )
+  // Reading, focusing, or holding the toast stops its clock, and so does a hidden tab.
+  const paused = hovered || focused || dragging || pageHidden
+  const remaining = useRef(duration)
+  /** Share of the time still left, drawn by the timer bar. */
+  const timeLeft = useMotionValue(1)
   const surface = useRef<HTMLDivElement>(null)
   // The drag offset is owned here, so a release hands its velocity straight to the spring home or to the throw.
   const x = useMotionValue(0)
@@ -182,17 +209,37 @@ export default function Toast({
     onOpenChange?.(false)
   }
 
+  // Raising the toast or changing its duration restarts the clock; pausing keeps whatever time is left.
   useEffect(() => {
-    if (!visible || !onOpenChange || duration <= 0) return
-    const timer = window.setTimeout(() => {
-      setThrowX(0)
-      setDismissed(true)
-      onOpenChange(false)
-    }, duration)
-    return () => window.clearTimeout(timer)
-  }, [visible, onOpenChange, duration])
+    if (!visible) return
+    remaining.current = duration
+    timeLeft.jump(1)
+  }, [visible, duration, timeLeft])
+  useEffect(() => {
+    if (!visible || !onOpenChange || duration <= 0 || paused) return
+    const started = performance.now()
+    const timer = window.setTimeout(
+      () => {
+        setThrowX(0)
+        setDismissed(true)
+        onOpenChange(false)
+      },
+      Math.max(remaining.current, 0),
+    )
+    // The bar drains over exactly the time left, so a pause freezes it where the clock stopped.
+    const drain =
+      timerBar && !reduce
+        ? animate(timeLeft, 0, { duration: Math.max(remaining.current, 0) / 1000, ease: 'linear' })
+        : null
+    return () => {
+      window.clearTimeout(timer)
+      drain?.stop()
+      remaining.current -= performance.now() - started
+    }
+  }, [visible, onOpenChange, duration, paused, timerBar, reduce, timeLeft])
 
   function handleDragEnd(_: PointerEvent | MouseEvent | TouchEvent, info: PanInfo) {
+    setDragging(false)
     const direction = Math.sign(info.offset.x || info.velocity.x)
     // A short swipe springs back with its release velocity and a slight settle instead of drifting home.
     if (Math.abs(info.offset.x) < swipe.distance && Math.abs(info.velocity.x) < swipe.velocity) {
@@ -262,7 +309,7 @@ export default function Toast({
         <motion.div
           key="toast"
           ref={surface}
-          className="flex w-[min(100%,26rem)] min-w-0 items-start gap-3 rounded-panel border border-line bg-[color-mix(in_oklab,var(--surface)_94%,var(--page))] py-3.5 pr-3.5 pl-4 tracking-body text-ink shadow-floating"
+          className="relative flex w-[min(100%,26rem)] min-w-0 items-start gap-3 rounded-panel border border-line bg-[color-mix(in_oklab,var(--surface)_94%,var(--page))] py-3.5 pr-3.5 pl-4 tracking-body text-ink shadow-floating"
           role="status"
           aria-live="polite"
           aria-atomic="true"
@@ -275,7 +322,27 @@ export default function Toast({
           // Drag writes touch-action into the markup, so the reduced motion switch waits for hydration to keep server and client in step.
           drag={reduce && hydrated ? false : 'x'}
           dragMomentum={false}
+          onDragStart={() => setDragging(true)}
           onDragEnd={handleDragEnd}
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') setHovered(true)
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') setHovered(false)
+          }}
+          onFocus={() => setFocused(true)}
+          onBlur={(event) => {
+            if (
+              !(event.relatedTarget instanceof Node) ||
+              !event.currentTarget.contains(event.relatedTarget)
+            )
+              setFocused(false)
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return
+            event.stopPropagation()
+            dismiss(0)
+          }}
         >
           <span
             className="grid size-7.5 flex-[0_0_auto] place-items-center rounded-full border border-[color-mix(in_oklab,var(--green)_24%,var(--line))] bg-[color-mix(in_oklab,var(--green)_10%,var(--surface))] text-green"
@@ -338,6 +405,18 @@ export default function Toast({
           >
             <X width={16} height={16} strokeWidth={2} aria-hidden="true" />
           </Button>
+          {timerBar && !reduce && onOpenChange && duration > 0 ? (
+            // Clipped to the card's corners, sitting just inside the hairline.
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-panel"
+            >
+              <motion.span
+                className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-green"
+                style={{ scaleX: timeLeft }}
+              />
+            </span>
+          ) : null}
         </motion.div>
       )}
     </AnimatePresence>
