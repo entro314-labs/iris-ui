@@ -3647,7 +3647,7 @@
       "name": "prompt-bar",
       "type": "registry:component",
       "title": "Prompt bar",
-      "description": "Composer with @ sources, / commands, model picker, and dictation.",
+      "description": "Composer with @ sources, / commands, a model picker, file attachments, dictation, and a send button that turns into stop.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "AI interface", "export": "PromptBar" },
