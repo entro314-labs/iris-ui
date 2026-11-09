@@ -668,7 +668,7 @@ export function ButtonGroup({
               return action.href ? (
                 <MenuPrimitive.Item
                   key={action.id}
-                  render={<a href={action.href} />}
+                  render={<a href={action.href} aria-label={action.label} />}
                   className={classes}
                   style={{ '--i': index } as CSSProperties}
                   disabled={action.disabled}

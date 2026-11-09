@@ -45,7 +45,9 @@ function ownTabs(frame: HTMLElement) {
   })
 }
 
-export interface ArcTabsProps extends TabsPrimitive.Root.Props {
+export interface ArcTabsProps extends Omit<TabsPrimitive.Root.Props, 'style'> {
+  /** Inline styles merge with the frame geometry; a style callback is not supported here. */
+  style?: CSSProperties
   /**
    * `filled` gives every tab its own box. `flat` leaves unselected tabs as labels with a hairline
    * between neighbours.

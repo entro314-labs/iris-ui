@@ -328,6 +328,7 @@ export function Card({
             <DialogPrimitive.Trigger
               ref={triggerRef}
               render={
+                // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the title text arrives as the trigger's children
                 <button
                   type="button"
                   className="cursor-pointer border-0 bg-transparent p-0 [text-align:inherit] [-webkit-tap-highlight-color:transparent] after:absolute after:inset-0 after:content-['']"

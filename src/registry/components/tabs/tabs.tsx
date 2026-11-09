@@ -61,7 +61,8 @@ export function Tabs({
   const vertical = props.orientation === 'vertical'
   const [internal, setInternal] = useState(defaultValue ?? '')
   const [direction, setDirection] = useState(1)
-  const active = value ?? internal
+  // Base UI types tab values as any; this strip keys everything by string.
+  const active = String(value ?? internal)
   const layoutId = useId()
   const root = useRef<HTMLDivElement>(null)
   const panelHeightRef = useRef<number | null>(null)
@@ -115,11 +116,7 @@ export function useTabsStrip() {
 const scrollButton =
   'absolute inset-y-0 z-2 grid w-[33px] place-items-center border-0 bg-hover text-ink focus-visible:[--focus-outline-offset:-3px] disabled:pointer-events-none disabled:opacity-0'
 
-export function TabsList({
-  className,
-  onKeyDownCapture,
-  ...props
-}: TabsPrimitive.List.Props) {
+export function TabsList({ className, onKeyDownCapture, ...props }: TabsPrimitive.List.Props) {
   const { active, variant, vertical } = useContext(TabsContext)
   const reduced = useReducedMotion()
   const shell = useRef<HTMLDivElement>(null)
@@ -314,7 +311,7 @@ export function TabsTrigger({
         focusFromPointer(event)
       }}
       className={cn(
-        'relative inline-grid min-h-control-sm flex-none cursor-pointer place-items-center border-0 bg-transparent text-(length:--text-sm) font-medium whitespace-nowrap transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-50 data-active:text-accent-ink motion-reduce:transition-none',
+        'relative inline-grid min-h-control-sm flex-none cursor-pointer place-items-center border-0 bg-transparent text-(length:--text-sm) font-medium whitespace-nowrap transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink data-active:text-accent-ink data-disabled:cursor-not-allowed data-disabled:opacity-50 motion-reduce:transition-none',
         underline ? 'text-ink-2' : 'text-ink-3',
         vertical
           ? // Vertical tabs read as a list: full width, text at the start.
@@ -389,7 +386,7 @@ export function TabsContent({
   const selected = active === value
   // An outgoing panel is lifted out of flow by the presence animation (data-motion-pop-id); it drops its margin so it stays in place and ignores stray clicks.
   const classes = cn(
-    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-motion-pop-id:mt-0 data-[orientation=vertical]:mt-0 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-1 data-hidden:pointer-events-none',
+    'mt-4 text-sm leading-body text-ink-2 focus-visible:rounded-control focus-visible:[--focus-outline-offset:3px] data-hidden:pointer-events-none data-motion-pop-id:mt-0 data-[orientation=vertical]:mt-0 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-1',
     className,
   )
   // The incoming panel starts at the outgoing panel's height and settles at its own, so content below glides instead of jumping.
