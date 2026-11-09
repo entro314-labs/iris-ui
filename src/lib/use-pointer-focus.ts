@@ -16,9 +16,9 @@ type InteractionType = 'mouse' | 'touch' | 'pen' | 'keyboard' | ''
  * and, after a pointer, focuses `popup` itself (its own tab stop never rings) rather than its first
  * control; on a pointer close it returns focus to `opener`, else the recorded element, without a
  * ring, unless a press on another control took focus already. A keyboard open or close is left to
- * Base UI, which focuses the first control or rings the trigger. Pass only `finalFocus` to a Select
- * popup, which places focus itself (give it the trigger as `opener`). The returned object never
- * changes, so it is safe in effect dependencies.
+ * Base UI, which focuses the first control or rings the trigger. Pass only `finalFocus` to a popup
+ * that places focus itself or has no `initialFocus` (Select, Menu), and give it the trigger as
+ * `opener`. The returned object never changes, so it is safe in effect dependencies.
  */
 export function usePointerFocus(
   opener?: RefObject<HTMLElement | null>,
@@ -46,24 +46,6 @@ export function usePointerFocus(
             return false
           ;(opener?.current ?? recorded)?.focus({ focusVisible: false, preventScroll: true })
           return false
-        },
-        onOpenAutoFocus: (event: Event) => {
-          recorded = document.activeElement instanceof HTMLElement ? document.activeElement : null
-          if (modality.current !== 'pointer' || !(event.currentTarget instanceof HTMLElement))
-            return
-          event.preventDefault()
-          event.currentTarget.focus({ preventScroll: true })
-        },
-        onCloseAutoFocus: (event: Event) => {
-          const focused = document.activeElement
-          const inside =
-            event.currentTarget instanceof Node &&
-            focused !== null &&
-            event.currentTarget.contains(focused)
-          if (modality.current !== 'pointer' || (focused && focused !== document.body && !inside))
-            return
-          event.preventDefault()
-          ;(opener?.current ?? recorded)?.focus({ focusVisible: false })
         },
       },
     }
