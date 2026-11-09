@@ -5,63 +5,79 @@
   "compilerOptions": {
     /* Language & environment */
     "target": "ESNext",
-    "lib": ["dom", "esnext", "webworker", "esnext.intl"],
+    "lib": [
+      "dom",
+      "esnext",
+      "esnext.intl"
+    ],
     "libReplacement": false,
     "jsx": "react-jsx",
     "allowJs": true,
-
     /* Modules */
     "module": "ESNext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "esModuleInterop": true,
     "isolatedModules": true,
     // "verbatimModuleSyntax": true,
-
     /* Type checking */
     "strict": true,
     "noImplicitAny": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
-    "noUncheckedSideEffectImports": true,
     "exactOptionalPropertyTypes": false,
     // "noImplicitReturns": true,
     // "noPropertyAccessFromIndexSignature": true,
     // "noUnusedLocals": true,
     // "noUnusedParameters": true,
-
     /* Emit & diagnostics */
     "noEmit": true,
     "noErrorTruncation": true,
     "extendedDiagnostics": true,
     // "explainFiles": true,
-
     /* Source maps. These only affect tsc output, and tsc never emits here (noEmit). Next/SWC
        ignores them; Sentry source maps for Next are configured in next.config.ts via
        withSentryConfig. Left for reference in case a non-Next tsc emit is ever added. */
     // "sourceMap": true,
     // "inlineSources": true,
     // "sourceRoot": "/",
-
     /* Performance */
     "skipLibCheck": true,
     "incremental": true,
     "tsBuildInfoFile": ".tsbuildinfo",
     "assumeChangesOnlyAffectDirectDependencies": true,
-
     /* Ambient types. Listing anything here disables auto-inclusion of every other @types package,
        and every entry MUST resolve or tsc fails with TS2688. This is the one part of the template
        that is not safe to copy verbatim: install the matching packages in each repo (vitest,
        @types/mdx, webmcp-types) or trim the list per project.
        "webmcp-types" is a global ambient declaration (Document.modelContext) with no runtime module
        to import, so it only takes effect from this list. "mdx" enables `import X from "./x.mdx"`. */
-    "types": ["node"],
-
+    "types": [
+      "node"
+    ],
     /* Path mapping. "@/*" already covers @/components, @/lib, @/hooks, etc. */
-    "paths": { "@/*": ["./src/*"], "@/public/*": ["./public/*"], "~/*": ["./public/*"] },
-
-    "plugins": [{ "name": "next", "options": { "typescript": { "memoryLimit": 4096 } } }]
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/public/*": [
+        "./public/*"
+      ],
+      "~/*": [
+        "./public/*"
+      ]
+    },
+    "plugins": [
+      {
+        "name": "next",
+        "options": {
+          "typescript": {
+            "memoryLimit": 4096
+          }
+        }
+      }
+    ],
+    "esModuleInterop": true
   },
   "include": [
     "next-env.d.ts",
@@ -89,13 +105,7 @@
     "dist",
     "coverage",
     "public",
-    "android",
-    "ios",
     "docker",
-    "supabase/functions",
-    "ermisai/wordpress-plugin",
-    "news-sources",
-    "mpath-anims",
     "_archived",
     "_shelved",
     ".agent",

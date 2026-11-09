@@ -29,7 +29,7 @@ function groupColorStyle(color: TabGroupColor): GroupVars {
  * group is collapsed with the selected tab inside it.
  */
 const chipHoldsSelection =
-  'data-[collapsed=true]:has-[[data-active]]:[--chip-bg:var(--group)] data-[collapsed=true]:has-[[data-active]]:[--chip-fg:var(--on-accent)]'
+  'data-[collapsed=true]:has-data-active:[--chip-bg:var(--group)] data-[collapsed=true]:has-data-active:[--chip-fg:var(--on-accent)]'
 
 export interface CollapsibleProps {
   /** Controlled collapsed state. */

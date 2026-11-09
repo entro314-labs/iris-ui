@@ -82,7 +82,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 const column =
   'relative inline-block overflow-x-visible overflow-y-clip [--feather:.2em] -my-(--feather) py-(--feather) mask-[linear-gradient(to_bottom,transparent,#000_calc(var(--feather)*1.5),#000_calc(100%-var(--feather)*1.5),transparent)]'
 /** Ticks inside the fill are the "on" set, cut exactly at the thumb. */
-const tick = 'absolute top-1/2 -mt-[1.5px] -ml-[1.5px] size-[3px] rounded-full'
+const tick = 'absolute top-1/2 mt-[-1.5px] ml-[-1.5px] size-[3px] rounded-full'
 /**
  * Motion drops velocity on time-defined springs, so anything a gesture hands off to runs the same
  * spring written as stiffness and damping. Positions are percentages of the track, so the rest

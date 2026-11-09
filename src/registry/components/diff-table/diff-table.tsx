@@ -153,7 +153,7 @@ export default function DiffTable({
                         : undefined
                     }
                     // Cells carry the card fill and the line; a removed row tints them over that fill.
-                    className={`transition-[filter,opacity] duration-fast focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none [&>td]:border-b [&>td]:border-line [&>td]:bg-surface [&>td]:shadow-[inset_0_0_0_100vmax_var(--row-tint)] [&>td]:transition-[box-shadow] [&>td]:duration-fast ${
+                    className={`transition-[filter,opacity] duration-fast focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset focus-visible:outline-none [&>td]:border-b [&>td]:border-line [&>td]:bg-surface [&>td]:shadow-[inset_0_0_0_100vmax_var(--row-tint)] [&>td]:transition-shadow [&>td]:duration-fast ${
                       out ? '[--row-tint:var(--red-tint)]' : '[--row-tint:transparent]'
                     } ${interactive ? 'cursor-pointer hover:brightness-[0.985]' : ''}`}
                   >

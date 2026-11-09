@@ -236,7 +236,7 @@ function useCellClasses({ align, width, numeric }: CellOptions) {
       // the same on the card as off it, follows the rounded corners, and still fades.
       section === 'body' &&
         cn(
-          'shadow-[inset_0_0_0_100vmax_var(--row-tint)] transition-[box-shadow] duration-fast ease-standard [--row-tint:transparent] group-hover/row:[--row-tint:color-mix(in_oklab,var(--hover)_60%,transparent)] group-focus-visible/row:[--row-tint:var(--hover)] group-aria-selected/row:[--row-tint:var(--accent-tint)] group-data-highlighted/row:[--row-tint:var(--hover)] motion-reduce:transition-none',
+          'shadow-[inset_0_0_0_100vmax_var(--row-tint)] transition-shadow duration-fast ease-standard [--row-tint:transparent] group-hover/row:[--row-tint:color-mix(in_oklab,var(--hover)_60%,transparent)] group-focus-visible/row:[--row-tint:var(--hover)] group-aria-selected/row:[--row-tint:var(--accent-tint)] group-data-highlighted/row:[--row-tint:var(--hover)] motion-reduce:transition-none',
           framed && 'bg-surface',
         ),
       section === 'foot' && (framed ? 'border-b-0' : 'border-t border-b-0 border-line'),

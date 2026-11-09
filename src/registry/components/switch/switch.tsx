@@ -131,7 +131,7 @@ export const Switch = forwardRef<HTMLSpanElement, SwitchProps>(
       >
         {/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills.
             With a description, a box one line tall centres the track on the label's first line at every size. */}
-        <span className={cn('flex flex-none items-center', description && 'h-[1lh] leading-body')}>
+        <span className={cn('flex flex-none items-center', description && 'h-lh leading-body')}>
           <span
             className={cn(
               "relative isolate box-border flex flex-none items-center rounded-full bg-control-track p-0.5 transition-[background-color] duration-fast ease-standard group-hover/switch:group-not-data-disabled/switch:group-data-unchecked/switch:bg-control-track-hover before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-checked/switch:before:opacity-100 motion-reduce:transition-none motion-reduce:before:transition-none",
