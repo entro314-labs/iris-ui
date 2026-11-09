@@ -26,17 +26,6 @@
     calc(min(var(--i, 0), 4) * 35ms) both;
 }
 
-/* ── dropdown-menu ── */
-/* No-op: Radix unmounts the menu when this ends, so it times the exit while the transition does the visual work. */
-@keyframes dropdown-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
-@theme {
-  --animate-dropdown-menu-exit: dropdown-menu-exit 130ms linear both;
-}
-
 /* ── expanding-button-group ── */
 /* A busy action's icon breathes until the work settles; reduced motion holds it dimmed instead. */
 @keyframes expanding-button-group-busy {
