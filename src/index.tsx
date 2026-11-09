@@ -237,6 +237,7 @@ export { MentionInput } from "./registry/components/mention-input/mention-input"
 export { formatBytes } from "./registry/components/chat-thread/chat-thread";
 export { ChatComposer, ChatThread } from "./registry/components/chat-thread/chat-thread";
 export { ChatBranches } from "./registry/components/chat-branches/chat-branches";
+export { MessageQueue } from "./registry/components/message-queue/message-queue";
 export { normalizeUrl, markdownToHtml, htmlToMarkdown, sanitizeHtml } from "./registry/components/rich-text-editor/rich-text-editor";
 export { RichTextEditor } from "./registry/components/rich-text-editor/rich-text-editor";
 export { BillingToggle, BillingPrice } from "./registry/components/billing-toggle/billing-toggle";

@@ -3023,6 +3023,22 @@
       "dir": "src/registry/components/chat-branches"
     },
     {
+      "name": "message-queue",
+      "type": "registry:ui",
+      "title": "Message queue",
+      "description": "An agent chat that queues follow-ups while the agent works, with rows you can reorder, edit, send now or remove.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "MessageQueue",
+        "tags": ["chat", "queue", "agent"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/message-queue"
+    },
+    {
       "name": "rich-text-editor",
       "type": "registry:ui",
       "title": "Rich text editor",
