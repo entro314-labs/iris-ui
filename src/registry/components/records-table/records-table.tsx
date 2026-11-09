@@ -1052,7 +1052,8 @@ export default function RecordsTable({
                   )}
                 >
                   <Checkbox
-                    checked={partiallySelected ? 'indeterminate' : allSelected}
+                    checked={allSelected}
+                    indeterminate={partiallySelected}
                     onCheckedChange={toggleAll}
                     aria-label="Select all firms"
                     title="Select all firms"

@@ -43,7 +43,7 @@
       function Demo() {
         var a = useState(true),
           b = useState(false),
-          c = useState('indeterminate')
+          c = useState({ checked: false, indeterminate: true })
         return h(
           'div',
           { className: 'ax-list' },
@@ -61,8 +61,11 @@
           h(A.Checkbox, {
             label: 'Select all projects',
             description: '3 of 9 selected',
-            checked: c[0],
-            onCheckedChange: c[1],
+            checked: c[0].checked,
+            indeterminate: c[0].indeterminate,
+            onCheckedChange: function (next) {
+              c[1]({ checked: next, indeterminate: false })
+            },
           }),
           h(A.Checkbox, {
             label: 'Point-in-time restore',

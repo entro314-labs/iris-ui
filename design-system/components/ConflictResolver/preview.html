@@ -33,11 +33,7 @@
         return h(
           A.Dialog,
           { open: open, onOpenChange: setOpen },
-          h(
-            A.DialogTrigger,
-            { asChild: true },
-            h(A.Button, { variant: 'secondary' }, 'Save Roadmap'),
-          ),
+          h(A.DialogTrigger, { render: h(A.Button, { variant: 'secondary' }) }, 'Save Roadmap'),
           h(
             A.DialogContent,
             {

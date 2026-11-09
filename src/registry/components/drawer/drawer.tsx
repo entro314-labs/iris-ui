@@ -1,26 +1,25 @@
 'use client'
 
-import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import type { PanInfo, Transition } from 'motion/react'
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
-import type { ComponentPropsWithoutRef, ReactNode, RefObject } from 'react'
+import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 
 type Side = 'left' | 'right' | 'top' | 'bottom'
 
-/* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is.
-   Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
-const overlayClass =
-  'fixed inset-0 z-50 bg-scrim backdrop-blur-xs data-[state=closed]:pointer-events-none!'
+/* While a layer leaves it lets clicks through, so pressing the trigger again during the close reopens the drawer from wherever it is. */
+const overlayClass = 'fixed inset-0 z-50 bg-scrim backdrop-blur-xs data-closed:pointer-events-none!'
 /* Inside a container the layers anchor to that element instead of the viewport. */
 const overlayContained = 'absolute z-1 bg-scrim-soft backdrop-blur-none'
 const panelClass =
-  'fixed z-51 flex max-h-dvh w-(--drawer-size) max-w-screen flex-col overflow-hidden border-line bg-surface text-ink shadow-floating focus:outline-none data-[state=closed]:pointer-events-none!'
+  'fixed z-51 flex max-h-dvh w-(--drawer-size) max-w-screen flex-col overflow-hidden border-line bg-surface text-ink shadow-floating focus:outline-none data-closed:pointer-events-none!'
 /* Each edge anchors the panel, rounds its free corners and names the off-screen start (--drawer-from) for the keyframes. */
 const panelSides: Record<Side, string> = {
   right:
@@ -37,11 +36,11 @@ const panelBorders: Record<Side, [string, string]> = {
   top: ['[border-width:0_0_1px]', '[border-width:0_0_1px]'],
   bottom: ['[border-width:1px_0_0]', '[border-width:1px_0_0]'],
 }
-/* Motion springs the panel from its edge. These keyframes only run when DrawerContent sits under a bare Radix root. */
+/* Motion springs the panel from its edge. These keyframes only run when DrawerContent sits under a bare Base UI root. */
 const overlayKeyframes =
-  'data-[state=closed]:animate-drawer-overlay-out data-[state=open]:animate-drawer-overlay-in motion-reduce:data-[state=closed]:animate-drawer-overlay-fade-out motion-reduce:data-[state=open]:animate-drawer-overlay-fade-in'
+  'data-closed:animate-drawer-overlay-out data-open:animate-drawer-overlay-in motion-reduce:data-closed:animate-drawer-overlay-fade-out motion-reduce:data-open:animate-drawer-overlay-fade-in'
 const panelKeyframes =
-  'data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:data-[state=closed]:animate-drawer-fade-out motion-reduce:data-[state=open]:animate-drawer-fade-in'
+  'data-closed:animate-drawer-out data-open:animate-drawer-in motion-reduce:data-closed:animate-drawer-fade-out motion-reduce:data-open:animate-drawer-fade-in'
 
 /**
  * The last item a drawer showed. Pass the selected item (or null when nothing is open) and render
@@ -63,27 +62,28 @@ const DrawerContext = createContext<{
   flung: boolean
   setOpen: (open: boolean) => void
   fling: () => void
-  openedAt: RefObject<number>
 } | null>(null)
+
+export interface DrawerProps extends Omit<DialogPrimitive.Root.Props, 'onOpenChange'> {
+  /** `details` is absent when a drag dismissed the panel. */
+  onOpenChange?: (open: boolean, details?: DialogPrimitive.Root.ChangeEventDetails) => void
+}
 
 export function Drawer({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
   ...props
-}: ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) {
+}: DrawerProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen)
   // A drag that dismisses the panel hands its velocity to the exit spring; every other close uses the shorter tween.
   const [flung, setFlung] = useState(false)
-  // When the drawer last opened, so a click that reopens it mid-close is not also read as a click outside the leaving panel.
-  const openedAt = useRef(0)
   const open = openProp ?? uncontrolled
   const setOpen = useCallback(
-    (next: boolean) => {
+    (next: boolean, details?: DialogPrimitive.Root.ChangeEventDetails) => {
       setFlung(false)
-      if (next) openedAt.current = performance.now()
       if (openProp === undefined) setUncontrolled(next)
-      onOpenChange?.(next)
+      onOpenChange?.(next, details)
     },
     [openProp, onOpenChange],
   )
@@ -91,10 +91,7 @@ export function Drawer({
     setOpen(false)
     setFlung(true)
   }, [setOpen])
-  const value = useMemo(
-    () => ({ open, flung, setOpen, fling, openedAt }),
-    [open, flung, setOpen, fling],
-  )
+  const value = useMemo(() => ({ open, flung, setOpen, fling }), [open, flung, setOpen, fling])
   return (
     <DrawerContext.Provider value={value}>
       <DialogPrimitive.Root {...props} open={open} onOpenChange={setOpen} />
@@ -105,9 +102,7 @@ export function Drawer({
 export const DrawerTrigger = DialogPrimitive.Trigger
 export const DrawerClose = DialogPrimitive.Close
 
-export interface DrawerContentProps extends ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Content
-> {
+export interface DrawerContentProps extends DialogPrimitive.Popup.Props {
   title: string
   description?: string
   children: ReactNode
@@ -181,12 +176,16 @@ export function DrawerContent({
   side = 'right',
   container,
   className,
-  onInteractOutside,
   ...props
 }: DrawerContentProps) {
   const drawer = useContext(DrawerContext)
   const reduced = useReducedMotion()
   const panelRef = useRef<HTMLDivElement>(null)
+  const pointerFocus = usePointerFocus(undefined, panelRef)
+  const focus = {
+    initialFocus: pointerFocus.content.initialFocus,
+    finalFocus: pointerFocus.content.finalFocus,
+  }
   const offset = useMotionValue<number | string>(0)
   const pan = useRef<number | null>(null)
   const axis = side === 'left' || side === 'right' ? 'x' : 'y'
@@ -258,16 +257,18 @@ export function DrawerContent({
           ) : null}
         </div>
         {/* The top margin centres the close button on the title's first line. */}
-        <DialogPrimitive.Close asChild>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="mt-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] flex-none"
-            aria-label="Close drawer"
-          >
-            <X size={16} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
+        <DialogPrimitive.Close
+          render={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="mt-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] flex-none"
+              aria-label="Close drawer"
+            />
+          }
+        >
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </DialogPrimitive.Close>
       </motion.div>
       <div className="min-h-0 scrollbar-thin overflow-auto overscroll-contain p-6 text-sm leading-body max-sm:p-5">
@@ -276,82 +277,88 @@ export function DrawerContent({
     </>
   )
 
-  // Under a bare Radix root the open state is unknown here, so CSS keyframes keyed off data-state animate the layers instead.
+  // Under a bare Base UI root the open state is unknown here, so CSS keyframes keyed off data-open and data-closed animate the layers instead.
   if (drawer === null) {
     return (
       <DialogPrimitive.Portal container={container}>
-        <DialogPrimitive.Overlay
+        <DialogPrimitive.Backdrop
           className={cn(overlayClass, contained && overlayContained, overlayKeyframes)}
           data-contained={container ? '' : undefined}
         />
-        <DialogPrimitive.Content
+        <DialogPrimitive.Popup
+          {...focus}
           {...props}
-          onInteractOutside={onInteractOutside}
+          ref={panelRef}
           data-side={side}
           data-contained={container ? '' : undefined}
           className={cn(classes, panelKeyframes)}
         >
           {inner}
-        </DialogPrimitive.Content>
+        </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     )
   }
 
-  // The panel springs fully opaque from its own edge and returns to it faster than it arrived, from wherever it is.
+  // The panel springs fully opaque from its own edge and returns to it faster than it arrived, from wherever it is. Motion owns the
+  // exit: the portal stays mounted and the layers never take Base UI's hidden attribute, so a flick's spring plays out in full.
   return (
     <AnimatePresence custom={drawer.flung}>
       {drawer.open && (
-        <DialogPrimitive.Portal key="drawer" forceMount container={container}>
-          <DialogPrimitive.Overlay asChild forceMount>
-            <motion.div
-              className={cn(overlayClass, contained && overlayContained)}
-              data-contained={container ? '' : undefined}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{
-                opacity: 0,
-                transition: reduced
-                  ? fade
-                  : { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
-              }}
-              transition={
-                reduced
-                  ? fade
-                  : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }
-              }
-            />
-          </DialogPrimitive.Overlay>
-          <DialogPrimitive.Content
-            {...props}
-            asChild
-            forceMount
-            // Radix reads a click outside on click, so the press that reopens a closing drawer would dismiss it again.
-            onInteractOutside={(event) => {
-              onInteractOutside?.(event)
-              if (event.detail.originalEvent.timeStamp < drawer.openedAt.current)
-                event.preventDefault()
-            }}
-          >
-            <motion.div
-              ref={panelRef}
-              className={classes}
-              data-side={side}
-              data-contained={container ? '' : undefined}
-              style={{ [axis]: offset }}
-              variants={{
-                exit: (flung: boolean) =>
+        <DialogPrimitive.Portal key="drawer" keepMounted container={container}>
+          <DialogPrimitive.Backdrop
+            className={cn(overlayClass, contained && overlayContained)}
+            data-contained={container ? '' : undefined}
+            hidden={false}
+            render={
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{
+                  opacity: 0,
+                  transition: reduced
+                    ? fade
+                    : {
+                        duration: motionTokens.duration.fast,
+                        ease: [...motionTokens.ease.standard],
+                      },
+                }}
+                transition={
                   reduced
-                    ? { opacity: 0, transition: fade }
-                    : { ...offscreen, opacity: [1, 1, 0], transition: flung ? flingOut : leave },
-              }}
-              initial={reduced ? { opacity: 0 } : { ...offscreen, opacity: 1 }}
-              animate={reduced ? { opacity: 1 } : { [axis]: 0, opacity: 1 }}
-              exit="exit"
-              transition={reduced ? fade : motionTokens.spring.smooth}
-            >
-              {inner}
-            </motion.div>
-          </DialogPrimitive.Content>
+                    ? fade
+                    : {
+                        duration: motionTokens.duration.standard,
+                        ease: [...motionTokens.ease.enter],
+                      }
+                }
+              />
+            }
+          />
+          <DialogPrimitive.Popup
+            {...focus}
+            {...props}
+            className={classes}
+            data-side={side}
+            data-contained={container ? '' : undefined}
+            hidden={false}
+            render={
+              <motion.div
+                ref={panelRef}
+                style={{ [axis]: offset }}
+                variants={{
+                  exit: (flung: boolean) =>
+                    reduced
+                      ? { opacity: 0, transition: fade }
+                      : { ...offscreen, opacity: [1, 1, 0], transition: flung ? flingOut : leave },
+                }}
+                initial={reduced ? { opacity: 0 } : { ...offscreen, opacity: 1 }}
+                animate={reduced ? { opacity: 1 } : { [axis]: 0, opacity: 1 }}
+                exit="exit"
+                transition={reduced ? fade : motionTokens.spring.smooth}
+              />
+            }
+          >
+            {inner}
+          </DialogPrimitive.Popup>
         </DialogPrimitive.Portal>
       )}
     </AnimatePresence>

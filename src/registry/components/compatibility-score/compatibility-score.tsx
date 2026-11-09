@@ -220,11 +220,9 @@ export function CompatibilityScore({
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 text-sm leading-body font-medium text-ink">{label}</h3>
         <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="secondary" size="xs">
-              <Info size={14} strokeWidth={1.9} aria-hidden="true" />
-              {explainLabel}
-            </Button>
+          <PopoverTrigger render={<Button variant="secondary" size="xs" />}>
+            <Info size={14} strokeWidth={1.9} aria-hidden="true" />
+            {explainLabel}
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[min(20rem,calc(100vw-20px))] p-0">
             <div className="grid gap-1 px-4 pt-3.5 pb-3">

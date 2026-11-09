@@ -74,7 +74,8 @@ export function CheckboxGroup({
   // Select all leaves disabled options as they are: it only checks or clears the ones a person can change.
   const open = options.filter((option) => !option.disabled && !disabled)
   const openChecked = open.filter((option) => checked.has(option.value)).length
-  const parent = openChecked === 0 ? false : openChecked === open.length ? true : 'indeterminate'
+  const parent = openChecked > 0 && openChecked === open.length
+  const partial = openChecked > 0 && !parent
   const describedBy = [description ? `${id}-description` : null, error ? `${id}-error` : null]
     .filter(Boolean)
     .join(' ')
@@ -98,12 +99,13 @@ export function CheckboxGroup({
             <Checkbox
               label={typeof selectAll === 'string' ? selectAll : 'Select all'}
               checked={parent}
+              indeterminate={partial}
               disabled={disabled || open.length === 0}
               aria-controls={options.map((option) => `${id}-${option.value}`).join(' ')}
               onCheckedChange={() => {
                 const next = new Set(checked)
                 for (const option of open) {
-                  if (parent === true) next.delete(option.value)
+                  if (parent) next.delete(option.value)
                   else next.add(option.value)
                 }
                 commit(next)
@@ -129,7 +131,7 @@ export function CheckboxGroup({
               value={option.value}
               checked={checked.has(option.value)}
               disabled={disabled || option.disabled}
-              onCheckedChange={(next) => toggle(option.value, next === true)}
+              onCheckedChange={(next) => toggle(option.value, next)}
             />
           ))}
         </div>

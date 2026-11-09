@@ -229,20 +229,20 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     [ref],
   )
   // A trigger that anchors a menu, popover, or dialog keeps its rect still while pressed, so the layer never measures a scaled anchor.
-  // Radix triggers (asChild) pass aria-haspopup or data-state through; the stylesheet repeats the guard.
+  // Base UI triggers (render) pass aria-haspopup, or data-popup-open while open, through; the stylesheet repeats the guard.
   const popup = props['aria-haspopup']
   const anchorsLayer =
     (popup !== undefined && popup !== false && popup !== 'false') ||
     props.role === 'combobox' ||
-    (props as Record<string, unknown>)['data-state'] !== undefined
+    (props as Record<string, unknown>)['data-popup-open'] !== undefined
   const inert =
     disabled || loading || props['aria-disabled'] === true || props['aria-disabled'] === 'true'
   // Press scale is driven by Motion (whileTap) alone, so transform never gets a CSS transition. Anchors of floating layers
-  // never scale: Radix opens on pointerdown and would measure a shrunken trigger.
+  // never scale: Base UI opens on mousedown and would measure a shrunken trigger.
   const classes = cn(
     'relative inline-flex items-center justify-center gap-2 rounded-button border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent]',
     'transition-[color,background-color,border-color,opacity,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
-    'disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [[aria-haspopup]:not([aria-haspopup=false]),[data-state],[role=combobox]]:transform-none!',
+    'disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [[aria-haspopup]:not([aria-haspopup=false]),[data-popup-open],[role=combobox]]:transform-none!',
     variants[variant],
     sizes[size],
     iconOnly && circles[size],

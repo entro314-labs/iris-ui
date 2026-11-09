@@ -45,6 +45,6 @@ h(NotificationCenter, {
 
 - The list is seeded from `notifications` on mount and then managed internally; report changes to your backend through the callbacks.
 - Items with `actor` show that person's avatar from `photo` (a local asset); others show a tone icon.
-- Built on Radix Popover: focus moves into the panel, Escape closes it. The trigger's name includes the unread count; the summary line is a polite live region; All / Unread are `aria-pressed` toggles and rows are `aria-expanded` buttons.
+- Built on Base UI Popover: focus moves into the panel, Escape closes it. The trigger's name includes the unread count; the summary line is a polite live region; All / Unread are `aria-pressed` toggles and rows are `aria-expanded` buttons.
 - Rows collapse their own height on removal and bulk actions cascade; reduced motion uses fades.
 - Reads `--surface`, `--hover`, `--line`, `--line-soft`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-floating`, and the tone tokens `--accent`, `--green`, `--orange`.

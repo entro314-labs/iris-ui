@@ -115,11 +115,9 @@ export function DocsSidebar({ sections }: { sections: NavSection[] }) {
       </aside>
       <div className="sticky top-16 z-30 flex items-center border-b border-line bg-page/90 px-4 py-2 backdrop-blur lg:hidden">
         <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerTrigger asChild>
-            <Button variant="quiet" size="sm">
-              <PanelLeft size={16} aria-hidden="true" />
-              Browse
-            </Button>
+          <DrawerTrigger render={<Button variant="quiet" size="sm" />}>
+            <PanelLeft size={16} aria-hidden="true" />
+            Browse
           </DrawerTrigger>
           <DrawerContent side="left" title="Browse Iris UI">
             <NavList sections={sections} onNavigate={() => setOpen(false)} />

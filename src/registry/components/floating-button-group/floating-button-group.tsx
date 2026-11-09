@@ -1,6 +1,6 @@
 'use client'
 
-import * as TooltipPrimitive from '@radix-ui/react-tooltip'
+import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import {
   AnimatePresence,
   animate,
@@ -124,11 +124,10 @@ const highlightClass =
 /* Buttons are not positioned, so the highlight measures them against the tray and stacks above their background. */
 const itemClass =
   'm-0 inline-flex h-(--fbg-h) min-w-(--fbg-h) flex-none cursor-pointer touch-manipulation items-center justify-center rounded-(--fbg-radius) border-0 bg-transparent px-(--fbg-pad-x) leading-none font-medium whitespace-nowrap text-inherit select-none [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] aria-disabled:cursor-not-allowed aria-disabled:text-ink-3 aria-disabled:opacity-50 aria-pressed:bg-(--fbg-on) aria-pressed:not-aria-disabled:text-ink data-active:not-aria-disabled:text-ink data-icon:not-data-icon-only:pl-[calc(var(--fbg-pad-x)-2px)] data-icon-only:w-(--fbg-h) data-icon-only:p-0 group-aria-[orientation=vertical]/fbg:not-data-icon-only:justify-start group-aria-[orientation=vertical]/fbg:data-icon-only:self-center motion-reduce:[transition:color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear,opacity_var(--duration-instant)_linear]'
-/* Side tooltips for a column match the library tooltip, rising a few pixels away from the rail instead of up. Radix unmounts
-   when the exit animation ends, so a no-op keyframe (floating-button-group-tip-exit) times the exit while the transition does
-   the visual work. */
+/* Side tooltips for a column match the library tooltip, rising a few pixels away from the rail instead of up. Transitions, not
+   keyframes, so a return to the button mid-fade reverses it; Base UI keeps the tip mounted until the exit transition ends. */
 const sideTipClass =
-  'z-90 max-w-60 origin-(--radix-tooltip-content-transform-origin) rounded-control border border-tooltip-border bg-tooltip-bg px-4 py-3 font-body text-sm leading-body font-normal tracking-body text-tooltip-fg shadow-floating [--tip-x:-3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=left]:[--tip-x:3px] data-[state$=-open]:starting:opacity-0 data-[state$=-open]:starting:transform-[translateX(var(--tip-x))_scale(.97)] data-[state=closed]:animate-floating-button-group-tip-exit data-[state=closed]:opacity-0 data-[state=closed]:transform-[scale(.98)] data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]'
+  'max-w-60 origin-(--transform-origin) rounded-control border border-tooltip-border bg-tooltip-bg px-4 py-3 font-body text-sm leading-body font-normal tracking-body text-tooltip-fg shadow-floating [--tip-x:-3px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-fast)_var(--ease-enter)] data-[side=left]:[--tip-x:3px] data-starting-style:opacity-0 data-starting-style:transform-[translateX(var(--tip-x))_scale(.97)] data-ending-style:opacity-0 data-ending-style:transform-[scale(.98)] data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:[transition:opacity_var(--duration-instant)_linear]'
 
 function Phase({ children, reduced }: { children: ReactNode; reduced: boolean }) {
   const present = useIsPresent()
@@ -222,17 +221,17 @@ function SideTip({
   children: ReactElement
 }) {
   return (
-    <TooltipPrimitive.Root>
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+    <TooltipPrimitive.Root disableHoverablePopup>
+      <TooltipPrimitive.Trigger render={children} />
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          className={sideTipClass}
+        <TooltipPrimitive.Positioner
+          className="isolate z-90"
           side={side}
           sideOffset={10}
           collisionPadding={12}
         >
-          {content}
-        </TooltipPrimitive.Content>
+          <TooltipPrimitive.Popup className={sideTipClass}>{content}</TooltipPrimitive.Popup>
+        </TooltipPrimitive.Positioner>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
   )
@@ -549,7 +548,7 @@ export function FloatingButtonGroup({
   )
 
   return side === 'left' || side === 'right' ? (
-    <TooltipPrimitive.Provider delayDuration={250} skipDelayDuration={300} disableHoverableContent>
+    <TooltipPrimitive.Provider delay={250} timeout={300}>
       {group}
     </TooltipPrimitive.Provider>
   ) : (

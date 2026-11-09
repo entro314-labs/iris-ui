@@ -1,6 +1,6 @@
 'use client'
 
-import * as PopoverPrimitive from '@radix-ui/react-popover'
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { Check, ChevronDown, ChevronRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Fragment, useId, useRef, useState } from 'react'
@@ -185,7 +185,7 @@ export function Cascader({
           aria-describedby={hintId}
           className={cn(
             'group/cascader relative box-border flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-line bg-surface px-3 text-left text-sm/[inherit] text-ink transition-[border-color,background-color,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
-            'focus-visible:border-line-strong hover:enabled:border-line-strong hover:enabled:bg-hover disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-line-strong data-[state=open]:bg-hover',
+            'focus-visible:border-line-strong hover:enabled:border-line-strong hover:enabled:bg-hover disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-line-strong data-popup-open:bg-hover',
           )}
         >
           <span className="min-w-0 flex-1 truncate">
@@ -212,79 +212,85 @@ export function Cascader({
             size={16}
             strokeWidth={1.75}
             aria-hidden="true"
-            className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-[state=open]/cascader:transform-[rotate(180deg)] motion-reduce:transition-none"
+            className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring)] group-data-popup-open/cascader:transform-[rotate(180deg)] motion-reduce:transition-none"
           />
         </PopoverPrimitive.Trigger>
         <PopoverPrimitive.Portal>
-          <PopoverPrimitive.Content
-            ref={panel}
+          <PopoverPrimitive.Positioner
+            className="isolate z-1000"
             align="start"
             sideOffset={4}
             collisionPadding={12}
-            onOpenAutoFocus={(event) => {
-              event.preventDefault()
-              focusOption(Math.max(0, value.length - 1), value.at(-1))
-            }}
-            onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
-            className="z-1000 flex max-w-[calc(100vw-20px)] origin-(--radix-popover-content-transform-origin) animate-select-in overflow-x-auto rounded-panel border border-line bg-surface text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-[side=top]:[--menu-y:6px] data-[state=closed]:animate-select-out motion-reduce:animate-select-fade-in motion-reduce:data-[state=closed]:animate-select-fade-out"
           >
-            {columns.map((list, column) => (
-              <motion.div
-                // A column is replaced when its parent changes, so it can enter afresh.
-                key={active.slice(0, column).join('\u0000') || 'root'}
-                role="listbox"
-                aria-label={column === 0 ? label : labelsFor(options, active).at(column - 1)}
-                data-column={column}
-                className="max-h-[min(288px,var(--radix-popover-content-available-height))] w-48 flex-none overflow-y-auto p-1.5 not-first:border-l not-first:border-line-soft"
-                initial={reduced || column === 0 ? false : { opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={spring.snappy}
-              >
-                {list.map((option) => {
-                  const highlighted = active[column] === option.value
-                  const chosen = value[column] === option.value && value.length === column + 1
-                  const branch = Boolean(option.children?.length)
-                  return (
-                    <div
-                      key={option.value}
-                      role="option"
-                      tabIndex={highlighted ? 0 : -1}
-                      data-value={option.value}
-                      aria-selected={chosen}
-                      aria-disabled={option.disabled || undefined}
-                      className={cn(
-                        'relative flex min-h-9 cursor-default items-center gap-2 rounded-[calc(var(--radius-panel)-6px)] pr-2 pl-[11px] text-sm/[inherit] text-ink transition-[background-color] duration-instant ease-standard outline-none select-none hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none',
-                        highlighted && branch && 'bg-hover',
-                        option.disabled && 'pointer-events-none opacity-45',
-                      )}
-                      onPointerEnter={() => {
-                        if (!option.disabled) setActive([...active.slice(0, column), option.value])
-                      }}
-                      onClick={() => {
-                        if (option.disabled) return
-                        const path = [...active.slice(0, column), option.value]
-                        if (branch) setActive(path)
-                        else choose(path)
-                      }}
-                      onKeyDown={onOptionKeyDown(column, option)}
-                    >
-                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                      {branch ? (
-                        <ChevronRight
-                          size={15}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                          className="flex-none text-ink-2"
-                        />
-                      ) : chosen ? (
-                        <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                      ) : null}
-                    </div>
-                  )
-                })}
-              </motion.div>
-            ))}
-          </PopoverPrimitive.Content>
+            {/* Focus lands on the chosen option (or the first) rather than the panel's first tab stop. */}
+            <PopoverPrimitive.Popup
+              ref={panel}
+              initialFocus={() => {
+                focusOption(Math.max(0, value.length - 1), value.at(-1))
+                return false
+              }}
+              finalFocus={pointerFocus.content.finalFocus}
+              className="flex max-w-[calc(100vw-20px)] origin-(--transform-origin) animate-select-in overflow-x-auto rounded-panel border border-line bg-surface text-ink shadow-floating [--menu-x:0px] [--menu-y:-6px] data-closed:animate-select-out data-[side=top]:[--menu-y:6px] motion-reduce:animate-select-fade-in motion-reduce:data-closed:animate-select-fade-out"
+            >
+              {columns.map((list, column) => (
+                <motion.div
+                  // A column is replaced when its parent changes, so it can enter afresh.
+                  key={active.slice(0, column).join('\u0000') || 'root'}
+                  role="listbox"
+                  aria-label={column === 0 ? label : labelsFor(options, active).at(column - 1)}
+                  data-column={column}
+                  className="max-h-[min(288px,var(--available-height))] w-48 flex-none overflow-y-auto p-1.5 not-first:border-l not-first:border-line-soft"
+                  initial={reduced || column === 0 ? false : { opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={spring.snappy}
+                >
+                  {list.map((option) => {
+                    const highlighted = active[column] === option.value
+                    const chosen = value[column] === option.value && value.length === column + 1
+                    const branch = Boolean(option.children?.length)
+                    return (
+                      <div
+                        key={option.value}
+                        role="option"
+                        tabIndex={highlighted ? 0 : -1}
+                        data-value={option.value}
+                        aria-selected={chosen}
+                        aria-disabled={option.disabled || undefined}
+                        className={cn(
+                          'relative flex min-h-9 cursor-default items-center gap-2 rounded-[calc(var(--radius-panel)-6px)] pr-2 pl-[11px] text-sm/[inherit] text-ink transition-[background-color] duration-instant ease-standard outline-none select-none hover:bg-hover focus-visible:bg-hover motion-reduce:transition-none',
+                          highlighted && branch && 'bg-hover',
+                          option.disabled && 'pointer-events-none opacity-45',
+                        )}
+                        onPointerEnter={() => {
+                          if (!option.disabled)
+                            setActive([...active.slice(0, column), option.value])
+                        }}
+                        onClick={() => {
+                          if (option.disabled) return
+                          const path = [...active.slice(0, column), option.value]
+                          if (branch) setActive(path)
+                          else choose(path)
+                        }}
+                        onKeyDown={onOptionKeyDown(column, option)}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                        {branch ? (
+                          <ChevronRight
+                            size={15}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                            className="flex-none text-ink-2"
+                          />
+                        ) : chosen ? (
+                          <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                        ) : null}
+                      </div>
+                    )
+                  })}
+                </motion.div>
+              ))}
+            </PopoverPrimitive.Popup>
+          </PopoverPrimitive.Positioner>
         </PopoverPrimitive.Portal>
       </PopoverPrimitive.Root>
       {description ? (

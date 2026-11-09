@@ -43,7 +43,7 @@ h(Card, {
 
 ## Notes
 
-- The quick look is a Radix Dialog (focus trapped, Escape closes, title and description wired up) and portals to `body`.
+- The quick look is a Base UI Dialog (focus trapped, Escape closes, title and description wired up) and portals to `body`.
 - The surface, media, title and byline travel on one spring; under reduced motion the dialog simply fades.
 - Long `status` text truncates on a single line; keep it short ("Updated today").
 - Uses the theme's `surface`, `line`, `line-strong`, `shadow-raised`, `shadow-floating`, `rounded-panel` and `rounded-surface`.

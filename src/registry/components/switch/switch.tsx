@@ -1,16 +1,16 @@
 'use client'
 
-import * as SwitchPrimitive from '@radix-ui/react-switch'
+import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
-import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
 export type SwitchSize = 'sm' | 'md' | 'lg'
 
-export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
+export interface SwitchProps extends SwitchPrimitive.Root.Props {
   label?: ReactNode
   /** A quieter line under the label that says what the setting does. */
   description?: ReactNode
@@ -31,7 +31,7 @@ const sizes: Record<
   lg: { thumb: 28, travel: 16, stretch: 5, track: 'h-6 w-12', knob: 'h-5' },
 }
 
-export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(
+export const Switch = forwardRef<HTMLSpanElement, SwitchProps>(
   function Switch(
     {
       label,
@@ -83,9 +83,9 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
         {...props}
         ref={ref}
         checked={on}
-        onCheckedChange={(next) => {
+        onCheckedChange={(next, details) => {
           if (checked === undefined) setInternal(next)
-          onCheckedChange?.(next)
+          onCheckedChange?.(next, details)
         }}
         onPointerDown={(event) => {
           onPointerDown?.(event)
@@ -118,7 +118,7 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
           setPressed(false)
         }}
         className={cn(
-          'group/switch inline-flex min-h-control-md cursor-pointer gap-3 border-0 bg-transparent p-0 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+          'group/switch inline-flex min-h-control-md cursor-pointer gap-3 text-sm/[inherit] text-ink [-webkit-tap-highlight-color:transparent] focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50',
           description ? 'items-start py-1.5' : 'items-center',
           className,
         )}
@@ -134,14 +134,14 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
         <span className={cn('flex flex-none items-center', description && 'h-[1lh] leading-body')}>
           <span
             className={cn(
-              "relative isolate box-border flex flex-none items-center rounded-full bg-control-track p-0.5 transition-[background-color] duration-fast ease-standard group-hover/switch:group-enabled/switch:group-data-[state=unchecked]/switch:bg-control-track-hover before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-[state=checked]/switch:before:opacity-100 motion-reduce:transition-none motion-reduce:before:transition-none",
+              "relative isolate box-border flex flex-none items-center rounded-full bg-control-track p-0.5 transition-[background-color] duration-fast ease-standard group-hover/switch:group-not-data-disabled/switch:group-data-unchecked/switch:bg-control-track-hover before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-control-on before:opacity-0 before:transition-opacity before:duration-standard before:ease-standard before:content-[''] group-data-checked/switch:before:opacity-100 motion-reduce:transition-none motion-reduce:before:transition-none",
               track,
             )}
           >
             {/* The thumb stretches like a held finger and keeps its far edge anchored, then travels on a spring. */}
             <motion.span
               className={cn(
-                'flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-[state=checked]/switch:bg-control-thumb-on motion-reduce:transition-none',
+                'flex-none rounded-full bg-control-thumb shadow-thumb transition-[background-color] duration-standard ease-standard will-change-transform group-data-checked/switch:bg-control-thumb-on motion-reduce:transition-none',
                 knob,
               )}
               style={{ scaleX }}

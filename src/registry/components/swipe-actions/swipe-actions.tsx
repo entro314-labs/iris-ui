@@ -1,6 +1,6 @@
 'use client'
 
-import * as Menu from '@radix-ui/react-dropdown-menu'
+import { Menu } from '@base-ui/react/menu'
 import { MoreHorizontal } from 'lucide-react'
 import {
   AnimatePresence,
@@ -125,12 +125,12 @@ const contentClass =
   "relative z-10 flex min-h-16 touch-pan-y items-center gap-2 bg-surface py-3 pr-2 pl-4 select-none group-data-dragging/row:cursor-grabbing [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:left-(--swipe-actions-inset,var(--space-4)) after:h-px after:bg-line after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [&_img]:[-webkit-user-drag:none]"
 /* The button anchors a menu, so a press answers with colour, never scale. */
 const moreClass =
-  'grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:outline-none active:bg-hover active:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink group-data-dragging/row:bg-transparent group-data-dragging/row:text-ink-3 motion-reduce:transition-none'
+  'grid size-8 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-3 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard hover:bg-hover hover:text-ink focus-visible:outline-none active:bg-hover active:text-ink data-popup-open:bg-hover data-popup-open:text-ink group-data-dragging/row:bg-transparent group-data-dragging/row:text-ink-3 motion-reduce:transition-none'
 /* The menu grows from its trigger, matching the library dropdown. */
 const menuClass =
-  'group/menu relative z-60 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] shadow-floating [--menu-x:0px] [--menu-y:-5px] data-[side=top]:[--menu-y:5px] data-[state=closed]:animate-swipe-actions-menu-out data-[state=open]:animate-swipe-actions-menu-in motion-reduce:data-[state=closed]:animate-swipe-actions-menu-fade-out motion-reduce:data-[state=open]:animate-swipe-actions-menu-fade-in'
+  'group/menu relative z-60 min-w-44 origin-(--transform-origin) rounded-panel border border-line bg-surface p-[5px] shadow-floating outline-none [--menu-x:0px] [--menu-y:-5px] data-[side=top]:[--menu-y:5px] data-closed:animate-swipe-actions-menu-out data-open:animate-swipe-actions-menu-in motion-reduce:data-closed:animate-swipe-actions-menu-fade-out motion-reduce:data-open:animate-swipe-actions-menu-fade-in'
 const itemClass =
-  'group/item relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-ink outline-none transition-[background-color] duration-instant ease-standard data-highlighted:bg-hover data-[tone=danger]:text-red data-[tone=danger]:data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))] group-data-[state=open]/menu:animate-swipe-actions-menu-item-in motion-reduce:transition-none motion-reduce:group-data-[state=open]/menu:animate-none'
+  'group/item relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-[11px] text-sm leading-[inherit] text-ink outline-none transition-[background-color] duration-instant ease-standard data-highlighted:bg-hover data-[tone=danger]:text-red data-[tone=danger]:data-highlighted:bg-[color-mix(in_oklab,var(--red)_8%,var(--surface))] group-data-open/menu:animate-swipe-actions-menu-item-in motion-reduce:transition-none motion-reduce:group-data-open/menu:animate-none'
 /* Each action spans the full row from the edge it hides behind and slides in by transform. Outer actions stack above inner ones. */
 const layerClass =
   'group/layer absolute top-0 bottom-0 w-full cursor-pointer border-0 bg-[color-mix(in_oklab,var(--ink)_20%,var(--surface))] p-0 text-ink [-webkit-tap-highlight-color:transparent] focus:outline-none data-[side=leading]:right-full data-[side=trailing]:left-full data-[tone=accent]:bg-accent data-[tone=accent]:text-on-accent data-[tone=danger]:bg-red data-[tone=danger]:text-on-status'
@@ -209,7 +209,8 @@ export function SwipeActionsRow({
   const leaving = useRef(false)
   const swallowClick = useRef(false)
   const focusNeighbour = useRef(false)
-  const pointerFocus = usePointerFocus()
+  const more = useRef<HTMLButtonElement>(null)
+  const pointerFocus = usePointerFocus(more)
   const restoreTimer = useRef(0)
 
   const actionsOf = (side: Side) => (side === 'leading' ? leading : trailing)
@@ -546,12 +547,15 @@ export function SwipeActionsRow({
         <div className="min-w-0 flex-[1_1_auto]">{children}</div>
         {menuItems.length > 0 && (
           <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
-            {/* Opens on click rather than on press, so a swipe that starts on the button still moves the row. */}
+            {/* Opens on click rather than on press (Base UI's own mousedown open is stopped), so a swipe that starts on the
+                button still moves the row. A keyboard press has no detail and is left to Base UI. */}
             <Menu.Trigger
+              ref={more}
               className={moreClass}
               data-swipe-more=""
               aria-label={`More actions for ${label}`}
               onPointerDown={(event) => event.preventDefault()}
+              onMouseDown={(event) => event.preventBaseUIHandler()}
               onClick={(event) => {
                 if (event.detail > 0) setMenuOpen((open) => !open)
               }}
@@ -559,43 +563,43 @@ export function SwipeActionsRow({
               <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
             </Menu.Trigger>
             <Menu.Portal>
-              <Menu.Content
-                className={menuClass}
+              <Menu.Positioner
+                className="isolate z-60 outline-none"
                 align="end"
                 sideOffset={6}
                 collisionPadding={12}
-                loop
-                onCloseAutoFocus={(event) => {
-                  if (!focusNeighbour.current) {
-                    pointerFocus.content.onCloseAutoFocus(event)
-                    return
-                  }
-                  focusNeighbour.current = false
-                  event.preventDefault()
-                  moveFocusToNeighbour()
-                }}
               >
-                {menuItems.map(({ action, side, index }, order) => (
-                  <Menu.Item
-                    key={`${side}-${index}`}
-                    className={itemClass}
-                    data-tone={action.tone}
-                    style={{ '--i': order } as CSSProperties}
-                    onSelect={() => {
-                      focusNeighbour.current = !action.keepRow
-                      commit(side, index)
-                    }}
-                  >
-                    <span
-                      className="inline-flex w-[17px] text-ink-2 group-data-[tone=danger]/item:text-red [&_svg]:size-4"
-                      aria-hidden="true"
+                <Menu.Popup
+                  className={menuClass}
+                  finalFocus={(closeType) => {
+                    if (!focusNeighbour.current) return pointerFocus.content.finalFocus(closeType)
+                    focusNeighbour.current = false
+                    moveFocusToNeighbour()
+                    return false
+                  }}
+                >
+                  {menuItems.map(({ action, side, index }, order) => (
+                    <Menu.Item
+                      key={`${side}-${index}`}
+                      className={itemClass}
+                      data-tone={action.tone}
+                      style={{ '--i': order } as CSSProperties}
+                      onClick={() => {
+                        focusNeighbour.current = !action.keepRow
+                        commit(side, index)
+                      }}
                     >
-                      {action.icon}
-                    </span>
-                    {action.label}
-                  </Menu.Item>
-                ))}
-              </Menu.Content>
+                      <span
+                        className="inline-flex w-[17px] text-ink-2 group-data-[tone=danger]/item:text-red [&_svg]:size-4"
+                        aria-hidden="true"
+                      >
+                        {action.icon}
+                      </span>
+                      {action.label}
+                    </Menu.Item>
+                  ))}
+                </Menu.Popup>
+              </Menu.Positioner>
             </Menu.Portal>
           </Menu.Root>
         )}

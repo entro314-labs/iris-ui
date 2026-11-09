@@ -2,17 +2,6 @@
  * its @keyframes and the matching --animate-* entries (used as animate-<name>). Prefer motion/react for anything
  * driven by state; keep CSS keyframes for loops and pure decoration. Every animation needs a reduced-motion path. */
 
-/* ── button-group ── */
-/* No-op: Radix unmounts the menu when this ends, so it times the exit while the transition does the visual work. */
-@keyframes button-group-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
-@theme {
-  --animate-button-group-menu-exit: button-group-menu-exit 130ms linear both;
-}
-
 /* ── context-menu ── */
 /* Rows drop in 2px one after another; --i on each row staggers them, capped after the fifth. Inline, so --i resolves on the row. */
 @keyframes context-menu-item-in {
@@ -24,17 +13,6 @@
 @theme inline {
   --animate-context-menu-item-in: context-menu-item-in var(--duration-standard) var(--ease-enter)
     calc(min(var(--i, 0), 4) * 35ms) both;
-}
-
-/* ── dropdown-menu ── */
-/* No-op: Radix unmounts the menu when this ends, so it times the exit while the transition does the visual work. */
-@keyframes dropdown-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
-@theme {
-  --animate-dropdown-menu-exit: dropdown-menu-exit 130ms linear both;
 }
 
 /* ── expanding-button-group ── */
@@ -143,17 +121,6 @@
   --animate-text-reveal-still: text-reveal-fade var(--duration-fast) var(--ease-standard) backwards;
 }
 
-/* ── floating-button-group ── */
-/* No-op: Radix unmounts the side tooltip when this ends, so it times the exit while the transition does the visual work. */
-@keyframes floating-button-group-tip-exit {
-  to {
-    --side-tip-exit: 1;
-  }
-}
-@theme {
-  --animate-floating-button-group-tip-exit: floating-button-group-tip-exit 110ms linear both;
-}
-
 /* ── notification-center ── */
 /* The panel grows out of the bell: it starts a few pixels toward the trigger (--panel-x/--panel-y, set per side) and leaves faster than it arrives.
  * Rows settle in with a short cascade keyed on their --index; `inline` keeps that var() resolving on each row. */
@@ -226,17 +193,6 @@
     both;
 }
 
-/* ── split-button ── */
-/* No-op: Radix unmounts the menu when this ends, so it times the exit while the transition does the visual work. */
-@keyframes split-button-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
-@theme {
-  --animate-split-button-menu-exit: split-button-menu-exit 130ms linear both;
-}
-
 /* ── avatar ── */
 /* Initials that stand in for a photo that failed to load fade in; reduced motion shows them at once. */
 @keyframes avatar-fallback-in {
@@ -290,28 +246,6 @@
     both;
   --animate-select-fade-in: select-fade-in var(--duration-instant) var(--ease-standard) both;
   --animate-select-fade-out: select-fade-out var(--duration-instant) var(--ease-standard) both;
-}
-
-/* ── popover ── */
-/* No-op: Radix unmounts the panel when this ends, so it times the exit while the transition does the visual work. */
-@keyframes popover-exit {
-  to {
-    --popover-exit: 1;
-  }
-}
-@theme {
-  --animate-popover-exit: popover-exit var(--duration-fast) linear both;
-}
-
-/* ── tooltip ── */
-/* No-op: Radix unmounts the bubble when this ends, so it times the exit while the transition does the visual work. */
-@keyframes tooltip-exit {
-  to {
-    --tooltip-exit: 1;
-  }
-}
-@theme {
-  --animate-tooltip-exit: tooltip-exit var(--duration-instant) linear both;
 }
 
 /* ── dialog ── */
@@ -996,15 +930,8 @@
     opacity: 0;
   }
 }
-/* The overflow menu closes with transitions; this no-op animation keeps it mounted until they finish. */
-@keyframes page-header-menu-exit {
-  to {
-    --menu-exit: 1;
-  }
-}
 @theme {
   --animate-page-header-arrived: page-header-arrived 1.8s var(--ease-standard) both;
-  --animate-page-header-menu-exit: page-header-menu-exit var(--duration-instant) linear both;
 }
 
 /* ── level-bars ── */

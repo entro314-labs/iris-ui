@@ -38,7 +38,7 @@ const { SplitButton } = window.Iris
 
 ## Notes
 
-- The menu is a Radix dropdown: it opens on press or Enter/Space/ArrowDown, loops with the arrow keys, closes on Escape, and returns focus to the chevron. The chevron is labelled "`{label}` more actions".
+- The menu is a Base UI menu: it opens on press or Enter/Space/ArrowDown, loops with the arrow keys, closes on Escape, and returns focus to the chevron. The chevron is labelled "`{label}` more actions".
 - The main label is mirrored into a polite live region, so a morph such as "Copied" is announced.
 - The menu portals to `<body>`, aligns to the group's end edge with a 4px offset, and keeps 12px from the viewport edge.
 - The chevron half never scales on press, so the menu always anchors to a still trigger. Reduced motion turns the glyph morph into instant fades.

@@ -61,7 +61,7 @@ const { SwipeActions, SwipeActionsRow } = window.Iris
 
 ## Notes
 
-- The revealed actions are `aria-hidden` and out of the tab order; the per-row More actions menu (Radix) is the accessible path for keyboard and screen-reader users.
+- The revealed actions are `aria-hidden` and out of the tab order; the per-row More actions menu (Base UI) is the accessible path for keyboard and screen-reader users.
 - Only one row is open at a time; a press outside or Escape closes it. Vertical drags are handed to the page as scroll.
 - Removing an item collapses its row; re-adding it (undo) slides it home. Reduced motion snaps travel instead of springing.
 - Pair `danger` tone with a label that names the destructive result.

@@ -16,21 +16,21 @@ const { Popover, PopoverTrigger, PopoverContent, PopoverClose, Button, Input } =
 h(
   Popover,
   null,
-  h(PopoverTrigger, { asChild: true }, h(Button, { variant: 'secondary' }, 'Share page')),
+  h(PopoverTrigger, { render: h(Button, { variant: 'secondary' }) }, 'Share page'),
   h(
     PopoverContent,
     { side: 'bottom', align: 'start' },
     h(Input, { label: 'Invite by email', placeholder: 'name@studio.example' }),
-    h(PopoverClose, { asChild: true }, h(Button, { variant: 'ghost', size: 'sm' }, 'Cancel')),
+    h(PopoverClose, { render: h(Button, { variant: 'ghost', size: 'sm' }) }, 'Cancel'),
   ),
 )
 ```
 
 ## Props
 
-**Popover** is the Radix Popover Root (`open`, `defaultOpen`, `onOpenChange`, `modal`).
+**Popover** is the Base UI Popover Root (`open`, `defaultOpen`, `onOpenChange`, `modal`).
 
-**PopoverContent** (Radix Popover Content, portalled)
+**PopoverContent** (Base UI Popover Popup in a Positioner, portalled)
 
 | Prop               | Type                                     | Default    | Description                                                      |
 | ------------------ | ---------------------------------------- | ---------- | ---------------------------------------------------------------- |
@@ -40,10 +40,10 @@ h(
 | `collisionPadding` | `number`                                 | `10`       | Distance kept from the viewport edge.                            |
 | `children`         | `ReactNode`                              | —          | Your content; the surface has no built-in title or close button. |
 
-**PopoverTrigger** is the Radix trigger with press-scale disabled so the anchor does not shift the panel. **PopoverClose** closes from inside.
+**PopoverTrigger** is the Base UI trigger with press-scale disabled so the anchor does not shift the panel. **PopoverClose** closes from inside.
 
 ## Notes
 
-- Radix handles focus: it moves into the panel on open, Escape and outside clicks close it, and focus returns to the trigger. Give the content a visible heading when it holds a form.
-- Enter and exit are CSS transitions keyed off `data-state` (so an interrupted close reverses from where it is), with a reduced-motion fallback.
+- Base UI handles focus: it moves into the panel on open, Escape and outside clicks close it, and focus returns to the trigger. Give the content a visible heading when it holds a form.
+- Enter and exit are CSS transitions keyed off `data-starting-style` and `data-ending-style` (so an interrupted close reverses from where it is), with a reduced-motion fallback.
 - Reads `--surface`, `--line`, `--ink`, `--shadow-floating`, `--radius-panel`.

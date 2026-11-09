@@ -47,11 +47,7 @@
         return h(
           A.Popover,
           { defaultOpen: true },
-          h(
-            A.PopoverTrigger,
-            { asChild: true },
-            h(A.Button, { variant: 'secondary' }, 'Share page'),
-          ),
+          h(A.PopoverTrigger, { render: h(A.Button, { variant: 'secondary' }) }, 'Share page'),
           h(
             A.PopoverContent,
             null,
@@ -68,11 +64,7 @@
               h(
                 'div',
                 { className: 'ax-actions' },
-                h(
-                  A.PopoverClose,
-                  { asChild: true },
-                  h(A.Button, { variant: 'ghost', size: 'sm' }, 'Cancel'),
-                ),
+                h(A.PopoverClose, { render: h(A.Button, { variant: 'ghost', size: 'sm' }) }, 'Cancel'),
                 h(A.Button, { variant: 'primary', size: 'sm' }, 'Send invite'),
               ),
             ),

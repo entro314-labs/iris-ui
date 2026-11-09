@@ -1,6 +1,7 @@
 'use client'
 
-import * as PopoverPrimitive from '@radix-ui/react-popover'
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
+import { useRender } from '@base-ui/react/use-render'
 import {
   AnimatePresence,
   animate,
@@ -175,7 +176,7 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface(
       {...props}
       ref={setRef}
       className={cn(
-        'z-60 box-border w-74 max-w-[min(18.5rem,var(--radix-popover-content-available-width,calc(100vw-24px)))] origin-(--radix-popover-content-transform-origin) rounded-panel border border-line bg-surface p-4 font-body tracking-body text-ink shadow-floating outline-none',
+        'box-border w-74 max-w-[min(18.5rem,var(--available-width,calc(100vw-24px)))] origin-(--transform-origin) rounded-panel border border-line bg-surface p-4 font-body tracking-body text-ink shadow-floating outline-none',
         className,
       )}
       style={{ ...style, x, y, scale, opacity }}
@@ -199,7 +200,7 @@ export function HoverCard({
   const state = useSyncExternalStore(cards.subscribe, cards.get, cards.server)
   const open = state.id === id
   const reduced = useReducedMotion() ?? false
-  const triggerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLElement>(null)
   const timers = useRef({ open: 0, close: 0 })
   const inside = useRef({ trigger: false, card: false, focus: false })
   /** Set by Escape, so a pointer resting on the trigger does not reopen what was just dismissed. */
@@ -243,89 +244,101 @@ export function HoverCard({
   }
   const mouse = (event: PointerEvent) => event.pointerType !== 'touch'
 
+  // The trigger is the child itself, with the hover, press and focus handlers merged in; the card is anchored to it.
+  const anchor = useRender({
+    render: children,
+    ref: triggerRef,
+    props: {
+      'aria-describedby': open ? cardId : undefined,
+      'data-hover-card': open ? 'open' : 'closed',
+      onPointerEnter: (event: PointerEvent) => {
+        if (!mouse(event)) return
+        inside.current.trigger = true
+        scheduleOpen()
+      },
+      onPointerLeave: (event: PointerEvent) => {
+        if (!mouse(event)) return
+        inside.current.trigger = false
+        dismissed.current = false
+        scheduleClose()
+      },
+      onPointerDown: (event: PointerEvent) => {
+        pointerType.current = event.pointerType
+      },
+      onClick: () => {
+        // A tap toggles the card on touch; a click or Enter opens it without the wait.
+        const isOpen = cards.get().id === id
+        if (pointerType.current === 'touch') {
+          if (isOpen) hide()
+          else show()
+        } else if (!isOpen) show()
+        pointerType.current = ''
+      },
+      onFocus: (event: FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.matches(':focus-visible')) return
+        inside.current.focus = true
+        show()
+      },
+      onBlur: () => {
+        inside.current.focus = false
+        dismissed.current = false
+        scheduleClose()
+      },
+    },
+  })
+
   return (
     <PopoverPrimitive.Root
       open={open}
-      onOpenChange={(next) => {
-        if (!next) hide()
+      onOpenChange={(next, details) => {
+        if (next) return
+        // A press on the trigger is the trigger's own business (its click toggles on touch).
+        if (
+          details.reason === 'outside-press' &&
+          details.event.target instanceof Node &&
+          triggerRef.current?.contains(details.event.target)
+        ) {
+          details.cancel()
+          return
+        }
+        if (details.reason === 'escape-key') dismissed.current = true
+        hide()
       }}
     >
-      <PopoverPrimitive.Anchor
-        asChild
-        ref={triggerRef}
-        aria-describedby={open ? cardId : undefined}
-        data-hover-card={open ? 'open' : 'closed'}
-        onPointerEnter={(event: PointerEvent) => {
-          if (!mouse(event)) return
-          inside.current.trigger = true
-          scheduleOpen()
-        }}
-        onPointerLeave={(event: PointerEvent) => {
-          if (!mouse(event)) return
-          inside.current.trigger = false
-          dismissed.current = false
-          scheduleClose()
-        }}
-        onPointerDown={(event: PointerEvent) => {
-          pointerType.current = event.pointerType
-        }}
-        onClick={() => {
-          // A tap toggles the card on touch; a click or Enter opens it without the wait.
-          const isOpen = cards.get().id === id
-          if (pointerType.current === 'touch') {
-            if (isOpen) hide()
-            else show()
-          } else if (!isOpen) show()
-          pointerType.current = ''
-        }}
-        onFocus={(event: FocusEvent<HTMLElement>) => {
-          if (!event.currentTarget.matches(':focus-visible')) return
-          inside.current.focus = true
-          show()
-        }}
-        onBlur={() => {
-          inside.current.focus = false
-          dismissed.current = false
-          scheduleClose()
-        }}
-      >
-        {children}
-      </PopoverPrimitive.Anchor>
+      {anchor}
       <AnimatePresence>
         {open && (
-          <PopoverPrimitive.Portal forceMount key="card">
-            <PopoverPrimitive.Content
-              forceMount
-              asChild
-              id={cardId}
-              role="tooltip"
+          <PopoverPrimitive.Portal keepMounted key="card">
+            {/* Surface fades on a motion value Base UI cannot see, so the layer is never hidden by Base UI; the presence animation removes it. */}
+            <PopoverPrimitive.Positioner
+              className="isolate z-60"
+              anchor={triggerRef}
               side={side}
               align={align}
               sideOffset={8}
               collisionPadding={12}
-              onOpenAutoFocus={(event) => event.preventDefault()}
-              onCloseAutoFocus={(event) => event.preventDefault()}
-              onEscapeKeyDown={() => {
-                dismissed.current = true
-              }}
-              onInteractOutside={(event) => {
-                if (triggerRef.current?.contains(event.target as Node)) event.preventDefault()
-              }}
-              onPointerEnter={(event: PointerEvent) => {
-                if (!mouse(event)) return
-                inside.current.card = true
-                window.clearTimeout(timers.current.close)
-              }}
-              onPointerLeave={(event: PointerEvent) => {
-                if (!mouse(event)) return
-                inside.current.card = false
-                scheduleClose()
-              }}
+              hidden={false}
             >
-              <Surface instant={state.instant} reduced={reduced} className={className}>
+              <PopoverPrimitive.Popup
+                id={cardId}
+                role="tooltip"
+                initialFocus={false}
+                finalFocus={false}
+                onPointerEnter={(event: PointerEvent) => {
+                  if (!mouse(event)) return
+                  inside.current.card = true
+                  window.clearTimeout(timers.current.close)
+                }}
+                onPointerLeave={(event: PointerEvent) => {
+                  if (!mouse(event)) return
+                  inside.current.card = false
+                  scheduleClose()
+                }}
+                render={<Surface instant={state.instant} reduced={reduced} className={className} />}
+              >
                 {content}
-              </Surface>
-            </PopoverPrimitive.Content>
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
           </PopoverPrimitive.Portal>
         )}
       </AnimatePresence>

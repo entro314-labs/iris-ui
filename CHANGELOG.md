@@ -149,6 +149,7 @@
 
 ### Changed
 
+- Popups, menus, dialogs, tabs, accordions, selects, checkboxes and switches are built on Base UI (`@base-ui/react`) instead of Radix. Installed components no longer pull the nine `@radix-ui/*` packages; `@base-ui/react` is the one dependency. Composition changes where you use the primitives directly: `asChild` is `render`, popups are `Portal > Positioner > Popup`, state hooks are `data-open`/`data-closed`/`data-popup-open` and the `--radix-*` variables are `--transform-origin`, `--available-width`, `--available-height` and `--anchor-width`. `Checkbox` takes `indeterminate` as its own prop, `TabsContent` keeps a panel with `keepMounted`, and dialog dismissal is observed through `onOpenChange(open, details)`. Tab strips keep arrow-key selection (`activateOnFocus`); accordion triggers no longer move focus with Up/Down.
 - Every component and block is styled with Tailwind v4 utilities on the Iris UI tokens; there are no CSS modules left.
 - One component per job: `Button`, `Switch`, `SegmentedControl` and `CodeBlock` each have a single implementation. `Button` gains the `accent`, `success` and `quiet` variants and the `xs` size. `CodeBlock` takes `code`, `lines` or `diff`.
 - The chat panel component is `ChatPanel` (was `ChatComposer`); the link and image provider is `IrisProvider`.

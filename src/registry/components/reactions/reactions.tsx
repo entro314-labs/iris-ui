@@ -1,6 +1,6 @@
 'use client'
 
-import * as PopoverPrimitive from '@radix-ui/react-popover'
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { Check, SmilePlus, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -34,7 +34,7 @@ const pillClass = cn(
 /* The add button anchors the picker, so it answers a press with colour and never scales. */
 const addClass = cn(
   chipClass,
-  'w-[38px] justify-center p-0 text-ink-3 active:bg-hover active:text-ink data-[state=open]:border-line-strong data-[state=open]:bg-hover data-[state=open]:text-ink',
+  'w-[38px] justify-center p-0 text-ink-3 active:bg-hover active:text-ink data-popup-open:border-line-strong data-popup-open:bg-hover data-popup-open:text-ink',
 )
 /* The label appears after a short hover (or keyboard focus on a pill). It floats, so it earns a quiet shadow. */
 const tipClass =
@@ -571,92 +571,104 @@ export function Reactions({
               )
             })}
           </AnimatePresence>
-          <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+          <PopoverPrimitive.Root
+            open={open}
+            onOpenChange={(next, details) => {
+              setOpen(next)
+              // Focus returns by hand: at once after a pick or Escape, and not at all when people click away.
+              if (!next && details.reason === 'escape-key') trigger.current?.focus()
+            }}
+          >
             {/* The add button anchors the picker, so it answers a press with colour and never scales. */}
-            <PopoverPrimitive.Trigger asChild>
-              <motion.button
-                ref={trigger}
-                layout="position"
-                transition={
-                  reduced ? { layout: { duration: 0 } } : { layout: motionTokens.spring.morph }
-                }
-                type="button"
-                className={addClass}
-                aria-label="Add reaction"
-              >
-                <span className={glyphGridClass} aria-hidden="true">
-                  <AnimatePresence initial={false}>
-                    <motion.span
-                      key={open ? 'close' : 'add'}
-                      className="grid place-items-center [grid-area:1/1]"
-                      initial={reduced ? fadeIn : iconIn}
-                      animate={rest}
-                      exit={reduced ? fadeOut : iconOut}
-                      transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}
-                    >
-                      {open ? (
-                        <X size={16} strokeWidth={1.75} />
-                      ) : (
-                        <SmilePlus size={16} strokeWidth={1.75} />
-                      )}
-                    </motion.span>
-                  </AnimatePresence>
+            <PopoverPrimitive.Trigger
+              render={
+                <motion.button
+                  ref={trigger}
+                  layout="position"
+                  transition={
+                    reduced ? { layout: { duration: 0 } } : { layout: motionTokens.spring.morph }
+                  }
+                  type="button"
+                  className={addClass}
+                  aria-label="Add reaction"
+                />
+              }
+            >
+              <span className={glyphGridClass} aria-hidden="true">
+                <AnimatePresence initial={false}>
+                  <motion.span
+                    key={open ? 'close' : 'add'}
+                    className="grid place-items-center [grid-area:1/1]"
+                    initial={reduced ? fadeIn : iconIn}
+                    animate={rest}
+                    exit={reduced ? fadeOut : iconOut}
+                    transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}
+                  >
+                    {open ? (
+                      <X size={16} strokeWidth={1.75} />
+                    ) : (
+                      <SmilePlus size={16} strokeWidth={1.75} />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              {!open && (
+                <span className={tipClass} aria-hidden="true">
+                  Add reaction
                 </span>
-                {!open && (
-                  <span className={tipClass} aria-hidden="true">
-                    Add reaction
-                  </span>
-                )}
-              </motion.button>
+              )}
             </PopoverPrimitive.Trigger>
             <AnimatePresence>
               {open && (
-                <PopoverPrimitive.Portal forceMount>
-                  {/* Focus returns by hand: at once after a pick or Escape, and not at all when people click away. */}
-                  <PopoverPrimitive.Content
-                    forceMount
-                    asChild
+                <PopoverPrimitive.Portal keepMounted>
+                  {/* Base UI places the transform origin on the trigger's centre once the tray shifts to stay on screen, so it grows out of the button either way. */}
+                  <PopoverPrimitive.Positioner
+                    className="isolate z-60"
                     side="top"
                     align="center"
                     sideOffset={8}
                     collisionPadding={12}
-                    aria-label="Add a reaction"
-                    onEscapeKeyDown={() => trigger.current?.focus()}
-                    onCloseAutoFocus={(event) => event.preventDefault()}
                   >
-                    <motion.div
-                      className="z-60 grid origin-(--radix-popover-content-transform-origin) gap-0.5 rounded-panel border border-line bg-surface p-[5px] font-body tracking-body text-ink shadow-floating outline-none data-[state=closed]:pointer-events-none"
-                      initial={
-                        reduced
-                          ? fadeIn
-                          : { opacity: 0, scale: 0.5, filter: blur(motionTokens.blur.soft) }
-                      }
-                      animate={rest}
-                      exit={
-                        reduced
-                          ? fadeOut
-                          : {
-                              opacity: 0,
-                              scale: 0.9,
-                              filter: blur(motionTokens.blur.subtle),
-                              transition: { duration: motionTokens.duration.fast, ease: standard },
-                            }
-                      }
-                      transition={
-                        reduced
-                          ? { duration: motionTokens.duration.fast }
-                          : {
-                              scale: motionTokens.spring.snappy,
-                              opacity: { duration: motionTokens.duration.fast, ease: standard },
-                              filter: { duration: motionTokens.duration.fast, ease: enter },
-                            }
+                    <PopoverPrimitive.Popup
+                      aria-label="Add a reaction"
+                      finalFocus={false}
+                      className="grid origin-(--transform-origin) gap-0.5 rounded-panel border border-line bg-surface p-[5px] font-body tracking-body text-ink shadow-floating outline-none data-closed:pointer-events-none"
+                      render={
+                        <motion.div
+                          initial={
+                            reduced
+                              ? fadeIn
+                              : { opacity: 0, scale: 0.5, filter: blur(motionTokens.blur.soft) }
+                          }
+                          animate={rest}
+                          exit={
+                            reduced
+                              ? fadeOut
+                              : {
+                                  opacity: 0,
+                                  scale: 0.9,
+                                  filter: blur(motionTokens.blur.subtle),
+                                  transition: {
+                                    duration: motionTokens.duration.fast,
+                                    ease: standard,
+                                  },
+                                }
+                          }
+                          transition={
+                            reduced
+                              ? { duration: motionTokens.duration.fast }
+                              : {
+                                  scale: motionTokens.spring.snappy,
+                                  opacity: { duration: motionTokens.duration.fast, ease: standard },
+                                  filter: { duration: motionTokens.duration.fast, ease: enter },
+                                }
+                          }
+                        />
                       }
                     >
-                      {/* An invisible arrow lets Radix place the transform origin on the trigger's centre, so the tray grows out of the button even when it shifts to stay on screen. */}
-                      <PopoverPrimitive.Arrow width={0} height={0} className="invisible" />
                       <Picker options={options} reacted={reacted} reduced={reduced} onPick={pick} />
-                    </motion.div>
-                  </PopoverPrimitive.Content>
+                    </PopoverPrimitive.Popup>
+                  </PopoverPrimitive.Positioner>
                 </PopoverPrimitive.Portal>
               )}
             </AnimatePresence>

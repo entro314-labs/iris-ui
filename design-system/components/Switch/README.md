@@ -1,6 +1,6 @@
 # Switch
 
-A Radix switch whose thumb stretches under a press and glides to the other side, for settings that take effect immediately.
+A Base UI switch whose thumb stretches under a press and glides to the other side, for settings that take effect immediately.
 
 ## When to use
 
@@ -28,10 +28,10 @@ function PauseWhenIdle() {
 | `checked / defaultChecked` | `boolean`                    | – / `false` | Controlled or initial state.                                                                              |
 | `onCheckedChange`          | `(checked: boolean) => void` | –           | Called on toggle.                                                                                         |
 | `disabled`                 | `boolean`                    | –           | Dims to 50% and blocks input.                                                                             |
-| `...props`                 | `Radix Switch.Root props`    | –           | `name`, `value`, `required`, `id`, `className`, `ref`, pointer and key handlers (composed, not replaced). |
+| `...props`                 | `Base UI Switch.Root props`  | –           | `name`, `value`, `required`, `id`, `className`, `ref`, pointer and key handlers (composed, not replaced). |
 
 ## Notes
 
-- `role="switch"` from Radix; Space and Enter toggle. The thumb stretches on pointer down or Space and does not stretch a second time on release.
+- `role="switch"` from Base UI; Space toggles. The thumb stretches on pointer down or Space and does not stretch a second time on release.
 - The travel is critically damped (no overshoot); reduced motion removes the stretch and the travel animation.
 - Fixed track per size, so nothing around the switch shifts. Reads `--control-track`, `--control-track-hover`, `--control-on`, `--control-thumb`, `--control-thumb-on` and the thumb shadow.

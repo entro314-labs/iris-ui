@@ -37,6 +37,6 @@ h(Accordion, {
 ## Notes
 
 - Single-open and collapsible: opening a section closes the previous one, and the open one can be closed.
-- Built on Radix Accordion, so triggers are buttons with `aria-expanded`, and Up/Down/Home/End move between headers. Closed panels leave the accessibility tree after they collapse.
+- Built on Base UI Accordion, so triggers are buttons with `aria-expanded` that Tab moves between. Closed panels leave the accessibility tree after they collapse.
 - Height springs without overshoot and the answer settles in with a slight blur; reduced motion jumps to the end state.
 - Reads `--ink`, `--ink-2`, `--ink-3`, `--line`, `--text-sm` / `--text-base`.

@@ -1,6 +1,6 @@
 # Checkbox
 
-A Radix checkbox with an optional label and description, whose check morphs into a dash for the indeterminate state.
+A Base UI checkbox with an optional label and description, whose check morphs into a dash for the indeterminate state (`indeterminate` prop).
 
 ## When to use
 
@@ -32,7 +32,8 @@ function Notify() {
 | `checked / defaultChecked` | `boolean \| "indeterminate"`                    | – / false | Controlled or initial state.                                                        |
 | `onCheckedChange`          | `(checked: boolean \| "indeterminate") => void` | –         | Called on toggle.                                                                   |
 | `disabled`                 | `boolean`                                       | –         | Disables the control.                                                               |
-| `...props`                 | `Radix Checkbox.Root props`                     | –         | name, value, required, id, className, ref…                                          |
+| `indeterminate`            | `boolean`                                       | `false`   | Shows the dash; `checked` stays a boolean.                                          |
+| `...props`                 | `Base UI Checkbox.Root props`                   | –         | name, value, required, id, className, ref…                                          |
 
 ## Notes
 

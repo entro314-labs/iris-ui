@@ -1,7 +1,7 @@
 'use client'
 
-import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
-import * as TabsPrimitive from '@radix-ui/react-tabs'
+import { Menu as MenuPrimitive } from '@base-ui/react/menu'
+import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import {
   Archive,
   ArchiveRestore,
@@ -356,7 +356,8 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
     glide: boolean
   } | null>(null)
   const pointer = useRef(false)
-  const pointerFocus = usePointerFocus()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const pointerFocus = usePointerFocus(trigger)
   const clearTimer = useRef(0)
   useEffect(() => () => window.clearTimeout(clearTimer.current), [])
   function onFocus(event: FocusEvent<HTMLDivElement>) {
@@ -377,7 +378,7 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
     }))
   }
   return (
-    <DropdownPrimitive.Root
+    <MenuPrimitive.Root
       onOpenChange={(open) => {
         if (open) {
           window.clearTimeout(clearTimer.current)
@@ -385,76 +386,82 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
         }
       }}
     >
-      <DropdownPrimitive.Trigger asChild>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="w-control-sm px-0"
-          aria-label="More actions"
-        >
-          <Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" />
-        </Button>
-      </DropdownPrimitive.Trigger>
-      <DropdownPrimitive.Portal>
-        {/* The menu grows from the overflow button. Transitions, not keyframes, so a quick reopen reverses from where it is. */}
-        <DropdownPrimitive.Content
-          className={cn(
-            'relative z-60 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]',
-            'data-[state=open]:starting:transform-[translateY(var(--menu-y))_scale(.97)] data-[state=open]:starting:opacity-0',
-            'data-[state=closed]:pointer-events-none data-[state=closed]:transform-[translateY(calc(var(--menu-y)*.5))_scale(.985)] data-[state=closed]:animate-page-header-menu-exit data-[state=closed]:opacity-0 data-[state=closed]:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
-            'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-[state=closed]:transform-none motion-reduce:data-[state=closed]:[transition:opacity_var(--duration-instant)_linear]',
-          )}
+      <MenuPrimitive.Trigger
+        ref={trigger}
+        render={
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-control-sm px-0"
+            aria-label="More actions"
+          />
+        }
+      >
+        <Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" />
+      </MenuPrimitive.Trigger>
+      <MenuPrimitive.Portal>
+        <MenuPrimitive.Positioner
+          className="isolate z-60 outline-none"
           align="end"
           sideOffset={6}
           collisionPadding={12}
-          loop
-          onFocus={onFocus}
-          onPointerMoveCapture={() => {
-            pointer.current = true
-          }}
-          onKeyDownCapture={() => {
-            pointer.current = false
-          }}
-          onCloseAutoFocus={pointerFocus.content.onCloseAutoFocus}
         >
-          <motion.span
+          {/* The menu grows from the overflow button. Transitions, not keyframes, so a quick reopen reverses from where it is; Base UI keeps it mounted until the exit ends. */}
+          <MenuPrimitive.Popup
             className={cn(
-              'pointer-events-none absolute top-0 right-[5px] left-[5px] bg-hover opacity-0',
-              menuRadius,
+              'relative z-60 min-w-52 origin-(--transform-origin) rounded-panel border border-line bg-surface p-[5px] font-body text-sm/[inherit] tracking-body text-ink shadow-floating outline-none [--menu-y:-5px] [transition:opacity_var(--duration-fast)_var(--ease-enter),transform_var(--duration-spring)_var(--ease-spring)] data-[side=top]:[--menu-y:5px]',
+              'data-starting-style:transform-[translateY(var(--menu-y))_scale(.97)] data-starting-style:opacity-0',
+              'data-closed:pointer-events-none data-ending-style:transform-[translateY(calc(var(--menu-y)*.5))_scale(.985)] data-ending-style:opacity-0 data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
+              'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_linear] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:[transition:opacity_var(--duration-instant)_linear]',
             )}
-            aria-hidden="true"
-            initial={false}
-            animate={
-              highlight
-                ? { y: highlight.top, height: highlight.height, opacity: 1 }
-                : { opacity: 0 }
-            }
-            transition={{
-              default: highlight?.glide && !reduce ? motionTokens.spring.snappy : still,
-              opacity: { duration: reduce ? 0 : motionTokens.duration.instant },
+            onFocus={onFocus}
+            onPointerMoveCapture={() => {
+              pointer.current = true
             }}
-          />
-          {actions.map((action) => (
-            <Fragment key={action.key}>
-              {action.separatorBefore && (
-                <DropdownPrimitive.Separator className="mx-[-5px] my-1 h-px bg-line-soft" />
+            onKeyDownCapture={() => {
+              pointer.current = false
+            }}
+            finalFocus={pointerFocus.content.finalFocus}
+          >
+            <motion.span
+              className={cn(
+                'pointer-events-none absolute top-0 right-[5px] left-[5px] bg-hover opacity-0',
+                menuRadius,
               )}
-              <DropdownPrimitive.Item
-                className={cn(
-                  'relative flex min-h-9 cursor-pointer items-center gap-2.5 px-[11px] outline-none select-none data-disabled:cursor-default data-disabled:opacity-45 [&>svg]:flex-none [&>svg]:text-ink-2',
-                  menuRadius,
+              aria-hidden="true"
+              initial={false}
+              animate={
+                highlight
+                  ? { y: highlight.top, height: highlight.height, opacity: 1 }
+                  : { opacity: 0 }
+              }
+              transition={{
+                default: highlight?.glide && !reduce ? motionTokens.spring.snappy : still,
+                opacity: { duration: reduce ? 0 : motionTokens.duration.instant },
+              }}
+            />
+            {actions.map((action) => (
+              <Fragment key={action.key}>
+                {action.separatorBefore && (
+                  <MenuPrimitive.Separator className="mx-[-5px] my-1 h-px bg-line-soft" />
                 )}
-                disabled={action.disabled}
-                onSelect={action.onSelect}
-              >
-                {action.icon}
-                {action.label}
-              </DropdownPrimitive.Item>
-            </Fragment>
-          ))}
-        </DropdownPrimitive.Content>
-      </DropdownPrimitive.Portal>
-    </DropdownPrimitive.Root>
+                <MenuPrimitive.Item
+                  className={cn(
+                    'relative flex min-h-9 cursor-pointer items-center gap-2.5 px-[11px] outline-none select-none data-disabled:cursor-default data-disabled:opacity-45 [&>svg]:flex-none [&>svg]:text-ink-2',
+                    menuRadius,
+                  )}
+                  disabled={action.disabled}
+                  onClick={action.onSelect}
+                >
+                  {action.icon}
+                  {action.label}
+                </MenuPrimitive.Item>
+              </Fragment>
+            ))}
+          </MenuPrimitive.Popup>
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
+    </MenuPrimitive.Root>
   )
 }
 
@@ -783,7 +790,7 @@ export function PageHeader() {
   // Keep the chosen tab in view when the list scrolls sideways on narrow screens.
   useEffect(() => {
     const list = tabList.current
-    const tab = list?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+    const tab = list?.querySelector<HTMLElement>('[role="tab"][data-active]')
     if (!list || !tab) return
     const start = tab.offsetLeft - 12
     const end = tab.offsetLeft + tab.offsetWidth + 12 - list.clientWidth
@@ -905,7 +912,7 @@ export function PageHeader() {
       if (hadFocus)
         (neighbor
           ? toggles.current.get(neighbor.id)
-          : scroller.current?.querySelector<HTMLElement>('[role="tabpanel"][data-state="active"]')
+          : scroller.current?.querySelector<HTMLElement>('[role="tabpanel"]:not([data-hidden])')
         )?.focus()
     }, 380)
   }
@@ -993,17 +1000,16 @@ export function PageHeader() {
   const shown = { opacity: 1, y: 0, scale: 1, filter: blur(0) }
 
   return (
+    // The frame is the page: a fixed header over a scrolling body. On a phone the frame is the screen, so it takes most of it rather than stopping short with the body cut mid list.
     <TabsPrimitive.Root
-      asChild
       value={view.section}
       onValueChange={(value) => selectSection(value as Section)}
+      className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)]"
+      aria-labelledby={`${id}-title`}
+      data-measured={layout.measured || undefined}
+      render={<section />}
     >
-      {/* The frame is the page: a fixed header over a scrolling body. On a phone the frame is the screen, so it takes most of it rather than stopping short with the body cut mid list. */}
-      <section
-        className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)]"
-        aria-labelledby={`${id}-title`}
-        data-measured={layout.measured || undefined}
-      >
+      <>
         <header className="relative z-1 flex-none bg-surface px-(--pad) pt-4 pb-0 shadow-[inset_0_-1px_0_var(--line)] @max-[559px]/page-header:[--pad:18px]">
           <div
             ref={bar}
@@ -1203,47 +1209,46 @@ export function PageHeader() {
           </motion.div>
 
           <LayoutGroup id={id}>
-            <TabsPrimitive.List asChild aria-label="Project sections">
-              <motion.div
-                ref={tabList}
-                layoutScroll
-                className="relative -mx-(--pad) mt-0.5 mb-0 flex scrollbar-none gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:mask-[linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
-              >
-                {sections.map((item) => {
-                  const count =
-                    item.value === 'issues'
-                      ? issues.length
-                      : item.value === 'updates'
-                        ? updates.length
-                        : item.value === 'files'
-                          ? files.length
-                          : null
-                  return (
-                    <TabsPrimitive.Trigger
-                      key={item.value}
-                      value={item.value}
-                      className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-button before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-[state=active]:text-ink motion-reduce:transition-none motion-reduce:before:transition-none"
-                    >
-                      <span className="relative">{item.label}</span>
-                      {/* The shared counter renders at display size by default; here it takes the tab's type. */}
-                      {count !== null && (
-                        <span className="relative text-ink-3 tabular-nums group-data-[state=active]/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
-                          <AnimatedCounter value={count} />
-                        </span>
-                      )}
-                      {view.section === item.value && (
-                        <motion.span
-                          className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-mark bg-accent"
-                          layoutId="indicator"
-                          layoutDependency={view.section}
-                          transition={reduce ? still : motionTokens.spring.morph}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </TabsPrimitive.Trigger>
-                  )
-                })}
-              </motion.div>
+            <TabsPrimitive.List
+              aria-label="Project sections"
+              activateOnFocus
+              className="relative -mx-(--pad) mt-0.5 mb-0 flex scrollbar-none gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:mask-[linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
+              render={<motion.div ref={tabList} layoutScroll />}
+            >
+              {sections.map((item) => {
+                const count =
+                  item.value === 'issues'
+                    ? issues.length
+                    : item.value === 'updates'
+                      ? updates.length
+                      : item.value === 'files'
+                        ? files.length
+                        : null
+                return (
+                  <TabsPrimitive.Tab
+                    key={item.value}
+                    value={item.value}
+                    className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-button before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-active:text-ink motion-reduce:transition-none motion-reduce:before:transition-none"
+                  >
+                    <span className="relative">{item.label}</span>
+                    {/* The shared counter renders at display size by default; here it takes the tab's type. */}
+                    {count !== null && (
+                      <span className="relative text-ink-3 tabular-nums group-data-active/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
+                        <AnimatedCounter value={count} />
+                      </span>
+                    )}
+                    {view.section === item.value && (
+                      <motion.span
+                        className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-mark bg-accent"
+                        layoutId="indicator"
+                        layoutDependency={view.section}
+                        transition={reduce ? still : motionTokens.spring.morph}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </TabsPrimitive.Tab>
+                )
+              })}
             </TabsPrimitive.List>
           </LayoutGroup>
         </header>
@@ -1254,34 +1259,41 @@ export function PageHeader() {
           onScroll={onScroll}
         >
           <AnimatePresence initial={false} mode="popLayout" custom={view.direction}>
-            <TabsPrimitive.Content key={view.section} value={view.section} forceMount asChild>
-              {/* Every panel is taller than the condensed viewport, so condensing never clamps the scroll back to the top. */}
-              <motion.div
-                className="min-h-[600px]"
-                custom={view.direction}
-                variants={reduce ? panelFade : panelSlide}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                {view.section === 'overview' && <OverviewPanel done={done} open={issues.length} />}
-                {view.section === 'issues' && (
-                  <IssuesPanel
-                    issues={issues}
-                    closing={closing}
-                    reduce={reduce}
-                    onComplete={completeIssue}
-                    onReset={resetIssues}
-                    register={(key, node) => {
-                      if (node) toggles.current.set(key, node)
-                      else toggles.current.delete(key)
-                    }}
-                  />
-                )}
-                {view.section === 'updates' && <UpdatesPanel updates={updates} reduce={reduce} />}
-                {view.section === 'files' && <FilesPanel />}
-              </motion.div>
-            </TabsPrimitive.Content>
+            {/* Every panel is taller than the condensed viewport, so condensing never clamps the scroll back to the top. The leaving
+                panel is kept by the presence animation, not by Base UI, so hidden is overridden while it slides out. */}
+            <TabsPrimitive.Panel
+              key={view.section}
+              value={view.section}
+              keepMounted
+              hidden={false}
+              className="min-h-[600px]"
+              render={
+                <motion.div
+                  custom={view.direction}
+                  variants={reduce ? panelFade : panelSlide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                />
+              }
+            >
+              {view.section === 'overview' && <OverviewPanel done={done} open={issues.length} />}
+              {view.section === 'issues' && (
+                <IssuesPanel
+                  issues={issues}
+                  closing={closing}
+                  reduce={reduce}
+                  onComplete={completeIssue}
+                  onReset={resetIssues}
+                  register={(key, node) => {
+                    if (node) toggles.current.set(key, node)
+                    else toggles.current.delete(key)
+                  }}
+                />
+              )}
+              {view.section === 'updates' && <UpdatesPanel updates={updates} reduce={reduce} />}
+              {view.section === 'files' && <FilesPanel />}
+            </TabsPrimitive.Panel>
           </AnimatePresence>
         </div>
 
@@ -1344,7 +1356,7 @@ export function PageHeader() {
         <p className={srOnly} role="status" aria-live="polite">
           {notice?.text}
         </p>
-      </section>
+      </>
     </TabsPrimitive.Root>
   )
 }
