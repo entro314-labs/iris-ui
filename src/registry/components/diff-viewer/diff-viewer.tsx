@@ -13,8 +13,8 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { StatusPill } from '@/registry/components/status-pill/status-pill'
 
-import { diffPieceClass } from '../code-block/code-block'
-import type { CodePiece } from '../code-block/code-block'
+import { diffPieceClass, renderCodeTokens, sliceCodeTokens } from '../code-block/code-block'
+import type { CodePiece, CodeToken } from '../code-block/code-block'
 
 /**
  * One line of a unified diff: unchanged (`ctx`), added or removed, with its line number on each
@@ -329,6 +329,7 @@ function Row({
   kept,
   toggle,
   pieces,
+  tokens,
   onComment,
   side,
   fade,
@@ -337,6 +338,8 @@ function Row({
   kept: boolean
   toggle: boolean
   pieces?: readonly CodePiece[]
+  /** The line's text as coloured tokens, when a highlighter supplied them. */
+  tokens?: readonly CodeToken[]
   /** Shows a comment button in the gutter, on hover or focus. */
   onComment?: (line: DiffLine) => void
   /** In split view, which column the row sits in, so the number follows that side. */
@@ -347,6 +350,13 @@ function Row({
   const add = line.type === 'add'
   const del = line.type === 'del'
   const tinted = kept && (add || del)
+  // Each word-level piece starts where the one before it ended, so its tokens are a slice of the line's.
+  let offset = 0
+  const pieceText = (piece: CodePiece): ReactNode => {
+    const from = offset
+    offset += piece.text.length
+    return tokens ? renderCodeTokens(sliceCodeTokens(tokens, from, offset)) : piece.text
+  }
   return (
     <span
       className={cn(
@@ -393,13 +403,15 @@ function Row({
           ? pieces.map((piece, at) =>
               piece.change ? (
                 <span key={at} className={diffPieceClass(piece.change)}>
-                  {piece.text}
+                  {pieceText(piece)}
                 </span>
               ) : (
-                piece.text
+                <Fragment key={at}>{pieceText(piece)}</Fragment>
               ),
             )
-          : line.text || ' '}
+          : tokens?.length
+            ? renderCodeTokens(tokens)
+            : line.text || ' '}
       </span>
     </span>
   )
@@ -486,6 +498,13 @@ export interface DiffViewerProps {
   after?: string
   /** A precomputed unified diff, used instead of `before` and `after`. */
   lines?: DiffLine[]
+  /**
+   * The old and the new text as coloured lines from your own highlighter, one array of tokens per
+   * line (see CodeBlock's `tokens`). A row is coloured when its line's tokens spell its text;
+   * otherwise it stays plain, so tokens that lag behind an edit do no harm.
+   */
+  beforeTokens?: CodeToken[][] | null
+  afterTokens?: CodeToken[][] | null
   /** A file name or title shown in the header, before the `+N −M` count. */
   title?: string
   /** Unchanged lines kept around each change; longer unchanged runs fold away. */
@@ -538,6 +557,8 @@ export function DiffViewer({
   before = BEFORE,
   after = AFTER,
   lines: given,
+  beforeTokens,
+  afterTokens,
   title,
   context = 2,
   selectable = false,
@@ -685,6 +706,14 @@ export function DiffViewer({
     const indexOf = (k: number) => at?.[k] ?? offset + k
     // A reviewed change's lines arrive as unchanged ones and drop their word highlights.
     const linePieces = (k: number) => (slice[k]!.type === 'ctx' ? undefined : words.get(indexOf(k)))
+    // A removed line is a line of the old text; every other line is one of the new text.
+    const lineTokens = (line: DiffLine) => {
+      const found =
+        line.type === 'del'
+          ? beforeTokens?.[(line.old ?? 0) - 1]
+          : afterTokens?.[(line.cur ?? 0) - 1]
+      return found && found.map((token) => token.text).join('') === line.text ? found : undefined
+    }
     if (view === 'unified')
       return slice.map((line, k) => (
         <Fragment key={indexOf(k)}>
@@ -693,6 +722,7 @@ export function DiffViewer({
             kept={keptRows}
             toggle={asToggle}
             pieces={linePieces(k)}
+            tokens={lineTokens(line)}
             onComment={commentable}
             fade={reviewing}
           />
@@ -726,6 +756,7 @@ export function DiffViewer({
           kept={keptRows}
           toggle={asToggle && side === 'new'}
           pieces={linePieces(pos)}
+          tokens={lineTokens(slice[pos]!)}
           onComment={commentable}
           side={side}
           fade={reviewing}

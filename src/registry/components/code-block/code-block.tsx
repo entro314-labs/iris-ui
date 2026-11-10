@@ -22,6 +22,14 @@ export interface DiffRow {
   type: 'ctx' | 'add' | 'del'
   pieces: CodePiece[]
 }
+/**
+ * A coloured run of code from your own highlighter (Shiki, Prism, a language server): its text and
+ * the inline style that colours it.
+ */
+export interface CodeToken {
+  text: string
+  style?: CSSProperties
+}
 /** Text on the copy action, before and after copying. */
 export interface CodeBlockLabels {
   copy: string
@@ -51,6 +59,12 @@ export interface CodeBlockProps {
    * or diff bar) on its first row.
    */
   wrap?: boolean
+  /**
+   * The source as coloured lines from your own highlighter, one array of tokens per line of `code`.
+   * They replace the built-in tokenizer's colours; pass `null` while a grammar loads and the block
+   * colours the source itself. Not used for a diff.
+   */
+  tokens?: CodeToken[][] | null
   /** Lines to mark with an accent bar and tint, 1-based; `[from, to]` marks a range. */
   highlightLines?: Array<number | [number, number]>
   /** Text on the copy action. */
@@ -187,8 +201,7 @@ function tokenKind(
   return undefined
 }
 
-interface Token {
-  text: string
+interface Token extends CodeToken {
   kind?: TokenKind
 }
 
@@ -211,9 +224,13 @@ function tokenize(code: string, language: string): Token[] {
   return tokens
 }
 
-function renderTokens(tokens: Token[]): ReactNode[] {
+function renderTokens(tokens: readonly Token[]): ReactNode[] {
   return tokens.map((token, index) =>
-    token.kind ? (
+    token.style ? (
+      <span style={token.style} key={index}>
+        {token.text}
+      </span>
+    ) : token.kind ? (
       <span className={tokenClasses[token.kind]} key={index}>
         {token.text}
       </span>
@@ -221,6 +238,35 @@ function renderTokens(tokens: Token[]): ReactNode[] {
       <Fragment key={index}>{token.text}</Fragment>
     ),
   )
+}
+
+/**
+ * Tokens from your own highlighter as elements. Shared with DiffViewer, which colours its rows with
+ * them.
+ */
+export function renderCodeTokens(tokens: readonly CodeToken[]): ReactNode[] {
+  return renderTokens(tokens)
+}
+
+/**
+ * The part of a line's tokens between two character offsets, splitting the tokens the range cuts
+ * through. DiffViewer uses it to colour the pieces of a word-level change.
+ */
+export function sliceCodeTokens(
+  tokens: readonly CodeToken[],
+  from: number,
+  to: number,
+): CodeToken[] {
+  const out: CodeToken[] = []
+  let at = 0
+  for (const token of tokens) {
+    const end = at + token.text.length
+    if (end > from && at < to)
+      out.push({ ...token, text: token.text.slice(Math.max(0, from - at), to - at) })
+    at = end
+    if (at >= to) break
+  }
+  return out
 }
 
 /** Source as coloured runs for `language`. Shared with QueryConsole, so both colour code alike. */
@@ -263,17 +309,19 @@ function gutterColumns(last: number) {
 function SourceRows({
   source,
   language,
+  tokens,
   numbers,
   marked,
   wrap,
 }: {
   source: string
   language: string
+  tokens: CodeToken[][] | null
   numbers: boolean
   marked: Set<number>
   wrap: boolean
 }) {
-  const lines = tokenLines(source, language)
+  const lines: Token[][] = tokens ?? tokenLines(source, language)
   const columns = gutterColumns(lines.length)
   return (
     <span className={wrap ? 'block' : 'block w-max min-w-full'}>
@@ -495,6 +543,7 @@ export function CodeBlock({
   maxLines,
   lineNumbers = false,
   wrap = false,
+  tokens = null,
   highlightLines,
   labels,
   onCopy,
@@ -648,10 +697,18 @@ export function CodeBlock({
                 <SourceRows
                   source={source}
                   language={displayLanguage}
+                  tokens={tokens}
                   numbers={lineNumbers}
                   marked={marked}
                   wrap={wrap}
                 />
+              ) : tokens ? (
+                tokens.map((line, index) => (
+                  <Fragment key={index}>
+                    {index > 0 ? '\n' : null}
+                    {renderTokens(line)}
+                  </Fragment>
+                ))
               ) : (
                 highlightCode(source, displayLanguage)
               )}

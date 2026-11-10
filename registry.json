@@ -2705,7 +2705,7 @@
         "group": "Data display",
         "export": "DiffViewer",
         "status": "updated",
-        "changes": "A split view with the old text beside the new, and comment anchors: a + in the gutter and notes under their lines."
+        "changes": "Takes beforeTokens and afterTokens to colour its rows with your own highlighter's tokens. A split view with the old text beside the new, and comment anchors: a + in the gutter and notes under their lines."
       },
       "dir": "src/registry/components/diff-viewer"
     },
@@ -3867,7 +3867,7 @@
         "group": "AI interface",
         "export": "CodeBlock",
         "status": "updated",
-        "changes": "Takes lineNumbers and highlightLines to number the source and mark lines with an accent bar, wrap to wrap long lines instead of scrolling, and exports diffPieceClass, the word highlight DiffViewer shares."
+        "changes": "Takes tokens, the source as coloured lines from your own highlighter (Shiki, Prism), in place of the built-in tokenizer; lineNumbers and highlightLines to number the source and mark lines with an accent bar; wrap to wrap long lines instead of scrolling."
       },
       "dir": "src/registry/components/code-block"
     },
