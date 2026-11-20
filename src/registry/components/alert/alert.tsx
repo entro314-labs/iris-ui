@@ -225,9 +225,10 @@ function AlertBox({
         </strong>
         <AnimatePresence mode="popLayout" initial={false}>
           {hasDetails && (
-            <motion.p
+            // A div, so the details can hold lists, buttons and other blocks a paragraph cannot.
+            <motion.div
               key="details"
-              className="relative mx-0 mt-1 mb-0 text-(length:--text-xs) text-ink-2"
+              className="relative mt-1 text-(length:--text-xs) text-ink-2"
               {...swap}
             >
               {text === null ? (
@@ -239,7 +240,7 @@ function AlertBox({
                   </Swap>
                 </AnimatePresence>
               )}
-            </motion.p>
+            </motion.div>
           )}
         </AnimatePresence>
       </HeightFrame>
