@@ -4,6 +4,7 @@
 
 ### Added
 
+- CodeBlock takes `tokens`: the source as coloured lines from your own highlighter (Shiki, Prism, a language server), used in place of the built-in tokenizer; `null` while a grammar loads. DiffViewer takes `beforeTokens` and `afterTokens` and colours its rows, word-level changes included, with them. `CodeToken`, `renderCodeTokens` and `sliceCodeTokens` are exported from the code block.
 - Iris UI site at irisui.dev: a landing page built from the system's own blocks, a component catalogue (`/components`) with a page per item (live preview in both themes, install command, import line, guidelines), the brand book (`/brand`) and standalone previews (`/preview/<Name>`).
 - shadcn registry at `/r/<item>.json` (index at `/r/registry.json`): 195 items that install under `components/iris/`. Use an item's URL, or register `"@iris": "https://irisui.dev/r/{name}.json"` in `components.json`.
 - `foundation` registry item: tokens, fonts, the Tailwind theme, motion variables, focus rules and keyframes in one import. `strict.css` (optional) removes Tailwind's default palette.
