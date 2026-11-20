@@ -228,7 +228,7 @@ function AlertBox({
             // A div, so the details can hold lists, buttons and other blocks a paragraph cannot.
             <motion.div
               key="details"
-              className="relative mt-1 text-(length:--text-xs) text-ink-2"
+              className="relative mt-1 text-(length:--text-xs) text-pretty text-ink-2"
               {...swap}
             >
               {text === null ? (
