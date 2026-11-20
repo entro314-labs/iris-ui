@@ -35,8 +35,11 @@ for (const item of reg.items)
 const byName = new Map(reg.items.map((item) => [item.name, item]))
 
 /**
- * The module specifiers a script really imports (esbuild parses it, so code samples inside strings
- * never count).
+ * The module specifiers a script imports, type-only imports included: an installed file needs the
+ * module its types come from as much as the one its code comes from. esbuild parses the script, so
+ * code samples inside strings never count. It drops type-only imports by default, so each `import
+ * type` and `export type {…} from` loses its `type` keyword before parsing, and
+ * `verbatimModuleSyntax` keeps the imports whose names are used only as types.
  */
 async function importsOf(file) {
   const result = await esbuild.build({
@@ -46,6 +49,7 @@ async function importsOf(file) {
     metafile: true,
     logLevel: 'silent',
     outdir: 'dist/registry-scan',
+    tsconfigRaw: { compilerOptions: { verbatimModuleSyntax: true } },
     plugins: [
       {
         name: 'external',
@@ -53,6 +57,12 @@ async function importsOf(file) {
           b.onResolve({ filter: /.*/ }, (a) =>
             a.kind === 'entry-point' ? undefined : { path: a.path, external: true },
           )
+          b.onLoad({ filter: /\.tsx?$/ }, (a) => ({
+            contents: fs
+              .readFileSync(a.path, 'utf8')
+              .replace(/^(\s*(?:import(?=\s+type\s)|export(?=\s+type\s*[{*])))\s+type\b/gm, '$1'),
+            loader: a.path.endsWith('x') ? 'tsx' : 'ts',
+          }))
         },
       },
     ],
@@ -62,22 +72,21 @@ async function importsOf(file) {
   )
 }
 
+/** The repo file a path without its extension names, if there is one. */
+const localFile = (base) =>
+  [base, `${base}.tsx`, `${base}.ts`, `${base}/index.tsx`, `${base}/index.ts`].find(
+    (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile(),
+  )
+
 /** The repo file an Iris UI specifier points at, or null for an npm package. */
 function resolveLocal(from, specifier) {
   let base
   if (specifier.startsWith('@/')) base = path.posix.join('src', specifier.slice(2))
   else if (specifier.startsWith('.')) base = path.posix.join(path.posix.dirname(from), specifier)
   else return null
-  for (const candidate of [
-    base,
-    `${base}.tsx`,
-    `${base}.ts`,
-    `${base}/index.tsx`,
-    `${base}/index.ts`,
-  ]) {
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate
-  }
-  throw new Error(`${from}: cannot resolve ${specifier}`)
+  const target = localFile(base)
+  if (!target) throw new Error(`${from}: cannot resolve ${specifier}`)
+  return target
 }
 
 const packageName = (specifier) =>
@@ -128,6 +137,10 @@ for (const item of reg.items) {
             `${quote}${relative}${quote}`,
           )
       }
+      // A consumer maps `@/*` their own way, so an alias that still names a repo file would not resolve once installed.
+      for (const [, specifier] of content.matchAll(/["'](@\/[^"']+)["']/g))
+        if (localFile(path.posix.join('src', specifier.slice(2))))
+          problems.push(`${item.name}: ${file.path} still imports ${specifier} after rewriting`)
     } else if (file.path.endsWith('.css')) {
       for (const [, specifier] of content.matchAll(/@import\s+["']([^"']+)["']/g)) {
         if (specifier.startsWith('.')) {

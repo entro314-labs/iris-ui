@@ -216,6 +216,7 @@
 - `AnimatedCounter` with `animateOnView` shows its value at once when the visitor prefers reduced motion; it showed zeros until it scrolled into view.
 - `StreamText` shows its whole text at once when the visitor prefers reduced motion, and still reports progress and done, so `SelectionActions` reaches its Keep and Discard step without the character stream.
 - `LogoMarquee` under reduced motion wraps and centres its names on narrow widths; the row kept its full width and clipped them.
+- Registry: a file that imported another Iris UI file only for its types kept the `@/…` alias and did not pull that item in, so `surface` (and the data files of `hero-section`, `metrics-section`, `project-ledger` and `collection-views`) installed with an import that did not resolve. Type-only imports are now rewritten and counted as dependencies like any other, and the build fails if an alias is left behind.
 
 ### Removed
 
