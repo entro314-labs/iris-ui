@@ -5,6 +5,7 @@ import { memo, useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 export interface LineNavItem {
@@ -29,6 +30,8 @@ export interface LineNavProps {
  * `normal` matches --line-nav-width.
  */
 const WIDTH = { normal: 24, active: 40 } as const
+/** The app's link (see IrisProvider), animated so the tick grows with it. */
+const MotionLink = motion.create(ProvidedLink)
 
 /**
  * A vertical list of links drawn as a ruler: every item is a hairline tick with its title beside
@@ -86,8 +89,8 @@ const LineNavLink = memo(function LineNavLink({
   const reduced = !!useReducedMotion()
   return (
     <>
-      {/* A plain anchor, since the tick animates with it. The anchor is a hairline tall; its ::after pads the hit area. */}
-      <motion.a
+      {/* The link is a hairline tall; its ::after pads the hit area. */}
+      <MotionLink
         ref={ref}
         href={item.href}
         aria-current={current ? 'page' : undefined}
@@ -106,7 +109,7 @@ const LineNavLink = memo(function LineNavLink({
         <span className="text-sm whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard group-hover:text-ink group-aria-[current=page]:text-ink">
           {item.title}
         </span>
-      </motion.a>
+      </MotionLink>
       {!last && (
         <>
           <span aria-hidden="true" className="block h-px w-(--line-nav-width) bg-ink/20" />

@@ -68,6 +68,23 @@ Or register `"registries": { "@iris": "https://irisui.dev/r/{name}.json" }` in `
 @import './components/iris/styles/foundation.css';
 ```
 
+Components render a plain `<a>` for every link you give them. To use your router's link instead (and `next/image` in the components that take an image component), wrap the app once. The provider installs with any component that needs it:
+
+```tsx
+import Image from 'next/image'
+import Link from 'next/link'
+
+import { IrisProvider } from '@/components/iris/lib/provider'
+
+export default function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <IrisProvider link={Link} image={Image}>
+      {children}
+    </IrisProvider>
+  )
+}
+```
+
 ## License
 
 MIT. See `LICENSE`.

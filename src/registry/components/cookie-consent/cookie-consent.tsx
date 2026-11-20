@@ -24,6 +24,7 @@ import {
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { Switch } from '@/registry/components/switch/switch'
@@ -526,13 +527,13 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
 
     const policyLink = policy ? (
       policy.href ? (
-        <a
+        <ProvidedLink
           className="cursor-pointer border-0 bg-none p-0 text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
           href={policy.href}
           onClick={policy.onClick}
         >
           {policy.label}
-        </a>
+        </ProvidedLink>
       ) : (
         <button
           type="button"

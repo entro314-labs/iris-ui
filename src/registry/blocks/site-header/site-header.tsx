@@ -20,6 +20,7 @@ import type { ReactNode, RefObject } from 'react'
 
 import { photo } from '@/lib/media'
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
@@ -322,9 +323,9 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       extra,
     )
     return (
-      <a className={cls} href={action.href} onClick={onClick}>
+      <ProvidedLink className={cls} href={action.href} onClick={onClick}>
         {action.label}
-      </a>
+      </ProvidedLink>
     )
   }
 

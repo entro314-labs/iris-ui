@@ -7,6 +7,7 @@ import { forwardRef, useId, useMemo, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { SearchField } from '@/registry/components/search-field/search-field'
@@ -350,9 +351,9 @@ function Contact({ contact }: { contact: NonNullable<FaqSectionProps['contact']>
     </>
   )
   return contact.href ? (
-    <a className={contactClass} href={contact.href} onClick={contact.onClick}>
+    <ProvidedLink className={contactClass} href={contact.href} onClick={contact.onClick}>
       {inner}
-    </a>
+    </ProvidedLink>
   ) : (
     <button type="button" className={contactClass} onClick={contact.onClick}>
       {inner}

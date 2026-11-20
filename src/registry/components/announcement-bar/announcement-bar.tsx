@@ -15,6 +15,7 @@ import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, use
 import type { CSSProperties, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 export interface AnnouncementAction {
@@ -308,7 +309,7 @@ function Face({
   const { action, countdown } = announcement
   const cta = action ? (
     action.href ? (
-      <a
+      <ProvidedLink
         className="inline-flex cursor-pointer items-center gap-1 border-0 bg-none p-0 font-medium whitespace-nowrap text-inherit no-underline [-webkit-tap-highlight-color:transparent] [&_svg]:transition-transform [&_svg]:duration-fast [&_svg]:ease-standard hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none"
         href={action.href}
         onClick={() => {
@@ -318,7 +319,7 @@ function Face({
       >
         {action.label}
         <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-      </a>
+      </ProvidedLink>
     ) : (
       <button
         type="button"

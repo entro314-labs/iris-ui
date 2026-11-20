@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Switch } from '@/registry/components/switch/switch'
 
@@ -490,7 +491,7 @@ export function ComparisonTable({
                     {column === own &&
                       cta &&
                       (cta.href && !cta.onClick ? (
-                        <a
+                        <ProvidedLink
                           className={cn(
                             ctaClass,
                             '[transition:transform_var(--duration-instant)_var(--ease-standard)] active:transform-[scale(.97)]',
@@ -498,7 +499,7 @@ export function ComparisonTable({
                           href={cta.href}
                         >
                           {cta.label}
-                        </a>
+                        </ProvidedLink>
                       ) : (
                         <motion.button
                           type="button"

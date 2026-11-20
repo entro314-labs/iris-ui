@@ -35,6 +35,6 @@ h(LineNav, {
 
 ## Notes
 
-- Each item is a plain anchor (it animates with its tick); for client-side routing, handle `onItemClick` or wrap the list in your router's link behaviour.
+- Each item renders through the `IrisProvider` link component (a plain `<a>` by default, `next/link` if you pass it), which animates with its tick. The link component must forward its ref to the anchor.
 - The anchors are a hairline tall with a padded hit area, so the whole row is easy to point at; keyboard focus shows a ring around the title.
 - Ticks spring between 24 and 40px; with reduced motion they change at once.

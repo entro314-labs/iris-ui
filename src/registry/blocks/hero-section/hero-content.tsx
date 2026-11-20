@@ -5,6 +5,7 @@ import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { CopyButton } from '@/registry/components/copy-button/copy-button'
@@ -96,7 +97,7 @@ export function ActionLink({
   ) : null
   if (action.href) {
     return (
-      <a
+      <ProvidedLink
         className={cn(
           'group/action inline-flex h-control-md cursor-pointer items-center justify-center gap-2 rounded-button border border-transparent px-5 text-(length:--text-sm) font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent]',
           'transition-[scale,background-color,opacity] duration-fast ease-standard active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100 @max-[560px]/hero:flex-auto',
@@ -109,7 +110,7 @@ export function ActionLink({
       >
         {action.label}
         {icon}
-      </a>
+      </ProvidedLink>
     )
   }
   return (
@@ -186,7 +187,7 @@ export function HeroContent({
             {announcement && (
               <motion.div variants={item}>
                 {announcement.href ? (
-                  <a
+                  <ProvidedLink
                     className={announcementClass}
                     href={announcement.href}
                     onClick={announcement.onClick}
@@ -198,7 +199,7 @@ export function HeroContent({
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                  </a>
+                  </ProvidedLink>
                 ) : (
                   <button
                     type="button"
