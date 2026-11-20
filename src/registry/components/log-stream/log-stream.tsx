@@ -306,7 +306,7 @@ export function LogStream({
             variant="secondary"
             size="sm"
             onClick={resume}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs shadow-floating enabled:hover:shadow-floating"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs shadow-floating not-disabled:hover:shadow-floating"
           >
             <ArrowDown size={14} strokeWidth={2} aria-hidden="true" />
             {fresh} new {fresh === 1 ? 'line' : 'lines'}

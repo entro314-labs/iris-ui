@@ -198,6 +198,7 @@
 - `PromptBar` attaches real files (picker, drop or paste), turns Send into Stop while a reply runs (`busy`, `onStop`, or a promise from `onSend`), restores a failed message and recalls the last one with Arrow Up. `GhostSuggestion` takes `suggest` to fetch completions as typing pauses, and Arrow Right takes one word.
 - `DiffViewer` and `ChangeApproval` take `review` to accept or reject each change from the keyboard, with Accept all, Reject all and an Apply or Discard button that follows the verdicts; `ChangeApproval` takes `writing` while the agent is still editing.
 - `LineChart` takes `forecast` (a widening range after the data) and `baseline` (every later point measured from a chosen day). `ActivityHeatmap` takes `view="terrain"`. `FileDropzone` takes `illustration="folder"` and `dropLabel`. `UserMenu` switches accounts and can hold to sign out; `ModelPicker` has effort levels; `TokenMeter` has a compact `ring` variant and Compact now; `SourceCitations` highlights the claims a source backs and can fold its list; `SlideToConfirm` takes `pendingLabel` and `resetAfter`.
+- `Button` hover and press styles are written with `not-disabled:` instead of `enabled:`, which never matches a link. A `className` that overrides them should use the same prefix (`not-disabled:hover:…`), or both rules apply and the stylesheet order decides.
 
 ### Fixed
 

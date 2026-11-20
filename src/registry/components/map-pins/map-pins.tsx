@@ -191,7 +191,7 @@ export function MapPins({
           variant="secondary"
           size="sm"
           onClick={onSearchArea}
-          className="absolute top-3 left-1/2 z-3 -translate-x-1/2 px-3.5 text-xs shadow-floating enabled:hover:shadow-floating"
+          className="absolute top-3 left-1/2 z-3 -translate-x-1/2 px-3.5 text-xs shadow-floating not-disabled:hover:shadow-floating"
         >
           <Search size={14} strokeWidth={1.8} aria-hidden="true" />
           Search this area
