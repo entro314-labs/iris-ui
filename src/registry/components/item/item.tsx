@@ -62,7 +62,6 @@ export function Item({
         { ...props, className: classes },
         <>
           {/* The keyboard focus outline is the link's own, drawn around the whole row. */}
-          {/* oxlint-disable-next-line jsx-a11y/anchor-has-content -- named by the row's ItemTitle through aria-labelledby */}
           <ProvidedLink
             href={href}
             target={target}
