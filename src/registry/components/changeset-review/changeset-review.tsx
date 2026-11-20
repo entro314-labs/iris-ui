@@ -355,7 +355,7 @@ export function ChangesetReview({
                             size="xs"
                             variant="ghost"
                             aria-label={t.reject(file.path)}
-                            className="enabled:hover:text-red"
+                            className="not-disabled:hover:text-red"
                             onClick={() => decideFrom(file.path, 'rejected')}
                           >
                             <X size={14} strokeWidth={2} aria-hidden="true" />
@@ -365,7 +365,7 @@ export function ChangesetReview({
                             size="xs"
                             variant="ghost"
                             aria-label={t.accept(file.path)}
-                            className="enabled:hover:text-green"
+                            className="not-disabled:hover:text-green"
                             onClick={() => decideFrom(file.path, 'accepted')}
                           >
                             <Check size={14} strokeWidth={2} aria-hidden="true" />

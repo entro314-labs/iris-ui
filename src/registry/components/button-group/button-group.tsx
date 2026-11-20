@@ -15,6 +15,7 @@ import type {
 } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 
@@ -554,10 +555,10 @@ export function ButtonGroup({
     )
     if (item.href && !off && !disabled)
       return (
-        <a key={item.id} {...common} href={item.href} onClick={() => select(item)}>
+        <ProvidedLink key={item.id} {...common} href={item.href} onClick={() => select(item)}>
           {body}
           {named ? null : <span className={srOnlyClass}>{item.label}</span>}
-        </a>
+        </ProvidedLink>
       )
     return (
       <button
@@ -668,7 +669,7 @@ export function ButtonGroup({
               return action.href ? (
                 <MenuPrimitive.Item
                   key={action.id}
-                  render={<a href={action.href} aria-label={action.label} />}
+                  render={<ProvidedLink href={action.href} aria-label={action.label} />}
                   className={classes}
                   style={{ '--i': index } as CSSProperties}
                   disabled={action.disabled}

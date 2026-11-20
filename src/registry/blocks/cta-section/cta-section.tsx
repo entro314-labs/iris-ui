@@ -21,6 +21,7 @@ import {
 import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
@@ -92,7 +93,7 @@ function Action({
   const [confirmed, setConfirmed] = useState(false)
   if (action.href) {
     return (
-      <a
+      <ProvidedLink
         className={cn(
           'group/action inline-flex h-control-lg items-center justify-center gap-2 rounded-button border border-transparent px-5 text-sm/[inherit] font-medium no-underline',
           '[transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] active:transform-[scale(.97)]',
@@ -107,7 +108,7 @@ function Action({
         {arrow && (
           <ArrowRight className={arrowClass} size={16} strokeWidth={2} aria-hidden="true" />
         )}
-      </a>
+      </ProvidedLink>
     )
   }
   const simulated = !action.onClick

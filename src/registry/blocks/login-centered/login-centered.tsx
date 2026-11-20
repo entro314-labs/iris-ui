@@ -15,6 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties, FormEvent, PointerEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { Input } from '@/registry/components/input/input'
@@ -1001,12 +1002,12 @@ export function LoginCentered({
           className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-button [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none"
           aria-label="Legal"
         >
-          <a href={termsHref} onClick={openLegal(termsHref, 'Terms')}>
+          <ProvidedLink href={termsHref} onClick={openLegal(termsHref, 'Terms')}>
             Terms
-          </a>
-          <a href={privacyHref} onClick={openLegal(privacyHref, 'Privacy policy')}>
+          </ProvidedLink>
+          <ProvidedLink href={privacyHref} onClick={openLegal(privacyHref, 'Privacy policy')}>
             Privacy
-          </a>
+          </ProvidedLink>
         </nav>
       </footer>
     </section>

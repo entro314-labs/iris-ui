@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useId, useState } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
@@ -103,7 +104,7 @@ export function CaseStudyGrid({
               </span>
               <h3 className="m-0 text-base leading-snug font-medium">
                 {story.href ? (
-                  <a
+                  <ProvidedLink
                     href={story.href}
                     className="text-ink no-underline group-hover/story:underline after:absolute after:inset-0 after:content-['']"
                   >
@@ -114,7 +115,7 @@ export function CaseStudyGrid({
                       className="ml-1 inline align-[-2px] text-ink-2"
                       aria-hidden="true"
                     />
-                  </a>
+                  </ProvidedLink>
                 ) : (
                   story.title
                 )}

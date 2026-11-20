@@ -14,6 +14,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 import { blogCategories, blogPosts } from './blog-grid-data'
@@ -46,6 +47,11 @@ export interface BlogGridProps {
   className?: string
 }
 
+/**
+ * The app's link (see IrisProvider), so a post card can animate and still route like any other
+ * link.
+ */
+const MotionLink = motion.create(ProvidedLink)
 const smooth = motionTokens.spring.smooth
 const morph = motionTokens.spring.morph
 const standard = [...motionTokens.ease.standard] as [number, number, number, number]
@@ -331,7 +337,7 @@ export function BlogGrid({
     )
     const fades = returning !== null && (reduced || post.id !== returning)
     return (
-      <motion.a
+      <MotionLink
         key={post.id}
         className={cardClass}
         href={href ?? `#${post.id}`}
@@ -340,7 +346,7 @@ export function BlogGrid({
         {...enterFade(fades)}
       >
         {inner}
-      </motion.a>
+      </MotionLink>
     )
   }
 

@@ -8,6 +8,7 @@ import { forwardRef, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { AnimatedCounter } from '@/registry/components/animated-counter/animated-counter'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
@@ -532,9 +533,9 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(
         {privacyLink && (
           <>
             {' '}
-            <a className={textLink} href={privacyLink.href}>
+            <ProvidedLink className={textLink} href={privacyLink.href}>
               {privacyLink.label}
-            </a>
+            </ProvidedLink>
           </>
         )}
       </>

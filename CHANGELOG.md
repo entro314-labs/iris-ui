@@ -159,6 +159,7 @@
 - `SentenceBuilder`, `NotchDial`, `LiquidSlider`, `SlotPicker`, `TimezonePlanner`, `AvatarPicker` and `PullCord` inputs: a sentence whose words and numbers are fields, a knob that clicks into notches, a glass you pour to set an amount (with capacity, thresholds and a read-only mode), meeting booking on a day rail, a 24-hour dial for times across zones, an avatar coin to drag or shuffle, and a lamp cord that toggles a setting.
 - `BreakdownCard`, `MetricExplainer`, `GoalTracker`, `SharedChecklist`, `WidgetGrid`, `PageFlip` and `StatusIsland`: a total as a list, share bars or change; a metric with why it moved; goals read on any day with a scrubber; a grouped checklist several people share; a dashboard people rearrange; a book whose pages turn; and a pill reporting background work.
 - `TearButton`, `BellButton` and `RainGlass`: a ticket stub torn off to confirm, a subscribe toggle whose bell rings, and a background of rain on fogged glass you can wipe.
+- `Button` has a link form: with `href` it renders a link in the same variants and sizes, through the link component set on `IrisProvider` (a plain `<a>` without one), with the press scale and label morph of the button.
 
 ### Changed
 
@@ -197,6 +198,7 @@
 - `PromptBar` attaches real files (picker, drop or paste), turns Send into Stop while a reply runs (`busy`, `onStop`, or a promise from `onSend`), restores a failed message and recalls the last one with Arrow Up. `GhostSuggestion` takes `suggest` to fetch completions as typing pauses, and Arrow Right takes one word.
 - `DiffViewer` and `ChangeApproval` take `review` to accept or reject each change from the keyboard, with Accept all, Reject all and an Apply or Discard button that follows the verdicts; `ChangeApproval` takes `writing` while the agent is still editing.
 - `LineChart` takes `forecast` (a widening range after the data) and `baseline` (every later point measured from a chosen day). `ActivityHeatmap` takes `view="terrain"`. `FileDropzone` takes `illustration="folder"` and `dropLabel`. `UserMenu` switches accounts and can hold to sign out; `ModelPicker` has effort levels; `TokenMeter` has a compact `ring` variant and Compact now; `SourceCitations` highlights the claims a source backs and can fold its list; `SlideToConfirm` takes `pendingLabel` and `resetAfter`.
+- `Button` hover and press styles are written with `not-disabled:` instead of `enabled:`, which never matches a link. A `className` that overrides them should use the same prefix (`not-disabled:hover:…`), or both rules apply and the stylesheet order decides.
 
 ### Fixed
 
@@ -216,6 +218,9 @@
 - `AnimatedCounter` with `animateOnView` shows its value at once when the visitor prefers reduced motion; it showed zeros until it scrolled into view.
 - `StreamText` shows its whole text at once when the visitor prefers reduced motion, and still reports progress and done, so `SelectionActions` reaches its Keep and Discard step without the character stream.
 - `LogoMarquee` under reduced motion wraps and centres its names on narrow widths; the row kept its full width and clipped them.
+- Registry: a file that imported another Iris UI file only for its types kept the `@/…` alias and did not pull that item in, so `surface` (and the data files of `hero-section`, `metrics-section`, `project-ledger` and `collection-views`) installed with an import that did not resolve. Type-only imports are now rewritten and counted as dependencies like any other, and the build fails if an alias is left behind.
+- `Alert`: the details render in a `div`, not a paragraph, so children can be a list, a row of buttons or any other block without invalid markup and a hydration error.
+- Links go through `IrisProvider`: components and blocks that rendered a plain `<a>` for a link you pass in now render the provider's link component, so one `IrisProvider link={Link}` gives them client-side navigation. Covers `ButtonGroup`, `Item`, `LineNav`, `ListingCard`, `NavigationMenu` (and `PillNav` through it), `AnnouncementBar`, `CookieConsent`, `SourceCitations`, `StreamingText`, `ThinkingState` and the `BlogGrid`, `CaseStudyGrid`, `ComparisonTable`, `CtaSection`, `FaqSection`, `HeroSection`, `LoginCentered`, `NewsletterSignup`, `SiteFooter` and `SiteHeader` blocks. Still plain anchors: the `mailto:` link in `ContactSection`, a record's website in `RecordsTable`, the headings in `TableOfContents` and the attachments in `ChatThread`.
 
 ### Removed
 

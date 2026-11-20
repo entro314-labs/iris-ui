@@ -6,6 +6,7 @@ import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
@@ -140,14 +141,14 @@ function FooterLink({
   const onClick = () => onNavigate?.(link)
   if (link.href)
     return (
-      <a
+      <ProvidedLink
         className={className ?? linkClass}
         href={link.href}
         onClick={onClick}
         {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         {content}
-      </a>
+      </ProvidedLink>
     )
   return (
     <button type="button" className={className ?? linkClass} onClick={onClick}>
@@ -370,7 +371,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   const statusNode =
     status &&
     (status.href ? (
-      <a
+      <ProvidedLink
         className={statusClass}
         href={status.href}
         data-tone={status.tone ?? 'success'}
@@ -378,7 +379,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       >
         {statusDot}
         {status.label}
-      </a>
+      </ProvidedLink>
     ) : (
       <button
         type="button"

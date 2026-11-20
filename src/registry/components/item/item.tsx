@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useId } from 'react'
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
 
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 export type ItemVariant = 'plain' | 'outline' | 'muted'
@@ -61,8 +62,7 @@ export function Item({
         { ...props, className: classes },
         <>
           {/* The keyboard focus outline is the link's own, drawn around the whole row. */}
-          {/* oxlint-disable-next-line jsx-a11y/anchor-has-content -- named by the row's ItemTitle through aria-labelledby */}
-          <a
+          <ProvidedLink
             href={href}
             target={target}
             rel={rel ?? (target === '_blank' ? 'noreferrer' : undefined)}

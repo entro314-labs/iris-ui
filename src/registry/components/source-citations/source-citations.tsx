@@ -6,6 +6,7 @@ import { Fragment, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { HoverCard } from '@/registry/components/hover-card/hover-card'
 
@@ -236,12 +237,12 @@ export function SourceCitations({
             <CitationNumber value={number} />
             <span className="grid min-w-0 gap-0.5">
               {source.url ? (
-                <a
+                <ProvidedLink
                   href={source.url}
                   className="truncate text-sm font-medium text-ink no-underline hover:underline"
                 >
                   {source.title}
-                </a>
+                </ProvidedLink>
               ) : (
                 <span className="truncate text-sm font-medium">{source.title}</span>
               )}

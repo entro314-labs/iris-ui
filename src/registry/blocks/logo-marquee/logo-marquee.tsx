@@ -186,7 +186,7 @@ export function LogoMarquee({
         <Button
           variant="ghost"
           size="sm"
-          className="text-ink-2 enabled:hover:text-ink-2"
+          className="text-ink-2 not-disabled:hover:text-ink-2"
           aria-label={paused ? 'Play logo motion' : 'Pause logo motion'}
           onClick={() => setPaused((value) => !value)}
         >

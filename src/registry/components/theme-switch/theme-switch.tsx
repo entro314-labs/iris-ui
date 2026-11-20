@@ -121,9 +121,9 @@ export function ThemeSwitch({
   const next = theme === 'light' ? 'dark' : 'light'
   // The library Button owns the press scale; these classes only reshape it and add the hover edge.
   const classes = cn(
-    'relative w-auto px-3 enabled:hover:border-line-strong',
+    'relative w-auto px-3 not-disabled:hover:border-line-strong',
     iconOnly &&
-      'size-[38px] min-h-[38px] min-w-[38px] p-0 enabled:hover:bg-hover enabled:hover:shadow-none',
+      'size-[38px] min-h-[38px] min-w-[38px] p-0 not-disabled:hover:bg-hover not-disabled:hover:shadow-none',
   )
 
   return (

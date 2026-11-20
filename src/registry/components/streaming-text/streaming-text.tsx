@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { ProvidedImage } from '@/lib/provider'
+import { ProvidedImage, ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 /* a 1px ring that keeps a favicon's edge visible on either theme */
@@ -65,7 +65,7 @@ function sourceImage(source: StreamingSource) {
 function SourceChip({ source }: { source?: StreamingSource }) {
   if (!source) return null
   return (
-    <a
+    <ProvidedLink
       href={source.href}
       target="_blank"
       rel="noreferrer"
@@ -79,7 +79,7 @@ function SourceChip({ source }: { source?: StreamingSource }) {
         className={cn('size-3 rounded-mark', avatarRing)}
       />
       <span>{source.domain}</span>
-    </a>
+    </ProvidedLink>
   )
 }
 
@@ -231,7 +231,7 @@ export default function StreamingText({
         <div className="overflow-hidden">
           <div className="mt-1.5 flex flex-col rounded-control bg-inset p-1 shadow-hairline">
             {sources.map((source) => (
-              <a
+              <ProvidedLink
                 key={`${source.domain}/${source.name}`}
                 href={source.href}
                 target="_blank"
@@ -249,7 +249,7 @@ export default function StreamingText({
                   {source.name}
                 </span>
                 <span className="ml-auto font-code text-micro text-ink-3">{source.domain}</span>
-              </a>
+              </ProvidedLink>
             ))}
           </div>
         </div>

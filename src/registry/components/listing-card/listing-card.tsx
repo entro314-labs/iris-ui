@@ -5,6 +5,7 @@ import { useReducedMotion } from 'motion/react'
 import { useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/registry/components/badge/badge'
 import type { BadgeTone } from '@/registry/components/badge/badge'
@@ -46,6 +47,9 @@ export interface ListingCardProps {
 }
 
 const periods = { month: 'month', week: 'week', night: 'night' } as const
+
+const titleLinkClass =
+  "text-ink no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:[--focus-outline-offset:-2px]"
 
 /**
  * A rental listing: a photo strip you can swipe or step through, the rent per month, area, rooms
@@ -211,12 +215,12 @@ export function ListingCard({
       <div className="grid gap-1 p-3.5">
         <div className="flex items-start justify-between gap-2">
           <h3 id={titleId} className="m-0 min-w-0 text-sm leading-snug font-medium">
-            {href || onOpen ? (
-              <a
-                href={href}
-                onClick={onOpen}
-                className="text-ink no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:[--focus-outline-offset:-2px]"
-              >
+            {href ? (
+              <ProvidedLink href={href} onClick={onOpen} className={titleLinkClass}>
+                {title}
+              </ProvidedLink>
+            ) : onOpen ? (
+              <a href={href} onClick={onOpen} className={titleLinkClass}>
                 {title}
               </a>
             ) : (

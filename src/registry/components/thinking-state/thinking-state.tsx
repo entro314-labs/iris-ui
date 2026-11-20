@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 /* ─────────────────────────────────────────────────────────
@@ -300,15 +301,18 @@ export default function ThinkingState({
                 const animation = { animationDelay: `${i * 120}ms` }
 
                 if (variant === 'Search') {
-                  return (
-                    <a
-                      key={row.primary}
-                      href={row.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`group/source ${rowClass} transition-colors duration-fast hover:bg-hover`}
-                      style={animation}
-                    >
+                  const source = {
+                    target: '_blank',
+                    rel: 'noreferrer',
+                    className: `group/source ${rowClass} transition-colors duration-fast hover:bg-hover`,
+                    style: animation,
+                  }
+                  return row.href ? (
+                    <ProvidedLink key={row.primary} {...source} href={row.href}>
+                      {content}
+                    </ProvidedLink>
+                  ) : (
+                    <a key={row.primary} {...source}>
                       {content}
                     </a>
                   )

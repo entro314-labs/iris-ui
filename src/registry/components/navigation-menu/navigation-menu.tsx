@@ -14,6 +14,7 @@ import type {
 } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 
@@ -199,9 +200,9 @@ type NavigationLinkProps = Omit<HTMLAttributes<HTMLElement>, 'onClick' | 'childr
  */
 export function NavigationLink({ link, onChoose, children, ...rest }: NavigationLinkProps) {
   return link.href ? (
-    <a {...rest} href={link.href} onClick={onChoose}>
+    <ProvidedLink {...rest} href={link.href} onClick={onChoose}>
       {children}
-    </a>
+    </ProvidedLink>
   ) : (
     <button {...rest} type="button" onClick={onChoose}>
       {children}

@@ -25,7 +25,7 @@ h(
 | Prop         | Type                                           | Default  | Description                                                                                                           |
 | ------------ | ---------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | `title`      | `string`                                       | —        | Required. The headline; a changed title cross-fades in place.                                                         |
-| `children`   | `ReactNode`                                    | —        | Supporting text or links.                                                                                             |
+| `children`   | `ReactNode`                                    | —        | Supporting text, links, or blocks such as a list or a row of buttons.                                                 |
 | `tone`       | `"info" \| "success" \| "warning" \| "danger"` | `"info"` | Sets the icon and colour.                                                                                             |
 | `open`       | `boolean`                                      | —        | Controls presence; hiding collapses the height and fades it out.                                                      |
 | `onDismiss`  | `() => void`                                   | —        | Shows a dismiss button. Uncontrolled alerts collapse first, then call it; controlled ones should set `open` to false. |
