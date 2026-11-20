@@ -159,6 +159,7 @@
 - `SentenceBuilder`, `NotchDial`, `LiquidSlider`, `SlotPicker`, `TimezonePlanner`, `AvatarPicker` and `PullCord` inputs: a sentence whose words and numbers are fields, a knob that clicks into notches, a glass you pour to set an amount (with capacity, thresholds and a read-only mode), meeting booking on a day rail, a 24-hour dial for times across zones, an avatar coin to drag or shuffle, and a lamp cord that toggles a setting.
 - `BreakdownCard`, `MetricExplainer`, `GoalTracker`, `SharedChecklist`, `WidgetGrid`, `PageFlip` and `StatusIsland`: a total as a list, share bars or change; a metric with why it moved; goals read on any day with a scrubber; a grouped checklist several people share; a dashboard people rearrange; a book whose pages turn; and a pill reporting background work.
 - `TearButton`, `BellButton` and `RainGlass`: a ticket stub torn off to confirm, a subscribe toggle whose bell rings, and a background of rain on fogged glass you can wipe.
+- `Button` has a link form: with `href` it renders a link in the same variants and sizes, through the link component set on `IrisProvider` (a plain `<a>` without one), with the press scale and label morph of the button.
 
 ### Changed
 

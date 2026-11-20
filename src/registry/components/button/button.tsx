@@ -13,27 +13,29 @@ import { forwardRef, isValidElement, useCallback, useEffect, useLayoutEffect, us
 import type { ButtonHTMLAttributes, ReactNode, Ref, RefObject } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
+import type { LinkProps } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet' | 'success' | 'danger'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
-/* Hover answers only where it means something (`enabled:`); a disabled outlined button keeps its shape and fades its
-   label, so it still reads as a button that is off. Press feedback is colour as well as scale, so menu triggers (which
-   never scale) still answer the finger. */
+/* Hover answers only where it means something (`not-disabled:`, which also matches the link form; `enabled:` never
+   matches an anchor); a disabled outlined button keeps its shape and fades its label, so it still reads as a button that
+   is off. Press feedback is colour as well as scale, so menu triggers (which never scale) still answer the finger. */
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'border-accent bg-accent text-on-accent enabled:hover:border-accent-ink enabled:hover:bg-accent-ink enabled:active:opacity-90',
+    'border-accent bg-accent text-on-accent not-disabled:hover:border-accent-ink not-disabled:hover:bg-accent-ink not-disabled:active:opacity-90',
   secondary:
-    'border-line bg-surface text-ink enabled:hover:bg-hover enabled:hover:shadow-resting enabled:active:bg-hover disabled:bg-hover disabled:text-ink-3 disabled:opacity-100',
+    'border-line bg-surface text-ink not-disabled:hover:bg-hover not-disabled:hover:shadow-resting not-disabled:active:bg-hover disabled:bg-hover disabled:text-ink-3 disabled:opacity-100',
   ghost:
-    'bg-transparent text-ink-2 enabled:hover:bg-hover enabled:hover:text-ink enabled:active:bg-hover enabled:active:text-ink disabled:text-ink-3 disabled:opacity-100',
+    'bg-transparent text-ink-2 not-disabled:hover:bg-hover not-disabled:hover:text-ink not-disabled:active:bg-hover not-disabled:active:text-ink disabled:text-ink-3 disabled:opacity-100',
   quiet:
-    'bg-transparent text-ink enabled:hover:bg-hover enabled:active:bg-hover-2 disabled:text-ink-3 disabled:opacity-100',
+    'bg-transparent text-ink not-disabled:hover:bg-hover not-disabled:active:bg-hover-2 disabled:text-ink-3 disabled:opacity-100',
   success:
-    'border-green bg-green text-on-status enabled:hover:brightness-95 enabled:active:brightness-90',
+    'border-green bg-green text-on-status not-disabled:hover:brightness-95 not-disabled:active:brightness-90',
   danger:
-    'border-line bg-surface text-red enabled:hover:border-red enabled:hover:bg-hover enabled:active:border-red enabled:active:bg-hover disabled:bg-hover disabled:text-[color-mix(in_oklab,var(--red)_55%,var(--hover))] disabled:opacity-100',
+    'border-line bg-surface text-red not-disabled:hover:border-red not-disabled:hover:bg-hover not-disabled:active:border-red not-disabled:active:bg-hover disabled:bg-hover disabled:text-[color-mix(in_oklab,var(--red)_55%,var(--hover))] disabled:opacity-100',
 }
 const sizes: Record<ButtonSize, string> = {
   xs: 'min-h-7 gap-1 px-2.5 text-xs',
@@ -49,21 +51,34 @@ const circles: Record<ButtonSize, string> = {
   lg: 'w-control-lg px-0',
 }
 
-export interface ButtonProps extends Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'onDrag' | 'onDragEnd' | 'onDragStart' | 'onAnimationStart'
-> {
+/** Handlers Motion defines with its own signatures. */
+type MotionHandlers = 'onDrag' | 'onDragEnd' | 'onDragStart' | 'onAnimationStart'
+
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, MotionHandlers> {
   variant?: ButtonVariant
   size?: ButtonSize
   loading?: boolean
+  href?: undefined
 }
+
+/**
+ * The link form. With an `href`, Button renders the app's link component (next/link or any other
+ * set on IrisProvider, a plain anchor without one) and takes anchor attributes. A link cannot be
+ * disabled or loading: render a button for an action that can.
+ */
+export interface ButtonLinkProps extends Omit<LinkProps, MotionHandlers | 'ref'> {
+  variant?: ButtonVariant
+  size?: ButtonSize
+}
+
+const MotionLink = motion.create(ProvidedLink)
 
 /**
  * Icon buttons press a little deeper, wide buttons a little less, so every size reads as the same
  * push.
  */
 const pressVariants: Variants = {
-  pressed: (button: RefObject<HTMLButtonElement | null>) => {
+  pressed: (button: RefObject<HTMLElement | null>) => {
     const width = button.current?.offsetWidth ?? 0
     return {
       scale: width > 220 ? 0.985 : width && width <= 48 ? 0.96 : 0.97,
@@ -201,27 +216,18 @@ function LabelPhase({
   )
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  {
-    className,
-    variant = 'primary',
-    size = 'md',
-    loading = false,
-    disabled,
-    children,
-    onClick,
-    ...props
-  },
-  ref,
-) {
+export const Button = forwardRef<
+  HTMLButtonElement | HTMLAnchorElement,
+  ButtonProps | ButtonLinkProps
+>(function Button({ className, variant = 'primary', size = 'md', children, ...props }, ref) {
   const reduceMotion = useReducedMotion() ?? false
-  const buttonRef = useRef<HTMLButtonElement | null>(null)
+  const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null)
   const contentRef = useRef<HTMLSpanElement>(null)
   const key = labelKey(children)
   const iconOnly = key !== '' && !/\S/.test(key.replace(/<[^>]*>/g, ''))
   const width = useMorphWidth(contentRef, key, reduceMotion)
   const setRefs = useCallback(
-    (node: HTMLButtonElement | null) => {
+    (node: HTMLButtonElement | HTMLAnchorElement | null) => {
       buttonRef.current = node
       if (typeof ref === 'function') ref(node)
       else if (ref) ref.current = node
@@ -235,12 +241,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     (popup !== undefined && popup !== false && popup !== 'false') ||
     props.role === 'combobox' ||
     (props as Record<string, unknown>)['data-popup-open'] !== undefined
-  const inert =
-    disabled || loading || props['aria-disabled'] === true || props['aria-disabled'] === 'true'
+  const loading = props.href === undefined && props.loading === true
+  const still =
+    reduceMotion ||
+    anchorsLayer ||
+    loading ||
+    props['aria-disabled'] === true ||
+    props['aria-disabled'] === 'true'
   // Press scale is driven by Motion (whileTap) alone, so transform never gets a CSS transition. Anchors of floating layers
   // never scale: Base UI opens on mousedown and would measure a shrunken trigger.
   const classes = cn(
-    'relative inline-flex items-center justify-center gap-2 rounded-button border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap [-webkit-tap-highlight-color:transparent]',
+    'relative inline-flex items-center justify-center gap-2 rounded-button border border-transparent px-4 text-sm leading-body font-medium whitespace-nowrap no-underline [-webkit-tap-highlight-color:transparent]',
     'transition-[color,background-color,border-color,opacity,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
     'disabled:cursor-not-allowed disabled:opacity-52 aria-busy:cursor-progress [[aria-haspopup]:not([aria-haspopup=false]),[data-popup-open],[role=combobox]]:transform-none!',
     variants[variant],
@@ -248,23 +259,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     iconOnly && circles[size],
     className,
   )
-
-  return (
-    <motion.button
-      ref={setRefs}
-      tabIndex={props.tabIndex ?? 0}
-      className={classes}
-      disabled={disabled}
-      aria-busy={loading || undefined}
-      custom={buttonRef}
-      variants={pressVariants}
-      whileTap={reduceMotion || anchorsLayer || inert ? undefined : 'pressed'}
-      transition={motionTokens.spring.snappy}
-      {...props}
-      // Loading keeps the button focusable (a disabled button would drop keyboard focus mid-action) and swallows presses instead.
-      aria-disabled={loading || props['aria-disabled'] || undefined}
-      onClick={loading ? (event) => event.preventDefault() : onClick}
-    >
+  const label = (
+    <>
       <AnimatePresence initial={false}>
         {loading ? (
           <motion.span
@@ -296,6 +292,42 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           </AnimatePresence>
         </span>
       </motion.span>
+    </>
+  )
+
+  if (props.href !== undefined)
+    return (
+      <MotionLink
+        ref={setRefs}
+        className={classes}
+        custom={buttonRef}
+        variants={pressVariants}
+        whileTap={still ? undefined : 'pressed'}
+        transition={motionTokens.spring.snappy}
+        {...props}
+      >
+        {label}
+      </MotionLink>
+    )
+
+  const { loading: _, href, disabled, onClick, ...buttonProps } = props
+  return (
+    <motion.button
+      ref={setRefs}
+      tabIndex={buttonProps.tabIndex ?? 0}
+      className={classes}
+      disabled={disabled}
+      aria-busy={loading || undefined}
+      custom={buttonRef}
+      variants={pressVariants}
+      whileTap={still || disabled ? undefined : 'pressed'}
+      transition={motionTokens.spring.snappy}
+      {...buttonProps}
+      // Loading keeps the button focusable (a disabled button would drop keyboard focus mid-action) and swallows presses instead.
+      aria-disabled={loading || buttonProps['aria-disabled'] || undefined}
+      onClick={loading ? (event) => event.preventDefault() : onClick}
+    >
+      {label}
     </motion.button>
   )
 })

@@ -143,7 +143,7 @@
         "export": "Button",
         "tags": ["action", "control"],
         "status": "updated",
-        "changes": "Primary is accent-filled; the accent variant is gone."
+        "changes": "Primary is accent-filled; the accent variant is gone. With an href it renders a link."
       },
       "dir": "src/registry/components/button"
     },
