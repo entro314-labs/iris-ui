@@ -31,14 +31,14 @@ h(
 
 **Tabs** (Base UI Tabs Root)
 
-| Prop                    | Type                         | Default        | Description                                                                                                                                    |
-| ----------------------- | ---------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`                 | `string`                     | —              | Controlled active tab.                                                                                                                         |
-| `defaultValue`          | `string`                     | —              | Initial tab when uncontrolled.                                                                                                                 |
-| `onValueChange`         | `(value: string) => void`    | —              | Called when a tab is chosen.                                                                                                                   |
-| `variant`               | `"pill" \| "underline"`      | `"pill"`       | `pill`: a tray with the selection lifted onto the surface. `underline`: tabs on a hairline with an accent rule gliding under the selected one. |
-| `orientation`           | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical sets a 192px column of tabs beside the panel (pill tabs in a rounded tray, or underline tabs on a rule); arrow keys move up and down. |
-| `orientation`           | Base UI                      |                | Passed through. Arrow keys select as they move (`activateOnFocus` is set on the list).                                                        |
+| Prop            | Type                         | Default        | Description                                                                                                                                    |
+| --------------- | ---------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`         | `string`                     | —              | Controlled active tab.                                                                                                                         |
+| `defaultValue`  | `string`                     | —              | Initial tab when uncontrolled.                                                                                                                 |
+| `onValueChange` | `(value: string) => void`    | —              | Called when a tab is chosen.                                                                                                                   |
+| `variant`       | `"pill" \| "underline"`      | `"pill"`       | `pill`: a tray with the selection lifted onto the surface. `underline`: tabs on a hairline with an accent rule gliding under the selected one. |
+| `orientation`   | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical sets a 192px column of tabs beside the panel (pill tabs in a rounded tray, or underline tabs on a rule); arrow keys move up and down. |
+| `orientation`   | Base UI                      |                | Passed through. Arrow keys select as they move (`activateOnFocus` is set on the list).                                                         |
 
 **TabsList** — Base UI List; give it an `aria-label`. **TabsTrigger** — `value` (required) and label children. **TabsContent** — `value` (required), `keepMounted` to keep every panel mounted (disables the panel transition).
 

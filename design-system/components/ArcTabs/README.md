@@ -31,16 +31,16 @@ h(
 
 **ArcTabs** (Base UI Tabs Root)
 
-| Prop                         | Type                      | Default    | Description                                                                                                |
-| ---------------------------- | ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| `value`                      | `string`                  | —          | Controlled active tab. A value that matches no tab selects nothing: the strip closes and no panel shows.   |
-| `defaultValue`               | `string`                  | —          | Initial tab when uncontrolled.                                                                             |
-| `onValueChange`              | `(value: string) => void` | —          | Called when a tab is chosen.                                                                               |
-| `appearance`                 | `"filled" \| "flat"`      | `"filled"` | `filled` gives every tab its own box. `flat` leaves unselected tabs as labels with hairlines between them. |
-| `radius`                     | `number`                  | `16`       | Outer radius of the frame in px.                                                                           |
-| `stripPadding`               | `number`                  | `4`        | Space between the frame and the tabs in px. Tab radius is `radius - stripPadding`.                         |
-| `notch`                      | `number`                  | —          | Radius of the concave curve in px. Defaults to half the tab radius, kept between 6 and 12.                 |
-| `orientation`, ...           | Base UI                   |            | Passed through. Arrow keys select as they move (`activateOnFocus` is set on the list).                     |
+| Prop               | Type                      | Default    | Description                                                                                                |
+| ------------------ | ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| `value`            | `string`                  | —          | Controlled active tab. A value that matches no tab selects nothing: the strip closes and no panel shows.   |
+| `defaultValue`     | `string`                  | —          | Initial tab when uncontrolled.                                                                             |
+| `onValueChange`    | `(value: string) => void` | —          | Called when a tab is chosen.                                                                               |
+| `appearance`       | `"filled" \| "flat"`      | `"filled"` | `filled` gives every tab its own box. `flat` leaves unselected tabs as labels with hairlines between them. |
+| `radius`           | `number`                  | `16`       | Outer radius of the frame in px.                                                                           |
+| `stripPadding`     | `number`                  | `4`        | Space between the frame and the tabs in px. Tab radius is `radius - stripPadding`.                         |
+| `notch`            | `number`                  | —          | Radius of the concave curve in px. Defaults to half the tab radius, kept between 6 and 12.                 |
+| `orientation`, ... | Base UI                   |            | Passed through. Arrow keys select as they move (`activateOnFocus` is set on the list).                     |
 
 **ArcTabsList** — Base UI List; give it an `aria-label`. **ArcTabsTrigger** — `value` (required) and label children; pass `render={<div />}` when the label holds its own buttons. **ArcTabsContent** — `value` (required); the panel is the bordered box, so only the active one is mounted.
 

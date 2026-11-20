@@ -64,7 +64,11 @@
               h(
                 'div',
                 { className: 'ax-actions' },
-                h(A.PopoverClose, { render: h(A.Button, { variant: 'ghost', size: 'sm' }) }, 'Cancel'),
+                h(
+                  A.PopoverClose,
+                  { render: h(A.Button, { variant: 'ghost', size: 'sm' }) },
+                  'Cancel',
+                ),
                 h(A.Button, { variant: 'primary', size: 'sm' }, 'Send invite'),
               ),
             ),

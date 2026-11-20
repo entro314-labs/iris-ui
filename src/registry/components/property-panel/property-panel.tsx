@@ -221,13 +221,7 @@ function FieldControl({
         />
       )
     case 'checkbox':
-      return (
-        <Checkbox
-          label={field.label}
-          checked={value === true}
-          onCheckedChange={onValue}
-        />
-      )
+      return <Checkbox label={field.label} checked={value === true} onCheckedChange={onValue} />
     case 'tags':
       return (
         <TagInput

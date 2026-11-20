@@ -33,12 +33,12 @@ h(Select, {
 | `labelHidden`                       | `boolean`                                                                | `false`            | Keeps the label for screen readers only, for a select whose row already says what it is.                  |
 | `size`                              | `"sm" \| "md"`                                                           | `"md"`             | `sm` sits on the 32px control height, for toolbars and dense rows such as `FilterBuilder`.                |
 | `options`                           | `{ value: string; label: string; disabled?: boolean; group?: string }[]` | required           | Choices; consecutive options with the same `group` sit under its heading, with a hairline between groups. |
-| `value / defaultValue`              | `string`                                                                 | –                  | Controlled or initial value; the empty string means none.                                                    |
+| `value / defaultValue`              | `string`                                                                 | –                  | Controlled or initial value; the empty string means none.                                                 |
 | `onValueChange`                     | `(value: string) => void`                                                | –                  | Called with the chosen option's value.                                                                    |
 | `placeholder`                       | `string`                                                                 | "Select an option" | Shown when nothing is selected.                                                                           |
 | `description`                       | `string`                                                                 | –                  | Helper copy under the trigger.                                                                            |
 | `disabled`                          | `boolean`                                                                | –                  | Disables the trigger.                                                                                     |
-| `open / defaultOpen / onOpenChange` | `Base UI Select root props`                                                | –                  | Control the menu's open state.                                                                            |
+| `open / defaultOpen / onOpenChange` | `Base UI Select root props`                                              | –                  | Control the menu's open state.                                                                            |
 | `id / className`                    | `string`                                                                 | –                  | Trigger id and extra class on the trigger.                                                                |
 
 ## Notes
