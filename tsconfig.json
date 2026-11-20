@@ -5,11 +5,7 @@
   "compilerOptions": {
     /* Language & environment */
     "target": "ESNext",
-    "lib": [
-      "dom",
-      "esnext",
-      "esnext.intl"
-    ],
+    "lib": ["dom", "esnext", "esnext.intl"],
     "libReplacement": false,
     "jsx": "react-jsx",
     "allowJs": true,
@@ -52,31 +48,10 @@
        @types/mdx, webmcp-types) or trim the list per project.
        "webmcp-types" is a global ambient declaration (Document.modelContext) with no runtime module
        to import, so it only takes effect from this list. "mdx" enables `import X from "./x.mdx"`. */
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     /* Path mapping. "@/*" already covers @/components, @/lib, @/hooks, etc. */
-    "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@/public/*": [
-        "./public/*"
-      ],
-      "~/*": [
-        "./public/*"
-      ]
-    },
-    "plugins": [
-      {
-        "name": "next",
-        "options": {
-          "typescript": {
-            "memoryLimit": 4096
-          }
-        }
-      }
-    ],
+    "paths": { "@/*": ["./src/*"], "@/public/*": ["./public/*"], "~/*": ["./public/*"] },
+    "plugins": [{ "name": "next", "options": { "typescript": { "memoryLimit": 4096 } } }],
     "esModuleInterop": true
   },
   "include": [

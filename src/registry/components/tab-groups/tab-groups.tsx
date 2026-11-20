@@ -6,8 +6,8 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { TabGroupLabelProvider } from '@/lib/tab-strip'
-import { useTabsStrip } from '@/registry/components/tabs/tabs'
 import { cn } from '@/lib/utils'
+import { useTabsStrip } from '@/registry/components/tabs/tabs'
 
 /*
  * Groups and sections inside a tab strip. A group is a labelled chip followed by its tabs, which
@@ -87,7 +87,7 @@ function Chip({ label, labelId, count, collapsed, onToggle, className, ...props 
     >
       <span id={labelId}>{label}</span>
       {collapsed && (
-        <span className="opacity-70 tabular-nums" aria-hidden="true">
+        <span className="tabular-nums opacity-70" aria-hidden="true">
           {count}
         </span>
       )}
@@ -103,8 +103,8 @@ interface GroupTabsProps extends ComponentPropsWithoutRef<typeof motion.div> {
 
 /**
  * The tabs of a group. Collapsed, they shrink to nothing and go inert, so they leave the arrow
- * order and the accessibility tree while the strip closes the gap. The box is clipped only while
- * it moves: at rest a tab's shadow or its flare into the panel must reach past it.
+ * order and the accessibility tree while the strip closes the gap. The box is clipped only while it
+ * moves: at rest a tab's shadow or its flare into the panel must reach past it.
  */
 function GroupTabs({ collapsed, axis = 'x', className, style, ...props }: GroupTabsProps) {
   const reduced = useReducedMotion()
@@ -269,9 +269,9 @@ export interface ArcTabsGroupProps extends CollapsibleProps, ComponentPropsWitho
 }
 
 /**
- * A named, collapsible run of tabs inside an ArcTabsList, with a rail in the group colour along
- * the seam under them; the selected tab's card sits over the rail. Collapsing the group that holds
- * the selected tab keeps its panel showing under a hairline and turns the chip solid.
+ * A named, collapsible run of tabs inside an ArcTabsList, with a rail in the group colour along the
+ * seam under them; the selected tab's card sits over the rail. Collapsing the group that holds the
+ * selected tab keeps its panel showing under a hairline and turns the chip solid.
  */
 export function ArcTabsGroup({
   label,
@@ -299,7 +299,13 @@ export function ArcTabsGroup({
         className,
       )}
     >
-      <Chip label={label} labelId={labelId} count={count} collapsed={isCollapsed} onToggle={toggle} />
+      <Chip
+        label={label}
+        labelId={labelId}
+        count={count}
+        collapsed={isCollapsed}
+        onToggle={toggle}
+      />
       <GroupTabs
         collapsed={isCollapsed}
         className="h-full items-end gap-(--arc-notch) pl-(--arc-notch)"

@@ -26,6 +26,7 @@ Final checks (all on the finished branch): `tsc --noEmit --incremental false` cl
 ## Behavior changes
 
 Collected from the component reports; none were patched silently:
+
 - Tabs, ArcTabs, PageHeader: Base UI defaults tabs to manual activation; the strips set `activateOnFocus` on purpose so arrow keys keep selecting (the tab-strip helpers assume it). Disabled tabs stay focusable (`aria-disabled`).
 - Accordion: no roving arrow-key focus between triggers (Base UI follows the APG update).
 - Checkbox: `indeterminate` is its own boolean prop; `onCheckedChange` is always boolean. Checkbox and Switch roots are `<span>`s (Space toggles, Enter does not).

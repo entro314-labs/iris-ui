@@ -26,11 +26,7 @@ h(
       h(TabsTrigger, { value: 'notes' }, 'Notes'),
       h(TabsTrigger, { value: 'tasks' }, 'Tasks'),
     ),
-    h(
-      TabsGroup,
-      { label: 'CapyDB', color: 'green' },
-      h(TabsTrigger, { value: 'tables' }, 'Tables'),
-    ),
+    h(TabsGroup, { label: 'CapyDB', color: 'green' }, h(TabsTrigger, { value: 'tables' }, 'Tables')),
   ),
   h(TabsContent, { value: 'inbox' }, '4 unread.'),
   h(TabsContent, { value: 'notes' }, '212 notes across 9 notebooks.'),
@@ -43,13 +39,13 @@ h(
 
 **TabsGroup** and **ArcTabsGroup** (a `div`)
 
-| Prop                | Type                                         | Default    | Description                                                                                                   |
-| ------------------- | -------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| `label`             | `string`                                     | —          | Required. The group's name on its chip; each tab in the group is described by it.                             |
-| `color`             | `"accent" \| "green" \| "orange" \| "red"`  | `"accent"` | Colour of the chip and, for pill tabs, the group's tray; for arc tabs, the rail along the seam under the group. |
-| `collapsed`         | `boolean`                                    | —          | Controlled collapsed state.                                                                                   |
-| `defaultCollapsed`  | `boolean`                                    | `false`    | Initial collapsed state when uncontrolled.                                                                    |
-| `onCollapsedChange` | `(collapsed: boolean) => void`               | —          | Called when the chip is pressed.                                                                              |
+| Prop                | Type                                       | Default    | Description                                                                                                     |
+| ------------------- | ------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------- |
+| `label`             | `string`                                   | —          | Required. The group's name on its chip; each tab in the group is described by it.                               |
+| `color`             | `"accent" \| "green" \| "orange" \| "red"` | `"accent"` | Colour of the chip and, for pill tabs, the group's tray; for arc tabs, the rail along the seam under the group. |
+| `collapsed`         | `boolean`                                  | —          | Controlled collapsed state.                                                                                     |
+| `defaultCollapsed`  | `boolean`                                  | `false`    | Initial collapsed state when uncontrolled.                                                                      |
+| `onCollapsedChange` | `(collapsed: boolean) => void`             | —          | Called when the chip is pressed.                                                                                |
 
 **TabsSection** (a `div`) — `label` (required); nothing collapses.
 
