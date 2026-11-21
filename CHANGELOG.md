@@ -175,6 +175,7 @@
 - `DataGrid` serves rows from a server: controlled `sort` (the grid never re-sorts; a header asks for ascending, descending, then none, and only then does `onSortChange` get `null`), `fill` (takes its container's height), `onEndReached`, an active row (`activeRowKey`, `onActiveRowChange`, `onRowActivate`, `onRowPreview`, `onRowClick`), a checkbox column (`selectedKeys`, `onSelectionChange`, Shift ranges), opt-in `letterKeys` (`j` / `k` / `x`, never on editable cells), `columnWidths`, `footer`, `empty`, `busy`, `scrollResetKey`, `labels`, and columns that `grow` or `stretch` their content. Rows may be any object type. Without the new props it renders and behaves as before.
 - `DialogContent` and `DrawerContent` take `closeLabel` to name the close button ("Close dialog", "Close drawer").
 - `MultiSelect` takes `clearLabel` and `Alert` takes `dismissLabel` (read before the title) to name their buttons.
+- `PlanComparison` takes its content as props for any number of plans: `plans` (text `price` or numeric `prices` per billing period, an optional `action`), `features` (text or true / false per plan), `title`, `description`, `current`, `footer`, `labels`, plus `billing`, `defaultBilling`, `currency`, `selectable` and `onSelectedChange`. With no props it still renders the Anasa demo with its billing switch and select toggles. Below about 290px, plan columns no longer overflow their price and button.
 
 ### Changed
 

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=850 -->
+<!-- @dsCard group="Blocks" width=1200 height=1492 -->
 <!doctype html>
 <html>
   <head>
@@ -21,9 +21,56 @@
     <script>
       var A = window.Iris,
         h = React.createElement
-      // PlanComparison takes no props: plans, prices and features are authored inside the block.
+      // With no props the block renders the Anasa demo: two plans, a billing switch and select toggles.
+      // The second takes its plans and features as props: three notdocs plans, one marked as current.
+      var yes = true,
+        no = false
+      function row(label, free, solo, team) {
+        return { label: label, values: { free: free, solo: solo, team: team } }
+      }
       function Demo() {
-        return h(A.PlanComparison)
+        return h(
+          React.Fragment,
+          null,
+          h(A.PlanComparison),
+          h(A.PlanComparison, {
+            title: 'Your notdocs plan',
+            description: 'Seats, projects and publishing are what change between plans.',
+            plans: [
+              {
+                id: 'free',
+                name: 'Free',
+                note: 'For one person',
+                price: '€0',
+                period: 'per month',
+              },
+              {
+                id: 'solo',
+                name: 'Solo',
+                note: 'For a small team',
+                price: '€12',
+                period: 'per month',
+              },
+              {
+                id: 'team',
+                name: 'Team',
+                note: 'For a whole company',
+                price: '€39',
+                period: 'per month',
+              },
+            ],
+            features: [
+              row('Seats', '1', '3', '10'),
+              row('Projects', '2', '10', 'Unlimited'),
+              row('Semantic search', no, yes, yes),
+              row('Public site', no, yes, yes),
+              row('Custom domain', no, no, yes),
+            ],
+            current: 'solo',
+            selectable: false,
+            footer: 'Prices in EUR. Enterprise is priced on request.',
+          }),
+        )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>

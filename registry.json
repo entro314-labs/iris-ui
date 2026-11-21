@@ -3392,7 +3392,13 @@
       "description": "Compare meaningful differences between plans and billing periods.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "PlanComparison" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "PlanComparison",
+        "status": "updated",
+        "changes": "Takes its plans, features, title, current plan, footer and labels as props for any number of plans; with no props it renders the demo."
+      },
       "dir": "src/registry/blocks/plan-comparison"
     },
     {
