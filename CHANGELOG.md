@@ -179,6 +179,7 @@
 - `MetricCard` takes `locale` for the value's number format (en-US by default).
 - `DateField` and `DateInput` take `labels` for the part names, placeholders and the empty value they read out.
 - `UserMenu` takes `labels` for every word it draws and announces: the trigger's name, the status and theme switches, sign out and its hold hints, and the account page. Type-ahead follows the given words.
+- `PlanComparison` takes `condensed`: in the narrow layout the plans drop their notes and controls and values become a check or a dash, for three or more plans with long labels.
 
 ### Changed
 

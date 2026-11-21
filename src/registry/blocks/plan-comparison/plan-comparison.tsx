@@ -117,6 +117,12 @@ export interface PlanComparisonProps {
   currency?: string
   /** Select toggles under the plans that have no `action`. */
   selectable?: boolean
+  /**
+   * In the narrow layout, drop the plans' notes and controls and show included / not included as a
+   * check and a dash, as the block always does below 120px per plan. For three or more plans with
+   * long labels.
+   */
+  condensed?: boolean
   onSelectedChange?: (id: string | null) => void
   labels?: Partial<PlanComparisonLabels>
   className?: string
@@ -248,6 +254,7 @@ export function PlanComparison({
   defaultBilling = 'monthly',
   currency = '€',
   selectable = true,
+  condensed = false,
   onSelectedChange,
   labels: givenLabels,
   className,
@@ -285,6 +292,7 @@ export function PlanComparison({
   const narrow = width * 31 <= (count * 10 + 11) * NARROW_AT
   const xs = width <= 170 * count
   const tight = width / count < TIGHT_COLUMN
+  const condense = tight || (condensed && narrow)
   const size = !compact ? 'lg' : !narrow ? 'md' : !xs ? 'sm' : 'xs'
   const columns: CSSProperties = {
     gridTemplateColumns: narrow
@@ -456,7 +464,7 @@ export function PlanComparison({
                   >
                     {plan.name}
                   </h3>
-                  {plan.note && !tight && (
+                  {plan.note && !condense && (
                     <span className="mt-0.5 block text-xs/[inherit] text-ink-3">{plan.note}</span>
                   )}
                   {isCurrent && (
@@ -472,7 +480,7 @@ export function PlanComparison({
                         className={cn(
                           'inline-flex min-w-[3ch] font-display text-3xl/none font-normal tracking-display tabular-nums',
                           narrow && 'text-2xl/none',
-                          tight && 'text-xl/none',
+                          condense && 'text-xl/none',
                         )}
                         aria-live="polite"
                         aria-atomic="true"
@@ -490,7 +498,7 @@ export function PlanComparison({
                         className={cn(
                           'inline-flex font-display text-3xl/none font-normal tracking-display tabular-nums',
                           narrow && 'text-2xl/none',
-                          tight && 'text-xl/none',
+                          condense && 'text-xl/none',
                         )}
                       >
                         {plan.price ??
@@ -504,7 +512,7 @@ export function PlanComparison({
                     </>
                   )}
                 </div>
-                {!tight && control !== null ? <div className="min-w-0">{control}</div> : null}
+                {!condense && control !== null ? <div className="min-w-0">{control}</div> : null}
                 {isSelected && (
                   <motion.span
                     className="absolute right-0 -bottom-px left-0 h-0.5 bg-accent"
@@ -586,7 +594,7 @@ export function PlanComparison({
                     role="cell"
                   >
                     <span className={srOnly}>{plan.name}</span>
-                    <Value value={feature.values[plan.id]} labels={labels} iconOnly={tight} />
+                    <Value value={feature.values[plan.id]} labels={labels} iconOnly={condense} />
                   </div>
                 ))}
               </motion.div>
