@@ -21,20 +21,21 @@ const { CopyButton } = window.Iris
 
 ## Props
 
-| Prop          | Type                   | Default     | Description                                             |
-| ------------- | ---------------------- | ----------- | ------------------------------------------------------- |
-| `value`       | `string`               | —           | Text written to the clipboard (required).               |
-| `label`       | `string`               | `"Copy"`    | Visible label and accessible name.                      |
-| `copiedLabel` | `string`               | `"Copied"`  | Label shown once the value is on the clipboard.         |
-| `iconOnly`    | `boolean`              | `false`     | Hides the label; the button keeps `aria-label={label}`. |
-| `variant`     | `"outline" \| "plain"` | `"outline"` | Bordered or borderless.                                 |
-| `disabled`    | `boolean`              | —           | Native disabled.                                        |
-| `onCopied`    | `() => void`           | —           | Called after a successful copy.                         |
-| `className`   | `string`               | —           | Extra class on the button.                              |
+| Prop          | Type                   | Default     | Description                                                                                                                |
+| ------------- | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `value`       | `string`               | —           | Text written to the clipboard (required).                                                                                  |
+| `label`       | `string`               | `"Copy"`    | Visible label and accessible name.                                                                                         |
+| `copiedLabel` | `string`               | `"Copied"`  | Label shown once the value is on the clipboard.                                                                            |
+| `failedLabel` | `string`               | `"Failed"`  | Label shown when the clipboard refuses the value; when given, also announced after the label in place of "Could not copy". |
+| `iconOnly`    | `boolean`              | `false`     | Hides the label; the button keeps `aria-label={label}`.                                                                    |
+| `variant`     | `"outline" \| "plain"` | `"outline"` | Bordered or borderless.                                                                                                    |
+| `disabled`    | `boolean`              | —           | Native disabled.                                                                                                           |
+| `onCopied`    | `() => void`           | —           | Called after a successful copy.                                                                                            |
+| `className`   | `string`               | —           | Extra class on the button.                                                                                                 |
 
 ## Notes
 
 - Uses `navigator.clipboard.writeText`, which needs a secure context (HTTPS or localhost) and user activation. On failure the button shows "Failed" with an alert icon.
-- The feedback lasts about 1.9s. A sibling `<output>` live region announces "`{label}`: Copied" (or your `copiedLabel`) or "Could not copy".
+- The feedback lasts about 1.9s. A sibling `<output>` live region announces "`{label}`: Copied" (or your `copiedLabel`) or "Could not copy" (your `failedLabel` when you pass one).
 - `data-copy-state="idle" | "copied" | "error"` is exposed for styling.
 - The label cell reserves its widest state (the label, the copied label or "Failed"), so nothing around it shifts. Reduced motion drops the scale and slide.

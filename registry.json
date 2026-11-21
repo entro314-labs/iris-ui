@@ -328,7 +328,14 @@
       "description": "Copy a value with immediate confirmation.",
       "categories": ["actions"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Actions", "export": "CopyButton", "tags": ["action", "utility"] },
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "CopyButton",
+        "tags": ["action", "utility"],
+        "status": "updated",
+        "changes": "Takes failedLabel for the label, and the announcement, shown when the clipboard refuses the value."
+      },
       "dir": "src/registry/components/copy-button"
     },
     {

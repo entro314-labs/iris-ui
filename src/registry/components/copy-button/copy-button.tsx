@@ -12,6 +12,11 @@ export interface CopyButtonProps {
   label?: string
   /** Text shown once the value is on the clipboard. */
   copiedLabel?: string
+  /**
+   * Text shown when the clipboard refuses the value ("Failed" by default). When given, it is also
+   * what the live region announces after the label, in place of "Could not copy".
+   */
+  failedLabel?: string
   className?: string
   iconOnly?: boolean
   variant?: 'outline' | 'plain'
@@ -56,6 +61,7 @@ export function CopyButton({
   value,
   label = 'Copy',
   copiedLabel = 'Copied',
+  failedLabel,
   className,
   iconOnly = false,
   variant = 'outline',
@@ -64,7 +70,8 @@ export function CopyButton({
 }: CopyButtonProps) {
   const { state, copy } = useCopyFeedback()
   const reduced = useReducedMotion() ?? false
-  const text = state === 'copied' ? copiedLabel : state === 'error' ? 'Failed' : label
+  const text =
+    state === 'copied' ? copiedLabel : state === 'error' ? (failedLabel ?? 'Failed') : label
 
   async function handleCopy() {
     if (await copy(value)) onCopied?.()
@@ -119,7 +126,7 @@ export function CopyButton({
           <span className="grid min-w-0 text-left whitespace-nowrap" aria-hidden="true">
             <span className="invisible col-start-1 row-start-1">{label}</span>
             <span className="invisible col-start-1 row-start-1">{copiedLabel}</span>
-            <span className="invisible col-start-1 row-start-1">Failed</span>
+            <span className="invisible col-start-1 row-start-1">{failedLabel ?? 'Failed'}</span>
             <AnimatePresence initial={false}>
               <motion.span
                 key={text}
@@ -139,7 +146,7 @@ export function CopyButton({
         {state === 'idle'
           ? ''
           : state === 'error'
-            ? `${label}: Could not copy`
+            ? `${label}: ${failedLabel ?? 'Could not copy'}`
             : `${label}: ${copiedLabel}`}
       </output>
     </>
