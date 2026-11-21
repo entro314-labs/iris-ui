@@ -623,7 +623,14 @@
       "description": "A recognizable search entry point with clear affordances.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "SearchField", "tags": ["field", "search"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "SearchField",
+        "tags": ["field", "search"],
+        "status": "updated",
+        "changes": "Takes labelHidden, size=\"sm\", clearLabel and a hint shown in the clear slot while empty."
+      },
       "dir": "src/registry/components/search-field"
     },
     {

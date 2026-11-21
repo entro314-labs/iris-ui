@@ -2,17 +2,39 @@
 import { Search, X as Xmark } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { forwardRef, useId, useRef } from 'react'
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
-export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface SearchFieldProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'size'
+> {
   label: string
+  /** Keeps the label for screen readers only, for a field whose row already says what it is. */
+  labelHidden?: boolean
+  /** `sm` sits on the 32px control height, for toolbars and dense rows. */
+  size?: 'sm' | 'md'
   value: string
   onValueChange: (value: string) => void
+  /** Names the clear button. */
+  clearLabel?: string
+  /** Shown in the clear button's slot while the field is empty, such as a key hint. */
+  hint?: ReactNode
 }
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { label, value, onValueChange, id, className, ...props },
+  {
+    label,
+    labelHidden = false,
+    size = 'md',
+    value,
+    onValueChange,
+    clearLabel = 'Clear search',
+    hint,
+    id,
+    className,
+    ...props
+  },
   ref,
 ) {
   const generated = useId()
@@ -30,19 +52,25 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     inputRef.current?.focus()
   }
   return (
-    <div className="grid min-w-0 gap-2">
-      <label htmlFor={controlId} className="text-sm leading-body font-medium tracking-body">
+    <div className={cn('grid min-w-0', !labelHidden && 'gap-2')}>
+      <label
+        htmlFor={controlId}
+        className={labelHidden ? 'sr-only' : 'text-sm leading-body font-medium tracking-body'}
+      >
         {label}
       </label>
       {/* Focus darkens the border; the shell never changes size. */}
       <div
-        className="group/shell flex min-h-control-md items-center gap-2 rounded-control border border-line-strong bg-surface px-3 transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:border-ink motion-reduce:transition-none"
+        className={cn(
+          'group/shell flex items-center gap-2 rounded-control border border-line-strong bg-surface transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:border-ink motion-reduce:transition-none',
+          size === 'sm' ? 'min-h-control-sm pr-1 pl-2.5' : 'min-h-control-md px-3',
+        )}
         data-filled={value ? 'true' : undefined}
       >
         {/* The glass wakes up with the field: muted at rest, full contrast while searching. */}
         <Search
-          width={18}
-          height={18}
+          width={size === 'sm' ? 16 : 18}
+          height={size === 'sm' ? 16 : 18}
           className="flex-[0_0_auto] text-ink-3 transition-[color] duration-fast ease-standard group-focus-within/shell:text-ink group-data-[filled=true]/shell:text-ink motion-reduce:transition-none"
           aria-hidden="true"
         />
@@ -58,17 +86,19 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
             className,
           )}
         />
-        {/* The clear button has a reserved slot, so the field never changes width when it appears or leaves. */}
-        <span className="grid size-6 flex-[0_0_auto] place-items-center">
+        {/* The clear button has a reserved slot, so the field never changes width when it appears or leaves. A hint (a
+            key cap) holds the slot while the field is empty and gives it to the button once there is text. */}
+        <span className="relative grid h-6 min-w-6 flex-[0_0_auto] place-items-center">
+          {hint != null && !value ? hint : null}
           <AnimatePresence initial={false}>
             {value ? (
               <motion.button
                 key="clear"
                 type="button"
-                className="grid size-6 flex-[0_0_auto] place-items-center rounded-button border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink motion-reduce:transition-none"
+                className="absolute inset-y-0 right-0 grid size-6 flex-[0_0_auto] place-items-center rounded-button border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-hover hover:text-ink motion-reduce:transition-none"
                 tabIndex={0}
                 onClick={clear}
-                aria-label="Clear search"
+                aria-label={clearLabel}
                 initial={
                   reduced
                     ? { opacity: 0 }

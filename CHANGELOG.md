@@ -165,6 +165,7 @@
 - `CopyButton` takes `failedLabel`: the label shown when the clipboard refuses the value, and, when given, the announcement in place of "Could not copy".
 - `ColumnResizer` (exported from `sortable-data-table`) takes `resizeLabel` to name its handle; "Resize {label}" by default.
 - `SegmentedControl` segments take an `icon` drawn in place of the label (the label becomes the segment's name and tooltip), and `size="sm"` makes the control 32px tall for toolbars.
+- `SearchField` takes `labelHidden` (label for screen readers only), `size="sm"` (32px, for toolbars), `clearLabel` and `hint` (shown in the clear button's slot while the field is empty, such as a key cap). `size` replaces the native input attribute of that name, which is no longer forwarded.
 
 ### Changed
 
