@@ -37,6 +37,38 @@ export interface TreemapNode {
   children?: TreemapNode[]
 }
 
+/** The treemap's own words, for an interface that is not in English. */
+export interface TreemapLabels {
+  /** Names the breadcrumb, given the chart's `label`. */
+  path: (label: string) => string
+  /** The key help read with the tiles; `selectable` is true when `onSelect` is set. */
+  keys: (selectable: boolean) => string
+  /** Spoken role of the tile area. */
+  roleDescription: string
+  /** A share of the parent, given the formatted percentage and the parent's label. */
+  share: (percent: string, parent: string) => string
+  /** Added to a chosen leaf's description. */
+  selected: string
+  /** Headers of the table read by screen readers. */
+  columnPath: string
+  columnValue: string
+  columnShare: string
+}
+
+const defaultLabels: TreemapLabels = {
+  path: (label) => `${label} path`,
+  keys: (selectable) =>
+    selectable
+      ? 'Arrow keys move between tiles, Enter zooms in or selects, Escape zooms out.'
+      : 'Arrow keys move between tiles, Enter zooms in, Escape zooms out.',
+  roleDescription: 'treemap',
+  share: (percent, parent) => `${percent} of ${parent}`,
+  selected: 'selected',
+  columnPath: 'Path',
+  columnValue: 'Value',
+  columnShare: 'Share of parent',
+}
+
 /**
  * Use a treemap for a hierarchy of parts, such as revenue by region, country, and plan, when sizes
  * matter more than exact comparisons.
@@ -60,9 +92,19 @@ export interface TreemapProps {
   focus?: string
   defaultFocus?: string
   onFocusChange?: (id: string) => void
+  /** Id of a chosen leaf tile; it is ringed in the accent. */
+  selected?: string
+  /**
+   * Called with a leaf tile's id when it is pressed or gets Enter: a leaf has nothing to zoom into,
+   * so it can be chosen instead, to filter something else by it.
+   */
+  onSelect?: (id: string) => void
   /** Height of the tiles in pixels. */
   height?: number
   emptyLabel?: string
+  /** Locale of the default value and percentage formats. */
+  locale?: string
+  labels?: Partial<TreemapLabels>
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -118,8 +160,10 @@ const GAP = 2,
   HEADER = 22,
   TIP = 14,
   STEPS = 5
-const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
-const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
+const numberFormats = (locale: string) => ({
+  grouped: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+  percent: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
+})
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const inset = (r: Rect, top: number, side: number): Rect => ({
@@ -276,26 +320,29 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated
 }
 
-const DEFAULT_FORMAT_COLOR: NonNullable<TreemapProps['formatColor']> = (value) =>
-  grouped.format(value)
-const DEFAULT_FORMAT_VALUE: NonNullable<TreemapProps['formatValue']> = (value) =>
-  grouped.format(value)
-
 export function Treemap({
   data,
   label,
-  formatValue = DEFAULT_FORMAT_VALUE,
+  formatValue: givenFormatValue,
   colorLabel,
-  formatColor = DEFAULT_FORMAT_COLOR,
+  formatColor: givenFormatColor,
   colorDomain,
   focus,
   defaultFocus,
   onFocusChange,
+  selected,
+  onSelect,
   height = 420,
   emptyLabel = 'No data yet',
+  locale = 'en-US',
+  labels: givenLabels,
   ref,
   className,
 }: TreemapProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
+  const { grouped, percent } = useMemo(() => numberFormats(locale), [locale])
+  const formatValue = givenFormatValue ?? ((value: number) => grouped.format(value))
+  const formatColor = givenFormatColor ?? ((value: number) => grouped.format(value))
   const reduced = useReducedMotionSafe()
   const figure = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -576,6 +623,9 @@ export function Treemap({
         event.preventDefault()
         zoomTo(current.id)
         setActive(current.children[0]!)
+      } else if (current && onSelect) {
+        event.preventDefault()
+        onSelect(current.id)
       }
     } else if (event.key === 'Escape' || event.key === 'Backspace') {
       if (center.parent) {
@@ -597,7 +647,10 @@ export function Treemap({
   const onTileClick = (node: Flat) => {
     const top = topOf(node)
     if (top?.children.length) zoomTo(top.id)
-    else if (!activeNode || activeNode.id !== node.id) setActive(node.id)
+    else {
+      if (top) onSelect?.(top.id)
+      if (!activeNode || activeNode.id !== node.id) setActive(node.id)
+    }
   }
 
   const trail: Flat[] = []
@@ -605,7 +658,7 @@ export function Treemap({
     trail.unshift(at)
   const empty = !root.value
   const describe = (node: Flat) =>
-    `${node.path.join(', ')}, ${formatValue(node.value)}, ${percent.format(share(node, parentOf(node)))} of ${parentOf(node).label}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ''}`
+    `${node.path.join(', ')}, ${formatValue(node.value)}, ${labels.share(percent.format(share(node, parentOf(node))), parentOf(node).label)}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ''}${selected === node.id ? `, ${labels.selected}` : ''}`
   const focusTop = topOf(activeNode)
 
   return (
@@ -616,7 +669,7 @@ export function Treemap({
     >
       {/* Breadcrumb on the left, the total of what fills the view on the right. The trail is pulled back by the crumb padding, so the first label lines up with the tiles. */}
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <nav className="-ml-1 min-w-0" aria-label={`${label} path`}>
+        <nav className="-ml-1 min-w-0" aria-label={labels.path(label)}>
           <ol className="relative m-0 flex min-h-8 min-w-0 list-none flex-wrap items-center p-0">
             <AnimatePresence initial={false} mode="popLayout">
               {trail.map((node, index) => (
@@ -693,8 +746,8 @@ export function Treemap({
         data-active={activeNode ? true : undefined}
         role="group"
         tabIndex={empty ? -1 : 0}
-        aria-roledescription="treemap"
-        aria-label={`${label}, ${center.label}. Arrow keys move between tiles, Enter zooms in, Escape zooms out.`}
+        aria-roledescription={labels.roleDescription}
+        aria-label={`${label}, ${center.label}. ${labels.keys(onSelect !== undefined)}`}
         onKeyDown={onKeyDown}
         onBlur={() => setActive(null)}
         onPointerLeave={() => {
@@ -719,6 +772,9 @@ export function Treemap({
                 TILE,
                 isBranch && BRANCH,
                 active === node.id && 'shadow-[inset_0_0_0_2px_var(--ink)]',
+                selected === node.id &&
+                  active !== node.id &&
+                  'shadow-[inset_0_0_0_2px_var(--accent)]',
                 lineage &&
                   'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_70%,transparent)]',
                 activeNode &&
@@ -729,6 +785,7 @@ export function Treemap({
               )}
               data-branch={isBranch || undefined}
               data-active={active === node.id || undefined}
+              data-selected={selected === node.id || undefined}
               data-lineage={lineage || undefined}
               data-dim={(focusTop !== null && top !== null && focusTop.id !== top.id) || undefined}
               style={
@@ -789,8 +846,10 @@ export function Treemap({
                 </span>
               </p>
               <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">
-                {percent.format(share(activeNode, parentOf(activeNode)))} of{' '}
-                {parentOf(activeNode).label}
+                {labels.share(
+                  percent.format(share(activeNode, parentOf(activeNode))),
+                  parentOf(activeNode).label,
+                )}
               </p>
               {colored && activeNode.color !== null && (
                 <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">
@@ -834,9 +893,9 @@ export function Treemap({
             <caption>{label}</caption>
             <thead>
               <tr>
-                <th scope="col">Path</th>
-                <th scope="col">Value</th>
-                <th scope="col">Share of parent</th>
+                <th scope="col">{labels.columnPath}</th>
+                <th scope="col">{labels.columnValue}</th>
+                <th scope="col">{labels.columnShare}</th>
                 {colored && <th scope="col">{colorLabel}</th>}
               </tr>
             </thead>

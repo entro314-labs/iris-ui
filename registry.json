@@ -2986,7 +2986,14 @@
       "description": "A squarified treemap: click to drill and the tiles grow to fill the view, with a breadcrumb back and metrics that morph every tile.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "Treemap", "tags": ["data", "chart", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Treemap",
+        "tags": ["data", "chart", "new"],
+        "status": "updated",
+        "changes": "Leaf tiles can be chosen (selected, onSelect); labels and locale replace its English words and en-US numbers."
+      },
       "dir": "src/registry/components/treemap"
     },
     {

@@ -169,6 +169,7 @@
 - `CommandPalette` takes `query` / `onQueryChange` (controlled text), `filter={false}` (show `items` as given, for server results), `shortcut={false}` (leave ⌘K to the caller) and `labels` for its accessible names, the default group heading and the empty state.
 - `FilterToolbar` takes `framed={false}` (chips straight on the page, no surface or padding) and `labels` for every word it draws and announces; `FilterMenu` and `addFilter` take `labels` for the back button. Below 520px the action area wraps.
 - `StatsBand` takes `bare`, which drops its own page frame (ground, width, gutters, vertical padding) for a band inside a framed page, and `label`, its accessible name when it has no title (was fixed to "Key numbers").
+- `Treemap` takes `selected` / `onSelect`: a leaf tile can be chosen by pointer or Enter and is ringed in the accent, so a treemap can cross-filter. `locale` sets its number and percentage format and `labels` its accessible names, key help, tooltip share line and hidden table headers.
 
 ### Changed
 
