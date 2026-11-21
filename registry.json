@@ -1427,7 +1427,7 @@
         "export": "FilterToolbar",
         "tags": ["data", "filter"],
         "status": "updated",
-        "changes": "Takes framed={false} and labels; the actions wrap below 520px."
+        "changes": "Fields can be searchable, or hand the typed text to a search of your own (onQueryChange, loading); onAdd also receives the option."
       },
       "dir": "src/registry/components/filter-toolbar"
     },

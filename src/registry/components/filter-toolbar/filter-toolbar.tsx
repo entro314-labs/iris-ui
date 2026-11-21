@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react'
 import {
   AnimatePresence,
   animate,
@@ -12,7 +12,14 @@ import {
 } from 'motion/react'
 import type { HTMLMotionProps, MotionValue, Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react'
+import type {
+  ChangeEvent,
+  FocusEvent,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+  RefObject,
+} from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -33,22 +40,57 @@ export interface FilterField {
   id: string
   label: string
   icon?: ReactNode
+  /**
+   * The values. With `onQueryChange`, the ones matching the current query, as the caller found
+   * them.
+   */
   options: Array<string | FilterOption>
+  /**
+   * Shows a search input above the values, and the menu narrows `options` to the typed text itself,
+   * ignoring case and accents. For a long fixed list.
+   */
+  searchable?: boolean
+  /**
+   * Hands the typed text out instead: the caller searches (on a server, by any rule) and passes the
+   * results back as `options`; the menu never filters them. Called with `''` when the field opens.
+   * Implies a search input.
+   */
+  onQueryChange?: (query: string) => void
+  /**
+   * With `onQueryChange`: a search is out. The shown options stay, dimmed under a progress line,
+   * until the new ones arrive.
+   */
+  loading?: boolean
 }
 /** The Add filter menu's own words, for an interface that is not in English. */
 export interface FilterMenuLabels {
   /** Names the button that steps back from a field's values to the fields. */
   back: string
+  /** Placeholder and accessible name of a searchable field's input. */
+  search: string
+  /** Shown, and announced, when a search finds nothing. */
+  noResults: string
+  /** Shown while a search is out and there is nothing to show yet. */
+  searching: string
+  /** Announces how many values a search found. */
+  results: (count: number) => string
 }
 
 const defaultMenuLabels: FilterMenuLabels = {
   back: 'Back to fields',
+  search: 'Search',
+  noResults: 'No matches',
+  searching: 'Searching',
+  results: (count) => `${count} ${count === 1 ? 'result' : 'results'}`,
 }
 
 export interface FilterMenuProps {
   fields: FilterField[]
-  /** Receives a chip whose id is the field id, so a second pick for a field replaces the first. */
-  onSelect: (filter: FilterChip, field: FilterField) => void
+  /**
+   * Receives a chip whose id is the field id, so a second pick for a field replaces the first, and
+   * the option picked (its `value` may differ from the chip's text).
+   */
+  onSelect: (filter: FilterChip, field: FilterField, option: FilterOption) => void
   /** Applied filters. Each field shows its current value and the value step marks it. */
   active?: FilterChip[]
   label?: string
@@ -102,7 +144,7 @@ export interface FilterToolbarProps {
   /** Adds an Add filter trigger that morphs into a two step field and value menu. */
   addFilter?: {
     fields: FilterField[]
-    onAdd: (filter: FilterChip, field: FilterField) => void
+    onAdd: (filter: FilterChip, field: FilterField, option: FilterOption) => void
     label?: string
     align?: 'start' | 'end'
     labels?: Partial<FilterMenuLabels>
@@ -127,6 +169,10 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const toOption = (entry: string | FilterOption): FilterOption =>
   typeof entry === 'string' ? { value: entry } : entry
 const optionText = (entry: FilterOption) => entry.label ?? entry.value
+/** Text folded for matching: lower case, without accents. */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const isSearchable = (field: FilterField) =>
+  field.searchable === true || field.onQueryChange !== undefined
 /**
  * Press feedback for the chip and Clear all buttons: colours fade, the press springs back, and
  * pressing shortens the scale to an instant.
@@ -322,7 +368,7 @@ interface Row {
   checked?: boolean
   drill?: boolean
 }
-type FocusRequest = 'first' | 'last' | 'checked' | 'panel' | { key: string }
+type FocusRequest = 'first' | 'last' | 'checked' | 'panel' | 'search' | { key: string }
 
 /** A roving list with one highlight that glides under the pointer and jumps with the keyboard. */
 function MenuList({
@@ -515,6 +561,176 @@ function MenuList({
   )
 }
 
+/**
+ * A searchable field's values: an input over a list. Focus stays in the input; the arrow keys move
+ * the active row (`aria-activedescendant`), Enter picks it, Escape steps back to the fields. While
+ * a search is out the rows stay, dimmed under a progress line, and the list keeps its height.
+ */
+function SearchList({
+  rows,
+  query,
+  onQuery,
+  loading,
+  labels,
+  labelledBy,
+  onChoose,
+  onBack,
+}: {
+  rows: Row[]
+  query: string
+  onQuery: (query: string) => void
+  loading: boolean
+  labels: FilterMenuLabels
+  labelledBy: string
+  onChoose: (row: Row, keyboard: boolean) => void
+  onBack: (keyboard: boolean) => void
+}) {
+  const id = useId()
+  const list = useRef<HTMLDivElement>(null)
+  const [kept, setKept] = useState(0)
+  const [active, setActive] = useState(0)
+  const [seenRows, setSeenRows] = useState(rows)
+  if (seenRows !== rows) {
+    setSeenRows(rows)
+    setActive(0)
+  }
+  const current = rows.length ? Math.min(active, rows.length - 1) : -1
+  // The list keeps the height it had while a search is out, so stale rows never collapse the panel.
+  useLayoutEffect(() => {
+    const height = list.current?.offsetHeight ?? 0
+    if (!loading && height !== kept) setKept(height)
+  }, [loading, kept, rows])
+  const show = (index: number) => {
+    const node = list.current,
+      item = node?.querySelector<HTMLElement>(`[data-index="${index}"]`)
+    if (!node || !item) return
+    if (item.offsetTop < node.scrollTop) node.scrollTop = item.offsetTop
+    else if (item.offsetTop + item.offsetHeight > node.scrollTop + node.clientHeight)
+      node.scrollTop = item.offsetTop + item.offsetHeight - node.clientHeight
+  }
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!rows.length) return
+      const next =
+        event.key === 'ArrowDown'
+          ? (current + 1) % rows.length
+          : (current - 1 + rows.length) % rows.length
+      setActive(next)
+      show(next)
+      return
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      const row = rows[current]
+      if (row) onChoose(row, true)
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      onBack(true)
+      return
+    }
+    // The caret keeps Left and Right; they do not step back to the fields as they do in a plain list.
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') event.stopPropagation()
+  }
+  const note = loading && !rows.length ? labels.searching : !rows.length ? labels.noResults : null
+  const announcement =
+    loading || !query ? '' : rows.length ? labels.results(rows.length) : labels.noResults
+  return (
+    <div className="grid gap-1">
+      <label className="relative mx-0.5 flex min-h-control-sm items-center gap-2 rounded-control border border-line bg-surface pr-2 pl-2.5 transition-[border-color] duration-fast ease-standard focus-within:border-ink motion-reduce:transition-none">
+        <Search size={15} strokeWidth={1.8} className="flex-none text-ink-3" aria-hidden="true" />
+        <input
+          type="search"
+          role="combobox"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          aria-controls={`${id}list`}
+          aria-activedescendant={current >= 0 ? `${id}row${current}` : undefined}
+          aria-label={labels.search}
+          placeholder={labels.search}
+          autoComplete="off"
+          spellCheck={false}
+          data-search=""
+          value={query}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => onQuery(event.target.value)}
+          onKeyDown={onKeyDown}
+          className="min-w-0 flex-1 border-0 bg-transparent text-(length:--text-sm) tracking-body text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {/* A request in flight draws a thin line along the field's foot; the rows below stay. */}
+        {loading ? (
+          <span
+            className="pointer-events-none absolute right-2 -bottom-px left-2 h-0.5 overflow-hidden rounded-mark"
+            aria-hidden="true"
+          >
+            <span className="block h-full w-2/5 animate-progress-sweep bg-accent motion-reduce:w-full motion-reduce:animate-spinner-breathe" />
+          </span>
+        ) : null}
+      </label>
+      <div
+        ref={list}
+        id={`${id}list`}
+        className={cn(
+          'relative grid max-h-[min(20rem,55vh)] scrollbar-thin content-start overflow-y-auto overscroll-contain transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+          loading && rows.length > 0 && 'opacity-55',
+        )}
+        style={loading && kept ? { minHeight: kept } : undefined}
+        role="listbox"
+        aria-labelledby={labelledBy}
+        aria-busy={loading || undefined}
+      >
+        {rows.map((row, index) => (
+          // The input keeps focus: a row answers the pointer and is chosen through the input's keys.
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
+          <div
+            key={row.key}
+            id={`${id}row${index}`}
+            role="option"
+            tabIndex={-1}
+            aria-selected={index === current}
+            data-index={index}
+            data-checked={row.checked || undefined}
+            className={cn(
+              'relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] px-2.5 text-(length:--text-sm) tracking-body text-ink',
+              index === current && 'bg-[color-mix(in_oklab,var(--ink)_6%,transparent)]',
+            )}
+            onPointerMove={() => {
+              if (index !== current) setActive(index)
+            }}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onChoose(row, false)}
+          >
+            {row.icon ? (
+              <span
+                className="inline-flex min-w-4 flex-none items-center justify-center text-ink-2"
+                aria-hidden="true"
+              >
+                {row.icon}
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate">{row.label}</span>
+            {row.meta ? (
+              <span className="inline-flex max-w-[50%] min-w-0 flex-none items-center gap-1.5 text-(length:--text-xs) text-ink-3 tabular-nums">
+                {row.meta}
+              </span>
+            ) : null}
+          </div>
+        ))}
+        {note ? (
+          <p className="m-0 flex min-h-control-sm items-center px-2.5 text-(length:--text-sm) text-ink-3">
+            {note}
+          </p>
+        ) : null}
+      </div>
+      <span className="sr-only" role="status">
+        {announcement}
+      </span>
+    </div>
+  )
+}
+
 type Phase = 'closed' | 'open' | 'closing'
 
 /**
@@ -577,6 +793,7 @@ export function FilterMenu({
     focusNext = useRef<FocusRequest | null>(null)
   const [phase, setPhase] = useState<Phase>('closed')
   const [fieldId, setFieldId] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
   const [direction, setDirection] = useState(1)
   const [up, setUp] = useState(false)
   // The content scales up from the trigger's center, so it reads as growing out of the button.
@@ -728,6 +945,10 @@ export function FilterMenu({
       content.focus({ preventScroll: true })
       return
     }
+    if (request === 'search') {
+      content.querySelector<HTMLElement>('[data-search]')?.focus({ preventScroll: true })
+      return
+    }
     const items = Array.from(content.querySelectorAll<HTMLElement>('[data-current] [data-row]'))
     const next =
       request === 'first'
@@ -782,13 +1003,27 @@ export function FilterMenu({
     setFieldId(null)
   }
   function chooseField(row: Row, keyboard: boolean) {
-    focusNext.current = keyboard ? 'checked' : 'panel'
+    const next = fields.find((entry) => entry.id === row.key)
+    const searching = next !== undefined && isSearchable(next)
+    // A searchable field takes typing at once, from the keyboard or the pointer.
+    focusNext.current = searching ? 'search' : keyboard ? 'checked' : 'panel'
     setDirection(1)
     setFieldId(row.key)
+    if (searching) {
+      setQuery('')
+      next.onQueryChange?.('')
+    }
+  }
+  function changeQuery(next: string) {
+    setQuery(next)
+    field?.onQueryChange?.(next)
   }
   function chooseValue(row: Row, keyboard: boolean) {
     if (!field) return
-    onSelect({ id: field.id, label: field.label, value: row.label }, field)
+    const option =
+      field.options.map(toOption).find((entry) => entry.value === row.key) ??
+      ({ value: row.key, label: row.label } satisfies FilterOption)
+    onSelect({ id: field.id, label: field.label, value: row.label }, field, option)
     closeMenu(keyboard ? 'keyboard' : 'pointer')
   }
 
@@ -805,8 +1040,22 @@ export function FilterMenu({
       </>
     ),
   }))
+  // A field that searches itself narrows its options to the query; one that hands the query out shows its options as given.
+  const folded = fold(query.trim())
+  const shownOptions = field
+    ? field.options
+        .map(toOption)
+        .filter(
+          (entry) =>
+            !field.searchable ||
+            field.onQueryChange !== undefined ||
+            !folded ||
+            fold(optionText(entry)).includes(folded) ||
+            fold(entry.value).includes(folded),
+        )
+    : []
   const valueRows: Row[] = field
-    ? field.options.map(toOption).map((entry) => {
+    ? shownOptions.map((entry) => {
         const text = optionText(entry),
           checked = current(field) === text
         return {
@@ -989,7 +1238,18 @@ export function FilterMenu({
                   animate="center"
                   exit="exit"
                 >
-                  {field ? (
+                  {field && isSearchable(field) ? (
+                    <SearchList
+                      rows={valueRows}
+                      query={query}
+                      onQuery={changeQuery}
+                      loading={field.onQueryChange !== undefined && field.loading === true}
+                      labels={labels}
+                      labelledBy={titleId}
+                      onChoose={chooseValue}
+                      onBack={goBack}
+                    />
+                  ) : field ? (
                     <MenuList
                       rows={valueRows}
                       labelledBy={titleId}

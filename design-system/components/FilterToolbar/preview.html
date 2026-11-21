@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=260 -->
+<!-- @dsCard group="Data display" height=680 -->
 <!doctype html>
 <html>
   <head>
@@ -19,6 +19,10 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
+      }
+      /* Room for the first menu, which opens over this space. */
+      .ax-second {
+        margin-top: 190px;
       }
       .ax-label {
         font: 500 var(--text-caption)/1.4 var(--font-body);
@@ -105,7 +109,138 @@
           }),
         )
       }
-      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+      // OpsisID sessions: Country searches its own list (case and accents ignored); Purpose asks a
+      // search that also matches synonyms, so "kyc" finds "Identity proofing". The search is faked
+      // with a timer here; in an app it is a request.
+      var countries = [
+        'Austria',
+        'Belgium',
+        'Bulgaria',
+        'Côte d’Ivoire',
+        'Croatia',
+        'Cyprus',
+        'Czechia',
+        'Denmark',
+        'Estonia',
+        'Finland',
+        'France',
+        'Germany',
+        'Greece',
+        'Hungary',
+        'Ireland',
+        'Italy',
+        'Latvia',
+        'Lithuania',
+        'Luxembourg',
+        'Malta',
+        'Netherlands',
+        'Poland',
+        'Portugal',
+        'Réunion',
+        'Romania',
+        'Slovakia',
+        'Slovenia',
+        'Spain',
+        'Sweden',
+      ]
+      var purposes = [
+        { value: 'rental_seeker', label: 'Rental seeker', words: 'tenant renter' },
+        { value: 'rental_lister', label: 'Rental lister', words: 'landlord owner' },
+        { value: 'age_check', label: 'Age check', words: 'adult minor' },
+        { value: 'aml_cdd', label: 'AML due diligence', words: 'cdd money laundering' },
+        { value: 'identity_proofing', label: 'Identity proofing', words: 'kyc document selfie' },
+        { value: 'employment_screening', label: 'Employment screening', words: 'job hire' },
+      ]
+      function searchPurposes(q) {
+        var t = q.trim().toLowerCase()
+        return purposes.filter(function (p) {
+          return !t || (p.label + ' ' + p.value + ' ' + p.words).toLowerCase().indexOf(t) !== -1
+        })
+      }
+      function SearchDemo() {
+        var s = useState([]),
+          filters = s[0],
+          setFilters = s[1]
+        var r = useState(purposes),
+          results = r[0],
+          setResults = r[1]
+        var l = useState(false),
+          loading = l[0],
+          setLoading = l[1]
+        var timer = React.useRef(0)
+        var ref = React.useRef(null)
+        React.useEffect(function () {
+          var a = setTimeout(function () {
+            var trigger = ref.current && ref.current.querySelector('[data-filter-trigger]')
+            if (trigger) trigger.click()
+          }, 300)
+          var b = setTimeout(function () {
+            var row = ref.current && ref.current.querySelector('[data-row="purpose"]')
+            if (row) row.click()
+          }, 700)
+          return function () {
+            clearTimeout(a)
+            clearTimeout(b)
+          }
+        }, [])
+        function onQueryChange(q) {
+          clearTimeout(timer.current)
+          setLoading(true)
+          timer.current = setTimeout(function () {
+            setResults(searchPurposes(q))
+            setLoading(false)
+          }, 450)
+        }
+        return h(
+          'div',
+          { className: 'ax-col ax-second', ref: ref },
+          h(
+            'span',
+            { className: 'ax-label' },
+            'OpsisID sessions — searchable values, one list matched by a search',
+          ),
+          h(A.FilterToolbar, {
+            label: 'Session filters',
+            filters: filters,
+            onRemove: function (id) {
+              setFilters(function (cur) {
+                return cur.filter(function (f) {
+                  return f.id !== id
+                })
+              })
+            },
+            onClearAll: function () {
+              setFilters([])
+            },
+            addFilter: {
+              align: 'start',
+              fields: [
+                { id: 'country', label: 'Country', searchable: true, options: countries },
+                {
+                  id: 'purpose',
+                  label: 'Purpose',
+                  options: results,
+                  onQueryChange: onQueryChange,
+                  loading: loading,
+                },
+              ],
+              onAdd: function (chip) {
+                setFilters(function (cur) {
+                  return cur
+                    .filter(function (f) {
+                      return f.id !== chip.id
+                    })
+                    .concat([chip])
+                })
+              },
+            },
+          }),
+        )
+      }
+      function Both() {
+        return h(React.Fragment, null, h(Demo), h(SearchDemo))
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Both))
     </script>
   </body>
 </html>
