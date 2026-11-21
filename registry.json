@@ -3363,7 +3363,13 @@
       "description": "A complete keyboard driven action surface with search, grouped results, and shortcuts.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Overlays & disclosure", "export": "CommandPalette" },
+      "meta": {
+        "kind": "block",
+        "group": "Overlays & disclosure",
+        "export": "CommandPalette",
+        "status": "updated",
+        "changes": "Takes a controlled query, filter={false} for results matched elsewhere, shortcut={false} and labels."
+      },
       "dir": "src/registry/components/command-palette"
     },
     {

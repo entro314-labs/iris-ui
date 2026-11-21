@@ -18,6 +18,30 @@ export interface CommandItem {
   icon?: ReactNode
   shortcut?: string
 }
+/** The palette's own words, for an interface that is not in English. */
+export interface CommandPaletteLabels {
+  /** Names the clear button. */
+  clear: string
+  /** Names the Esc button shown with `onClose`. */
+  close: string
+  /** Names the list of results. */
+  results: string
+  /** Heading of items without a `group`. */
+  group: string
+  /** Shown when nothing matches. */
+  emptyTitle: string
+  emptyHint: string
+}
+
+const defaultLabels: CommandPaletteLabels = {
+  clear: 'Clear search',
+  close: 'Close command palette',
+  results: 'Command results',
+  group: 'Actions',
+  emptyTitle: 'No matching actions',
+  emptyHint: 'Try a different word or clear the search.',
+}
+
 export interface CommandPaletteProps {
   items: CommandItem[]
   placeholder?: string
@@ -25,6 +49,18 @@ export interface CommandPaletteProps {
   onClose?: () => void
   label?: string
   /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean
+  /** The typed text, when the caller keeps it (to search somewhere else as it changes). */
+  query?: string
+  /** Called with the typed text on every change, controlled or not. */
+  onQueryChange?: (query: string) => void
+  /**
+   * `false` shows `items` as they are: the caller has already matched them to the text, for
+   * results that come from a server or need another matching rule than "contains".
+   */
+  filter?: boolean
+  /** `false` leaves ⌘K and Ctrl K to the caller, for a palette that the same keys open and close. */
+  shortcut?: boolean
+  labels?: Partial<CommandPaletteLabels>
 }
 
 const enter: Transition = {
@@ -57,9 +93,20 @@ export function CommandPalette({
   onClose,
   label = 'Command palette',
   autoFocus = false,
+  query: controlledQuery,
+  onQueryChange,
+  filter = true,
+  shortcut = true,
+  labels: givenLabels,
 }: CommandPaletteProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
   const inputId = useId()
-  const [query, setQuery] = useState('')
+  const [ownQuery, setOwnQuery] = useState('')
+  const query = controlledQuery ?? ownQuery
+  const setQuery = (next: string) => {
+    if (controlledQuery === undefined) setOwnQuery(next)
+    onQueryChange?.(next)
+  }
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [listHeight, setListHeight] = useState<number | 'auto'>('auto')
   const reduced = useReducedMotion()
@@ -73,7 +120,7 @@ export function CommandPalette({
   const highlightOpacity = useMotionValue(0)
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase()
-    if (!normalized) return items
+    if (!filter || !normalized) return items
     return items.filter((item) =>
       [item.label, item.description, item.group, ...(item.keywords ?? [])]
         .filter(Boolean)
@@ -81,17 +128,17 @@ export function CommandPalette({
         .toLowerCase()
         .includes(normalized),
     )
-  }, [items, query])
+  }, [items, query, filter])
   const groupedItems = useMemo(() => {
     const grouped = new Map<string, Array<{ item: CommandItem; index: number }>>()
     filtered.forEach((item, index) => {
-      const group = item.group ?? 'Actions'
+      const group = item.group ?? labels.group
       const entries = grouped.get(group) ?? []
       entries.push({ item, index })
       grouped.set(group, entries)
     })
     return [...grouped.entries()]
-  }, [filtered])
+  }, [filtered, labels.group])
   // When every remaining row moves within about a viewport, the list closes its gaps with a glide. A long jump (the first letters typed into a long list) snaps like a search result list instead of streaking rows through the frame; only the frame height morphs.
   const [shift, setShift] = useState({ list: filtered, glide: true })
   if (shift.list !== filtered) {
@@ -113,6 +160,7 @@ export function CommandPalette({
   }, [autoFocus])
 
   useEffect(() => {
+    if (!shortcut) return
     const focusShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
@@ -121,7 +169,7 @@ export function CommandPalette({
     }
     document.addEventListener('keydown', focusShortcut)
     return () => document.removeEventListener('keydown', focusShortcut)
-  }, [])
+  }, [shortcut])
 
   // The results frame follows the list height, so filtering closes or opens the gap instead of snapping.
   useLayoutEffect(() => {
@@ -251,7 +299,7 @@ export function CommandPalette({
               key="clear"
               className={cn(rowButton, 'grid size-6 border-0 bg-transparent')}
               type="button"
-              aria-label="Clear search"
+              aria-label={labels.clear}
               onClick={() => {
                 setQuery('')
                 setActiveIndex(null)
@@ -294,7 +342,7 @@ export function CommandPalette({
               'grid h-6 min-w-[27px] rounded-chip border border-line-soft bg-transparent px-1.5 text-xs leading-none font-medium',
             )}
             type="button"
-            aria-label="Close command palette"
+            aria-label={labels.close}
             onClick={onClose}
           >
             Esc
@@ -319,7 +367,7 @@ export function CommandPalette({
           id={`${inputId}-results`}
           className="relative max-h-[342px] overflow-auto px-2 py-1.5 max-[480px]:p-1.5"
           role="listbox"
-          aria-label="Command results"
+          aria-label={labels.results}
         >
           <motion.span
             className="pointer-events-none absolute top-0 right-2 left-2 rounded-control bg-hover opacity-0 max-[480px]:right-1.5 max-[480px]:left-1.5"
@@ -452,10 +500,8 @@ export function CommandPalette({
                 <span className="mb-[5px] grid size-8 place-items-center text-ink-3">
                   <Search width={20} height={20} aria-hidden="true" />
                 </span>
-                <strong className="text-(length:--text-sm) font-medium">No matching actions</strong>
-                <small className="text-(length:--text-xs) text-ink-3">
-                  Try a different word or clear the search.
-                </small>
+                <strong className="text-(length:--text-sm) font-medium">{labels.emptyTitle}</strong>
+                <small className="text-(length:--text-xs) text-ink-3">{labels.emptyHint}</small>
               </motion.div>
             )}
           </AnimatePresence>
