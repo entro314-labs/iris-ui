@@ -2946,7 +2946,14 @@
       "description": "A donut whose arcs morph between datasets, with the active value rolling into the center.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "DonutChart", "tags": ["data", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "DonutChart",
+        "tags": ["data", "new"],
+        "status": "updated",
+        "changes": "Takes labels and locale for its words and numbers; a long centre total shrinks to fit instead of truncating."
+      },
       "dir": "src/registry/components/donut-chart"
     },
     {

@@ -17,6 +17,7 @@ import {
   useId,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -39,6 +40,43 @@ export interface DonutChartDatum {
    * steps.
    */
   color?: string
+}
+
+/** The chart's own words, for an interface that is not in English. */
+export interface DonutChartLabels {
+  /** Under a segment's share in the centre, given `totalLabel`: "of total". */
+  ofTotal: (totalLabel: string) => string
+  /** Announces a segment shown or hidden from the legend, given its label. */
+  toggled: (label: string, shown: boolean) => string
+  /** A legend row whose segment is hidden, given its label. */
+  hiddenSegment: (label: string) => string
+  /** Added to the description of "Other", given its members' names joined by commas. */
+  includes: (members: string) => string
+  /** The members of "Other" under its legend row: the first names and how many more. */
+  members: (names: string[], more: number) => string
+  /** Names the legend, given the chart's `label`; `toggle` when a press shows or hides. */
+  legend: (label: string, toggle: boolean) => string
+  /** Key help read with the ring when there is no legend. */
+  ringKeys: string
+  /** Headers of the table read by screen readers. */
+  columnSegment: string
+  columnValue: string
+  columnShare: string
+}
+
+const defaultLabels: DonutChartLabels = {
+  ofTotal: (totalLabel) => `of ${totalLabel.toLowerCase()}`,
+  toggled: (label, shown) => `${label} ${shown ? 'shown' : 'hidden'}`,
+  hiddenSegment: (label) => `${label}, hidden`,
+  includes: (members) => `Includes ${members}`,
+  members: (names, more) =>
+    more > 0 ? `${names.join(', ')} and ${more} more` : names.join(' and '),
+  legend: (label, toggle) =>
+    `${label}, segments${toggle ? '. Press a segment to show or hide it' : ''}`,
+  ringKeys: 'Use the arrow keys to read each segment.',
+  columnSegment: 'Segment',
+  columnValue: 'Value',
+  columnShare: 'Share',
 }
 
 /**
@@ -76,6 +114,9 @@ export interface DonutChartProps {
   /** The synced legend beside or below the ring. */
   legend?: boolean
   emptyLabel?: string
+  /** Locale of the default value format and of every percentage. */
+  locale?: string
+  labels?: Partial<DonutChartLabels>
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -137,9 +178,25 @@ const LIFT = 4,
   MARGIN = 7,
   GAP = 3,
   CORNER = 4
-const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
-const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 })
-const shareText = (share: number) => (share > 0 && share < 0.01 ? '<1%' : percent.format(share))
+/** The default value format and the share format for a locale; a share under 1% reads "<1%". */
+const numberFormats = (locale: string) => {
+  const grouped = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 })
+  const underOne = `<${percent.format(0.01)}`
+  return {
+    value: (value: number) => grouped.format(value),
+    share: (share: number) => (share > 0 && share < 0.01 ? underOne : percent.format(share)),
+  }
+}
+
+/**
+ * Rough width of a figure in em at the display face: digits and letters about 0.62em, separators
+ * about 0.3em. The centre uses it to size a long total down so it fits instead of truncating.
+ */
+const figureEm = (text: string): CSSProperties & Record<'--figure-em', number> => {
+  const separators = text.match(/[\s,.'\u00A0\u202F]/g)?.length ?? 0
+  return { '--figure-em': text.length * 0.62 - separators * 0.32 }
+}
 
 /**
  * Small parts join one "Other" segment, but only when at least two would; grouping a single part
@@ -339,14 +396,11 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated
 }
 
-const DEFAULT_FORMAT_VALUE: NonNullable<DonutChartProps['formatValue']> = (value) =>
-  grouped.format(value)
-
 export function DonutChart({
   data,
   label,
   unit = '',
-  formatValue = DEFAULT_FORMAT_VALUE,
+  formatValue: givenFormatValue,
   totalLabel = 'Total',
   size = 208,
   thickness = 24,
@@ -362,9 +416,15 @@ export function DonutChart({
   legendAction = 'toggle',
   legend = true,
   emptyLabel = 'No data yet',
+  locale = 'en-US',
+  labels: givenLabels,
   ref,
   className,
 }: DonutChartProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
+  const formats = useMemo(() => numberFormats(locale), [locale])
+  const formatValue = givenFormatValue ?? formats.value
+  const shareText = formats.share
   const reduced = useReducedMotionSafe()
   const figure = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => figure.current!)
@@ -441,7 +501,7 @@ export function DonutChart({
     )
     if (item)
       setAnnouncement(
-        `${item.label} ${isHidden ? 'shown' : 'hidden'}. ${totalLabel} ${formatValue(nextTotal)}${suffix}.`,
+        `${labels.toggled(item.label, isHidden)}. ${totalLabel} ${formatValue(nextTotal)}${suffix}.`,
       )
   }
 
@@ -629,7 +689,7 @@ export function DonutChart({
 
   const format = (value: number) => `${formatValue(value)}${suffix}`
   const describe = (item: Slice) =>
-    `${item.label}, ${format(item.value)}, ${shareText(item.value / (total || 1))}${item.members ? `. Includes ${item.members.map((member) => member.label).join(', ')}` : ''}`
+    `${item.label}, ${format(item.value)}, ${shareText(item.value / (total || 1))}${item.members ? `. ${labels.includes(item.members.map((member) => member.label).join(', '))}` : ''}`
 
   // Arrow keys walk the segments, in the legend or on the ring itself when there is no legend.
   const rows = useRef<Array<HTMLButtonElement | null>>([])
@@ -717,13 +777,16 @@ export function DonutChart({
   const members = (item: Slice) =>
     item.members
       ? item.members.length > 2
-        ? `${item.members
-            .slice(0, 2)
-            .map((member) => member.label)
-            .join(', ')} and ${item.members.length - 2} more`
-        : item.members.map((member) => member.label).join(' and ')
+        ? labels.members(
+            item.members.slice(0, 2).map((member) => member.label),
+            item.members.length - 2,
+          )
+        : labels.members(
+            item.members.map((member) => member.label),
+            0,
+          )
       : null
-  const ringLabel = `${label}. Use the arrow keys to read each segment.`
+  const ringLabel = `${label}. ${labels.ringKeys}`
 
   // The ring sits beside its legend when there is room, and above it on a phone.
   return (
@@ -780,7 +843,7 @@ export function DonutChart({
         </svg>
         {/* The centre reads the active segment, or the total at rest. Old and new readouts share one grid cell, so a swap never moves or resizes anything. */}
         <div
-          className="pointer-events-none absolute top-1/2 left-1/2 grid w-[calc(var(--inner)-16px)] -translate-x-1/2 -translate-y-1/2"
+          className="@container pointer-events-none absolute top-1/2 left-1/2 grid w-[calc(var(--inner)-16px)] -translate-x-1/2 -translate-y-1/2"
           aria-hidden="true"
         >
           {readouts.map((item, index) => (
@@ -793,7 +856,11 @@ export function DonutChart({
               <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-xs leading-body text-ink-2">
                 {item.label}
               </span>
-              <span className="block min-h-[calc(1em*var(--leading-display))] max-w-full truncate font-display text-2xl leading-display font-medium tracking-display tabular-nums">
+              {/* The value keeps text-2xl while it fits the hole; a long one (sized by its final text, not a frame of the count) shrinks to the hole's width. The row keeps its height either way. */}
+              <span
+                className="block min-h-[calc(var(--text-2xl)*var(--leading-display))] max-w-full truncate font-display text-[length:min(var(--text-2xl),calc(100cqi/var(--figure-em)))] leading-display font-medium tracking-display tabular-nums"
+                style={figureEm(formatValue(item.value))}
+              >
                 {item.value || item.meta ? (
                   <Count value={item.value} format={formatValue} reduced={reduced} />
                 ) : (
@@ -808,7 +875,7 @@ export function DonutChart({
                       format={shareText}
                       reduced={reduced}
                     />{' '}
-                    of {totalLabel.toLowerCase()}
+                    {labels.ofTotal(totalLabel)}
                   </>
                 ) : (
                   unit || ' '
@@ -822,7 +889,7 @@ export function DonutChart({
       {legend && slices.length > 0 && (
         <ul
           className="mx-0 mt-0 -mb-0.5 grid list-none p-0"
-          aria-label={`${label}, segments${legendAction === 'toggle' ? '. Press a segment to show or hide it' : ''}`}
+          aria-label={labels.legend(label, legendAction === 'toggle')}
           id={legendId}
           onPointerLeave={() => setPreview(null)}
         >
@@ -848,7 +915,7 @@ export function DonutChart({
                       'mb-0.5 grid min-h-10 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto_3.25em] items-center gap-x-[10px] rounded-button border-0 bg-transparent px-[10px] py-1.5 text-left text-sm leading-body text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] active:transform-[scale(.985)] data-active:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] data-pinned:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] motion-reduce:transition-none',
                     )}
                     aria-pressed={legendAction === 'toggle' ? !off : selected === item.key}
-                    aria-label={off ? `${item.label}, hidden` : describe(item)}
+                    aria-label={off ? labels.hiddenSegment(item.label) : describe(item)}
                     data-active={item.key === current || undefined}
                     data-pinned={selected === item.key || undefined}
                     data-hidden={off || undefined}
@@ -930,9 +997,9 @@ export function DonutChart({
             <caption>{label}</caption>
             <thead>
               <tr>
-                <th scope="col">Segment</th>
-                <th scope="col">Value</th>
-                <th scope="col">Share</th>
+                <th scope="col">{labels.columnSegment}</th>
+                <th scope="col">{labels.columnValue}</th>
+                <th scope="col">{labels.columnShare}</th>
               </tr>
             </thead>
             <tbody>
