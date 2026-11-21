@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+
 /**
  * Monogram mark — a colored disc with an initial or short glyph. The shared building block for
  * entity chips and monogram headings.
@@ -5,7 +7,7 @@
 export function Monogram({
   children,
   color = 'var(--orange)',
-  className = '',
+  className,
 }: {
   children: React.ReactNode
   color?: string
@@ -13,7 +15,10 @@ export function Monogram({
 }) {
   return (
     <span
-      className={`flex size-4 shrink-0 items-center justify-center rounded-full text-micro leading-none font-semibold text-on-status ${className}`}
+      className={cn(
+        'flex size-4 shrink-0 items-center justify-center rounded-full text-micro leading-none font-semibold text-on-status',
+        className,
+      )}
       style={{ background: color }}
     >
       {children}

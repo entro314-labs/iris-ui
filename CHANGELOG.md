@@ -223,6 +223,7 @@
 - `Alert`: the details render in a `div`, not a paragraph, so children can be a list, a row of buttons or any other block without invalid markup and a hydration error.
 - Links go through `IrisProvider`: components and blocks that rendered a plain `<a>` for a link you pass in now render the provider's link component, so one `IrisProvider link={Link}` gives them client-side navigation. Covers `ButtonGroup`, `Item`, `LineNav`, `ListingCard`, `NavigationMenu` (and `PillNav` through it), `AnnouncementBar`, `CookieConsent`, `SourceCitations`, `StreamingText`, `ThinkingState` and the `BlogGrid`, `CaseStudyGrid`, `ComparisonTable`, `CtaSection`, `FaqSection`, `HeroSection`, `LoginCentered`, `NewsletterSignup`, `SiteFooter` and `SiteHeader` blocks. Still plain anchors: the `mailto:` link in `ContactSection`, a record's website in `RecordsTable`, the headings in `TableOfContents` and the attachments in `ChatThread`.
 - `TextRow` merges `className` with `cn`, so a caller's height or padding utility replaces the row's own instead of losing to it by stylesheet order.
+- `Monogram` (from `entity-chip`) merges `className` with `cn`, so a size or ink you pass replaces the 16px disc and white glyph instead of losing to them.
 
 ### Removed
 

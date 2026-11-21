@@ -3666,7 +3666,13 @@
       "description": "An inline reference to a supplier, person or record: a coloured monogram disc plus the name in a soft pill.",
       "categories": ["atoms"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "EntityChip" },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "EntityChip",
+        "status": "updated",
+        "changes": "Monogram merges className with cn, so a caller can set a larger disc or another glyph colour."
+      },
       "dir": "src/registry/components/entity-chip"
     },
     {

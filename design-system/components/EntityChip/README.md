@@ -28,7 +28,7 @@ h(Monogram, { color: 'var(--accent)' }, 'W')
 | `monogram`  | `ReactNode` | `name.charAt(0)` | Custom glyph in the disc (initials, `#`, a tiny icon).                                            |
 | `className` | `string`    | —                | Extra classes on the pill.                                                                        |
 
-`Monogram` props: `children` (glyph), `color` (default `var(--orange)`), `className`.
+`Monogram` props: `children` (glyph), `color` (default `var(--orange)`), `className` (merged with `cn`, so `size-12 text-ink` replaces the 16px disc and the white glyph — for a larger mark such as a record header).
 
 ## Notes
 
