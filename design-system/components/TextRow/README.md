@@ -23,12 +23,12 @@ h(
 
 ## Props
 
-| Prop        | Type        | Default | Description                                                         |
-| ----------- | ----------- | ------- | ------------------------------------------------------------------- |
-| `label`     | `ReactNode` | —       | Required. Left-hand label in secondary ink.                         |
-| `value`     | `ReactNode` | —       | Required. Right-aligned value, medium weight with tabular numbers.  |
-| `meta`      | `ReactNode` | —       | Quiet trailing text after the value (a delta, a unit, "of 10 GiB"). |
-| `className` | `string`    | —       | Extra classes on the row.                                           |
+| Prop        | Type        | Default | Description                                                                                                      |
+| ----------- | ----------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `label`     | `ReactNode` | —       | Required. Left-hand label in secondary ink.                                                                      |
+| `value`     | `ReactNode` | —       | Required. Right-aligned value, medium weight with tabular numbers.                                               |
+| `meta`      | `ReactNode` | —       | Quiet trailing text after the value (a delta, a unit, "of 10 GiB").                                              |
+| `className` | `string`    | —       | Extra classes on the row, merged with `cn`, so a conflicting utility (`min-h-9`, `py-1`) replaces the row's own. |
 
 ## Notes
 

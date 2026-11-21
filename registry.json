@@ -3776,7 +3776,13 @@
       "description": "A label-left, value-right row with an optional quiet meta value, the basic building block of summary cards.",
       "categories": ["atoms"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Feedback", "export": "TextRow" },
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "TextRow",
+        "status": "updated",
+        "changes": "className is merged with cn, so a caller can set a tighter row height."
+      },
       "dir": "src/registry/components/text-row"
     },
     {
