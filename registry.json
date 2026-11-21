@@ -696,7 +696,14 @@
       "description": "Switch between a small set of related views.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "SegmentedControl", "tags": ["control", "choice"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "SegmentedControl",
+        "tags": ["control", "choice"],
+        "status": "updated",
+        "changes": "Segments take an icon that replaces the label, and size=\"sm\" makes the control 32px tall."
+      },
       "dir": "src/registry/components/segmented-control"
     },
     {

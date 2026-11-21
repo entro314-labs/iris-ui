@@ -164,6 +164,7 @@
 - `AnimatedCounter` takes `className`, merged onto its root, for another digit size or ink; a wrapper class could not override the size the root sets.
 - `CopyButton` takes `failedLabel`: the label shown when the clipboard refuses the value, and, when given, the announcement in place of "Could not copy".
 - `ColumnResizer` (exported from `sortable-data-table`) takes `resizeLabel` to name its handle; "Resize {label}" by default.
+- `SegmentedControl` segments take an `icon` drawn in place of the label (the label becomes the segment's name and tooltip), and `size="sm"` makes the control 32px tall for toolbars.
 
 ### Changed
 

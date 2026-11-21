@@ -11,6 +11,11 @@ export interface Segment {
   value: string
   label: string
   /** Optional content after the label, such as a badge. */ accessory?: ReactNode
+  /**
+   * Drawn in place of the label, which then names the segment for assistive tech and as its
+   * tooltip.
+   */
+  icon?: ReactNode
 }
 export interface SegmentedControlProps {
   options: Segment[]
@@ -22,6 +27,8 @@ export interface SegmentedControlProps {
    * loading what that option shows.
    */
   onOptionIntent?: (value: string) => void
+  /** `sm` makes the whole control 32px tall (`control-height-sm`), for toolbars. */
+  size?: 'sm' | 'md'
   className?: string
 }
 
@@ -31,6 +38,7 @@ export default function SegmentedControl({
   onValueChange,
   label,
   onOptionIntent,
+  size = 'md',
   className,
 }: SegmentedControlProps) {
   const id = useId()
@@ -127,7 +135,14 @@ export default function SegmentedControl({
             <button
               key={option.value}
               id={`${id}-${option.value}`}
-              className="relative min-h-control-sm flex-none cursor-pointer rounded-button border-0 bg-transparent px-3 text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none max-[380px]:px-2.5"
+              className={cn(
+                'relative flex-none cursor-pointer rounded-button border-0 bg-transparent text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none',
+                // `sm`: 24px segments in the 3px padding and the hairline make a 32px control.
+                size === 'sm' ? 'min-h-6' : 'min-h-control-sm',
+                option.icon ? (size === 'sm' ? 'px-2' : 'px-2.5') : 'px-3 max-[380px]:px-2.5',
+              )}
+              aria-label={option.icon ? option.label : undefined}
+              title={option.icon ? option.label : undefined}
               type="button"
               data-value={option.value}
               aria-pressed={value === option.value}
@@ -147,7 +162,7 @@ export default function SegmentedControl({
                 />
               )}
               <span className="relative z-1 inline-flex items-center gap-1.5">
-                {option.label}
+                {option.icon ?? option.label}
                 {option.accessory}
               </span>
             </button>

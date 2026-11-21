@@ -5,7 +5,7 @@ A track of options where one shared selection slides between segments, scrolling
 ## When to use
 
 - Switching between a small set of related views or filters: Table, Board, Calendar; time ranges.
-- Options can carry an `accessory`, such as a count badge.
+- Options can carry an `accessory`, such as a count badge, or an `icon` that replaces the label (a row-density or layout switch).
 - For one choice that needs a description per option use `RadioGroup`; for page-level sections use `Tabs`; for billing periods with a savings note use `BillingToggle`.
 
 ## Usage
@@ -29,14 +29,15 @@ function ViewSwitch() {
 
 ## Props
 
-| Prop             | Type                                                        | Default  | Description                                                                                        |
-| ---------------- | ----------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `options`        | `{ value: string; label: string; accessory?: ReactNode }[]` | required | Segments; `accessory` renders after the label.                                                     |
-| `value`          | `string`                                                    | required | Selected value (controlled).                                                                       |
-| `onValueChange`  | `(value: string) => void`                                   | required | Called with the new value.                                                                         |
-| `label`          | `string`                                                    | –        | Accessible name for the group.                                                                     |
-| `onOptionIntent` | `(value: string) => void`                                   | –        | Called on pointer enter or focus, before choosing; use it to start loading what that option shows. |
-| `className`      | `string`                                                    | –        | Extra classes on the root.                                                                         |
+| Prop             | Type                                                                          | Default  | Description                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `options`        | `{ value: string; label: string; accessory?: ReactNode; icon?: ReactNode }[]` | required | Segments; `accessory` renders after the label. With `icon`, the icon is drawn in place of the label, and the label becomes the segment's `aria-label` and `title`. |
+| `value`          | `string`                                                                      | required | Selected value (controlled).                                                                                                                                       |
+| `onValueChange`  | `(value: string) => void`                                                     | required | Called with the new value.                                                                                                                                         |
+| `label`          | `string`                                                                      | –        | Accessible name for the group.                                                                                                                                     |
+| `onOptionIntent` | `(value: string) => void`                                                     | –        | Called on pointer enter or focus, before choosing; use it to start loading what that option shows.                                                                 |
+| `size`           | `'sm' \| 'md'`                                                                | `'md'`   | `sm` makes the whole control 32px tall (`control-height-sm`), for toolbars; `md` is 40px.                                                                          |
+| `className`      | `string`                                                                      | –        | Extra classes on the root.                                                                                                                                         |
 
 ## Notes
 
