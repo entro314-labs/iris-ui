@@ -31,6 +31,55 @@ export interface UsageMeterSegment {
 }
 
 /**
+ * The meter's own words, for an interface that is not in English. Amounts arrive formatted, with
+ * the unit when there is one ("3.4 GB").
+ */
+export interface UsageMeterLabels {
+  /** Beside the headline at rest, given the unit and the limit: "GB of 100 GB used". */
+  used: (unit: string, limit: string) => string
+  /** Beside the headline while the free item is looked at: "GB free" or "GB over the limit". */
+  remaining: (unit: string, over: boolean) => string
+  /** Beside the headline while a category is looked at: "GB in Photos · 12% of plan". */
+  category: (unit: string, category: string, percent: number) => string
+  /** The badge over the limit, given the overage. */
+  badgeOver: (amount: string) => string
+  /** The badge when almost full. */
+  badgeNear: string
+  /** The badge under the limit, given what is free. */
+  badgeFree: (amount: string) => string
+  /** The headline as a sentence, for screen readers: "40.0 GB of 100 GB used". */
+  usedOf: (total: string, limit: string) => string
+  /** Ends the bar's description over the limit. */
+  summaryOver: (amount: string) => string
+  /** Ends the bar's description under the limit; `near` when almost full. */
+  summaryFree: (amount: string, near: boolean) => string
+  /** Announced when the meter goes over the limit, or the overage grows. */
+  announceOver: (amount: string) => string
+  /** Announced when the meter becomes almost full. */
+  announceNear: (free: string) => string
+  /** Announced when the meter drops back under the limit. */
+  announceUnder: (free: string) => string
+  /** Names the legend, given the meter's `label`. */
+  byCategory: (label: string) => string
+}
+
+const defaultLabels: UsageMeterLabels = {
+  used: (unit, limit) => `${unit} of ${limit} used`,
+  remaining: (unit, over) => `${unit} ${over ? 'over the limit' : 'free'}`,
+  category: (unit, category, percent) => `${unit} in ${category} · ${percent}% of plan`,
+  badgeOver: (amount) => `${amount} over`,
+  badgeNear: 'Almost full',
+  badgeFree: (amount) => `${amount} free`,
+  usedOf: (total, limit) => `${total} of ${limit} used`,
+  summaryOver: (amount) => `Over the limit by ${amount}.`,
+  summaryFree: (amount, near) => `${amount} free${near ? ', almost full' : ''}.`,
+  announceOver: (amount) => `Over the plan limit by ${amount}.`,
+  announceNear: (free) => `Almost full. ${free} free.`,
+  announceUnder: (free) => `Under the limit. ${free} free.`,
+  byCategory: (label) => `${label} by category`,
+}
+
+/**
  * Use a usage meter for a fixed allowance, such as storage or seats, when people need to see what
  * takes the space and how close they are to the limit.
  */
@@ -48,6 +97,12 @@ export interface UsageMeterProps {
   overLabel?: string
   /** Share of the limit at which the meter warns that it is almost full. */
   warnAt?: number
+  /**
+   * Locale for every number, with its grouping and decimal sign. Without it the rolling figures use
+   * en-US and the amounts in the words are written plainly ("1234.5").
+   */
+  locale?: string
+  labels?: Partial<UsageMeterLabels>
 }
 
 const { spring, duration, ease, blur } = motionTokens
@@ -205,21 +260,25 @@ function Swap({
 }
 
 type Part = { key: string; digit: number } | { key: string; text: string }
-const formats = new Map<number, Intl.NumberFormat>()
+const formats = new Map<string, Intl.NumberFormat>()
+function formatFor(locale: string, decimals: number): Intl.NumberFormat {
+  const key = `${locale}:${decimals}`
+  let format = formats.get(key)
+  if (!format) {
+    format = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    })
+    formats.set(key, format)
+  }
+  return format
+}
 /**
  * Split a number into columns keyed by place value, so 9.8 → 10.4 keeps the ones column the ones
  * column and a new tens column slides in.
  */
-function partsFor(value: number, decimals: number): Part[] {
-  let format = formats.get(decimals)
-  if (!format) {
-    format = new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    })
-    formats.set(decimals, format)
-  }
-  const parts = format.formatToParts(value)
+function partsFor(value: number, decimals: number, locale: string): Part[] {
+  const parts = formatFor(locale, decimals).formatToParts(value)
   let place = parts.reduce(
       (count, part) => count + (part.type === 'integer' ? part.value.length : 0),
       0,
@@ -324,10 +383,12 @@ function Column({
 function Ticker({
   value,
   decimals,
+  locale,
   reduced,
 }: {
   value: number
   decimals: number
+  locale: string
   reduced: boolean
 }) {
   const [trend, setTrend] = useState({ value, direction: 1 })
@@ -338,7 +399,7 @@ function Ticker({
       aria-hidden="true"
     >
       <AnimatePresence initial={false}>
-        {partsFor(value, decimals).map((part) =>
+        {partsFor(value, decimals, locale).map((part) =>
           'digit' in part ? (
             <Column
               key={part.key}
@@ -481,7 +542,10 @@ export function UsageMeter({
   freeLabel = 'Free',
   overLabel = 'Over limit',
   warnAt = 0.9,
+  locale,
+  labels: givenLabels,
 }: UsageMeterProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
   const { reduced, hydrated } = useReducedMotionSafe()
   const root = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -494,8 +558,10 @@ export function UsageMeter({
   const free = round(Math.max(0, limit - total)),
     over = round(Math.max(0, total - limit))
   const status: Status = total > limit ? 'over' : total >= limit * warnAt ? 'near' : 'ok'
-  const format = (value: number) => `${value.toFixed(decimals)}${unit ? ` ${unit}` : ''}`
-  const limitText = format(limit).replace(/\.0+(?= |$)/, '')
+  const format = (value: number, places = decimals) =>
+    `${locale ? formatFor(locale, places).format(value) : value.toFixed(places)}${unit ? ` ${unit}` : ''}`
+  // A whole limit drops its decimals: "100 GB", not "100.0 GB".
+  const limitText = format(limit, Number.isInteger(round(limit)) ? 0 : decimals)
 
   // One motion value per segment id, kept across renders so a changed value springs from where it is.
   const [store] = useState(() => new Map<string, MotionValue<number>>())
@@ -647,17 +713,17 @@ export function UsageMeter({
   const headline = ready ? (activeItem ? activeItem.value : total) : 0
   const share = activeItem ? Math.round((activeItem.value / limit) * 100) : 0
   const caption = !activeItem
-    ? `${unit} of ${limitText} used`
+    ? labels.used(unit, limitText)
     : activeItem.id === 'free'
-      ? `${unit} ${status === 'over' ? 'over the limit' : 'free'}`
-      : `${unit} in ${activeItem.label} · ${share}% of plan`
+      ? labels.remaining(unit, status === 'over')
+      : labels.category(unit, activeItem.label, share)
   const badge =
     status === 'over'
-      ? `${format(over)} over`
+      ? labels.badgeOver(format(over))
       : status === 'near'
-        ? 'Almost full'
-        : `${format(free)} free`
-  const summary = `${label}: ${format(total)} of ${limitText} used. ${segments.map((segment) => `${segment.label} ${format(segment.value)}`).join(', ')}. ${status === 'over' ? `Over the limit by ${format(over)}.` : `${format(free)} free${status === 'near' ? ', almost full' : ''}.`}`
+        ? labels.badgeNear
+        : labels.badgeFree(format(free))
+  const summary = `${label}: ${labels.usedOf(format(total), limitText)}. ${segments.map((segment) => `${segment.label} ${format(segment.value)}`).join(', ')}. ${status === 'over' ? labels.summaryOver(format(over)) : labels.summaryFree(format(free), status === 'near')}`
   // Status changes are announced, and so is a growing overage; routine changes inside a status stay quiet.
   const notice = status === 'over' ? `over:${over}` : status
   const [announced, setAnnounced] = useState({ notice, message: '' })
@@ -666,10 +732,10 @@ export function UsageMeter({
       notice,
       message:
         status === 'over'
-          ? `Over the plan limit by ${format(over)}.`
+          ? labels.announceOver(format(over))
           : status === 'near'
-            ? `Almost full. ${format(free)} free.`
-            : `Under the limit. ${format(free)} free.`,
+            ? labels.announceNear(format(free))
+            : labels.announceUnder(format(free)),
     })
 
   return (
@@ -690,14 +756,17 @@ export function UsageMeter({
         <StatusBadge status={status} text={badge} reduced={reduced} />
       </div>
       <p className="m-0 flex min-w-0 items-baseline gap-2">
-        <span className={srOnly}>
-          {format(total)} of {limitText} used
-        </span>
+        <span className={srOnly}>{labels.usedOf(format(total), limitText)}</span>
         <span
           className="flex-none font-display text-(length:--text-3xl) leading-display font-medium tracking-display"
           aria-hidden="true"
         >
-          <Ticker value={headline} decimals={decimals} reduced={reduced} />
+          <Ticker
+            value={headline}
+            decimals={decimals}
+            locale={locale ?? 'en-US'}
+            reduced={reduced}
+          />
         </span>
         <span className="min-w-0 flex-1 text-(length:--text-sm) text-ink-2" aria-hidden="true">
           <Swap text={caption} reduced={reduced} />
@@ -768,7 +837,7 @@ export function UsageMeter({
         ref={legend}
         className="-mx-2 my-0 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5"
         role="group"
-        aria-label={`${label} by category`}
+        aria-label={labels.byCategory(label)}
         onKeyDown={onLegendKey}
       >
         {items.map((item, index) => {
@@ -835,7 +904,12 @@ export function UsageMeter({
                 </span>
               </span>
               <span className="flex items-baseline gap-1 pl-5 text-(length:--text-base) leading-body font-medium text-ink">
-                <Ticker value={item.value} decimals={decimals} reduced={reduced} />
+                <Ticker
+                  value={item.value}
+                  decimals={decimals}
+                  locale={locale ?? 'en-US'}
+                  reduced={reduced}
+                />
                 {unit && (
                   <span className="text-(length:--text-sm) font-normal text-ink-2">{unit}</span>
                 )}

@@ -2293,7 +2293,9 @@
         "kind": "component",
         "group": "Feedback",
         "export": "UsageMeter",
-        "tags": ["meter", "usage", "storage"]
+        "tags": ["meter", "usage", "storage"],
+        "status": "updated",
+        "changes": "Takes labels for every phrase it draws and announces, and locale for its numbers."
       },
       "dir": "src/registry/components/usage-meter"
     },

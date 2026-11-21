@@ -171,6 +171,7 @@
 - `StatsBand` takes `bare`, which drops its own page frame (ground, width, gutters, vertical padding) for a band inside a framed page, and `label`, its accessible name when it has no title (was fixed to "Key numbers").
 - `Treemap` takes `selected` / `onSelect`: a leaf tile can be chosen by pointer or Enter and is ringed in the accent, so a treemap can cross-filter. `locale` sets its number and percentage format and `labels` its accessible names, key help, tooltip share line and hidden table headers.
 - `DonutChart` takes `locale` (value and share formats) and `labels` (centre "of total", announcements, legend and row names, Other's members, key help, table headers). A long centre total now shrinks to fit the hole instead of truncating; short totals are unchanged.
+- `UsageMeter` takes `labels` for every phrase it draws and announces (headline caption, badge, screen-reader summary, announcements, legend name), given formatted amounts, and `locale` for its numbers (grouping and decimal sign); without `locale` amounts read as before.
 
 ### Changed
 
