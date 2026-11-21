@@ -3567,7 +3567,13 @@
       "description": "Headline numbers that count up in view, each with a tiny visual that proves it and a context line on hover, plain or in a hairline grid.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "StatsBand" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "StatsBand",
+        "status": "updated",
+        "changes": "Takes bare, which drops its own page frame, and label, its accessible name without a title."
+      },
       "dir": "src/registry/blocks/stats-band"
     },
     {

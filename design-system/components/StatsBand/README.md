@@ -57,14 +57,16 @@ h(StatsBand, {
 
 ## Props
 
-| Prop                    | Type                   | Default                                      | Description                                                                                                                               |
-| ----------------------- | ---------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `stats`                 | `Stat[]`               | 4 sample stats from an ErmisAI newsroom desk | `{ value, label, prefix?, suffix?, decimals?, notation?: "standard" \| "compact", detail?, context?, visual? }`. Three or four read best. |
-| `layout`                | `"plain" \| "divided"` | `"plain"`                                    | `plain` floats on whitespace; `divided` sets the stats in a hairline grid ruled above and below.                                          |
-| `title` / `description` | `string`               | none                                         | Optional heading and supporting line.                                                                                                     |
-| `duration`              | `number`               | `1.6`                                        | Seconds each number takes to count up.                                                                                                    |
-| `locale`                | `string`               | `"en-US"`                                    | Number formatting locale (fixed so server and client agree).                                                                              |
-| `className`             | `string`               | none                                         | Extra class.                                                                                                                              |
+| Prop                    | Type                   | Default                                      | Description                                                                                                                                     |
+| ----------------------- | ---------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stats`                 | `Stat[]`               | 4 sample stats from an ErmisAI newsroom desk | `{ value, label, prefix?, suffix?, decimals?, notation?: "standard" \| "compact", detail?, context?, visual? }`. Three or four read best.       |
+| `layout`                | `"plain" \| "divided"` | `"plain"`                                    | `plain` floats on whitespace; `divided` sets the stats in a hairline grid ruled above and below.                                                |
+| `title` / `description` | `string`               | none                                         | Optional heading and supporting line.                                                                                                           |
+| `duration`              | `number`               | `1.6`                                        | Seconds each number takes to count up.                                                                                                          |
+| `locale`                | `string`               | `"en-US"`                                    | Number formatting locale (fixed so server and client agree).                                                                                    |
+| `label`                 | `string`               | `"Key numbers"`                              | Accessible name of the band when it has no `title`.                                                                                             |
+| `bare`                  | `boolean`              | `false`                                      | Drops the band's own page frame (the `page` ground, 1120px width, gutters and vertical padding), for a band inside a page that already has one. |
+| `className`             | `string`               | none                                         | Extra class.                                                                                                                                    |
 
 `visual` is one of `{ kind: "trend", values }` (sparkline, oldest first), `{ kind: "uptime", days }` (one bar per day as a percentage), `{ kind: "distribution", bins, max, marker }` (histogram with bars below the marker inked) or `{ kind: "map", points: [lng, lat][] }` (dotted world map).
 

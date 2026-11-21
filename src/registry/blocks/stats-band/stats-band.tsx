@@ -38,6 +38,13 @@ export interface StatsBandProps {
   duration?: number
   /** Number formatting locale. Fixed by default so server and client agree. */
   locale?: string
+  /** Names the band for assistive technology when it has no title. */
+  label?: string
+  /**
+   * Drops the band's own page frame (ground, width, gutters and vertical padding), for a band set
+   * inside a page that already has one.
+   */
+  bare?: boolean
   className?: string
 }
 
@@ -398,6 +405,8 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
     description,
     duration = 1.6,
     locale = 'en-US',
+    label = 'Key numbers',
+    bare = false,
     className,
   },
   ref,
@@ -414,15 +423,21 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
     <section
       ref={ref}
       className={cn(
-        'group/band @container/stats bg-page font-body tracking-body text-ink',
+        'group/band @container/stats font-body tracking-body text-ink',
+        !bare && 'bg-page',
         className,
       )}
       data-layout={layout}
       data-in-view={shown ? '' : undefined}
       aria-labelledby={title ? `${id}-title` : undefined}
-      aria-label={title ? undefined : 'Key numbers'}
+      aria-label={title ? undefined : label}
     >
-      <div className="mx-auto max-w-[1120px] px-8 py-24 @max-[800px]/stats:py-20 @max-[520px]/stats:px-4 @max-[520px]/stats:py-16">
+      <div
+        className={cn(
+          !bare &&
+            'mx-auto max-w-[1120px] px-8 py-24 @max-[800px]/stats:py-20 @max-[520px]/stats:px-4 @max-[520px]/stats:py-16',
+        )}
+      >
         {/* Header: the title on the left, the note on the right, sharing a last baseline. */}
         {(title || description) && (
           <header
