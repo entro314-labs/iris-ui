@@ -290,6 +290,7 @@ export { contactExampleChannels, contactExampleOffices } from "./registry/blocks
 export { ContactSection, ContactSectionBlock } from "./registry/blocks/contact-section/contact-section";
 export { BlogGrid, BlogGridBlock } from "./registry/blocks/blog-grid/blog-grid";
 export { ProjectLedger, ProjectLedgerBlock } from "./registry/blocks/project-ledger/project-ledger";
+export { RecordTopBar, RecordHeader, RecordLead, RecordFacts, RecordFact, RecordLocked, RecordBody, RecordSection, RecordSkeleton, RecordPage } from "./registry/blocks/record-page/record-page";
 export { CollectionViews, CollectionViewsBlock } from "./registry/blocks/collection-views/collection-views";
 export { ComparisonTable, ComparisonTableBlock } from "./registry/blocks/comparison-table/comparison-table";
 export { StatsBand, StatsBandBlock } from "./registry/blocks/stats-band/stats-band";

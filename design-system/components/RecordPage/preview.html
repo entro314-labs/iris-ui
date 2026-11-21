@@ -1,0 +1,46 @@
+<!-- @dsCard group="Blocks" width=1200 height=1720 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>RecordPage — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 12px;
+        background: var(--page);
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-gap {
+        height: var(--space-6);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // With no props the block renders a CapyDB project; the second page is the same block while it loads.
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'A CapyDB project, second of nine in the list'),
+          h(A.RecordPage),
+          h('div', { className: 'ax-gap' }),
+          h('span', { className: 'ax-label' }, 'Loading'),
+          h(A.RecordPage, { loading: true, loadingLabel: 'Loading project' }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

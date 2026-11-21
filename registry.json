@@ -3593,6 +3593,16 @@
       "dir": "src/registry/blocks/project-ledger"
     },
     {
+      "name": "record-page",
+      "type": "registry:block",
+      "title": "Record page",
+      "description": "The page of one entity: a top bar with a back link and a stepper, a header card, a facts grid with copyable and locked values, and titled sections beside an aside, with a loading state.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "RecordPage", "status": "new" },
+      "dir": "src/registry/blocks/record-page"
+    },
+    {
       "name": "collection-views",
       "type": "registry:block",
       "title": "Collection views",
