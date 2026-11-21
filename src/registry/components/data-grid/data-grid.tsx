@@ -59,7 +59,7 @@ const defaultLabels: DataGridLabels = {
   resize: (column) => `Resize ${column}`,
 }
 
-interface DataGridBaseProps<T extends object> {
+export interface DataGridProps<T extends object> {
   rows: T[]
   columns: Array<DataGridColumn<T>>
   rowKey: keyof T | ((row: T) => string)
@@ -120,27 +120,21 @@ interface DataGridBaseProps<T extends object> {
   scrollResetKey?: string
   labels?: Partial<DataGridLabels>
   className?: string
+  /** The order the grid starts in when it sorts the rows itself. */
+  defaultSort?: DataGridSort
+  /**
+   * The order of rows sorted elsewhere. When set, even to `null`, the grid never re-sorts them: it
+   * shows the arrow, and a header asks for ascending, then descending.
+   */
+  sort?: DataGridSort | null
+  /** A header was chosen: the order asked for. */
+  onSortChange?: (sort: DataGridSort) => void
+  /**
+   * With `sort`, a third choice of the same header asks for no order at all. Without this handler
+   * the header goes back to ascending.
+   */
+  onSortClear?: () => void
 }
-
-/**
- * Sorting is the grid's own, or the caller's. Without `sort` the grid sorts the rows itself, and a
- * header turns ascending, then descending. With `sort` (even `null`) the rows arrive in that order
- * and the grid never re-sorts them: a header asks for ascending, then descending, then none, and
- * only then does `onSortChange` receive `null`.
- */
-type DataGridSortProps =
-  | {
-      sort?: undefined
-      defaultSort?: DataGridSort
-      onSortChange?: (sort: DataGridSort) => void
-    }
-  | {
-      sort: DataGridSort | null
-      defaultSort?: undefined
-      onSortChange?: (sort: DataGridSort | null) => void
-    }
-
-export type DataGridProps<T extends object> = DataGridBaseProps<T> & DataGridSortProps
 
 const HEADER = 40
 const DEFAULT_WIDTH = 160
@@ -217,6 +211,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     height = 420,
     fill = false,
     defaultSort,
+    sort: givenSort,
+    onSortChange,
+    onSortClear,
     onCellChange,
     overscan = 6,
     onEndReached,
@@ -258,8 +255,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     setEditing({ draft })
   }
 
-  const manual = props.sort !== undefined
-  const sort = manual ? (props.sort ?? undefined) : ownSort
+  const manual = givenSort !== undefined
+  const sort = manual ? (givenSort ?? undefined) : ownSort
   const widths = columnWidths ?? ownWidths
   const selectable = onSelectionChange !== undefined
   const selected = useMemo(() => new Set(selectedKeys), [selectedKeys])
@@ -500,16 +497,14 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   const sortBy = (column: DataGridColumn<T>) => {
     const current = sort?.key === column.key ? sort.direction : undefined
-    // Controlled: ascending, descending, then none; the caller sorts the rows and passes `sort` back.
-    if (props.sort !== undefined) {
-      props.onSortChange?.(
-        current === 'desc' ? null : { key: column.key, direction: current ? 'desc' : 'asc' },
-      )
+    // Controlled: the caller sorts the rows and passes `sort` back; after descending it may clear.
+    if (manual && current === 'desc' && onSortClear) {
+      onSortClear()
       return
     }
     const next: DataGridSort = { key: column.key, direction: current === 'asc' ? 'desc' : 'asc' }
-    setOwnSort(next)
-    props.onSortChange?.(next)
+    if (!manual) setOwnSort(next)
+    onSortChange?.(next)
   }
 
   const resize = (column: DataGridColumn<T>, px: number) => {

@@ -638,7 +638,7 @@
         "export": "SearchField",
         "tags": ["field", "search"],
         "status": "updated",
-        "changes": "Takes labelHidden, size=\"sm\", clearLabel and a hint shown in the clear slot while empty."
+        "changes": "Takes labelHidden, size=\"sm\", clearLabel and a hint shown in the clear slot while empty. The input's native size attribute is no longer forwarded."
       },
       "dir": "src/registry/components/search-field"
     },

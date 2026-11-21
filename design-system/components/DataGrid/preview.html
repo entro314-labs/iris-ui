@@ -171,6 +171,9 @@
             height: 300,
             sort: sort,
             onSortChange: setSort,
+            onSortClear: function () {
+              setSort(null)
+            },
             activeRowKey: activeKey,
             onActiveRowChange: setActiveKey,
             onRowClick: function (row) {

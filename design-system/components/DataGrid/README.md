@@ -35,7 +35,8 @@ h(DataGrid, {
   columns,
   fill: true,
   sort, // { key, direction } or null; the grid never re-sorts
-  onSortChange: (next) => refetch({ sort: next }), // next is null after descending
+  onSortChange: (next) => refetch({ sort: next }),
+  onSortClear: () => refetch({ sort: null }), // a third choice of the same header
   onEndReached: () => fetchNextPage(),
   busy: isRefetching,
   scrollResetKey: queryKey,
@@ -60,8 +61,9 @@ h(DataGrid, {
 | `height`                                | `number`                                | `420`     | Height of the scrolling area in px, header included.                                                                                                                                                                     |
 | `fill`                                  | `boolean`                               | `false`   | Takes its container's height (measured, and followed as it changes) instead of `height`; the container needs a height of its own.                                                                                        |
 | `defaultSort`                           | `{ key, direction }`                    | –         | Sort on first render (the grid sorts the rows itself).                                                                                                                                                                   |
-| `sort`                                  | `{ key, direction } \| null`            | –         | Controlled order of rows sorted elsewhere. When set, even to `null`, the grid never re-sorts: it shows the arrow, and a header asks for ascending, then descending, then none.                                           |
-| `onSortChange`                          | `(sort) => void`                        | –         | Called when a header is chosen. Receives `null` only with `sort` (after descending); without `sort` it always gets `{ key, direction }`, typed so.                                                                       |
+| `sort`                                  | `{ key, direction } \| null`            | –         | Controlled order of rows sorted elsewhere. When set, even to `null`, the grid never re-sorts: it shows the arrow, and a header asks for ascending, then descending.                                                      |
+| `onSortChange`                          | `(sort) => void`                        | –         | Called when a header is chosen, always with `{ key, direction }`.                                                                                                                                                        |
+| `onSortClear`                           | `() => void`                            | –         | With `sort`, a third choice of the same header asks for no order. Without it the header goes back to ascending.                                                                                                          |
 | `onCellChange`                          | `(rowKey, columnKey, value) => void`    | –         | Called when an edit is kept; numbers for numeric columns. Rows stay controlled.                                                                                                                                          |
 | `overscan`                              | `number`                                | `6`       | Rows rendered beyond each edge of the view.                                                                                                                                                                              |
 | `onEndReached` / `endReachedThreshold`  | `() => void` / `number`                 | – / `600` | Called once per row count when the scroll comes within the threshold (px) of the last row, and after rows arrive if the view is still short of them.                                                                     |
