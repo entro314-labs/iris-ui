@@ -1675,7 +1675,7 @@
         "export": "AnimatedCounter",
         "tags": ["data", "motion"],
         "status": "updated",
-        "changes": "Fixed: with reduced motion the value shows at once instead of zeros until it scrolls into view."
+        "changes": "Takes className, merged onto its root, so a caller can set another size for the digits."
       },
       "dir": "src/registry/components/animated-counter"
     },

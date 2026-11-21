@@ -27,11 +27,12 @@ h(AnimatedCounter, { value: 4.99, prefix: '€', decimals: 2, label: 'Anasa Clou
 | `decimals`          | `number`  | `0`          | Fixed fraction digits.                                                                                          |
 | `animateOnView`     | `boolean` | `false`      | Roll every digit up from zero the first time it scrolls into view. With reduced motion the value shows at once. |
 | `locale`            | `string`  | `"en-US"`    | Formatting locale; fixed by default so server and client render the same digits.                                |
+| `className`         | `string`  | —            | Extra classes on the root, merged with `cn`: `text-2xl` or `text-ink-2` replace the default size or ink.        |
 
 ## Notes
 
 - Screen readers get the full formatted text once (visually hidden); the animated digits are `aria-hidden`.
 - Each column turns in the direction the whole number moved and wraps 9 → 0; adding or removing digits opens/closes their column.
 - Under reduced motion digits jump straight to the new value.
-- Sets its own type: `font-display` at `text-3xl` in `ink`, with the label in `ink-3` at `text-xs`. Override with a wrapper class if you need another size.
+- Sets its own type: `font-display` at `text-3xl` in `ink`, with the label in `ink-3` at `text-xs`. Pass `className` (for example `text-2xl`) for another size; a wrapper class cannot override it, because the root sets its own.
 - The prefix and suffix are drawn as inline blocks, so a leading space in `suffix` collapses; pass units that read without one (`"%"`), or put the unit in the label.

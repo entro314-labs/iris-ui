@@ -13,6 +13,7 @@ import type { MotionValue, Variants } from 'motion/react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface AnimatedCounterProps {
   value: number
@@ -24,6 +25,8 @@ export interface AnimatedCounterProps {
   animateOnView?: boolean
   /** Formatting locale. Fixed by default so server and client render the same digits. */
   locale?: string
+  /** Extra classes on the root, merged with `cn`, such as another size for the digits. */
+  className?: string
 }
 
 type Part = { key: string; digit: number; order: number } | { key: string; text: string }
@@ -201,6 +204,7 @@ export function AnimatedCounter({
   decimals = 0,
   animateOnView = false,
   locale = 'en-US',
+  className,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
@@ -224,7 +228,10 @@ export function AnimatedCounter({
   return (
     <span
       ref={ref}
-      className="relative inline-flex flex-col font-display text-3xl leading-none font-medium tracking-display text-ink tabular-nums"
+      className={cn(
+        'relative inline-flex flex-col font-display text-3xl leading-none font-medium tracking-display text-ink tabular-nums',
+        className,
+      )}
     >
       {label && (
         <span className="mb-2 font-body text-xs leading-body font-normal tracking-body text-ink-3">
