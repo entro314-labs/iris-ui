@@ -299,7 +299,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   // With `fill` the scrolling area is as tall as its container allows, and a footer is as wide as the
   // view; both read the size, never set it. Without either, nothing is observed.
-  const measured = fill || footer != null
+  const hasFooter = footer != null && footer !== false
+  const measured = fill || hasFooter
   useLayoutEffect(() => {
     const node = scroller.current
     if (!measured || !node) return
@@ -805,7 +806,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           {sorted.length === 0
             ? (empty ?? <p className="m-0 px-3 py-6 text-ink-2">{labels.empty}</p>)
             : null}
-          {footer != null ? (
+          {hasFooter ? (
             // Stays in view while the columns scroll sideways under it.
             <div className="sticky left-0" style={{ width: box?.width ?? '100%' }}>
               {footer}
