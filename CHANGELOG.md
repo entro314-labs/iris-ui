@@ -177,6 +177,7 @@
 - `MultiSelect` takes `clearLabel` and `Alert` takes `dismissLabel` (read before the title) to name their buttons.
 - `PlanComparison` takes its content as props for any number of plans: `plans` (text `price` or numeric `prices` per billing period, an optional `action`), `features` (text or true / false per plan), `title`, `description`, `current`, `footer`, `labels`, plus `billing`, `defaultBilling`, `currency`, `selectable` and `onSelectedChange`. With no props it still renders the Anasa demo with its billing switch and select toggles. Below about 290px, plan columns no longer overflow their price and button.
 - `MetricCard` takes `locale` for the value's number format (en-US by default).
+- `DateField` and `DateInput` take `labels` for the part names, placeholders and the empty value they read out.
 
 ### Changed
 

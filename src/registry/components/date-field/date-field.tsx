@@ -9,6 +9,30 @@ type Part = 'day' | 'month' | 'year'
 type Parts = Partial<Record<Part, number>>
 type Piece = { part: Part } | { literal: string }
 
+/** The field's own words, for an interface that is not in English. */
+export interface DateInputLabels {
+  /** Accessible names of the parts. */
+  day: string
+  month: string
+  year: string
+  /** Placeholders shown in empty parts; they also set an empty part's width. */
+  dayPlaceholder: string
+  monthPlaceholder: string
+  yearPlaceholder: string
+  /** Read for a part with no value. */
+  empty: string
+}
+
+const defaultLabels: DateInputLabels = {
+  day: 'Day',
+  month: 'Month',
+  year: 'Year',
+  dayPlaceholder: 'dd',
+  monthPlaceholder: 'mm',
+  yearPlaceholder: 'yyyy',
+  empty: 'Empty',
+}
+
 export interface DateInputProps {
   /**
    * The date shown. Changing it resets the parts; typing keeps unfinished parts until the date is
@@ -20,8 +44,9 @@ export interface DateInputProps {
    * part.
    */
   onChange?: (date: Date | undefined) => void
-  /** Sets the order of the parts and the separators between them. */
+  /** Sets the order of the parts, the separators between them and the spoken month names. */
   locale?: string
+  labels?: Partial<DateInputLabels>
   /** Dates before it mark the field invalid. */
   minDate?: Date
   /** Dates after it mark the field invalid. */
@@ -44,8 +69,6 @@ export interface DateFieldProps extends DateInputProps {
   error?: string
 }
 
-const PART_NAMES: Record<Part, string> = { day: 'Day', month: 'Month', year: 'Year' }
-const PLACEHOLDERS: Record<Part, string> = { day: 'dd', month: 'mm', year: 'yyyy' }
 const WIDTHS: Record<Part, number> = { day: 2, month: 2, year: 4 }
 /** Keys that move on to the next part, as typing a separator does in a plain text field. */
 const SEPARATORS = new Set(['/', '-', '.', ',', ' '])
@@ -102,6 +125,7 @@ export function DateInput({
   value,
   onChange,
   locale = 'en-US',
+  labels: givenLabels,
   minDate,
   maxDate,
   disabled,
@@ -113,6 +137,17 @@ export function DateInput({
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
 }: DateInputProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
+  const partNames: Record<Part, string> = {
+    day: labels.day,
+    month: labels.month,
+    year: labels.year,
+  }
+  const placeholders: Record<Part, string> = {
+    day: labels.dayPlaceholder,
+    month: labels.monthPlaceholder,
+    year: labels.yearPlaceholder,
+  }
   const layout = useMemo(() => layoutOf(locale), [locale])
   const order = layout.flatMap((piece) => ('part' in piece ? [piece.part] : []))
   const monthName = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'long' }), [locale])
@@ -243,7 +278,7 @@ export function DateInput({
   }
   const valueTextOf = (part: Part) => {
     const current = parts[part]
-    if (current === undefined) return 'Empty'
+    if (current === undefined) return labels.empty
     return part === 'month' ? monthName.format(new Date(2026, current - 1, 1)) : String(current)
   }
 
@@ -279,7 +314,7 @@ export function DateInput({
             // The hidden copy sizes the part to its text or placeholder; the input sits over it.
             <span key={piece.part} className="relative inline-block">
               <span className="invisible block px-1 whitespace-pre" aria-hidden="true">
-                {textOf(piece.part) || PLACEHOLDERS[piece.part]}
+                {textOf(piece.part) || placeholders[piece.part]}
               </span>
               <input
                 ref={(node) => {
@@ -291,13 +326,13 @@ export function DateInput({
                 autoComplete="off"
                 spellCheck={false}
                 disabled={disabled}
-                aria-label={PART_NAMES[piece.part]}
+                aria-label={partNames[piece.part]}
                 aria-valuemin={1}
                 aria-valuemax={maxOf(piece.part, parts)}
                 aria-valuenow={parts[piece.part]}
                 aria-valuetext={valueTextOf(piece.part)}
                 aria-invalid={isInvalid || undefined}
-                placeholder={PLACEHOLDERS[piece.part]}
+                placeholder={placeholders[piece.part]}
                 value={textOf(piece.part)}
                 onChange={onChangeText(piece.part)}
                 onKeyDown={onKeyDown(piece.part)}
