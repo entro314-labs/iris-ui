@@ -561,7 +561,14 @@ export function UsageMeter({
   const format = (value: number, places = decimals) =>
     `${locale ? formatFor(locale, places).format(value) : value.toFixed(places)}${unit ? ` ${unit}` : ''}`
   // A whole limit drops its decimals: "100 GB", not "100.0 GB".
-  const limitText = format(limit, Number.isInteger(round(limit)) ? 0 : decimals)
+  const limitWhole = locale
+    ? formatFor(locale, decimals)
+        .formatToParts(limit)
+        .every((part) => part.type !== 'fraction' || /^0+$/.test(part.value))
+    : false
+  const limitText = locale
+    ? format(limit, limitWhole ? 0 : decimals)
+    : format(limit).replace(/\.0+(?= |$)/, '')
 
   // One motion value per segment id, kept across renders so a changed value springs from where it is.
   const [store] = useState(() => new Map<string, MotionValue<number>>())
