@@ -397,7 +397,9 @@
         "kind": "component",
         "group": "Overlays & disclosure",
         "export": "Drawer",
-        "tags": ["overlay", "surface"]
+        "tags": ["overlay", "surface"],
+        "status": "updated",
+        "changes": "DrawerContent takes closeLabel to name its close button."
       },
       "dir": "src/registry/components/drawer"
     },
@@ -989,7 +991,7 @@
         "export": "Dialog",
         "tags": ["modal", "overlay"],
         "status": "updated",
-        "changes": "DialogContent takes size: sm, md, lg or xl widths."
+        "changes": "DialogContent takes closeLabel to name its close button."
       },
       "dir": "src/registry/components/dialog"
     },

@@ -112,6 +112,8 @@ export interface DrawerContentProps extends DialogPrimitive.Popup.Props {
    * element needs position: relative and overflow: hidden.
    */
   container?: HTMLElement | null
+  /** Accessible name of the close button. */
+  closeLabel?: string
 }
 
 const fade: Transition = { duration: motionTokens.duration.instant }
@@ -175,6 +177,7 @@ export function DrawerContent({
   children,
   side = 'right',
   container,
+  closeLabel = 'Close drawer',
   className,
   ...props
 }: DrawerContentProps) {
@@ -264,7 +267,7 @@ export function DrawerContent({
               variant="secondary"
               size="sm"
               className="mt-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] flex-none"
-              aria-label="Close drawer"
+              aria-label={closeLabel}
             />
           }
         >

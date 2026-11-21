@@ -66,6 +66,8 @@ export interface DialogContentProps extends DialogPrimitive.Popup.Props {
    */
   size?: DialogSize
   children: ReactNode
+  /** Accessible name of the close button. */
+  closeLabel?: string
 }
 
 /**
@@ -129,6 +131,7 @@ export function DialogContent({
   description,
   size = 'md',
   children,
+  closeLabel = 'Close dialog',
   className,
   ...props
 }: DialogContentProps) {
@@ -163,7 +166,7 @@ export function DialogContent({
               variant="secondary"
               size="sm"
               className="my-[calc((var(--text-lg)*var(--leading-body)-var(--space-8))/2)] flex-none"
-              aria-label="Close dialog"
+              aria-label={closeLabel}
             />
           }
         >

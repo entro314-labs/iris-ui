@@ -173,6 +173,7 @@
 - `DonutChart` takes `locale` (value and share formats) and `labels` (centre "of total", announcements, legend and row names, Other's members, key help, table headers). A long centre total now shrinks to fit the hole instead of truncating; short totals are unchanged.
 - `UsageMeter` takes `labels` for every phrase it draws and announces (headline caption, badge, screen-reader summary, announcements, legend name), given formatted amounts, and `locale` for its numbers (grouping and decimal sign); without `locale` amounts read as before.
 - `DataGrid` serves rows from a server: controlled `sort` (the grid never re-sorts; a header asks for ascending, descending, then none, and only then does `onSortChange` get `null`), `fill` (takes its container's height), `onEndReached`, an active row (`activeRowKey`, `onActiveRowChange`, `onRowActivate`, `onRowPreview`, `onRowClick`), a checkbox column (`selectedKeys`, `onSelectionChange`, Shift ranges), opt-in `letterKeys` (`j` / `k` / `x`, never on editable cells), `columnWidths`, `footer`, `empty`, `busy`, `scrollResetKey`, `labels`, and columns that `grow` or `stretch` their content. Rows may be any object type. Without the new props it renders and behaves as before.
+- `DialogContent` and `DrawerContent` take `closeLabel` to name the close button ("Close dialog", "Close drawer").
 
 ### Changed
 

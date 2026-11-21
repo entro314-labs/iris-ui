@@ -43,13 +43,14 @@ h(
 
 **DrawerContent**
 
-| Prop          | Type                                     | Default   | Description                                                                                       |
-| ------------- | ---------------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                                 | —         | Required. Rendered as the dialog title; changes cross-fade while open.                            |
-| `description` | `string`                                 | —         | Optional supporting line under the title.                                                         |
-| `side`        | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | Edge the panel slides from.                                                                       |
-| `container`   | `HTMLElement \| null`                    | —         | Portal into this element instead of `body`. It needs `position: relative` and `overflow: hidden`. |
-| `children`    | `ReactNode`                              | —         | Body content.                                                                                     |
+| Prop          | Type                                     | Default          | Description                                                                                       |
+| ------------- | ---------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| `title`       | `string`                                 | —                | Required. Rendered as the dialog title; changes cross-fade while open.                            |
+| `description` | `string`                                 | —                | Optional supporting line under the title.                                                         |
+| `side`        | `"left" \| "right" \| "top" \| "bottom"` | `"right"`        | Edge the panel slides from.                                                                       |
+| `container`   | `HTMLElement \| null`                    | —                | Portal into this element instead of `body`. It needs `position: relative` and `overflow: hidden`. |
+| `children`    | `ReactNode`                              | —                | Body content.                                                                                     |
+| `closeLabel`  | `string`                                 | `"Close drawer"` | Accessible name of the close button.                                                              |
 
 `DrawerTrigger` and `DrawerClose` are the Base UI Dialog Trigger and Close; pass your own button as `render`.
 
@@ -72,7 +73,7 @@ h(
 
 ## Notes
 
-- Built on Base UI Dialog: focus is trapped and returned to the trigger, Escape closes, and the title and description are wired to `aria-labelledby` / `aria-describedby`. The close button is labelled "Close drawer".
+- Built on Base UI Dialog: focus is trapped and returned to the trigger, Escape closes, and the title and description are wired to `aria-labelledby` / `aria-describedby`. The close button is labelled "Close drawer" (`closeLabel`).
 - The header is a drag handle: dragging past a third of the panel or flicking toward the edge dismisses it; shorter drags spring back.
 - Reduced motion swaps the slide for a short fade and disables dragging.
 - Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--scrim` (`--scrim-soft` in a container), `--shadow-floating`, `--radius-panel` (`--radius-window` on phones), plus what `Button` reads (the close button).
