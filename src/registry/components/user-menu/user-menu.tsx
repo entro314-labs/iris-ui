@@ -44,14 +44,11 @@ export const userStatuses: Array<{ value: UserStatus; label: string }> = [
   { value: 'away', label: 'Away' },
 ]
 
-const themes: Array<{ value: ThemePreference; label: string; icon: ReactNode }> = [
-  { value: 'light', label: 'Light', icon: <Sun size={14} strokeWidth={1.75} aria-hidden="true" /> },
-  { value: 'dark', label: 'Dark', icon: <Moon size={14} strokeWidth={1.75} aria-hidden="true" /> },
-  {
-    value: 'system',
-    label: 'System',
-    icon: <Monitor size={14} strokeWidth={1.75} aria-hidden="true" />,
-  },
+/** The theme options; their names come from `labels`. */
+const themes: Array<{ value: ThemePreference; icon: ReactNode }> = [
+  { value: 'light', icon: <Sun size={14} strokeWidth={1.75} aria-hidden="true" /> },
+  { value: 'dark', icon: <Moon size={14} strokeWidth={1.75} aria-hidden="true" /> },
+  { value: 'system', icon: <Monitor size={14} strokeWidth={1.75} aria-hidden="true" /> },
 ]
 
 export interface UserMenuUser {
@@ -63,6 +60,53 @@ export interface UserMenuUser {
   avatarSrc?: string
   avatarSrcSet?: string
 }
+/** The menu's own words, for an interface that is not in English. */
+export interface UserMenuLabels {
+  /** Names the trigger, given the person's name and, with presence shown, their status label. */
+  trigger: (name: string, status?: string) => string
+  /** The presence switch and its options. */
+  status: string
+  available: string
+  busy: string
+  away: string
+  /** The theme switch and its options. */
+  theme: string
+  light: string
+  dark: string
+  system: string
+  signOut: string
+  signingOut: string
+  /** The hint beside a sign out that has to be held, before and after a short press. */
+  hold: string
+  keepHolding: string
+  /** Read with a sign out that has to be held. */
+  holdHint: string
+  switchAccount: string
+  /** Names the row that leads back from the account list. */
+  back: string
+  addAccount: string
+}
+
+const defaultLabels: UserMenuLabels = {
+  trigger: (name, status) => `Account menu, ${name}${status ? `, ${status}` : ''}`,
+  status: 'Status',
+  available: 'Available',
+  busy: 'Busy',
+  away: 'Away',
+  theme: 'Theme',
+  light: 'Light',
+  dark: 'Dark',
+  system: 'System',
+  signOut: 'Sign out',
+  signingOut: 'Signing out',
+  hold: 'Hold',
+  keepHolding: 'Keep holding',
+  holdHint: 'Press and hold to sign out',
+  switchAccount: 'Switch account',
+  back: 'Back to the menu',
+  addAccount: 'Add account',
+}
+
 export interface UserMenuItem {
   label: string
   icon?: ReactNode
@@ -126,6 +170,7 @@ export interface UserMenuProps {
   portal?: boolean
   /** The trigger button, for returning focus after the menu is swapped out. */
   ref?: Ref<HTMLButtonElement>
+  labels?: Partial<UserMenuLabels>
   className?: string
 }
 
@@ -144,8 +189,6 @@ const subscribeCompact = (change: () => void) => {
   return () => query.removeEventListener('change', change)
 }
 const subscribeNothing = () => () => {}
-const statusLabel = (status: UserStatus) =>
-  userStatuses.find((option) => option.value === status)?.label ?? status
 const enter = [...motionTokens.ease.enter] as [number, number, number, number]
 const standard = [...motionTokens.ease.standard] as [number, number, number, number]
 const exitEase = [...motionTokens.ease.exit] as [number, number, number, number]
@@ -524,8 +567,12 @@ export function UserMenu({
   onOpenChange,
   portal = true,
   ref,
+  labels: givenLabels,
   className,
 }: UserMenuProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
+  const statusLabel = (value: UserStatus) => labels[value]
+  const themeOptions = themes.map(({ value, icon }) => ({ value, icon, label: labels[value] }))
   const id = useId()
   const menuId = `${id}-menu`
   const triggerId = `${id}-trigger`
@@ -950,7 +997,7 @@ export function UserMenu({
         )}
       </span>
       <span className="relative inline-flex min-w-0 flex-1">
-        <Rise text={signingOut ? 'Signing out' : 'Sign out'} reduced={reduced} />
+        <Rise text={signingOut ? labels.signingOut : labels.signOut} reduced={reduced} />
       </span>
     </>
   )
@@ -989,12 +1036,13 @@ export function UserMenu({
           <hr className={separatorClass} />
           {showStatus && (
             <Segmented
-              label="Status"
+              label={labels.status}
               icon={<PresenceDot status={status} />}
               value={status}
               onChange={changeStatus}
               options={userStatuses.map((option) => ({
                 ...option,
+                label: labels[option.value],
                 icon: <PresenceDot status={option.value} />,
               }))}
               variants={row}
@@ -1002,11 +1050,11 @@ export function UserMenu({
           )}
           {showTheme && (
             <Segmented
-              label="Theme"
+              label={labels.theme}
               icon={<SunMoon size={16} strokeWidth={1.75} />}
               value={theme}
               onChange={changeTheme}
-              options={themes}
+              options={themeOptions}
               variants={row}
             />
           )}
@@ -1022,7 +1070,7 @@ export function UserMenu({
           className={itemClass}
           data-stop="item"
           data-submenu=""
-          data-label="Switch account"
+          data-label={labels.switchAccount}
           variants={row}
           onPointerMove={onItemPointerMove}
           onClick={() => goTo('accounts')}
@@ -1030,7 +1078,7 @@ export function UserMenu({
           <span className={iconClass} aria-hidden="true">
             <ArrowLeftRight size={16} strokeWidth={1.75} />
           </span>
-          <span className="relative inline-flex min-w-0 flex-1">Switch account</span>
+          <span className="relative inline-flex min-w-0 flex-1">{labels.switchAccount}</span>
           <span className="ml-auto flex flex-none items-center gap-1" aria-hidden="true">
             <span className="flex -space-x-1.5">
               {others.slice(0, 2).map((account) => (
@@ -1053,7 +1101,7 @@ export function UserMenu({
         className={cn(itemClass, holdToSignOut && 'touch-none [-webkit-touch-callout:none]')}
         data-stop="item"
         data-tone="danger"
-        data-label="Sign out"
+        data-label={labels.signOut}
         variants={row}
         aria-busy={signingOut || undefined}
         aria-describedby={holdToSignOut ? `${id}-hold` : undefined}
@@ -1092,10 +1140,10 @@ export function UserMenu({
         {holdToSignOut ? (
           <>
             <span className="ml-auto flex-none text-caption text-ink-3" aria-hidden="true">
-              <Rise text={nudge ? 'Keep holding' : 'Hold'} reduced={reduced} />
+              <Rise text={nudge ? labels.keepHolding : labels.hold} reduced={reduced} />
             </span>
             <span id={`${id}-hold`} className="sr-only">
-              Press and hold to sign out
+              {labels.holdHint}
             </span>
             {/* The fill: the row in reverse, revealed left to right for as long as it is held. */}
             <motion.span
@@ -1114,7 +1162,7 @@ export function UserMenu({
               }
             >
               {signOutLabel}
-              <span className="ml-auto flex-none text-caption">Hold</span>
+              <span className="ml-auto flex-none text-caption">{labels.hold}</span>
             </motion.span>
           </>
         ) : (
@@ -1129,10 +1177,10 @@ export function UserMenu({
         type="button"
         role="menuitem"
         tabIndex={-1}
-        aria-label="Back to the menu"
+        aria-label={labels.back}
         className={cn(itemClass, 'font-medium')}
         data-stop="item"
-        data-label="Back"
+        data-label={labels.back}
         variants={row}
         onPointerMove={onItemPointerMove}
         onClick={() => goTo('main')}
@@ -1140,7 +1188,7 @@ export function UserMenu({
         <span className={iconClass} aria-hidden="true">
           <ChevronLeft size={16} strokeWidth={1.75} />
         </span>
-        Switch account
+        {labels.switchAccount}
       </motion.button>
       <hr className={separatorClass} />
       {(accounts ?? []).map((account) => {
@@ -1186,7 +1234,7 @@ export function UserMenu({
             tabIndex={-1}
             className={itemClass}
             data-stop="item"
-            data-label="Add account"
+            data-label={labels.addAccount}
             variants={row}
             onPointerMove={onItemPointerMove}
             onClick={() => {
@@ -1197,7 +1245,7 @@ export function UserMenu({
             <span className={iconClass} aria-hidden="true">
               <Plus size={16} strokeWidth={1.75} />
             </span>
-            Add account
+            {labels.addAccount}
           </motion.button>
         </>
       )}
@@ -1350,7 +1398,7 @@ export function UserMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`Account menu, ${user.name}${showStatus ? `, ${statusLabel(status)}` : ''}`}
+        aria-label={labels.trigger(user.name, showStatus ? statusLabel(status) : undefined)}
         onClick={onTriggerClick}
         onKeyDown={onTriggerKeyDown}
       >

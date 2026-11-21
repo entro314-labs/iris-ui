@@ -2779,7 +2779,14 @@
       "description": "Your account, settings, theme, and sign out behind the avatar. Opens as a bottom sheet on phones.",
       "categories": ["actions"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Actions", "export": "UserMenu", "tags": ["motion", "product"] },
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "UserMenu",
+        "tags": ["motion", "product"],
+        "status": "updated",
+        "changes": "Takes labels for every word it draws and announces."
+      },
       "dir": "src/registry/components/user-menu"
     },
     {
