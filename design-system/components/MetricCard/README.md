@@ -28,10 +28,11 @@ h(MetricCard, {
 | Prop      | Type     | Default      | Description                                                                                                   |
 | --------- | -------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
 | `label`   | `string` | — (required) | What the number measures.                                                                                     |
-| `value`   | `number` | — (required) | The figure. Formatted with en-US grouping and no decimals.                                                    |
+| `value`   | `number` | — (required) | The figure. Formatted with the `locale`'s grouping and no decimals.                                           |
 | `suffix`  | `string` | —            | Unit after the value, e.g. `"%"`. A leading space collapses, so `" min"` renders as `min` against the number. |
 | `context` | `string` | — (required) | Short line under the value: period, scope or comparison.                                                      |
 | `change`  | `string` | —            | Change chip. A leading `+` renders it as up (green), a leading `-` or `−` as down (red).                      |
+| `locale`  | `string` | `"en-US"`    | Formatting locale of the value (`"el-GR"` groups 12.480). Fixed by default so server and client agree.        |
 
 ## Notes
 

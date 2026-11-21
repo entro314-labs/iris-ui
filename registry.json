@@ -1335,7 +1335,14 @@
       "description": "A compact summary for a number that needs context.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "MetricCard", "tags": ["data", "summary"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "MetricCard",
+        "tags": ["data", "summary"],
+        "status": "updated",
+        "changes": "Takes locale for the value's number format."
+      },
       "dir": "src/registry/components/metric-card"
     },
     {

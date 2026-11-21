@@ -14,6 +14,8 @@ export interface MetricCardProps {
   suffix?: string
   context: string
   change?: string
+  /** Formatting locale of the value. Fixed to en-US by default so server and client agree. */
+  locale?: string
 }
 
 /**
@@ -127,7 +129,14 @@ function Swap({
   )
 }
 
-export function MetricCard({ label, value, suffix, context, change }: MetricCardProps) {
+export function MetricCard({
+  label,
+  value,
+  suffix,
+  context,
+  change,
+  locale = 'en-US',
+}: MetricCardProps) {
   const reduceMotion = !!useReducedMotion()
   return (
     <article className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-resting max-[380px]:p-4">
@@ -158,7 +167,7 @@ export function MetricCard({ label, value, suffix, context, change }: MetricCard
           )}
         </AnimatePresence>
       </div>
-      <AnimatedCounter value={value} suffix={suffix} animateOnView />
+      <AnimatedCounter value={value} suffix={suffix} locale={locale} animateOnView />
       <p className="mt-4 text-sm leading-body text-ink-3">
         <Swap text={context} block />
       </p>
