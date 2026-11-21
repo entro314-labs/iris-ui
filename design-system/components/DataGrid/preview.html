@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=520 -->
+<!-- @dsCard group="Data display" height=864 -->
 <!doctype html>
 <html>
   <head>
@@ -21,6 +21,15 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
+      }
+      .ax-footer {
+        padding: var(--space-3);
+        font: 400 var(--text-xs) / 1.5 var(--font-body);
+        color: var(--ink-2);
+        text-align: center;
+      }
+      .ax-gap {
+        height: var(--space-4);
       }
       .ax-outcome i {
         width: 6px;
@@ -120,6 +129,65 @@
         { key: 'note', label: 'Note', width: 260, editable: true, sortable: false },
       ]
 
+      // The second grid gets its rows already sorted, as a server would send them, so it never sorts itself.
+      var served = rows.slice(0, 240)
+      // Outcome grows into the width the others leave, so the tinted rows run to the edge.
+      var serverColumns = columns.slice(0, 5).map(function (column, index) {
+        return Object.assign({}, column, { grow: index === 4 })
+      })
+      function serverOrder(sort) {
+        if (!sort) return served
+        var factor = sort.direction === 'asc' ? 1 : -1
+        return served.slice().sort(function (a, b) {
+          var x = a[sort.key],
+            y = b[sort.key]
+          return factor * (x < y ? -1 : x > y ? 1 : 0)
+        })
+      }
+
+      function ServerDemo() {
+        var s = useState({ key: 'level', direction: 'desc' }),
+          sort = s[0],
+          setSort = s[1]
+        var a = useState(served[2].id),
+          activeKey = a[0],
+          setActiveKey = a[1]
+        var k = useState([served[1].id, served[4].id, served[5].id]),
+          selected = k[0],
+          setSelected = k[1]
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'span',
+            { className: 'ax-label' },
+            'Sorted by the caller; active row, selection and j / k / x keys',
+          ),
+          h(A.DataGrid, {
+            label: 'OpsisID sessions to review',
+            rows: serverOrder(sort),
+            columns: serverColumns,
+            rowKey: 'id',
+            height: 300,
+            sort: sort,
+            onSortChange: setSort,
+            activeRowKey: activeKey,
+            onActiveRowChange: setActiveKey,
+            onRowClick: function (row) {
+              setActiveKey(row.id)
+            },
+            selectedKeys: selected,
+            onSelectionChange: setSelected,
+            letterKeys: true,
+            footer: h(
+              'div',
+              { className: 'ax-footer' },
+              selected.length + ' selected · first 240 of 1,284 sessions',
+            ),
+          }),
+        )
+      }
+
       function Demo() {
         var s = useState(rows),
           data = s[0],
@@ -150,6 +218,8 @@
               )
             },
           }),
+          h('div', { className: 'ax-gap' }),
+          h(ServerDemo),
         )
       }
 
