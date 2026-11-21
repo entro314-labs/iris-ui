@@ -38,6 +38,8 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean
   /** Shows a dismiss button. An uncontrolled alert collapses first, then calls this. */
   onDismiss?: () => void
+  /** The dismiss button's name, before the title: "Dismiss: {title}". */
+  dismissLabel?: string
 }
 type AlertBoxProps = Omit<AlertProps, 'open'> & { reduce: boolean | null; animateIcon?: boolean }
 
@@ -161,6 +163,7 @@ function AlertBox({
   className,
   reduce,
   onDismiss,
+  dismissLabel = 'Dismiss',
   animateIcon = false,
   ...props
 }: AlertBoxProps) {
@@ -250,7 +253,7 @@ function AlertBox({
           variant="ghost"
           size="xs"
           className="my-[-5px] mr-[-6px] flex-[0_0_auto] text-ink-3"
-          aria-label={`Dismiss: ${title}`}
+          aria-label={`${dismissLabel}: ${title}`}
           onClick={onDismiss}
         >
           <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />

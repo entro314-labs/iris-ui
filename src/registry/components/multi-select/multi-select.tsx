@@ -24,6 +24,8 @@ export interface MultiSelectProps {
   description?: string
   maxVisible?: number
   disabled?: boolean
+  /** Accessible name of the button that clears every choice. */
+  clearLabel?: string
   className?: string
 }
 
@@ -170,6 +172,7 @@ export function MultiSelect({
   description,
   maxVisible = 2,
   disabled = false,
+  clearLabel = 'Clear selections',
   className,
 }: MultiSelectProps) {
   const id = useId()
@@ -358,7 +361,7 @@ export function MultiSelect({
           {selected.length > 0 && !disabled && (
             <motion.button
               type="button"
-              aria-label="Clear selections"
+              aria-label={clearLabel}
               className="absolute top-0 right-9 bottom-0 my-auto grid size-[22px] place-items-center rounded-button border-0 bg-transparent text-ink-3 [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard)] hover:bg-surface hover:text-ink motion-reduce:transition-none"
               onClick={clear}
               initial={

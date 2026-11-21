@@ -22,17 +22,18 @@ h(
 
 ## Props
 
-| Prop         | Type                                           | Default  | Description                                                                                                           |
-| ------------ | ---------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
-| `title`      | `string`                                       | —        | Required. The headline; a changed title cross-fades in place.                                                         |
-| `children`   | `ReactNode`                                    | —        | Supporting text, links, or blocks such as a list or a row of buttons.                                                 |
-| `tone`       | `"info" \| "success" \| "warning" \| "danger"` | `"info"` | Sets the icon and colour.                                                                                             |
-| `open`       | `boolean`                                      | —        | Controls presence; hiding collapses the height and fades it out.                                                      |
-| `onDismiss`  | `() => void`                                   | —        | Shows a dismiss button. Uncontrolled alerts collapse first, then call it; controlled ones should set `open` to false. |
-| …`div` props |                                                |          | `className`, `id`, `aria-*`.                                                                                          |
+| Prop           | Type                                           | Default     | Description                                                                                                           |
+| -------------- | ---------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string`                                       | —           | Required. The headline; a changed title cross-fades in place.                                                         |
+| `children`     | `ReactNode`                                    | —           | Supporting text, links, or blocks such as a list or a row of buttons.                                                 |
+| `tone`         | `"info" \| "success" \| "warning" \| "danger"` | `"info"`    | Sets the icon and colour.                                                                                             |
+| `open`         | `boolean`                                      | —           | Controls presence; hiding collapses the height and fades it out.                                                      |
+| `onDismiss`    | `() => void`                                   | —           | Shows a dismiss button. Uncontrolled alerts collapse first, then call it; controlled ones should set `open` to false. |
+| `dismissLabel` | `string`                                       | `"Dismiss"` | The dismiss button's name, before the title.                                                                          |
+| …`div` props   |                                                |             | `className`, `id`, `aria-*`.                                                                                          |
 
 ## Notes
 
-- `danger` renders with `role="alert"` (announced immediately); other tones use `role="status"`. The dismiss button is labelled "Dismiss: {title}".
+- `danger` renders with `role="alert"` (announced immediately); other tones use `role="status"`. The dismiss button is labelled "Dismiss: {title}" (`dismissLabel`, then the title).
 - Changing tone or copy morphs the icon, text, and height on a spring; reduced motion swaps instantly.
 - Reads `--surface`, `--hover`, `--line`, `--ink`, `--ink-2`, `--ink-3`, `--shadow-resting`, and the tone tokens `--accent`, `--green`, `--orange`, `--red`.

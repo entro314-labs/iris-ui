@@ -30,17 +30,18 @@ function SessionChecks() {
 
 ## Props
 
-| Prop                   | Type                                                     | Default          | Description                                      |
-| ---------------------- | -------------------------------------------------------- | ---------------- | ------------------------------------------------ |
-| `label`                | `string`                                                 | required         | Visible label; also names the listbox.           |
-| `options`              | `{ value: string; label: string; disabled?: boolean }[]` | required         | The choices.                                     |
-| `value / defaultValue` | `string[]`                                               | – / []           | Controlled or initial selection.                 |
-| `onValueChange`        | `(value: string[]) => void`                              | –                | Called with the full new selection.              |
-| `placeholder`          | `string`                                                 | "Select options" | Shown when nothing is selected.                  |
-| `description`          | `string`                                                 | –                | Helper copy under the field.                     |
-| `maxVisible`           | `number`                                                 | 2                | Chips shown before the "+N" count.               |
-| `disabled`             | `boolean`                                                | false            | Disables the trigger and hides the clear button. |
-| `className`            | `string`                                                 | –                | Extra class on the root.                         |
+| Prop                   | Type                                                     | Default              | Description                                      |
+| ---------------------- | -------------------------------------------------------- | -------------------- | ------------------------------------------------ |
+| `label`                | `string`                                                 | required             | Visible label; also names the listbox.           |
+| `options`              | `{ value: string; label: string; disabled?: boolean }[]` | required             | The choices.                                     |
+| `value / defaultValue` | `string[]`                                               | – / []               | Controlled or initial selection.                 |
+| `onValueChange`        | `(value: string[]) => void`                              | –                    | Called with the full new selection.              |
+| `placeholder`          | `string`                                                 | "Select options"     | Shown when nothing is selected.                  |
+| `description`          | `string`                                                 | –                    | Helper copy under the field.                     |
+| `maxVisible`           | `number`                                                 | 2                    | Chips shown before the "+N" count.               |
+| `disabled`             | `boolean`                                                | false                | Disables the trigger and hides the clear button. |
+| `clearLabel`           | `string`                                                 | `"Clear selections"` | Accessible name of the clear button.             |
+| `className`            | `string`                                                 | –                    | Extra class on the root.                         |
 
 ## Notes
 

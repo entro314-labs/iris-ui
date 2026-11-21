@@ -595,7 +595,14 @@
       "description": "Select several values while keeping the field readable.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "MultiSelect", "tags": ["field", "choice"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "MultiSelect",
+        "tags": ["field", "choice"],
+        "status": "updated",
+        "changes": "Takes clearLabel to name its clear button."
+      },
       "dir": "src/registry/components/multi-select"
     },
     {
@@ -1157,7 +1164,14 @@
       "description": "A persistent message that helps people recover or continue.",
       "categories": ["feedback"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Feedback", "export": "Alert", "tags": ["status", "message"] },
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "Alert",
+        "tags": ["status", "message"],
+        "status": "updated",
+        "changes": "Takes dismissLabel to name its dismiss button."
+      },
       "dir": "src/registry/components/alert"
     },
     {
