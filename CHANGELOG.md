@@ -167,6 +167,7 @@
 - `SegmentedControl` segments take an `icon` drawn in place of the label (the label becomes the segment's name and tooltip), and `size="sm"` makes the control 32px tall for toolbars.
 - `SearchField` takes `labelHidden` (label for screen readers only), `size="sm"` (32px, for toolbars), `clearLabel` and `hint` (shown in the clear button's slot while the field is empty, such as a key cap). `size` replaces the native input attribute of that name, which is no longer forwarded.
 - `CommandPalette` takes `query` / `onQueryChange` (controlled text), `filter={false}` (show `items` as given, for server results), `shortcut={false}` (leave ⌘K to the caller) and `labels` for its accessible names, the default group heading and the empty state.
+- `FilterToolbar` takes `framed={false}` (chips straight on the page, no surface or padding) and `labels` for every word it draws and announces; `FilterMenu` and `addFilter` take `labels` for the back button. Below 520px the action area wraps.
 
 ### Changed
 

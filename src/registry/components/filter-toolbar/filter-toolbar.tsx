@@ -35,6 +35,16 @@ export interface FilterField {
   icon?: ReactNode
   options: Array<string | FilterOption>
 }
+/** The Add filter menu's own words, for an interface that is not in English. */
+export interface FilterMenuLabels {
+  /** Names the button that steps back from a field's values to the fields. */
+  back: string
+}
+
+const defaultMenuLabels: FilterMenuLabels = {
+  back: 'Back to fields',
+}
+
 export interface FilterMenuProps {
   fields: FilterField[]
   /** Receives a chip whose id is the field id, so a second pick for a field replaces the first. */
@@ -47,19 +57,55 @@ export interface FilterMenuProps {
    * ancestor, has no room.
    */
   align?: 'start' | 'end'
+  labels?: Partial<FilterMenuLabels>
 }
+
+/** The toolbar's own words, for an interface that is not in English. */
+export interface FilterToolbarLabels {
+  clearAll: string
+  /** Shown while no filter is applied; an empty string shows nothing and lets an unframed row close. */
+  empty: string
+  /** Names a chip's remove button, given the chip's text ("Status: Active"). */
+  remove: (filter: string) => string
+  /** Announces a removed chip, given its text. */
+  removed: (filter: string) => string
+  /** Announces a new chip, given its text. */
+  added: (filter: string) => string
+  /** Announces a chip whose value changed, given its label and new value. */
+  changed: (label: string, value: string) => string
+  /** The value `changed` receives when a chip's value was taken away. */
+  anyValue: string
+  /** Announces that every chip went at once. */
+  cleared: string
+}
+
+const defaultLabels: FilterToolbarLabels = {
+  clearAll: 'Clear all',
+  empty: 'No filters applied',
+  remove: (filter) => `Remove ${filter}`,
+  removed: (filter) => `Removed ${filter}`,
+  added: (filter) => `Added ${filter}`,
+  changed: (label, value) => `${label} changed to ${value}`,
+  anyValue: 'any',
+  cleared: 'All filters cleared',
+}
+
 export interface FilterToolbarProps {
   filters: FilterChip[]
   onRemove: (id: string) => void
   onClearAll?: () => void
   children?: ReactNode
   label?: string
+  /** `false` drops the surface, border and padding, for chips set straight on the page. */
+  framed?: boolean
+  labels?: Partial<FilterToolbarLabels>
   /** Adds an Add filter trigger that morphs into a two step field and value menu. */
   addFilter?: {
     fields: FilterField[]
     onAdd: (filter: FilterChip, field: FilterField) => void
     label?: string
     align?: 'start' | 'end'
+    labels?: Partial<FilterMenuLabels>
   }
 }
 
@@ -250,19 +296,21 @@ function useReflowGlide(
   }, [armed, list, reduced])
 }
 
-function describeChange(before: FilterChip[], after: FilterChip[]) {
-  const text = (filter: FilterChip) =>
-    filter.value ? `${filter.label}: ${filter.value}` : filter.label
+/** A chip as one line of text: "Status: Active", or the label alone. */
+const chipText = (filter: FilterChip) =>
+  filter.value ? `${filter.label}: ${filter.value}` : filter.label
+
+function describeChange(before: FilterChip[], after: FilterChip[], labels: FilterToolbarLabels) {
   const removed = before.filter((old) => !after.some((filter) => filter.id === old.id))
-  if (!after.length && removed.length > 1) return 'All filters cleared'
+  if (!after.length && removed.length > 1) return labels.cleared
   const added = after.filter((filter) => !before.some((old) => old.id === filter.id))
   const changed = after.filter((filter) =>
     before.some((old) => old.id === filter.id && old.value !== filter.value),
   )
   return [
-    ...added.map((filter) => `Added ${text(filter)}`),
-    ...changed.map((filter) => `${filter.label} changed to ${filter.value ?? 'any'}`),
-    ...removed.map((filter) => `Removed ${text(filter)}`),
+    ...added.map((filter) => labels.added(chipText(filter))),
+    ...changed.map((filter) => labels.changed(filter.label, filter.value ?? labels.anyValue)),
+    ...removed.map((filter) => labels.removed(chipText(filter))),
   ].join('. ')
 }
 
@@ -514,7 +562,9 @@ export function FilterMenu({
   active = DEFAULT_ACTIVE,
   label = 'Add filter',
   align = 'end',
+  labels: givenLabels,
 }: FilterMenuProps) {
+  const labels = { ...defaultMenuLabels, ...givenLabels }
   const reduced = useReducedMotion() ?? false
   const id = useId(),
     panelId = `${id}panel`,
@@ -888,7 +938,7 @@ export function FilterMenu({
                     key="back"
                     type="button"
                     className="-ml-1.5 grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink active:bg-hover active:text-ink motion-reduce:transition-none"
-                    aria-label="Back to fields"
+                    aria-label={labels.back}
                     onClick={(event) => goBack(event.detail === 0)}
                     initial={
                       reduced
@@ -972,8 +1022,11 @@ export function FilterToolbar({
   onClearAll,
   children,
   label = 'Active filters',
+  framed = true,
+  labels: givenLabels,
   addFilter,
 }: FilterToolbarProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
   const reduced = useReducedMotion() ?? false
   const root = useRef<HTMLDivElement>(null),
     list = useRef<HTMLDivElement>(null)
@@ -983,7 +1036,7 @@ export function FilterToolbar({
   const [message, setMessage] = useState('')
   if (seen !== filters) {
     setSeen(filters)
-    const next = describeChange(seen, filters)
+    const next = describeChange(seen, filters, labels)
     if (next) setMessage(next)
   }
   const signature = filters.map((filter) => `${filter.id}:${filter.value ?? ''}`).join('|')
@@ -1051,7 +1104,12 @@ export function FilterToolbar({
   return (
     <div
       ref={root}
-      className="relative flex min-h-control-lg items-start justify-between gap-4 rounded-panel border border-line bg-surface px-4 py-3 max-[520px]:flex-col max-[520px]:items-stretch"
+      className={cn(
+        'relative flex items-start justify-between gap-4 max-[520px]:flex-col max-[520px]:items-stretch',
+        framed && 'min-h-control-lg rounded-panel border border-line bg-surface px-4 py-3',
+        // Unframed, the gap would hold the column open with nothing in it.
+        !framed && filters.length === 0 && 'gap-0',
+      )}
       role="group"
       aria-label={label}
     >
@@ -1059,7 +1117,11 @@ export function FilterToolbar({
       <motion.div className="min-w-0 flex-1 max-[520px]:flex-none" style={{ height: frameHeight }}>
         <div
           ref={list}
-          className="relative flex min-h-control-sm min-w-0 flex-wrap items-center gap-2"
+          className={cn(
+            'relative flex min-w-0 flex-wrap items-center gap-2',
+            // Unframed and with no empty note, the row closes to nothing when the last chip leaves.
+            (framed || labels.empty !== '') && 'min-h-control-sm',
+          )}
         >
           <AnimatePresence initial={false}>
             {filters.map((filter, index) => (
@@ -1084,7 +1146,7 @@ export function FilterToolbar({
                       pressTransition,
                     )}
                     data-chip-remove={filter.id}
-                    aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ''}`}
+                    aria-label={labels.remove(chipText(filter))}
                     onClick={(event) => {
                       if (document.activeElement === event.currentTarget)
                         pendingFocus.current = index
@@ -1099,19 +1161,20 @@ export function FilterToolbar({
           </AnimatePresence>
           {/* The empty note sits over the leading edge instead of in the flow, so it fades in where the chips were rather than riding their collapsing slots across the row. */}
           <AnimatePresence initial={false}>
-            {filters.length ? null : (
+            {filters.length || labels.empty === '' ? null : (
               <motion.span
                 key="empty"
                 className="pointer-events-none absolute top-0 bottom-0 left-0 flex max-w-full items-center overflow-hidden text-(length:--text-sm) whitespace-nowrap text-ink-3"
                 {...emptyText}
               >
-                No filters applied
+                {labels.empty}
               </motion.span>
             )}
           </AnimatePresence>
         </div>
       </motion.div>
-      <div className="inline-flex flex-[0_0_auto] items-center gap-3 max-[520px]:justify-end">
+      {/* Below 520px the actions wrap, so an action beside Clear all never pushes the toolbar wider than a phone. */}
+      <div className="inline-flex flex-[0_0_auto] items-center gap-3 max-[520px]:flex-wrap max-[520px]:justify-end">
         {addFilter ? (
           <FilterMenu
             fields={addFilter.fields}
@@ -1119,6 +1182,7 @@ export function FilterToolbar({
             active={filters}
             label={addFilter.label}
             align={addFilter.align}
+            labels={addFilter.labels}
           />
         ) : null}
         {children}
@@ -1137,7 +1201,7 @@ export function FilterToolbar({
                 }}
               >
                 <motion.span className="block" {...text}>
-                  Clear all
+                  {labels.clearAll}
                 </motion.span>
               </button>
             </motion.span>

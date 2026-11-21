@@ -1398,7 +1398,14 @@
       "description": "Keep collection filters close and easy to reset.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "FilterToolbar", "tags": ["data", "filter"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "FilterToolbar",
+        "tags": ["data", "filter"],
+        "status": "updated",
+        "changes": "Takes framed={false} and labels; the actions wrap below 520px."
+      },
       "dir": "src/registry/components/filter-toolbar"
     },
     {
