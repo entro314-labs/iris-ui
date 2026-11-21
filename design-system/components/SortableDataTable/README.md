@@ -45,7 +45,7 @@ h(SortableDataTable, {
 
 ## Notes
 
-- Resizing: widths are shares of the table, so they hold when the table itself resizes; no column goes below 6%. The handle is a focusable `separator` named "Resize Plan" with its share as its value, shows a hairline on hover and an accent line while dragging, and hides in the folded phone layout.
+- Resizing: widths are shares of the table, so they hold when the table itself resizes; no column goes below 6%. The handle is a focusable `separator` named "Resize Plan" with its share as its value (the exported `ColumnResizer` takes `resizeLabel` to name it otherwise), shows a hairline on hover and an accent line while dragging, and hides in the folded phone layout.
 - Headers are buttons with `aria-sort`; the new sort is announced. Arrow keys move between header controls and row checkboxes, Shift-click selects a range, Escape clears the selection.
 - Columns are measured once and held, so sorting never reflows widths; set `width` to fix a column.
 - Rows animate to their new position on sort; instant under reduced motion.

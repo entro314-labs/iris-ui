@@ -163,6 +163,7 @@
 - `Button` has a link form: with `href` it renders a link in the same variants and sizes, through the link component set on `IrisProvider` (a plain `<a>` without one), with the press scale and label morph of the button.
 - `AnimatedCounter` takes `className`, merged onto its root, for another digit size or ink; a wrapper class could not override the size the root sets.
 - `CopyButton` takes `failedLabel`: the label shown when the clipboard refuses the value, and, when given, the announcement in place of "Could not copy".
+- `ColumnResizer` (exported from `sortable-data-table`) takes `resizeLabel` to name its handle; "Resize {label}" by default.
 
 ### Changed
 

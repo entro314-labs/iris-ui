@@ -62,12 +62,15 @@ const MIN_COLUMN = 6
  */
 export function ColumnResizer({
   label,
+  resizeLabel,
   value,
   min,
   max,
   onResize,
 }: {
   label: string
+  /** The handle's accessible name; "Resize {label}" by default. */
+  resizeLabel?: string
   /** The column's current size, in whatever unit `min` and `max` use, for assistive tech. */
   value: number
   min: number
@@ -80,7 +83,7 @@ export function ColumnResizer({
     <span
       role="separator"
       aria-orientation="vertical"
-      aria-label={`Resize ${label}`}
+      aria-label={resizeLabel ?? `Resize ${label}`}
       aria-valuenow={Math.round(value)}
       aria-valuemin={min}
       aria-valuemax={max}

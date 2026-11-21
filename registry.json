@@ -1417,7 +1417,7 @@
         "export": "SortableDataTable",
         "tags": ["data", "table"],
         "status": "updated",
-        "changes": "Sits in a rounded tray, the head and selection footer on it and the rows on a card inside it; resizable adds a drag and arrow-key handle on each column edge."
+        "changes": "ColumnResizer takes resizeLabel to name its handle in another language."
       },
       "dir": "src/registry/components/sortable-data-table"
     },
