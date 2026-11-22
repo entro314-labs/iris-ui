@@ -16,6 +16,11 @@ export interface RouteProgressProps {
   /** The bar's accessible name while it shows. */
   label?: string
   /**
+   * Its `aria-valuetext` while the route loads and as it completes, for an interface not in
+   * English.
+   */
+  valueTexts?: { loading: string; loaded: string }
+  /**
    * `fixed` pins the bar to the top of the window; `absolute` to the top of the nearest positioned
    * ancestor.
    */
@@ -24,6 +29,8 @@ export interface RouteProgressProps {
 }
 
 type Phase = 'idle' | 'running' | 'done'
+
+const defaultValueTexts = { loading: 'Loading', loaded: 'Loaded' }
 
 /**
  * It creeps quickly to 40%, then slows toward 85% and waits there; finishing runs it to the end and
@@ -68,6 +75,7 @@ const subscribeHydration = () => () => {}
 export function RouteProgress({
   pending,
   label = 'Loading the next page',
+  valueTexts = defaultValueTexts,
   position = 'fixed',
   className,
 }: RouteProgressProps) {
@@ -92,7 +100,9 @@ export function RouteProgress({
     <motion.div
       role={active ? 'progressbar' : undefined}
       aria-label={active ? label : undefined}
-      aria-valuetext={active ? (phase === 'running' ? 'Loading' : 'Loaded') : undefined}
+      aria-valuetext={
+        active ? (phase === 'running' ? valueTexts.loading : valueTexts.loaded) : undefined
+      }
       aria-hidden={active ? undefined : true}
       className={cn(
         'pointer-events-none inset-x-0 top-0 z-70 h-0.5 origin-left bg-accent',
