@@ -184,6 +184,7 @@
 - `RecordPage` block: the page of one entity, composed from `RecordTopBar` (back link, previous / next stepper with "2 / 50"), `RecordHeader` (monogram or avatar, name, status, badges, subtitle, actions), `RecordLead`, `RecordFacts` with `RecordFact` (copyable, code-face values), `RecordLocked` (a withheld value with its action), and `RecordBody` with `RecordSection`s and an aside that drops under the body on narrow widths; `loading` shows skeletons in the page's shape. With no props it renders a CapyDB project.
 - `RouteProgress` takes `valueTexts` (`{ loading, loaded }`), its `aria-valuetext` while pending and while completing, for an interface not in English; "Loading" and "Loaded" by default.
 - `SiteFooter` takes `labels` for every word it draws and announces: its landmark names (Footer, Legal, Social), the copyright line, and the newsletter's field label, button, validation, failure and confirmation; without it the footer reads as before.
+- `LineChart` takes `labels` for every word it draws and announces (the all-hidden message, the loading announcement, the slider's name and values, the screen-reader summary, forecast and baseline phrases), given formatted values; without it the chart reads as before.
 
 ### Changed
 

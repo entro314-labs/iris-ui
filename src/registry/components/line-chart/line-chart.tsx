@@ -75,6 +75,49 @@ export interface LineChartForecastPoint {
  * Use a line chart for one or more measures over time, when the shape of the trend matters more
  * than any single value.
  */
+/** The chart's own words, for an interface that is not in English. Values arrive formatted. */
+export interface LineChartLabels {
+  /** Shown over the plot when every series is toggled off. */
+  chooseSeries: string
+  /** Announced while `loading`. */
+  loading: string
+  /** Names the plot's slider, given the chart's label and `categoryLabel`. */
+  explore: (label: string, category: string) => string
+  /** The slider's value at rest: how many series are on. */
+  seriesShown: (visible: number, total: number) => string
+  /** A span between two points or two values: "Jan 1 to Mar 31", "1.2K to 1.8K". */
+  range: (from: string, to: string) => string
+  /** One series' last value in the summary. */
+  latest: (series: string, value: string) => string
+  /** A forecast point's row header and the tooltip's forecast line, given a point or series name. */
+  forecast: (name: string) => string
+  /** The slider's value on a forecast point. */
+  forecastAt: (point: string, range: string, odds: string) => string
+  /** The summary's forecast sentence. */
+  forecastBy: (series: string, point: string, range: string) => string
+  /** The baseline, announced and in the summary. */
+  measuredFrom: (point: string) => string
+  /** The tooltip's baseline row label. */
+  versus: (point: string) => string
+  /** The slider's change against the baseline. */
+  against: (change: string, point: string) => string
+}
+
+const defaultLabels: LineChartLabels = {
+  chooseSeries: 'Choose a series to show',
+  loading: 'Loading',
+  explore: (label, category) => `${label}, explore by ${category.toLowerCase()}`,
+  seriesShown: (visible, total) => `${visible} of ${total} series shown`,
+  range: (from, to) => `${from} to ${to}`,
+  latest: (series, value) => `${series}, latest ${value}`,
+  forecast: (name) => `${name}, forecast`,
+  forecastAt: (point, range, odds) => `${point}: forecast ${range}. ${odds}.`,
+  forecastBy: (series, point, range) => `Forecast for ${series} by ${point}: ${range}.`,
+  measuredFrom: (point) => `Measured from ${point}`,
+  versus: (point) => `vs ${point}`,
+  against: (change, point) => `${change} against ${point}`,
+}
+
 export interface LineChartProps {
   data: LineChartDatum[]
   series: LineChartSeries[]
@@ -127,6 +170,7 @@ export interface LineChartProps {
   defaultBaseline?: number
   /** Called with the datum a click or Enter makes the baseline. */
   onBaselineChange?: (index: number, datum: LineChartDatum) => void
+  labels?: Partial<LineChartLabels>
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -388,9 +432,11 @@ export function LineChart({
   baseline,
   defaultBaseline,
   onBaselineChange,
+  labels: givenLabels,
   ref,
   className,
 }: LineChartProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
   const reduced = useReducedMotionSafe()
   const figure = useRef<HTMLElement>(null)
   const plot = useRef<HTMLDivElement>(null)
@@ -864,7 +910,7 @@ export function LineChart({
       : null
   const odds = aheadAt && index !== null ? forecastOdds((index - last) / ahead.length) : ''
   const rangeText = (point: LineChartForecastPoint) =>
-    first ? `${format(point.low, first)} to ${format(point.high, first)}` : ''
+    first ? labels.range(format(point.low, first), format(point.high, first)) : ''
   const anchorDatum = anchorAt === null ? null : (data[anchorAt] ?? null)
   // How the first series at the crosshair compares with the baseline, as a signed change and share.
   let against: string | null = null
@@ -875,16 +921,16 @@ export function LineChart({
     against = `${sign}${format(Math.abs(diff), first)} (${sign}${Math.abs(from ? (diff / from) * 100 : 0).toFixed(1)}%)`
   }
   const valueText = aheadAt
-    ? `${aheadAt.label}: forecast ${rangeText(aheadAt)}. ${odds}.`
+    ? labels.forecastAt(aheadAt.label, rangeText(aheadAt), odds)
     : reading
-      ? `${reading.label}: ${visible.map((line) => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(', ')}${against && anchorDatum ? `. ${against} against ${anchorDatum.label}` : ''}`
+      ? `${reading.label}: ${visible.map((line) => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(', ')}${against && anchorDatum ? `. ${labels.against(against, anchorDatum.label)}` : ''}`
       : empty
         ? emptyLabel
-        : `${visible.length} of ${series.length} series shown`
+        : labels.seriesShown(visible.length, series.length)
   const lastAhead = ahead.at(-1)
   const summary = empty
     ? `${label}. ${emptyLabel}.`
-    : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map((line) => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join('. ')}.${lastAhead && first ? ` Forecast for ${first.label} by ${lastAhead.label}: ${rangeText(lastAhead)}.` : ''}${anchorDatum ? ` Measured from ${anchorDatum.label}.` : ''}`
+    : `${label}, ${labels.range(data[0]!.label, data[last]!.label)}. ${visible.map((line) => labels.latest(line.label, format(data[last]!.values[line.key] ?? 0, line))).join('. ')}.${lastAhead && first ? ` ${labels.forecastBy(first.label, lastAhead.label, rangeText(lastAhead))}` : ''}${anchorDatum ? ` ${labels.measuredFrom(anchorDatum.label)}.` : ''}`
   const picks = axisPicks(axis, plotWidth)
   const allHidden = !empty && visible.length === 0
   const tipX = reduced ? tipTargetX : tipSpringX,
@@ -960,7 +1006,7 @@ export function LineChart({
           style={{ height }}
           role="slider"
           tabIndex={empty ? -1 : 0}
-          aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`}
+          aria-label={labels.explore(label, categoryLabel)}
           aria-orientation="horizontal"
           aria-valuemin={1}
           aria-valuemax={Math.max(1, data.length)}
@@ -1254,7 +1300,7 @@ export function LineChart({
                   </span>
                 </p>
                 <p className="m-0 text-xs leading-body text-ink-2">
-                  {first.label}, forecast · {odds}
+                  {labels.forecast(first.label)} · {odds}
                 </p>
               </>
             )}
@@ -1282,7 +1328,9 @@ export function LineChart({
               ))}
             {!aheadAt && against && anchorDatum && first && !hidden.includes(first.key) && (
               <p className="m-0 mt-0.5 flex min-w-0 items-center gap-2 border-t border-line pt-1.5 text-sm leading-body">
-                <span className="min-w-0 flex-1 truncate text-ink-2">vs {anchorDatum.label}</span>
+                <span className="min-w-0 flex-1 truncate text-ink-2">
+                  {labels.versus(anchorDatum.label)}
+                </span>
                 <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">
                   {against}
                 </span>
@@ -1298,7 +1346,7 @@ export function LineChart({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: fadeFast }}
               >
-                {empty ? emptyLabel : 'Choose a series to show'}
+                {empty ? emptyLabel : labels.chooseSeries}
               </motion.p>
             )}
             {/* First load with nothing to keep on screen: a calm band that breathes where the lines will be. */}
@@ -1374,7 +1422,7 @@ export function LineChart({
               ))}
               {ahead.map((point) => (
                 <tr key={point.key}>
-                  <th scope="row">{point.label}, forecast</th>
+                  <th scope="row">{labels.forecast(point.label)}</th>
                   {series.map((line, at) => (
                     <td key={line.key}>{at === 0 ? rangeText(point) : '—'}</td>
                   ))}
@@ -1385,7 +1433,7 @@ export function LineChart({
         </div>
       )}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {loading ? 'Loading' : anchorDatum ? `Measured from ${anchorDatum.label}` : ''}
+        {loading ? labels.loading : anchorDatum ? labels.measuredFrom(anchorDatum.label) : ''}
       </p>
     </figure>
   )
