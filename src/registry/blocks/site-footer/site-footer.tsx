@@ -36,6 +36,44 @@ export interface SiteFooterNewsletter {
   onSubscribe?: (email: string) => void | Promise<void>
 }
 
+/** The footer's own words, for an interface that is not in English. */
+export interface SiteFooterLabels {
+  /** Names the footer's link navigation. */
+  navigation: string
+  /** Names the list of legal links. */
+  legal: string
+  /** Names the list of social links. */
+  social: string
+  /** The copyright line, given the year and the brand name. */
+  copyright: (year: number, brand: string) => string
+  /** The newsletter's hidden field label. */
+  email: string
+  subscribe: string
+  subscribed: string
+  /** Shown when the field is empty on submit. */
+  emailMissing: string
+  /** Shown when the address does not look like one. */
+  emailInvalid: string
+  /** Shown when `onSubscribe` rejects. */
+  subscribeFailed: string
+  /** Shown once subscribed, given the address. */
+  confirm: (email: string) => string
+}
+
+const defaultLabels: SiteFooterLabels = {
+  navigation: 'Footer',
+  legal: 'Legal',
+  social: 'Social',
+  copyright: (year, brand) => `© ${year} ${brand}`,
+  email: 'Email address',
+  subscribe: 'Subscribe',
+  subscribed: 'Subscribed',
+  emailMissing: 'Enter your email address',
+  emailInvalid: "That email doesn't look right",
+  subscribeFailed: "We couldn't subscribe you. Try again in a moment",
+  confirm: (email) => `Check ${email} to confirm`,
+}
+
 export interface SiteFooterProps {
   /**
    * `columns` pairs a newsletter with link columns, `minimal` is one quiet row, `logo` ends in a
@@ -62,6 +100,7 @@ export interface SiteFooterProps {
    * this.
    */
   onNavigate?: (link: SiteFooterLink) => void
+  labels?: Partial<SiteFooterLabels>
   className?: string
 }
 
@@ -166,7 +205,8 @@ function Newsletter({
   description,
   placeholder = 'you@example.com',
   onSubscribe,
-}: SiteFooterNewsletter) {
+  labels,
+}: SiteFooterNewsletter & { labels: SiteFooterLabels }) {
   const id = useId()
   const reduced = !!useReducedMotion()
   const [email, setEmail] = useState('')
@@ -175,11 +215,7 @@ function Newsletter({
   const [touched, setTouched] = useState(false)
 
   const validate = (value: string) =>
-    !value.trim()
-      ? 'Enter your email address'
-      : EMAIL.test(value.trim())
-        ? null
-        : "That email doesn't look right"
+    !value.trim() ? labels.emailMissing : EMAIL.test(value.trim()) ? null : labels.emailInvalid
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -196,11 +232,11 @@ function Newsletter({
       setState('done')
     } catch {
       setState('idle')
-      setError("We couldn't subscribe you. Try again in a moment")
+      setError(labels.subscribeFailed)
     }
   }
 
-  const message = state === 'done' ? `Check ${email.trim()} to confirm` : (error ?? description)
+  const message = state === 'done' ? labels.confirm(email.trim()) : (error ?? description)
   const tone = state === 'done' ? 'success' : error ? 'error' : 'hint'
 
   return (
@@ -224,7 +260,7 @@ function Newsletter({
         data-done={state === 'done' ? '' : undefined}
       >
         <label className="sr-only" htmlFor={`${id}-email`}>
-          Email address
+          {labels.email}
         </label>
         <input
           id={`${id}-email`}
@@ -262,10 +298,10 @@ function Newsletter({
           {state === 'done' ? (
             <>
               <Check size={15} strokeWidth={2.25} aria-hidden="true" />
-              Subscribed
+              {labels.subscribed}
             </>
           ) : (
-            'Subscribe'
+            labels.subscribe
           )}
         </Button>
       </div>
@@ -340,10 +376,12 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
     status = DEFAULT_STATUS,
     year = CURRENT_YEAR,
     onNavigate,
+    labels: givenLabels,
     className,
   },
   ref,
 ) {
+  const labels = { ...defaultLabels, ...givenLabels }
   const reduced = !!useReducedMotion()
   const brandNode = (
     <FooterLink
@@ -392,7 +430,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       </button>
     ))
   const socialNode = socials.length > 0 && (
-    <ul className={inlineList} aria-label="Social">
+    <ul className={inlineList} aria-label={labels.social}>
       {socials.map((link) => (
         <li key={link.label}>
           <FooterLink link={link} onNavigate={onNavigate} />
@@ -403,11 +441,9 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   const legalRow = (
     <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line-soft pt-5 @max-[520px]/site-footer:flex-col @max-[520px]/site-footer:items-start">
       <div className={ends}>
-        <span className={copyright}>
-          © {year} {brand.name}
-        </span>
+        <span className={copyright}>{labels.copyright(year, brand.name)}</span>
         {legal.length > 0 && (
-          <ul className={inlineList} aria-label="Legal">
+          <ul className={inlineList} aria-label={labels.legal}>
             {legal.map((link) => (
               <li key={link.label}>
                 <FooterLink link={link} onNavigate={onNavigate} />
@@ -425,7 +461,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   const columnNav = (
     <nav
       className="grid grid-cols-3 gap-6 @max-[520px]/site-footer:grid-cols-2 @max-[520px]/site-footer:gap-x-4 @max-[520px]/site-footer:gap-y-8"
-      aria-label="Footer"
+      aria-label={labels.navigation}
     >
       {columns.map((column) => (
         <div key={column.title}>
@@ -453,7 +489,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       <footer ref={ref} className={cn(footerClass, 'pt-8 pb-6', className)}>
         <div className={minimalRow}>
           {brandWithMark}
-          <nav aria-label="Footer">
+          <nav aria-label={labels.navigation}>
             <ul className={inlineList}>
               {rowLinks.map((link) => (
                 <li key={link.label}>
@@ -465,7 +501,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
         </div>
         <div className={cn(minimalRow, 'mt-6 border-t border-line-soft pt-5')}>
           <span className={copyright}>
-            © {year} {brand.name}. {tagline}
+            {labels.copyright(year, brand.name)}. {tagline}
           </span>
           <div className={ends}>
             {statusNode}
@@ -482,7 +518,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
         <div className="grid min-w-0 content-start gap-3">
           {brandWithMark}
           {tagline && <p className="max-w-[320px] text-sm leading-body text-ink-2">{tagline}</p>}
-          {newsletter && variant === 'columns' && <Newsletter {...newsletter} />}
+          {newsletter && variant === 'columns' && <Newsletter {...newsletter} labels={labels} />}
         </div>
         {columnNav}
       </div>

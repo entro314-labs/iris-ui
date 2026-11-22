@@ -3534,7 +3534,13 @@
       "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading brand wordmark.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "SiteFooter" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "SiteFooter",
+        "status": "updated",
+        "changes": "Takes labels for every word it draws and announces."
+      },
       "dir": "src/registry/blocks/site-footer"
     },
     {
