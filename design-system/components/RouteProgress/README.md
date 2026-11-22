@@ -27,15 +27,16 @@ Pass `pending={isPending || pendingLinks > 0}` to the one `RouteProgress` in you
 
 ## Props
 
-| Prop        | Type                    | Default                   | Description                                                                                      |
-| ----------- | ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------ |
-| `pending`   | `boolean`               | required                  | A route change is under way. The bar creeps while true, completes and fades when it turns false. |
-| `label`     | `string`                | `"Loading the next page"` | Accessible name while the bar shows.                                                             |
-| `position`  | `"fixed" \| "absolute"` | `"fixed"`                 | `fixed` pins it to the top of the window; `absolute` to the nearest positioned ancestor.         |
-| `className` | `string`                | —                         | Extra classes, such as a different `z-index`.                                                    |
+| Prop         | Type                                  | Default                                    | Description                                                                                      |
+| ------------ | ------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `pending`    | `boolean`                             | required                                   | A route change is under way. The bar creeps while true, completes and fades when it turns false. |
+| `label`      | `string`                              | `"Loading the next page"`                  | Accessible name while the bar shows.                                                             |
+| `valueTexts` | `{ loading: string; loaded: string }` | `{ loading: "Loading", loaded: "Loaded" }` | `aria-valuetext` while pending and while completing.                                             |
+| `position`   | `"fixed" \| "absolute"`               | `"fixed"`                                  | `fixed` pins it to the top of the window; `absolute` to the nearest positioned ancestor.         |
+| `className`  | `string`                              | —                                          | Extra classes, such as a different `z-index`.                                                    |
 
 ## Notes
 
-- Accessibility: while it shows, the bar is a `role="progressbar"` with the label and `aria-valuetext` "Loading", then "Loaded" as it completes; it has no value, since the length of a navigation is unknown. Idle, it is `aria-hidden` and has no role.
+- Accessibility: while it shows, the bar is a `role="progressbar"` with the label and `aria-valuetext` "Loading", then "Loaded" as it completes (`valueTexts`); it has no value, since the length of a navigation is unknown. Idle, it is `aria-hidden` and has no role.
 - Motion: it creeps quickly to 40%, slows toward 85% over 2.4s and waits there; finishing runs it to the end and fades it out. Under reduced motion it is a still, full-width bar while pending and disappears at once. A bar that is already pending on its first render (as on the server) starts at 85%, so server and client output match.
 - Reads `--accent`. It sits at `z-index` 70 and never takes pointer events.
