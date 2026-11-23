@@ -54,8 +54,8 @@ export interface CommandPaletteProps {
   /** Called with the typed text on every change, controlled or not. */
   onQueryChange?: (query: string) => void
   /**
-   * `false` shows `items` as they are: the caller has already matched them to the text, for
-   * results that come from a server or need another matching rule than "contains".
+   * `false` shows `items` as they are: the caller has already matched them to the text, for results
+   * that come from a server or need another matching rule than "contains".
    */
   filter?: boolean
   /** `false` leaves ⌘K and Ctrl K to the caller, for a palette that the same keys open and close. */

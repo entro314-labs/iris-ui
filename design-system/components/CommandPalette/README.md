@@ -32,19 +32,19 @@ h(CommandPalette, {
 
 ## Props
 
-| Prop          | Type                          | Default             | Description                                                                                                               |
-| ------------- | ----------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `items`       | `CommandItem[]`               | —                   | Required. `{ id, label, description?, group?, keywords?, icon?, shortcut? }`. Items without `group` fall under "Actions" (`labels.group`). |
-| `placeholder` | `string`                      | `"Search commands"` | Search field placeholder.                                                                                                 |
-| `onSelect`    | `(item: CommandItem) => void` | —                   | Called on click or Enter.                                                                                                 |
-| `onClose`     | `() => void`                  | —                   | When set, shows an Esc button that calls it.                                                                              |
-| `label`       | `string`                      | `"Command palette"` | Accessible name of the search field.                                                                                      |
-| `autoFocus`   | `boolean`                     | `false`             | Focus the search field on mount, for a palette opened on demand.                                                          |
-| `query`       | `string`                      | —                   | The typed text, when you keep it (controlled). Without it the palette keeps its own.                                       |
-| `onQueryChange` | `(query: string) => void`   | —                   | Called with the text on every change, clear and Escape included, controlled or not.                                        |
-| `filter`      | `boolean`                     | `true`              | `false` shows `items` as given: you have matched them already (results from a server, or another rule than "contains").    |
-| `shortcut`    | `boolean`                     | `true`              | `false` stops the palette listening for ⌘K / Ctrl+K, for a shell that opens and closes it with those keys.                  |
-| `labels`      | `Partial<CommandPaletteLabels>` | English           | `clear`, `close`, `results` (accessible names of the clear button, the Esc button and the list), `group` (heading of items without a group, "Actions"), `emptyTitle` and `emptyHint` (the empty state). |
+| Prop            | Type                            | Default             | Description                                                                                                                                                                                             |
+| --------------- | ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`         | `CommandItem[]`                 | —                   | Required. `{ id, label, description?, group?, keywords?, icon?, shortcut? }`. Items without `group` fall under "Actions" (`labels.group`).                                                              |
+| `placeholder`   | `string`                        | `"Search commands"` | Search field placeholder.                                                                                                                                                                               |
+| `onSelect`      | `(item: CommandItem) => void`   | —                   | Called on click or Enter.                                                                                                                                                                               |
+| `onClose`       | `() => void`                    | —                   | When set, shows an Esc button that calls it.                                                                                                                                                            |
+| `label`         | `string`                        | `"Command palette"` | Accessible name of the search field.                                                                                                                                                                    |
+| `autoFocus`     | `boolean`                       | `false`             | Focus the search field on mount, for a palette opened on demand.                                                                                                                                        |
+| `query`         | `string`                        | —                   | The typed text, when you keep it (controlled). Without it the palette keeps its own.                                                                                                                    |
+| `onQueryChange` | `(query: string) => void`       | —                   | Called with the text on every change, clear and Escape included, controlled or not.                                                                                                                     |
+| `filter`        | `boolean`                       | `true`              | `false` shows `items` as given: you have matched them already (results from a server, or another rule than "contains").                                                                                 |
+| `shortcut`      | `boolean`                       | `true`              | `false` stops the palette listening for ⌘K / Ctrl+K, for a shell that opens and closes it with those keys.                                                                                              |
+| `labels`        | `Partial<CommandPaletteLabels>` | English             | `clear`, `close`, `results` (accessible names of the clear button, the Esc button and the list), `group` (heading of items without a group, "Actions"), `emptyTitle` and `emptyHint` (the empty state). |
 
 ## Notes
 
