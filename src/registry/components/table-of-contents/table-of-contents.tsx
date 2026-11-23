@@ -372,7 +372,10 @@ export function TableOfContents({
     pinned.current = true
     setCurrent(id)
     const behavior = reduced ? 'auto' : 'smooth'
-    const offset = target.getBoundingClientRect().top
+    // Honour the heading's scroll-margin-top, so it lands below a sticky bar.
+    const offset =
+      target.getBoundingClientRect().top -
+      (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
     if (container) {
       container.scrollTo({
         top: container.scrollTop + offset - container.getBoundingClientRect().top,
@@ -410,16 +413,18 @@ export function TableOfContents({
           </nav>
         </details>
         <div className="min-w-0">{children}</div>
+        {/* The sticky offset reads --toc-top (1.5rem by default), so a page with a
+            sticky bar can push the list below it. */}
         {variant === 'list' ? (
           <nav
             aria-label={label}
-            className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-6 @min-[36rem]/toc:block"
+            className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-(--toc-top,1.5rem) @min-[36rem]/toc:block"
           >
             <p className="m-0 mb-2 pl-3 text-xs font-medium text-ink-2">{label}</p>
             <TocList sections={sections} current={current} onPick={onPick} />
           </nav>
         ) : (
-          <div className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-6 @min-[36rem]/toc:block">
+          <div className="hidden self-start @min-[36rem]/toc:sticky @min-[36rem]/toc:top-(--toc-top,1.5rem) @min-[36rem]/toc:block">
             <TocMinimap
               headings={headings}
               sections={sections}

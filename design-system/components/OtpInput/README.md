@@ -28,18 +28,18 @@ h(OtpInput, {
 
 ## Props
 
-| Prop          | Type                      | Default     | Description                                                                 |
-| ------------- | ------------------------- | ----------- | --------------------------------------------------------------------------- |
-| `label`       | `string`                  | required    | Visible label and group name; each slot adds its position ("digit 1 of 6"). |
-| `length`      | `number`                  | `6`         | Number of slots.                                                            |
-| `value`       | `string`                  | `""`        | Current code (controlled; update from `onChange`).                          |
-| `onChange`    | `(value: string) => void` | –           | Full code after every edit or paste.                                        |
-| `description` | `string`                  | –           | Helper text below the slots.                                                |
-| `error`       | `string`                  | –           | Error text; sets `aria-invalid` and shakes the row once when it changes.    |
-| `inputMode`   | `"numeric" \| "text"`     | `"numeric"` | `numeric` strips non-digits.                                                |
-| `autoFocus`   | `boolean`                 | `false`     | Focus the first slot on mount.                                              |
-| `disabled`    | `boolean`                 | `false`     | Disables every slot.                                                        |
-| `className`   | `string`                  | –           | Merged onto the field wrapper.                                              |
+| Prop          | Type                      | Default     | Description                                                                                              |
+| ------------- | ------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `label`       | `string`                  | required    | Visible label and group name; each slot adds its position ("digit 1 of 6").                              |
+| `length`      | `number`                  | `6`         | Number of slots.                                                                                         |
+| `value`       | `string`                  | `""`        | Current code (controlled; update from `onChange`).                                                       |
+| `onChange`    | `(value: string) => void` | –           | Full code after every edit or paste.                                                                     |
+| `description` | `string`                  | –           | Helper text below the slots.                                                                             |
+| `error`       | `string`                  | –           | Error text; sets `aria-invalid` and shakes the row once when it changes.                                 |
+| `inputMode`   | `"numeric" \| "text"`     | `"numeric"` | `numeric` strips non-digits. `text` strips spaces and dashes, so a pasted `BCDF-GHJK` fills eight slots. |
+| `autoFocus`   | `boolean`                 | `false`     | Focus the first slot on mount.                                                                           |
+| `disabled`    | `boolean`                 | `false`     | Disables every slot.                                                                                     |
+| `className`   | `string`                  | –           | Merged onto the field wrapper.                                                                           |
 
 ## Notes
 

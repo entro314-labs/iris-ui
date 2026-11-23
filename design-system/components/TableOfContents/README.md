@@ -52,5 +52,6 @@ function Doc() {
 - Below a container width of 36rem the list folds into a native `<details>` "On this page" above the article. The fold is a container query, so it follows the space the component has, not the window.
 - Accessibility: a `nav` labelled with `label`, nested ordered lists, and `aria-current="location"` on the current link. The current entry also changes weight and gets a highlight with an accent edge, so it does not rely on colour.
 - Minimap: hovering the dashes opens the list at once, and it closes 150 ms after the pointer leaves both. A click, Enter or Space opens it and moves focus to the first entry; it then stays until Escape, a click outside or a choice. The dashes are a button named by `label` with `aria-expanded`.
+- Sticky bars: the list sticks `--toc-top` below the top of its scrolling area (1.5rem by default); set the variable on the root to clear a sticky header. A chosen heading lands below its own `scroll-margin-top`.
 - Motion: the highlight glides between entries with the `morph` spring; with reduced motion it moves at once.
 - Reads `--ink`, `--ink-2`, `--hover`, `--accent`, `--line` and `--surface`.

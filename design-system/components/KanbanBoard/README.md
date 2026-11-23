@@ -44,16 +44,18 @@ function Tasks() {
 
 ## Props
 
-| Prop          | Type                                                               | Default   | Description                                                                                                                                    |
-| ------------- | ------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`     | `{ id, label, tone?, limit?, locked?, collapsed? }[]`              | required  | The columns in order. `limit` is the WIP limit, `locked` refuses moves in, `collapsed` starts the column as a strip.                           |
-| `items`       | `{ id, column, title, description?, badges?, assignee? }[]`        | required  | The cards, in order within each column. Extra fields are kept and passed back. A new array replaces what the board shows.                      |
-| `renderCard`  | `(item) => ReactNode`                                              | —         | Draws a card's content in place of the default title, description, badges and initials. Keep it free of links and buttons.                     |
-| `onMove`      | `(move: { item, from, to, index, items }) => void \| Promise`      | —         | Called after a card moves; `items` is the whole new order. A returned promise marks the card busy until it settles; a rejection moves it back. |
-| `onCreate`    | `(column, title) => void \| Promise`                               | —         | Adds “New” at the foot of every unlocked column. Add the card to `items` to show it.                                                           |
-| `cardActions` | `(item) => { label, onSelect?, icon?, destructive?, disabled? }[]` | —         | Gives every card a menu: “Move to …” for each other column that takes cards, then these actions. Return `[]` for the moves alone.              |
-| `label`       | `string`                                                           | `"Board"` | The board's accessible name.                                                                                                                   |
-| `className`   | `string`                                                           | —         | Extra classes on the board.                                                                                                                    |
+| Prop          | Type                                                               | Default   | Description                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`     | `{ id, label, tone?, limit?, locked?, collapsed? }[]`              | required  | The columns in order. `limit` is the WIP limit, `locked` refuses moves in, `collapsed` starts the column as a strip.                                                 |
+| `items`       | `{ id, column, title, description?, badges?, assignee? }[]`        | required  | The cards, in order within each column. Extra fields are kept and passed back. A new array replaces what the board shows.                                            |
+| `renderCard`  | `(item) => ReactNode`                                              | —         | Draws a card's content in place of the default title, description, badges and initials. Keep it free of links and buttons.                                           |
+| `onMove`      | `(move: { item, from, to, index, items }) => void \| Promise`      | —         | Called after a card moves; `items` is the whole new order. A returned promise marks the card busy until it settles; a rejection moves it back.                       |
+| `onCreate`    | `(column, title) => void \| Promise`                               | —         | Adds “New” at the foot of every unlocked column. Add the card to `items` to show it.                                                                                 |
+| `cardActions` | `(item) => { label, onSelect?, icon?, destructive?, disabled? }[]` | —         | Gives every card a menu: “Move to …” for each other column that takes cards, then these actions. Return `[]` for the moves alone.                                    |
+| `onOpen`      | `(item) => void`                                                   | —         | Called when a card is clicked, tapped or opened with Enter, for boards whose cards lead somewhere. A drag is not a click, and neither is a click in the card's menu. |
+| `maxOpen`     | `number`                                                           | —         | The most columns open at once. Opening one more folds the one that has been open longest. It may change with the screen; the first column folds last.                |
+| `label`       | `string`                                                           | `"Board"` | The board's accessible name.                                                                                                                                         |
+| `className`   | `string`                                                           | —         | Extra classes on the board.                                                                                                                                          |
 
 ## Notes
 
@@ -62,6 +64,8 @@ function Tasks() {
 - Guard: locked and collapsed columns refuse cards, by pointer and keyboard, and the live region says why.
 - WIP: with a `limit`, the header shows `4/3`; past it the count turns orange and gains a warning glyph, and the screen reader hears “over the limit”. The move is allowed.
 - Quick actions: with `cardActions`, a menu button sits at the card's top right, shown on hover and focus and always on touch, where the grip moves beside it; Tab reaches it after the card. A busy card hides its menu until the save settles. Its moves go to the end of the chosen column and keep focus on the card.
+- Folded columns: a card can be dropped on a folded column, or sent there from its menu; it is filed at the end and only a locked column refuses it. From the keyboard a card still stops at a folded column, since it would vanish from under the focus.
+- Narrow screens: below the `sm` breakpoint an open column takes most of the width and the next one peeks in. Long words in a title or description break, and badges wrap as whole pills.
 - Busy: while the promise from `onMove` is out, the card has `aria-busy` and a small spinner.
 - Motion: cards glide to their new place and the column they left closes the gap; a card that leaves the board fades out and is `inert` while it does. With reduced motion every move is immediate and the drag copy does not tilt.
 - Reads `--surface`, `--inset`, `--line`, `--line-soft`, `--accent`, `--orange` and the tone colours.

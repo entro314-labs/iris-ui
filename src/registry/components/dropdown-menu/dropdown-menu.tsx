@@ -27,6 +27,8 @@ export interface DropdownMenuProps {
    * menu, where a text trigger is too heavy.
    */
   iconOnly?: boolean
+  /** `md` matches a default Button, for a trigger that sits in a row of them. */
+  size?: 'sm' | 'md'
 }
 
 interface Highlight {
@@ -131,7 +133,13 @@ function TriggerLabel({ text }: { text: string }) {
   )
 }
 
-export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownMenuProps) {
+export function DropdownMenu({
+  label,
+  items,
+  icon,
+  iconOnly = false,
+  size = 'sm',
+}: DropdownMenuProps) {
   const reduced = useReducedMotion()
   const [highlight, setHighlight] = useState<Highlight | null>(null)
   const pointer = useRef(false)
@@ -170,7 +178,11 @@ export function DropdownMenu({ label, items, icon, iconOnly = false }: DropdownM
     >
       <MenuPrimitive.Trigger
         ref={trigger}
-        className={cn(triggerClass, iconOnly && iconOnlyClass)}
+        className={cn(
+          triggerClass,
+          size === 'md' && !iconOnly && 'min-h-control-md px-4',
+          iconOnly && iconOnlyClass,
+        )}
         type="button"
         aria-label={iconOnly ? label : undefined}
       >

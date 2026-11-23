@@ -185,7 +185,9 @@ export function OtpInput({
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   const focusAt = (index: number) =>
     inputRefs.current[Math.max(0, Math.min(index, length - 1))]?.focus()
-  const sanitize = (next: string) => (inputMode === 'numeric' ? next.replace(/\D/g, '') : next)
+  // Text codes drop spaces and dashes, so a pasted `BCDF-GHJK` fills all eight slots.
+  const sanitize = (next: string) =>
+    inputMode === 'numeric' ? next.replace(/\D/g, '') : next.replace(/[\s-]/g, '')
   // One ring for the whole row. It glides between slots while focus stays inside, and fades in where focus lands when it arrives from outside.
   const [ring, setRing] = useState({ x: 0, width: 0, shown: false, glide: false })
   // A paste fills several slots in one update; those digits land as a short left to right wave.

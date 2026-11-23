@@ -4,6 +4,8 @@
 
 ### Added
 
+- `KanbanBoard` takes `onOpen` (a card clicked, tapped or opened with Enter) and `maxOpen` (the most columns open at once; opening one more folds the one open longest). A card can be dropped on a folded column or sent there from its menu.
+- `DropdownMenu` takes `size`: `md` matches a default Button. `TableHeading` takes `aside`, content beside the label and outside the sort button, such as a resize handle. `TableOfContents` sticks `--toc-top` below the top (1.5rem by default).
 - CodeBlock takes `tokens`: the source as coloured lines from your own highlighter (Shiki, Prism, a language server), used in place of the built-in tokenizer; `null` while a grammar loads. DiffViewer takes `beforeTokens` and `afterTokens` and colours its rows, word-level changes included, with them. `CodeToken`, `renderCodeTokens` and `sliceCodeTokens` are exported from the code block.
 - Iris UI site at irisui.dev: a landing page built from the system's own blocks, a component catalogue (`/components`) with a page per item (live preview in both themes, install command, import line, guidelines), the brand book (`/brand`) and standalone previews (`/preview/<Name>`).
 - shadcn registry at `/r/<item>.json` (index at `/r/registry.json`): 195 items that install under `components/iris/`. Use an item's URL, or register `"@iris": "https://irisui.dev/r/{name}.json"` in `components.json`.
@@ -227,6 +229,8 @@
 
 ### Fixed
 
+- `KanbanBoard` on a narrow screen: an open column takes most of the width with the next one peeking in, a long word in a title or description breaks instead of leaving the card, the description keeps its two-line clamp, and badges wrap as whole pills.
+- `OtpInput` in text mode drops spaces and dashes, so a pasted `BCDF-GHJK` fills all eight slots. `CodeBlock` shows markdown and plain text as written instead of colouring stray words. `TableOfContents` lands a chosen heading below its `scroll-margin-top`. `ActivityHeatmap` lets its actions shrink and wrap on a phone, and builds under Cloudflare Workers' DOM typings.
 - `CodeBlock` line numbers of four digits and more no longer spill out of the gutter: it widens with the highest line number, and a number never breaks across lines.
 - The foundation's element defaults (`html`, `body`, selection, heading and paragraph wrapping, link underlines, pointer cursors) sit in the base layer instead of outside any layer, so utilities on the same element win: a `<p class="truncate">` stays on one line (`text-wrap: pretty` beat it), and a utility on `body` or a `cursor-*` on a button now applies.
 - `CodeBlock` quoted strings end at the line's end, so an apostrophe in a comment or in prose no longer colours the rest of the file; template literals and block comments still span lines. Python, shell, YAML, TOML, Ruby and similar languages colour `#` comments (a `#` that starts a line or follows a space, so `$#` and `${#list[@]}` stay code), and Python's triple-quoted strings span lines.

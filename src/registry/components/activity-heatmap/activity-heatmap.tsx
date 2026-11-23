@@ -500,7 +500,9 @@ const shade = ([r, g, b]: Rgb, amount: number) =>
  */
 function readPalette(host: HTMLElement, ctx: CanvasRenderingContext2D) {
   const probe = document.createElement('span')
-  host.append(probe)
+  // appendChild, not append: some DOM typings (Cloudflare Workers') give `append` on an element
+  // the signature of their HTML rewriter, and an app compiled with them would not build.
+  host.appendChild(probe)
   const rgbOf = (token: string): Rgb => {
     probe.style.color = `var(${token})`
     ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -1332,7 +1334,8 @@ export function ActivityHeatmap({
             {summary}
           </span>
         </p>
-        {actions && <div className="flex flex-none items-center">{actions}</div>}
+        {/* The actions may shrink and wrap, so two controls fit a phone. */}
+        {actions && <div className="flex max-w-full min-w-0 items-center">{actions}</div>}
       </div>
 
       {shown === 'terrain' ? (

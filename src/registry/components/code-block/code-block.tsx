@@ -210,6 +210,9 @@ interface Token extends CodeToken {
  * them plain.
  */
 function tokenize(code: string, language: string): Token[] {
+  // Prose has no keywords, so markdown and plain text render as-is.
+  if (language === 'markdown' || language === 'md' || language === 'text' || language === 'txt')
+    return [{ text: code }]
   const tokens: Token[] = []
   let cursor = 0
   // SQL `--` and `#` comments would otherwise read as operators and plain text.

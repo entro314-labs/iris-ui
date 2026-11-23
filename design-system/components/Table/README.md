@@ -58,15 +58,16 @@ h(
 
 **TableHeading / TableCell**
 
-| Prop                | Type                                    | Default   | Description                                                                        |
-| ------------------- | --------------------------------------- | --------- | ---------------------------------------------------------------------------------- |
-| `align`             | `"start" \| "center" \| "end"`          | `"start"` | Text alignment.                                                                    |
-| `numeric`           | `boolean`                               | `false`   | Right-aligned tabular figures, for amounts and counts.                             |
-| `width`             | `"auto" \| number`                      | –         | `"auto"` shrinks the column to its content on one line; a number is a width in px. |
-| `colSpan / rowSpan` | `number`                                | –         | Native spans.                                                                      |
-| `sort` (heading)    | `"ascending" \| "descending" \| "none"` | –         | Turns the heading into a sort button with an arrow and sets `aria-sort`.           |
-| `onSort` (heading)  | `() => void`                            | –         | Called on press; you choose the next direction and sort the rows.                  |
-| `scope` (heading)   | `"col" \| "row"`                        | `"col"`   | `"row"` for a heading cell at the start of a body row.                             |
+| Prop                | Type                                    | Default   | Description                                                                                                               |
+| ------------------- | --------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `align`             | `"start" \| "center" \| "end"`          | `"start"` | Text alignment.                                                                                                           |
+| `numeric`           | `boolean`                               | `false`   | Right-aligned tabular figures, for amounts and counts.                                                                    |
+| `width`             | `"auto" \| number`                      | –         | `"auto"` shrinks the column to its content on one line; a number is a width in px.                                        |
+| `colSpan / rowSpan` | `number`                                | –         | Native spans.                                                                                                             |
+| `sort` (heading)    | `"ascending" \| "descending" \| "none"` | –         | Turns the heading into a sort button with an arrow and sets `aria-sort`.                                                  |
+| `onSort` (heading)  | `() => void`                            | –         | Called on press; you choose the next direction and sort the rows.                                                         |
+| `aside` (heading)   | `ReactNode`                             | –         | Content after the heading's label or sort button, inside the cell and outside the button, such as a column resize handle. |
+| `scope` (heading)   | `"col" \| "row"`                        | `"col"`   | `"row"` for a heading cell at the start of a body row.                                                                    |
 
 `TableHead`, `TableBody` and `TableFoot` are the native sections; head cells sit on `inset` (the brand book's table-header well), the foot is set off by a line above it.
 

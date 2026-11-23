@@ -108,6 +108,17 @@ export interface KanbanBoardProps<T extends KanbanItem = KanbanItem> {
    * on the card, also reached with Tab.
    */
   cardActions?: (item: T) => KanbanCardAction[]
+  /**
+   * Called when a card is clicked, tapped or opened with Enter, for boards whose cards lead
+   * somewhere. A drag is not a click.
+   */
+  onOpen?: (item: T) => void
+  /**
+   * The most columns open at once. Opening one more collapses the one that has been open longest,
+   * so the board always fits its page. It may change with the screen: when it shrinks, the columns
+   * opened longest ago fold first, and the first column last.
+   */
+  maxOpen?: number
   /** Accessible name of the board, such as “Tasks”. */
   label?: string
   className?: string
@@ -193,6 +204,8 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   onMove,
   onCreate,
   cardActions,
+  onOpen,
+  maxOpen,
   label = 'Board',
   className,
 }: KanbanBoardProps<T>) {
@@ -228,8 +241,18 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     setState((current) => ({ ...current, order: update(current.order) }))
 
   const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set())
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
-    () => new Set(columns.filter((column) => column.collapsed).map((column) => column.id)),
+  // The open columns are kept in the order they would fold, first to fold first.
+  // Before anyone has toggled one that is right to left, so the first column stays longest. The
+  // collapsed set the rest of the board reads is derived from them and from `maxOpen`.
+  const [opened, setOpened] = useState<readonly string[]>(() =>
+    columns
+      .filter((column) => !column.collapsed)
+      .map((column) => column.id)
+      .toReversed(),
+  )
+  const open = maxOpen === undefined ? opened : opened.slice(-maxOpen)
+  const collapsed: ReadonlySet<string> = new Set(
+    columns.filter((column) => !open.includes(column.id)).map((column) => column.id),
   )
   const [drag, setDrag] = useState<Drag | null>(null)
   const ghostX = useMotionValue(0)
@@ -253,7 +276,12 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     if (document.activeElement !== node) node.focus({ preventScroll: true })
   })
 
-  function move(id: string, to: string, index: number, keepFocus: boolean) {
+  /**
+   * `intoCollapsed` lets a drop or a card's menu send a card into a collapsed column. With few
+   * columns open that is how most moves are made; the keyboard still stops at a collapsed column,
+   * since the card would vanish from under the focus.
+   */
+  function move(id: string, to: string, index: number, keepFocus: boolean, intoCollapsed = false) {
     const item = order.find((entry) => entry.id === id)
     const target = columnOf(to)
     if (!item || !target) return
@@ -261,7 +289,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     const fromIndex = inColumn(order, from).indexOf(item)
     const source = columnOf(from)?.label ?? from
     if (from === to && index === fromIndex) return
-    const refused = from === to ? null : refusal(target)
+    const refused = from === to || (intoCollapsed && !target.locked) ? null : refusal(target)
     if (refused) {
       announce(`${target.label} ${refused}. ${item.title} stays in ${source}.`)
       return
@@ -269,11 +297,14 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     const next = moveItem(order, id, to, index)
     const count = inColumn(next, to).length
     const node = cards.current.get(id)
-    if (from !== to && node && !reduced && !landing.current.has(id))
+    // A card sent into a collapsed column is not drawn there, so it has nowhere to
+    // glide to and takes no focus.
+    const shown = !collapsed.has(to)
+    if (from !== to && node && !reduced && shown && !landing.current.has(id))
       landing.current.set(id, node.getBoundingClientRect())
     const placed = Math.min(index, count - 1)
     setOrder(() => next)
-    if (keepFocus) focusNext.current = id
+    if (keepFocus && shown) focusNext.current = id
     const over = target.limit !== undefined && count > target.limit
     announce(
       from === to
@@ -305,13 +336,13 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   function actionsFor(item: T): DropdownItem[] | undefined {
     if (!cardActions) return undefined
     const moves = columns
-      .filter((column) => column.id !== item.column && !refusal(column))
+      .filter((column) => column.id !== item.column && !column.locked)
       .map((column) => ({
         label: `Move to ${column.label}`,
         // After the menu has closed and handed focus back to its button, so the moved card can take focus from it.
         onSelect: () =>
           requestAnimationFrame(() =>
-            move(item.id, column.id, inColumn(order, column.id).length, true),
+            move(item.id, column.id, inColumn(order, column.id).length, true, true),
           ),
       }))
     const own = cardActions(item)
@@ -324,6 +355,11 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   }
 
   function onCardKeyDown(event: KeyboardEvent<HTMLElement>, item: T) {
+    // Enter on the card itself (not on its menu button) opens it.
+    if (event.key === 'Enter' && !event.altKey && event.target === event.currentTarget) {
+      onOpen?.(item)
+      return
+    }
     if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const column = columns.findIndex((entry) => entry.id === item.column)
     const siblings = inColumn(order, item.column)
@@ -396,7 +432,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
       // The card is mounted again on drop, wherever it lands; it glides there from the lifted copy.
       if (ghost.current && !latest.current.reduced)
         landing.current.set(current.id, ghost.current.getBoundingClientRect())
-      if (drop && target) latest.current.move(current.id, target.column, target.index, true)
+      if (drop && target) latest.current.move(current.id, target.column, target.index, true, true)
       setDrag(null)
     }
     const onPointerUp = () => end(true)
@@ -468,18 +504,20 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
           const isCollapsed = collapsed.has(column.id)
           const over = column.limit !== undefined && list.length > column.limit
           const target = drag?.target?.column === column.id ? drag.target : null
-          const refused = target && dragged && dragged.column !== column.id ? refusal(column) : null
+          // A drag may drop on a collapsed column; only a locked one refuses it.
+          const refused =
+            target && dragged && dragged.column !== column.id && column.locked ? 'is locked' : null
           // The line shows where the card would land; not on its own slot, and not where it is refused.
           const sourceIndex = dragged && dragged.column === column.id ? list.indexOf(dragged) : -1
           const line = target && !refused && target.index !== sourceIndex ? target.index : -1
           const others = list.filter((item) => item.id !== drag?.id)
           const headingId = `${uid}-${column.id}`
           const toggle = () =>
-            setCollapsed((current) => {
-              const next = new Set(current)
-              if (isCollapsed) next.delete(column.id)
-              else next.add(column.id)
-              return next
+            setOpened((current) => {
+              const others = current.filter((id) => id !== column.id)
+              return isCollapsed
+                ? [...others, column.id].slice(maxOpen === undefined ? 0 : -maxOpen)
+                : others
             })
           return (
             <div
@@ -489,10 +527,12 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
               aria-labelledby={headingId}
               className={cn(
                 'flex min-w-0 flex-col rounded-card border border-line-soft bg-inset transition-[flex-grow,flex-basis,min-width,box-shadow,background-color] duration-standard ease-standard motion-reduce:transition-none',
-                isCollapsed ? 'min-w-12 flex-[0_0_48px]' : 'max-w-80 min-w-[200px] flex-[1_1_0]',
+                // On a phone the open column takes most of the screen and the next one peeks.
+                isCollapsed
+                  ? 'min-w-12 flex-[0_0_48px]'
+                  : 'max-w-80 min-w-[200px] flex-[1_1_0] max-sm:min-w-[76%]',
                 target &&
                   !refused &&
-                  !isCollapsed &&
                   'bg-[color-mix(in_oklab,var(--accent)_6%,var(--inset))] shadow-[inset_0_0_0_1px_var(--accent)]',
               )}
             >
@@ -531,6 +571,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
                             cards.current.delete(item.id)
                         }}
                         onKeyDown={(event) => onCardKeyDown(event, item)}
+                        onOpen={onOpen ? () => onOpen(item) : undefined}
                         onPointerDown={(event) => onCardPointerDown(event, item)}
                       >
                         {renderCard ? renderCard(item) : <DefaultCard item={item} />}
@@ -622,6 +663,7 @@ function Card({
   register,
   onKeyDown,
   onPointerDown,
+  onOpen,
   children,
 }: {
   item: KanbanItem
@@ -637,6 +679,8 @@ function Card({
   register: (node: HTMLElement | null) => void
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
   onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void
+  /** See `onOpen` on the board. */
+  onOpen?: () => void
   children: ReactNode
 }) {
   const present = useIsPresent()
@@ -696,6 +740,13 @@ function Card({
       transition={transition}
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
+      onClick={(event) => {
+        // A lifted card unmounts, so a drag never ends in a click here. Clicks from the card's menu
+        // arrive through React from outside this element and are not for the card.
+        const origin = event.target instanceof Element ? event.target : null
+        if (!origin || !event.currentTarget.contains(origin) || origin.closest(INTERACTIVE)) return
+        onOpen?.()
+      }}
     >
       {children}
       {busy ? (
@@ -725,18 +776,21 @@ function DefaultCard({ item }: { item: KanbanItem }) {
   const badges = item.badges ?? []
   return (
     <>
-      <span className="block text-sm leading-snug font-medium text-pretty text-ink">
+      {/* A title that is one long word breaks instead of leaving the card. */}
+      <span className="block text-sm leading-snug font-medium text-pretty wrap-anywhere text-ink">
         {item.title}
       </span>
       {item.description && (
-        <span className="mt-1 line-clamp-2 block text-xs leading-body text-ink-3">
+        // Without `block`, which undid the two-line clamp, and long words break.
+        <span className="mt-1 line-clamp-2 text-xs leading-body wrap-anywhere text-ink-3">
           {item.description}
         </span>
       )}
       {(badges.length > 0 || item.assignee) && (
-        <span className="mt-2.5 -mr-5 flex min-h-6 items-center gap-1">
+        // Badges wrap as whole pills in a narrow column, never inside one.
+        <span className="mt-2.5 -mr-5 flex min-h-6 flex-wrap items-center gap-1">
           {badges.map((badge) => (
-            <ValuePill key={badge.label} tone={badge.tone} className="mx-0!">
+            <ValuePill key={badge.label} tone={badge.tone} className="mx-0! whitespace-nowrap">
               {badge.label}
             </ValuePill>
           ))}

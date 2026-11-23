@@ -267,6 +267,11 @@ export interface TableHeadingProps
    * rows.
    */
   onSort?: () => void
+  /**
+   * Content placed after the heading's label or sort button, inside the cell, such as a column
+   * resize handle. It is not part of the sort button.
+   */
+  aside?: ReactNode
 }
 
 /**
@@ -279,6 +284,7 @@ export function TableHeading({
   numeric,
   sort,
   onSort,
+  aside,
   scope = 'col',
   className,
   style,
@@ -325,6 +331,7 @@ export function TableHeading({
       ) : (
         children
       )}
+      {aside}
     </th>
   )
 }
