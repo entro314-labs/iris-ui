@@ -258,6 +258,22 @@
       "dir": "src/registry/components/dropdown-menu"
     },
     {
+      "name": "organization-switcher",
+      "type": "registry:ui",
+      "title": "Organization switcher",
+      "description": "The organization a person is working in, as a menu of the ones they belong to, with the personal account and a way to create one.",
+      "categories": ["actions"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Actions",
+        "export": "OrganizationSwitcher",
+        "tags": ["organization", "team", "menu"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/organization-switcher"
+    },
+    {
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation menu",
