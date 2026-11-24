@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 
 import { AccountSection, useAuthTask } from '@/lib/auth-flow'
 import { Avatar } from '@/registry/components/avatar/avatar'
@@ -20,6 +20,10 @@ export interface AccountProfileLabels {
   nameMissing: string
   save: string
   saved: string
+  changePhoto: string
+  removePhoto: string
+  photoTooLarge: (megabytes: number) => string
+  photoNotImage: string
   emailTitle: string
   emailIntro: string
   verified: string
@@ -42,6 +46,10 @@ export const defaultAccountProfileLabels: AccountProfileLabels = {
   nameMissing: 'Enter your name.',
   save: 'Save',
   saved: 'Saved.',
+  changePhoto: 'Change photo',
+  removePhoto: 'Remove photo',
+  photoTooLarge: (megabytes) => `Choose a picture under ${megabytes} MB.`,
+  photoNotImage: 'Choose a picture: a JPEG, PNG or WebP file.',
   emailTitle: 'Email',
   emailIntro: 'Where you sign in and where we write to you.',
   verified: 'Verified',
@@ -66,6 +74,12 @@ export interface AccountProfileProps {
   photo?: string
   /** Shows a badge beside the address. Leave it out when you do not confirm addresses. */
   emailVerified?: boolean
+  /** Store a new photo from the file chosen. Shows "Change photo". Pass the new `photo` after. */
+  onChangePhoto?: (file: File) => Promise<void>
+  /** Go back to initials. Shows "Remove photo" while there is one. */
+  onRemovePhoto?: () => Promise<void>
+  /** The largest photo accepted, in megabytes. */
+  maxPhotoSize?: number
   /** Store a new name. Without it the name is only shown. */
   onSave?: (name: string) => Promise<void>
   /**
@@ -85,6 +99,9 @@ export function AccountProfile({
   email,
   photo,
   emailVerified,
+  onChangePhoto,
+  onRemovePhoto,
+  maxPhotoSize = 5,
   onSave,
   onChangeEmail,
   labels: labelOverrides,
@@ -93,6 +110,7 @@ export function AccountProfile({
   const labels = { ...defaultAccountProfileLabels, ...labelOverrides }
   const profileTask = useAuthTask(labels.failed)
   const emailTask = useAuthTask(labels.failed)
+  const fileRef = useRef<HTMLInputElement>(null)
   /** The name being typed; `null` while the field shows the stored one. */
   const [draft, setDraft] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -115,6 +133,23 @@ export function AccountProfile({
       setDraft(null)
       setSaved(true)
     }
+  }
+
+  function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // The same file can be chosen again after a refusal.
+    event.target.value = ''
+    if (!file || !onChangePhoto) return
+    setSaved(false)
+    if (!file.type.startsWith('image/')) {
+      profileTask.setError(labels.photoNotImage)
+      return
+    }
+    if (file.size > maxPhotoSize * 1024 * 1024) {
+      profileTask.setError(labels.photoTooLarge(maxPhotoSize))
+      return
+    }
+    void profileTask.run('photo', async () => onChangePhoto(file))
   }
 
   function closeEmail() {
@@ -150,6 +185,42 @@ export function AccountProfile({
         intro={labels.profileIntro}
         error={profileTask.error}
       >
+        {onChangePhoto && (
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <Avatar name={name || email} src={photo} size="xl" className="flex-none" />
+            <input
+              ref={fileRef}
+              className="hidden"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={choosePhoto}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={profileTask.busy === 'photo'}
+              onClick={() => fileRef.current?.click()}
+            >
+              {labels.changePhoto}
+            </Button>
+            {photo && onRemovePhoto && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                loading={profileTask.busy === 'remove'}
+                onClick={() => {
+                  void profileTask.run('remove', onRemovePhoto)
+                }}
+              >
+                {labels.removePhoto}
+              </Button>
+            )}
+          </div>
+        )}
         <form
           className="flex min-w-0 flex-wrap items-end gap-3"
           onSubmit={(event) => {
@@ -157,7 +228,9 @@ export function AccountProfile({
           }}
           noValidate
         >
-          <Avatar name={name || email} src={photo} size="lg" className="flex-none" />
+          {!onChangePhoto && (
+            <Avatar name={name || email} src={photo} size="lg" className="flex-none" />
+          )}
           <div className="min-w-0 flex-[1_1_14rem]">
             <Input
               label={labels.name}
