@@ -4,6 +4,7 @@
 
 ### Added
 
+- `EmptyScene`, in the empty-states block: one scene of its illustration, still, over your own title, line and action, for a real empty list or page.
 - `KanbanBoard` takes `onOpen` (a card clicked, tapped or opened with Enter) and `maxOpen` (the most columns open at once; opening one more folds the one open longest). A card can be dropped on a folded column or sent there from its menu.
 - `DropdownMenu` takes `size`: `md` matches a default Button. `TableHeading` takes `aside`, content beside the label and outside the sort button, such as a resize handle. `TableOfContents` sticks `--toc-top` below the top (1.5rem by default).
 - CodeBlock takes `tokens`: the source as coloured lines from your own highlighter (Shiki, Prism, a language server), used in place of the built-in tokenizer; `null` while a grammar loads. DiffViewer takes `beforeTokens` and `afterTokens` and colours its rows, word-level changes included, with them. `CodeToken`, `renderCodeTokens` and `sliceCodeTokens` are exported from the code block.

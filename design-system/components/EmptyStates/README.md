@@ -6,7 +6,7 @@ A showcase of four empty states (no results, offline, caught up, not found) in o
 
 - A reference or demo of how Iris UI empty states look and move, for example in a style guide.
 - As a starting point to copy when you need an illustrated empty state with a morphing transition.
-- Not as a drop-in empty state for a real list or page: use `EmptyState`, which takes your own title, text and action.
+- Not as a drop-in empty state for a real list or page. For one of these drawings over your own words, use `EmptyScene` (below); for an icon tile, `EmptyState`.
 
 ## Usage
 
@@ -28,6 +28,32 @@ EmptyStates takes no props. The four scenes, their copy and their actions are au
 | Not found  | Page not found (a moved notdocs page)        | Find the page: finds it in decisions                      |
 
 Each action flips its scene to a second state with a reverse action, so the whole loop can be explored.
+
+## EmptyScene
+
+One scene of the same illustration, still, over your own title, line and next step. It ships in this block's folder (`empty-scene.tsx`) and needs only the art beside it.
+
+```js
+const { EmptyScene, Button } = window.Iris
+
+h(EmptyScene, {
+  scene: 'inbox',
+  title: 'No tasks yet',
+  description: 'Add your first one here.',
+  action: h(Button, { size: 'sm' }, 'Add a task'),
+})
+```
+
+| Prop          | Type                                        | Default      | Description                                                                 |
+| ------------- | ------------------------------------------- | ------------ | --------------------------------------------------------------------------- |
+| `scene`       | `"search" \| "offline" \| "inbox" \| "map"` | — (required) | Which drawing.                                                              |
+| `settled`     | `boolean`                                   | `false`      | The scene after its action, for a state that is empty because work is done. |
+| `title`       | `string`                                    | — (required) | Short headline (rendered as `h3`).                                          |
+| `description` | `string`                                    | — (required) | One or two sentences.                                                       |
+| `action`      | `ReactNode`                                 | —            | Button or link for the next step.                                           |
+| `className`   | `string`                                    | —            | Extra class on the root.                                                    |
+
+It holds no state and does not move. The SVG has `role="img"` and the scene's own label.
 
 ## Notes
 

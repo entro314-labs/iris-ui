@@ -271,6 +271,7 @@ export { OtpInput } from "./registry/components/otp-input/otp-input";
 export { ChangelogFeed } from "./registry/blocks/changelog-feed/changelog-feed";
 export { SignIn } from "./registry/blocks/sign-in/sign-in";
 export { PageHeader } from "./registry/blocks/page-header/page-header";
+export { EmptyScene } from "./registry/blocks/empty-states/empty-scene";
 export { EmptyStates } from "./registry/blocks/empty-states/empty-states";
 export { LoginCentered } from "./registry/blocks/login-centered/login-centered";
 export { siteHeaderExampleItems } from "./registry/blocks/site-header/site-header";

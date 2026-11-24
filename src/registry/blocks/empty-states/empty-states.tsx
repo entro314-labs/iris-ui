@@ -10,6 +10,7 @@ import { Button } from '@/registry/components/button/button'
 
 import { FRAMES, KINDS, VIEW, shapePath } from './empty-states-art'
 import type { Frame, Phase, SceneId } from './empty-states-art'
+import { fillTones, strokeBase, strokeTones } from './empty-states-tones'
 
 /**
  * One product illustration for four empty states. The tabs pick a state; every shape in the drawing
@@ -23,12 +24,7 @@ import type { Frame, Phase, SceneId } from './empty-states-art'
  * Strokes stay 1.5px on screen at any size. Colours come from each shape's `data-tone` (the engine rewrites it on the
  * ghost layer) and cross over on CSS transitions while the geometry springs. Lines and marks only ever take a stroke.
  */
-const shapeBase =
-  'fill-none stroke-none stroke-[1.5px] [vector-effect:non-scaling-stroke] [stroke-linecap:round] [stroke-linejoin:round] [transition:fill_var(--duration-considered)_var(--ease-standard),stroke_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none'
-const strokeTones =
-  'data-[tone=outline]:stroke-ink data-[tone=tuck]:stroke-line-strong data-[tone=slot]:stroke-line-strong data-[tone=query]:stroke-transparent data-[tone=bar]:stroke-transparent data-[tone=back]:stroke-ink-3 data-[tone=shade]:stroke-ink data-[tone=dot]:stroke-transparent data-[tone=ink]:stroke-ink data-[tone=muted]:stroke-ink-3 data-[tone=subtle]:stroke-line-strong data-[tone=accent]:stroke-ink data-[tone=success]:stroke-green data-[tone=warning]:stroke-orange'
-const fillTones =
-  'data-[tone=outline]:fill-surface data-[tone=tuck]:fill-surface data-[tone=slot]:fill-surface data-[tone=query]:fill-ink-3 data-[tone=bar]:fill-line-strong data-[tone=back]:fill-surface data-[tone=shade]:fill-hover data-[tone=dot]:fill-ink data-[tone=ink]:fill-surface data-[tone=muted]:fill-surface data-[tone=subtle]:fill-surface data-[tone=accent]:fill-surface data-[tone=success]:fill-surface data-[tone=warning]:fill-surface'
+const shapeBase = `${strokeBase} [transition:fill_var(--duration-considered)_var(--ease-standard),stroke_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none`
 const shapeClass = (kind: string) =>
   cn(shapeBase, strokeTones, kind !== 'stroke' && kind !== 'mark' && fillTones)
 
