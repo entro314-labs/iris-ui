@@ -91,6 +91,9 @@ export interface SignupFormLabels {
   termsHint: string
   privacyHint: string
   signInHint: string
+  /** The names of the button that shows and hides the password. */
+  showPassword: string
+  hidePassword: string
 }
 
 export const defaultSignupFormLabels: SignupFormLabels = {
@@ -152,6 +155,8 @@ export const defaultSignupFormLabels: SignupFormLabels = {
   termsHint: 'Terms open in your app',
   privacyHint: 'Privacy policy opens in your app',
   signInHint: 'Sign in opens in your app',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
 }
 
 /**
@@ -187,6 +192,14 @@ export interface SignupFormProps {
   onSignIn?: () => void
   onTerms?: () => void
   onPrivacy?: () => void
+  /**
+   * Ask whether to email product updates. Pass `false` when you do not store the answer: the
+   * checkbox and its row on the last step are left out, and `onSubmit` gets `productUpdates:
+   * false`.
+   */
+  productUpdatesChoice?: boolean
+  /** Show the sentence with the terms and privacy links. Pass `false` when you have no such pages. */
+  terms?: boolean
   /** Replace any of the block's words. */
   labels?: Partial<SignupFormLabels>
 }
@@ -349,6 +362,8 @@ export function SignupForm({
   onSignIn,
   onTerms,
   onPrivacy,
+  productUpdatesChoice = true,
+  terms = true,
   labels: labelOverrides,
 }: SignupFormProps) {
   const labels = { ...defaultSignupFormLabels, ...labelOverrides }
@@ -457,7 +472,12 @@ export function SignupForm({
     setStatus(labels.creating)
     try {
       const [result] = await Promise.all([
-        onSubmit?.({ name: name.trim(), email: email.trim(), password, productUpdates }),
+        onSubmit?.({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          productUpdates: productUpdatesChoice && productUpdates,
+        }),
         new Promise((resolve) => window.setTimeout(resolve, 700)),
       ])
       settle(result, 'Email')
@@ -662,6 +682,7 @@ export function SignupForm({
                     <PasswordField
                       ref={passwordRef}
                       label={labels.password}
+                      messages={labels}
                       name="password"
                       autoComplete="new-password"
                       value={password}
@@ -707,14 +728,16 @@ export function SignupForm({
                       </span>
                     </div>
                   </div>
-                  <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
-                    <Checkbox
-                      label={labels.productUpdates}
-                      checked={productUpdates}
-                      onCheckedChange={setProductUpdates}
-                      disabled={!!busy}
-                    />
-                  </div>
+                  {productUpdatesChoice && (
+                    <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
+                      <Checkbox
+                        label={labels.productUpdates}
+                        checked={productUpdates}
+                        onCheckedChange={setProductUpdates}
+                        disabled={!!busy}
+                      />
+                    </div>
+                  )}
                   <AnimatePresence initial={false}>
                     {shownError && (
                       <motion.div
@@ -742,25 +765,27 @@ export function SignupForm({
                     {labels.submit}
                   </Button>
                 </form>
-                <p className="mx-0 mt-4 mb-0 text-xs leading-body text-pretty text-ink-3">
-                  {labels.agreeBefore}{' '}
-                  <button
-                    type="button"
-                    className={textButtonClass}
-                    onClick={() => (onTerms ? onTerms() : setStatus(labels.termsHint))}
-                  >
-                    {labels.terms}
-                  </button>{' '}
-                  {labels.agreeAnd}{' '}
-                  <button
-                    type="button"
-                    className={textButtonClass}
-                    onClick={() => (onPrivacy ? onPrivacy() : setStatus(labels.privacyHint))}
-                  >
-                    {labels.privacy}
-                  </button>
-                  {labels.agreeAfter}
-                </p>
+                {terms && (
+                  <p className="mx-0 mt-4 mb-0 text-xs leading-body text-pretty text-ink-3">
+                    {labels.agreeBefore}{' '}
+                    <button
+                      type="button"
+                      className={textButtonClass}
+                      onClick={() => (onTerms ? onTerms() : setStatus(labels.termsHint))}
+                    >
+                      {labels.terms}
+                    </button>{' '}
+                    {labels.agreeAnd}{' '}
+                    <button
+                      type="button"
+                      className={textButtonClass}
+                      onClick={() => (onPrivacy ? onPrivacy() : setStatus(labels.privacyHint))}
+                    >
+                      {labels.privacy}
+                    </button>
+                    {labels.agreeAfter}
+                  </p>
+                )}
               </motion.div>
             )}
             {step === 'confirm' && (
@@ -895,10 +920,12 @@ export function SignupForm({
                     <dt>{labels.signedUpWith}</dt>
                     <dd>{method === 'Email' ? labels.methodEmail : method}</dd>
                   </div>
-                  <div>
-                    <dt>{labels.productUpdatesRow}</dt>
-                    <dd>{productUpdates ? labels.on : labels.off}</dd>
-                  </div>
+                  {productUpdatesChoice && (
+                    <div>
+                      <dt>{labels.productUpdatesRow}</dt>
+                      <dd>{productUpdates ? labels.on : labels.off}</dd>
+                    </div>
+                  )}
                 </dl>
                 {!live && (
                   <Button type="button" variant="secondary" className="w-full" onClick={reset}>

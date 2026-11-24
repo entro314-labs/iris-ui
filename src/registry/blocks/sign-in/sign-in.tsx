@@ -130,6 +130,9 @@ export interface SignInLabels {
   signedOut: string
   emailChanged: (address: string) => string
   signUpHint: string
+  /** The names of the button that shows and hides the password. */
+  showPassword: string
+  hidePassword: string
 }
 
 export const defaultSignInLabels: SignInLabels = {
@@ -231,6 +234,8 @@ export const defaultSignInLabels: SignInLabels = {
   signedOut: 'Signed out',
   emailChanged: (address) => `Email changed to ${address}`,
   signUpHint: 'Sign up opens in your app',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
 }
 
 /**
@@ -1184,6 +1189,7 @@ export function SignIn({
                       <PasswordField
                         ref={passwordRef}
                         label={labels.password}
+                        messages={labels}
                         name="password"
                         autoComplete="current-password"
                         value={password}
