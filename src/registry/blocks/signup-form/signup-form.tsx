@@ -176,6 +176,11 @@ export interface SignupFormProps {
   onProvider?: (provider: AuthProvider) => Promise<SignUpResult>
   /** Check the code of a `{ confirmEmail: 'code' }` answer. */
   onConfirmCode?: (email: string, code: string) => Promise<void>
+  /**
+   * Called once the account is ready: created, and confirmed when that was asked for. Go on to your
+   * app from here.
+   */
+  onSignUp?: (account: { name: string; email: string }, method: 'Email' | AuthProvider) => void
   /** Send the confirmation again. Adds the button that asks for it. */
   onResendConfirmation?: (email: string) => Promise<void>
   /** Open your sign in, terms and privacy policy. Without them the links only announce themselves. */
@@ -340,6 +345,7 @@ export function SignupForm({
   onProvider,
   onConfirmCode,
   onResendConfirmation,
+  onSignUp,
   onSignIn,
   onTerms,
   onPrivacy,
@@ -410,6 +416,12 @@ export function SignupForm({
     setStatus(labels.created(how === 'Email' ? labels.yourEmail : how))
   }
 
+  /** The account is ready: show it, and tell the app. */
+  function complete(how: 'Email' | AuthProvider, given?: { name: string; email: string }) {
+    finish(how)
+    onSignUp?.(given ?? { name: name.trim(), email: email.trim() }, how)
+  }
+
   /** Takes a handler's answer: the address still has to be confirmed, or the account is ready. */
   function settle(result: SignUpResult, how: 'Email' | AuthProvider) {
     if (!result || !('confirmEmail' in result)) {
@@ -417,7 +429,7 @@ export function SignupForm({
         setName(result.account.name)
         setEmail(result.account.email)
       }
-      finish(how)
+      complete(how, result?.account)
       return
     }
     setBusy(null)
@@ -494,7 +506,7 @@ export function SignupForm({
     setBusy('code')
     setStatus(labels.checkingCode)
     onConfirmCode(email.trim(), value).then(
-      () => finish(method),
+      () => complete(method),
       (err: unknown) => {
         const message = authErrorMessage(err, labels.codeMismatch)
         setBusy(null)
@@ -888,9 +900,11 @@ export function SignupForm({
                     <dd>{productUpdates ? labels.on : labels.off}</dd>
                   </div>
                 </dl>
-                <Button type="button" variant="secondary" className="w-full" onClick={reset}>
-                  {labels.startOver}
-                </Button>
+                {!live && (
+                  <Button type="button" variant="secondary" className="w-full" onClick={reset}>
+                    {labels.startOver}
+                  </Button>
+                )}
               </motion.div>
             )}
           </AnimatePresence>

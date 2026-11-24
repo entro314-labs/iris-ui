@@ -37,6 +37,8 @@ export interface SignInLabels {
   intro: string
   /** The intro when the next step asks for a password. */
   introPassword: string
+  /** The intro when a sign-in link is the only emailed way in. */
+  introLink: string
   email: string
   emailPlaceholder: string
   emailMissing: string
@@ -133,6 +135,7 @@ export const defaultSignInLabels: SignInLabels = {
   title: 'Sign in to CapyDB',
   intro: 'Enter your email and we will send you a 6 digit code.',
   introPassword: 'Enter your email to continue.',
+  introLink: 'Enter your email and we will send you a sign in link.',
   email: 'Email',
   emailPlaceholder: 'name@example.com',
   emailMissing: 'Enter your email address.',
@@ -563,11 +566,11 @@ export function SignIn({
   /** The emailed ways in need an address, which a username is not. */
   const hasInbox = isEmail(email)
   /** One sign-in handler makes the block real: from then on nothing is simulated. */
-  const live = !!(onSendCode ?? onVerifyCode ?? onPassword ?? onPasskey ?? onProvider)
+  const live = !!(onSendCode ?? onVerifyCode ?? onPassword ?? onSendLink ?? onPasskey ?? onProvider)
   const offersCode = !live || !!(onSendCode && onVerifyCode)
   const offersPasskey = passkey && (!live || !!onPasskey)
   const offered = !live || onProvider ? providers : []
-  const asksEmail = offersCode || !!onPassword
+  const asksEmail = offersCode || !!onPassword || !!onSendLink
   const suggestion = touched || attempted ? suggestionFor(email) : ''
   const methodName = (how: SignInMethod) =>
     how === 'Email code'
@@ -737,7 +740,9 @@ export function SignIn({
     }
     setAccount(accountFor(email, labels.member, live ? [] : people))
     if (!onPassword) {
-      startCode('email')
+      // An emailed code when there is one; otherwise the link is the only way in by email.
+      if (offersCode) startCode('email')
+      else sendEmail('link')
       return
     }
     setPassword('')
@@ -775,7 +780,8 @@ export function SignIn({
     const send = kind === 'reset' ? onForgotPassword : onSendLink
     if (busy || !send) return
     const from = step
-    setBusy(kind)
+    setBusy(from === 'email' ? 'email' : kind)
+    setSendError('')
     setPasswordError('')
     setCodeError('')
     setStatus(labels.sendingEmail)
@@ -791,6 +797,7 @@ export function SignIn({
         setBusy(null)
         setStatus(message)
         if (from === 'code') setCodeError(message)
+        else if (from === 'email') setSendError(message)
         else setPasswordError(message)
       },
     )
@@ -1010,7 +1017,15 @@ export function SignIn({
                 >
                   <div className={headingClass}>
                     <h2>{labels.title}</h2>
-                    {asksEmail && <p>{onPassword ? labels.introPassword : labels.intro}</p>}
+                    {asksEmail && (
+                      <p>
+                        {onPassword
+                          ? labels.introPassword
+                          : offersCode
+                            ? labels.intro
+                            : labels.introLink}
+                      </p>
+                    )}
                   </div>
                   {asksEmail && (
                     <form className="grid gap-4" onSubmit={submitEmail} noValidate>

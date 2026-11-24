@@ -63,7 +63,7 @@ h(SignIn, {
 
 The handlers follow `@/lib/auth-flow`, shared by the sign-in blocks:
 
-- Without a sign-in handler (`onSendCode`, `onVerifyCode`, `onPassword`, `onPasskey`, `onProvider`) the block is a simulation. With one it runs your auth and offers only the ways in that have a handler: no `onPasskey`, no passkey button; no `onProvider`, no single sign-on row; no code handlers, no emailed code. Nothing is simulated beside a real handler.
+- Without a sign-in handler (`onSendCode`, `onVerifyCode`, `onPassword`, `onPasskey`, `onProvider`) the block is a simulation. With one it runs your auth and offers only the ways in that have a handler: no `onPasskey`, no passkey button; no `onProvider`, no single sign-on row; no code handlers, no emailed code. With `onSendLink` and neither a code nor a password, Continue sends the link. Nothing is simulated beside a real handler.
 - A handler throws an `Error` to refuse; the block shows its message beside the field it belongs to.
 - `AuthResult` is `{ account }` when signed in (leave `account` out to keep the name the block made from the address), or `{ secondFactor: ["totp", "otp", "backup-code"] }` to ask for one more step. The block then opens the first method, offers the others, and calls `onSecondFactor`.
 - `onForgotPassword` and `onSendLink` finish outside the block, in the email they send: the block says where to look and offers the way back.
