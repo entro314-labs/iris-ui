@@ -4,6 +4,7 @@
 
 ### Added
 
+- `QrCode`: a QR code for an address, a setup key or any text, as one SVG path. It stays dark on a white plate in both themes, with the standard's quiet zone, so a phone camera reads it. `AccountSecurity` shows one for the two-factor setup address, above the key to type in.
 - `AccountProfile` block: the profile page of an account. The name with Save, and the address with a Verified badge and a "Change email" form that sends a confirmation and keeps showing the old address until it is confirmed.
 - `OrganizationMembers` block: the people of an organization. Invite an address with a role, change a member's role from a menu, remove a member after an inline confirmation, and cancel a pending invitation. It draws the members and invitations it is given and shows only what has a handler, so the same block is an admin's page or a member's plain list.
 - `AccountSecurity` block: the security page of an account. Sections for the password (change it, with strength), two-factor (turn it on with a setup key, backup codes and a first code, or off), passkeys (add, remove after an inline confirmation), sessions (sign a device out, or every other device) and connected accounts (connect and disconnect a provider). Each shows when its data or handler is passed; the block keeps no account data and calls a handler for every change.

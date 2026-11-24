@@ -365,6 +365,22 @@
       "dir": "src/registry/components/copy-field"
     },
     {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "QR code",
+      "description": "A QR code for an address, a setup key or any text, dark on a white plate in both themes so a phone camera reads it.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "QrCode",
+        "tags": ["qr", "scan", "two-factor"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/qr-code"
+    },
+    {
       "name": "share-menu",
       "type": "registry:ui",
       "title": "Share menu",

@@ -2,7 +2,7 @@
 
 import { KeyRound, Monitor } from 'lucide-react'
 import { useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent } from 'react'
 
 import { AccountSection as Section, ProviderMark, useAuthTask as useTask } from '@/lib/auth-flow'
 import type { AuthProvider } from '@/lib/auth-flow'
@@ -23,6 +23,7 @@ import { OtpInput } from '@/registry/components/otp-input/otp-input'
 import { PasswordField } from '@/registry/components/password-field/password-field'
 import { PasswordStrength } from '@/registry/components/password-strength/password-strength'
 import type { PasswordStrengthResult } from '@/registry/components/password-strength/password-strength'
+import { QrCode } from '@/registry/components/qr-code/qr-code'
 
 /** A place the account is signed in. */
 export interface AccountSession {
@@ -80,6 +81,9 @@ export interface AccountSecurityLabels {
   /** Above the password field that turning two-factor on or off asks for. */
   confirmPassword: string
   setupIntro: string
+  /** The accessible name of the QR code. */
+  setupQr: string
+  /** Above the key, for people who cannot scan. */
   setupKey: string
   backupCodes: string
   backupCodesIntro: string
@@ -132,8 +136,9 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   turnOn: 'Turn on',
   turnOff: 'Turn off',
   confirmPassword: 'Your password',
-  setupIntro: 'Add this account to your authenticator app, then enter the code it shows.',
-  setupKey: 'Setup key',
+  setupIntro: 'Scan this with your authenticator app, then enter the code it shows.',
+  setupQr: 'Setup code for your authenticator app',
+  setupKey: 'Or type this key into the app',
   backupCodes: 'Backup codes',
   backupCodesIntro: 'Each works once when you cannot reach your app. Keep them somewhere safe.',
   setupCode: 'Code from your app',
@@ -181,8 +186,6 @@ export interface AccountSecurityProps {
   /** Check the first code from the app, which is what turns two-factor on. */
   onConfirmTwoFactor?: (code: string) => Promise<void>
   onDisableTwoFactor?: (password: string) => Promise<void>
-  /** Draw the setup address as a QR code, with the library of your choice. */
-  qr?: (uri: string) => ReactNode
   /** The account's passkeys. Shows the passkeys section. */
   passkeys?: AccountPasskey[]
   onAddPasskey?: () => Promise<void>
@@ -314,14 +317,12 @@ function PasswordSection({
 function TwoFactorSection({
   labels,
   enabled,
-  qr,
   onEnableTwoFactor,
   onConfirmTwoFactor,
   onDisableTwoFactor,
 }: {
   labels: AccountSecurityLabels
   enabled: boolean
-  qr?: (uri: string) => ReactNode
   onEnableTwoFactor?: (password: string) => Promise<TwoFactorSetup>
   onConfirmTwoFactor?: (code: string) => Promise<void>
   onDisableTwoFactor?: (password: string) => Promise<void>
@@ -416,7 +417,7 @@ function TwoFactorSection({
       {setup && (
         <div className="grid gap-4">
           <p className="m-0 text-sm leading-body text-pretty text-ink-2">{labels.setupIntro}</p>
-          {qr?.(setup.uri)}
+          <QrCode value={setup.uri} label={labels.setupQr} />
           <CopyField
             label={labels.setupKey}
             value={new URL(setup.uri).searchParams.get('secret') ?? setup.uri}
@@ -473,7 +474,6 @@ export function AccountSecurity({
   onEnableTwoFactor,
   onConfirmTwoFactor,
   onDisableTwoFactor,
-  qr,
   passkeys,
   onAddPasskey,
   onRemovePasskey,
@@ -509,7 +509,6 @@ export function AccountSecurity({
         <TwoFactorSection
           labels={labels}
           enabled={twoFactor}
-          qr={qr}
           onEnableTwoFactor={onEnableTwoFactor}
           onConfirmTwoFactor={onConfirmTwoFactor}
           onDisableTwoFactor={onDisableTwoFactor}

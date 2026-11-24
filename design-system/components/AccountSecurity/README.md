@@ -39,7 +39,6 @@ h(AccountSecurity, {
 | `onEnableTwoFactor`                        | `(password) => Promise<{ uri, backupCodes }>`       | Start turning it on: answer the `otpauth://` address and the backup codes.     |
 | `onConfirmTwoFactor`                       | `(code) => Promise<void>`                           | Check the first code from the app. Without it the setup ends on a Done button. |
 | `onDisableTwoFactor`                       | `(password) => Promise<void>`                       | Turn it off.                                                                   |
-| `qr`                                       | `(uri) => ReactNode`                                | Draw the setup address as a QR code, with the library of your choice.          |
 | `passkeys`                                 | `{ id, name, detail? }[]`                           | The account's passkeys. Shows the passkeys section.                            |
 | `onAddPasskey`, `onRemovePasskey`          | `() => Promise<void>`, `(id) => Promise<void>`      | Run the ceremony for a new passkey; remove one, after an inline confirmation.  |
 | `sessions`                                 | `{ id, device, detail?, current? }[]`               | Where the account is signed in. Shows the sessions section.                    |
@@ -54,6 +53,6 @@ h(AccountSecurity, {
 - The block keeps no account data. After a handler resolves, pass it the new `twoFactor`, `passkeys`, `sessions` or `connections`; a section whose data did not change looks as it did.
 - A section shows when its data or handler is passed, and a button shows when its handler is: leave out what your product does not have.
 - Handlers follow `@/lib/auth-flow`: an `Error` a handler throws shows at the foot of its section. One action runs at a time per section.
-- Two-factor: turning it on or off asks for the password first. The setup shows the key to type into an authenticator app, the backup codes to save, and a field for the first code. There is no QR code built in; pass `qr` to draw one.
+- Two-factor: turning it on or off asks for the password first. The setup shows a `QrCode` of the address to scan, the same key to type in for people who cannot scan, the backup codes to save, and a field for the first code.
 - The current session carries a "This device" badge and cannot be signed out from here.
 - Each section is a labelled region, and the rows are list items.
