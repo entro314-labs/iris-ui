@@ -89,6 +89,8 @@ export interface SignInLabels {
   factorCode: string
   backupCode: string
   backupCodeMissing: string
+  /** The button of the passkey second step. */
+  factorPasskey: string
   /** The button that switches to each second step. */
   useFactor: Record<SecondFactorMethod, string>
   startOver: string
@@ -185,14 +187,17 @@ export const defaultSignInLabels: SignInLabels = {
     totp: 'Enter the 6 digit code from your authenticator app.',
     otp: 'Enter the 6 digit code we just sent you.',
     'backup-code': 'Enter one of the backup codes you saved. Each works once.',
+    passkey: 'Confirm it is you with your security key or this device.',
   },
   factorCode: 'Code',
   backupCode: 'Backup code',
   backupCodeMissing: 'Enter a backup code.',
+  factorPasskey: 'Use your passkey',
   useFactor: {
     totp: 'Use your authenticator app',
     otp: 'Send me a code',
     'backup-code': 'Use a backup code',
+    passkey: 'Use a passkey',
   },
   startOver: 'Start over',
   welcome: (firstName) => `Welcome back, ${firstName}`,
@@ -894,17 +899,20 @@ export function SignIn({
 
   function verifyFactor(value: string) {
     if (busy || !onSecondFactor) return
-    const entered = value.trim()
-    if (factor === 'backup-code' ? !entered : entered.length < 6) {
+    // A passkey carries no code: the handler runs the ceremony.
+    const byPasskey = factor === 'passkey'
+    const entered = byPasskey ? '' : value.trim()
+    if (!byPasskey && (factor === 'backup-code' ? !entered : entered.length < 6)) {
       setFactorError(factor === 'backup-code' ? labels.backupCodeMissing : labels.codeIncomplete)
       return
     }
     setBusy('factor')
-    setStatus(labels.checkingCode)
+    setFactorError('')
+    setStatus(byPasskey ? labels.waitingPasskey : labels.checkingCode)
     onSecondFactor(entered, factor).then(
       (result) => settle(result, firstStep.current, account),
       (err: unknown) => {
-        const message = authErrorMessage(err, labels.codeMismatch)
+        const message = authErrorMessage(err, byPasskey ? labels.failed : labels.codeMismatch)
         setBusy(null)
         setFactorCode('')
         setFactorError(message)
@@ -1387,8 +1395,13 @@ export function SignIn({
                     }}
                     noValidate
                   >
-                    <div ref={factorRef}>
-                      {factor === 'backup-code' ? (
+                    {factor === 'passkey' && factorError && (
+                      <p role="alert" className="m-0 text-xs leading-body text-red">
+                        {factorError}
+                      </p>
+                    )}
+                    <div ref={factorRef} className={factor === 'passkey' ? 'hidden' : undefined}>
+                      {factor === 'passkey' ? null : factor === 'backup-code' ? (
                         <Input
                           label={labels.backupCode}
                           autoComplete="one-time-code"
@@ -1409,7 +1422,14 @@ export function SignIn({
                       )}
                     </div>
                     <Button type="submit" className="w-full" loading={busy === 'factor'}>
-                      {labels.verify}
+                      {factor === 'passkey' ? (
+                        <>
+                          <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
+                          {labels.factorPasskey}
+                        </>
+                      ) : (
+                        labels.verify
+                      )}
                     </Button>
                   </form>
                   <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm leading-body text-ink-2">

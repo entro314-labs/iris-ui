@@ -21,8 +21,11 @@ export interface AuthAccount {
   photo?: string
 }
 
-/** A second step after the first credential was accepted. */
-export type SecondFactorMethod = 'totp' | 'otp' | 'backup-code'
+/**
+ * A second step after the first credential was accepted. Three take a code. `passkey` takes none:
+ * the block calls its handler with an empty code and the handler runs the ceremony.
+ */
+export type SecondFactorMethod = 'totp' | 'otp' | 'backup-code' | 'passkey'
 
 /**
  * What a sign-in handler resolves with.
