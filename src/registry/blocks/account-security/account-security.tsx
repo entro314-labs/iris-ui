@@ -24,6 +24,7 @@ import { PasswordField } from '@/registry/components/password-field/password-fie
 import { PasswordStrength } from '@/registry/components/password-strength/password-strength'
 import type { PasswordStrengthResult } from '@/registry/components/password-strength/password-strength'
 import { QrCode } from '@/registry/components/qr-code/qr-code'
+import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
 /** A place the account is signed in. */
 export interface AccountSession {
@@ -51,9 +52,12 @@ export interface AccountConnection {
 }
 
 /** What an authenticator app needs, and the codes that work without it. */
+/** A second step that can be turned on from here. */
+export type TwoFactorMethod = 'totp' | 'passkey'
+
 export interface TwoFactorSetup {
-  /** The `otpauth://` address the app reads. */
-  uri: string
+  /** The `otpauth://` address the app reads. Left out when the second step is a passkey. */
+  uri?: string
   backupCodes: string[]
 }
 
@@ -80,7 +84,14 @@ export interface AccountSecurityLabels {
   turnOff: string
   /** Above the password field that turning two-factor on or off asks for. */
   confirmPassword: string
+  /** Names the choice between second steps, when there is more than one. */
+  method: string
+  methodApp: string
+  methodPasskey: string
   setupIntro: string
+  /** Above the backup codes, when the second step is a passkey. */
+  passkeySetupIntro: string
+  confirmPasskey: string
   /** The accessible name of the QR code. */
   setupQr: string
   /** Above the key, for people who cannot scan. */
@@ -130,17 +141,23 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   savePassword: 'Save password',
   passwordChanged: 'Password changed.',
   twoFactorTitle: 'Two-factor authentication',
-  twoFactorIntro: 'Ask for a code from your authenticator app after your password.',
+  twoFactorIntro: 'Ask for a second step after your password.',
   on: 'On',
   off: 'Off',
   turnOn: 'Turn on',
   turnOff: 'Turn off',
   confirmPassword: 'Your password',
+  method: 'Second step',
+  methodApp: 'Authenticator app',
+  methodPasskey: 'Passkey',
   setupIntro: 'Scan this with your authenticator app, then enter the code it shows.',
+  passkeySetupIntro: 'Save these backup codes, then use your passkey to turn two-factor on.',
+  confirmPasskey: 'Use your passkey',
   setupQr: 'Setup code for your authenticator app',
   setupKey: 'Or type this key into the app',
   backupCodes: 'Backup codes',
-  backupCodesIntro: 'Each works once when you cannot reach your app. Keep them somewhere safe.',
+  backupCodesIntro:
+    'Each works once when you cannot take the second step. Keep them somewhere safe.',
   setupCode: 'Code from your app',
   codeIncomplete: 'Enter all 6 digits.',
   verify: 'Verify',
@@ -181,10 +198,15 @@ export interface AccountSecurityProps {
   minLength?: number
   /** Whether two-factor is on. Shows the two-factor section. */
   twoFactor?: boolean
-  /** Start turning two-factor on: answer what the authenticator app needs. */
-  onEnableTwoFactor?: (password: string) => Promise<TwoFactorSetup>
-  /** Check the first code from the app, which is what turns two-factor on. */
-  onConfirmTwoFactor?: (code: string) => Promise<void>
+  /** The second steps that can be turned on. More than one shows a choice. */
+  twoFactorMethods?: TwoFactorMethod[]
+  /** Start turning two-factor on: answer the backup codes, and what the authenticator app needs. */
+  onEnableTwoFactor?: (password: string, method: TwoFactorMethod) => Promise<TwoFactorSetup>
+  /**
+   * Prove the second step, which is what turns two-factor on: check the first code from the app, or
+   * run the passkey ceremony (the code is then empty).
+   */
+  onConfirmTwoFactor?: (code: string, method: TwoFactorMethod) => Promise<void>
   onDisableTwoFactor?: (password: string) => Promise<void>
   /** The account's passkeys. Shows the passkeys section. */
   passkeys?: AccountPasskey[]
@@ -206,6 +228,7 @@ export interface AccountSecurityProps {
 }
 
 const noConnections: AccountConnection[] = []
+const appOnly: TwoFactorMethod[] = ['totp']
 
 function PasswordSection({
   labels,
@@ -317,22 +340,28 @@ function PasswordSection({
 function TwoFactorSection({
   labels,
   enabled,
+  methods,
   onEnableTwoFactor,
   onConfirmTwoFactor,
   onDisableTwoFactor,
 }: {
   labels: AccountSecurityLabels
   enabled: boolean
-  onEnableTwoFactor?: (password: string) => Promise<TwoFactorSetup>
-  onConfirmTwoFactor?: (code: string) => Promise<void>
+  methods: TwoFactorMethod[]
+  onEnableTwoFactor?: AccountSecurityProps['onEnableTwoFactor']
+  onConfirmTwoFactor?: AccountSecurityProps['onConfirmTwoFactor']
   onDisableTwoFactor?: (password: string) => Promise<void>
 }) {
   const task = useTask(labels.failed)
+  const [chosen, setChosen] = useState<TwoFactorMethod>()
+  // A method that is no longer offered falls back to the first that is.
+  const method = chosen && methods.includes(chosen) ? chosen : (methods[0] ?? 'totp')
   const [asking, setAsking] = useState(false)
   const [password, setPassword] = useState('')
   const [setup, setSetup] = useState<TwoFactorSetup | null>(null)
   const [code, setCode] = useState('')
-  const change = enabled ? onDisableTwoFactor : onEnableTwoFactor
+  // Nothing to turn on when no second step is offered.
+  const change = enabled ? onDisableTwoFactor : methods.length > 0 ? onEnableTwoFactor : undefined
 
   function close() {
     setAsking(false)
@@ -354,7 +383,7 @@ function TwoFactorSection({
     }
     let answer: TwoFactorSetup | undefined
     const started = await task.run('password', async () => {
-      answer = await onEnableTwoFactor?.(password)
+      answer = await onEnableTwoFactor?.(password, method)
     })
     if (started && answer) {
       setAsking(false)
@@ -368,8 +397,12 @@ function TwoFactorSection({
       task.setError(labels.codeIncomplete)
       return
     }
-    if (await task.run('code', async () => onConfirmTwoFactor?.(value))) close()
+    if (await task.run('code', async () => onConfirmTwoFactor?.(value, 'totp'))) close()
     else setCode('')
+  }
+
+  async function confirmWithPasskey() {
+    if (await task.run('code', async () => onConfirmTwoFactor?.('', 'passkey'))) close()
   }
 
   return (
@@ -396,6 +429,21 @@ function TwoFactorSection({
           }}
           noValidate
         >
+          {!enabled && methods.length > 1 && (
+            <SegmentedControl
+              label={labels.method}
+              size="sm"
+              className="justify-self-start"
+              value={method}
+              onValueChange={(value) => {
+                if (!task.busy) setChosen(methods.find((item) => item === value))
+              }}
+              options={methods.map((item) => ({
+                value: item,
+                label: item === 'passkey' ? labels.methodPasskey : labels.methodApp,
+              }))}
+            />
+          )}
           <PasswordField
             label={labels.confirmPassword}
             name="password"
@@ -416,20 +464,48 @@ function TwoFactorSection({
       )}
       {setup && (
         <div className="grid gap-4">
-          <p className="m-0 text-sm leading-body text-pretty text-ink-2">{labels.setupIntro}</p>
-          <QrCode value={setup.uri} label={labels.setupQr} />
-          <CopyField
-            label={labels.setupKey}
-            value={new URL(setup.uri).searchParams.get('secret') ?? setup.uri}
-            size="sm"
-          />
+          <p className="m-0 text-sm leading-body text-pretty text-ink-2">
+            {method === 'passkey' ? labels.passkeySetupIntro : labels.setupIntro}
+          </p>
+          {method === 'totp' && setup.uri && (
+            <>
+              <QrCode value={setup.uri} label={labels.setupQr} />
+              <CopyField
+                label={labels.setupKey}
+                value={new URL(setup.uri).searchParams.get('secret') ?? setup.uri}
+                size="sm"
+              />
+            </>
+          )}
           <CopyField
             label={labels.backupCodes}
             description={labels.backupCodesIntro}
             value={setup.backupCodes.join(' ')}
             size="sm"
           />
-          {onConfirmTwoFactor ? (
+          {!onConfirmTwoFactor && (
+            <Button type="button" size="sm" className="justify-self-start" onClick={close}>
+              {labels.done}
+            </Button>
+          )}
+          {onConfirmTwoFactor && method === 'passkey' && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                loading={task.busy === 'code'}
+                onClick={() => {
+                  void confirmWithPasskey()
+                }}
+              >
+                {labels.confirmPasskey}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={close}>
+                {labels.cancel}
+              </Button>
+            </div>
+          )}
+          {onConfirmTwoFactor && method === 'totp' && (
             <form
               className="grid gap-4"
               onSubmit={(event) => {
@@ -456,10 +532,6 @@ function TwoFactorSection({
                 </Button>
               </div>
             </form>
-          ) : (
-            <Button type="button" size="sm" className="justify-self-start" onClick={close}>
-              {labels.done}
-            </Button>
           )}
         </div>
       )}
@@ -471,6 +543,7 @@ export function AccountSecurity({
   onChangePassword,
   minLength = 8,
   twoFactor,
+  twoFactorMethods = appOnly,
   onEnableTwoFactor,
   onConfirmTwoFactor,
   onDisableTwoFactor,
@@ -509,6 +582,7 @@ export function AccountSecurity({
         <TwoFactorSection
           labels={labels}
           enabled={twoFactor}
+          methods={twoFactorMethods}
           onEnableTwoFactor={onEnableTwoFactor}
           onConfirmTwoFactor={onConfirmTwoFactor}
           onDisableTwoFactor={onDisableTwoFactor}

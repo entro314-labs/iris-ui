@@ -62,10 +62,13 @@
               })
             },
             twoFactor: twoFactor[0],
-            onEnableTwoFactor: function () {
+            twoFactorMethods: ['totp', 'passkey'],
+            onEnableTwoFactor: function (password, method) {
+              var backupCodes = ['4f8k-2mq9', 'x7pd-91ha', 'b3wz-6tce', 'n0yr-58ug']
+              if (method === 'passkey') return soon({ backupCodes: backupCodes })
               return soon({
                 uri: 'otpauth://totp/Acme:dafni@mail.example?secret=JBSWY3DPEHPK3PXP&issuer=Acme',
-                backupCodes: ['4f8k-2mq9', 'x7pd-91ha', 'b3wz-6tce', 'n0yr-58ug'],
+                backupCodes: backupCodes,
               })
             },
             onConfirmTwoFactor: function () {
