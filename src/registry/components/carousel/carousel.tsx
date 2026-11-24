@@ -17,7 +17,6 @@ import {
   useEffectEvent,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -107,6 +106,8 @@ function velocityOf(samples: Array<[number, number]>, now: number) {
   return lastTime > firstTime ? (lastX - firstX) / ((lastTime - firstTime) / 1000) : 0
 }
 
+const makeDrains = (count: number) => Array.from({ length: count }, () => motionValue(0))
+
 export function Carousel({
   label,
   children,
@@ -142,7 +143,8 @@ export function Carousel({
   const x = useMotionValue(0)
   const progress = useMotionValue(index)
   // One drain per indicator, so a pill that just ran out keeps its state while it shrinks away.
-  const drains = useMemo(() => Array.from({ length: count }, () => motionValue(0)), [count])
+  const [drains, setDrains] = useState(() => makeDrains(count))
+  if (drains.length !== count) setDrains(makeDrains(count))
   const rootRef = useRef<HTMLElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)

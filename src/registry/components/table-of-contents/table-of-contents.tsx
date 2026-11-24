@@ -375,7 +375,7 @@ export function TableOfContents({
     // Honour the heading's scroll-margin-top, so it lands below a sticky bar.
     const offset =
       target.getBoundingClientRect().top -
-      (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+      (Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
     if (container) {
       container.scrollTo({
         top: container.scrollTop + offset - container.getBoundingClientRect().top,

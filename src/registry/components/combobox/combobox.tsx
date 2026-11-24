@@ -168,7 +168,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
 
   useEffect(() => {
     if (!open) return
-    const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined
+    const activeOption = filteredOptions[activeIndex]
     const option = activeOption
       ? optionRefs.current[activeOption.value]
       : activeIndex === createIndex
@@ -268,7 +268,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   }
 
   const inputValue = open ? query : (selectedOption?.label ?? '')
-  const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined
+  const activeOption = filteredOptions[activeIndex]
   const activeId = activeOption
     ? `${controlId}-option-${activeOption.value}`
     : activeIndex === createIndex && canCreate
