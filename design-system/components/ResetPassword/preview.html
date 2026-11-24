@@ -1,0 +1,57 @@
+<!-- @dsCard group="Blocks" height=520 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ResetPassword — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .ax-col {
+        flex: 0 1 432px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'The page a reset link opens'),
+            h(A.ResetPassword),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'expired · the link no longer works'),
+            h(A.ResetPassword, { expired: true }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

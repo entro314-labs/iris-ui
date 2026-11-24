@@ -3511,6 +3511,16 @@
       "dir": "src/registry/blocks/sign-in"
     },
     {
+      "name": "reset-password",
+      "type": "registry:block",
+      "title": "Reset password",
+      "description": "The page a password reset link opens: a new password with its strength, then the way back to sign in.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "ResetPassword", "status": "new" },
+      "dir": "src/registry/blocks/reset-password"
+    },
+    {
       "name": "page-header",
       "type": "registry:block",
       "title": "Page header",

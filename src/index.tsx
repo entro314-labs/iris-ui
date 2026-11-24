@@ -270,6 +270,7 @@ export { FileUpload } from "./registry/components/file-upload/file-upload";
 export { OtpInput } from "./registry/components/otp-input/otp-input";
 export { ChangelogFeed } from "./registry/blocks/changelog-feed/changelog-feed";
 export { SignIn } from "./registry/blocks/sign-in/sign-in";
+export { ResetPassword } from "./registry/blocks/reset-password/reset-password";
 export { PageHeader } from "./registry/blocks/page-header/page-header";
 export { EmptyScene } from "./registry/blocks/empty-states/empty-scene";
 export { EmptyStates } from "./registry/blocks/empty-states/empty-states";
