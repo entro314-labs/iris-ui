@@ -1,0 +1,145 @@
+<!-- @dsCard group="Blocks" height=1200 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AccountSecurity — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+      .ax-label {
+        width: min(100%, 640px);
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Stands in for a backend: every call takes a moment.
+      function soon(result) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(result)
+          }, 500)
+        })
+      }
+      function Demo() {
+        var twoFactor = React.useState(false)
+        var passkeys = React.useState([
+          { id: 'p1', name: 'MacBook Pro', detail: 'Added 12 May · Touch ID' },
+          { id: 'p2', name: 'YubiKey 5C', detail: 'Added 3 March · Security key' },
+        ])
+        var sessions = React.useState([
+          { id: 's1', device: 'Chrome on macOS', detail: 'Athens · active now', current: true },
+          { id: 's2', device: 'Safari on iPhone', detail: 'Athens · active 2 hours ago' },
+          { id: 's3', device: 'Firefox on Windows', detail: 'Thessaloniki · active 6 days ago' },
+        ])
+        var connections = React.useState([{ provider: 'Google', account: 'dafni@mail.example' }])
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-label' },
+            'Every section · the handlers change this sample account',
+          ),
+          h(A.AccountSecurity, {
+            onChangePassword: function (current) {
+              return soon().then(function () {
+                if (current === 'wrong') throw new Error('That is not your current password.')
+              })
+            },
+            twoFactor: twoFactor[0],
+            onEnableTwoFactor: function () {
+              return soon({
+                uri: 'otpauth://totp/Acme:dafni@mail.example?secret=JBSWY3DPEHPK3PXP&issuer=Acme',
+                backupCodes: ['4f8k-2mq9', 'x7pd-91ha', 'b3wz-6tce', 'n0yr-58ug'],
+              })
+            },
+            onConfirmTwoFactor: function () {
+              return soon().then(function () {
+                twoFactor[1](true)
+              })
+            },
+            onDisableTwoFactor: function () {
+              return soon().then(function () {
+                twoFactor[1](false)
+              })
+            },
+            passkeys: passkeys[0],
+            onAddPasskey: function () {
+              return soon().then(function () {
+                passkeys[1](function (list) {
+                  return list.concat({
+                    id: 'p' + Date.now(),
+                    name: 'This device',
+                    detail: 'Added today',
+                  })
+                })
+              })
+            },
+            onRemovePasskey: function (id) {
+              return soon().then(function () {
+                passkeys[1](function (list) {
+                  return list.filter(function (item) {
+                    return item.id !== id
+                  })
+                })
+              })
+            },
+            sessions: sessions[0],
+            onRevokeSession: function (id) {
+              return soon().then(function () {
+                sessions[1](function (list) {
+                  return list.filter(function (item) {
+                    return item.id !== id
+                  })
+                })
+              })
+            },
+            onRevokeOtherSessions: function () {
+              return soon().then(function () {
+                sessions[1](function (list) {
+                  return list.filter(function (item) {
+                    return item.current
+                  })
+                })
+              })
+            },
+            providers: ['Google', 'GitHub', 'Facebook'],
+            connections: connections[0],
+            onConnect: function (provider) {
+              return soon().then(function () {
+                connections[1](function (list) {
+                  return list.concat({ provider: provider, account: 'dafni@mail.example' })
+                })
+              })
+            },
+            onDisconnect: function (provider) {
+              return soon().then(function () {
+                connections[1](function (list) {
+                  return list.filter(function (item) {
+                    return item.provider !== provider
+                  })
+                })
+              })
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

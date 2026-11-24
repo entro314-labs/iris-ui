@@ -3521,6 +3521,16 @@
       "dir": "src/registry/blocks/reset-password"
     },
     {
+      "name": "account-security",
+      "type": "registry:block",
+      "title": "Account security",
+      "description": "The security page of an account: password, two-factor, passkeys, the places it is signed in and the accounts it is connected to.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "AccountSecurity", "status": "new" },
+      "dir": "src/registry/blocks/account-security"
+    },
+    {
       "name": "page-header",
       "type": "registry:block",
       "title": "Page header",
