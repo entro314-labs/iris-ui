@@ -3521,6 +3521,16 @@
       "dir": "src/registry/blocks/reset-password"
     },
     {
+      "name": "account-profile",
+      "type": "registry:block",
+      "title": "Account profile",
+      "description": "The profile page of an account: the name, and the address with the way to change it.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "AccountProfile", "status": "new" },
+      "dir": "src/registry/blocks/account-profile"
+    },
+    {
       "name": "account-security",
       "type": "registry:block",
       "title": "Account security",

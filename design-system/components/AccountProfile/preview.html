@@ -1,0 +1,63 @@
+<!-- @dsCard group="Blocks" height=520 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AccountProfile — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+      .ax-label {
+        width: min(100%, 640px);
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Stands in for a backend: every call takes a moment.
+      function soon() {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, 500)
+        })
+      }
+      function Demo() {
+        var name = React.useState('Dafni Rokka')
+        return h(
+          React.Fragment,
+          null,
+          h('div', { className: 'ax-label' }, 'The handlers change this sample account'),
+          h(A.AccountProfile, {
+            name: name[0],
+            email: 'dafni@mail.example',
+            emailVerified: true,
+            onSave: function (next) {
+              return soon().then(function () {
+                name[1](next)
+              })
+            },
+            onChangeEmail: function (email) {
+              return soon().then(function () {
+                if (email.indexOf('taken') > -1)
+                  throw new Error('That address belongs to another account.')
+              })
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

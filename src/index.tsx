@@ -271,6 +271,7 @@ export { OtpInput } from "./registry/components/otp-input/otp-input";
 export { ChangelogFeed } from "./registry/blocks/changelog-feed/changelog-feed";
 export { SignIn } from "./registry/blocks/sign-in/sign-in";
 export { ResetPassword } from "./registry/blocks/reset-password/reset-password";
+export { AccountProfile } from "./registry/blocks/account-profile/account-profile";
 export { AccountSecurity } from "./registry/blocks/account-security/account-security";
 export { OrganizationMembers } from "./registry/blocks/organization-members/organization-members";
 export { PageHeader } from "./registry/blocks/page-header/page-header";
