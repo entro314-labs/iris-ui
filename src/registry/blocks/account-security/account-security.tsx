@@ -107,6 +107,8 @@ export interface AccountSecurityLabels {
   disconnect: string
   connectProvider: (provider: string) => string
   disconnectProvider: (provider: string) => string
+  /** A connection without an account name to show. */
+  connected: string
   notConnected: string
 }
 
@@ -158,6 +160,7 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   disconnect: 'Disconnect',
   connectProvider: (provider) => `Connect ${provider}`,
   disconnectProvider: (provider) => `Disconnect ${provider}`,
+  connected: 'Connected',
   notConnected: 'Not connected',
 }
 
@@ -711,7 +714,7 @@ export function AccountSecurity({
                       <span>{provider}</span>
                     </ItemTitle>
                     <ItemDescription>
-                      {connection ? (connection.account ?? labels.on) : labels.notConnected}
+                      {connection ? (connection.account ?? labels.connected) : labels.notConnected}
                     </ItemDescription>
                   </ItemContent>
                   {change && (
