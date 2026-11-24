@@ -19,14 +19,16 @@ h(SignIn, { demoCode: '123456' })
 
 // Your backend. A handler throws an Error to show its message.
 h(SignIn, {
-  providers: ['Google', 'GitHub'],
+  providers: ['Google', 'Facebook'],
   labels: { title: 'Sign in to Acme', member: 'Acme member' },
-  onSendCode: async (email) => {
-    await api.sendCode(email)
-  },
-  onVerifyCode: async (email, code) => {
-    const user = await api.verifyCode(email, code)
+  onPassword: async (identifier, password) => {
+    const user = await api.signIn(identifier, password)
     return { account: { name: user.name, email: user.email } }
+  },
+  onForgotPassword: (email) => api.sendReset(email),
+  onSendCode: (email) => api.sendCode(email),
+  onVerifyCode: async (email, code) => {
+    await api.verifyCode(email, code)
   },
   onProvider: async (provider) => {
     location.assign(api.providerUrl(provider)) // resolve with nothing: the browser is leaving
@@ -37,34 +39,39 @@ h(SignIn, {
 
 ## Props
 
-| Prop                 | Type                                                                                        | Default                         | Description                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `demoCode`           | `string`                                                                                    | `"123456"`                      | The code the simulated email contains. Used only while `onVerifyCode` is absent.                                                        |
-| `onSignIn`           | `(account: { name, email, photo? }, method: "Email code" \| "Passkey" \| provider) => void` | none                            | Called once the sign in succeeds, simulated or real.                                                                                    |
-| `providers`          | `("Google" \| "Apple" \| "GitHub" \| "Facebook")[]`                                         | `["Google", "Apple", "GitHub"]` | The single sign-on buttons, in order. An empty list leaves the row out.                                                                 |
-| `passkey`            | `boolean`                                                                                   | `true`                          | Offer a passkey.                                                                                                                        |
-| `onSendCode`         | `(email) => Promise<void>`                                                                  | simulated                       | Send the code. Also called to resend.                                                                                                   |
-| `onVerifyCode`       | `(email, code) => Promise<AuthResult>`                                                      | simulated                       | Check the code.                                                                                                                         |
-| `onPasskey`          | `() => Promise<AuthResult>`                                                                 | simulated                       | Run the passkey ceremony.                                                                                                               |
-| `onProvider`         | `(provider) => Promise<AuthResult>`                                                         | simulated                       | Start single sign-on. Resolve with nothing when the browser is leaving; the button stays busy.                                          |
-| `onSecondFactor`     | `(code, method: "totp" \| "otp" \| "backup-code") => Promise<AuthResult>`                   | none                            | Check the second step a handler asked for.                                                                                              |
-| `onSendSecondFactor` | `() => Promise<void>`                                                                       | none                            | Send the code of the `otp` second step. Called when that step opens.                                                                    |
-| `onSignOut`          | `() => Promise<void>`                                                                       | none                            | End the session from the signed-in step.                                                                                                |
-| `onSignUp`           | `() => void`                                                                                | none                            | Open your sign up. Without it the link only announces itself.                                                                           |
-| `labels`             | `Partial<SignInLabels>`                                                                     | English                         | Every word the block draws or announces: `title`, `intro`, `member`, `remembered`, the errors and the status lines. See `SignInLabels`. |
+| Prop                 | Type                                                                                                      | Default                         | Description                                                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `demoCode`           | `string`                                                                                                  | `"123456"`                      | The code the simulated email contains.                                                                                                  |
+| `onSignIn`           | `(account: { name, email, photo? }, method: "Email code" \| "Password" \| "Passkey" \| provider) => void` | none                            | Called once the sign in succeeds, simulated or real.                                                                                    |
+| `providers`          | `("Google" \| "Apple" \| "GitHub" \| "Facebook")[]`                                                       | `["Google", "Apple", "GitHub"]` | The single sign-on buttons, in order. An empty list leaves the row out.                                                                 |
+| `passkey`            | `boolean`                                                                                                 | `true`                          | Offer a passkey.                                                                                                                        |
+| `onSendCode`         | `(email) => Promise<void>`                                                                                | none                            | Send the code. Also called to resend. Goes with `onVerifyCode`.                                                                         |
+| `onVerifyCode`       | `(email, code) => Promise<AuthResult>`                                                                    | none                            | Check the code.                                                                                                                         |
+| `onPassword`         | `(identifier, password) => Promise<AuthResult>`                                                           | none                            | Check a password. The step after the email then asks for it, and the emailed code becomes the other way in.                             |
+| `username`           | `boolean`                                                                                                 | `false`                         | The first field also takes a username. Needs `onPassword`.                                                                              |
+| `onForgotPassword`   | `(email) => Promise<void>`                                                                                | none                            | Send the email that resets a password. Adds "Forgot password?" to the password step.                                                    |
+| `onSendLink`         | `(email) => Promise<void>`                                                                                | none                            | Send a sign-in link. Adds "Email me a link instead" beside the password and the code.                                                   |
+| `onPasskey`          | `() => Promise<AuthResult>`                                                                               | none                            | Run the passkey ceremony.                                                                                                               |
+| `onProvider`         | `(provider) => Promise<AuthResult>`                                                                       | none                            | Start single sign-on. Resolve with nothing when the browser is leaving; the button stays busy.                                          |
+| `onSecondFactor`     | `(code, method: "totp" \| "otp" \| "backup-code") => Promise<AuthResult>`                                 | none                            | Check the second step a handler asked for.                                                                                              |
+| `onSendSecondFactor` | `() => Promise<void>`                                                                                     | none                            | Send the code of the `otp` second step. Called when that step opens.                                                                    |
+| `onSignOut`          | `() => Promise<void>`                                                                                     | none                            | End the session from the signed-in step.                                                                                                |
+| `onSignUp`           | `() => void`                                                                                              | none                            | Open your sign up. Without it the link only announces itself.                                                                           |
+| `labels`             | `Partial<SignInLabels>`                                                                                   | English                         | Every word the block draws or announces: `title`, `intro`, `member`, `remembered`, the errors and the status lines. See `SignInLabels`. |
 
 ## Handlers
 
 The handlers follow `@/lib/auth-flow`, shared by the sign-in blocks:
 
+- Without a sign-in handler (`onSendCode`, `onVerifyCode`, `onPassword`, `onPasskey`, `onProvider`) the block is a simulation. With one it runs your auth and offers only the ways in that have a handler: no `onPasskey`, no passkey button; no `onProvider`, no single sign-on row; no code handlers, no emailed code. Nothing is simulated beside a real handler.
 - A handler throws an `Error` to refuse; the block shows its message beside the field it belongs to.
 - `AuthResult` is `{ account }` when signed in (leave `account` out to keep the name the block made from the address), or `{ secondFactor: ["totp", "otp", "backup-code"] }` to ask for one more step. The block then opens the first method, offers the others, and calls `onSecondFactor`.
-- A handler you leave out stays simulated, so pass every one your screen offers, and set `passkey={false}` or `providers={[]}` for what you do not support.
+- `onForgotPassword` and `onSendLink` finish outside the block, in the email they send: the block says where to look and offers the way back.
 
 ## Notes
 
-- Steps: email (validated on submit, with a domain typo suggestion), code (`OtpInput`, 30 second resend countdown), an optional second step, done (avatar and account). Focus moves to the field or heading of each step and status is announced politely.
+- Steps: email (validated on submit, with a domain typo suggestion), then a password or a code (`OtpInput`, 30 second resend countdown), an optional second step, done (avatar and account). Focus moves to the field or heading of each step and status is announced politely.
 - The sample product is CapyDB: the heading reads "Sign in to CapyDB" and a nameless account is a "CapyDB member". Set `labels.title` and `labels.member` for yours.
-- While simulated, addresses that start with a sample teammate's first name (stelios@, katerina@…) resolve to that full name. With `onSendCode` the name comes from the address until a handler returns an account. Avatars show initials unless the account has a `photo`.
+- While simulated, addresses that start with a sample teammate's first name (stelios@, katerina@…) resolve to that full name. With a handler the name comes from the address until a handler returns an account. Avatars show initials unless the account has a `photo`.
 - The Google mark keeps its four colours; the other provider marks take the text colour.
 - Motion: steps slide and blur across, the avatar morphs between steps. Reduced motion keeps only fades.

@@ -3500,7 +3500,7 @@
         "group": "Blocks",
         "export": "SignIn",
         "status": "updated",
-        "changes": "Takes async handlers for your auth backend, a second step, the providers to offer (Facebook added) and labels for every word."
+        "changes": "Takes async handlers for your auth backend: emailed code, password with reset and sign-in link, username, passkey, single sign-on and a second step. Takes the providers to offer (Facebook added) and labels for every word."
       },
       "dir": "src/registry/blocks/sign-in"
     },

@@ -33,6 +33,14 @@
     <script>
       var A = window.Iris,
         h = React.createElement
+      // Stands in for a backend: every call takes a moment, and one password is wrong.
+      function soon(result) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(result)
+          }, 600)
+        })
+      }
       function Demo() {
         return h(
           React.Fragment,
@@ -46,11 +54,40 @@
           h(
             'div',
             { className: 'ax-col' },
-            h('div', { className: 'ax-label' }, 'Your product, four providers, no passkey'),
+            h(
+              'div',
+              { className: 'ax-label' },
+              'With a password · four providers, no passkey · "wrong" is refused',
+            ),
             h(A.SignIn, {
               providers: ['Google', 'Apple', 'GitHub', 'Facebook'],
               passkey: false,
               labels: { title: 'Sign in to Acme', member: 'Acme member' },
+              onPassword: function (identifier, password) {
+                return soon().then(function () {
+                  if (password === 'wrong')
+                    throw new Error("That password didn't match. Try again.")
+                  return {}
+                })
+              },
+              onSendCode: function () {
+                return soon()
+              },
+              onVerifyCode: function (email, code) {
+                return soon().then(function () {
+                  if (code !== '123456') throw new Error("That code didn't match. Try 123456.")
+                  return {}
+                })
+              },
+              onProvider: function () {
+                return soon({})
+              },
+              onForgotPassword: function () {
+                return soon()
+              },
+              onSendLink: function () {
+                return soon()
+              },
             }),
           ),
         )

@@ -21,9 +21,12 @@ import { Avatar } from '@/registry/components/avatar/avatar'
 import { Button } from '@/registry/components/button/button'
 import { Input } from '@/registry/components/input/input'
 import { OtpInput } from '@/registry/components/otp-input/otp-input'
+import { PasswordField } from '@/registry/components/password-field/password-field'
 
-type Step = 'email' | 'code' | 'factor' | 'done'
-export type SignInMethod = 'Email code' | 'Passkey' | AuthProvider
+type Step = 'email' | 'password' | 'code' | 'sent' | 'factor' | 'done'
+/** An email the block sent that finishes outside it: a password reset or a sign-in link. */
+type SentEmail = 'reset' | 'link'
+export type SignInMethod = 'Email code' | 'Password' | 'Passkey' | AuthProvider
 export type SignInAccount = AuthAccount
 
 /** Every word the block draws or announces. */
@@ -32,10 +35,16 @@ export interface SignInLabels {
   region: string
   title: string
   intro: string
+  /** The intro when the next step asks for a password. */
+  introPassword: string
   email: string
   emailPlaceholder: string
   emailMissing: string
   emailInvalid: string
+  /** The first field when it also takes a username. */
+  identifier: string
+  identifierPlaceholder: string
+  identifierMissing: string
   /** The words around the suggested address: "Did you mean name@gmail.com?" */
   suggestionBefore: string
   suggestionAfter: string
@@ -59,6 +68,20 @@ export interface SignInLabels {
   resendWait: (seconds: number) => string
   codeIncomplete: string
   codeMismatch: string
+  passwordTitle: string
+  passwordIntro: string
+  password: string
+  passwordMissing: string
+  /** A password handler failed without a message of its own. */
+  passwordWrong: string
+  signIn: string
+  forgotPassword: string
+  codeInstead: string
+  linkInstead: string
+  passwordInstead: string
+  sentTitle: Record<SentEmail, string>
+  sentIntro: Record<SentEmail, (address: string) => string>
+  backToSignIn: string
   factorTitle: string
   factorIntro: Record<SecondFactorMethod, string>
   factorCode: string
@@ -72,6 +95,7 @@ export interface SignInLabels {
   welcomeBack: string
   signedInWith: string
   methodEmailCode: string
+  methodPassword: string
   methodPasskey: string
   thisBrowser: string
   /** How long the browser is remembered. An empty string leaves the row out. */
@@ -88,6 +112,9 @@ export interface SignInLabels {
   newCodeSent: string
   checkingCode: string
   codeNoMatch: string
+  enterPassword: string
+  checkingPassword: string
+  sendingEmail: string
   editEmail: string
   factorNeeded: string
   waitingPasskey: string
@@ -95,6 +122,7 @@ export interface SignInLabels {
   signedIn: (how: string) => string
   /** How an email code reads inside `signedIn`. */
   anEmailCode: string
+  aPassword: string
   signedOut: string
   emailChanged: (address: string) => string
   signUpHint: string
@@ -104,10 +132,14 @@ export const defaultSignInLabels: SignInLabels = {
   region: 'Sign in',
   title: 'Sign in to CapyDB',
   intro: 'Enter your email and we will send you a 6 digit code.',
+  introPassword: 'Enter your email to continue.',
   email: 'Email',
   emailPlaceholder: 'name@example.com',
   emailMissing: 'Enter your email address.',
   emailInvalid: 'Enter a full address, like name@example.com.',
+  identifier: 'Email or username',
+  identifierPlaceholder: 'name@example.com',
+  identifierMissing: 'Enter your email or username.',
   suggestionBefore: 'Did you mean',
   suggestionAfter: '?',
   useSuggestion: (address) => `Use ${address}`,
@@ -128,6 +160,23 @@ export const defaultSignInLabels: SignInLabels = {
   resendWait: (seconds) => `Resend code, available in ${seconds} seconds`,
   codeIncomplete: 'Enter all 6 digits.',
   codeMismatch: "That code didn't match. Check the latest email and try again.",
+  passwordTitle: 'Enter your password',
+  passwordIntro: 'Use the password for this account.',
+  password: 'Password',
+  passwordMissing: 'Enter your password.',
+  passwordWrong: "That password didn't match. Try again.",
+  signIn: 'Sign in',
+  forgotPassword: 'Forgot password?',
+  codeInstead: 'Email me a code instead',
+  linkInstead: 'Email me a link instead',
+  passwordInstead: 'Use your password instead',
+  sentTitle: { reset: 'Check your email', link: 'Check your email' },
+  sentIntro: {
+    reset: (address) =>
+      `If ${address} has an account, a link to choose a new password is on its way.`,
+    link: (address) => `We sent a sign in link to ${address}. Open it on this device.`,
+  },
+  backToSignIn: 'Back to sign in',
   factorTitle: 'One more step',
   factorIntro: {
     totp: 'Enter the 6 digit code from your authenticator app.',
@@ -147,6 +196,7 @@ export const defaultSignInLabels: SignInLabels = {
   welcomeBack: 'Welcome back',
   signedInWith: 'Signed in with',
   methodEmailCode: 'Email code',
+  methodPassword: 'Password',
   methodPasskey: 'Passkey',
   thisBrowser: 'This browser',
   remembered: 'Remembered for 30 days',
@@ -160,19 +210,28 @@ export const defaultSignInLabels: SignInLabels = {
   newCodeSent: 'New code sent',
   checkingCode: 'Checking code',
   codeNoMatch: "Code didn't match",
+  enterPassword: 'Enter your password',
+  checkingPassword: 'Checking password',
+  sendingEmail: 'Sending an email',
   editEmail: 'Edit your email',
   factorNeeded: 'One more step',
   waitingPasskey: 'Waiting for your passkey',
   opening: (provider) => `Opening ${provider}`,
   signedIn: (how) => `Signed in with ${how}`,
   anEmailCode: 'an email code',
+  aPassword: 'a password',
   signedOut: 'Signed out',
   emailChanged: (address) => `Email changed to ${address}`,
   signUpHint: 'Sign up opens in your app',
 }
 
+/**
+ * Without a sign-in handler the block is a simulation: timers stand in for the email, the passkey
+ * and the providers. With one it runs your auth, and offers only the ways in that have a handler.
+ * Handlers follow `@/lib/auth-flow`: throw an `Error` to show its message.
+ */
 export interface SignInProps {
-  /** The code the simulated email contains. Used only while `onVerifyCode` is absent. */
+  /** The code the simulated email contains. */
   demoCode?: string
   /** Called once the sign in succeeds, simulated or real. */
   onSignIn?: (account: SignInAccount, method: SignInMethod) => void
@@ -180,14 +239,22 @@ export interface SignInProps {
   providers?: AuthProvider[]
   /** Offer a passkey. */
   passkey?: boolean
-  /**
-   * Send the code to this address. Also called to resend. Without it the block simulates the email.
-   * Handlers follow `@/lib/auth-flow`: throw an `Error` to show its message.
-   */
+  /** Send the code to this address. Also called to resend. Goes with `onVerifyCode`. */
   onSendCode?: (email: string) => Promise<void>
-  /** Check the code. Without it the block compares against `demoCode`. */
+  /** Check the code. */
   onVerifyCode?: (email: string, code: string) => Promise<AuthResult>
-  /** Run the passkey ceremony. Without it the block simulates one. */
+  /**
+   * Check a password. With it the step after the email asks for the password, and the emailed code
+   * becomes the other way in.
+   */
+  onPassword?: (identifier: string, password: string) => Promise<AuthResult>
+  /** The first field also takes a username. Needs `onPassword`: a username has no inbox. */
+  username?: boolean
+  /** Send the email that resets a password. Adds "Forgot password?" to the password step. */
+  onForgotPassword?: (email: string) => Promise<void>
+  /** Send a sign-in link. Adds "Email me a link instead" beside the password and the code. */
+  onSendLink?: (email: string) => Promise<void>
+  /** Run the passkey ceremony. */
   onPasskey?: () => Promise<AuthResult>
   /**
    * Start single sign-on. A handler that redirects resolves with nothing, and the button stays busy
@@ -421,6 +488,10 @@ export function SignIn({
   passkey = true,
   onSendCode,
   onVerifyCode,
+  onPassword,
+  username = false,
+  onForgotPassword,
+  onSendLink,
   onPasskey,
   onProvider,
   onSecondFactor,
@@ -441,8 +512,21 @@ export function SignIn({
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
   const [resendIn, setResendIn] = useState(RESEND_SECONDS)
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [sentEmail, setSentEmail] = useState<SentEmail>('reset')
   const [busy, setBusy] = useState<
-    null | 'email' | 'code' | 'resend' | 'factor' | 'signout' | 'passkey' | AuthProvider
+    | null
+    | 'email'
+    | 'password'
+    | 'code'
+    | 'resend'
+    | 'switch'
+    | SentEmail
+    | 'factor'
+    | 'signout'
+    | 'passkey'
+    | AuthProvider
   >(null)
   const [shortcutError, setShortcutError] = useState('')
   const [factors, setFactors] = useState<SecondFactorMethod[]>([])
@@ -453,6 +537,8 @@ export function SignIn({
   const [method, setMethod] = useState<SignInMethod>('Email code')
   const [status, setStatus] = useState('')
   const emailRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
+  const sentRef = useRef<HTMLHeadingElement>(null)
   const codeRef = useRef<HTMLDivElement>(null)
   const factorRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef<HTMLHeadingElement>(null)
@@ -462,15 +548,35 @@ export function SignIn({
   const timers = useRef<number[]>([])
   const { track, height } = useStepHeight(step, reduce)
 
+  /** A username is anything without an @; an address still has to be a full one. */
+  const byUsername = username && !!onPassword
+  const validIdentifier = (value: string) =>
+    isEmail(value) || (byUsername && !!value.trim() && !value.includes('@'))
   const emailError =
-    (touched || attempted) && !isEmail(email)
+    (touched || attempted) && !validIdentifier(email)
       ? email.trim()
         ? labels.emailInvalid
-        : labels.emailMissing
+        : byUsername
+          ? labels.identifierMissing
+          : labels.emailMissing
       : sendError
+  /** The emailed ways in need an address, which a username is not. */
+  const hasInbox = isEmail(email)
+  /** One sign-in handler makes the block real: from then on nothing is simulated. */
+  const live = !!(onSendCode ?? onVerifyCode ?? onPassword ?? onPasskey ?? onProvider)
+  const offersCode = !live || !!(onSendCode && onVerifyCode)
+  const offersPasskey = passkey && (!live || !!onPasskey)
+  const offered = !live || onProvider ? providers : []
+  const asksEmail = offersCode || !!onPassword
   const suggestion = touched || attempted ? suggestionFor(email) : ''
   const methodName = (how: SignInMethod) =>
-    how === 'Email code' ? labels.methodEmailCode : how === 'Passkey' ? labels.methodPasskey : how
+    how === 'Email code'
+      ? labels.methodEmailCode
+      : how === 'Password'
+        ? labels.methodPassword
+        : how === 'Passkey'
+          ? labels.methodPasskey
+          : how
   const firstName = account.name.split(' ')[0]
   const custom: StepCustom = { direction, reduce }
   const avatarTransition: Transition = reduce ? { duration: 0 } : motionTokens.spring.morph
@@ -512,6 +618,8 @@ export function SignIn({
       emailRef.current?.select()
     }
     if (target === 'done') doneRef.current?.focus()
+    if (step === 'password') passwordRef.current?.focus()
+    if (step === 'sent') sentRef.current?.focus()
     if (step === 'code') codeRef.current?.querySelector('input')?.focus()
     if (step === 'factor') factorRef.current?.querySelector('input')?.focus()
   }, [step])
@@ -531,7 +639,15 @@ export function SignIn({
     setAccount(next)
     setMethod(how)
     go('done', 1, 'done')
-    setStatus(labels.signedIn(how === 'Email code' ? labels.anEmailCode : methodName(how)))
+    setStatus(
+      labels.signedIn(
+        how === 'Email code'
+          ? labels.anEmailCode
+          : how === 'Password'
+            ? labels.aPassword
+            : methodName(how),
+      ),
+    )
     onSignIn?.(next, how)
   }
 
@@ -567,6 +683,7 @@ export function SignIn({
       setBusy(null)
       setStatus(labels.failed)
       if (step === 'code') setCodeError(labels.failed)
+      else if (step === 'password') setPasswordError(labels.failed)
       else setShortcutError(labels.failed)
       return
     }
@@ -579,20 +696,14 @@ export function SignIn({
     setStatus(labels.factorNeeded)
   }
 
-  function submitEmail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (busy) return
-    setAttempted(true)
-    if (!isEmail(email)) {
-      emailRef.current?.focus()
-      return
-    }
-    setBusy('email')
+  /** Sends the code and opens its step. A failure shows on the step the person asked from. */
+  function startCode(from: 'email' | 'password') {
+    setBusy(from === 'email' ? 'email' : 'switch')
     setSendError('')
+    setPasswordError('')
     setStatus(labels.sendingCode)
-    const sent = () => {
+    const opened = () => {
       setBusy(null)
-      setAccount(accountFor(email, labels.member, onSendCode ? [] : people))
       setCode('')
       setCodeError('')
       setResendIn(RESEND_SECONDS)
@@ -600,16 +711,97 @@ export function SignIn({
       setStatus(labels.codeSent)
     }
     if (!onSendCode) {
-      later(sent, 800)
+      later(opened, 800)
       return
     }
-    onSendCode(email.trim()).then(sent, (err: unknown) => {
+    onSendCode(email.trim()).then(opened, (err: unknown) => {
       const message = authErrorMessage(err, labels.failed)
       setBusy(null)
-      setSendError(message)
       setStatus(message)
+      if (from === 'password') {
+        setPasswordError(message)
+        return
+      }
+      setSendError(message)
       emailRef.current?.focus()
     })
+  }
+
+  function submitEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    setAttempted(true)
+    if (!validIdentifier(email)) {
+      emailRef.current?.focus()
+      return
+    }
+    setAccount(accountFor(email, labels.member, live ? [] : people))
+    if (!onPassword) {
+      startCode('email')
+      return
+    }
+    setPassword('')
+    setPasswordError('')
+    go('password', 1)
+    setStatus(labels.enterPassword)
+  }
+
+  function submitPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || !onPassword) return
+    if (!password) {
+      setPasswordError(labels.passwordMissing)
+      passwordRef.current?.focus()
+      return
+    }
+    setBusy('password')
+    setPasswordError('')
+    setStatus(labels.checkingPassword)
+    onPassword(email.trim(), password).then(
+      (result) => settle(result, 'Password', account),
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.passwordWrong)
+        setBusy(null)
+        setPasswordError(message)
+        setStatus(message)
+        passwordRef.current?.focus()
+        passwordRef.current?.select()
+      },
+    )
+  }
+
+  /** Sends the reset or the sign-in link, then says where to look. */
+  function sendEmail(kind: SentEmail) {
+    const send = kind === 'reset' ? onForgotPassword : onSendLink
+    if (busy || !send) return
+    const from = step
+    setBusy(kind)
+    setPasswordError('')
+    setCodeError('')
+    setStatus(labels.sendingEmail)
+    send(email.trim()).then(
+      () => {
+        setBusy(null)
+        setSentEmail(kind)
+        go('sent', 1)
+        setStatus(labels.sentTitle[kind])
+      },
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.failed)
+        setBusy(null)
+        setStatus(message)
+        if (from === 'code') setCodeError(message)
+        else setPasswordError(message)
+      },
+    )
+  }
+
+  function backToPassword() {
+    if (busy) return
+    setPassword('')
+    setPasswordError('')
+    go('password', -1)
+    setStatus(labels.enterPassword)
   }
 
   function applySuggestion() {
@@ -769,6 +961,34 @@ export function SignIn({
     })
   }
 
+  /** Who is signing in, with the way back to the first field. Shared by the steps after it. */
+  const accountRow = (
+    <div className="mb-6 flex min-w-0 items-center gap-3 rounded-control border border-line py-2 pr-2 pl-3 @max-[380px]/sign-in:gap-2 @max-[380px]/sign-in:pl-2 [&>button]:flex-none">
+      <motion.span
+        layoutId="account-avatar"
+        className={cn(avatarMover, 'size-8 text-xs/[inherit]')}
+        transition={avatarTransition}
+      >
+        <Avatar
+          name={account.name || labels.member}
+          src={account.photo}
+          size="xl"
+          className="size-full text-[length:inherit]"
+        />
+      </motion.span>
+      <span className="min-w-0 flex-1 text-sm leading-body wrap-anywhere">{account.email}</span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        aria-label={labels.changeEmail}
+        onClick={changeEmail}
+      >
+        {labels.change}
+      </Button>
+    </div>
+  )
+
   return (
     <section
       className="@container/sign-in w-[min(100%,432px)] min-w-0 overflow-hidden rounded-surface border border-line bg-surface font-body tracking-body text-ink [@media(max-width:480px)]:rounded-panel"
@@ -790,74 +1010,80 @@ export function SignIn({
                 >
                   <div className={headingClass}>
                     <h2>{labels.title}</h2>
-                    <p>{labels.intro}</p>
+                    {asksEmail && <p>{onPassword ? labels.introPassword : labels.intro}</p>}
                   </div>
-                  <form className="grid gap-4" onSubmit={submitEmail} noValidate>
-                    <div className="grid min-w-0">
-                      <Input
-                        ref={emailRef}
-                        label={labels.email}
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        placeholder={labels.emailPlaceholder}
-                        value={email}
-                        readOnly={busy === 'email'}
-                        error={emailError}
-                        onChange={(event) => {
-                          setEmail(event.target.value)
-                          if (sendError) setSendError('')
-                        }}
-                        onBlur={() => {
-                          if (email.trim()) setTouched(true)
-                        }}
-                      />
-                      <AnimatePresence initial={false}>
-                        {suggestion && (
-                          <motion.div
-                            key="suggestion"
-                            className="overflow-hidden [&_p]:m-0 [&_p]:px-0 [&_p]:pt-2 [&_p]:pb-1 [&_p]:text-xs [&_p]:leading-body [&_p]:wrap-anywhere [&_p]:text-ink-2"
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={
-                              reduce
-                                ? { duration: 0 }
-                                : {
-                                    height: motionTokens.spring.smooth,
-                                    opacity: { duration: motionTokens.duration.fast },
-                                  }
-                            }
-                          >
-                            <p>
-                              {labels.suggestionBefore}{' '}
-                              <button
-                                type="button"
-                                className={textButtonClass}
-                                aria-label={labels.useSuggestion(suggestion)}
-                                onClick={applySuggestion}
-                              >
-                                {suggestion}
-                              </button>
-                              {labels.suggestionAfter}
-                            </p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                    <Button type="submit" className="w-full" loading={busy === 'email'}>
-                      {labels.continue}
-                    </Button>
-                  </form>
-                  {(passkey || providers.length > 0) && (
-                    <>
-                      <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
-                        {labels.or}
+                  {asksEmail && (
+                    <form className="grid gap-4" onSubmit={submitEmail} noValidate>
+                      <div className="grid min-w-0">
+                        <Input
+                          ref={emailRef}
+                          label={byUsername ? labels.identifier : labels.email}
+                          type={byUsername ? 'text' : 'email'}
+                          inputMode="email"
+                          autoComplete={byUsername ? 'username' : 'email'}
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          placeholder={
+                            byUsername ? labels.identifierPlaceholder : labels.emailPlaceholder
+                          }
+                          value={email}
+                          readOnly={busy === 'email'}
+                          error={emailError}
+                          onChange={(event) => {
+                            setEmail(event.target.value)
+                            if (sendError) setSendError('')
+                          }}
+                          onBlur={() => {
+                            if (email.trim()) setTouched(true)
+                          }}
+                        />
+                        <AnimatePresence initial={false}>
+                          {suggestion && (
+                            <motion.div
+                              key="suggestion"
+                              className="overflow-hidden [&_p]:m-0 [&_p]:px-0 [&_p]:pt-2 [&_p]:pb-1 [&_p]:text-xs [&_p]:leading-body [&_p]:wrap-anywhere [&_p]:text-ink-2"
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={
+                                reduce
+                                  ? { duration: 0 }
+                                  : {
+                                      height: motionTokens.spring.smooth,
+                                      opacity: { duration: motionTokens.duration.fast },
+                                    }
+                              }
+                            >
+                              <p>
+                                {labels.suggestionBefore}{' '}
+                                <button
+                                  type="button"
+                                  className={textButtonClass}
+                                  aria-label={labels.useSuggestion(suggestion)}
+                                  onClick={applySuggestion}
+                                >
+                                  {suggestion}
+                                </button>
+                                {labels.suggestionAfter}
+                              </p>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
+                      <Button type="submit" className="w-full" loading={busy === 'email'}>
+                        {labels.continue}
+                      </Button>
+                    </form>
+                  )}
+                  {(offersPasskey || offered.length > 0) && (
+                    <>
+                      {asksEmail && (
+                        <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
+                          {labels.or}
+                        </div>
+                      )}
                       <div className="grid gap-2">
-                        {passkey && (
+                        {offersPasskey && (
                           <Button
                             type="button"
                             variant="secondary"
@@ -869,15 +1095,15 @@ export function SignIn({
                             {labels.passkey}
                           </Button>
                         )}
-                        {providers.length > 0 && (
+                        {offered.length > 0 && (
                           <fieldset
                             className={cn(
                               'grid min-w-0 gap-2',
-                              providerColumns[providers.length] ?? 'grid-cols-2',
+                              providerColumns[offered.length] ?? 'grid-cols-2',
                             )}
                             aria-label={labels.singleSignOn}
                           >
-                            {providers.map((provider) => (
+                            {offered.map((provider) => (
                               <Button
                                 key={provider}
                                 type="button"
@@ -904,6 +1130,96 @@ export function SignIn({
                 </motion.div>
               )}
 
+              {step === 'password' && (
+                <motion.div
+                  key="password"
+                  className={stepClass}
+                  custom={custom}
+                  variants={stepMotion}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                >
+                  <div className={headingClass}>
+                    <h2>{labels.passwordTitle}</h2>
+                    <p>{labels.passwordIntro}</p>
+                  </div>
+                  {accountRow}
+                  <form className="grid gap-4" onSubmit={submitPassword} noValidate>
+                    {/* Password managers pair the password with this field. */}
+                    <input
+                      className="hidden"
+                      type="text"
+                      name="username"
+                      autoComplete="username"
+                      value={email.trim()}
+                      readOnly
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+                    <div className="grid min-w-0 gap-2">
+                      <PasswordField
+                        ref={passwordRef}
+                        label={labels.password}
+                        name="password"
+                        autoComplete="current-password"
+                        value={password}
+                        readOnly={busy === 'password'}
+                        aria-invalid={passwordError ? true : undefined}
+                        aria-describedby={passwordError ? `${id}-password-error` : undefined}
+                        onChange={(event) => {
+                          setPassword(event.target.value)
+                          if (passwordError) setPasswordError('')
+                        }}
+                      />
+                      {passwordError && (
+                        <p
+                          id={`${id}-password-error`}
+                          role="alert"
+                          className="m-0 text-xs leading-body text-red"
+                        >
+                          {passwordError}
+                        </p>
+                      )}
+                    </div>
+                    <Button type="submit" className="w-full" loading={busy === 'password'}>
+                      {labels.signIn}
+                    </Button>
+                  </form>
+                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm leading-body text-ink-2">
+                    {onForgotPassword && hasInbox && (
+                      <button
+                        type="button"
+                        className={textButtonClass}
+                        onClick={() => sendEmail('reset')}
+                      >
+                        {labels.forgotPassword}
+                      </button>
+                    )}
+                    {offersCode && hasInbox && (
+                      <button
+                        type="button"
+                        className={textButtonClass}
+                        onClick={() => {
+                          if (!busy) startCode('password')
+                        }}
+                      >
+                        {labels.codeInstead}
+                      </button>
+                    )}
+                    {onSendLink && hasInbox && (
+                      <button
+                        type="button"
+                        className={textButtonClass}
+                        onClick={() => sendEmail('link')}
+                      >
+                        {labels.linkInstead}
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+
               {step === 'code' && (
                 <motion.div
                   key="code"
@@ -918,32 +1234,7 @@ export function SignIn({
                     <h2>{labels.codeTitle}</h2>
                     <p>{labels.codeIntro}</p>
                   </div>
-                  <div className="mb-6 flex min-w-0 items-center gap-3 rounded-control border border-line py-2 pr-2 pl-3 @max-[380px]/sign-in:gap-2 @max-[380px]/sign-in:pl-2 [&>button]:flex-none">
-                    <motion.span
-                      layoutId="account-avatar"
-                      className={cn(avatarMover, 'size-8 text-xs/[inherit]')}
-                      transition={avatarTransition}
-                    >
-                      <Avatar
-                        name={account.name || labels.member}
-                        src={account.photo}
-                        size="xl"
-                        className="size-full text-[length:inherit]"
-                      />
-                    </motion.span>
-                    <span className="min-w-0 flex-1 text-sm leading-body wrap-anywhere">
-                      {account.email}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label={labels.changeEmail}
-                      onClick={changeEmail}
-                    >
-                      {labels.change}
-                    </Button>
-                  </div>
+                  {accountRow}
                   <form
                     className="grid gap-4"
                     onSubmit={(event) => {
@@ -1011,6 +1302,51 @@ export function SignIn({
                       </motion.span>
                     </AnimatePresence>
                   </button>
+                  {(onPassword || onSendLink) && (
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm leading-body text-ink-2">
+                      {onPassword && (
+                        <button type="button" className={textButtonClass} onClick={backToPassword}>
+                          {labels.passwordInstead}
+                        </button>
+                      )}
+                      {onSendLink && (
+                        <button
+                          type="button"
+                          className={textButtonClass}
+                          onClick={() => sendEmail('link')}
+                        >
+                          {labels.linkInstead}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {step === 'sent' && (
+                <motion.div
+                  key="sent"
+                  className={stepClass}
+                  custom={custom}
+                  variants={stepMotion}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                >
+                  <div className={headingClass}>
+                    <h2 ref={sentRef} tabIndex={-1}>
+                      {labels.sentTitle[sentEmail]}
+                    </h2>
+                    <p>{labels.sentIntro[sentEmail](account.email)}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-full"
+                    onClick={changeEmail}
+                  >
+                    {labels.backToSignIn}
+                  </Button>
                 </motion.div>
               )}
 
