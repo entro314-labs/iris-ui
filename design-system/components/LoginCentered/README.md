@@ -14,31 +14,56 @@ A full-page, passkey-first login screen: a centered card on a quiet ring backdro
 ```js
 const { LoginCentered } = window.Iris
 
+// A simulation: the code is 482913.
+h(LoginCentered, { demoCode: '482913' })
+
+// Your backend. A handler throws an Error to show its message.
 h(LoginCentered, {
-  demoEmail: 'katerina@studio.example',
-  demoCode: '482913',
-  termsHref: '/terms',
-  privacyHref: '/privacy',
-  onSignIn: (email, method, mode) => console.log(email, method, mode), // mode: "sign-in" | "sign-up"
+  fullScreen: true,
+  providers: ['Google', 'Facebook'],
+  labels: { brand: 'Acme', title: 'Sign in to Acme', welcome: 'Welcome to Acme' },
+  onPasskey: () => api.signInWithPasskey(),
+  onSendCode: (email) => api.sendCode(email),
+  onVerifyCode: (email, code) => api.verifyCode(email, code),
+  onProvider: async (provider) => {
+    location.assign(api.providerUrl(provider)) // resolve with nothing: the browser is leaving
+  },
+  onSignIn: (email, method, mode) => router.push('/'), // mode: "sign-in" | "sign-up"
 })
 ```
 
 ## Props
 
-| Prop          | Type                                                                                                                          | Default                     | Description                                                                                                                                          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `demoCode`    | `string`                                                                                                                      | `"482913"`                  | The code the simulated email contains.                                                                                                               |
-| `fullScreen`  | `boolean`                                                                                                                     | `false`                     | Fill the viewport (100dvh, no frame) when the block is the whole page. Otherwise it is a framed 640 px tall screen that fills its container's width. |
-| `demoEmail`   | `string`                                                                                                                      | `"katerina@studio.example"` | The account a simulated passkey or single sign-on resolves to.                                                                                       |
-| `termsHref`   | `string`                                                                                                                      | `"#terms"`                  | Link for Terms in the bottom bar.                                                                                                                    |
-| `privacyHref` | `string`                                                                                                                      | `"#privacy"`                | Link for Privacy in the bottom bar.                                                                                                                  |
-| `onSignIn`    | `(email: string, method: "Passkey" \| "Email code" \| "Google" \| "Apple" \| "GitHub", mode: "sign-in" \| "sign-up") => void` | none                        | Called once the simulated sign in or sign up succeeds.                                                                                               |
-| `className`   | `string`                                                                                                                      | none                        | Extra class on the screen.                                                                                                                           |
+| Prop                       | Type                                                                                           | Default                         | Description                                                                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `demoCode`                 | `string`                                                                                       | `"482913"`                      | The code the simulated email contains.                                                                                                               |
+| `demoEmail`                | `string`                                                                                       | `"katerina@studio.example"`     | The account a simulated passkey or single sign-on resolves to.                                                                                       |
+| `fullScreen`               | `boolean`                                                                                      | `false`                         | Fill the viewport (100dvh, no frame) when the block is the whole page. Otherwise it is a framed 640 px tall screen that fills its container's width. |
+| `termsHref`, `privacyHref` | `string`                                                                                       | `"#terms"`, `"#privacy"`        | The links in the bottom bar.                                                                                                                         |
+| `onSignIn`                 | `(email, method: "Passkey" \| "Email code" \| provider, mode: "sign-in" \| "sign-up") => void` | none                            | Called once the sign in or sign up succeeds, simulated or real.                                                                                      |
+| `providers`                | `("Google" \| "Apple" \| "GitHub" \| "Facebook")[]`                                            | `["Google", "Apple", "GitHub"]` | The single sign-on buttons, in order. An empty list leaves the row out.                                                                              |
+| `passkey`                  | `boolean`                                                                                      | `true`                          | Offer a passkey, as the first way in.                                                                                                                |
+| `onPasskey`                | `() => Promise<AuthResult>`                                                                    | none                            | Run the passkey ceremony.                                                                                                                            |
+| `onSendCode`               | `(email) => Promise<void>`                                                                     | none                            | Send the code. Also called to resend. Goes with `onVerifyCode`.                                                                                      |
+| `onVerifyCode`             | `(email, code) => Promise<AuthResult>`                                                         | none                            | Check the code.                                                                                                                                      |
+| `onProvider`               | `(provider) => Promise<AuthResult>`                                                            | none                            | Start single sign-on. Resolve with nothing when the browser is leaving; the button stays busy.                                                       |
+| `onSignOut`                | `() => Promise<void>`                                                                          | none                            | End the session from the signed-in step.                                                                                                             |
+| `labels`                   | `Partial<LoginCenteredLabels>`                                                                 | English                         | Every word the block draws or announces: `brand`, `title`, `intro`, `welcome`, the errors and the status lines. See `LoginCenteredLabels`.           |
+| `className`                | `string`                                                                                       | none                            | Extra class on the screen.                                                                                                                           |
+
+## Handlers
+
+The handlers are `SignIn`'s, from `@/lib/auth-flow`:
+
+- Without a sign-in handler (`onPasskey`, `onSendCode`, `onVerifyCode`, `onProvider`) the block is a simulation. With one it runs your auth and offers only the ways in that have a handler. Without `onPasskey` the first step leads with "Continue with email"; without the code handlers there is no email step and no sign up.
+- A handler throws an `Error` to refuse; the block shows its message where the person is looking.
+- Signing up here is signing in by emailed code with a new address, so it calls the same two handlers. `onSignIn` tells you which it was.
+- The block has no password and no second step. A handler that answers `{ secondFactor }` is refused; use `SignIn` for those.
+- Cancelling a passkey request, or moving to another step, drops the answer of a call still under way.
 
 ## Notes
 
-- The whole flow is simulated (passkey prompt, email, code check, providers); fork the block to call your auth backend.
 - Steps: passkey, email, code (with resend countdown), done. The top bar switch flips between sign in and sign up wording without leaving the page. Focus moves to each step's field or heading.
-- Hard-coded copy, no prop to override: the sample product is Polaris with the workspace Launch desk. The top bar shows the word "Polaris" in plain type (no icon), the passkey heading reads "Sign in to Polaris" and the sign-up done heading reads "Welcome to Polaris". Fork the block to put your product name there. The provider row always shows the official Google, Apple and GitHub marks; there is no prop to change or hide them.
+- The sample product is Polaris with the workspace Launch desk: `labels.brand`, `title`, `intro`, `welcome` and the `signedIn…` lines carry those names, so set them for yours. The Google mark keeps its four colours; the other provider marks take the text colour.
 - Focus moves to the code field when the code step opens. Status changes are announced through a polite live region.
 - Under reduced motion the ring backdrop stays still and steps cross-fade only.

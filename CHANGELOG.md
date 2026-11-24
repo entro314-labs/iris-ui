@@ -4,6 +4,7 @@
 
 ### Added
 
+- `LoginCentered` runs your auth, with the handlers `SignIn` takes: `onPasskey`, `onSendCode` and `onVerifyCode` (sign in, and sign up with a new address), `onProvider` and `onSignOut`. Without a sign-in handler it still simulates itself; with one it offers only the ways in that have a handler, and leads with "Continue with email" when there is no passkey. `providers` chooses the single sign-on buttons, Facebook among them, `passkey` hides the passkey, and `labels` replaces every word, the Polaris sample copy included.
 - `OrganizationSwitcher`: the organization a person is working in, as a `DropdownMenu` of the ones they belong to. A check marks the active one, `personal` adds the account outside any organization, `onCreate` adds "Create organization", and an `Error` thrown by `onSwitch` shows under the trigger.
 - `QrCode`: a QR code for an address, a setup key or any text, as one SVG path. It stays dark on a white plate in both themes, with the standard's quiet zone, so a phone camera reads it. `AccountSecurity` shows one for the two-factor setup address, above the key to type in.
 - `AccountProfile` block: the profile page of an account. The photo with "Change photo" and "Remove photo" (`onChangePhoto` gets the file chosen; other types and files over `maxPhotoSize` are refused first), the name with Save, and the address with a Verified badge and a "Change email" form that sends a confirmation and keeps showing the old address until it is confirmed.

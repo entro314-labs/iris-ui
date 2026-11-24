@@ -22,15 +22,6 @@ const roots = process.argv.slice(2).length
 /** Files allowed to carry literal values, and why. */
 const ALLOW = new Map([
   [
-    'src/registry/blocks/login-centered/login-centered.tsx',
-    'Google provider mark keeps its brand colours',
-  ],
-  ['src/registry/blocks/sign-in/sign-in.tsx', 'Google provider mark keeps its brand colours'],
-  [
-    'src/registry/blocks/signup-form/signup-form.tsx',
-    'Google provider mark keeps its brand colours',
-  ],
-  [
     'src/registry/components/signature-pad/signature-pad.tsx',
     'ink colours are exported into the signature image',
   ],

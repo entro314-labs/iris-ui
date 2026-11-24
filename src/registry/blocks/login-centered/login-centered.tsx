@@ -14,6 +14,8 @@ import type { MotionStyle, Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, PointerEvent } from 'react'
 
+import { ProviderMark, authErrorMessage, isSecondFactor } from '@/lib/auth-flow'
+import type { AuthProvider, AuthResult } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
@@ -23,9 +25,195 @@ import { OtpInput } from '@/registry/components/otp-input/otp-input'
 
 type Step = 'passkey' | 'email' | 'code' | 'done'
 type Mode = 'sign-in' | 'sign-up'
-type Provider = 'Google' | 'Apple' | 'GitHub'
 type PasskeyPhase = 'idle' | 'waiting' | 'verified'
-export type LoginMethod = 'Passkey' | 'Email code' | Provider
+export type LoginMethod = 'Passkey' | 'Email code' | AuthProvider
+
+/** Every word the block draws or announces. */
+export interface LoginCenteredLabels {
+  /** The accessible name of the page, in each mode. */
+  regionSignIn: string
+  regionSignUp: string
+  /** The product name in the top bar. */
+  brand: string
+  haveAccount: string
+  noAccount: string
+  signIn: string
+  signUp: string
+  title: string
+  intro: string
+  /** The intro when no passkey is offered. */
+  introNoPasskey: string
+  passkey: string
+  passkeyWaiting: string
+  passkeyVerified: string
+  cancel: string
+  useEmail: string
+  /** The email button when it is the first way in, with no passkey above it. */
+  continueWithEmail: string
+  or: string
+  singleSignOn: string
+  continueWith: (provider: string) => string
+  signUpTitle: string
+  signUpIntro: string
+  emailTitle: string
+  emailIntro: string
+  email: string
+  workEmail: string
+  emailPlaceholder: string
+  emailMissing: string
+  emailInvalid: string
+  sendCode: string
+  createAccount: string
+  usePasskey: string
+  /** The way back from the email step when no passkey is offered. */
+  otherWays: string
+  codeTitle: string
+  /** Followed by the address: "Enter the code sent to name@example.com." */
+  codeIntro: string
+  change: string
+  code: string
+  /** The hint under the code field while the block simulates the email. */
+  demoCode: (code: string) => string
+  codeIncomplete: string
+  codeMismatch: string
+  verify: string
+  verifyAndCreate: string
+  verified: string
+  resend: string
+  /** Followed by the time left: "Resend code in 0:24". */
+  resendIn: string
+  resendWait: (seconds: number) => string
+  welcome: string
+  welcomeBack: string
+  /** The words around the address on the last step. */
+  readyBefore: string
+  signedInBefore: string
+  signedInAfter: string
+  /** The last step's line when the sign in resolved to no address. */
+  signedInAlone: string
+  method: string
+  methodPasskey: string
+  methodEmailCode: string
+  thisDevice: string
+  /** How long the device is remembered. An empty string leaves the row out. */
+  remembered: string
+  signOut: string
+  legal: string
+  terms: string
+  privacy: string
+  /** A handler failed without a message of its own. */
+  failed: string
+  completed: (created: boolean, how: string) => string
+  anEmailCode: string
+  aPasskey: string
+  waitingPasskey: string
+  passkeyCanceled: string
+  emailCodeHint: string
+  opening: (provider: string) => string
+  sendingCode: string
+  codeSentTo: (address: string) => string
+  checkingCode: string
+  codeNoMatch: string
+  codeVerified: string
+  newCodeSent: string
+  editEmail: string
+  passkeyHint: string
+  signInHint: string
+  signUpHint: string
+  signedOut: string
+  /** Announced by a legal link that has nowhere to go yet. */
+  opensHere: (link: string) => string
+}
+
+export const defaultLoginCenteredLabels: LoginCenteredLabels = {
+  regionSignIn: 'Sign in',
+  regionSignUp: 'Create an account',
+  brand: 'Polaris',
+  haveAccount: 'Have an account?',
+  noAccount: 'No account?',
+  signIn: 'Sign in',
+  signUp: 'Sign up',
+  title: 'Sign in to Polaris',
+  intro: 'Use the passkey saved on this device to open Launch desk. No password needed.',
+  introNoPasskey: 'Choose how you want to sign in to Launch desk.',
+  passkey: 'Sign in with passkey',
+  passkeyWaiting: 'Waiting for your device',
+  passkeyVerified: 'Passkey verified',
+  cancel: 'Cancel',
+  useEmail: 'Use email instead',
+  continueWithEmail: 'Continue with email',
+  or: 'or',
+  singleSignOn: 'Single sign-on',
+  continueWith: (provider) => `Continue with ${provider}`,
+  signUpTitle: 'Create your account',
+  signUpIntro: 'Enter your work email. We will send a code to confirm it.',
+  emailTitle: 'Sign in with email',
+  emailIntro: 'We will send a 6 digit code to your inbox.',
+  email: 'Email',
+  workEmail: 'Work email',
+  emailPlaceholder: 'name@example.com',
+  emailMissing: 'Enter your email address.',
+  emailInvalid: 'Enter a full address, like name@example.com.',
+  sendCode: 'Send code',
+  createAccount: 'Create account',
+  usePasskey: 'Use a passkey instead',
+  otherWays: 'Other ways to sign in',
+  codeTitle: 'Check your email',
+  codeIntro: 'Enter the code sent to',
+  change: 'Change',
+  code: 'Verification code',
+  demoCode: (code) => `Demo code: ${code}`,
+  codeIncomplete: 'Enter all 6 digits.',
+  codeMismatch: "That code didn't match. Check the latest email and try again.",
+  verify: 'Verify',
+  verifyAndCreate: 'Verify and create account',
+  verified: 'Verified',
+  resend: 'Resend code',
+  resendIn: 'Resend code in',
+  resendWait: (seconds) => `Resend code, available in ${seconds} seconds`,
+  welcome: 'Welcome to Polaris',
+  welcomeBack: 'Welcome back',
+  readyBefore: 'Your account is ready.',
+  signedInBefore: 'You are signed in to Launch desk as',
+  signedInAfter: '.',
+  signedInAlone: 'You are signed in to Launch desk.',
+  method: 'Method',
+  methodPasskey: 'Passkey',
+  methodEmailCode: 'Email code',
+  thisDevice: 'This device',
+  remembered: 'Remembered for 30 days',
+  signOut: 'Sign out',
+  legal: 'Legal',
+  terms: 'Terms',
+  privacy: 'Privacy',
+  failed: 'Something went wrong. Try again.',
+  completed: (created, how) => `${created ? 'Account created' : 'Signed in'} with ${how}`,
+  anEmailCode: 'an email code',
+  aPasskey: 'a passkey',
+  waitingPasskey: 'Waiting for your passkey',
+  passkeyCanceled: 'Passkey request canceled',
+  emailCodeHint: 'We will email you a sign in code',
+  opening: (provider) => `Opening ${provider}`,
+  sendingCode: 'Sending a code',
+  codeSentTo: (address) => `Code sent to ${address}`,
+  checkingCode: 'Checking code',
+  codeNoMatch: "Code didn't match",
+  codeVerified: 'Code verified',
+  newCodeSent: 'New code sent',
+  editEmail: 'Edit your email',
+  passkeyHint: 'Sign in with your passkey',
+  signInHint: 'Sign in to your account',
+  signUpHint: 'Create an account with your email',
+  signedOut: 'Signed out',
+  opensHere: (link) => `${link} opens here in your app (demo)`,
+}
+
+/**
+ * Without a sign-in handler the block is a simulation. With one it runs your auth, and offers only
+ * the ways in that have a handler. Handlers follow `@/lib/auth-flow`: throw an `Error` to show its
+ * message. Signing up is signing in by emailed code with a new address, so it uses the same two
+ * handlers.
+ */
 export interface LoginCenteredProps {
   /** The code the simulated email contains. */
   demoCode?: string
@@ -35,8 +223,27 @@ export interface LoginCenteredProps {
   demoEmail?: string
   termsHref?: string
   privacyHref?: string
-  /** Called once the simulated sign in or sign up succeeds. */
+  /** Called once the sign in or sign up succeeds, simulated or real. */
   onSignIn?: (email: string, method: LoginMethod, mode: Mode) => void
+  /** The single sign-on buttons, in order. An empty list leaves the row out. */
+  providers?: AuthProvider[]
+  /** Offer a passkey, as the first way in. */
+  passkey?: boolean
+  /** Send the code to this address. Also called to resend. Goes with `onVerifyCode`. */
+  onSendCode?: (email: string) => Promise<void>
+  /** Check the code. */
+  onVerifyCode?: (email: string, code: string) => Promise<AuthResult>
+  /** Run the passkey ceremony. */
+  onPasskey?: () => Promise<AuthResult>
+  /**
+   * Start single sign-on. A handler that redirects resolves with nothing, and the button stays busy
+   * while the browser leaves.
+   */
+  onProvider?: (provider: AuthProvider) => Promise<AuthResult>
+  /** End the session from the signed-in step. */
+  onSignOut?: () => Promise<void>
+  /** Replace any of the block's words. */
+  labels?: Partial<LoginCenteredLabels>
   className?: string
 }
 interface StepCustom {
@@ -59,42 +266,12 @@ const textButtonClass =
   'relative mx-0 mt-4 -mb-2 inline-flex min-h-control-sm cursor-pointer items-center justify-self-center gap-2 rounded-button px-3 text-sm leading-body font-medium text-ink-2 [-webkit-tap-highlight-color:transparent] transition-[color,background-color] duration-fast ease-standard not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-ink not-aria-disabled:active:bg-hover not-aria-disabled:active:text-ink aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-3 motion-reduce:transition-none'
 
 const RESEND_SECONDS = 30
-/**
- * The official four-colour Google "G"; Apple and GitHub ship monochrome marks, drawn in
- * currentColor.
- */
-function GoogleLogo({ className }: { className?: string }) {
-  return (
-    <svg className={className} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-      />
-    </svg>
-  )
-}
-
-const providers: Provider[] = ['Google', 'Apple', 'GitHub']
-/** Monochrome provider marks in currentColor, so they stay neutral in both themes. */
-const providerMarks: Record<Provider, string> = {
-  Google:
-    'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z',
-  Apple:
-    'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701',
-  GitHub:
-    'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+const defaultProviders: AuthProvider[] = ['Google', 'Apple', 'GitHub']
+/** Three across, or two by two once there are four. */
+const providerColumns: Partial<Record<number, string>> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
 }
 /**
  * Concentric rings behind the card. Outer rings drift further, so the set reads as depth rather
@@ -337,18 +514,31 @@ export function LoginCentered({
   termsHref = '#terms',
   privacyHref = '#privacy',
   onSignIn,
+  providers = defaultProviders,
+  passkey: passkeyOffered = true,
+  onSendCode,
+  onVerifyCode,
+  onPasskey,
+  onProvider,
+  onSignOut,
+  labels: labelOverrides,
   className,
 }: LoginCenteredProps) {
+  const labels = { ...defaultLoginCenteredLabels, ...labelOverrides }
   const reduce = !!useReducedMotion()
   const [step, setStep] = useState<Step>('passkey')
   const [mode, setMode] = useState<Mode>('sign-in')
   const [direction, setDirection] = useState(1)
   const [passkey, setPasskey] = useState<PasskeyPhase>('idle')
-  const [busy, setBusy] = useState<null | 'email' | 'code' | Provider>(null)
+  const [busy, setBusy] = useState<null | 'email' | 'code' | 'resend' | 'signout' | AuthProvider>(
+    null,
+  )
   const [verified, setVerified] = useState(false)
   const [email, setEmail] = useState('')
   const [touched, setTouched] = useState(false)
   const [attempted, setAttempted] = useState(false)
+  const [sendError, setSendError] = useState('')
+  const [homeError, setHomeError] = useState('')
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
   const [resendIn, setResendIn] = useState(RESEND_SECONDS)
@@ -361,18 +551,27 @@ export function LoginCentered({
   const doneRef = useRef<HTMLHeadingElement>(null)
   const focusNext = useRef<Step | null>(null)
   const timers = useRef<number[]>([])
+  /** Counts the requests started, so an answer to one that was cancelled is dropped. */
+  const request = useRef(0)
   const view = step === 'email' ? `email-${mode}` : step
   const { track, height } = useViewHeight(view, reduce)
   const drift = useDrift(reduce)
 
+  /** One sign-in handler makes the block real: from then on nothing is simulated. */
+  const live = !!(onSendCode ?? onVerifyCode ?? onPasskey ?? onProvider)
+  const offersPasskey = passkeyOffered && (!live || !!onPasskey)
+  const offersCode = !live || !!(onSendCode && onVerifyCode)
+  const offered = !live || onProvider ? providers : []
   const emailError =
     (touched || attempted) && !isEmail(email)
       ? email.trim()
-        ? 'Enter a full address, like name@example.com.'
-        : 'Enter your email address.'
-      : ''
+        ? labels.emailInvalid
+        : labels.emailMissing
+      : sendError
   const custom: StepCustom = { direction, reduce }
   const signingUp = mode === 'sign-up'
+  const methodName = (how: LoginMethod) =>
+    how === 'Passkey' ? labels.methodPasskey : how === 'Email code' ? labels.methodEmailCode : how
 
   useEffect(() => {
     const pending = timers
@@ -399,8 +598,10 @@ export function LoginCentered({
   function settle() {
     timers.current.forEach(window.clearTimeout)
     timers.current = []
+    request.current += 1
     setBusy(null)
     setVerified(false)
+    setHomeError('')
   }
   function go(next: Step, towards: number, focus: Step | null = next === 'code' ? null : next) {
     focusNext.current = focus
@@ -416,26 +617,59 @@ export function LoginCentered({
     setMethod(how)
     go('done', 1)
     setStatus(
-      `${signingUp ? 'Account created' : 'Signed in'} with ${how === 'Email code' ? 'an email code' : how === 'Passkey' ? 'a passkey' : how}`,
+      labels.completed(
+        signingUp,
+        how === 'Email code' ? labels.anEmailCode : how === 'Passkey' ? labels.aPasskey : how,
+      ),
     )
     onSignIn?.(address, how, mode)
   }
 
+  /** The address a handler's answer carries, or the one the block already has. */
+  const addressOf = (result: AuthResult, fallback: string) =>
+    (result && 'account' in result ? result.account?.email : undefined) ?? fallback
+
+  /** A shortcut failed: back to rest, with the message under the shortcuts. */
+  function refuseShortcut(err: unknown) {
+    const message = authErrorMessage(err, labels.failed)
+    settle()
+    setPasskey('idle')
+    setHomeError(message)
+    setStatus(message)
+  }
+
   function startPasskey() {
     if (passkey !== 'idle' || busy) return
+    setHomeError('')
     setPasskey('waiting')
-    setStatus('Waiting for your passkey')
-    later(() => {
+    setStatus(labels.waitingPasskey)
+    const verifiedAs = (address: string) => {
       setPasskey('verified')
-      setStatus('Passkey verified')
-      later(() => complete(demoEmail, 'Passkey'), 640)
-    }, 1700)
+      setStatus(labels.passkeyVerified)
+      later(() => complete(address, 'Passkey'), 640)
+    }
+    if (!onPasskey) {
+      later(() => verifiedAs(demoEmail), 1700)
+      return
+    }
+    const started = (request.current += 1)
+    onPasskey().then(
+      (result) => {
+        if (started !== request.current) return
+        // No step of this block takes a second factor.
+        if (isSecondFactor(result)) refuseShortcut(null)
+        else verifiedAs(addressOf(result, ''))
+      },
+      (err: unknown) => {
+        if (started === request.current) refuseShortcut(err)
+      },
+    )
   }
 
   function cancelPasskey() {
     settle()
     setPasskey('idle')
-    setStatus('Passkey request canceled')
+    setStatus(labels.passkeyCanceled)
     passkeyRef.current?.focus()
   }
 
@@ -445,14 +679,30 @@ export function LoginCentered({
     setPasskey('idle')
     setAttempted(false)
     go('email', 1)
-    setStatus('We will email you a sign in code')
+    setStatus(labels.emailCodeHint)
   }
 
-  function signInWith(provider: Provider) {
+  function signInWith(provider: AuthProvider) {
     if (busy || passkey !== 'idle') return
     setBusy(provider)
-    setStatus(`Opening ${provider}`)
-    later(() => complete(demoEmail, provider), 900)
+    setHomeError('')
+    setStatus(labels.opening(provider))
+    if (!onProvider) {
+      later(() => complete(demoEmail, provider), 900)
+      return
+    }
+    const started = (request.current += 1)
+    onProvider(provider).then(
+      (result) => {
+        // Nothing back is a redirect under way: stay busy.
+        if (started !== request.current || !result) return
+        if (isSecondFactor(result)) refuseShortcut(null)
+        else complete(addressOf(result, ''), provider)
+      },
+      (err: unknown) => {
+        if (started === request.current) refuseShortcut(err)
+      },
+    )
   }
 
   function submitEmail(event: FormEvent<HTMLFormElement>) {
@@ -463,42 +713,81 @@ export function LoginCentered({
       emailRef.current?.focus()
       return
     }
+    const address = email.trim().toLowerCase()
     setBusy('email')
-    setStatus('Sending a code')
-    later(() => {
-      const address = email.trim().toLowerCase()
+    setSendError('')
+    setStatus(labels.sendingCode)
+    const sent = () => {
       setBusy(null)
       setAccount(address)
       setCode('')
       setCodeError('')
       setResendIn(RESEND_SECONDS)
       go('code', 1)
-      setStatus(`Code sent to ${address}`)
-    }, 800)
+      setStatus(labels.codeSentTo(address))
+    }
+    if (!onSendCode) {
+      later(sent, 800)
+      return
+    }
+    const started = (request.current += 1)
+    onSendCode(address).then(
+      () => {
+        if (started === request.current) sent()
+      },
+      (err: unknown) => {
+        if (started !== request.current) return
+        const message = authErrorMessage(err, labels.failed)
+        setBusy(null)
+        setSendError(message)
+        setStatus(message)
+        emailRef.current?.focus()
+      },
+    )
   }
 
   function verify(value: string) {
     if (busy || verified) return
     if (value.length < 6) {
-      setCodeError('Enter all 6 digits.')
+      setCodeError(labels.codeIncomplete)
       focusCode()
       return
     }
     setBusy('code')
-    setStatus('Checking code')
-    later(() => {
+    setStatus(labels.checkingCode)
+    const refuse = (message: string, announce: string) => {
       setBusy(null)
-      if (value !== demoCode) {
-        setCode('')
-        setCodeError("That code didn't match. Check the latest email and try again.")
-        setStatus("Code didn't match")
-        focusCode()
-        return
-      }
+      setCode('')
+      setCodeError(message)
+      setStatus(announce)
+      focusCode()
+    }
+    const accept = (address: string) => {
+      setBusy(null)
       setVerified(true)
-      setStatus('Code verified')
-      later(() => complete(account, 'Email code'), 600)
-    }, 700)
+      setStatus(labels.codeVerified)
+      later(() => complete(address, 'Email code'), 600)
+    }
+    if (!onVerifyCode) {
+      later(() => {
+        if (value === demoCode) accept(account)
+        else refuse(labels.codeMismatch, labels.codeNoMatch)
+      }, 700)
+      return
+    }
+    const started = (request.current += 1)
+    onVerifyCode(account, value).then(
+      (result) => {
+        if (started !== request.current) return
+        if (isSecondFactor(result)) refuse(labels.failed, labels.failed)
+        else accept(addressOf(result, account))
+      },
+      (err: unknown) => {
+        if (started !== request.current) return
+        const message = authErrorMessage(err, labels.codeMismatch)
+        refuse(message, message)
+      },
+    )
   }
 
   function changeCode(value: string) {
@@ -510,58 +799,93 @@ export function LoginCentered({
 
   function resend() {
     if (busy || verified || resendIn > 0) return
-    setResendIn(RESEND_SECONDS)
-    setCode('')
-    setCodeError('')
-    setStatus('New code sent')
-    focusCode()
+    const sent = () => {
+      setBusy(null)
+      setResendIn(RESEND_SECONDS)
+      setCode('')
+      setCodeError('')
+      setStatus(labels.newCodeSent)
+      focusCode()
+    }
+    if (!onSendCode) {
+      sent()
+      return
+    }
+    setBusy('resend')
+    setStatus(labels.sendingCode)
+    const started = (request.current += 1)
+    onSendCode(account).then(
+      () => {
+        if (started === request.current) sent()
+      },
+      (err: unknown) => {
+        if (started !== request.current) return
+        const message = authErrorMessage(err, labels.failed)
+        setBusy(null)
+        setCodeError(message)
+        setStatus(message)
+      },
+    )
   }
 
   function changeEmail() {
     settle()
     setAttempted(false)
     go('email', -1)
-    setStatus('Edit your email')
+    setStatus(labels.editEmail)
   }
 
   function switchToPasskey() {
     settle()
     setMode('sign-in')
     go('passkey', -1)
-    setStatus('Sign in with your passkey')
+    setStatus(offersPasskey ? labels.passkeyHint : labels.signInHint)
   }
 
   function switchMode() {
     settle()
     setAttempted(false)
+    setSendError('')
     setCode('')
     if (signingUp) {
       setMode('sign-in')
       go('passkey', -1)
-      setStatus('Sign in to your account')
+      setStatus(labels.signInHint)
       return
     }
     setMode('sign-up')
     go('email', 1)
-    setStatus('Create an account with your email')
+    setStatus(labels.signUpHint)
   }
 
   function signOut() {
-    settle()
-    setEmail('')
-    setTouched(false)
-    setAttempted(false)
-    setCode('')
-    setMode('sign-in')
-    go('passkey', -1)
-    setStatus('Signed out')
+    if (busy) return
+    const signedOut = () => {
+      settle()
+      setEmail('')
+      setTouched(false)
+      setAttempted(false)
+      setCode('')
+      setMode('sign-in')
+      go('passkey', -1)
+      setStatus(labels.signedOut)
+    }
+    if (!onSignOut) {
+      signedOut()
+      return
+    }
+    setBusy('signout')
+    onSignOut().then(signedOut, (err: unknown) => {
+      setBusy(null)
+      setStatus(authErrorMessage(err, labels.failed))
+    })
   }
 
   function openLegal(href: string, label: string) {
     return (event: { preventDefault: () => void }) => {
       if (!href.startsWith('#')) return
       event.preventDefault()
-      setStatus(`${label} opens here in your app (demo)`)
+      setStatus(labels.opensHere(label))
     }
   }
 
@@ -569,17 +893,17 @@ export function LoginCentered({
     passkey === 'waiting' ? (
       <>
         <PasskeyPulse reduce={reduce} />
-        Waiting for your device
+        {labels.passkeyWaiting}
       </>
     ) : passkey === 'verified' ? (
       <>
         <Check size={16} strokeWidth={2} aria-hidden="true" />
-        Passkey verified
+        {labels.passkeyVerified}
       </>
     ) : (
       <>
         <FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />
-        Sign in with passkey
+        {labels.passkey}
       </>
     )
 
@@ -592,7 +916,7 @@ export function LoginCentered({
           : 'min-h-[640px] rounded-panel border border-line',
         className,
       )}
-      aria-label={signingUp ? 'Create an account' : 'Sign in'}
+      aria-label={signingUp ? labels.regionSignUp : labels.regionSignIn}
       onPointerMove={drift.onPointerMove}
       onPointerLeave={drift.onPointerLeave}
     >
@@ -621,41 +945,43 @@ export function LoginCentered({
 
       <header className={barClass}>
         <span className="inline-flex items-center gap-2 text-base/none font-medium [&_svg]:text-accent">
-          Polaris
+          {labels.brand}
         </span>
-        <p className="m-0 inline-flex min-w-0 items-center gap-1 text-sm leading-body whitespace-nowrap text-ink-2">
-          <span className="relative inline-grid justify-items-end *:[grid-area:1/1]">
-            {(['sign-in', 'sign-up'] as const).map((option) => (
-              <motion.span
-                key={option}
-                aria-hidden={option !== mode || undefined}
-                initial={false}
-                animate={labelState(option === mode, reduce)}
-                transition={labelTransition(reduce)}
-              >
-                {option === 'sign-up' ? 'Have an account?' : 'No account?'}
-              </motion.span>
-            ))}
-          </span>
-          <button
-            type="button"
-            className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-button px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2"
-            aria-label={signingUp ? 'Sign in' : 'Sign up'}
-            onClick={switchMode}
-          >
-            {(['sign-in', 'sign-up'] as const).map((option) => (
-              <motion.span
-                key={option}
-                aria-hidden="true"
-                initial={false}
-                animate={labelState(option === mode, reduce)}
-                transition={labelTransition(reduce)}
-              >
-                {option === 'sign-up' ? 'Sign in' : 'Sign up'}
-              </motion.span>
-            ))}
-          </button>
-        </p>
+        {offersCode && (
+          <p className="m-0 inline-flex min-w-0 items-center gap-1 text-sm leading-body whitespace-nowrap text-ink-2">
+            <span className="relative inline-grid justify-items-end *:[grid-area:1/1]">
+              {(['sign-in', 'sign-up'] as const).map((option) => (
+                <motion.span
+                  key={option}
+                  aria-hidden={option !== mode || undefined}
+                  initial={false}
+                  animate={labelState(option === mode, reduce)}
+                  transition={labelTransition(reduce)}
+                >
+                  {option === 'sign-up' ? labels.haveAccount : labels.noAccount}
+                </motion.span>
+              ))}
+            </span>
+            <button
+              type="button"
+              className="relative inline-grid min-h-control-sm cursor-pointer items-center justify-items-center rounded-button px-3 font-medium text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] *:[grid-area:1/1] hover:bg-hover active:bg-hover motion-reduce:transition-none @max-[400px]/login-centered:px-2"
+              aria-label={signingUp ? labels.signIn : labels.signUp}
+              onClick={switchMode}
+            >
+              {(['sign-in', 'sign-up'] as const).map((option) => (
+                <motion.span
+                  key={option}
+                  aria-hidden="true"
+                  initial={false}
+                  animate={labelState(option === mode, reduce)}
+                  transition={labelTransition(reduce)}
+                >
+                  {option === 'sign-up' ? labels.signIn : labels.signUp}
+                </motion.span>
+              ))}
+            </button>
+          </p>
+        )}
       </header>
 
       <div className="grid min-w-0 place-items-center px-4 py-6 @max-[520px]/login-centered:p-4 @max-[400px]/login-centered:px-3">
@@ -674,77 +1000,80 @@ export function LoginCentered({
                     exit="exit"
                   >
                     <div className={headingClass}>
-                      <h2>Sign in to Polaris</h2>
-                      <p>
-                        Use the passkey saved on this device to open Launch desk. No password
-                        needed.
-                      </p>
+                      <h2>{labels.title}</h2>
+                      <p>{offersPasskey ? labels.intro : labels.introNoPasskey}</p>
                     </div>
                     <div className="grid gap-3">
-                      <Button
-                        ref={passkeyRef}
-                        type="button"
-                        className="w-full"
-                        aria-busy={passkey === 'waiting' || undefined}
-                        aria-disabled={passkey !== 'idle' || !!busy || undefined}
-                        onClick={startPasskey}
-                      >
-                        {passkeyLabel}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="w-full"
-                        aria-disabled={passkey === 'verified' || !!busy || undefined}
-                        onClick={passkey === 'waiting' ? cancelPasskey : switchToEmail}
-                      >
-                        {passkey === 'waiting' ? (
-                          'Cancel'
-                        ) : (
-                          <>
-                            <Mail size={16} strokeWidth={1.75} aria-hidden="true" />
-                            Use email instead
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                    <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
-                      or
-                    </div>
-                    <fieldset
-                      className="grid min-w-0 grid-cols-3 gap-2"
-                      aria-label="Single sign-on"
-                    >
-                      {providers.map((provider) => (
+                      {offersPasskey && (
                         <Button
-                          key={provider}
+                          ref={passkeyRef}
                           type="button"
-                          variant="secondary"
-                          className="min-w-0 px-2 @max-[400px]/login-centered:gap-1.5 @max-[400px]/login-centered:px-1 @max-[400px]/login-centered:text-xs"
-                          aria-label={`Continue with ${provider}`}
-                          aria-disabled={
-                            passkey !== 'idle' || (!!busy && busy !== provider) || undefined
-                          }
-                          loading={busy === provider}
-                          onClick={() => signInWith(provider)}
+                          className="w-full"
+                          aria-busy={passkey === 'waiting' || undefined}
+                          aria-disabled={passkey !== 'idle' || !!busy || undefined}
+                          onClick={startPasskey}
                         >
-                          {provider === 'Google' ? (
-                            <GoogleLogo />
-                          ) : (
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                              aria-hidden="true"
-                            >
-                              <path d={providerMarks[provider]} />
-                            </svg>
-                          )}
-                          {provider}
+                          {passkeyLabel}
                         </Button>
-                      ))}
-                    </fieldset>
+                      )}
+                      {(offersCode || passkey === 'waiting') && (
+                        <Button
+                          type="button"
+                          variant={offersPasskey ? 'secondary' : 'primary'}
+                          className="w-full"
+                          aria-disabled={passkey === 'verified' || !!busy || undefined}
+                          onClick={passkey === 'waiting' ? cancelPasskey : switchToEmail}
+                        >
+                          {passkey === 'waiting' ? (
+                            labels.cancel
+                          ) : (
+                            <>
+                              <Mail size={16} strokeWidth={1.75} aria-hidden="true" />
+                              {offersPasskey ? labels.useEmail : labels.continueWithEmail}
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </div>
+                    {offered.length > 0 && (
+                      <>
+                        {(offersPasskey || offersCode) && (
+                          <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
+                            {labels.or}
+                          </div>
+                        )}
+                        <fieldset
+                          className={cn(
+                            'grid min-w-0 gap-2',
+                            providerColumns[offered.length] ?? 'grid-cols-2',
+                          )}
+                          aria-label={labels.singleSignOn}
+                        >
+                          {offered.map((provider) => (
+                            <Button
+                              key={provider}
+                              type="button"
+                              variant="secondary"
+                              className="min-w-0 px-2 @max-[400px]/login-centered:gap-1.5 @max-[400px]/login-centered:px-1 @max-[400px]/login-centered:text-xs"
+                              aria-label={labels.continueWith(provider)}
+                              aria-disabled={
+                                passkey !== 'idle' || (!!busy && busy !== provider) || undefined
+                              }
+                              loading={busy === provider}
+                              onClick={() => signInWith(provider)}
+                            >
+                              <ProviderMark provider={provider} />
+                              {provider}
+                            </Button>
+                          ))}
+                        </fieldset>
+                      </>
+                    )}
+                    {homeError && (
+                      <p role="alert" className="mx-0 mt-3 mb-0 text-xs leading-body text-red">
+                        {homeError}
+                      </p>
+                    )}
                   </motion.div>
                 )}
 
@@ -761,27 +1090,27 @@ export function LoginCentered({
                     <div className={headingClass}>
                       {signingUp ? (
                         <>
-                          <h2>Create your account</h2>
-                          <p>Enter your work email. We will send a code to confirm it.</p>
+                          <h2>{labels.signUpTitle}</h2>
+                          <p>{labels.signUpIntro}</p>
                         </>
                       ) : (
                         <>
-                          <h2>Sign in with email</h2>
-                          <p>We will send a 6 digit code to your inbox.</p>
+                          <h2>{labels.emailTitle}</h2>
+                          <p>{labels.emailIntro}</p>
                         </>
                       )}
                     </div>
                     <form className="grid gap-4" onSubmit={submitEmail} noValidate>
                       <Input
                         ref={emailRef}
-                        label={signingUp ? 'Work email' : 'Email'}
+                        label={signingUp ? labels.workEmail : labels.email}
                         type="email"
                         name="email"
                         inputMode="email"
                         autoComplete="email"
                         autoCapitalize="none"
                         spellCheck={false}
-                        placeholder="name@example.com"
+                        placeholder={labels.emailPlaceholder}
                         value={email}
                         readOnly={busy === 'email'}
                         error={emailError}
@@ -791,10 +1120,10 @@ export function LoginCentered({
                         }}
                       />
                       <Button type="submit" className="w-full" loading={busy === 'email'}>
-                        {signingUp ? 'Create account' : 'Send code'}
+                        {signingUp ? labels.createAccount : labels.sendCode}
                       </Button>
                     </form>
-                    {!signingUp && (
+                    {!signingUp && (offersPasskey || offered.length > 0) && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -802,8 +1131,10 @@ export function LoginCentered({
                         className="mx-0 mt-4 -mb-2 justify-self-center"
                         onClick={switchToPasskey}
                       >
-                        <FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />
-                        Use a passkey instead
+                        {offersPasskey && (
+                          <FingerprintPattern size={14} strokeWidth={1.75} aria-hidden="true" />
+                        )}
+                        {offersPasskey ? labels.usePasskey : labels.otherWays}
                       </Button>
                     )}
                   </motion.div>
@@ -820,15 +1151,15 @@ export function LoginCentered({
                     exit="exit"
                   >
                     <div className={headingClass}>
-                      <h2>Check your email</h2>
+                      <h2>{labels.codeTitle}</h2>
                       <p>
-                        Enter the code sent to <span className={addressClass}>{account}</span>.{' '}
+                        {labels.codeIntro} <span className={addressClass}>{account}</span>.{' '}
                         <button
                           type="button"
                           className="cursor-pointer rounded-chip p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none"
                           onClick={changeEmail}
                         >
-                          Change
+                          {labels.change}
                         </button>
                       </p>
                     </div>
@@ -842,8 +1173,8 @@ export function LoginCentered({
                     >
                       <div ref={codeRef}>
                         <OtpInput
-                          label="Verification code"
-                          description={`Demo code: ${demoCode}`}
+                          label={labels.code}
+                          description={onVerifyCode ? undefined : labels.demoCode(demoCode)}
                           value={code}
                           onChange={changeCode}
                           error={codeError}
@@ -858,12 +1189,12 @@ export function LoginCentered({
                         {verified ? (
                           <>
                             <Check size={16} strokeWidth={2} aria-hidden="true" />
-                            Verified
+                            {labels.verified}
                           </>
                         ) : signingUp ? (
-                          'Verify and create account'
+                          labels.verifyAndCreate
                         ) : (
-                          'Verify'
+                          labels.verify
                         )}
                       </Button>
                     </form>
@@ -871,11 +1202,7 @@ export function LoginCentered({
                       type="button"
                       className={textButtonClass}
                       aria-disabled={resendIn > 0 || verified || undefined}
-                      aria-label={
-                        resendIn > 0
-                          ? `Resend code, available in ${resendIn} seconds`
-                          : 'Resend code'
-                      }
+                      aria-label={resendIn > 0 ? labels.resendWait(resendIn) : labels.resend}
                       onClick={resend}
                     >
                       <AnimatePresence mode="popLayout" initial={false}>
@@ -886,10 +1213,10 @@ export function LoginCentered({
                         >
                           {resendIn > 0 ? (
                             <>
-                              Resend code in <RollingTime seconds={resendIn} reduce={reduce} />
+                              {labels.resendIn} <RollingTime seconds={resendIn} reduce={reduce} />
                             </>
                           ) : (
-                            'Resend code'
+                            labels.resend
                           )}
                         </motion.span>
                       </AnimatePresence>
@@ -953,28 +1280,38 @@ export function LoginCentered({
                     </svg>
                     <div className={headingClass}>
                       <h2 ref={doneRef} tabIndex={-1}>
-                        {signingUp ? 'Welcome to Polaris' : 'Welcome back'}
+                        {signingUp ? labels.welcome : labels.welcomeBack}
                       </h2>
-                      <p>
-                        {signingUp
-                          ? 'Your account is ready. '
-                          : 'You are signed in to Launch desk as '}
-                        <span className={addressClass}>{account}</span>
-                        {signingUp ? '' : '.'}
-                      </p>
+                      {account ? (
+                        <p>
+                          {signingUp ? labels.readyBefore : labels.signedInBefore}{' '}
+                          <span className={addressClass}>{account}</span>
+                          {signingUp ? '' : labels.signedInAfter}
+                        </p>
+                      ) : (
+                        <p>{signingUp ? labels.readyBefore : labels.signedInAlone}</p>
+                      )}
                     </div>
                     <dl className="mx-0 -mt-2 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
                       <div>
-                        <dt>Method</dt>
-                        <dd>{method}</dd>
+                        <dt>{labels.method}</dt>
+                        <dd>{methodName(method)}</dd>
                       </div>
-                      <div>
-                        <dt>This device</dt>
-                        <dd>Remembered for 30 days</dd>
-                      </div>
+                      {labels.remembered && (
+                        <div>
+                          <dt>{labels.thisDevice}</dt>
+                          <dd>{labels.remembered}</dd>
+                        </div>
+                      )}
                     </dl>
-                    <Button type="button" variant="secondary" className="w-full" onClick={signOut}>
-                      Sign out
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full"
+                      loading={busy === 'signout'}
+                      onClick={signOut}
+                    >
+                      {labels.signOut}
                     </Button>
                   </motion.div>
                 )}
@@ -1000,13 +1337,13 @@ export function LoginCentered({
         </span>
         <nav
           className="flex flex-none gap-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:rounded-button [&_a]:px-2 [&_a]:text-ink-2 [&_a]:no-underline [&_a]:transition-[color,background-color] [&_a]:duration-fast [&_a]:ease-standard [&_a]:hover:bg-hover [&_a]:hover:text-ink [&_a]:active:text-ink motion-reduce:[&_a]:transition-none"
-          aria-label="Legal"
+          aria-label={labels.legal}
         >
-          <ProvidedLink href={termsHref} onClick={openLegal(termsHref, 'Terms')}>
-            Terms
+          <ProvidedLink href={termsHref} onClick={openLegal(termsHref, labels.terms)}>
+            {labels.terms}
           </ProvidedLink>
-          <ProvidedLink href={privacyHref} onClick={openLegal(privacyHref, 'Privacy policy')}>
-            Privacy
+          <ProvidedLink href={privacyHref} onClick={openLegal(privacyHref, labels.privacy)}>
+            {labels.privacy}
           </ProvidedLink>
         </nav>
       </footer>

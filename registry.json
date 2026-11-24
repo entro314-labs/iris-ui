@@ -3609,7 +3609,13 @@
       "description": "A passkey-first login card on a quiet ring backdrop that morphs through email and code.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "LoginCentered" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "LoginCentered",
+        "status": "updated",
+        "changes": "Runs your auth with the handlers SignIn takes: passkey, emailed code for sign in and sign up, and single sign-on with the providers you choose. Labels for every word."
+      },
       "dir": "src/registry/blocks/login-centered"
     },
     {
