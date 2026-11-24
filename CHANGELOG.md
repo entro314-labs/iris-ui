@@ -4,6 +4,7 @@
 
 ### Added
 
+- `SignIn` runs your auth: `onSendCode`, `onVerifyCode`, `onPasskey`, `onProvider`, `onSecondFactor`, `onSendSecondFactor` and `onSignOut` are async handlers that throw an `Error` to show its message, and a handler left out stays simulated. A handler that answers `{ secondFactor }` opens a second step (authenticator app, a sent code or a backup code). `providers` chooses the single sign-on buttons, Facebook among them, `passkey` hides the passkey button, `onSignUp` opens your sign up and `labels` replaces every word. The contract is `@/lib/auth-flow` (registry item `auth-flow`), which also holds the provider marks.
 - `EmptyScene`, in the empty-states block: one scene of its illustration, still, over your own title, line and action, for a real empty list or page.
 - `KanbanBoard` takes `onOpen` (a card clicked, tapped or opened with Enter) and `maxOpen` (the most columns open at once; opening one more folds the one open longest). A card can be dropped on a folded column or sent there from its menu.
 - `DropdownMenu` takes `size`: `md` matches a default Button. `TableHeading` takes `aside`, content beside the label and outside the sort button, such as a resize handle. `TableOfContents` sticks `--toc-top` below the top (1.5rem by default).

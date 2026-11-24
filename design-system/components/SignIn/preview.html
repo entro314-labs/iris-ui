@@ -35,10 +35,24 @@
         h = React.createElement
       function Demo() {
         return h(
-          'div',
-          { className: 'ax-col' },
-          h('div', { className: 'ax-label' }, 'Email step · the demo code is 123456'),
-          h(A.SignIn, { demoCode: '123456' }),
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Email step · the demo code is 123456'),
+            h(A.SignIn, { demoCode: '123456' }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'Your product, four providers, no passkey'),
+            h(A.SignIn, {
+              providers: ['Google', 'Apple', 'GitHub', 'Facebook'],
+              passkey: false,
+              labels: { title: 'Sign in to Acme', member: 'Acme member' },
+            }),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

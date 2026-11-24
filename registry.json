@@ -51,6 +51,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "auth-flow",
+      "type": "registry:lib",
+      "title": "Auth flow",
+      "description": "The handler contract between a sign-in block and your auth backend, and the single sign-on marks.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/auth-flow.tsx", "type": "registry:lib" }],
+      "meta": { "kind": "lib", "status": "new" }
+    },
+    {
       "name": "rolling-number",
       "type": "registry:lib",
       "title": "Rolling number",
@@ -3485,7 +3495,13 @@
       "description": "A sign in card that morphs from email to a six digit code to your account.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "SignIn" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "SignIn",
+        "status": "updated",
+        "changes": "Takes async handlers for your auth backend, a second step, the providers to offer (Facebook added) and labels for every word."
+      },
       "dir": "src/registry/blocks/sign-in"
     },
     {
