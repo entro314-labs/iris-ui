@@ -1,10 +1,10 @@
 'use client'
 
 import { KeyRound, Monitor } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
-import { ProviderMark, authErrorMessage } from '@/lib/auth-flow'
+import { AccountSection as Section, ProviderMark, useAuthTask as useTask } from '@/lib/auth-flow'
 import type { AuthProvider } from '@/lib/auth-flow'
 import { Badge } from '@/registry/components/badge/badge'
 import { Button } from '@/registry/components/button/button'
@@ -203,65 +203,6 @@ export interface AccountSecurityProps {
 }
 
 const noConnections: AccountConnection[] = []
-
-/** One action at a time per section, with the message of the one that failed. */
-function useTask(fallback: string) {
-  const [busy, setBusy] = useState<string | null>(null)
-  const [error, setError] = useState('')
-  async function run(key: string, task: () => Promise<unknown>) {
-    if (busy) return false
-    setBusy(key)
-    setError('')
-    try {
-      await task()
-      return true
-    } catch (err) {
-      setError(authErrorMessage(err, fallback))
-      return false
-    } finally {
-      setBusy(null)
-    }
-  }
-  return { busy, error, setError, run }
-}
-
-function Section({
-  title,
-  intro,
-  action,
-  error,
-  children,
-}: {
-  title: string
-  intro: string
-  action?: ReactNode
-  error?: string
-  children?: ReactNode
-}) {
-  const id = useId()
-  return (
-    <section
-      className="grid min-w-0 gap-4 rounded-surface border border-line bg-surface p-6 @max-[420px]/account:p-5"
-      aria-labelledby={id}
-    >
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div className="grid min-w-0 flex-[1_1_14rem] gap-1">
-          <h3 id={id} className="m-0 text-base leading-body font-medium text-ink">
-            {title}
-          </h3>
-          <p className="m-0 text-sm leading-body text-pretty text-ink-2">{intro}</p>
-        </div>
-        {action}
-      </div>
-      {children}
-      {error && (
-        <p role="alert" className="m-0 text-xs leading-body text-red">
-          {error}
-        </p>
-      )}
-    </section>
-  )
-}
 
 function PasswordSection({
   labels,

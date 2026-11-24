@@ -1,3 +1,8 @@
+'use client'
+
+import { useId, useState } from 'react'
+import type { ReactNode } from 'react'
+
 /**
  * What the sign-in blocks share: the contract between a block and the auth backend an app wires to
  * it, and the single sign-on marks.
@@ -49,6 +54,66 @@ export type SignUpResult = void | { account?: AuthAccount } | { confirmEmail: 'l
 /** The message a handler threw, or the fallback when it threw none. */
 export function authErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback
+}
+
+/** One action at a time per section, with the message of the one that failed. */
+export function useAuthTask(fallback: string) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  async function run(key: string, task: () => Promise<unknown>) {
+    if (busy) return false
+    setBusy(key)
+    setError('')
+    try {
+      await task()
+      return true
+    } catch (err) {
+      setError(authErrorMessage(err, fallback))
+      return false
+    } finally {
+      setBusy(null)
+    }
+  }
+  return { busy, error, setError, run }
+}
+
+/** A titled card of an account page, with the action that belongs to it and its error. */
+export function AccountSection({
+  title,
+  intro,
+  action,
+  error,
+  children,
+}: {
+  title: string
+  intro: string
+  action?: ReactNode
+  error?: string
+  children?: ReactNode
+}) {
+  const id = useId()
+  return (
+    <section
+      className="grid min-w-0 gap-4 rounded-surface border border-line bg-surface p-6 @max-[420px]/account:p-5"
+      aria-labelledby={id}
+    >
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="grid min-w-0 flex-[1_1_14rem] gap-1">
+          <h3 id={id} className="m-0 text-base leading-body font-medium text-ink">
+            {title}
+          </h3>
+          <p className="m-0 text-sm leading-body text-pretty text-ink-2">{intro}</p>
+        </div>
+        {action}
+      </div>
+      {children}
+      {error && (
+        <p role="alert" className="m-0 text-xs leading-body text-red">
+          {error}
+        </p>
+      )}
+    </section>
+  )
 }
 
 /** The official four-colour Google "G". */

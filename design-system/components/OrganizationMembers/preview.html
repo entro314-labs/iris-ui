@@ -1,0 +1,103 @@
+<!-- @dsCard group="Blocks" height=860 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>OrganizationMembers — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+      .ax-label {
+        width: min(100%, 640px);
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Stands in for a backend: every call takes a moment.
+      function soon() {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, 500)
+        })
+      }
+      function Demo() {
+        var members = React.useState([
+          { id: 'm1', name: 'Dafni Rokka', email: 'dafni@acme.example', role: 'owner', you: true },
+          { id: 'm2', name: 'Stelios Antoniou', email: 'stelios@acme.example', role: 'admin' },
+          { id: 'm3', name: 'Clara Weiss', email: 'clara@acme.example', role: 'member' },
+        ])
+        var invitations = React.useState([
+          { id: 'i1', email: 'tomasz@studio.example', role: 'member', detail: 'Expires in 2 days' },
+        ])
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-label' },
+            'An owner looking at the team · the handlers change this sample',
+          ),
+          h(A.OrganizationMembers, {
+            members: members[0],
+            invitations: invitations[0],
+            onInvite: function (email, role) {
+              return soon().then(function () {
+                if (email.indexOf('acme.example') > -1)
+                  throw new Error(email + ' is already a member.')
+                invitations[1](function (list) {
+                  return list.concat({
+                    id: 'i' + Date.now(),
+                    email: email,
+                    role: role,
+                    detail: 'Sent just now',
+                  })
+                })
+              })
+            },
+            onChangeRole: function (id, role) {
+              return soon().then(function () {
+                members[1](function (list) {
+                  return list.map(function (item) {
+                    return item.id === id ? Object.assign({}, item, { role: role }) : item
+                  })
+                })
+              })
+            },
+            onRemove: function (id) {
+              return soon().then(function () {
+                members[1](function (list) {
+                  return list.filter(function (item) {
+                    return item.id !== id
+                  })
+                })
+              })
+            },
+            onCancelInvitation: function (id) {
+              return soon().then(function () {
+                invitations[1](function (list) {
+                  return list.filter(function (item) {
+                    return item.id !== id
+                  })
+                })
+              })
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

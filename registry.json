@@ -3531,6 +3531,16 @@
       "dir": "src/registry/blocks/account-security"
     },
     {
+      "name": "organization-members",
+      "type": "registry:block",
+      "title": "Organization members",
+      "description": "The people of an organization: invite by email with a role, change a role, remove a member and cancel a pending invitation.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "OrganizationMembers", "status": "new" },
+      "dir": "src/registry/blocks/organization-members"
+    },
+    {
       "name": "page-header",
       "type": "registry:block",
       "title": "Page header",
