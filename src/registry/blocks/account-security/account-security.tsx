@@ -58,6 +58,7 @@ export type TwoFactorMethod = 'totp' | 'passkey'
 export interface TwoFactorSetup {
   /** The `otpauth://` address the app reads. Left out when the second step is a passkey. */
   uri?: string
+  /** Empty when the account keeps the codes it already has: none are shown then. */
   backupCodes: string[]
 }
 
@@ -98,6 +99,8 @@ export interface AccountSecurityLabels {
   setupKey: string
   backupCodes: string
   backupCodesIntro: string
+  /** In place of the backup codes, when the account keeps the ones it has. */
+  backupCodesKept: string
   setupCode: string
   codeIncomplete: string
   verify: string
@@ -158,6 +161,7 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   backupCodes: 'Backup codes',
   backupCodesIntro:
     'Each works once when you cannot take the second step. Keep them somewhere safe.',
+  backupCodesKept: 'The backup codes you already saved still work.',
   setupCode: 'Code from your app',
   codeIncomplete: 'Enter all 6 digits.',
   verify: 'Verify',
@@ -464,9 +468,11 @@ function TwoFactorSection({
       )}
       {setup && (
         <div className="grid gap-4">
-          <p className="m-0 text-sm leading-body text-pretty text-ink-2">
-            {method === 'passkey' ? labels.passkeySetupIntro : labels.setupIntro}
-          </p>
+          {(method === 'totp' || setup.backupCodes.length > 0) && (
+            <p className="m-0 text-sm leading-body text-pretty text-ink-2">
+              {method === 'passkey' ? labels.passkeySetupIntro : labels.setupIntro}
+            </p>
+          )}
           {method === 'totp' && setup.uri && (
             <>
               <QrCode value={setup.uri} label={labels.setupQr} />
@@ -477,12 +483,18 @@ function TwoFactorSection({
               />
             </>
           )}
-          <CopyField
-            label={labels.backupCodes}
-            description={labels.backupCodesIntro}
-            value={setup.backupCodes.join(' ')}
-            size="sm"
-          />
+          {setup.backupCodes.length > 0 ? (
+            <CopyField
+              label={labels.backupCodes}
+              description={labels.backupCodesIntro}
+              value={setup.backupCodes.join(' ')}
+              size="sm"
+            />
+          ) : (
+            <p className="m-0 text-sm leading-body text-pretty text-ink-2">
+              {labels.backupCodesKept}
+            </p>
+          )}
           {!onConfirmTwoFactor && (
             <Button type="button" size="sm" className="justify-self-start" onClick={close}>
               {labels.done}
