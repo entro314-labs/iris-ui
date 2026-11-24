@@ -41,13 +41,7 @@
             'div',
             { className: 'ax-col' },
             h('div', { className: 'ax-label' }, 'Default · empty form'),
-            h(A.SignupForm, {
-              onSubmit: function () {
-                return new Promise(function (r) {
-                  setTimeout(r, 400)
-                })
-              },
-            }),
+            h(A.SignupForm),
           ),
           h(
             'div',

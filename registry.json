@@ -3397,7 +3397,13 @@
       "description": "An account creation flow with field validation, password strength, and a clear completion state.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "SignupForm" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "SignupForm",
+        "status": "updated",
+        "changes": "Runs your auth: an email confirmation step by link or code, real single sign-on with the providers you choose, links you wire and labels for every word."
+      },
       "dir": "src/registry/blocks/signup-form"
     },
     {

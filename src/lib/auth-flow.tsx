@@ -36,6 +36,16 @@ export function isSecondFactor(
   return !!result && 'secondFactor' in result
 }
 
+/**
+ * What a sign-up handler resolves with.
+ *
+ * - `{ account }`, an empty object or nothing: the account is ready. From a single sign-on handler,
+ *   nothing means the browser is leaving for the provider.
+ * - `{ confirmEmail }`: the account waits for its address to be confirmed, by the `link` in the email
+ *   or by the `code` it carries, which the block then asks for.
+ */
+export type SignUpResult = void | { account?: AuthAccount } | { confirmEmail: 'link' | 'code' }
+
 /** The message a handler threw, or the fallback when it threw none. */
 export function authErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback

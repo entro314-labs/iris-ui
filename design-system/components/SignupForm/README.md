@@ -15,26 +15,46 @@ An account creation card with single sign-on buttons, inline field validation, a
 const { SignupForm } = window.Iris
 
 h(SignupForm, {
+  providers: ['Google', 'Facebook'],
+  labels: { region: 'Create an Acme account', intro: 'Start your workspace.' },
   onSubmit: async ({ name, email, password, productUpdates }) => {
     await api.createAccount({ name, email, password, productUpdates }) // throw to show an error
+    return { confirmEmail: 'code' } // or nothing, when the account is ready
   },
-  serverError: null,
-  onProvider: (provider) => startOAuth(provider), // "Google" | "Apple" | "GitHub"
+  onConfirmCode: (email, code) => api.confirmEmail(email, code),
+  onResendConfirmation: (email) => api.resendConfirmation(email),
+  onProvider: async (provider) => {
+    location.assign(api.providerUrl(provider)) // resolve with nothing: the browser is leaving
+  },
+  onSignIn: () => router.push('/sign-in'),
 })
 ```
 
 ## Props
 
-| Prop          | Type                                                  | Default | Description                                                                                                                                                                   |
-| ------------- | ----------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onSubmit`    | `(details: SignupDetails) => void \| Promise<void>`   | none    | Called once every field is valid with `{ name, email, password, productUpdates }`. Throw or reject to show the error message above the button; resolve to show the done step. |
-| `serverError` | `string \| null`                                      | none    | An error from your API, shown above the submit button.                                                                                                                        |
-| `onProvider`  | `(provider: "Google" \| "Apple" \| "GitHub") => void` | none    | Called when a single sign-on button is pressed. The block then simulates the redirect and shows the done step after about 900 ms.                                             |
+| Prop                               | Type                                                        | Default                         | Description                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ----------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onSubmit`                         | `(details: SignupDetails) => void \| Promise<SignUpResult>` | none                            | Called once every field is valid with `{ name, email, password, productUpdates }`. Throw or reject to show the message above the button. Resolve with nothing to show the done step, or with `{ confirmEmail: "link" \| "code" }` to ask for the confirmation first. |
+| `serverError`                      | `string \| null`                                            | none                            | An error from your API, shown above the submit button.                                                                                                                                                                                                               |
+| `providers`                        | `("Google" \| "Apple" \| "GitHub" \| "Facebook")[]`         | `["Google", "Apple", "GitHub"]` | The single sign-on buttons, in order. An empty list leaves the row out.                                                                                                                                                                                              |
+| `onProvider`                       | `(provider) => Promise<SignUpResult>`                       | none                            | Start single sign-on. Resolve with nothing when the browser is leaving; the button stays busy.                                                                                                                                                                       |
+| `onConfirmCode`                    | `(email, code) => Promise<void>`                            | none                            | Check the code of a `{ confirmEmail: "code" }` answer.                                                                                                                                                                                                               |
+| `onResendConfirmation`             | `(email) => Promise<void>`                                  | none                            | Send the confirmation again. Adds the button that asks for it.                                                                                                                                                                                                       |
+| `onSignIn`, `onTerms`, `onPrivacy` | `() => void`                                                | none                            | Open your sign in, terms and privacy policy. Without them the links only announce themselves.                                                                                                                                                                        |
+| `labels`                           | `Partial<SignupFormLabels>`                                 | English                         | Every word the block draws or announces: `region`, `title`, `intro`, the field names and errors, `strength`, the confirmation and done steps. See `SignupFormLabels`.                                                                                                |
+
+## Handlers
+
+The handlers follow `@/lib/auth-flow`, shared by the sign-in blocks:
+
+- Without `onSubmit` or `onProvider` the block is a simulation. With one it runs your auth, and the single sign-on row shows only when `onProvider` is there: nothing is simulated beside a real handler.
+- A handler throws an `Error` to refuse; the block shows its message.
+- `{ confirmEmail: "link" }` opens a step that says where the link went. `{ confirmEmail: "code" }` opens a six digit field and calls `onConfirmCode`. Both offer "Use a different email", which returns to the form with the details kept.
 
 ## Notes
 
 - Fields: full name (2+ characters), email (pattern check), password (8+ characters, strength scored 1 to 4 on length, mixed case and digits or symbols). Errors appear on blur once a field has a value, or for every field on submit, and focus moves to the first invalid field.
-- The done step's heading receives focus; status changes are announced through a polite live region. The password feedback line is wired with `aria-describedby` and becomes `role="alert"` on error.
+- The confirmation and done steps' headings receive focus; status changes are announced through a polite live region. The password feedback line is wired with `aria-describedby` and becomes `role="alert"` on error.
 - Motion: steps cross-fade sideways with a small blur and the card height springs between steps. Under reduced motion the steps only fade and the height jumps.
-- Hard-coded content: the provider row always shows Google, Apple and GitHub with their official marks (the four-colour Google "G", Apple and GitHub glyphs); there is no prop to change or hide them. The sample product is MyRoomie: the section's accessible name is "Create a MyRoomie account" and the intro reads "Find a room or a flatmate". The "Terms", "Privacy policy" and "Sign in" links only update the status line, so wire real navigation by wrapping or forking the block.
+- The sample product is MyRoomie: the section's accessible name is "Create a MyRoomie account" and the intro reads "Find a room or a flatmate". Set `labels.region` and `labels.intro` for yours. The done step says a confirmation was sent (`labels.readyBefore`); reword it when your flow sends none. The Google mark keeps its four colours; the other provider marks take the text colour.
 - Reads `--surface`, `--line`, `--ink` and the button, input, checkbox and password field tokens. The strength meter fills red, orange, accent and green for scores 1 to 4.

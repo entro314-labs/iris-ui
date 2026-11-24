@@ -5,11 +5,14 @@ import type { Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { ProviderMark, authErrorMessage } from '@/lib/auth-flow'
+import type { AuthProvider, SignUpResult } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { Checkbox } from '@/registry/components/checkbox/checkbox'
 import { Input } from '@/registry/components/input/input'
+import { OtpInput } from '@/registry/components/otp-input/otp-input'
 import { PasswordField } from '@/registry/components/password-field/password-field'
 
 export interface SignupDetails {
@@ -19,19 +22,172 @@ export interface SignupDetails {
   productUpdates: boolean
 }
 
-type Provider = 'Google' | 'Apple' | 'GitHub'
+/** Every word the block draws or announces. */
+export interface SignupFormLabels {
+  /** The accessible name of the card. */
+  region: string
+  title: string
+  intro: string
+  signUpWith: string
+  signUpWithProvider: (provider: string) => string
+  or: string
+  name: string
+  namePlaceholder: string
+  nameMissing: string
+  email: string
+  emailPlaceholder: string
+  emailInvalid: string
+  password: string
+  passwordHint: string
+  passwordShort: string
+  /** Weak, fair, good, strong: the words beside the meter. */
+  strength: [string, string, string, string]
+  productUpdates: string
+  submit: string
+  /** `onSubmit` failed without a message of its own. */
+  failed: string
+  /**
+   * The words around the two links: "By creating an account you agree to the Terms and Privacy
+   * policy."
+   */
+  agreeBefore: string
+  terms: string
+  agreeAnd: string
+  privacy: string
+  agreeAfter: string
+  confirmTitle: string
+  confirmLink: (address: string) => string
+  confirmCode: (address: string) => string
+  code: string
+  codeIncomplete: string
+  codeMismatch: string
+  verify: string
+  resend: string
+  differentEmail: string
+  welcome: (firstName: string) => string
+  /** The name in the welcome when the form holds none. */
+  there: string
+  /** The words around the address on the last step. */
+  readyBefore: string
+  readyAfter: string
+  signedUpWith: string
+  methodEmail: string
+  productUpdatesRow: string
+  on: string
+  off: string
+  startOver: string
+  haveAccount: string
+  signIn: string
+  creating: string
+  notCreated: string
+  opening: (provider: string) => string
+  created: (how: string) => string
+  /** How the email form reads inside `created`. */
+  yourEmail: string
+  confirmNeeded: string
+  checkingCode: string
+  sentAgain: string
+  startAgain: string
+  termsHint: string
+  privacyHint: string
+  signInHint: string
+}
 
+export const defaultSignupFormLabels: SignupFormLabels = {
+  region: 'Create a MyRoomie account',
+  title: 'Create your account',
+  intro: 'Find a room or a flatmate. You can set up your profile after.',
+  signUpWith: 'Sign up with',
+  signUpWithProvider: (provider) => `Sign up with ${provider}`,
+  or: 'or',
+  name: 'Full name',
+  namePlaceholder: 'Dafni Rokka',
+  nameMissing: 'Enter your full name.',
+  email: 'Email',
+  emailPlaceholder: 'name@example.com',
+  emailInvalid: 'Enter a full address, like name@example.com.',
+  password: 'Password',
+  passwordHint: 'Use 8 or more characters.',
+  passwordShort: 'Use at least 8 characters.',
+  strength: ['Weak password', 'Fair password', 'Good password', 'Strong password'],
+  productUpdates: 'Email me product updates',
+  submit: 'Create account',
+  failed: "We couldn't create your account. Try again.",
+  agreeBefore: 'By creating an account you agree to the',
+  terms: 'Terms',
+  agreeAnd: 'and',
+  privacy: 'Privacy policy',
+  agreeAfter: '.',
+  confirmTitle: 'Confirm your email',
+  confirmLink: (address) =>
+    `We sent a link to ${address}. Open it to finish creating your account.`,
+  confirmCode: (address) => `Enter the 6 digit code we sent to ${address}.`,
+  code: 'Verification code',
+  codeIncomplete: 'Enter all 6 digits.',
+  codeMismatch: "That code didn't match. Check the latest email and try again.",
+  verify: 'Verify',
+  resend: 'Send it again',
+  differentEmail: 'Use a different email',
+  welcome: (firstName) => `Welcome, ${firstName}`,
+  there: 'there',
+  readyBefore: 'Your account is ready. We sent a confirmation to',
+  readyAfter: '.',
+  signedUpWith: 'Signed up with',
+  methodEmail: 'Email',
+  productUpdatesRow: 'Product updates',
+  on: 'On',
+  off: 'Off',
+  startOver: 'Start over',
+  haveAccount: 'Have an account?',
+  signIn: 'Sign in',
+  creating: 'Creating your account',
+  notCreated: 'Account not created',
+  opening: (provider) => `Opening ${provider}`,
+  created: (how) => `Account created with ${how}`,
+  yourEmail: 'your email',
+  confirmNeeded: 'Confirm your email',
+  checkingCode: 'Checking code',
+  sentAgain: 'Sent again',
+  startAgain: 'Start again with new details',
+  termsHint: 'Terms open in your app',
+  privacyHint: 'Privacy policy opens in your app',
+  signInHint: 'Sign in opens in your app',
+}
+
+/**
+ * Without `onSubmit` or `onProvider` the block is a simulation. With one it runs your auth, and
+ * offers single sign-on only when `onProvider` is there. Handlers follow `@/lib/auth-flow`: throw
+ * an `Error` to show its message.
+ */
 export interface SignupFormProps {
-  /** Receives the details once every field is valid. Throw to show a submit error. */
-  onSubmit?: (details: SignupDetails) => void | Promise<void>
+  /**
+   * Create the account with the details, once every field is valid. Answer `{ confirmEmail }` when
+   * the address has to be confirmed before the account is ready.
+   */
+  onSubmit?: (details: SignupDetails) => void | Promise<SignUpResult>
   /** An error from your API, shown above the submit button. */
   serverError?: string | null
-  /** Called when someone picks a single sign-on provider. The preview simulates the redirect. */
-  onProvider?: (provider: Provider) => void
+  /** The single sign-on buttons, in order. An empty list leaves the row out. */
+  providers?: AuthProvider[]
+  /**
+   * Start single sign-on. A handler that redirects resolves with nothing, and the button stays busy
+   * while the browser leaves.
+   */
+  onProvider?: (provider: AuthProvider) => Promise<SignUpResult>
+  /** Check the code of a `{ confirmEmail: 'code' }` answer. */
+  onConfirmCode?: (email: string, code: string) => Promise<void>
+  /** Send the confirmation again. Adds the button that asks for it. */
+  onResendConfirmation?: (email: string) => Promise<void>
+  /** Open your sign in, terms and privacy policy. Without them the links only announce themselves. */
+  onSignIn?: () => void
+  onTerms?: () => void
+  onPrivacy?: () => void
+  /** Replace any of the block's words. */
+  labels?: Partial<SignupFormLabels>
 }
 
 type Field = 'name' | 'email' | 'password'
-type Step = 'form' | 'done'
+type Step = 'form' | 'confirm' | 'done'
 interface StepCustom {
   direction: number
   reduce: boolean
@@ -46,47 +202,19 @@ const textButtonClass =
 /** Lit meter bars take the tone of the score: weak red, fair orange, good accent, strong green. */
 const meterTone: Partial<Record<number, string>> = { 1: 'bg-red', 2: 'bg-orange', 4: 'bg-green' }
 
-const providers: Provider[] = ['Google', 'Apple', 'GitHub']
-/**
- * The official four-colour Google "G"; Apple and GitHub ship monochrome marks, drawn in
- * currentColor.
- */
-function GoogleLogo() {
-  return (
-    <svg className="flex-none" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-      />
-    </svg>
-  )
-}
-const monoMarks: Record<Exclude<Provider, 'Google'>, string> = {
-  Apple:
-    'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701',
-  GitHub:
-    'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+const defaultProviders: AuthProvider[] = ['Google', 'Apple', 'GitHub']
+/** Three across, or two by two once there are four. */
+const providerColumns: Partial<Record<number, string>> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
 }
 
-function getErrors(name: string, email: string, password: string) {
+function getErrors(name: string, email: string, password: string, labels: SignupFormLabels) {
   return {
-    name: name.trim().length < 2 ? 'Enter your full name.' : '',
-    email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
-      ? 'Enter a full address, like name@example.com.'
-      : '',
-    password: password.length < 8 ? 'Use at least 8 characters.' : '',
+    name: name.trim().length < 2 ? labels.nameMissing : '',
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? labels.emailInvalid : '',
+    password: password.length < 8 ? labels.passwordShort : '',
   }
 }
 
@@ -99,7 +227,6 @@ function passwordScore(password: string) {
     /\d|[^\w\s]/.test(password),
   ].filter(Boolean).length
 }
-const strengthLabel = ['', 'Weak', 'Fair', 'Good', 'Strong']
 
 /** Steps cross over sideways out of a small blur; going back, they return from the other side. */
 const stepMotion: Variants = {
@@ -206,12 +333,25 @@ function useStepHeight(step: Step, reduce: boolean) {
   return { track, height }
 }
 
-export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProps) {
+export function SignupForm({
+  onSubmit,
+  serverError,
+  providers = defaultProviders,
+  onProvider,
+  onConfirmCode,
+  onResendConfirmation,
+  onSignIn,
+  onTerms,
+  onPrivacy,
+  labels: labelOverrides,
+}: SignupFormProps) {
+  const labels = { ...defaultSignupFormLabels, ...labelOverrides }
   const reduce = !!useReducedMotion()
   const feedbackId = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
+  const confirmRef = useRef<HTMLHeadingElement>(null)
   const doneRef = useRef<HTMLHeadingElement>(null)
   const timers = useRef<number[]>([])
   const [step, setStep] = useState<Step>('form')
@@ -226,12 +366,18 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     password: false,
   })
   const [submitted, setSubmitted] = useState(false)
-  const [busy, setBusy] = useState<null | 'form' | Provider>(null)
-  const [method, setMethod] = useState<'Email' | Provider>('Email')
+  const [busy, setBusy] = useState<null | 'form' | 'code' | 'resend' | AuthProvider>(null)
+  const [method, setMethod] = useState<'Email' | AuthProvider>('Email')
   const [submitError, setSubmitError] = useState('')
+  const [confirm, setConfirm] = useState<'link' | 'code'>('link')
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
   const [status, setStatus] = useState('')
   const { track, height } = useStepHeight(step, reduce)
-  const errors = getErrors(name, email, password)
+  /** One handler makes the block real: from then on single sign-on is not simulated. */
+  const live = !!(onSubmit ?? onProvider)
+  const offered = !live || onProvider ? providers : []
+  const errors = getErrors(name, email, password, labels)
   const score = passwordScore(password)
   const visibleError = (field: Field) => (touched[field] || submitted ? errors[field] : '')
   const passwordError = visibleError('password')
@@ -240,14 +386,15 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
   const feedback = passwordError
     ? { key: 'error', text: passwordError }
     : password
-      ? { key: `s${score}`, text: `${strengthLabel[Math.max(score, 1)]} password` }
-      : { key: 'hint', text: 'Use 8 or more characters.' }
+      ? { key: `s${score}`, text: labels.strength[Math.max(score, 1) - 1]! }
+      : { key: 'hint', text: labels.passwordHint }
 
   useEffect(() => {
     const pending = timers.current
     return () => pending.forEach(window.clearTimeout)
   }, [])
   useEffect(() => {
+    if (step === 'confirm') confirmRef.current?.focus()
     if (step === 'done') doneRef.current?.focus()
   }, [step])
 
@@ -255,12 +402,32 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     setTouched((current) => ({ ...current, [field]: true }))
   }
 
-  function finish(how: 'Email' | Provider) {
+  function finish(how: 'Email' | AuthProvider) {
     setBusy(null)
     setMethod(how)
     setDirection(1)
     setStep('done')
-    setStatus(`Account created with ${how === 'Email' ? 'your email' : how}`)
+    setStatus(labels.created(how === 'Email' ? labels.yourEmail : how))
+  }
+
+  /** Takes a handler's answer: the address still has to be confirmed, or the account is ready. */
+  function settle(result: SignUpResult, how: 'Email' | AuthProvider) {
+    if (!result || !('confirmEmail' in result)) {
+      if (result?.account) {
+        setName(result.account.name)
+        setEmail(result.account.email)
+      }
+      finish(how)
+      return
+    }
+    setBusy(null)
+    setMethod(how)
+    setConfirm(result.confirmEmail)
+    setCode('')
+    setCodeError('')
+    setDirection(1)
+    setStep('confirm')
+    setStatus(labels.confirmNeeded)
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -268,43 +435,108 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     if (busy) return
     setSubmitted(true)
     setSubmitError('')
-    const nextErrors = getErrors(name, email, password)
+    const nextErrors = getErrors(name, email, password, labels)
     const firstInvalid = (Object.keys(nextErrors) as Field[]).find((field) => nextErrors[field])
     if (firstInvalid) {
       ;({ name: nameRef, email: emailRef, password: passwordRef })[firstInvalid].current?.focus()
       return
     }
     setBusy('form')
-    setStatus('Creating your account')
+    setStatus(labels.creating)
     try {
-      await Promise.all([
+      const [result] = await Promise.all([
         onSubmit?.({ name: name.trim(), email: email.trim(), password, productUpdates }),
         new Promise((resolve) => window.setTimeout(resolve, 700)),
       ])
-      finish('Email')
+      settle(result, 'Email')
     } catch (err) {
       setBusy(null)
-      setSubmitError(
-        err instanceof Error && err.message
-          ? err.message
-          : "We couldn't create your account. Try again.",
-      )
-      setStatus('Account not created')
+      setSubmitError(authErrorMessage(err, labels.failed))
+      setStatus(labels.notCreated)
     }
   }
 
-  function continueWith(provider: Provider) {
+  function continueWith(provider: AuthProvider) {
     if (busy) return
     setBusy(provider)
-    setStatus(`Opening ${provider}`)
-    onProvider?.(provider)
-    timers.current.push(
-      window.setTimeout(() => {
-        if (!name.trim()) setName('Dafni Rokka')
-        if (!email.trim()) setEmail('dafni@mail.example')
-        finish(provider)
-      }, 900),
+    setSubmitError('')
+    setStatus(labels.opening(provider))
+    if (!onProvider) {
+      timers.current.push(
+        window.setTimeout(() => {
+          if (!name.trim()) setName('Dafni Rokka')
+          if (!email.trim()) setEmail('dafni@mail.example')
+          finish(provider)
+        }, 900),
+      )
+      return
+    }
+    onProvider(provider).then(
+      (result) => {
+        // Nothing back is a redirect under way: stay busy.
+        if (result) settle(result, provider)
+      },
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.failed)
+        setBusy(null)
+        setSubmitError(message)
+        setStatus(message)
+      },
     )
+  }
+
+  function verify(value: string) {
+    if (busy || !onConfirmCode) return
+    if (value.length < 6) {
+      setCodeError(labels.codeIncomplete)
+      return
+    }
+    setBusy('code')
+    setStatus(labels.checkingCode)
+    onConfirmCode(email.trim(), value).then(
+      () => finish(method),
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.codeMismatch)
+        setBusy(null)
+        setCode('')
+        setCodeError(message)
+        setStatus(message)
+      },
+    )
+  }
+
+  function changeCode(value: string) {
+    if (busy) return
+    setCode(value)
+    if (codeError && value) setCodeError('')
+    if (value.length === 6) verify(value)
+  }
+
+  function resend() {
+    if (busy || !onResendConfirmation) return
+    setBusy('resend')
+    setCodeError('')
+    onResendConfirmation(email.trim()).then(
+      () => {
+        setBusy(null)
+        setCode('')
+        setStatus(labels.sentAgain)
+      },
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.failed)
+        setBusy(null)
+        setCodeError(message)
+        setStatus(message)
+      },
+    )
+  }
+
+  /** Back to the form with the details kept, to correct the address. */
+  function editDetails() {
+    if (busy) return
+    setDirection(-1)
+    setStep('form')
+    timers.current.push(window.setTimeout(() => emailRef.current?.focus(), 60))
   }
 
   function reset() {
@@ -317,21 +549,21 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     setSubmitError('')
     setDirection(-1)
     setStep('form')
-    setStatus('Start again with new details')
+    setStatus(labels.startAgain)
     timers.current.push(window.setTimeout(() => nameRef.current?.focus(), 60))
   }
 
-  const firstName = name.trim().split(/\s+/)[0] || 'there'
+  const firstName = name.trim().split(/\s+/)[0] || labels.there
 
   return (
     <section
       className="@container/signup w-[min(100%,432px)] min-w-0 overflow-hidden rounded-surface border border-line bg-surface font-body tracking-body text-ink [@media(max-width:480px)]:rounded-panel"
-      aria-label="Create a MyRoomie account"
+      aria-label={labels.region}
     >
       <motion.div className="overflow-hidden" style={{ height }}>
         <div ref={track} className="relative">
           <AnimatePresence mode="popLayout" initial={false} custom={custom}>
-            {step === 'form' ? (
+            {step === 'form' && (
               <motion.div
                 key="form"
                 className={stepClass}
@@ -342,42 +574,39 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                 exit="exit"
               >
                 <div className={headingClass}>
-                  <h2>Create your account</h2>
-                  <p>Find a room or a flatmate. You can set up your profile after.</p>
+                  <h2>{labels.title}</h2>
+                  <p>{labels.intro}</p>
                 </div>
-                <fieldset className="grid min-w-0 grid-cols-3 gap-2" aria-label="Sign up with">
-                  {providers.map((provider) => (
-                    <Button
-                      key={provider}
-                      type="button"
-                      variant="secondary"
-                      className="min-w-0 px-2 @max-[380px]/signup:gap-1.5 @max-[380px]/signup:text-xs"
-                      aria-label={`Sign up with ${provider}`}
-                      loading={busy === provider}
-                      aria-disabled={(!!busy && busy !== provider) || undefined}
-                      onClick={() => continueWith(provider)}
-                    >
-                      {provider === 'Google' ? (
-                        <GoogleLogo />
-                      ) : (
-                        <svg
-                          className="flex-none"
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path d={monoMarks[provider]} />
-                        </svg>
+                {offered.length > 0 && (
+                  <>
+                    <fieldset
+                      className={cn(
+                        'grid min-w-0 gap-2',
+                        providerColumns[offered.length] ?? 'grid-cols-2',
                       )}
-                      {provider}
-                    </Button>
-                  ))}
-                </fieldset>
-                <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
-                  or
-                </div>
+                      aria-label={labels.signUpWith}
+                    >
+                      {offered.map((provider) => (
+                        <Button
+                          key={provider}
+                          type="button"
+                          variant="secondary"
+                          className="min-w-0 px-2 @max-[380px]/signup:gap-1.5 @max-[380px]/signup:text-xs"
+                          aria-label={labels.signUpWithProvider(provider)}
+                          loading={busy === provider}
+                          aria-disabled={(!!busy && busy !== provider) || undefined}
+                          onClick={() => continueWith(provider)}
+                        >
+                          <ProviderMark provider={provider} />
+                          {provider}
+                        </Button>
+                      ))}
+                    </fieldset>
+                    <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
+                      {labels.or}
+                    </div>
+                  </>
+                )}
                 <form
                   onSubmit={(event) => {
                     void submit(event)
@@ -387,10 +616,10 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                 >
                   <Input
                     ref={nameRef}
-                    label="Full name"
+                    label={labels.name}
                     name="name"
                     autoComplete="name"
-                    placeholder="Dafni Rokka"
+                    placeholder={labels.namePlaceholder}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     onBlur={() => {
@@ -401,14 +630,14 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                   />
                   <Input
                     ref={emailRef}
-                    label="Email"
+                    label={labels.email}
                     name="email"
                     type="email"
                     inputMode="email"
                     autoComplete="email"
                     autoCapitalize="none"
                     spellCheck={false}
-                    placeholder="name@example.com"
+                    placeholder={labels.emailPlaceholder}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     onBlur={() => {
@@ -420,7 +649,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                   <div className="grid min-w-0">
                     <PasswordField
                       ref={passwordRef}
-                      label="Password"
+                      label={labels.password}
                       name="password"
                       autoComplete="new-password"
                       value={password}
@@ -468,7 +697,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                   </div>
                   <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
                     <Checkbox
-                      label="Email me product updates"
+                      label={labels.productUpdates}
                       checked={productUpdates}
                       onCheckedChange={setProductUpdates}
                       disabled={!!busy}
@@ -498,30 +727,94 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                     )}
                   </AnimatePresence>
                   <Button className="w-full" type="submit" loading={busy === 'form'}>
-                    Create account
+                    {labels.submit}
                   </Button>
                 </form>
                 <p className="mx-0 mt-4 mb-0 text-xs leading-body text-pretty text-ink-3">
-                  By creating an account you agree to the{' '}
+                  {labels.agreeBefore}{' '}
                   <button
                     type="button"
                     className={textButtonClass}
-                    onClick={() => setStatus('Terms open in your app')}
+                    onClick={() => (onTerms ? onTerms() : setStatus(labels.termsHint))}
                   >
-                    Terms
+                    {labels.terms}
                   </button>{' '}
-                  and{' '}
+                  {labels.agreeAnd}{' '}
                   <button
                     type="button"
                     className={textButtonClass}
-                    onClick={() => setStatus('Privacy policy opens in your app')}
+                    onClick={() => (onPrivacy ? onPrivacy() : setStatus(labels.privacyHint))}
                   >
-                    Privacy policy
+                    {labels.privacy}
                   </button>
-                  .
+                  {labels.agreeAfter}
                 </p>
               </motion.div>
-            ) : (
+            )}
+            {step === 'confirm' && (
+              <motion.div
+                key="confirm"
+                className={stepClass}
+                custom={custom}
+                variants={stepMotion}
+                initial="enter"
+                animate="center"
+                exit="exit"
+              >
+                <div className={headingClass}>
+                  <h2 ref={confirmRef} tabIndex={-1}>
+                    {labels.confirmTitle}
+                  </h2>
+                  <p>
+                    {confirm === 'code'
+                      ? labels.confirmCode(email.trim())
+                      : labels.confirmLink(email.trim())}
+                  </p>
+                </div>
+                {confirm === 'code' && (
+                  <form
+                    className="mb-4 grid gap-4"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      verify(code)
+                    }}
+                    noValidate
+                  >
+                    <OtpInput
+                      label={labels.code}
+                      value={code}
+                      onChange={changeCode}
+                      error={codeError}
+                    />
+                    <Button type="submit" className="w-full" loading={busy === 'code'}>
+                      {labels.verify}
+                    </Button>
+                  </form>
+                )}
+                {confirm === 'link' && codeError && (
+                  <p role="alert" className="mx-0 mt-0 mb-4 text-xs leading-body text-red">
+                    {codeError}
+                  </p>
+                )}
+                <div className="grid gap-2">
+                  {onResendConfirmation && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full"
+                      loading={busy === 'resend'}
+                      onClick={resend}
+                    >
+                      {labels.resend}
+                    </Button>
+                  )}
+                  <Button type="button" variant="ghost" className="w-full" onClick={editDetails}>
+                    {labels.differentEmail}
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+            {step === 'done' && (
               <motion.div
                 key="done"
                 className={stepClass}
@@ -577,25 +870,26 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                 </svg>
                 <div className={headingClass}>
                   <h2 ref={doneRef} tabIndex={-1}>
-                    Welcome, {firstName}
+                    {labels.welcome(firstName)}
                   </h2>
                   <p>
-                    Your account is ready. We sent a confirmation to{' '}
-                    <span className="wrap-anywhere text-ink">{email.trim()}</span>.
+                    {labels.readyBefore}{' '}
+                    <span className="wrap-anywhere text-ink">{email.trim()}</span>
+                    {labels.readyAfter}
                   </p>
                 </div>
                 <dl className="mx-0 mt-0 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
                   <div>
-                    <dt>Signed up with</dt>
-                    <dd>{method}</dd>
+                    <dt>{labels.signedUpWith}</dt>
+                    <dd>{method === 'Email' ? labels.methodEmail : method}</dd>
                   </div>
                   <div>
-                    <dt>Product updates</dt>
-                    <dd>{productUpdates ? 'On' : 'Off'}</dd>
+                    <dt>{labels.productUpdatesRow}</dt>
+                    <dd>{productUpdates ? labels.on : labels.off}</dd>
                   </div>
                 </dl>
                 <Button type="button" variant="secondary" className="w-full" onClick={reset}>
-                  Start over
+                  {labels.startOver}
                 </Button>
               </motion.div>
             )}
@@ -618,13 +912,13 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
           </AnimatePresence>
         </span>
         <span className="whitespace-nowrap text-ink-2">
-          Have an account?{' '}
+          {labels.haveAccount}{' '}
           <button
             type="button"
             className={cn(textButtonClass, 'font-medium text-ink decoration-transparent')}
-            onClick={() => setStatus('Sign in opens in your app')}
+            onClick={() => (onSignIn ? onSignIn() : setStatus(labels.signInHint))}
           >
-            Sign in
+            {labels.signIn}
           </button>
         </span>
       </footer>
