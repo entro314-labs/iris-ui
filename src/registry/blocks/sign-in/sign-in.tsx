@@ -278,6 +278,13 @@ export interface SignInProps {
   onSecondFactor?: (code: string, method: SecondFactorMethod) => Promise<AuthResult>
   /** Send the code of the `otp` second step. Called when that step opens and on resend. */
   onSendSecondFactor?: () => Promise<void>
+  /**
+   * Open on the second step. For the page a held-back sign-in returns to: a provider or a sign-in
+   * link that came back with the step still owed. `secondFactor` is the ways the account can take
+   * it, and `method` how the first step was taken, which `onSignIn` reports. Needs
+   * `onSecondFactor`, and has to be there on the first render.
+   */
+  resume?: { secondFactor: SecondFactorMethod[]; method?: SignInMethod }
   /** End the session from the signed-in step. */
   onSignOut?: () => Promise<void>
   /** Open your sign up. Without it the link only announces itself. */
@@ -509,6 +516,7 @@ export function SignIn({
   onProvider,
   onSecondFactor,
   onSendSecondFactor,
+  resume,
   onSignOut,
   onSignUp,
   labels: labelOverrides,
@@ -516,7 +524,9 @@ export function SignIn({
   const labels = { ...defaultSignInLabels, ...labelOverrides }
   const id = useId()
   const reduce = !!useReducedMotion()
-  const [step, setStep] = useState<Step>('email')
+  /** A second step owed before the block opened: it starts there. Read on the first render only. */
+  const owed = onSecondFactor && resume?.secondFactor.length ? resume : undefined
+  const [step, setStep] = useState<Step>(owed ? 'factor' : 'email')
   const [direction, setDirection] = useState(1)
   const [email, setEmail] = useState('')
   const [touched, setTouched] = useState(false)
@@ -542,13 +552,14 @@ export function SignIn({
     | AuthProvider
   >(null)
   const [shortcutError, setShortcutError] = useState('')
-  const [factors, setFactors] = useState<SecondFactorMethod[]>([])
-  const [factor, setFactor] = useState<SecondFactorMethod>('totp')
+  const [factors, setFactors] = useState<SecondFactorMethod[]>(owed?.secondFactor ?? [])
+  const [factor, setFactor] = useState<SecondFactorMethod>(owed?.secondFactor[0] ?? 'totp')
   const [factorCode, setFactorCode] = useState('')
   const [factorError, setFactorError] = useState('')
-  const [account, setAccount] = useState<SignInAccount>(people[0]!)
+  // Who is signing in is not known on the way back from a provider: the handler's answer names them.
+  const [account, setAccount] = useState<SignInAccount>(owed ? { name: '', email: '' } : people[0]!)
   const [method, setMethod] = useState<SignInMethod>('Email code')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(owed ? labels.factorNeeded : '')
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const sentRef = useRef<HTMLHeadingElement>(null)
@@ -557,7 +568,9 @@ export function SignIn({
   const doneRef = useRef<HTMLHeadingElement>(null)
   const focusNext = useRef<'email' | 'done' | null>(null)
   /** The method the first step used, kept while the second step runs. */
-  const firstStep = useRef<SignInMethod>('Email code')
+  const firstStep = useRef<SignInMethod>(owed?.method ?? 'Email code')
+  /** The code of a step the block opened on is sent once, however often the effect runs. */
+  const sentOwed = useRef(false)
   const timers = useRef<number[]>([])
   const { track, height } = useStepHeight(step, reduce)
 
@@ -618,6 +631,19 @@ export function SignIn({
     const pending = timers.current
     return () => pending.forEach(window.clearTimeout)
   }, [])
+  useEffect(() => {
+    // A step the person opens sends its code as it opens; one the block opened on sends it here.
+    if (sentOwed.current || owed?.secondFactor[0] !== 'otp' || !onSendSecondFactor) return
+    sentOwed.current = true
+    onSendSecondFactor().then(
+      () => setStatus(labels.codeSent),
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.failed)
+        setFactorError(message)
+        setStatus(message)
+      },
+    )
+  }, [owed, onSendSecondFactor, labels.codeSent, labels.failed])
   useEffect(() => {
     if (step !== 'code' || resendIn <= 0) return
     const timer = window.setTimeout(() => setResendIn((seconds) => Math.max(0, seconds - 1)), 1000)
