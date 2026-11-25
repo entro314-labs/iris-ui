@@ -3599,7 +3599,13 @@
       "description": "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "PageHeader" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "PageHeader",
+        "status": "updated",
+        "changes": "Takes its content as props: title, status, breadcrumbs, lead, meta, actions that fold, a menu, tabs with counts and the body. Without a title it renders the demo as before."
+      },
       "dir": "src/registry/blocks/page-header"
     },
     {

@@ -28,10 +28,11 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import type { Transition, Variants } from 'motion/react'
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import type { FocusEvent, ReactNode, UIEvent } from 'react'
+import { Fragment, createElement, useEffect, useId, useRef, useState } from 'react'
+import type { CSSProperties, FocusEvent, ReactNode, UIEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { AnimatedCounter } from '@/registry/components/animated-counter/animated-counter'
@@ -80,7 +81,6 @@ const sections: Array<{ value: Section; label: string }> = [
   { value: 'updates', label: 'Updates' },
   { value: 'files', label: 'Documents' },
 ]
-const order = (section: Section) => sections.findIndex((item) => item.value === section)
 
 interface Issue {
   id: string
@@ -261,7 +261,7 @@ interface Notice {
 interface MenuAction {
   key: string
   label: string
-  icon: ReactNode
+  icon?: ReactNode
   onSelect: () => void
   disabled?: boolean
   separatorBefore?: boolean
@@ -349,7 +349,15 @@ function StatusDot() {
  * The overflow button never scales: it anchors the menu. A shared highlight glides between items
  * under the pointer.
  */
-function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: boolean }) {
+function OverflowMenu({
+  actions,
+  reduce,
+  label,
+}: {
+  actions: MenuAction[]
+  reduce: boolean
+  label: string
+}) {
   const [highlight, setHighlight] = useState<{
     top: number
     height: number
@@ -389,12 +397,7 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
       <MenuPrimitive.Trigger
         ref={trigger}
         render={
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-control-sm px-0"
-            aria-label="More actions"
-          />
+          <Button variant="secondary" size="sm" className="w-control-sm px-0" aria-label={label} />
         }
       >
         <Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -728,32 +731,174 @@ function FilesPanel() {
   )
 }
 
-export function PageHeader() {
+/** One step of the breadcrumb. The last one names the page itself and is never a link. */
+export interface PageHeaderCrumb {
+  label: string
+  href?: string
+  /** For a step that is not an address, such as one that opens a picker. */
+  onSelect?: () => void
+}
+
+/**
+ * An action of the header: a button beside the menu while there is room, an entry of the overflow
+ * menu when there is not.
+ */
+export interface PageHeaderAction {
+  key: string
+  label: string
+  icon?: ReactNode
+  onSelect: () => void
+  disabled?: boolean
+  /** Shows the button's spinner while its work runs. */
+  loading?: boolean
+  /** What the entry is called inside the menu, when that differs: "Following" becomes "Unfollow". */
+  menuLabel?: string
+  menuIcon?: ReactNode
+  separatorBefore?: boolean
+}
+
+export interface PageHeaderTab {
+  value: string
+  label: string
+  /**
+   * How much the section holds. It rolls when it changes; leave it out for a section without a
+   * count.
+   */
+  count?: number
+}
+
+/** The header's own words, for an interface that is not in English. */
+export interface PageHeaderLabels {
+  breadcrumb: string
+  sections: string
+  more: string
+  /** Names the compact title, which takes the page back to its top. */
+  backToTop: (title: string) => string
+}
+
+/** Stable empty lists, so a header given none keeps the same props from render to render. */
+const NO_CRUMBS: PageHeaderCrumb[] = []
+const NO_ACTIONS: PageHeaderAction[] = []
+const NO_TABS: PageHeaderTab[] = []
+
+const defaultLabels: PageHeaderLabels = {
+  breadcrumb: 'Breadcrumb',
+  sections: 'Sections',
+  more: 'More actions',
+  backToTop: (title) => `${title}, back to top`,
+}
+
+export interface PageHeaderProps {
+  /** The page's name. Without one the block renders its demo, a project page. */
+  title?: string
+  /** The page's state beside the title, usually a `Badge`. */
+  status?: ReactNode
+  /** The state as the compact bar shows it; `status` by default. */
+  compactStatus?: ReactNode
+  breadcrumbs?: PageHeaderCrumb[]
+  /**
+   * A sentence or two under the title. A string is set as a paragraph; anything else is placed as
+   * given.
+   */
+  lead?: ReactNode
+  /** A quiet row under the lead: people, a date. */
+  meta?: ReactNode
+  /** Secondary actions, in order. They fold into the menu when the header gets narrow. */
+  actions?: PageHeaderAction[]
+  /** Entries that always sit in the overflow menu. */
+  menu?: PageHeaderAction[]
+  /** The one action that never folds. */
+  primary?: ReactNode
+  tabs?: PageHeaderTab[]
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  /**
+   * The body under the header: content, or a function of the open tab. It scrolls; the header does
+   * not.
+   */
+  children?: ReactNode | ((tab: string) => ReactNode)
+  /**
+   * The title is a second-level heading by default, for a block inside a page; 1 for a page of its
+   * own.
+   */
+  headingLevel?: 1 | 2
+  labels?: Partial<PageHeaderLabels>
+  /** Sizes the frame. It needs a height: the header holds still and the body scrolls inside it. */
+  className?: string
+  bodyClassName?: string
+}
+
+/**
+ * A page's header over its scrolling body. Past the first pixels of scroll the title, lead and meta
+ * fold away and the title moves into the bar, so the body gets the room; near the top it opens
+ * again. Secondary actions fold into the overflow menu when the bar gets narrow, tab counts roll,
+ * and panels slide toward the tab that was chosen. Give the frame a height through `className`.
+ * With no `title` it renders a demo.
+ */
+export function PageHeader(props: PageHeaderProps) {
+  return props.title === undefined ? (
+    <PageHeaderDemo />
+  ) : (
+    <PageHeaderView {...props} title={props.title} />
+  )
+}
+
+function PageHeaderView({
+  title,
+  status,
+  compactStatus = status,
+  breadcrumbs = NO_CRUMBS,
+  lead,
+  meta,
+  actions = NO_ACTIONS,
+  menu = NO_ACTIONS,
+  primary,
+  tabs = NO_TABS,
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+  headingLevel = 2,
+  labels: givenLabels,
+  className,
+  bodyClassName,
+}: PageHeaderProps & { title: string }) {
   const id = useId()
+  const labels = { ...defaultLabels, ...givenLabels }
   const reduce = useReducedMotion() ?? false
   const bar = useRef<HTMLDivElement>(null)
   const secondary = useRef<HTMLDivElement>(null)
   const trailing = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const tabList = useRef<HTMLDivElement>(null)
+  const hero = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const toggles = useRef(new Map<string, HTMLButtonElement>())
-  const timers = useRef(new Set<number>())
-  const counters = useRef({ issue: 0, update: 0, notice: 0 })
-  const [view, setView] = useState<{ section: Section; direction: number }>({
-    section: 'overview',
-    direction: 1,
-  })
+  const [inner, setInner] = useState(defaultValue ?? tabs[0]?.value ?? '')
+  const section = value ?? inner
+  const order = (name: string) => tabs.findIndex((tab) => tab.value === name)
+  // The panel slides toward the chosen tab, whoever chose it: a press here or the caller's own value.
+  const [view, setView] = useState({ section, direction: 1 })
+  if (view.section !== section)
+    setView({ section, direction: order(section) > order(view.section) ? 1 : -1 })
   const [condensed, setCondensed] = useState(false)
   const [layout, setLayout] = useState({ measured: false, collapsed: false, animate: false })
-  const [following, setFollowing] = useState(false)
-  const [archived, setArchived] = useState(false)
-  const [sharing, setSharing] = useState<'idle' | 'sending' | 'sent'>('idle')
-  const [issues, setIssues] = useState(startingIssues)
-  const [closing, setClosing] = useState<string[]>([])
-  const [done, setDone] = useState(DONE_AT_START)
-  const [updates, setUpdates] = useState(startingUpdates)
-  const [notice, setNotice] = useState<Notice | null>(null)
+  const [introHeight, setIntroHeight] = useState(0)
+  const folds = actions.length > 0
+
+  // Folding hands the body the intro's height. A body that then fit without scrolling would jump
+  // back to the top and open the header again, so the body is always a little taller than the room
+  // it has once the header is folded: it can be scrolled far enough to fold, and stays there.
+  useEffect(() => {
+    const node = hero.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setIntroHeight(node.offsetHeight))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  const room = {
+    '--page-header-fold': `${(condensed ? 0 : introHeight) + CONDENSE_AT + 1}px`,
+  } as CSSProperties
 
   // Only the header width is observed, so a label that grows (Follow to Following) never folds the button you just pressed.
   // The first measurement applies at once; later width changes fold the actions with a spring.
@@ -774,18 +919,7 @@ export function PageHeader() {
     })
     observer.observe(row)
     return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const pending = timers.current
-    return () => pending.forEach((handle) => window.clearTimeout(handle))
-  }, [])
-
-  useEffect(() => {
-    if (!notice) return
-    const handle = window.setTimeout(() => setNotice(null), 3200)
-    return () => window.clearTimeout(handle)
-  }, [notice])
+  }, [folds])
 
   // Keep the chosen tab in view when the list scrolls sideways on narrow screens.
   useEffect(() => {
@@ -797,7 +931,407 @@ export function PageHeader() {
     const behavior = reduce ? 'auto' : 'smooth'
     if (list.scrollLeft > start) list.scrollTo({ left: start, behavior })
     else if (list.scrollLeft < end) list.scrollTo({ left: end, behavior })
-  }, [view.section, reduce])
+  }, [section, reduce])
+
+  // Switching sections while condensed shows the top of the new panel and keeps the compact bar.
+  useEffect(() => {
+    const node = scroller.current
+    if (node && node.scrollTop > CONDENSE_AT + 1) node.scrollTop = CONDENSE_AT + 1
+  }, [section])
+
+  function select(next: string) {
+    if (value === undefined) setInner(next)
+    onValueChange?.(next)
+  }
+
+  function onScroll(event: UIEvent<HTMLDivElement>) {
+    const top = event.currentTarget.scrollTop
+    setCondensed((current) => (current ? top > EXPAND_AT : top > CONDENSE_AT))
+  }
+
+  function backToTop() {
+    scroller.current?.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+    titleRef.current?.focus({ preventScroll: true })
+  }
+
+  const menuActions: MenuAction[] = [
+    ...(layout.collapsed
+      ? actions.map((action) => ({
+          key: action.key,
+          label: action.menuLabel ?? action.label,
+          icon: action.menuIcon ?? action.icon,
+          onSelect: action.onSelect,
+          disabled: action.disabled,
+          separatorBefore: action.separatorBefore,
+        }))
+      : []),
+    ...menu.map((action, index) => ({
+      key: action.key,
+      label: action.menuLabel ?? action.label,
+      icon: action.menuIcon ?? action.icon,
+      onSelect: action.onSelect,
+      disabled: action.disabled,
+      separatorBefore: action.separatorBefore ?? (index === 0 && layout.collapsed && folds),
+    })),
+  ]
+
+  /** Leaving copy fades fast; arriving copy settles on the smooth spring with a short blur. */
+  const swap = (entering: boolean): Transition =>
+    reduce
+      ? still
+      : {
+          ...motionTokens.spring.smooth,
+          opacity: {
+            duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast,
+            ease: [...motionTokens.ease.standard],
+            delay: entering ? 0.05 : 0,
+          },
+          filter: {
+            duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast,
+            ease: [...motionTokens.ease.standard],
+          },
+        }
+  const shown = { opacity: 1, y: 0, scale: 1, filter: blur(0) }
+  const frame = cn(
+    '@container/page-header relative flex min-h-0 min-w-0 flex-col overflow-hidden font-body text-sm leading-body tracking-body text-ink',
+    className,
+  )
+  /** The gutter follows the frame's width, and a caller can set either size. */
+  const gutter =
+    '[--pad:var(--page-header-pad,28px)] @max-[559px]/page-header:[--pad:var(--page-header-pad-narrow,18px)]'
+  const body = typeof children === 'function' ? children(section) : children
+  const bodyRoom = 'min-h-[calc(100%+var(--page-header-fold))]'
+
+  const header = (
+    <header
+      className={cn(
+        'relative z-1 flex-none bg-inherit px-(--pad) pt-4 pb-0 shadow-[inset_0_-1px_0_var(--line)]',
+        gutter,
+      )}
+    >
+      <div
+        ref={bar}
+        className="grid min-h-control-sm grid-cols-[minmax(0,1fr)_auto] items-center gap-4"
+      >
+        {/* Breadcrumbs and the compact title share one cell and trade places when the header condenses. */}
+        <div className="grid min-w-0 items-center">
+          {breadcrumbs.length > 0 ? (
+            <motion.nav
+              className="min-w-0 [grid-area:1/1]"
+              aria-label={labels.breadcrumb}
+              inert={condensed}
+              initial={false}
+              animate={
+                condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown
+              }
+              transition={swap(!condensed)}
+            >
+              <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
+                {breadcrumbs.map((step, index) => {
+                  const last = index === breadcrumbs.length - 1
+                  return (
+                    <li
+                      key={`${index}:${step.label}`}
+                      className={cn(
+                        crumbItem,
+                        last && 'min-w-0 flex-[0_1_auto]',
+                        // On a narrow frame only the parent and the page itself are named.
+                        index < breadcrumbs.length - 2 && '@max-[559px]/page-header:hidden',
+                      )}
+                    >
+                      {last ? (
+                        <span
+                          className="block min-w-0 overflow-hidden text-ellipsis text-ink-2"
+                          aria-current="page"
+                        >
+                          {step.label}
+                        </span>
+                      ) : step.href !== undefined ? (
+                        <ProvidedLink href={step.href} className={cn(crumb, 'no-underline')}>
+                          {step.label}
+                        </ProvidedLink>
+                      ) : (
+                        <button type="button" className={crumb} onClick={step.onSelect}>
+                          {step.label}
+                        </button>
+                      )}
+                      {last ? null : (
+                        <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </motion.nav>
+          ) : null}
+          <motion.button
+            type="button"
+            className="-ml-2 inline-flex max-w-[calc(100%+8px)] min-w-0 cursor-pointer items-center gap-2.5 justify-self-start rounded-button border-0 bg-transparent px-2 py-[5px] text-left text-ink transition-[background-color] duration-fast ease-standard [grid-area:1/1] hover:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] motion-reduce:transition-none"
+            inert={!condensed}
+            aria-label={labels.backToTop(title)}
+            onClick={backToTop}
+            initial={false}
+            animate={
+              condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }
+            }
+            transition={swap(condensed)}
+          >
+            <span className="min-w-0 overflow-hidden text-base/[inherit] font-medium text-ellipsis whitespace-nowrap">
+              {title}
+            </span>
+            {compactStatus ? (
+              <span className="flex flex-none @max-[559px]/page-header:hidden">
+                {compactStatus}
+              </span>
+            ) : null}
+          </motion.button>
+        </div>
+
+        {/* Secondary actions fold to the right, under the overflow button, as their slot narrows. Only the right edge clips. Before the first measurement, narrow frames already hide the actions that will fold, so nothing flashes on load. */}
+        <div className="flex items-center justify-end">
+          {folds ? (
+            <motion.div
+              className={cn(
+                'flex flex-none [clip-path:inset(-8px_0_-8px_-8px)]',
+                !layout.measured &&
+                  '@max-[719px]/page-header:w-0! @max-[719px]/page-header:opacity-0!',
+              )}
+              inert={layout.collapsed}
+              initial={false}
+              animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: 'auto', opacity: 1 }}
+              transition={
+                layout.animate && !reduce
+                  ? {
+                      width: motionTokens.spring.smooth,
+                      opacity: {
+                        duration: layout.collapsed
+                          ? motionTokens.duration.fast
+                          : motionTokens.duration.standard,
+                        ease: [...motionTokens.ease.standard],
+                        delay: layout.collapsed ? 0.04 : 0.08,
+                      },
+                    }
+                  : still
+              }
+            >
+              <div ref={secondary} className="flex flex-none gap-2 pr-2">
+                {actions.map((action) => (
+                  <Button
+                    key={action.key}
+                    variant="secondary"
+                    size="sm"
+                    loading={action.loading}
+                    disabled={action.disabled}
+                    onClick={action.onSelect}
+                  >
+                    {action.icon}
+                    {action.label}
+                  </Button>
+                ))}
+              </div>
+            </motion.div>
+          ) : null}
+          <div ref={trailing} className="flex flex-none items-center gap-2">
+            {menuActions.length > 0 || folds ? (
+              <span className={menuActions.length > 0 ? 'contents' : 'invisible'}>
+                <OverflowMenu actions={menuActions} reduce={reduce} label={labels.more} />
+              </span>
+            ) : null}
+            {primary}
+          </div>
+        </div>
+      </div>
+
+      <motion.div
+        className="overflow-clip"
+        initial={false}
+        animate={{ height: condensed ? 0 : 'auto' }}
+        transition={reduce ? still : motionTokens.spring.smooth}
+      >
+        <div
+          ref={hero}
+          className="grid justify-items-start gap-2.5 px-0 pt-[18px] pb-5 @max-[559px]/page-header:pt-4"
+        >
+          <motion.div
+            className="flex origin-top-left flex-wrap items-center gap-x-3.5 gap-y-2"
+            initial={false}
+            animate={
+              condensed
+                ? { opacity: 0, y: -10, scale: 0.62, filter: blur(motionTokens.blur.subtle) }
+                : shown
+            }
+            transition={swap(!condensed)}
+          >
+            {createElement(
+              headingLevel === 1 ? 'h1' : 'h2',
+              {
+                ref: titleRef,
+                id: `${id}-title`,
+                className:
+                  'm-0 font-display text-3xl leading-display font-medium tracking-display wrap-anywhere focus:outline-none @max-[559px]/page-header:text-2xl',
+                tabIndex: -1,
+              },
+              title,
+            )}
+            {status}
+          </motion.div>
+          {lead || meta ? (
+            <motion.div
+              className="grid w-full justify-items-start gap-3.5"
+              initial={false}
+              animate={condensed ? { opacity: 0, y: -6 } : { opacity: 1, y: 0 }}
+              transition={swap(!condensed)}
+            >
+              {typeof lead === 'string' ? (
+                <p className="m-0 max-w-[60ch] text-pretty text-ink-2">{lead}</p>
+              ) : lead ? (
+                <div className="w-full min-w-0">{lead}</div>
+              ) : null}
+              {meta ? (
+                <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-xs/[inherit] text-ink-3">
+                  {meta}
+                </div>
+              ) : null}
+            </motion.div>
+          ) : null}
+        </div>
+      </motion.div>
+
+      {tabs.length > 0 ? (
+        <LayoutGroup id={id}>
+          <TabsPrimitive.List
+            aria-label={labels.sections}
+            activateOnFocus
+            className="relative -mx-(--pad) mt-0.5 mb-0 flex scrollbar-none gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:mask-[linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
+            render={<motion.div ref={tabList} layoutScroll />}
+          >
+            {tabs.map((item) => (
+              <TabsPrimitive.Tab
+                key={item.value}
+                value={item.value}
+                className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-button before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-active:text-ink motion-reduce:transition-none motion-reduce:before:transition-none"
+              >
+                <span className="relative">{item.label}</span>
+                {/* The shared counter renders at display size by default; here it takes the tab's type. */}
+                {item.count !== undefined && (
+                  <span className="relative text-ink-3 tabular-nums group-data-active/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
+                    <AnimatedCounter value={item.count} />
+                  </span>
+                )}
+                {section === item.value && (
+                  <motion.span
+                    className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-mark bg-accent"
+                    layoutId="indicator"
+                    layoutDependency={section}
+                    transition={reduce ? still : motionTokens.spring.morph}
+                    aria-hidden="true"
+                  />
+                )}
+              </TabsPrimitive.Tab>
+            ))}
+          </TabsPrimitive.List>
+        </LayoutGroup>
+      ) : null}
+    </header>
+  )
+
+  const scrollerClass = cn(
+    'relative min-h-0 flex-auto scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-10',
+    gutter,
+    bodyClassName,
+  )
+
+  // The frame is the page: a fixed header over a scrolling body.
+  if (tabs.length === 0)
+    return (
+      <section
+        className={frame}
+        aria-labelledby={`${id}-title`}
+        data-measured={layout.measured || undefined}
+      >
+        {header}
+        <div
+          ref={scroller}
+          className={scrollerClass}
+          data-page-header-body=""
+          style={room}
+          onScroll={onScroll}
+        >
+          <div className={bodyRoom}>{body}</div>
+        </div>
+      </section>
+    )
+  return (
+    <TabsPrimitive.Root
+      value={section}
+      onValueChange={(next) => select(String(next))}
+      className={frame}
+      aria-labelledby={`${id}-title`}
+      data-measured={layout.measured || undefined}
+      render={<section />}
+    >
+      {header}
+      <div
+        ref={scroller}
+        className={scrollerClass}
+        data-page-header-body=""
+        style={room}
+        onScroll={onScroll}
+      >
+        <AnimatePresence initial={false} mode="popLayout" custom={view.direction}>
+          {/* The leaving panel is kept by the presence animation, not by Base UI, so hidden is overridden while it slides out. */}
+          <TabsPrimitive.Panel
+            key={section}
+            value={section}
+            keepMounted
+            hidden={false}
+            className={bodyRoom}
+            render={
+              <motion.div
+                custom={view.direction}
+                variants={reduce ? panelFade : panelSlide}
+                initial="enter"
+                animate="center"
+                exit="exit"
+              />
+            }
+          >
+            {body}
+          </TabsPrimitive.Panel>
+        </AnimatePresence>
+      </div>
+    </TabsPrimitive.Root>
+  )
+}
+
+/** The demo: a project page from the demo world, with enough going on to show every part move. */
+function PageHeaderDemo() {
+  const reduce = useReducedMotion() ?? false
+  const frame = useRef<HTMLDivElement>(null)
+  const toggles = useRef(new Map<string, HTMLButtonElement>())
+  const timers = useRef(new Set<number>())
+  const counters = useRef({ issue: 0, update: 0, notice: 0 })
+  const [section, setSection] = useState<Section>('overview')
+  const [following, setFollowing] = useState(false)
+  const [archived, setArchived] = useState(false)
+  const [sharing, setSharing] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [issues, setIssues] = useState(startingIssues)
+  const [closing, setClosing] = useState<string[]>([])
+  const [done, setDone] = useState(DONE_AT_START)
+  const [updates, setUpdates] = useState(startingUpdates)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const body = () => frame.current?.querySelector<HTMLElement>('[data-page-header-body]') ?? null
+
+  useEffect(() => {
+    const pending = timers.current
+    return () => pending.forEach((handle) => window.clearTimeout(handle))
+  }, [])
+
+  useEffect(() => {
+    if (!notice) return
+    const handle = window.setTimeout(() => setNotice(null), 3200)
+    return () => window.clearTimeout(handle)
+  }, [notice])
 
   function later(run: () => void, delay: number) {
     const handle = window.setTimeout(() => {
@@ -812,26 +1346,11 @@ export function PageHeader() {
     setNotice({ key: counters.current.notice, text, tone })
   }
 
-  /** Switching sections while condensed shows the top of the new panel and keeps the compact bar. */
-  function selectSection(next: Section, reveal = false) {
-    setView((current) =>
-      current.section === next
-        ? current
-        : { section: next, direction: order(next) > order(current.section) ? 1 : -1 },
-    )
-    const node = scroller.current
-    if (node && (reveal || next !== view.section) && node.scrollTop > CONDENSE_AT + 1)
-      node.scrollTop = CONDENSE_AT + 1
-  }
-
-  function onScroll(event: UIEvent<HTMLDivElement>) {
-    const top = event.currentTarget.scrollTop
-    setCondensed((current) => (current ? top > EXPAND_AT : top > CONDENSE_AT))
-  }
-
-  function backToTop() {
-    scroller.current?.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
-    titleRef.current?.focus({ preventScroll: true })
+  /** Shows a section from its top, also when it is already open: a new row lands in view. */
+  function reveal(next: Section) {
+    setSection(next)
+    const node = body()
+    if (node && node.scrollTop > CONDENSE_AT + 1) node.scrollTop = CONDENSE_AT + 1
   }
 
   function toggleFollow() {
@@ -862,7 +1381,7 @@ export function PageHeader() {
         ...list,
       ])
       setSharing('sent')
-      selectSection('updates', true)
+      reveal('updates')
       notify('Update shared with the project team')
       later(() => setSharing('idle'), 1800)
       later(
@@ -886,7 +1405,7 @@ export function PageHeader() {
       fresh: true,
     }
     setIssues((list) => [issue, ...list])
-    selectSection('issues', true)
+    reveal('issues')
     notify(`${issue.id} created and assigned to you`)
     later(
       () =>
@@ -912,7 +1431,7 @@ export function PageHeader() {
       if (hadFocus)
         (neighbor
           ? toggles.current.get(neighbor.id)
-          : scroller.current?.querySelector<HTMLElement>('[role="tabpanel"]:not([data-hidden])')
+          : body()?.querySelector<HTMLElement>('[role="tabpanel"]:not([data-hidden])')
         )?.focus()
     }, 380)
   }
@@ -948,416 +1467,182 @@ export function PageHeader() {
   const status = archived
     ? { tone: 'neutral' as const, label: 'Archived' }
     : { tone: 'success' as const, label: 'On track' }
-  const menuActions: MenuAction[] = [
-    ...(layout.collapsed
-      ? [
+
+  return (
+    <div ref={frame} className="relative mx-auto w-[min(100%,980px)] min-w-0">
+      <PageHeaderView
+        // The frame is the page. On a phone it is the screen, so it takes most of it rather than stopping short with the body cut mid list.
+        className="h-[640px] rounded-card border border-line bg-surface max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)]"
+        bodyClassName="pb-[84px]"
+        title="Public launch"
+        status={
+          <Badge tone={status.tone} icon={<StatusDot />}>
+            {status.label}
+          </Badge>
+        }
+        compactStatus={
+          <Badge size="sm" tone={status.tone} icon={<StatusDot />}>
+            {status.label}
+          </Badge>
+        }
+        breadcrumbs={[
+          { label: 'North ridge team', onSelect: () => openCrumb('North ridge team') },
+          { label: 'Projects', onSelect: () => openCrumb('Projects') },
+          { label: 'Public launch' },
+        ]}
+        lead="Taking the app from beta invites to a public launch: legal pages, the pricing page and launch notes, with a go/no-go on 12 Nov."
+        meta={
+          <>
+            <AvatarGroup members={members} max={4} size="sm" label="Project members" />
+            <span>
+              Led by <strong className="font-medium text-ink-2">Katerina Vlachou</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays size={14} strokeWidth={1.75} aria-hidden="true" />
+              Target 12 Nov
+            </span>
+          </>
+        }
+        actions={[
           {
             key: 'follow',
-            label: following ? 'Unfollow' : 'Follow',
-            icon: following ? <BellOff {...icon} /> : <Bell {...icon} />,
+            label: following ? 'Following' : 'Follow',
+            icon: following ? <BellRing {...icon} /> : <Bell {...icon} />,
+            menuLabel: following ? 'Unfollow' : 'Follow',
+            menuIcon: following ? <BellOff {...icon} /> : <Bell {...icon} />,
             onSelect: toggleFollow,
           },
           {
             key: 'share',
-            label: 'Share update',
-            icon: <Megaphone {...icon} />,
+            label: sharing === 'sent' ? 'Shared' : 'Share update',
+            icon: sharing === 'sent' ? <Check {...icon} /> : <Megaphone {...icon} />,
+            menuLabel: 'Share update',
+            menuIcon: <Megaphone {...icon} />,
             onSelect: shareUpdate,
-            disabled: archived || sharing !== 'idle',
+            loading: sharing === 'sending',
+            disabled: archived || sharing === 'sending',
           },
-        ]
-      : []),
-    {
-      key: 'copy',
-      label: 'Copy link',
-      icon: <Link2 {...icon} />,
-      onSelect: copyLink,
-      separatorBefore: layout.collapsed,
-    },
-    {
-      key: 'archive',
-      label: archived ? 'Restore project' : 'Archive project',
-      icon: archived ? <ArchiveRestore {...icon} /> : <Archive {...icon} />,
-      onSelect: toggleArchive,
-    },
-  ]
-
-  /** Leaving copy fades fast; arriving copy settles on the smooth spring with a short blur. */
-  const swap = (entering: boolean): Transition =>
-    reduce
-      ? still
-      : {
-          ...motionTokens.spring.smooth,
-          opacity: {
-            duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast,
-            ease: [...motionTokens.ease.standard],
-            delay: entering ? 0.05 : 0,
+        ]}
+        menu={[
+          { key: 'copy', label: 'Copy link', icon: <Link2 {...icon} />, onSelect: copyLink },
+          {
+            key: 'archive',
+            label: archived ? 'Restore project' : 'Archive project',
+            icon: archived ? <ArchiveRestore {...icon} /> : <Archive {...icon} />,
+            onSelect: toggleArchive,
           },
-          filter: {
-            duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast,
-            ease: [...motionTokens.ease.standard],
-          },
+        ]}
+        primary={
+          <Button
+            className="@max-[459px]/page-header:w-control-sm @max-[459px]/page-header:px-0"
+            size="sm"
+            aria-label="New task"
+            disabled={archived}
+            onClick={createIssue}
+          >
+            <Plus {...icon} />
+            <span className="@max-[459px]/page-header:hidden">New task</span>
+          </Button>
         }
-  const shown = { opacity: 1, y: 0, scale: 1, filter: blur(0) }
+        tabs={sections.map((item) => ({
+          ...item,
+          count:
+            item.value === 'issues'
+              ? issues.length
+              : item.value === 'updates'
+                ? updates.length
+                : item.value === 'files'
+                  ? files.length
+                  : undefined,
+        }))}
+        value={section}
+        onValueChange={(next) => {
+          const known = sections.find((item) => item.value === next)
+          if (known) setSection(known.value)
+        }}
+        labels={{ sections: 'Project sections' }}
+      >
+        {/* Every panel is taller than the condensed viewport, so condensing never clamps the scroll back to the top. */}
+        <div className="min-h-[600px]">
+          {section === 'overview' && <OverviewPanel done={done} open={issues.length} />}
+          {section === 'issues' && (
+            <IssuesPanel
+              issues={issues}
+              closing={closing}
+              reduce={reduce}
+              onComplete={completeIssue}
+              onReset={resetIssues}
+              register={(key, node) => {
+                if (node) toggles.current.set(key, node)
+                else toggles.current.delete(key)
+              }}
+            />
+          )}
+          {section === 'updates' && <UpdatesPanel updates={updates} reduce={reduce} />}
+          {section === 'files' && <FilesPanel />}
+        </div>
+      </PageHeaderView>
 
-  return (
-    // The frame is the page: a fixed header over a scrolling body. On a phone the frame is the screen, so it takes most of it rather than stopping short with the body cut mid list.
-    <TabsPrimitive.Root
-      value={view.section}
-      onValueChange={(value) => selectSection(value as Section)}
-      className="@container/page-header relative mx-auto flex h-[640px] w-[min(100%,980px)] min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface font-body text-sm leading-body tracking-body text-ink [--pad:28px] max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)]"
-      aria-labelledby={`${id}-title`}
-      data-measured={layout.measured || undefined}
-      render={<section />}
-    >
-      <>
-        <header className="relative z-1 flex-none bg-surface px-(--pad) pt-4 pb-0 shadow-[inset_0_-1px_0_var(--line)] @max-[559px]/page-header:[--pad:18px]">
-          <div
-            ref={bar}
-            className="grid min-h-control-sm grid-cols-[minmax(0,1fr)_auto] items-center gap-4"
-          >
-            {/* Breadcrumbs and the compact title share one cell and trade places when the header condenses. */}
-            <div className="grid min-w-0 items-center">
-              <motion.nav
-                className="min-w-0 [grid-area:1/1]"
-                aria-label="Breadcrumb"
-                inert={condensed}
-                initial={false}
-                animate={
-                  condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown
-                }
-                transition={swap(!condensed)}
-              >
-                <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
-                  <li className={cn(crumbItem, '@max-[559px]/page-header:hidden')}>
-                    <button
-                      type="button"
-                      className={crumb}
-                      onClick={() => openCrumb('North ridge team')}
-                    >
-                      North ridge team
-                    </button>
-                    <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </li>
-                  <li className={crumbItem}>
-                    <button type="button" className={crumb} onClick={() => openCrumb('Projects')}>
-                      Projects
-                    </button>
-                    <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </li>
-                  <li className={cn(crumbItem, 'min-w-0 flex-[0_1_auto]')}>
-                    <span
-                      className="block min-w-0 overflow-hidden text-ellipsis text-ink-2"
-                      aria-current="page"
-                    >
-                      Public launch
-                    </span>
-                  </li>
-                </ol>
-              </motion.nav>
-              <motion.button
-                type="button"
-                className="-ml-2 inline-flex max-w-[calc(100%+8px)] min-w-0 cursor-pointer items-center gap-2.5 justify-self-start rounded-button border-0 bg-transparent px-2 py-[5px] text-left text-ink transition-[background-color] duration-fast ease-standard [grid-area:1/1] hover:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] motion-reduce:transition-none"
-                inert={!condensed}
-                aria-label="Public launch, back to top"
-                onClick={backToTop}
-                initial={false}
-                animate={
-                  condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }
-                }
-                transition={swap(condensed)}
-              >
-                <span className="min-w-0 overflow-hidden text-base/[inherit] font-medium text-ellipsis whitespace-nowrap">
-                  Public launch
-                </span>
-                <Badge
-                  className="flex-none @max-[559px]/page-header:hidden"
-                  size="sm"
-                  tone={status.tone}
-                  icon={<StatusDot />}
-                >
-                  {status.label}
-                </Badge>
-              </motion.button>
-            </div>
-
-            {/* Secondary actions fold to the right, under the overflow button, as their slot narrows. Only the right edge clips. Before the first measurement, narrow frames already hide the actions that will fold, so nothing flashes on load. */}
-            <div className="flex items-center justify-end">
-              <motion.div
-                className={cn(
-                  'flex flex-none [clip-path:inset(-8px_0_-8px_-8px)]',
-                  !layout.measured &&
-                    '@max-[719px]/page-header:w-0! @max-[719px]/page-header:opacity-0!',
-                )}
-                inert={layout.collapsed}
-                initial={false}
-                animate={
-                  layout.collapsed ? { width: 0, opacity: 0 } : { width: 'auto', opacity: 1 }
-                }
-                transition={
-                  layout.animate && !reduce
-                    ? {
-                        width: motionTokens.spring.smooth,
-                        opacity: {
-                          duration: layout.collapsed
-                            ? motionTokens.duration.fast
-                            : motionTokens.duration.standard,
-                          ease: [...motionTokens.ease.standard],
-                          delay: layout.collapsed ? 0.04 : 0.08,
-                        },
-                      }
-                    : still
-                }
-              >
-                <div ref={secondary} className="flex flex-none gap-2 pr-2">
-                  <Button variant="secondary" size="sm" onClick={toggleFollow}>
-                    {following ? (
-                      <>
-                        <BellRing {...icon} /> Following
-                      </>
-                    ) : (
-                      <>
-                        <Bell {...icon} /> Follow
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    loading={sharing === 'sending'}
-                    disabled={archived}
-                    onClick={shareUpdate}
-                  >
-                    {sharing === 'sent' ? (
-                      <>
-                        <Check {...icon} /> Shared
-                      </>
-                    ) : (
-                      <>
-                        <Megaphone {...icon} /> Share update
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </motion.div>
-              <div ref={trailing} className="flex flex-none items-center gap-2">
-                <OverflowMenu actions={menuActions} reduce={reduce} />
-                <Button
-                  className="@max-[459px]/page-header:w-control-sm @max-[459px]/page-header:px-0"
-                  size="sm"
-                  aria-label="New task"
-                  disabled={archived}
-                  onClick={createIssue}
-                >
-                  <Plus {...icon} />
-                  <span className="@max-[459px]/page-header:hidden">New task</span>
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <motion.div
-            className="overflow-clip"
-            initial={false}
-            animate={{ height: condensed ? 0 : 'auto' }}
-            transition={reduce ? still : motionTokens.spring.smooth}
-          >
-            <div className="grid justify-items-start gap-2.5 px-0 pt-[18px] pb-5 @max-[559px]/page-header:pt-4">
-              <motion.div
-                className="flex origin-top-left flex-wrap items-center gap-x-3.5 gap-y-2"
-                initial={false}
-                animate={
-                  condensed
-                    ? { opacity: 0, y: -10, scale: 0.62, filter: blur(motionTokens.blur.subtle) }
-                    : shown
-                }
-                transition={swap(!condensed)}
-              >
-                <h2
-                  ref={titleRef}
-                  id={`${id}-title`}
-                  className="m-0 font-display text-3xl leading-display font-medium tracking-display focus:outline-none @max-[559px]/page-header:text-2xl"
-                  tabIndex={-1}
-                >
-                  Public launch
-                </h2>
-                <Badge tone={status.tone} icon={<StatusDot />}>
-                  {status.label}
-                </Badge>
-              </motion.div>
-              <motion.div
-                className="grid justify-items-start gap-3.5"
-                initial={false}
-                animate={condensed ? { opacity: 0, y: -6 } : { opacity: 1, y: 0 }}
-                transition={swap(!condensed)}
-              >
-                <p className="m-0 max-w-[60ch] text-pretty text-ink-2">
-                  Taking the app from beta invites to a public launch: legal pages, the pricing page
-                  and launch notes, with a go/no-go on 12 Nov.
-                </p>
-                <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-xs/[inherit] text-ink-3">
-                  <AvatarGroup members={members} max={4} size="sm" label="Project members" />
-                  <span>
-                    Led by <strong className="font-medium text-ink-2">Katerina Vlachou</strong>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays size={14} strokeWidth={1.75} aria-hidden="true" />
-                    Target 12 Nov
-                  </span>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-
-          <LayoutGroup id={id}>
-            <TabsPrimitive.List
-              aria-label="Project sections"
-              activateOnFocus
-              className="relative -mx-(--pad) mt-0.5 mb-0 flex scrollbar-none gap-0.5 overflow-x-auto overscroll-x-contain px-[calc(var(--pad)-10px)] @max-[559px]/page-header:mask-[linear-gradient(to_right,#000_calc(100%-28px),transparent)] @max-[559px]/page-header:pr-[calc(var(--pad)+14px)] [&::-webkit-scrollbar]:hidden"
-              render={<motion.div ref={tabList} layoutScroll />}
-            >
-              {sections.map((item) => {
-                const count =
-                  item.value === 'issues'
-                    ? issues.length
-                    : item.value === 'updates'
-                      ? updates.length
-                      : item.value === 'files'
-                        ? files.length
-                        : null
-                return (
-                  <TabsPrimitive.Tab
-                    key={item.value}
-                    value={item.value}
-                    className="group/tab relative inline-flex h-11 flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2.5 py-0 font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:inset-y-2 before:rounded-button before:bg-[color-mix(in_oklab,var(--ink)_4.5%,transparent)] before:opacity-0 before:transition-opacity before:duration-fast before:ease-standard before:content-[''] hover:text-ink hover:before:opacity-100 data-active:text-ink motion-reduce:transition-none motion-reduce:before:transition-none"
-                  >
-                    <span className="relative">{item.label}</span>
-                    {/* The shared counter renders at display size by default; here it takes the tab's type. */}
-                    {count !== null && (
-                      <span className="relative text-ink-3 tabular-nums group-data-active/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
-                        <AnimatedCounter value={count} />
-                      </span>
-                    )}
-                    {view.section === item.value && (
-                      <motion.span
-                        className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-t-mark bg-accent"
-                        layoutId="indicator"
-                        layoutDependency={view.section}
-                        transition={reduce ? still : motionTokens.spring.morph}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </TabsPrimitive.Tab>
-                )
-              })}
-            </TabsPrimitive.List>
-          </LayoutGroup>
-        </header>
-
-        <div
-          ref={scroller}
-          className="relative min-h-0 flex-auto scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-7 pb-[84px] @max-[559px]/page-header:[--pad:18px]"
-          onScroll={onScroll}
-        >
-          <AnimatePresence initial={false} mode="popLayout" custom={view.direction}>
-            {/* Every panel is taller than the condensed viewport, so condensing never clamps the scroll back to the top. The leaving
-                panel is kept by the presence animation, not by Base UI, so hidden is overridden while it slides out. */}
-            <TabsPrimitive.Panel
-              key={view.section}
-              value={view.section}
-              keepMounted
-              hidden={false}
-              className="min-h-[600px]"
-              render={
-                <motion.div
-                  custom={view.direction}
-                  variants={reduce ? panelFade : panelSlide}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                />
+      <div
+        className="pointer-events-none absolute right-4 bottom-4 left-4 z-3 flex justify-center"
+        aria-hidden="true"
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          {notice && (
+            <motion.div
+              key={notice.key}
+              className={cn(
+                'inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-[9px] text-sm/[inherit] text-ink shadow-floating [&>svg]:flex-none [&>svg]:text-ink-2',
+                notice.tone === 'success' && '[&>svg]:text-green',
+                notice.tone === 'error' && '[&>svg]:text-red',
+              )}
+              data-tone={notice.tone}
+              initial={
+                reduce
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }
+              }
+              animate={{ opacity: 1, y: 0, filter: blur(0) }}
+              exit={
+                reduce
+                  ? { opacity: 0, transition: still }
+                  : {
+                      opacity: 0,
+                      y: 8,
+                      filter: blur(motionTokens.blur.subtle),
+                      transition: quick,
+                    }
+              }
+              transition={
+                reduce
+                  ? { duration: motionTokens.duration.instant }
+                  : {
+                      ...motionTokens.spring.snappy,
+                      opacity: {
+                        duration: motionTokens.duration.fast,
+                        ease: [...motionTokens.ease.standard],
+                      },
+                      filter: {
+                        duration: motionTokens.duration.fast,
+                        ease: [...motionTokens.ease.standard],
+                      },
+                    }
               }
             >
-              {view.section === 'overview' && <OverviewPanel done={done} open={issues.length} />}
-              {view.section === 'issues' && (
-                <IssuesPanel
-                  issues={issues}
-                  closing={closing}
-                  reduce={reduce}
-                  onComplete={completeIssue}
-                  onReset={resetIssues}
-                  register={(key, node) => {
-                    if (node) toggles.current.set(key, node)
-                    else toggles.current.delete(key)
-                  }}
-                />
-              )}
-              {view.section === 'updates' && <UpdatesPanel updates={updates} reduce={reduce} />}
-              {view.section === 'files' && <FilesPanel />}
-            </TabsPrimitive.Panel>
-          </AnimatePresence>
-        </div>
-
-        <div
-          className="pointer-events-none absolute right-4 bottom-4 left-4 z-3 flex justify-center"
-          aria-hidden="true"
-        >
-          <AnimatePresence initial={false} mode="popLayout">
-            {notice && (
-              <motion.div
-                key={notice.key}
-                className={cn(
-                  'inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-[9px] text-sm/[inherit] text-ink shadow-floating [&>svg]:flex-none [&>svg]:text-ink-2',
-                  notice.tone === 'success' && '[&>svg]:text-green',
-                  notice.tone === 'error' && '[&>svg]:text-red',
-                )}
-                data-tone={notice.tone}
-                initial={
-                  reduce
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }
-                }
-                animate={{ opacity: 1, y: 0, filter: blur(0) }}
-                exit={
-                  reduce
-                    ? { opacity: 0, transition: still }
-                    : {
-                        opacity: 0,
-                        y: 8,
-                        filter: blur(motionTokens.blur.subtle),
-                        transition: quick,
-                      }
-                }
-                transition={
-                  reduce
-                    ? { duration: motionTokens.duration.instant }
-                    : {
-                        ...motionTokens.spring.snappy,
-                        opacity: {
-                          duration: motionTokens.duration.fast,
-                          ease: [...motionTokens.ease.standard],
-                        },
-                        filter: {
-                          duration: motionTokens.duration.fast,
-                          ease: [...motionTokens.ease.standard],
-                        },
-                      }
-                }
-              >
-                {notice.tone === 'success' ? (
-                  <Check {...icon} />
-                ) : notice.tone === 'error' ? (
-                  <CircleAlert {...icon} />
-                ) : null}
-                <span>{notice.text}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <p className={srOnly} role="status" aria-live="polite">
-          {notice?.text}
-        </p>
-      </>
-    </TabsPrimitive.Root>
+              {notice.tone === 'success' ? (
+                <Check {...icon} />
+              ) : notice.tone === 'error' ? (
+                <CircleAlert {...icon} />
+              ) : null}
+              <span>{notice.text}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <p className={srOnly} role="status" aria-live="polite">
+        {notice?.text}
+      </p>
+    </div>
   )
 }
 
