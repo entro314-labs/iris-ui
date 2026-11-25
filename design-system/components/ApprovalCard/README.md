@@ -22,25 +22,59 @@ h(ApprovalCard, {
     },
     { q: 'Which formats should I compose?', type: 'check', options: ['Quick brief', 'Full story', 'Digest block'] },
   ],
-  onSubmitted: (answers) => composeDrafts(answers),
+  onSubmitted: (answers, typed) => composeDrafts(answers, typed),
+})
+
+// One long question at a time, as the main thing on a page: nothing is sent until the button,
+// what is typed stays beside the pick, and the caller shows what follows.
+h(ApprovalCard, {
+  size: 'lg',
+  className: 'max-w-none',
+  autoAdvance: false,
+  customAlongside: true,
+  customMultiline: true,
+  dismissible: false,
+  skippable: false,
+  confirmation: false,
+  submitting: busy,
+  labels: { send: 'Answer', customPlaceholder: 'Or in your own words…', customLabel: 'In your own words' },
+  questions: [
+    {
+      q: 'Who is the first person who would use it?',
+      type: 'radio',
+      options: ['Just me', 'A few people', 'Strangers'],
+    },
+  ],
+  onSubmitted: (answers, typed) => send(answers[0], typed[0]),
 })
 ```
 
 ## Props
 
-| Prop             | Type                                                                | Default                                                       | Description                                                                                                  |
-| ---------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `questions`      | `{ q: string; type: "radio" \| "check"; options: string[] }[]`      | 3 newsroom questions (story, formats, sign-off)               | Questions shown in order. `radio` is single choice and advances 480ms after a pick. `check` is multi-select. |
-| `labels`         | `Partial<{ skip, continue, send, customPlaceholder, sentMessage }>` | `Skip`, `Continue`, `Send`, `Something else…`, `Answers sent` | Copy for the footer buttons, the free-text row and the sent confirmation.                                    |
-| `onSubmitted`    | `(answers: Record<number, number[]>) => void`                       | —                                                             | Called on Send with selected option indexes keyed by question index.                                         |
-| `onAnswerChange` | `(questionIndex: number, answer: number[]) => void`                 | —                                                             | Called whenever a selection changes.                                                                         |
-| `resettable`     | `boolean`                                                           | `true`                                                        | Shows "Start over" after the answers are sent.                                                               |
-| `variant`        | `string`                                                            | —                                                             | Accepted for gallery parity. It has no effect.                                                               |
+| Prop              | Type                                                                                                                       | Default                                         | Description                                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `questions`       | `{ q: ReactNode; type: "radio" \| "check"; options: string[] }[]`                                                          | 3 newsroom questions (story, formats, sign-off) | Questions shown in order. `radio` is single choice and, with `autoAdvance`, moves on 480ms after a pick. `check` is multi-select. `q` is a string or your own markup. |
+| `labels`          | `Partial<{ skip, continue, send, customPlaceholder, customLabel, sentMessage, dismiss, previous, next, open, startOver }>` | English                                         | Every word the card shows or announces.                                                                                                                               |
+| `onSubmitted`     | `(answers: Record<number, number[]>, custom: Record<number, string>) => void`                                              | —                                               | Called on Send with the option indexes picked and the text typed, each keyed by question index.                                                                       |
+| `onAnswerChange`  | `(questionIndex: number, answer: number[]) => void`                                                                        | —                                               | Called whenever a selection changes.                                                                                                                                  |
+| `resettable`      | `boolean`                                                                                                                  | `true`                                          | Shows "Start over" after the answers are sent.                                                                                                                        |
+| `autoAdvance`     | `boolean`                                                                                                                  | `true`                                          | A single choice moves on by itself. `false` waits for the button.                                                                                                     |
+| `customAlongside` | `boolean`                                                                                                                  | `false`                                         | Keeps what is typed beside a picked option, as one answer of both. By default typing replaces a single choice.                                                        |
+| `customMultiline` | `boolean`                                                                                                                  | `false`                                         | The typed answer grows over several lines: Enter adds a line, ⌘ or Ctrl with Enter sends.                                                                             |
+| `dismissible`     | `boolean`                                                                                                                  | `true`                                          | The close button in the corner.                                                                                                                                       |
+| `skippable`       | `boolean`                                                                                                                  | `true`                                          | The quiet Skip beside the main button.                                                                                                                                |
+| `submitting`      | `boolean`                                                                                                                  | `false`                                         | Shows the main button busy and holds every control while the caller sends the answers on.                                                                             |
+| `confirmation`    | `boolean`                                                                                                                  | `true`                                          | After Send the card gives way to the "sent" line. `false` leaves the card; the caller shows what follows.                                                             |
+| `counter`         | `string`                                                                                                                   | `"1 / 3"`                                       | The counter's own text, such as a place in a longer run. It rolls when it changes. Shown for one question only when given.                                            |
+| `size`            | `"md" \| "lg"`                                                                                                             | `"md"`                                          | `lg` sets the question and options at reading size, for a card that is the page's main thing.                                                                         |
+| `className`       | `string`                                                                                                                   | —                                               | Sizes the card (320px wide at most by default).                                                                                                                       |
+| `variant`         | `string`                                                                                                                   | —                                               | Accepted for gallery parity. It has no effect.                                                                                                                        |
 
 ## Notes
 
-- Every question has a free-text "Something else…" row. Typing in it clears a radio selection, and Enter submits once there is an answer.
-- `onSubmitted` receives option indexes only. Free-text answers are kept in internal state and are not passed to the callback.
+- Every question has a free-text "Something else…" row. Typing in it clears a radio selection unless `customAlongside` is set, and Enter submits once there is an answer.
+- `onSubmitted` receives the option indexes and, as its second argument, the typed text of each question.
+- With one question the previous and next arrows are left out, and the counter shows only when `counter` is given.
 - The dismiss (×) button collapses the card to an "Open approval" button. Skip on the last question does the same.
 - The question region is `aria-live="polite"`. Options are buttons with `aria-pressed`, and inactive questions are `aria-hidden` and removed from the tab order.
 - The stack slides and the step counter rolls like an odometer. Under `prefers-reduced-motion` the slide is skipped.

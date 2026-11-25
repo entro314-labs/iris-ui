@@ -130,21 +130,28 @@ const RetryIcon = (
 /* One detail line shown when a task row is expanded. */
 export interface TaskDetail {
   label: string
-  meta: string
+  /** Makes the line a link, opened in a new tab: a page a search listed, a file on a host. */
+  href?: string
+  /** A quiet value at the end of the line: a count, a size, how long it took. */
+  meta?: string
 }
 
 /* A single task row.
  *  - "done"     → green check badge + completed pill (static)
  *  - "running"  → active spinner showing `step`, no pill (static)
- *  - "sequence" → animation-driven: pending spinner → failed → completed
+ *  - "failed"   → red cross badge + failed pill (static)
+ *  - "pending"  → idle spinner ring, no pill (static)
+ *  - "sequence" → animation-driven: pending spinner → failed → completed (the demo's own row)
  */
 export interface TaskRow {
   key: string
   label: string
-  amount: string
-  status: 'done' | 'running' | 'sequence'
+  /** How much the task covers, beside its label: "3 projects", "12 files". */
+  amount?: string
+  status: 'done' | 'running' | 'failed' | 'pending' | 'sequence'
   step?: number
-  details: TaskDetail[]
+  /** What the task did, shown when the row is opened. A row without any does not open. */
+  details?: TaskDetail[]
 }
 
 export interface TaskRowsLabels {
@@ -198,12 +205,18 @@ export default function TaskRows({
   rows = TASK_ROWS,
   labels,
   className,
+  defaultOpen,
+  pills = true,
   onToggleRow,
 }: {
   variant?: string
   rows?: TaskRow[]
   labels?: Partial<TaskRowsLabels>
   className?: string
+  /** Keys of the rows that start opened. A row the person toggles keeps their choice. */
+  defaultOpen?: string[]
+  /** The Completed and Failed pills at the end of a row. Turn them off when the badge says enough. */
+  pills?: boolean
   onToggleRow?: (key: string, open: boolean) => void
 }) {
   const tick = useTick(TICKS)
@@ -214,6 +227,8 @@ export default function TaskRows({
   const badgeFor = (row: TaskRow) => {
     if (row.status === 'done') return <Badge tone="green">{CheckIcon}</Badge>
     if (row.status === 'running') return <SpinnerRing active>{row.step}</SpinnerRing>
+    if (row.status === 'failed') return <Badge tone="red">{XIcon}</Badge>
+    if (row.status === 'pending') return <SpinnerRing>{row.step}</SpinnerRing>
     return row2 === 'pending' ? (
       <SpinnerRing>{row.step}</SpinnerRing>
     ) : row2 === 'failed' ? (
@@ -224,6 +239,14 @@ export default function TaskRows({
   }
 
   const pillFor = (row: TaskRow) => {
+    if (!pills) return null
+    if (row.status === 'failed')
+      return (
+        <span className="inline-flex h-5.5 items-center rounded-full bg-red-tint px-2 text-caption font-medium text-red">
+          {copy.failed}
+        </span>
+      )
+    if (row.status === 'pending') return null
     if (row.status === 'done')
       return (
         <span className="inline-flex h-5.5 items-center rounded-full bg-green-tint px-2 text-caption font-medium text-green">
@@ -243,16 +266,40 @@ export default function TaskRows({
   }
 
   const list = variant === 'List'
+  /** The rows the block ships with run a short status story; a caller's rows show what they say. */
+  const demo = rows === TASK_ROWS
   return (
     <div
-      className={`flex w-full max-w-110 flex-col ${
+      className={cn(
+        'flex w-full max-w-110 flex-col',
         list
           ? 'gap-0 self-start overflow-hidden rounded-card bg-surface shadow-card'
-          : 'min-h-[196px] gap-2'
-      }${className ? ` ${className}` : ''}`}
+          : // The demo holds its height while its rows open and close; a caller's rows take their own.
+            cn('gap-2', demo && 'min-h-[196px]'),
+        className,
+      )}
     >
       {rows.map((row, i) => {
-        const open = manualOpen[row.key] ?? (row.key === 'index' && tick === 2)
+        const details = row.details ?? []
+        const opens = details.length > 0
+        const open =
+          opens &&
+          (manualOpen[row.key] ??
+            (defaultOpen?.includes(row.key) || (demo && row.key === 'index' && tick === 2)))
+        const head = (
+          <>
+            <span className="flex size-6 shrink-0 items-center justify-center">
+              {badgeFor(row)}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-label font-medium text-ink">
+              {row.label}
+            </span>
+            {row.amount ? (
+              <span className="text-label-sm text-ink-2 tabular-nums">{row.amount}</span>
+            ) : null}
+            {pillFor(row)}
+          </>
+        )
         return (
           <div
             key={row.key}
@@ -265,43 +312,40 @@ export default function TaskRows({
               animationDelay: `${i * 80}ms`,
             }}
           >
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => {
-                setManualOpen((current) => ({ ...current, [row.key]: !open }))
-                onToggleRow?.(row.key, !open)
-              }}
-              className="flex h-11 w-full items-center gap-2.5 px-2.5 text-left"
-            >
-              <span className="flex size-6 shrink-0 items-center justify-center">
-                {badgeFor(row)}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-label font-medium text-ink">
-                {row.label}
-              </span>
-              <span className="text-label-sm text-ink-2 tabular-nums">{row.amount}</span>
-              {pillFor(row)}
-              <span
-                aria-hidden="true"
-                className="-ml-2 flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3"
+            {opens ? (
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => {
+                  setManualOpen((current) => ({ ...current, [row.key]: !open }))
+                  onToggleRow?.(row.key, !open)
+                }}
+                className="flex h-11 w-full items-center gap-2.5 px-2.5 text-left"
               >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="transition-transform duration-standard"
-                  style={{ transform: open ? 'rotate(180deg)' : 'rotate(0)' }}
+                {head}
+                <span
+                  aria-hidden="true"
+                  className="-ml-2 flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3"
                 >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </span>
-            </button>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="transition-transform duration-standard"
+                    style={{ transform: open ? 'rotate(180deg)' : 'rotate(0)' }}
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+            ) : (
+              <div className="flex h-11 w-full items-center gap-2.5 px-2.5 pr-3.5">{head}</div>
+            )}
 
             {/* dropdown detail — same expandable grammar as Chain of Thought */}
             <div
@@ -315,19 +359,39 @@ export default function TaskRows({
                 <div className="mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5">
                   <span aria-hidden className="mx-auto h-full w-px bg-line" />
                   <div className="flex flex-col gap-1.5">
-                    {row.details.map((d, j) => (
+                    {details.map((d, j) => (
                       <div
-                        key={d.label}
+                        // oxlint-disable-next-line react/no-array-index-key -- lines are appended and two can share a label
+                        key={`${j}:${d.label}`}
                         className={cn(
                           'flex items-center justify-between',
                           open && 'animate-task-rows-detail-in',
                         )}
-                        style={open ? { animationDelay: `${120 + j * 100}ms` } : undefined}
+                        // A long list arrives together after its first few lines instead of trickling in.
+                        style={
+                          open ? { animationDelay: `${120 + Math.min(j, 5) * 100}ms` } : undefined
+                        }
                       >
-                        <span className="text-xs/[inherit] text-ink-2">{d.label}</span>
-                        <span className="font-code text-caption text-ink-3 tabular-nums">
-                          {d.meta}
-                        </span>
+                        {d.href ? (
+                          <a
+                            href={d.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            tabIndex={open ? 0 : -1}
+                            className="min-w-0 truncate text-xs/[inherit] text-ink-2 underline underline-offset-2 hover:text-ink"
+                          >
+                            {d.label}
+                          </a>
+                        ) : (
+                          <span className="min-w-0 truncate text-xs/[inherit] text-ink-2">
+                            {d.label}
+                          </span>
+                        )}
+                        {d.meta ? (
+                          <span className="flex-none pl-3 font-code text-caption text-ink-3 tabular-nums">
+                            {d.meta}
+                          </span>
+                        ) : null}
                       </div>
                     ))}
                   </div>

@@ -4049,7 +4049,13 @@
       "description": "Human-in-the-loop questions the agent asks before acting.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "ApprovalCard" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ApprovalCard",
+        "status": "updated",
+        "changes": "onSubmitted also gets what was typed. New props: autoAdvance, customAlongside, customMultiline, dismissible, skippable, submitting, confirmation, counter, size and className, for one long question at a time."
+      },
       "dir": "src/registry/components/approval-card"
     },
     {
@@ -4316,7 +4322,7 @@
         "group": "AI interface",
         "export": "TaskRows",
         "status": "updated",
-        "changes": "Fixed: with reduced motion the status run lands on its settled state at once."
+        "changes": "Rows show the status they are given: failed and pending join done and running, amount and details are optional, and defaultOpen and pills are new. The timed run is now only the demo's."
       },
       "dir": "src/registry/components/task-rows"
     },
