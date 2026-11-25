@@ -172,6 +172,11 @@ export interface SignupFormProps {
   onSubmit?: (details: SignupDetails) => void | Promise<SignUpResult>
   /** An error from your API, shown above the submit button. */
   serverError?: string | null
+  /**
+   * The address the form starts with: the one an invitation was sent to, for the page its link
+   * opens. The person can still change it.
+   */
+  email?: string
   /** The single sign-on buttons, in order. An empty list leaves the row out. */
   providers?: AuthProvider[]
   /**
@@ -354,6 +359,7 @@ function useStepHeight(step: Step, reduce: boolean) {
 export function SignupForm({
   onSubmit,
   serverError,
+  email: startingEmail = '',
   providers = defaultProviders,
   onProvider,
   onConfirmCode,
@@ -378,7 +384,7 @@ export function SignupForm({
   const [step, setStep] = useState<Step>('form')
   const [direction, setDirection] = useState(1)
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(startingEmail)
   const [password, setPassword] = useState('')
   const [productUpdates, setProductUpdates] = useState(false)
   const [touched, setTouched] = useState<Record<Field, boolean>>({

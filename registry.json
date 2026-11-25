@@ -3553,6 +3553,16 @@
       "dir": "src/registry/blocks/reset-password"
     },
     {
+      "name": "waitlist",
+      "type": "registry:block",
+      "title": "Waitlist",
+      "description": "A card that takes an email for a waitlist and confirms it, for a product that is not open to everyone yet.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": { "kind": "block", "group": "Blocks", "export": "Waitlist", "status": "new" },
+      "dir": "src/registry/blocks/waitlist"
+    },
+    {
       "name": "account-profile",
       "type": "registry:block",
       "title": "Account profile",
