@@ -49,8 +49,12 @@ export function CopyField({
 
   useEffect(() => {
     if (!revealed || revealFor <= 0) return
-    const timer = window.setTimeout(() => setRevealed(false), revealFor * 1000)
-    return () => window.clearTimeout(timer)
+    const timer = window.setTimeout(() => {
+      setRevealed(false)
+    }, revealFor * 1000)
+    return () => {
+      window.clearTimeout(timer)
+    }
   }, [revealed, revealFor])
 
   return (
@@ -97,7 +101,9 @@ export function CopyField({
             type="button"
             aria-pressed={revealed}
             aria-label={revealed ? 'Hide value' : 'Show value'}
-            onClick={() => setRevealed((current) => !current)}
+            onClick={() => {
+              setRevealed((current) => !current)
+            }}
             className="grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
           >
             {revealed ? (

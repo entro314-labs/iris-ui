@@ -140,18 +140,20 @@ export function UrlList({
                     spellCheck={false}
                     autoComplete="off"
                     inputMode="url"
-                    onChange={(event) =>
+                    onChange={(event) => {
                       onChange(
                         urls.map((other, i) => (i === index ? event.target.value.trim() : other)),
                       )
-                    }
+                    }}
                     className={field}
                   />
                   <button
                     type="button"
                     aria-label={`Remove ${url || `row ${index + 1}`}`}
                     disabled={disabled}
-                    onClick={() => onChange(urls.filter((_, i) => i !== index))}
+                    onClick={() => {
+                      onChange(urls.filter((_, i) => i !== index))
+                    }}
                     className="grid size-7 cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 transition-colors duration-fast ease-standard hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
                   >
                     <X size={15} strokeWidth={1.8} aria-hidden="true" />
@@ -191,7 +193,9 @@ export function UrlList({
             <button
               type="button"
               disabled={disabled || !draft.trim()}
-              onClick={() => add([draft.trim()])}
+              onClick={() => {
+                add([draft.trim()])
+              }}
               className="inline-flex h-control-sm cursor-pointer items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-label font-medium text-ink transition-colors duration-fast ease-standard hover:not-disabled:bg-hover disabled:cursor-not-allowed disabled:text-ink-3 motion-reduce:transition-none"
             >
               <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
