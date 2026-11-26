@@ -99,7 +99,7 @@ Grouped by domain: homes and rentals, property data, developer and data tools, e
 
 **Brand rules:** warm, human, credible; "approachable, never robotic". Avoid disruptive, revolutionary, game-changing, synergy, best-in-class, world-class, one-stop shop, and "LaaS" in consumer copy. Retired claims, never use: "100,000+ matches", "match within 7 days", "14/28 markets". Colours: forest primary, paper cream, ember; logo gradient coral to amber. Fonts DM Sans and Fraunces. Greek market: live in Greece only, Poland planned next; an `el` locale exists. Demo copy stays English.
 
-**Caveats:** market count disagrees (29 on the landing, 33 configured in the brand doc); avoid quoting either. All seed data is London, Berlin, Munich or Prague, so Greek listings above are composed. Deck figures (TAM, ARPU) are projections and stay out of demos. `myroomie-startup` holds funding material only, including a file with bank and tax details: do not use anything from it.
+**Caveats:** market count disagrees (29 on the landing, 33 configured in the brand doc); avoid quoting either. All seed data is London, Berlin, Munich or Prague, so Greek listings above are composed. Deck figures (TAM, ARPU) are projections and stay out of demos. `ventures/myroomie` holds funding material only, including a file with bank and tax details: do not use anything from it.
 
 ---
 
@@ -937,7 +937,7 @@ For a code-flavoured org slug, the owner's studio appears as `entro314` / Entro3
 
 **Keep out of demos**
 
-- Anything from `myroomie-startup/MyRoomie/funding-applications/COMPANY-FACTS.md` (bank, tax and cap-table details, NDA partner).
+- Anything from `ventures/myroomie/funding-applications/COMPANY-FACTS.md` (bank, tax and cap-table details, NDA partner).
 - The owner's name and email, and the family messages in Meltemi's seed.
 - Real firm names and the angel's name in FundDaddy's seed; real agency names in ErmisAI's live feed; names in Epafi's matching README and raw contact folders; IQRealty testimonials and team names.
 - `hel1` and any US or Asia CapyDB region shown as live.
