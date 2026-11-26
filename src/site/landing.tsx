@@ -477,15 +477,6 @@ export function Landing({
             Browse all components <Arrow />
           </Link>
         </section>
-        {news.added.length > 0 && (
-          <section className={C.sec}>
-            <SecHead
-              title="Just added"
-              text={`${fresh}. Agent traces, diffs you can pick apart, boards, calendars and more. A few of them, live:`}
-            />
-            <JustAdded news={news} />
-          </section>
-        )}
         <section id="energy" className={C.sec}>
           <SecHead
             title="Interfaces that adapt to changing capacity"
@@ -510,6 +501,15 @@ export function Landing({
             Inspect the energy workspace block <Arrow />
           </Link>
         </section>
+        {news.added.length > 0 && (
+          <section className={C.sec}>
+            <SecHead
+              title="Just added"
+              text={`${fresh}. Agent traces, diffs you can pick apart, boards, calendars and more. A few of them, live:`}
+            />
+            <JustAdded news={news} />
+          </section>
+        )}
         <section className={C.sec}>
           <SecHead
             title="Components, then complete blocks"
