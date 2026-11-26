@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=330 -->
+<!-- @dsCard group="Data display" height=360 -->
 <!doctype html>
 <html>
   <head>
@@ -43,19 +43,60 @@
           ]),
           items = s[0],
           setItems = s[1]
+        var w = useState([
+            {
+              id: 'kite',
+              title: 'Kite plans',
+              detail: 'One blocker left, and you called it almost there last week.',
+              was: 3,
+            },
+            {
+              id: 'boats',
+              title: 'Paper boats',
+              detail: 'The remaining work is small, but the store listing is not started.',
+              was: 1,
+            },
+            {
+              id: 'box',
+              title: 'Recipe box',
+              detail: 'Never reviewed, so its place rests on one answer.',
+              was: 2,
+            },
+          ]),
+          order = w[0],
+          setOrder = w[1]
         return h(
-          'div',
-          { className: 'ax-col' },
+          React.Fragment,
+          null,
           h(
-            'span',
-            { className: 'ax-label' },
-            'Public launch milestones. Drag the handle or use the arrow keys',
+            'div',
+            { className: 'ax-col' },
+            h(
+              'span',
+              { className: 'ax-label' },
+              'Public launch milestones. Drag the handle or use the arrow keys',
+            ),
+            h(A.ReorderableList, {
+              items: items,
+              onReorder: setItems,
+              label: 'Public launch milestones',
+            }),
           ),
-          h(A.ReorderableList, {
-            items: items,
-            onReorder: setItems,
-            label: 'Public launch milestones',
-          }),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'wrap, with a note on where each row was'),
+            h(A.ReorderableList, {
+              items: order,
+              onReorder: setOrder,
+              wrap: true,
+              steppers: true,
+              label: 'Suggested order',
+              meta: function (item, index) {
+                return item.was === index + 1 ? null : 'was ' + item.was
+              },
+            }),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

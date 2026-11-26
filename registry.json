@@ -1809,7 +1809,9 @@
         "kind": "component",
         "group": "Data display",
         "export": "ReorderableList",
-        "tags": ["data", "interaction"]
+        "tags": ["data", "interaction"],
+        "status": "updated",
+        "changes": "Hands back the items it was given, so a row can carry more than it shows; wrap lets title and detail run over several lines, meta adds a note beside the title, and steppers adds up and down buttons on a touch screen."
       },
       "dir": "src/registry/components/reorderable-list"
     },

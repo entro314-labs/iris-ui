@@ -1,6 +1,6 @@
 'use client'
 
-import { GripVertical } from 'lucide-react'
+import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react'
 import {
   AnimatePresence,
   Reorder,
@@ -11,8 +11,10 @@ import {
 } from 'motion/react'
 import type { Variants } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { cn } from '@/lib/utils'
 
 export interface ReorderableItem {
   id: string
@@ -37,14 +39,32 @@ const roll: Variants = {
   }),
 }
 
-export function ReorderableList({
+/**
+ * A list reordered by dragging a handle or with the arrow keys. It hands back the items it was
+ * given, in their new order, so a row can carry more than the list shows.
+ */
+export function ReorderableList<T extends ReorderableItem>({
   items,
   onReorder,
   label = 'Reorder items',
+  wrap = false,
+  meta,
+  steppers = false,
+  className,
 }: {
-  items: ReorderableItem[]
-  onReorder: (items: ReorderableItem[]) => void
+  items: T[]
+  onReorder: (items: T[]) => void
   label?: string
+  /** Lets the title and the detail run over several lines; without it each is cut to one. */
+  wrap?: boolean
+  /** A quiet note beside the title, worked out from the row and where it stands now: "was 3". */
+  meta?: (item: T, index: number) => ReactNode
+  /**
+   * Adds an up and a down button to each row on a touch screen, where a drag cannot reach a row
+   * that is scrolled out of view.
+   */
+  steppers?: boolean
+  className?: string
 }) {
   const [moved, setMoved] = useState<string | null>(null)
   const handles = useRef(new Map<string, HTMLButtonElement>())
@@ -70,7 +90,7 @@ export function ReorderableList({
       axis="y"
       values={items}
       onReorder={onReorder}
-      className="m-0 grid w-full list-none gap-2 p-0"
+      className={cn('m-0 grid w-full list-none gap-2 p-0', className)}
       aria-label={label}
     >
       {items.map((item, index) => (
@@ -80,6 +100,9 @@ export function ReorderableList({
           index={index}
           count={items.length}
           onMove={move}
+          wrap={wrap}
+          meta={meta?.(item, index)}
+          steppers={steppers}
           lifted={moved === item.id}
           handleRef={(element) => {
             if (element) handles.current.set(item.id, element)
@@ -96,6 +119,9 @@ function Row({
   index,
   count,
   onMove,
+  wrap,
+  meta,
+  steppers,
   lifted,
   handleRef,
 }: {
@@ -103,6 +129,9 @@ function Row({
   index: number
   count: number
   onMove: (id: string, direction: -1 | 1) => void
+  wrap: boolean
+  meta: ReactNode
+  steppers: boolean
   lifted: boolean
   handleRef: (element: HTMLButtonElement | null) => void
 }) {
@@ -130,6 +159,24 @@ function Row({
   const raised = dragging || lifted || pressed
   // Reduced motion: the row still follows the pointer, but lands in its slot at once instead of gliding there.
   const y = useMotionValue(0)
+  const steps = (
+    <>
+      <Stepper
+        label={`Move ${item.title} up`}
+        disabled={index === 0}
+        onPress={() => onMove(item.id, -1)}
+      >
+        <ChevronUp size={16} aria-hidden="true" />
+      </Stepper>
+      <Stepper
+        label={`Move ${item.title} down`}
+        disabled={index === count - 1}
+        onPress={() => onMove(item.id, 1)}
+      >
+        <ChevronDown size={16} aria-hidden="true" />
+      </Stepper>
+    </>
+  )
   return (
     <Reorder.Item
       value={item}
@@ -152,7 +199,10 @@ function Row({
       }
       // The lifted shadow lives on its own layer and fades in, so the row never repaints a growing shadow while it moves.
       // Reorder.Item writes z-index inline while dragging; a keyboard lift needs the same stacking.
-      className="group/row relative flex min-h-14 min-w-0 items-center gap-3 rounded-control border border-line bg-surface py-[7px] pr-4 pl-[7px] text-ink shadow-resting select-none after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:opacity-0 after:shadow-floating after:transition-opacity after:duration-standard after:ease-standard after:content-[''] data-lifted:z-1! data-lifted:after:opacity-100 data-lifted:after:duration-fast motion-reduce:after:transition-none"
+      className={cn(
+        wrap ? 'items-start' : 'items-center',
+        "group/row relative flex min-h-14 min-w-0 gap-3 rounded-control border border-line bg-surface py-[7px] pr-4 pl-[7px] text-ink shadow-resting select-none after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:opacity-0 after:shadow-floating after:transition-opacity after:duration-standard after:ease-standard after:content-[''] data-lifted:z-1! data-lifted:after:opacity-100 data-lifted:after:duration-fast motion-reduce:after:transition-none",
+      )}
     >
       <button
         ref={handleRef}
@@ -172,13 +222,46 @@ function Row({
       >
         <GripVertical size={16} aria-hidden="true" />
       </button>
-      <span className="grid min-w-0 gap-0.5">
-        <strong className="truncate text-sm/[inherit] font-medium">{item.title}</strong>
+      {/* Wrapped text starts level with the middle of the handle, so the first line reads as the row's label. */}
+      <span className={cn('grid min-w-0 gap-0.5', wrap && 'py-2.5')}>
+        <span className={cn('flex min-w-0 items-baseline gap-x-2', wrap && 'flex-wrap gap-y-0.5')}>
+          <strong
+            className={cn(
+              'min-w-0 text-sm/[inherit] font-medium',
+              wrap ? 'text-pretty wrap-anywhere' : 'truncate',
+            )}
+          >
+            {item.title}
+          </strong>
+          {meta ? (
+            <span className="flex-none text-xs/[inherit] text-ink-3 tabular-nums">{meta}</span>
+          ) : null}
+        </span>
         {item.detail && (
-          <small className="truncate text-xs/[inherit] text-ink-3">{item.detail}</small>
+          <small
+            className={cn(
+              'text-xs/[inherit]',
+              wrap ? 'text-pretty text-ink-2' : 'truncate text-ink-3',
+            )}
+          >
+            {item.detail}
+          </small>
+        )}
+        {/* Under the words in a wrapped row, so a narrow screen does not squeeze them into a column. */}
+        {steppers && wrap && (
+          <span className="-ml-2.5 hidden gap-0.5 pt-1 pointer-coarse:flex">{steps}</span>
         )}
       </span>
-      <span className="relative ml-auto grid text-xs/[inherit] text-ink-3 tabular-nums">
+      {steppers && !wrap && (
+        <span className="ml-auto hidden flex-none gap-0.5 pointer-coarse:flex">{steps}</span>
+      )}
+      <span
+        className={cn(
+          'relative grid text-xs/[inherit] text-ink-3 tabular-nums',
+          wrap && 'pt-3',
+          steppers && !wrap ? 'ml-auto pointer-coarse:ml-0' : 'ml-auto',
+        )}
+      >
         <span className="sr-only">{String(index + 1).padStart(2, '0')}</span>
         {/* The number rolls in the direction the row travelled, so a new position reads as movement. Reduced motion keeps one node and swaps the text:
           removing a keyed digit mid-drag re-measures the row and would throw it off the pointer. */}
@@ -202,5 +285,30 @@ function Row({
         </AnimatePresence>
       </span>
     </Reorder.Item>
+  )
+}
+
+/** One step up or down, for a finger: a row that is scrolled out of view cannot be dragged to. */
+function Stepper({
+  label,
+  disabled,
+  onPress,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  onPress: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onPress}
+      className="grid size-10 place-items-center rounded-button border-0 bg-transparent text-ink-2 transition-colors duration-fast ease-standard hover:bg-hover hover:text-ink disabled:opacity-40 motion-reduce:transition-none"
+    >
+      {children}
+    </button>
   )
 }
