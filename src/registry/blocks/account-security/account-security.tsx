@@ -138,6 +138,11 @@ export interface AccountSecurityLabels {
   identityPassword: string
   identityCode: string
   identityBackupCode: string
+  /** The button that emails the code, for the way that takes one sent to the account's address. */
+  sendIdentityCode: string
+  /** What to do once that code is on its way. */
+  identityCodeSent: string
+  resendIdentityCode: string
   backupCodeMissing: string
   /** The links to the other ways the account has. */
   useIdentityWay: Record<IdentityWay, string>
@@ -205,6 +210,7 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   identityTitle: 'First, is it you?',
   identityIntro: {
     password: 'Enter your password to go on.',
+    'email-code': 'We will email a 6-digit code to the address of this account.',
     totp: 'Enter the 6-digit code from your authenticator app.',
     'backup-code': 'Enter one of the backup codes you saved. Each works once.',
     passkey: 'Confirm it is you with your security key or this device.',
@@ -212,9 +218,13 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   identityPassword: 'Password',
   identityCode: 'Verification code',
   identityBackupCode: 'Backup code',
+  sendIdentityCode: 'Email me a code',
+  identityCodeSent: 'We emailed you a 6-digit code. Enter it here.',
+  resendIdentityCode: 'Send it again',
   backupCodeMissing: 'Enter a backup code.',
   useIdentityWay: {
     password: 'Use your password',
+    'email-code': 'Use a code by email',
     totp: 'Use your authenticator app',
     'backup-code': 'Use a backup code',
     passkey: 'Use a passkey',
@@ -270,6 +280,11 @@ export interface AccountSecurityProps {
    * empty). Throw an `Error` to show its message in the dialog.
    */
   onConfirmIdentity?: (way: IdentityWay, value: string) => Promise<void>
+  /**
+   * Email a code to the account's own address, for the `email-code` way. Without it that way is not
+   * offered. The code goes out when the person asks for it, not when the question opens.
+   */
+  onSendIdentityCode?: () => Promise<void>
   /** Replace any of the block's words. */
   labels?: Partial<AccountSecurityLabels>
   className?: string
@@ -341,25 +356,38 @@ function IdentityForm({
   labels,
   ways,
   onConfirmIdentity,
+  onSendIdentityCode,
   onProved,
   onCancel,
 }: {
   labels: AccountSecurityLabels
   ways: IdentityWay[]
   onConfirmIdentity: (way: IdentityWay, value: string) => Promise<void>
+  onSendIdentityCode?: () => Promise<void>
   onProved: () => void
   onCancel: () => void
 }) {
   const task = useTask(labels.failed)
   const [way, setWay] = useState<IdentityWay>(ways[0] ?? 'password')
   const [value, setValue] = useState('')
+  /** A code is on its way to the account's address: the field for it shows. */
+  const [codeSent, setCodeSent] = useState(false)
+  const awaitsCode = way === 'email-code' && !codeSent
+
+  async function sendCode() {
+    if (!onSendIdentityCode) return
+    if (await task.run('send', onSendIdentityCode)) {
+      setValue('')
+      setCodeSent(true)
+    }
+  }
 
   async function prove(entered: string) {
     if (way === 'password' && !entered) {
       task.setError(labels.passwordMissing)
       return
     }
-    if (way === 'totp' && entered.length < 6) {
+    if ((way === 'totp' || way === 'email-code') && entered.length < 6) {
       task.setError(labels.codeIncomplete)
       return
     }
@@ -375,11 +403,14 @@ function IdentityForm({
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void prove(way === 'passkey' ? '' : value)
+        if (awaitsCode) void sendCode()
+        else void prove(way === 'passkey' ? '' : value)
       }}
       noValidate
     >
-      <p className="m-0 text-ink-2">{labels.identityIntro[way]}</p>
+      <p className="m-0 text-ink-2">
+        {way === 'email-code' && codeSent ? labels.identityCodeSent : labels.identityIntro[way]}
+      </p>
       {way === 'password' && (
         <PasswordField
           label={labels.identityPassword}
@@ -390,7 +421,7 @@ function IdentityForm({
           onChange={(event) => setValue(event.target.value)}
         />
       )}
-      {way === 'totp' && (
+      {(way === 'totp' || (way === 'email-code' && codeSent)) && (
         <OtpInput
           label={labels.identityCode}
           value={value}
@@ -419,15 +450,34 @@ function IdentityForm({
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" loading={task.busy === 'prove'}>
-          {way === 'passkey' ? labels.confirmPasskey : labels.continue}
+        <Button
+          type="submit"
+          size="sm"
+          loading={task.busy === 'prove' || (awaitsCode && !!task.busy)}
+        >
+          {awaitsCode
+            ? labels.sendIdentityCode
+            : way === 'passkey'
+              ? labels.confirmPasskey
+              : labels.continue}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           {labels.cancel}
         </Button>
       </div>
-      {ways.length > 1 && (
+      {(ways.length > 1 || (way === 'email-code' && codeSent)) && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3">
+          {way === 'email-code' && codeSent && (
+            <button
+              type="button"
+              className={textButtonClass}
+              onClick={() => {
+                if (!task.busy) void sendCode()
+              }}
+            >
+              {labels.resendIdentityCode}
+            </button>
+          )}
           {ways
             .filter((other) => other !== way)
             .map((other) => (
@@ -786,12 +836,17 @@ export function AccountSecurity({
   connections = noConnections,
   onConnect: connect,
   onDisconnect: disconnect,
-  identityWays = noWays,
+  identityWays: accountWays = noWays,
   onConfirmIdentity,
+  onSendIdentityCode,
   labels: labelOverrides,
   className,
 }: AccountSecurityProps) {
   const labels = { ...defaultAccountSecurityLabels, ...labelOverrides }
+  // A code by email is a way only where the app can send one.
+  const identityWays = onSendIdentityCode
+    ? accountWays
+    : accountWays.filter((way) => way !== 'email-code')
   // Every change goes through "is it you?": the ones the server lets through are untouched.
   const identity = useIdentityStep(!!onConfirmIdentity && identityWays.length > 0)
   const [asked, setAsked] = useState(0)
@@ -1025,6 +1080,7 @@ export function AccountSecurity({
                 labels={labels}
                 ways={identityWays}
                 onConfirmIdentity={onConfirmIdentity}
+                onSendIdentityCode={onSendIdentityCode}
                 onProved={() => {
                   setAsked((count) => count + 1)
                   identity.proved()

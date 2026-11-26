@@ -55,9 +55,10 @@ export type SignUpResult = void | { account?: AuthAccount } | { confirmEmail: 'l
 
 /**
  * A way someone who is signed in can prove it is them, when a change asks for it. `passkey` takes
- * no value, and its handler is called with an empty one.
+ * no value, and its handler is called with an empty one. `email-code` is a code sent to the
+ * account's own address, which is what an account without a password has.
  */
-export type IdentityWay = 'password' | 'totp' | 'backup-code' | 'passkey'
+export type IdentityWay = 'password' | 'email-code' | 'totp' | 'backup-code' | 'passkey'
 
 /**
  * Whether a handler's error is the server asking for that proof first, because the session signed
