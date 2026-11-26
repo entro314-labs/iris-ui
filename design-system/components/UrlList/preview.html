@@ -1,0 +1,56 @@
+<!-- @dsCard group="Inputs" height=220 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>UrlList — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px 32px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+
+      function Demo() {
+        var redirects = useState([
+          'https://notdocs.app/auth/callback',
+          'https://staging.notdocs.app/auth/callback',
+        ])
+        var origins = useState(['https://capydb.com', 'http://capydb.com'])
+        return h(
+          React.Fragment,
+          null,
+          h(A.UrlList, {
+            label: 'Redirect URIs',
+            value: redirects[0],
+            onChange: redirects[1],
+            description: 'Where sign-ins return to. Compared exactly, so add each environment.',
+            max: 10,
+          }),
+          h(A.UrlList, {
+            label: 'Allowed origins',
+            value: origins[0],
+            onChange: origins[1],
+            placeholder: 'https://app.example.com',
+            addLabel: 'Add origin',
+          }),
+        )
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

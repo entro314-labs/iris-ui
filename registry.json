@@ -2932,6 +2932,22 @@
       "dir": "src/registry/components/key-value-editor"
     },
     {
+      "name": "url-list",
+      "type": "registry:ui",
+      "title": "URL list",
+      "description": "An editable list of URLs, such as OAuth redirect URIs, allowed origins or webhook endpoints: rows edit in place, a pasted list adds every line, and invalid or repeated URLs are called out on their row.",
+      "categories": ["inputs"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "UrlList",
+        "tags": ["url", "redirect", "oauth", "list"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/url-list"
+    },
+    {
       "name": "api-key-field",
       "type": "registry:ui",
       "title": "API key field",
