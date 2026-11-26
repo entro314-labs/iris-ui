@@ -1381,6 +1381,22 @@
       "dir": "src/registry/components/item"
     },
     {
+      "name": "account-section",
+      "type": "registry:ui",
+      "title": "Account section",
+      "description": "A titled card of an account or settings page: what the section is for, the one action that belongs to it, its content and the error of the action that failed.",
+      "categories": ["atoms"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Layout",
+        "export": "AccountSection",
+        "tags": ["settings", "card", "section"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/account-section"
+    },
+    {
       "name": "metric-card",
       "type": "registry:ui",
       "title": "Metric card",

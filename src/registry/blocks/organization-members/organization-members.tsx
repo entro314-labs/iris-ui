@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { AccountSection, useAuthTask } from '@/lib/auth-flow'
+import { useAuthTask } from '@/lib/auth-flow'
+import { AccountSection } from '@/registry/components/account-section/account-section'
 import { Avatar } from '@/registry/components/avatar/avatar'
 import { Badge } from '@/registry/components/badge/badge'
 import { Button } from '@/registry/components/button/button'

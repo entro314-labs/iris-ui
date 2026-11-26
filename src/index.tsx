@@ -90,6 +90,7 @@ export { Badge } from "./registry/components/badge/badge";
 export { Indicator } from "./registry/components/indicator/indicator";
 export { Card } from "./registry/components/card/card";
 export { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemHeader, ItemFooter, ItemGroup } from "./registry/components/item/item";
+export { AccountSection } from "./registry/components/account-section/account-section";
 export { MetricCard } from "./registry/components/metric-card/metric-card";
 export { MetricExplainer } from "./registry/components/metric-explainer/metric-explainer";
 export { widgetGridItems } from "./registry/components/widget-grid/widget-grid-data";

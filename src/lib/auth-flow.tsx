@@ -1,7 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useState } from 'react'
 
 /**
  * What the sign-in blocks share: the contract between a block and the auth backend an app wires to
@@ -78,45 +77,6 @@ export function useAuthTask(fallback: string) {
     }
   }
   return { busy, error, setError, run }
-}
-
-/** A titled card of an account page, with the action that belongs to it and its error. */
-export function AccountSection({
-  title,
-  intro,
-  action,
-  error,
-  children,
-}: {
-  title: string
-  intro: string
-  action?: ReactNode
-  error?: string
-  children?: ReactNode
-}) {
-  const id = useId()
-  return (
-    <section
-      className="grid min-w-0 gap-4 rounded-surface border border-line bg-surface p-6 @max-[420px]/account:p-5"
-      aria-labelledby={id}
-    >
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div className="grid min-w-0 flex-[1_1_14rem] gap-1">
-          <h3 id={id} className="m-0 text-base leading-body font-medium text-ink">
-            {title}
-          </h3>
-          <p className="m-0 text-sm leading-body text-pretty text-ink-2">{intro}</p>
-        </div>
-        {action}
-      </div>
-      {children}
-      {error && (
-        <p role="alert" className="m-0 text-xs leading-body text-red">
-          {error}
-        </p>
-      )}
-    </section>
-  )
 }
 
 /** The official four-colour Google "G". */
