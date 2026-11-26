@@ -71,6 +71,11 @@ export interface DialogContentProps extends DialogPrimitive.Popup.Props {
   /** Accessible name of the close button. */
   closeLabel?: string
   /**
+   * The dialog's actions, pinned to its lower edge while the content scrolls under them, so a tall
+   * form keeps its buttons in reach. Not drawn in a bare dialog.
+   */
+  footer?: ReactNode
+  /**
    * Draws no panel, header or close button: the content is the whole surface, such as a command
    * palette that has its own frame. The title and description still name the dialog for screen
    * readers, and Escape and a press outside still close it.
@@ -141,6 +146,7 @@ export function DialogContent({
   children,
   closeLabel = 'Close dialog',
   bare = false,
+  footer,
   className,
   ...props
 }: DialogContentProps) {
@@ -148,8 +154,19 @@ export function DialogContent({
   const reduced = useReducedMotion()
   const popup = useRef<HTMLDivElement | null>(null)
   const pointerFocus = usePointerFocus(undefined, popup)
+  const body = useRef<HTMLDivElement | null>(null)
   const focus = {
-    initialFocus: pointerFocus.content.initialFocus,
+    // Opened from the keyboard or by the page itself, focus goes to the first control of the
+    // content: without this it lands on the close button, which comes first in the markup.
+    initialFocus: (openType: Parameters<typeof pointerFocus.content.initialFocus>[0]) => {
+      const target = pointerFocus.content.initialFocus(openType)
+      if (target !== null) return target
+      return (
+        body.current?.querySelector<HTMLElement>(
+          'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? null
+      )
+    },
     finalFocus: pointerFocus.content.finalFocus,
   }
   const classes = cn(layerClass, !bare && panelClass, sizes[size], className)
@@ -190,7 +207,14 @@ export function DialogContent({
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </DialogPrimitive.Close>
       </div>
-      <div className="p-6 text-sm leading-body">{children}</div>
+      <div ref={body} className="p-6 text-sm leading-body">
+        {children}
+      </div>
+      {footer ? (
+        <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface px-6 py-4">
+          {footer}
+        </div>
+      ) : null}
     </>
   )
   // Under a bare Base UI root the open state is unknown here, so CSS keyframes keyed off data-open and data-closed animate the layers instead.

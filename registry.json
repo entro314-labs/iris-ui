@@ -1050,7 +1050,7 @@
         "export": "Dialog",
         "tags": ["modal", "overlay"],
         "status": "updated",
-        "changes": "DialogContent takes bare, which draws no panel, header or close button, for content that brings its own frame such as a command palette; and closeLabel to name its close button."
+        "changes": "DialogContent takes bare (no panel, header or close button, for content with its own frame such as a command palette), footer (actions pinned while the content scrolls) and closeLabel; a keyboard or scripted open focuses the first control of the content, not the close button."
       },
       "dir": "src/registry/components/dialog"
     },
