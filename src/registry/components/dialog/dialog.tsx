@@ -16,8 +16,10 @@ import { Button } from '@/registry/components/button/button'
 const overlayClass =
   'fixed inset-0 z-50 bg-scrim backdrop-blur-[7px] data-closed:pointer-events-none!'
 /* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
-const contentClass =
-  'fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),var(--dialog-width))] overflow-auto rounded-surface border border-line bg-surface text-ink shadow-floating focus:outline-none data-closed:pointer-events-none!'
+const layerClass =
+  'fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),var(--dialog-width))] text-ink focus:outline-none data-closed:pointer-events-none!'
+/* The panel a dialog draws for its content. A bare dialog leaves it to what it holds. */
+const panelClass = 'overflow-auto rounded-surface border border-line bg-surface shadow-floating'
 /* Motion animates both layers. These keyframes only run when DialogContent sits under a bare Base UI root. */
 const overlayKeyframes =
   'data-closed:animate-dialog-overlay-out data-open:animate-dialog-overlay-in motion-reduce:data-closed:animate-dialog-overlay-fade-out motion-reduce:data-open:animate-dialog-fade-in'
@@ -68,6 +70,12 @@ export interface DialogContentProps extends DialogPrimitive.Popup.Props {
   children: ReactNode
   /** Accessible name of the close button. */
   closeLabel?: string
+  /**
+   * Draws no panel, header or close button: the content is the whole surface, such as a command
+   * palette that has its own frame. The title and description still name the dialog for screen
+   * readers, and Escape and a press outside still close it.
+   */
+  bare?: boolean
 }
 
 /**
@@ -132,6 +140,7 @@ export function DialogContent({
   size = 'md',
   children,
   closeLabel = 'Close dialog',
+  bare = false,
   className,
   ...props
 }: DialogContentProps) {
@@ -143,8 +152,16 @@ export function DialogContent({
     initialFocus: pointerFocus.content.initialFocus,
     finalFocus: pointerFocus.content.finalFocus,
   }
-  const classes = cn(contentClass, sizes[size], className)
-  const inner = (
+  const classes = cn(layerClass, !bare && panelClass, sizes[size], className)
+  const inner = bare ? (
+    <>
+      <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+      {description ? (
+        <DialogPrimitive.Description className="sr-only">{description}</DialogPrimitive.Description>
+      ) : null}
+      {children}
+    </>
+  ) : (
     <>
       <div className="flex items-start justify-between gap-5 border-b border-line p-6">
         <div>

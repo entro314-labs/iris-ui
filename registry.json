@@ -1050,7 +1050,7 @@
         "export": "Dialog",
         "tags": ["modal", "overlay"],
         "status": "updated",
-        "changes": "DialogContent takes closeLabel to name its close button."
+        "changes": "DialogContent takes bare, which draws no panel, header or close button, for content that brings its own frame such as a command palette; and closeLabel to name its close button."
       },
       "dir": "src/registry/components/dialog"
     },
