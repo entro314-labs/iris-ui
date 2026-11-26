@@ -53,6 +53,21 @@ export function isSecondFactor(
  */
 export type SignUpResult = void | { account?: AuthAccount } | { confirmEmail: 'link' | 'code' }
 
+/**
+ * A way someone who is signed in can prove it is them, when a change asks for it. `passkey` takes
+ * no value, and its handler is called with an empty one.
+ */
+export type IdentityWay = 'password' | 'totp' | 'backup-code' | 'passkey'
+
+/**
+ * Whether a handler's error is the server asking for that proof first, because the session signed
+ * in too long ago for the change. A handler says so by throwing an `Error` named
+ * `IdentityRequired`; a block that can ask "is it you?" then asks, and makes the change again.
+ */
+export function isIdentityRequired(error: unknown) {
+  return error instanceof Error && error.name === 'IdentityRequired'
+}
+
 /** The message a handler threw, or the fallback when it threw none. */
 export function authErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback

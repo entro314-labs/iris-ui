@@ -35,7 +35,15 @@
           }, 500)
         })
       }
+      // The sample backend wants proof of who is asking before a passkey is added or a provider is
+      // connected, once: the block asks "is it you?" and makes the change again.
+      function identityRequired() {
+        var error = new Error('Sign in again to make this change.')
+        error.name = 'IdentityRequired'
+        return error
+      }
       function Demo() {
+        var proved = React.useRef(false)
         var twoFactor = React.useState(false)
         var passkeys = React.useState([
           { id: 'p1', name: 'MacBook Pro', detail: 'Added 12 May · Touch ID' },
@@ -53,7 +61,7 @@
           h(
             'div',
             { className: 'ax-label' },
-            'Every section · the handlers change this sample account',
+            'Every section · the handlers change this sample account · adding a passkey or connecting a provider asks "is it you?" first (any password but "wrong")',
           ),
           h(A.AccountSecurity, {
             onChangePassword: function (current) {
@@ -81,9 +89,17 @@
                 twoFactor[1](false)
               })
             },
+            identityWays: twoFactor[0] ? ['totp', 'backup-code'] : ['password'],
+            onConfirmIdentity: function (way, value) {
+              return soon().then(function () {
+                if (value === 'wrong' || value === '000000') throw new Error('That is not right.')
+                proved.current = true
+              })
+            },
             passkeys: passkeys[0],
             onAddPasskey: function () {
               return soon().then(function () {
+                if (!proved.current) throw identityRequired()
                 passkeys[1](function (list) {
                   return list.concat({
                     id: 'p' + Date.now(),
@@ -125,6 +141,7 @@
             connections: connections[0],
             onConnect: function (provider) {
               return soon().then(function () {
+                if (!proved.current) throw identityRequired()
                 connections[1](function (list) {
                   return list.concat({ provider: provider, account: 'dafni@mail.example' })
                 })

@@ -1,16 +1,18 @@
 'use client'
 
 import { KeyRound, Monitor } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { ProviderMark, useAuthTask as useTask } from '@/lib/auth-flow'
-import type { AuthProvider } from '@/lib/auth-flow'
+import { ProviderMark, isIdentityRequired, useAuthTask as useTask } from '@/lib/auth-flow'
+import type { AuthProvider, IdentityWay } from '@/lib/auth-flow'
 import { AccountSection as Section } from '@/registry/components/account-section/account-section'
 import { Badge } from '@/registry/components/badge/badge'
 import { Button } from '@/registry/components/button/button'
 import { ConfirmMorph } from '@/registry/components/confirm-morph/confirm-morph'
 import { CopyField } from '@/registry/components/copy-field/copy-field'
+import { Dialog, DialogContent } from '@/registry/components/dialog/dialog'
+import { Input } from '@/registry/components/input/input'
 import {
   Item,
   ItemActions,
@@ -129,6 +131,17 @@ export interface AccountSecurityLabels {
   /** A connection without an account name to show. */
   connected: string
   notConnected: string
+  /** The question a change waits on, when the server wants proof of who is asking first. */
+  identityTitle: string
+  /** What to do, for each way of answering it. */
+  identityIntro: Record<IdentityWay, string>
+  identityPassword: string
+  identityCode: string
+  identityBackupCode: string
+  backupCodeMissing: string
+  /** The links to the other ways the account has. */
+  useIdentityWay: Record<IdentityWay, string>
+  closeIdentity: string
 }
 
 export const defaultAccountSecurityLabels: AccountSecurityLabels = {
@@ -189,6 +202,24 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
   disconnectProvider: (provider) => `Disconnect ${provider}`,
   connected: 'Connected',
   notConnected: 'Not connected',
+  identityTitle: 'First, is it you?',
+  identityIntro: {
+    password: 'Enter your password to go on.',
+    totp: 'Enter the 6-digit code from your authenticator app.',
+    'backup-code': 'Enter one of the backup codes you saved. Each works once.',
+    passkey: 'Confirm it is you with your security key or this device.',
+  },
+  identityPassword: 'Password',
+  identityCode: 'Verification code',
+  identityBackupCode: 'Backup code',
+  backupCodeMissing: 'Enter a backup code.',
+  useIdentityWay: {
+    password: 'Use your password',
+    totp: 'Use your authenticator app',
+    'backup-code': 'Use a backup code',
+    passkey: 'Use a passkey',
+  },
+  closeIdentity: 'Cancel and close',
 }
 
 /**
@@ -227,13 +258,198 @@ export interface AccountSecurityProps {
   connections?: AccountConnection[]
   onConnect?: (provider: AuthProvider) => Promise<void>
   onDisconnect?: (provider: AuthProvider) => Promise<void>
+  /**
+   * How the account can answer "is it you?", the first way shown first. With `onConfirmIdentity`
+   * and at least one way, a change the server refuses for want of that proof opens the question in
+   * a dialog and is made again once it is answered. A handler says the server refused for that by
+   * throwing an `Error` named `IdentityRequired`. Without them the refusal shows as any other.
+   */
+  identityWays?: IdentityWay[]
+  /**
+   * Prove it: check the password or the code, or run the passkey ceremony (the value is then
+   * empty). Throw an `Error` to show its message in the dialog.
+   */
+  onConfirmIdentity?: (way: IdentityWay, value: string) => Promise<void>
   /** Replace any of the block's words. */
   labels?: Partial<AccountSecurityLabels>
   className?: string
 }
 
 const noConnections: AccountConnection[] = []
+const noWays: IdentityWay[] = []
+/** A text-only button, as the sign-in block's "use another way" links are. */
+const textButtonClass =
+  'cursor-pointer rounded-chip p-0 font-medium text-ink underline decoration-line-strong underline-offset-3 transition-[text-decoration-color] duration-fast ease-standard hover:decoration-current motion-reduce:transition-none'
 const appOnly: TwoFactorMethod[] = ['totp']
+
+/** A change that waits on "is it you?": how to make it again, and how to give it up. */
+interface WaitingChange {
+  repeat: () => void
+  giveUp: () => void
+}
+
+/**
+ * Holds a change the server refused for want of proof of who is asking, while the person gives it.
+ * `gate` wraps a handler: its promise stays open across the question, so the section that asked
+ * keeps its button busy, then settles with the second try, or with the refusal when the person
+ * gives up. The second try is not held again.
+ */
+function useIdentityStep(canAsk: boolean) {
+  const [waiting, setWaiting] = useState<WaitingChange | null>(null)
+
+  function gate<Args extends unknown[], Result>(
+    handler: ((...args: Args) => Promise<Result>) | undefined,
+  ) {
+    if (!handler || !canAsk) return handler
+    return async (...args: Args): Promise<Result> => {
+      try {
+        return await handler(...args)
+      } catch (err) {
+        if (!isIdentityRequired(err)) throw err
+        return new Promise<Result>((resolve, reject) => {
+          setWaiting({
+            repeat: () => {
+              handler(...args).then(resolve, reject)
+            },
+            giveUp: () => {
+              reject(err)
+            },
+          })
+        })
+      }
+    }
+  }
+
+  return {
+    waiting,
+    gate,
+    /** The proof was given: the change is made again. */
+    proved: () => {
+      waiting?.repeat()
+      setWaiting(null)
+    },
+    /** Given up: the change fails with the server's refusal. */
+    giveUp: () => {
+      waiting?.giveUp()
+      setWaiting(null)
+    },
+  }
+}
+
+/** The fields of "is it you?", for the way being taken. Mounted anew for each question. */
+function IdentityForm({
+  labels,
+  ways,
+  onConfirmIdentity,
+  onProved,
+  onCancel,
+}: {
+  labels: AccountSecurityLabels
+  ways: IdentityWay[]
+  onConfirmIdentity: (way: IdentityWay, value: string) => Promise<void>
+  onProved: () => void
+  onCancel: () => void
+}) {
+  const task = useTask(labels.failed)
+  const [way, setWay] = useState<IdentityWay>(ways[0] ?? 'password')
+  const [value, setValue] = useState('')
+
+  async function prove(entered: string) {
+    if (way === 'password' && !entered) {
+      task.setError(labels.passwordMissing)
+      return
+    }
+    if (way === 'totp' && entered.length < 6) {
+      task.setError(labels.codeIncomplete)
+      return
+    }
+    if (way === 'backup-code' && !entered.trim()) {
+      task.setError(labels.backupCodeMissing)
+      return
+    }
+    if (await task.run('prove', async () => onConfirmIdentity(way, entered.trim()))) onProved()
+  }
+
+  return (
+    <form
+      className="grid gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void prove(way === 'passkey' ? '' : value)
+      }}
+      noValidate
+    >
+      <p className="m-0 text-ink-2">{labels.identityIntro[way]}</p>
+      {way === 'password' && (
+        <PasswordField
+          label={labels.identityPassword}
+          name="current-password"
+          autoComplete="current-password"
+          value={value}
+          readOnly={!!task.busy}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      )}
+      {way === 'totp' && (
+        <OtpInput
+          label={labels.identityCode}
+          value={value}
+          onChange={(next) => {
+            if (task.busy) return
+            setValue(next)
+            if (next.length === 6) void prove(next)
+          }}
+        />
+      )}
+      {way === 'backup-code' && (
+        <Input
+          label={labels.identityBackupCode}
+          name="backup-code"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={value}
+          readOnly={!!task.busy}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      )}
+      {task.error && (
+        <p role="alert" className="m-0 text-red">
+          {task.error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" loading={task.busy === 'prove'}>
+          {way === 'passkey' ? labels.confirmPasskey : labels.continue}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+          {labels.cancel}
+        </Button>
+      </div>
+      {ways.length > 1 && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3">
+          {ways
+            .filter((other) => other !== way)
+            .map((other) => (
+              <button
+                key={other}
+                type="button"
+                className={textButtonClass}
+                onClick={() => {
+                  if (task.busy) return
+                  setWay(other)
+                  setValue('')
+                  task.setError('')
+                }}
+              >
+                {labels.useIdentityWay[other]}
+              </button>
+            ))}
+        </div>
+      )}
+    </form>
+  )
+}
 
 function PasswordSection({
   labels,
@@ -553,27 +769,43 @@ function TwoFactorSection({
 }
 
 export function AccountSecurity({
-  onChangePassword,
+  onChangePassword: changePassword,
   minLength = 8,
   twoFactor,
   twoFactorMethods = appOnly,
-  onEnableTwoFactor,
-  onConfirmTwoFactor,
-  onDisableTwoFactor,
+  onEnableTwoFactor: enableTwoFactor,
+  onConfirmTwoFactor: confirmTwoFactor,
+  onDisableTwoFactor: disableTwoFactor,
   passkeys,
-  onAddPasskey,
-  onRemovePasskey,
+  onAddPasskey: addPasskey,
+  onRemovePasskey: removePasskey,
   sessions,
-  onRevokeSession,
-  onRevokeOtherSessions,
+  onRevokeSession: revokeSession,
+  onRevokeOtherSessions: revokeOtherSessions,
   providers,
   connections = noConnections,
-  onConnect,
-  onDisconnect,
+  onConnect: connect,
+  onDisconnect: disconnect,
+  identityWays = noWays,
+  onConfirmIdentity,
   labels: labelOverrides,
   className,
 }: AccountSecurityProps) {
   const labels = { ...defaultAccountSecurityLabels, ...labelOverrides }
+  // Every change goes through "is it you?": the ones the server lets through are untouched.
+  const identity = useIdentityStep(!!onConfirmIdentity && identityWays.length > 0)
+  const [asked, setAsked] = useState(0)
+  const identityFields = useRef<HTMLDivElement | null>(null)
+  const onChangePassword = identity.gate(changePassword)
+  const onEnableTwoFactor = identity.gate(enableTwoFactor)
+  const onConfirmTwoFactor = identity.gate(confirmTwoFactor)
+  const onDisableTwoFactor = identity.gate(disableTwoFactor)
+  const onAddPasskey = identity.gate(addPasskey)
+  const onRemovePasskey = identity.gate(removePasskey)
+  const onRevokeSession = identity.gate(revokeSession)
+  const onRevokeOtherSessions = identity.gate(revokeOtherSessions)
+  const onConnect = identity.gate(connect)
+  const onDisconnect = identity.gate(disconnect)
   const passkeyTask = useTask(labels.failed)
   const sessionTask = useTask(labels.failed)
   const connectionTask = useTask(labels.failed)
@@ -769,6 +1001,42 @@ export function AccountSecurity({
             })}
           </ItemGroup>
         </Section>
+      )}
+
+      {onConfirmIdentity && (
+        <Dialog
+          open={identity.waiting !== null}
+          onOpenChange={(open) => {
+            if (!open) identity.giveUp()
+          }}
+        >
+          <DialogContent
+            title={labels.identityTitle}
+            size="sm"
+            closeLabel={labels.closeIdentity}
+            // The field to type in, not the close button the dialog would otherwise start on.
+            initialFocus={() =>
+              identityFields.current?.querySelector<HTMLElement>('input, button') ?? true
+            }
+          >
+            <div ref={identityFields}>
+              <IdentityForm
+                key={asked}
+                labels={labels}
+                ways={identityWays}
+                onConfirmIdentity={onConfirmIdentity}
+                onProved={() => {
+                  setAsked((count) => count + 1)
+                  identity.proved()
+                }}
+                onCancel={() => {
+                  setAsked((count) => count + 1)
+                  identity.giveUp()
+                }}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   )
